@@ -8,6 +8,7 @@ import Caelestia.I18n
 import qs.components
 import qs.components.controls
 import qs.modules.nexus.common
+import qs.services
 
 PageBase {
     id: root
@@ -188,6 +189,67 @@ PageBase {
             onEditingFinished: value => {
                 root.targetConfig.ai.openClawModel = value || "openclaw/default";
                 root.targetConfig.save();
+            }
+        }
+
+        // Claude (Anthropic) — configurações em ~/.config/caelestia/claude.json
+        SectionHeader {
+            text: qsTr("Claude (Anthropic)")
+        }
+
+        ToggleRow {
+            Layout.fillWidth: true
+            first: true
+            text: qsTr("Enable Claude")
+            subtext: qsTr("Chat with Claude through the Anthropic API")
+            checked: ClaudeConfig.enabled
+            onToggled: ClaudeConfig.set("enabled", checked)
+        }
+
+        TextFieldRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+            Layout.fillWidth: true
+            label: qsTr("Anthropic API key")
+            subtext: ClaudeConfig.apiKey ? qsTr("Saved in ~/.config/caelestia/claude.json")
+                : Quickshell.env("ANTHROPIC_API_KEY") ? qsTr("Using ANTHROPIC_API_KEY from the environment")
+                : qsTr("Create one at console.anthropic.com")
+            value: ClaudeConfig.apiKey
+            placeholderText: "sk-ant-..."
+            Component.onCompleted: field.echoMode = TextInput.Password
+            onEditingFinished: value => ClaudeConfig.set("apiKey", value.trim())
+        }
+
+        TextFieldRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+            Layout.fillWidth: true
+            label: qsTr("Claude model")
+            subtext: qsTr("Model id, e.g. claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5")
+            value: ClaudeConfig.model
+            placeholderText: "claude-opus-5-5"
+            onEditingFinished: value => ClaudeConfig.set("model", value.trim() || "claude-opus-5-5")
+        }
+
+        SelectRow {
+            id: claudeEffort
+
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+            Layout.fillWidth: true
+            last: true
+            label: qsTr("Effort")
+            subtext: qsTr("How much Claude thinks before answering (more = slower and pricier)")
+            readonly property list<MenuItem> items: [
+                MenuItem { text: qsTr("Low") },
+                MenuItem { text: qsTr("Medium") },
+                MenuItem { text: qsTr("High") },
+                MenuItem { text: qsTr("Extra high") },
+                MenuItem { text: qsTr("Max") }
+            ]
+            menuItems: items
+            active: items[ClaudeConfig.efforts.indexOf(ClaudeConfig.effort)] ?? items[1]
+            onSelected: item => {
+                const idx = items.indexOf(item);
+                if (idx !== -1)
+                    ClaudeConfig.set("effort", ClaudeConfig.efforts[idx]);
             }
         }
     }

@@ -92,8 +92,10 @@ Item {
         var ollamaOk = GlobalConfig.ai.enableOllama !== false;
         var openRouterOk = GlobalConfig.ai.enableOpenRouter === true;
         var openClawOk = GlobalConfig.ai.enableOpenClaw === true;
+        var anthropicOk = ClaudeConfig.enabled === true;
 
-        if ((p === "openrouter" && !openRouterOk) || (p === "openclaw" && !openClawOk) || (p === "ollama" && !ollamaOk)) {
+        if ((p === "openrouter" && !openRouterOk) || (p === "openclaw" && !openClawOk) || (p === "ollama" && !ollamaOk) || (p === "anthropic" && !anthropicOk)) {
+            if (anthropicOk) return "anthropic";
             if (ollamaOk) return "ollama";
             if (openRouterOk) return "openrouter";
             if (openClawOk) return "openclaw";
@@ -103,12 +105,14 @@ Item {
     }
 
     readonly property string currentModel: {
+        if (activeProvider === "anthropic") return ClaudeConfig.model || "claude-opus-5-5";
         if (activeProvider === "openrouter") return GlobalConfig.ai.openRouterModel || "openrouter/auto";
         if (activeProvider === "openclaw") return GlobalConfig.ai.openClawModel || "openclaw/default";
         return GlobalConfig.ai.defaultOllamaModel || "llama3";
     }
 
     readonly property string providerLabel: {
+        if (activeProvider === "anthropic") return "Claude";
         if (activeProvider === "openrouter") return "OpenRouter";
         if (activeProvider === "openclaw") return "OpenClaw";
         return "Ollama";
@@ -116,6 +120,8 @@ Item {
 
     readonly property var providerList: {
         var list = [];
+        if (ClaudeConfig.enabled === true)
+            list.push({ "id": "anthropic", "label": qsTr("Claude (Anthropic)"), "icon": "auto_awesome" });
         if (GlobalConfig.ai.enableOllama !== false)
             list.push({ "id": "ollama", "label": qsTr("Local (Ollama)"), "icon": "memory" });
         if (GlobalConfig.ai.enableOpenRouter === true)
@@ -128,6 +134,7 @@ Item {
     }
 
     readonly property var fallbackModelsFor: ({
+        "anthropic": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-1"],
         "openrouter": ["openrouter/auto", "openai/gpt-4o-mini", "anthropic/claude-3.5-haiku", "google/gemini-2.0-flash-001"],
         "openclaw": ["openclaw/default"],
         "ollama": ["llama3", "mistral", "phi3", "gemma"]
@@ -171,7 +178,7 @@ Item {
         if (recents.length > 0)
             secs.push({ "id": "recent", "label": qsTr("Recent"), "icon": "history", "models": recents });
 
-        var order = ["ollama", "openclaw", "openrouter"];
+        var order = ["anthropic", "ollama", "openclaw", "openrouter"];
         var byId = {};
         for (var p = 0; p < providerList.length; p++)
             byId[providerList[p].id] = providerList[p];
@@ -195,7 +202,8 @@ Item {
             if (sep === -1) continue;
             var pid = raw[i].substring(0, sep);
             var name = raw[i].substring(sep + 1);
-            var enabled = pid === "ollama" ? GlobalConfig.ai.enableOllama !== false
+            var enabled = pid === "anthropic" ? ClaudeConfig.enabled === true
+                : pid === "ollama" ? GlobalConfig.ai.enableOllama !== false
                 : pid === "openrouter" ? GlobalConfig.ai.enableOpenRouter === true
                 : pid === "openclaw" ? GlobalConfig.ai.enableOpenClaw === true : false;
             if (!enabled || !name) continue;
@@ -327,6 +335,10 @@ Item {
 
     property var pendingToolCalls: null
     property string pendingAssistantContent: ""
+    // Claude: blocos crus da última resposta com tool_use, e o transcript append-only
+    // do loop de ferramentas atual (desde a última mensagem do usuário)
+    property var pendingClaudeContent: null
+    property var claudeLoopMessages: []
 
     property bool storeReady: false
     property string lastChatId: ""
@@ -422,7 +434,9 @@ Item {
         if (modelFetchState[providerId] === "loading" || modelFetchState[providerId] === "done") return;
 
         var requestUrl;
-        if (providerId === "openrouter") {
+        if (providerId === "anthropic") {
+            requestUrl = ClaudeConfig.baseUrl + "/v1/models?limit=100";
+        } else if (providerId === "openrouter") {
             requestUrl = (GlobalConfig.ai.openRouterUrl || "https://openrouter.ai/api/v1") + "/models";
         } else if (providerId === "openclaw") {
             requestUrl = (GlobalConfig.ai.openClawUrl || "http://127.0.0.1:18789") + "/v1/models";
@@ -432,7 +446,10 @@ Item {
 
         var xhr = new XMLHttpRequest();
         xhr.open("GET", requestUrl, true);
-        if (providerId === "openrouter") {
+        if (providerId === "anthropic") {
+            xhr.setRequestHeader("x-api-key", ClaudeConfig.effectiveApiKey);
+            xhr.setRequestHeader("anthropic-version", "2023-06-01");
+        } else if (providerId === "openrouter") {
             var key = GlobalConfig.ai.openRouterApiKey || "";
             if (key) {
                 xhr.setRequestHeader("Authorization", "Bearer " + key);
@@ -478,12 +495,15 @@ Item {
                 modelsByProvider = Object.assign({}, modelsByProvider, { [providerId]: list });
 
                 var savedModel;
-                if (providerId === "openrouter") savedModel = GlobalConfig.ai.openRouterModel;
+                if (providerId === "anthropic") savedModel = ClaudeConfig.model;
+                else if (providerId === "openrouter") savedModel = GlobalConfig.ai.openRouterModel;
                 else if (providerId === "openclaw") savedModel = GlobalConfig.ai.openClawModel;
                 else savedModel = GlobalConfig.ai.defaultOllamaModel;
 
                 if (savedModel && list.indexOf(savedModel) === -1 && list.length > 0) {
-                    if (providerId === "openrouter")
+                    if (providerId === "anthropic")
+                        ClaudeConfig.set("model", list.indexOf("claude-opus-5-5") !== -1 ? "claude-opus-5-5" : list[0]);
+                    else if (providerId === "openrouter")
                         GlobalConfig.ai.openRouterModel = list.indexOf("openrouter/auto") !== -1 ? "openrouter/auto" : list[0];
                     else if (providerId === "openclaw")
                         GlobalConfig.ai.openClawModel = list.indexOf("openclaw/default") !== -1 ? "openclaw/default" : list[0];
@@ -499,7 +519,9 @@ Item {
 
     function setActiveModel(providerId, model) {
         if (!model) return;
-        if (providerId === "openrouter") {
+        if (providerId === "anthropic") {
+            ClaudeConfig.set("model", model);
+        } else if (providerId === "openrouter") {
             GlobalConfig.ai.openRouterModel = model;
         } else if (providerId === "openclaw") {
             GlobalConfig.ai.openClawModel = model;
@@ -518,6 +540,8 @@ Item {
         isStreaming = false;
         pendingToolCalls = null;
         pendingAssistantContent = "";
+        pendingClaudeContent = null;
+        claudeLoopMessages = [];
         agentRounds = 0;
         currentChatId = "chat_" + Date.now();
         lastChatId = currentChatId;
@@ -603,14 +627,17 @@ Item {
     function restoreSessionProvider(sess) {
         if (!sess) return;
         var p = sess.provider || "ollama";
-        var enabled = p === "openrouter" ? GlobalConfig.ai.enableOpenRouter === true
+        var enabled = p === "anthropic" ? ClaudeConfig.enabled === true
+            : p === "openrouter" ? GlobalConfig.ai.enableOpenRouter === true
             : p === "openclaw" ? GlobalConfig.ai.enableOpenClaw === true
             : GlobalConfig.ai.enableOllama !== false;
         if (!enabled) return;
         if (p !== activeProvider)
             GlobalConfig.ai.activeProvider = p;
         if (sess.model) {
-            if (p === "openrouter")
+            if (p === "anthropic")
+                ClaudeConfig.set("model", sess.model);
+            else if (p === "openrouter")
                 GlobalConfig.ai.openRouterModel = sess.model;
             else if (p === "openclaw")
                 GlobalConfig.ai.openClawModel = sess.model;
@@ -790,6 +817,11 @@ Item {
     function generateChatTitleAsync(chatId, firstMessage) {
         if (!firstMessage) return;
 
+        if (activeProvider === "anthropic") {
+            generateTitleAnthropic(chatId, firstMessage);
+            return;
+        }
+
         if (activeProvider === "openrouter" || activeProvider === "openclaw") {
             generateTitleOpenAiCompatible(chatId, firstMessage, activeProvider);
             return;
@@ -822,6 +854,108 @@ Item {
             prompt: "Message: " + safeMsg + "\nTitle:",
             stream: false
         }));
+    }
+
+    // ---- Claude (Anthropic Messages API) ----
+
+    // Modelos com thinking adaptativo / effort (Claude 4.6 em diante)
+    function claudeSupportsAdaptive(model) {
+        return /^claude-(opus-(4-[6-9]|5)|sonnet-(4-6|5)|fable|mythos|haiku-5)/.test(model);
+    }
+
+    // Modelos que aceitam fallbacks: "default" na Claude API
+    function claudeSupportsFallbacks(model) {
+        return /^claude-(opus-5|fable-5-1|sonnet-5-5)/.test(model);
+    }
+
+    function claudeHeaders(xhr, model, withFallbacks) {
+        xhr.setRequestHeader("Content-Type", "application/json");
+        xhr.setRequestHeader("x-api-key", ClaudeConfig.effectiveApiKey);
+        xhr.setRequestHeader("anthropic-version", "2023-06-01");
+        if (withFallbacks && claudeSupportsFallbacks(model))
+            xhr.setRequestHeader("anthropic-beta", "server-side-fallback-2026-07-01");
+    }
+
+    // Converte o histórico de texto do chat para mensagens da Messages API.
+    // Turnos seguidos do mesmo papel viram uma mensagem com vários blocos de texto.
+    function claudeHistoryMessages() {
+        var out = [];
+        var lastUser = -1;
+        for (var i = 0; i < chatHistory.count; i++) {
+            if (chatHistory.get(i).isUser) lastUser = i;
+        }
+        // Bolhas do assistente depois da última mensagem do usuário pertencem ao
+        // loop de ferramentas atual, que vai em claudeLoopMessages (com os blocos originais)
+        for (var j = 0; j <= lastUser; j++) {
+            var m = chatHistory.get(j);
+            var text = (m.text || "").trim();
+            if (!text) continue;
+            var role = m.isUser ? "user" : "assistant";
+            if (out.length === 0 && role !== "user") continue;
+            var block = { "type": "text", "text": text };
+            if (out.length > 0 && out[out.length - 1].role === role)
+                out[out.length - 1].content.push(block);
+            else
+                out.push({ "role": role, "content": [block] });
+        }
+        return out;
+    }
+
+    // Blocos do assistente para devolver na próxima requisição do loop de ferramentas.
+    // Depois de um fallback no meio da resposta, blocos que não são texto antes do
+    // último bloco "fallback" pertencem à tentativa recusada e não são reenviados.
+    function claudeEchoBlocks(blocks) {
+        var lastFallback = -1;
+        for (var i = 0; i < blocks.length; i++) {
+            if (blocks[i] && blocks[i].type === "fallback") lastFallback = i;
+        }
+        var out = [];
+        for (var j = 0; j < blocks.length; j++) {
+            var b = blocks[j];
+            if (!b) continue;
+            if (j < lastFallback && b.type !== "text") continue;
+            if (b.type === "text" && !b.text) continue;
+            var copy = Object.assign({}, b);
+            delete copy._json;
+            out.push(copy);
+        }
+        return out;
+    }
+
+    // Evita pedir o título várias vezes para o mesmo chat (cada pedido custa tokens)
+    property var claudeTitleRequested: ({})
+
+    function generateTitleAnthropic(chatId, firstMessage) {
+        if (claudeTitleRequested[chatId]) return;
+        claudeTitleRequested = Object.assign({}, claudeTitleRequested, { [chatId]: true });
+        var model = currentModel;
+        var xhr = new XMLHttpRequest();
+        xhr.open("POST", ClaudeConfig.baseUrl + "/v1/messages", true);
+        claudeHeaders(xhr, model, false);
+        xhr.onreadystatechange = () => {
+            if (xhr.readyState === XMLHttpRequest.DONE && xhr.status === 200) {
+                try {
+                    var parsed = JSON.parse(xhr.responseText);
+                    if (parsed.stop_reason === "refusal") return;
+                    var title = "";
+                    for (var i = 0; i < (parsed.content || []).length; i++) {
+                        if (parsed.content[i].type === "text") title += parsed.content[i].text;
+                    }
+                    title = title.trim().replace(/^"|"$/g, '').replace(/\n/g, ' ');
+                    if (title.length > 40) title = title.substring(0, 40) + "...";
+                    if (title.length > 0) updateChatTitle(chatId, title);
+                } catch (e) {}
+            }
+        };
+        var body = {
+            "model": model,
+            "max_tokens": 2000,
+            "system": "You are a title generator. Output ONLY a 2-4 word title representing the user's message, in the same language as the message. NO quotes, NO explanation.",
+            "messages": [{ "role": "user", "content": "Message: " + firstMessage.substring(0, 200) }]
+        };
+        if (claudeSupportsAdaptive(model))
+            body["output_config"] = { "effort": "low" };
+        xhr.send(JSON.stringify(body));
     }
 
     function generateTitleOpenAiCompatible(chatId, firstMessage, provider) {
@@ -918,6 +1052,8 @@ Item {
         if (!isSystemToolResult) {
             pendingToolCalls = null;
             pendingAssistantContent = "";
+            pendingClaudeContent = null;
+            claudeLoopMessages = [];
             agentRounds = 0;
             chatHistory.append({
                 "isUser": true,
@@ -956,6 +1092,54 @@ Item {
         var accumulatedContentText = "";
         var finalToolCalls = null;
         var openAiToolAccum = {};
+        var claudeBlocks = [];
+        var claudeStopReason = "";
+
+        // Eventos SSE da Messages API (content_block_start/delta/stop, message_delta)
+        function processClaudeEvent(ev) {
+            if (ev.type === "content_block_start") {
+                var b = JSON.parse(JSON.stringify(ev.content_block || {}));
+                if (b.type === "tool_use") {
+                    b._json = "";
+                } else if (b.type === "thinking") {
+                    if (accumulatedThoughtText) accumulatedThoughtText += "\n\n";
+                    accumulatedThoughtText += b.thinking || "";
+                } else if (b.type === "text") {
+                    if (accumulatedContentText && !/\n\n$/.test(accumulatedContentText)) accumulatedContentText += "\n\n";
+                    accumulatedContentText += b.text || "";
+                } else if (b.type === "fallback" && accumulatedContentText) {
+                    accumulatedContentText += "\n\n---\n\n";
+                }
+                claudeBlocks[ev.index] = b;
+            } else if (ev.type === "content_block_delta") {
+                var blk = claudeBlocks[ev.index];
+                var d = ev.delta || {};
+                if (!blk) return;
+                if (d.type === "text_delta") {
+                    blk.text = (blk.text || "") + d.text;
+                    accumulatedContentText += d.text;
+                } else if (d.type === "thinking_delta") {
+                    blk.thinking = (blk.thinking || "") + d.thinking;
+                    accumulatedThoughtText += d.thinking;
+                } else if (d.type === "signature_delta") {
+                    blk.signature = d.signature;
+                } else if (d.type === "input_json_delta") {
+                    blk._json += d.partial_json;
+                }
+            } else if (ev.type === "content_block_stop") {
+                var done = claudeBlocks[ev.index];
+                if (done && done.type === "tool_use") {
+                    try {
+                        done.input = done._json ? JSON.parse(done._json) : (done.input || {});
+                    } catch (e) {
+                        done.input = {};
+                    }
+                    delete done._json;
+                }
+            } else if (ev.type === "message_delta") {
+                if (ev.delta && ev.delta.stop_reason) claudeStopReason = ev.delta.stop_reason;
+            }
+        }
 
         // Unified stream line parser: handles Ollama NDJSON and
         // OpenAI-compatible SSE ("data: {...}") used by OpenRouter / OpenClaw.
@@ -980,6 +1164,11 @@ Item {
             if (parsed.error) {
                 var streamErrMsg = parsed.error.message || (typeof parsed.error === "string" ? parsed.error : JSON.stringify(parsed.error));
                 accumulatedContentText += (accumulatedContentText ? "\n\n" : "") + "*[" + streamErrMsg + "]*";
+                return true;
+            }
+
+            if (provider === "anthropic") {
+                processClaudeEvent(parsed);
                 return true;
             }
 
@@ -1035,6 +1224,34 @@ Item {
         // Normalize accumulated OpenAI-style tool call deltas into the same
         // shape Ollama emits (function.arguments as a parsed object).
         function finalizeToolCalls() {
+            if (provider === "anthropic") {
+                if (claudeStopReason === "refusal") {
+                    accumulatedContentText += (accumulatedContentText ? "\n\n" : "") + "*[O Claude recusou este pedido.]*";
+                    updateChatDisplay();
+                    return;
+                }
+                if (claudeStopReason === "max_tokens") {
+                    accumulatedContentText += (accumulatedContentText ? "\n\n" : "") + "*[Resposta cortada: limite de tokens atingido.]*";
+                    updateChatDisplay();
+                    return;
+                }
+                var echo = claudeEchoBlocks(claudeBlocks);
+                var tcs = [];
+                for (var cb = 0; cb < echo.length; cb++) {
+                    if (echo[cb].type === "tool_use") {
+                        tcs.push({
+                            "id": echo[cb].id,
+                            "type": "function",
+                            "function": { "name": echo[cb].name, "arguments": echo[cb].input || {} }
+                        });
+                    }
+                }
+                if (tcs.length > 0) {
+                    finalToolCalls = tcs;
+                    root.pendingClaudeContent = echo;
+                }
+                return;
+            }
             if (finalToolCalls === null && Object.keys(openAiToolAccum).length > 0) {
                 var calls = [];
                 var keys = Object.keys(openAiToolAccum).sort();
@@ -1304,7 +1521,27 @@ Item {
             });
         }
 
-        if (isSystemToolResult) {
+        if (isSystemToolResult && provider === "anthropic") {
+            var loop = claudeLoopMessages.slice();
+            if (pendingToolCalls && pendingToolCalls.length > 0 && pendingClaudeContent) {
+                loop.push({ "role": "assistant", "content": pendingClaudeContent });
+                var results = [];
+                for (var r = 0; r < pendingToolCalls.length; r++) {
+                    results.push({
+                        "type": "tool_result",
+                        "tool_use_id": pendingToolCalls[r].id,
+                        "content": toolResultMap[pendingToolCalls[r].name] || "(no output)"
+                    });
+                }
+                loop.push({ "role": "user", "content": results });
+            } else {
+                loop.push({ "role": "user", "content": [{ "type": "text", "text": promptText }] });
+            }
+            claudeLoopMessages = loop;
+            pendingToolCalls = null;
+            pendingAssistantContent = "";
+            pendingClaudeContent = null;
+        } else if (isSystemToolResult) {
             if (provider !== "ollama" && pendingToolCalls && pendingToolCalls.length > 0) {
                 var tcArr = [];
                 for (var p = 0; p < pendingToolCalls.length; p++) {
@@ -1446,6 +1683,35 @@ Item {
             ];
         }
         
+        if (provider === "anthropic") {
+            var claudeTools = [];
+            for (var ct = 0; ct < (requestBody["tools"] || []).length; ct++) {
+                var fn = requestBody["tools"][ct]["function"];
+                claudeTools.push({ "name": fn.name, "description": fn.description, "input_schema": fn.parameters });
+            }
+            var claudeBody = {
+                "model": currentModel,
+                "max_tokens": 64000,
+                "stream": true,
+                "system": sysPrompt,
+                "messages": claudeHistoryMessages().concat(claudeLoopMessages)
+            };
+            if (claudeTools.length > 0)
+                claudeBody["tools"] = claudeTools;
+            if (claudeSupportsAdaptive(currentModel)) {
+                claudeBody["thinking"] = { "type": "adaptive", "display": "summarized" };
+                claudeBody["output_config"] = { "effort": ClaudeConfig.effort || "medium" };
+            }
+            if (claudeSupportsFallbacks(currentModel))
+                claudeBody["fallbacks"] = "default";
+
+            xhr.open("POST", ClaudeConfig.baseUrl + "/v1/messages", true);
+            claudeHeaders(xhr, currentModel, true);
+            isStreaming = true;
+            xhr.send(JSON.stringify(claudeBody));
+            return;
+        }
+
         var requestUrl;
         if (provider === "openrouter") {
             requestUrl = (GlobalConfig.ai.openRouterUrl || "https://openrouter.ai/api/v1") + "/chat/completions";

@@ -20,7 +20,12 @@ Item {
 
     property string activeTab: "notifications"
 
-    readonly property bool aiAvailable: GlobalConfig.ai.enableOllama || GlobalConfig.ai.enableOpenRouter === true || GlobalConfig.ai.enableOpenClaw === true
+    readonly property bool aiAvailable: ClaudeConfig.enabled || GlobalConfig.ai.enableOllama || GlobalConfig.ai.enableOpenRouter === true || GlobalConfig.ai.enableOpenClaw === true
+
+    Connections {
+        target: ClaudeConfig
+        function onEnabledChanged() { checkTabs(); }
+    }
 
     Connections {
         target: GlobalConfig.ai

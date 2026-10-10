@@ -66,6 +66,9 @@ QtObject {
                 Component {
                     ShimejiPage {}
                 }
+                Component {
+                    End4ClockPage {}
+                }
             }
         },
         Component {

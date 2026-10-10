@@ -36,11 +36,18 @@ PageBase {
         }
 
         NavRow {
-            last: true
             icon: "pets"
             text: qsTr("Shimeji characters")
             subtext: root.targetConfig.shimeji.enabled ? qsTr("Enabled") : qsTr("Disabled")
             onClicked: root.nState.openSubPage(4)
+        }
+
+        NavRow {
+            last: true
+            icon: "nest_clock_farsight_analog"
+            text: qsTr("Relógio end-4")
+            subtext: qsTr("Relógio cookie do end-4 (quickshell end4)")
+            onClicked: root.nState.openSubPage(5)
         }
     }
 }
