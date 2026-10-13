@@ -11,6 +11,10 @@ Singleton {
     id: root
 
     readonly property alias enabled: adapter.enabled
+    // "subscription": usa o Claude Code (`claude -p`) logado na assinatura Pro/Max, sem chave
+    // "api": chama a Messages API direto com a chave de API (pago por token)
+    readonly property alias authMode: adapter.authMode
+    readonly property bool useSubscription: adapter.authMode !== "api"
     readonly property alias apiKey: adapter.apiKey
     readonly property alias model: adapter.model
     readonly property alias effort: adapter.effort
@@ -41,6 +45,7 @@ Singleton {
             id: adapter
 
             property bool enabled: false
+            property string authMode: "subscription"
             property string apiKey: ""
             property string model: "claude-opus-5-5"
             property string effort: "medium"

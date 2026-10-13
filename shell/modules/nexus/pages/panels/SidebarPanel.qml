@@ -13,7 +13,7 @@ import qs.services
 PageBase {
     id: root
 
-    title: Tr.tr("Sidebar")
+    title: Tr.tr("Barra lateral")
     isSubPage: true
 
     ColumnLayout {
@@ -24,12 +24,12 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("General")
+            text: Tr.tr("Geral")
         }
 
         ToggleRow {
             first: true
-            text: qsTr("Enabled")
+            text: qsTr("Ativado")
             configNode: root.targetConfig.sidebar
             propertyName: "enabled"
             checked: root.targetConfig.sidebar.enabled
@@ -43,8 +43,8 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             last: true
-            label: qsTr("Drag threshold")
-            subtext: qsTr("Pixels dragged before the sidebar opens")
+            label: qsTr("Distância para arrastar")
+            subtext: qsTr("Pixels arrastados até a barra lateral abrir")
             configNode: root.targetConfig.sidebar
             propertyName: "dragThreshold"
             value: root.targetConfig.sidebar.dragThreshold
@@ -59,15 +59,15 @@ PageBase {
 
         // News
         SectionHeader {
-            text: qsTr("News")
+            text: qsTr("Notícias")
         }
 
         ToggleRow {
             Layout.fillWidth: true
             first: true
             last: true
-            text: qsTr("Show News Tab")
-            subtext: qsTr("Show the Arch Linux news tab in the sidebar")
+            text: qsTr("Mostrar aba de notícias")
+            subtext: qsTr("Mostrar a aba de notícias do Arch Linux na barra lateral")
             configNode: root.targetConfig.sidebar
             propertyName: "showNews"
             checked: root.targetConfig.sidebar.showNews !== false
@@ -79,14 +79,14 @@ PageBase {
 
         // AI Assistant
         SectionHeader {
-            text: qsTr("AI Assistant")
+            text: qsTr("Assistente de IA")
         }
 
         ToggleRow {
             Layout.fillWidth: true
             first: true
-            text: qsTr("Enable Assistant")
-            subtext: qsTr("Show the AI Assistant in the sidebar")
+            text: qsTr("Ativar assistente")
+            subtext: qsTr("Mostrar o assistente de IA na barra lateral")
             configNode: root.targetConfig.ai
             propertyName: "enableOllama"
             checked: root.targetConfig.ai.enableOllama
@@ -99,8 +99,8 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            text: qsTr("Enable Tool Usage")
-            subtext: qsTr("Allow the assistant to search the web, take screenshots, etc.")
+            text: qsTr("Permitir uso de ferramentas")
+            subtext: qsTr("Permitir que o assistente pesquise na web, tire capturas de tela etc.")
             configNode: root.targetConfig.ai
             propertyName: "enableCelestialMode"
             checked: root.targetConfig.ai.enableCelestialMode
@@ -112,8 +112,8 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Enable OpenRouter")
-            subtext: qsTr("Use cloud models through the OpenRouter API")
+            text: qsTr("Ativar OpenRouter")
+            subtext: qsTr("Usar modelos na nuvem pela API do OpenRouter")
             configNode: root.targetConfig.ai
             propertyName: "enableOpenRouter"
             checked: root.targetConfig.ai.enableOpenRouter
@@ -124,8 +124,8 @@ PageBase {
         }
 
         TextFieldRow {
-            label: qsTr("OpenRouter API key")
-            subtext: qsTr("Bearer key used for OpenRouter requests")
+            label: qsTr("Chave de API do OpenRouter")
+            subtext: qsTr("Chave usada nas requisições ao OpenRouter")
             value: root.targetConfig.ai.openRouterApiKey
             placeholderText: "sk-or-..."
             onEditingFinished: value => {
@@ -135,8 +135,8 @@ PageBase {
         }
 
         TextFieldRow {
-            label: qsTr("OpenRouter model")
-            subtext: qsTr("Model id used when the OpenRouter provider is active")
+            label: qsTr("Modelo do OpenRouter")
+            subtext: qsTr("ID do modelo usado quando o provedor OpenRouter está ativo")
             value: root.targetConfig.ai.openRouterModel
             placeholderText: "openrouter/auto"
             onEditingFinished: value => {
@@ -147,8 +147,8 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Enable OpenClaw")
-            subtext: qsTr("Use a local OpenClaw gateway as the assistant backend")
+            text: qsTr("Ativar OpenClaw")
+            subtext: qsTr("Usar um gateway OpenClaw local como backend do assistente")
             configNode: root.targetConfig.ai
             propertyName: "enableOpenClaw"
             checked: root.targetConfig.ai.enableOpenClaw
@@ -159,8 +159,8 @@ PageBase {
         }
 
         TextFieldRow {
-            label: qsTr("OpenClaw gateway URL")
-            subtext: qsTr("Base URL of the OpenClaw gateway")
+            label: qsTr("URL do gateway OpenClaw")
+            subtext: qsTr("URL base do gateway OpenClaw")
             value: root.targetConfig.ai.openClawUrl
             placeholderText: "http://127.0.0.1:18789"
             onEditingFinished: value => {
@@ -170,10 +170,10 @@ PageBase {
         }
 
         TextFieldRow {
-            label: qsTr("OpenClaw token")
-            subtext: qsTr("Gateway bearer token used for authentication")
+            label: qsTr("Token do OpenClaw")
+            subtext: qsTr("Token do gateway usado na autenticação")
             value: root.targetConfig.ai.openClawToken
-            placeholderText: qsTr("Gateway token")
+            placeholderText: qsTr("Token do gateway")
             onEditingFinished: value => {
                 root.targetConfig.ai.openClawToken = value;
                 root.targetConfig.save();
@@ -182,8 +182,8 @@ PageBase {
 
         TextFieldRow {
             last: true
-            label: qsTr("OpenClaw model")
-            subtext: qsTr("Model id used when the OpenClaw provider is active")
+            label: qsTr("Modelo do OpenClaw")
+            subtext: qsTr("ID do modelo usado quando o provedor OpenClaw está ativo")
             value: root.targetConfig.ai.openClawModel
             placeholderText: "openclaw/default"
             onEditingFinished: value => {
@@ -200,19 +200,36 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             first: true
-            text: qsTr("Enable Claude")
-            subtext: qsTr("Chat with Claude through the Anthropic API")
+            text: qsTr("Ativar Claude")
+            subtext: qsTr("Converse com o Claude na barra lateral")
             checked: ClaudeConfig.enabled
             onToggled: ClaudeConfig.set("enabled", checked)
+        }
+
+        SelectRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+            Layout.fillWidth: true
+            label: qsTr("Conexão")
+            subtext: ClaudeConfig.useSubscription
+                ? qsTr("Usa o Claude Code logado na sua assinatura Pro/Max (sem chave, sem custo extra)")
+                : qsTr("Usa a API da Anthropic com chave (pago por token)")
+            readonly property list<MenuItem> items: [
+                MenuItem { text: qsTr("Assinatura (Claude Code)") },
+                MenuItem { text: qsTr("Chave de API") }
+            ]
+            menuItems: items
+            active: ClaudeConfig.useSubscription ? items[0] : items[1]
+            onSelected: item => ClaudeConfig.set("authMode", items.indexOf(item) === 1 ? "api" : "subscription")
         }
 
         TextFieldRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Anthropic API key")
-            subtext: ClaudeConfig.apiKey ? qsTr("Saved in ~/.config/caelestia/claude.json")
-                : Quickshell.env("ANTHROPIC_API_KEY") ? qsTr("Using ANTHROPIC_API_KEY from the environment")
-                : qsTr("Create one at console.anthropic.com")
+            visible: !ClaudeConfig.useSubscription
+            label: qsTr("Chave de API da Anthropic")
+            subtext: ClaudeConfig.apiKey ? qsTr("Salvo em ~/.config/caelestia/claude.json")
+                : Quickshell.env("ANTHROPIC_API_KEY") ? qsTr("Usando a ANTHROPIC_API_KEY do ambiente")
+                : qsTr("Crie uma em console.anthropic.com")
             value: ClaudeConfig.apiKey
             placeholderText: "sk-ant-..."
             Component.onCompleted: field.echoMode = TextInput.Password
@@ -222,8 +239,8 @@ PageBase {
         TextFieldRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Claude model")
-            subtext: qsTr("Model id, e.g. claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5")
+            label: qsTr("Modelo do Claude")
+            subtext: qsTr("ID do modelo, ex.: claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5")
             value: ClaudeConfig.model
             placeholderText: "claude-opus-5-5"
             onEditingFinished: value => ClaudeConfig.set("model", value.trim() || "claude-opus-5-5")
@@ -235,14 +252,14 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             last: true
-            label: qsTr("Effort")
-            subtext: qsTr("How much Claude thinks before answering (more = slower and pricier)")
+            label: qsTr("Esforço")
+            subtext: qsTr("Quanto o Claude pensa antes de responder (mais = mais lento e gasta mais)")
             readonly property list<MenuItem> items: [
-                MenuItem { text: qsTr("Low") },
-                MenuItem { text: qsTr("Medium") },
-                MenuItem { text: qsTr("High") },
-                MenuItem { text: qsTr("Extra high") },
-                MenuItem { text: qsTr("Max") }
+                MenuItem { text: qsTr("Baixo") },
+                MenuItem { text: qsTr("Médio") },
+                MenuItem { text: qsTr("Alto") },
+                MenuItem { text: qsTr("Muito alto") },
+                MenuItem { text: qsTr("Máx.") }
             ]
             menuItems: items
             active: items[ClaudeConfig.efforts.indexOf(ClaudeConfig.effort)] ?? items[1]

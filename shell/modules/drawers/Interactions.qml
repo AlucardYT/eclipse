@@ -6,6 +6,7 @@ import qs.components
 import qs.components.controls
 import qs.modules.bar as Bar
 import qs.modules.bar.popouts as BarPopouts
+import qs.services
 
 CustomMouseArea {
     id: root
@@ -23,6 +24,33 @@ CustomMouseArea {
     property bool dashboardShortcutActive
     property bool osdShortcutActive
     property bool utilitiesShortcutActive
+    property bool dockShortcutActive
+
+    // Abas clicáveis na borda direita: o hover só mostra a aba, o clique abre o painel
+    property bool sidebarHandleHovered
+    property bool utilitiesHandleHovered
+    readonly property alias sidebarHandle: sidebarHandle
+    readonly property alias utilitiesHandle: utilitiesHandle
+
+    function inSidebarTrigger(x: real, y: real): bool {
+        const sidebarTriggerY = Math.max(Config.sidebar.minHoverThreshold, panels.notifications.y + panels.notifications.height + borderThickness);
+        const inStrip = x > Math.min(width - Config.border.minThickness, bar.implicitWidth + panels.sidebar.x) && y <= sidebarTriggerY;
+        return inStrip || (sidebarHandle.visible && sidebarHandle.contains(mapToItem(sidebarHandle, x, y)));
+    }
+
+    function inUtilitiesTrigger(x: real, y: real): bool {
+        if (popouts.hasCurrent || panels.popoutsWrapper.offsetScale <= 0.99)
+            return false;
+        const inStrip = Config.bar.position === "bottom" ? inTopPanel(panels.utilities, x, y) : inBottomPanel(panels.utilities, x, y, true);
+        return inStrip || (utilitiesHandle.visible && utilitiesHandle.contains(mapToItem(utilitiesHandle, x, y)));
+    }
+
+    Timer {
+        id: dockHideTimer
+        interval: 100
+        // Editando o dock: fica travado aberto até clicar em concluir
+        onTriggered: if (!root.panels.dock.editMode) root.screenState.dock = false
+    }
 
     readonly property bool isBarHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
 
@@ -93,7 +121,19 @@ CustomMouseArea {
     acceptedButtons: fullscreen ? Qt.NoButton : Qt.AllButtons
     hoverEnabled: true
 
-    onPressed: event => dragStart = Qt.point(event.x, event.y)
+    onPressed: event => {
+        dragStart = Qt.point(event.x, event.y);
+        if (fullscreen || event.button !== Qt.LeftButton)
+            return;
+        // Clique na aba da borda abre o painel
+        if (!screenState.sidebar && (sidebarHandleHovered || inSidebarTrigger(event.x, event.y))) {
+            sidebarHandleHovered = false;
+            screenState.sidebar = true;
+        } else if (!screenState.utilities && (utilitiesHandleHovered || inUtilitiesTrigger(event.x, event.y))) {
+            utilitiesHandleHovered = false;
+            screenState.utilities = true;
+        }
+    }
     onContainsMouseChanged: {
         if (!containsMouse) {
             // Only hide if not activated by shortcut
@@ -118,6 +158,12 @@ CustomMouseArea {
 
             if (Config.sidebar.showOnHover)
                 screenState.sidebar = false;
+
+            sidebarHandleHovered = false;
+            utilitiesHandleHovered = false;
+
+            if (DockSettings.showOnHover && !panels.dock.contextMenuOpen && !panels.dock.editMode)
+                dockHideTimer.start();
         }
     }
 
@@ -180,13 +226,8 @@ CustomMouseArea {
 
             const showSidebar = Config.bar.position === "right" ? pressed && dragStart.x < Math.max(Config.border.minThickness, panels.leftMargin + panels.sidebar.x + panels.sidebar.width) : pressed && dragStart.x > Math.min(screen.width - Config.border.minThickness, panels.leftMargin + panels.sidebar.x);
 
-            // Show sidebar on hover (top-right corner, bounded by notification panel height)
-            if (Config.sidebar.showOnHover) {
-                const sidebarTriggerY = Math.max(Config.sidebar.minHoverThreshold, panels.notifications.y + panels.notifications.height + borderThickness);
-                const showSidebarHover = x > Math.min(width - Config.border.minThickness, bar.implicitWidth + panels.sidebar.x) && y <= sidebarTriggerY;
-                if (showSidebarHover && !screenState.sidebar)
-                    screenState.sidebar = true;
-            }
+            // Hover no canto de cima à direita só mostra a aba; o clique nela abre o painel
+            root.sidebarHandleHovered = !pressed && inSidebarTrigger(x, y);
 
             // Show/hide session on drag
             if (pressed && inRightPanel(panels.sessionWrapper, dragStart.x, dragStart.y) && withinPanelHeight(panels.sessionWrapper, x, y)) {
@@ -233,16 +274,11 @@ CustomMouseArea {
             }
 
             // Show/hide sidebar on hover
+            root.sidebarHandleHovered = false;
             if (Config.sidebar.showOnHover && !pressed) {
-                const sidebarTriggerY = Math.max(Config.sidebar.minHoverThreshold, panels.notifications.y + panels.notifications.height + borderThickness);
-                const showSidebarHover = x > Math.min(width - Config.border.minThickness, bar.implicitWidth + panels.sidebar.x) && y <= sidebarTriggerY;
-                if (showSidebarHover && !screenState.sidebar) {
-                    screenState.sidebar = true;
-                } else {
-                    const inSidebarArea = inRightPanel(panels.sidebar, x, y) || inRightPanel(panels.sessionWrapper, x, y);
-                    if (!inSidebarArea)
-                        screenState.sidebar = false;
-                }
+                const inSidebarArea = inRightPanel(panels.sidebar, x, y) || inRightPanel(panels.sessionWrapper, x, y);
+                if (!inSidebarArea)
+                    screenState.sidebar = false;
             }
 
             // Hide sidebar on drag
@@ -250,15 +286,47 @@ CustomMouseArea {
                 screenState.sidebar = false;
         }
 
-        // Show launcher on hover, or show/hide on drag if hover is disabled
+        // Gestos e hover na borda de baixo (launcher vs dock)
         if (Config.launcher.showOnHover) {
-            if (!screenState.launcher && inBottomPanel(panels.launcher, x, y))
+            // Launcher no hover
+            if (!screenState.launcher && inBottomPanel(panels.launcher, x, y)) {
                 screenState.launcher = true;
-        } else if (pressed && inBottomPanel(panels.launcher, dragStart.x, dragStart.y) && withinPanelWidth(panels.launcher, x, y)) {
-            if (dragY < -Config.launcher.dragThreshold)
-                screenState.launcher = true;
-            else if (dragY > Config.launcher.dragThreshold)
-                screenState.launcher = false;
+                screenState.dock = false;
+                dockHideTimer.stop();
+            }
+
+            // Dock arrastando (quando o launcher usa hover)
+            if (DockSettings.enabled && pressed && inBottomPanel(panels.dock, dragStart.x, dragStart.y) && !screenState.launcher) {
+                if (dragY < -DockSettings.dragThreshold) {
+                    dockHideTimer.stop();
+                    screenState.dock = true;
+                } else if (dragY > DockSettings.dragThreshold && !panels.dock.editMode) {
+                    screenState.dock = false;
+                }
+            }
+        } else {
+            // Launcher arrastando
+            if (pressed && inBottomPanel(panels.launcher, dragStart.x, dragStart.y) && withinPanelWidth(panels.launcher, x, y)) {
+                if (dragY < -Config.launcher.dragThreshold) {
+                    screenState.launcher = true;
+                    screenState.dock = false;
+                    dockHideTimer.stop();
+                } else if (dragY > Config.launcher.dragThreshold) {
+                    screenState.launcher = false;
+                }
+            }
+
+            // Dock no hover (quando o launcher usa arrastar)
+            if (DockSettings.enabled && DockSettings.showOnHover && !pressed) {
+                const showDockHover = inBottomPanel(panels.dock, x, y) && !screenState.launcher;
+                if (showDockHover) {
+                    dockHideTimer.stop();
+                    if (!screenState.dock)
+                        screenState.dock = true;
+                } else if (screenState.dock && !dockHideTimer.running && !panels.dock.contextMenuOpen && !panels.dock.editMode) {
+                    dockHideTimer.start();
+                }
+            }
         }
 
         // Show dashboard on hover
@@ -288,12 +356,13 @@ CustomMouseArea {
             bar.closeTray();
         }
 
-        // Show utilities on hover
-        const showUtilities = !popouts.hasCurrent && panels.popoutsWrapper.offsetScale > 0.99 && (Config.bar.position === "bottom" ? inTopPanel(panels.utilities, x, y) : inBottomPanel(panels.utilities, x, y, true));
+        // Utilities: hover mostra a aba, o clique abre; sair de cima fecha
+        const showUtilities = inUtilitiesTrigger(x, y);
+        root.utilitiesHandleHovered = showUtilities && !screenState.utilities && !pressed;
 
-        // Always update visibility based on hover if not in shortcut mode
         if (!utilitiesShortcutActive) {
-            screenState.utilities = showUtilities;
+            if (!showUtilities && screenState.utilities)
+                screenState.utilities = false;
         } else if (showUtilities) {
             // If hovering over utilities area while in shortcut mode, transition to hover control
             utilitiesShortcutActive = false;
@@ -316,6 +385,7 @@ CustomMouseArea {
                 root.dashboardShortcutActive = false;
                 root.osdShortcutActive = false;
                 root.utilitiesShortcutActive = false;
+                root.dockShortcutActive = false;
 
                 // Also hide dashboard and OSD if they're not being hovered
                 const inDashboardArea = root.inTopPanel(root.panels.dashboard, root.mouseX, root.mouseY);
@@ -370,6 +440,71 @@ CustomMouseArea {
             }
         }
 
+        function onDockChanged() {
+            if (root.screenState.dock) {
+                dockHideTimer.stop();
+                const inDockArea = root.inBottomPanel(root.panels.dock, root.mouseX, root.mouseY);
+                if (!inDockArea)
+                    root.dockShortcutActive = true;
+            } else {
+                root.dockShortcutActive = false;
+            }
+        }
+
         target: root.screenState
+    }
+
+    component EdgeHandle: Item {
+        id: handle
+
+        required property bool shown
+        required property bool vertical
+
+        visible: opacity > 0
+        opacity: shown ? 1 : 0
+        z: 100
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
+
+        StyledRect {
+            anchors.centerIn: parent
+            width: handle.vertical ? (handle.shown ? 6 : 3) : (handle.shown ? 72 : 32)
+            height: handle.vertical ? (handle.shown ? 72 : 32) : (handle.shown ? 6 : 3)
+            radius: Tokens.rounding.full
+            color: Colours.palette.m3primary
+
+            Behavior on width {
+                Anim {}
+            }
+            Behavior on height {
+                Anim {}
+            }
+        }
+    }
+
+    EdgeHandle {
+        id: sidebarHandle
+
+        shown: root.sidebarHandleHovered && !root.screenState.sidebar && !root.fullscreen
+        vertical: true
+        width: 22
+        height: 96
+        x: Config.bar.position === "right" ? 0 : root.width - width
+        y: Math.max(Config.border.rounding, Math.min(root.mouseY - height / 2, Math.max(Config.sidebar.minHoverThreshold, root.panels.notifications.y + root.panels.notifications.height) - height))
+    }
+
+    EdgeHandle {
+        id: utilitiesHandle
+
+        shown: root.utilitiesHandleHovered && !root.screenState.utilities && !root.fullscreen
+        vertical: false
+        width: 110
+        height: 22
+        x: root.panels.leftMargin + root.panels.utilities.x + root.panels.utilities.width / 2 - width / 2
+        y: Config.bar.position === "bottom" ? 0 : root.height - height
     }
 }

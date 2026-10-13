@@ -136,7 +136,7 @@ StyledRect {
             anchors.horizontalCenter: parent.horizontalCenter
 
             // TRANSLATORS: labels the CPU or GPU utilisation percentage shown below it
-            text: Tr.trCtx("Usage", "resource usage")
+            text: Tr.trCtx("Uso", "resource usage")
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.small
         }

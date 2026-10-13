@@ -30,7 +30,7 @@ PageBase {
             nState.closeSubPage();
     }
 
-    title: Tr.tr("App info")
+    title: Tr.tr("Informações do app")
     isSubPage: true
 
     ColumnLayout {
@@ -82,8 +82,8 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: Tr.tr("Favourite")
-            subtext: root.favouriteByRegex ? Tr.tr("Matched by a regex in favouriteApps — edit the config file to change") : Tr.tr("Pin to the top of the launcher")
+            text: Tr.tr("Favorito")
+            subtext: root.favouriteByRegex ? Tr.tr("Definido por um regex em favouriteApps; edite o arquivo de configuração para mudar") : Tr.tr("Fixar no topo do launcher")
             enabled: !root.favouriteByRegex
             checked: root.app && Strings.testRegexList(GlobalConfig.launcher.favouriteApps, root.app.id)
             onToggled: {
@@ -94,8 +94,8 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: Tr.tr("Hidden")
-            subtext: root.hiddenByRegex ? Tr.tr("Matched by a regex in hiddenApps — edit the config file to change") : Tr.tr("Hide from the launcher")
+            text: Tr.tr("Oculto")
+            subtext: root.hiddenByRegex ? Tr.tr("Definido por um regex em hiddenApps; edite o arquivo de configuração para mudar") : Tr.tr("Ocultar do launcher")
             enabled: !root.hiddenByRegex
             checked: root.app && Strings.testRegexList(GlobalConfig.launcher.hiddenApps, root.app.id)
             onToggled: {
@@ -106,14 +106,14 @@ PageBase {
 
         // Details
         SectionHeader {
-            text: Tr.tr("Details")
+            text: Tr.tr("Detalhes")
         }
 
         WrapInfoRow {
             id: appId
 
             first: true
-            label: Tr.tr("App ID")
+            label: Tr.tr("ID do app")
             value: root.app?.id ?? ""
             labelComp.Layout.preferredWidth: Math.max(labelComp.implicitWidth, command.labelComp.implicitWidth)
         }
@@ -122,7 +122,7 @@ PageBase {
             id: command
 
             last: true
-            label: Tr.tr("Command")
+            label: Tr.tr("Comando")
             value: (root.app?.command ?? []).join(" ")
             labelComp.Layout.preferredWidth: Math.max(labelComp.implicitWidth, appId.labelComp.implicitWidth)
         }

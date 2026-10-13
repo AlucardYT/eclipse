@@ -27,7 +27,7 @@ PageBase {
         // Default applications
         SectionHeader {
             first: true
-            text: Tr.tr("Default applications")
+            text: Tr.tr("Apps padrão")
         }
 
         DefaultRow {
@@ -40,14 +40,14 @@ PageBase {
 
         DefaultRow {
             icon: "volume_up"
-            label: Tr.trCtx("Audio", "default app category")
+            label: Tr.trCtx("Áudio", "default app category")
             status: GlobalConfig.general.apps.audio.join(" ")
             onSelected: app => GlobalConfig.general.apps.audio = app.command
         }
 
         DefaultRow {
             icon: "play_circle"
-            label: Tr.trCtx("Media playback", "default app category")
+            label: Tr.trCtx("Reprodução de mídia", "default app category")
             status: GlobalConfig.general.apps.playback.join(" ")
             onSelected: app => GlobalConfig.general.apps.playback = app.command
         }
@@ -55,22 +55,22 @@ PageBase {
         DefaultRow {
             last: true
             icon: "folder"
-            label: Tr.trCtx("File manager", "default app category")
+            label: Tr.trCtx("Gerenciador de arquivos", "default app category")
             status: GlobalConfig.general.apps.explorer.join(" ")
             onSelected: app => GlobalConfig.general.apps.explorer = app.command
         }
 
         // Library
         SectionHeader {
-            text: Tr.trCtx("Library", "app library")
+            text: Tr.trCtx("Biblioteca", "app library")
         }
 
         NavRow {
             first: true
             last: true
             icon: "apps"
-            text: Tr.tr("All apps")
-            subtext: Tr.tr("Browse installed apps, set favourites and hidden")
+            text: Tr.tr("Todos os apps")
+            subtext: Tr.tr("Veja os apps instalados, defina favoritos e ocultos")
             onClicked: root.nState.openSubPage(1)
         }
     }

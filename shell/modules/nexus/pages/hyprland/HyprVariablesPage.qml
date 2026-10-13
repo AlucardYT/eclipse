@@ -14,7 +14,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
     
-    title: qsTr("Variables")
+    title: qsTr("Variáveis")
     isSubPage: true
     
     property var vars: ({})
@@ -57,6 +57,9 @@ PageBase {
         }
         
         let newContent = needsScheme ? 'local scheme = require("scheme.current")\n\nreturn {\n' : 'return {\n';
+        // Keep bare require() lines (e.g. end4-binddesc, which wraps hl.bind before the keybinds load)
+        const preamble = lines.filter(l => /^\s*require\(/.test(l)).join("\n");
+        if (preamble) newContent = preamble + "\n\n" + newContent;
         let written = {};
         
         let schema = [
@@ -139,6 +142,9 @@ PageBase {
         }
         
         let newContent = needsScheme ? 'local scheme = require("scheme.current")\n\nreturn {\n' : 'return {\n';
+        // Keep bare require() lines (e.g. end4-binddesc, which wraps hl.bind before the keybinds load)
+        const preamble = lines.filter(l => /^\s*require\(/.test(l)).join("\n");
+        if (preamble) newContent = preamble + "\n\n" + newContent;
         let written = {};
         
         let schema = [
@@ -538,69 +544,69 @@ PageBase {
         }
         
         AppRow { first: true; icon: "terminal"; label: "Terminal"; varKey: "terminal" }
-        AppRow { icon: "public"; label: "Browser"; varKey: "browser" }
+        AppRow { icon: "public"; label: "Navegador"; varKey: "browser" }
         AppRow { icon: "code"; label: "Editor"; varKey: "editor" }
-        AppRow { icon: "folder"; label: "File Explorer"; varKey: "fileExplorer" }
-        AppRow { last: true; icon: "volume_up"; label: "Audio Settings"; varKey: "audioSettings" }
+        AppRow { icon: "folder"; label: "Gerenciador de arquivos"; varKey: "fileExplorer" }
+        AppRow { last: true; icon: "volume_up"; label: "Configurações de áudio"; varKey: "audioSettings" }
         
         SectionHeader {
             text: qsTr("Touchpad")
         }
         
-        BoolRow { first: true; text: "Disable typing"; varKey: "touchpadDisableTyping" }
-        FloatRow { label: "Scroll factor"; varKey: "touchScrollFactor" }
-        IntRow { label: "Gesture fingers"; varKey: "gestureFingers"; from: 1; to: 10 }
-        IntRow { label: "Workspace swipe fingers"; varKey: "workspaceSwipeFingers"; from: 1; to: 10 }
-        IntRow { last: true; label: "Gesture fingers more"; varKey: "gestureFingersMore"; from: 1; to: 10 }
+        BoolRow { first: true; text: "Desativar ao digitar"; varKey: "touchpadDisableTyping" }
+        FloatRow { label: "Fator de rolagem"; varKey: "touchScrollFactor" }
+        IntRow { label: "Dedos do gesto"; varKey: "gestureFingers"; from: 1; to: 10 }
+        IntRow { label: "Dedos para trocar de área de trabalho"; varKey: "workspaceSwipeFingers"; from: 1; to: 10 }
+        IntRow { last: true; label: "Dedos do gesto (extra)"; varKey: "gestureFingersMore"; from: 1; to: 10 }
         
         SectionHeader {
-            text: qsTr("Blur")
+            text: qsTr("Desfoque")
         }
         
-        BoolRow { first: true; text: "Blur enabled"; varKey: "blurEnabled" }
-        BoolRow { text: "Blur special workspace"; varKey: "blurSpecialWs" }
-        BoolRow { text: "Blur popups"; varKey: "blurPopups" }
-        BoolRow { text: "Blur input methods"; varKey: "blurInputMethods" }
-        IntRow { label: "Blur size"; varKey: "blurSize"; from: 1; to: 100 }
-        IntRow { label: "Blur passes"; varKey: "blurPasses"; from: 1; to: 10 }
-        BoolRow { last: true; text: "Blur Xray"; varKey: "blurXray" }
+        BoolRow { first: true; text: "Desfoque ativado"; varKey: "blurEnabled" }
+        BoolRow { text: "Desfocar área de trabalho especial"; varKey: "blurSpecialWs" }
+        BoolRow { text: "Desfocar pop-ups"; varKey: "blurPopups" }
+        BoolRow { text: "Desfocar métodos de entrada"; varKey: "blurInputMethods" }
+        IntRow { label: "Tamanho do desfoque"; varKey: "blurSize"; from: 1; to: 100 }
+        IntRow { label: "Passadas do desfoque"; varKey: "blurPasses"; from: 1; to: 10 }
+        BoolRow { last: true; text: "Desfoque Xray"; varKey: "blurXray" }
         
         SectionHeader {
-            text: qsTr("Shadow")
+            text: qsTr("Sombra")
         }
         
-        BoolRow { first: true; text: "Shadow enabled"; varKey: "shadowEnabled" }
-        IntRow { label: "Shadow range"; varKey: "shadowRange"; from: 1; to: 100 }
-        BoundedSliderRow { label: "Shadow render power"; varKey: "shadowRenderPower"; from: 1; to: 4; step: 1 }
-        StringRow { last: true; label: "Shadow colour"; varKey: "shadowColour" }
+        BoolRow { first: true; text: "Sombra ativada"; varKey: "shadowEnabled" }
+        IntRow { label: "Alcance da sombra"; varKey: "shadowRange"; from: 1; to: 100 }
+        BoundedSliderRow { label: "Intensidade da sombra"; varKey: "shadowRenderPower"; from: 1; to: 4; step: 1 }
+        StringRow { last: true; label: "Cor da sombra"; varKey: "shadowColour" }
         
         SectionHeader {
-            text: qsTr("Gaps")
+            text: qsTr("Espaçamentos")
         }
         
-        IntRow { first: true; label: "Workspace gaps"; varKey: "workspaceGaps"; from: 0; to: 100 }
-        IntRow { label: "Window gaps in"; varKey: "windowGapsIn"; from: 0; to: 100 }
-        IntRow { label: "Window gaps out"; varKey: "windowGapsOut"; from: 0; to: 100 }
-        IntRow { last: true; label: "Single window gaps out"; varKey: "singleWindowGapsOut"; from: 0; to: 100 }
+        IntRow { first: true; label: "Espaçamento da área de trabalho"; varKey: "workspaceGaps"; from: 0; to: 100 }
+        IntRow { label: "Espaçamento interno das janelas"; varKey: "windowGapsIn"; from: 0; to: 100 }
+        IntRow { label: "Espaçamento externo das janelas"; varKey: "windowGapsOut"; from: 0; to: 100 }
+        IntRow { last: true; label: "Espaçamento externo com uma janela"; varKey: "singleWindowGapsOut"; from: 0; to: 100 }
         
         SectionHeader {
-            text: qsTr("Window styling")
+            text: qsTr("Estilo das janelas")
         }
         
-        BoundedSliderRow { first: true; label: "Window opacity"; varKey: "windowOpacity"; from: 0; to: 1; step: 0.01 }
-        IntRow { label: "Window rounding"; varKey: "windowRounding"; from: 0; to: 100 }
-        IntRow { label: "Window border size"; varKey: "windowBorderSize"; from: 0; to: 20 }
-        StringRow { label: "Active window border colour"; varKey: "activeWindowBorderColour" }
-        StringRow { last: true; label: "Inactive window border colour"; varKey: "inactiveWindowBorderColour" }
+        BoundedSliderRow { first: true; label: "Opacidade da janela"; varKey: "windowOpacity"; from: 0; to: 1; step: 0.01 }
+        IntRow { label: "Arredondamento da janela"; varKey: "windowRounding"; from: 0; to: 100 }
+        IntRow { label: "Tamanho da borda da janela"; varKey: "windowBorderSize"; from: 0; to: 20 }
+        StringRow { label: "Cor da borda da janela ativa"; varKey: "activeWindowBorderColour" }
+        StringRow { last: true; label: "Cor da borda da janela inativa"; varKey: "inactiveWindowBorderColour" }
         
         SectionHeader {
-            text: qsTr("Misc")
+            text: qsTr("Diversos")
         }
         
-        IntRow { first: true; label: "Volume step"; varKey: "volumeStep"; from: 1; to: 100 }
-        StringRow { label: "Cursor theme"; varKey: "cursorTheme" }
-        IntRow { label: "Cursor size"; varKey: "cursorSize"; from: 8; to: 128 }
-        StringRow { last: true; label: "Sleep gesture command"; varKey: "sleepGestureCmd" }
+        IntRow { first: true; label: "Passo do volume"; varKey: "volumeStep"; from: 1; to: 100 }
+        StringRow { label: "Tema do cursor"; varKey: "cursorTheme" }
+        IntRow { label: "Tamanho do cursor"; varKey: "cursorSize"; from: 8; to: 128 }
+        StringRow { last: true; label: "Comando do gesto de suspender"; varKey: "sleepGestureCmd" }
         
         Item { Layout.preferredHeight: Tokens.padding.large; Layout.fillWidth: true }
     }

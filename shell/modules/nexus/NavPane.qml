@@ -21,7 +21,7 @@ ColumnLayout {
         z: 3
         Layout.fillWidth: true
 
-        placeholderText: Tr.tr("Search settings")
+        placeholderText: Tr.tr("Buscar nas configurações")
         font: Tokens.font.body.large
 
         bg.color: Colours.tPalette.m3surfaceContainerLowest

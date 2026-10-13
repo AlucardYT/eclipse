@@ -81,7 +81,7 @@ Item {
 
         animate: true
         horizontalAlignment: Text.AlignHCenter
-        text: (Players.active?.trackTitle ?? Tr.tr("No media")) || Tr.tr("Unknown title")
+        text: (Players.active?.trackTitle ?? Tr.tr("Sem mídia")) || Tr.tr("Título desconhecido")
         color: Colours.palette.m3primary
         font: Tokens.font.title.small
 
@@ -98,7 +98,7 @@ Item {
 
         animate: true
         horizontalAlignment: Text.AlignHCenter
-        text: (Players.active?.trackAlbum ?? Tr.tr("No media")) || Tr.tr("Unknown album")
+        text: (Players.active?.trackAlbum ?? Tr.tr("Sem mídia")) || Tr.tr("Álbum desconhecido")
         color: Colours.palette.m3outline
         font: Tokens.font.body.small
 
@@ -115,7 +115,7 @@ Item {
 
         animate: true
         horizontalAlignment: Text.AlignHCenter
-        text: (Players.active?.trackArtist ?? Tr.tr("No media")) || Tr.tr("Unknown artist")
+        text: (Players.active?.trackArtist ?? Tr.tr("Sem mídia")) || Tr.tr("Artista desconhecido")
         color: Colours.palette.m3secondary
 
         width: parent.implicitWidth - Tokens.padding.extraLargeIncreased

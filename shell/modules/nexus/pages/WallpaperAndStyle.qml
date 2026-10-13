@@ -17,7 +17,7 @@ PageBase {
     id: root
 
     readonly property list<MenuItem> hwDecoderItems: [
-        MenuItem { text: qsTr("Auto") },
+        MenuItem { text: qsTr("Automático") },
         MenuItem { text: qsTr("Software") },
         MenuItem { text: "VAAPI" },
         MenuItem { text: "VDPAU" },
@@ -36,7 +36,7 @@ PageBase {
         return v in hwDecoderIndexMap ? hwDecoderIndexMap[v] : 1; // Default to software (none)
     }
 
-    title: qsTr("Wallpaper & style")
+    title: qsTr("Wallpaper e estilo")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -78,7 +78,7 @@ PageBase {
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: Tr.tr("Wallpaper disabled")
+                        text: Tr.tr("Wallpaper desativado")
                         color: Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.body.large
                     }
@@ -168,7 +168,7 @@ PageBase {
                 anchors.margins: Tokens.padding.medium
 
                 icon: "save"
-                text: qsTr("Save Recolored")
+                text: qsTr("Salvar recolorido")
                 font: Tokens.font.body.large
                 isRound: true
                 shapeMorph: true
@@ -216,7 +216,7 @@ PageBase {
 
             IconTextButton {
                 icon: "palette"
-                text: Tr.tr("Colours")
+                text: Tr.tr("Cores")
                 font: Tokens.font.body.large
                 isRound: true
                 shapeMorph: true
@@ -234,7 +234,7 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             first: true
-            text: Tr.tr("Display wallpaper")
+            text: Tr.tr("Mostrar wallpaper")
             checked: Config.background.wallpaperEnabled
             onToggled: GlobalConfig.background.wallpaperEnabled = checked
         }
@@ -242,8 +242,8 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            text: qsTr("Recolor wallpaper")
-            subtext: qsTr("Tint the wallpaper to match static color schemes")
+            text: qsTr("Recolorir wallpaper")
+            subtext: qsTr("Tingir o wallpaper para combinar com esquemas de cores fixos")
             checked: Config.background.wallpaperRecolor
             onToggled: GlobalConfig.background.wallpaperRecolor = checked
             enabled: Config.background.wallpaperEnabled
@@ -253,7 +253,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             icon: ""
-            label: qsTr("Recolor strength")
+            label: qsTr("Intensidade da recoloração")
             valueLabel: Math.round(value * 100) + "%"
             value: Config.background.wallpaperRecolorStrength
             enabled: Config.background.wallpaperRecolor && Config.background.wallpaperEnabled
@@ -264,7 +264,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
 
-            label: qsTr("Video Hardware Decoder")
+            label: qsTr("Decodificador de vídeo por hardware")
             menuOnTop: true
             menuItems: root.hwDecoderItems
             active: root.hwDecoderItems[root.hwDecoderToIndex(WallpaperPauser.hwDecoder)]
@@ -275,7 +275,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
 
-            text: qsTr("Pause animated wallpapers on battery")
+            text: qsTr("Pausar wallpapers animados na bateria")
             checked: WallpaperPauser.pauseOnBattery
             onToggled: WallpaperPauser.pauseOnBattery = checked
         }
@@ -284,7 +284,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
 
-            text: qsTr("Pause animated wallpapers behind windows")
+            text: qsTr("Pausar wallpapers animados atrás de janelas")
             checked: WallpaperPauser.pauseOnWindowOverlap
             onToggled: WallpaperPauser.pauseOnWindowOverlap = checked
         }
@@ -294,20 +294,20 @@ PageBase {
             Layout.fillWidth: true
 
             last: true
-            text: qsTr("Animate wallpaper transitions")
+            text: qsTr("Animar troca de wallpaper")
             checked: Wallpapers.enableAnimation
             onToggled: Wallpapers.enableAnimation = checked
         }
 
         SectionHeader {
-            text: qsTr("Appearance")
+            text: qsTr("Aparência")
         }
 
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: qsTr("Bezel mode (Pitch black)")
-            subtext: qsTr("Make the shell pitch black to blend with display bezels")
+            text: qsTr("Modo moldura (preto total)")
+            subtext: qsTr("Deixar o shell preto total para combinar com a moldura da tela")
             checked: Config.appearance.pitchBlack
             onToggled: GlobalConfig.appearance.pitchBlack = checked
         }
@@ -315,8 +315,8 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            text: qsTr("Islands")
-            subtext: qsTr("Everything appears as its own floating widget (Very Experimental)")
+            text: qsTr("Ilhas")
+            subtext: qsTr("Cada elemento aparece como um widget flutuante separado (muito experimental)")
             checked: GlobalConfig.appearance.islands
             onToggled: GlobalConfig.appearance.islands = checked
         }
@@ -324,7 +324,7 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            text: qsTr("Transparency")
+            text: qsTr("Transparência")
             checked: Colours.transparency.enabled
             onToggled: {
                 GlobalConfig.appearance.transparency.enabled = checked;
@@ -335,7 +335,7 @@ PageBase {
         SliderRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Base transparency level")
+            label: qsTr("Nível de transparência base")
             value: Colours.transparency.base
             valueLabel: Math.round(value * 100) + "%"
             onMoved: v => GlobalConfig.appearance.transparency.base = v
@@ -345,7 +345,7 @@ PageBase {
         SliderRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Layer transparency level")
+            label: qsTr("Nível de transparência das camadas")
             value: Colours.transparency.layers
             valueLabel: Math.round(value * 100) + "%"
             onMoved: v => GlobalConfig.appearance.transparency.layers = v
@@ -357,7 +357,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             last: true
-            text: Tr.tr("Dark theme")
+            text: Tr.tr("Tema escuro")
             checked: !Colours.light
             onToggled: Colours.setMode(checked ? "dark" : "light")
         }

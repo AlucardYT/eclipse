@@ -38,7 +38,7 @@ StyledRect {
             }
 
             StyledText {
-                text: Tr.tr("Network")
+                text: Tr.tr("Rede")
                 font: Tokens.font.title.medium
             }
         }
@@ -94,7 +94,7 @@ StyledRect {
             // "Collecting data" placeholder
             StyledText {
                 anchors.centerIn: parent
-                text: Tr.tr("Collecting data...")
+                text: Tr.tr("Coletando dados...")
                 font: Tokens.font.body.small
                 color: Colours.palette.m3outline
                 visible: NetworkUsage.downloadBuffer.count < 2

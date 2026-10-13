@@ -12,13 +12,13 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    // Plugin support is not wired up yet; always 0 for now
-    readonly property int pluginCount: 0
+    // Relógio end-4, fetch do terminal e OpenRGB (ver PluginsPage.qml)
+    readonly property int pluginCount: 3
 
     property string quickshellVersion
     property string cliVersion
 
-    title: Tr.tr("About")
+    title: Tr.tr("Sobre")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -80,7 +80,7 @@ PageBase {
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: Tokens.spacing.small
-                    text: qsTr("by DiM • Basically Caelestia+")
+                    text: qsTr("por DiM • Basicamente Caelestia+")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.label.medium
                     opacity: 0.8
@@ -96,18 +96,18 @@ PageBase {
                         anchors.fill: parent
                         onClicked: {
                             if (GlobalConfig.general.developerMode) {
-                                Toaster.toast(qsTr("Developer Options"), qsTr("No need, you are already a developer."), "construction");
+                                Toaster.toast(qsTr("Opções de desenvolvedor"), qsTr("Não precisa, você já é desenvolvedor."), "construction");
                                 return;
                             }
 
                             hero.clicks++;
                             const remaining = 7 - hero.clicks;
                             if (remaining > 0 && remaining <= 4) {
-                                Toaster.toast(qsTr("Developer Options"), qsTr("You are now %1 steps away from being a developer.").arg(remaining), "construction");
+                                Toaster.toast(qsTr("Opções de desenvolvedor"), qsTr("Faltam %1 passos para você virar desenvolvedor.").arg(remaining), "construction");
                             } else if (remaining === 0) {
                                 root.nState.justUnlockedDevMode = true;
                                 GlobalConfig.general.developerMode = true;
-                                Toaster.toast(qsTr("Developer Options"), qsTr("You are now a developer!"), "construction");
+                                Toaster.toast(qsTr("Opções de desenvolvedor"), qsTr("Agora você é desenvolvedor!"), "construction");
                             }
                         }
                     }
@@ -117,17 +117,17 @@ PageBase {
 
         // System
         SectionHeader {
-            text: Tr.tr("System")
+            text: Tr.tr("Sistema")
         }
 
         InfoRow {
             first: true
-            label: Tr.tr("Hostname")
+            label: Tr.tr("Nome do host")
             value: SysInfo.hostname
         }
 
         InfoRow {
-            label: Tr.trCtx("Device", "system model name")
+            label: Tr.trCtx("Dispositivo", "system model name")
             value: SysInfo.device
         }
 
@@ -183,7 +183,7 @@ PageBase {
         InfoRow {
             first: true
             last: true
-            label: Tr.tr("Loaded plugins")
+            label: Tr.tr("Plugins carregados")
             value: root.pluginCount.toString()
         }
     }

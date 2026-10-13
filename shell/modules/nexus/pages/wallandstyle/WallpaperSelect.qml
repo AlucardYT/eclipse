@@ -19,7 +19,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: qsTr("Select wallpaper")
+    title: qsTr("Selecionar wallpaper")
     isSubPage: true
 
     property color sortColor: "transparent"
@@ -81,7 +81,7 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("General")
+            text: qsTr("Geral")
         }
 
         ButtonRow {
@@ -91,7 +91,7 @@ PageBase {
 
             IconTextButton {
                 icon: "photo_library"
-                text: Tr.tr("Browse")
+                text: Tr.tr("Procurar")
                 font: Tokens.font.body.large
                 isRound: true
                 shapeMorph: true
@@ -102,8 +102,8 @@ PageBase {
                 FileDialog {
                     id: browseDialog
 
-                    title: Tr.tr("Select an image")
-                    filterLabel: Tr.tr("Image files")
+                    title: Tr.tr("Selecione uma imagem")
+                    filterLabel: Tr.tr("Arquivos de imagem")
                     filters: Images.validImageExtensions
                     onAccepted: path => {
                         Wallpapers.setWallpaper(path);
@@ -139,7 +139,7 @@ PageBase {
 
             IconTextButton {
                 icon: "shuffle"
-                text: Tr.tr("Random")
+                text: Tr.tr("Aleatório")
                 font: Tokens.font.body.large
                 isRound: true
                 shapeMorph: true
@@ -156,7 +156,7 @@ PageBase {
 
         StyledText {
             Layout.topMargin: Tokens.spacing.medium
-            text: qsTr("Featured wallpapers")
+            text: qsTr("Wallpapers em destaque")
             font: Tokens.font.title.small
         }
 
@@ -379,13 +379,13 @@ PageBase {
 
                 type: SplitButton.Tonal
                 fallbackIcon: "collections"
-                fallbackText: qsTr("All")
+                fallbackText: qsTr("Todos")
                 minLeftWidth: 100
 
                 menuItems: [
                     MenuItem {
                         property string filterValue: "all"
-                        text: qsTr("All")
+                        text: qsTr("Todos")
                         icon: "collections"
                         onClicked: {
                             if (root.nState) root.nState.wallpaperFilterType = "all"
@@ -393,7 +393,7 @@ PageBase {
                     },
                     MenuItem {
                         property string filterValue: "image"
-                        text: qsTr("Images")
+                        text: qsTr("Imagens")
                         icon: "image"
                         onClicked: {
                             if (root.nState) root.nState.wallpaperFilterType = "image"
@@ -409,7 +409,7 @@ PageBase {
                     },
                     MenuItem {
                         property string filterValue: "video"
-                        text: qsTr("Videos")
+                        text: qsTr("Vídeos")
                         icon: "movie"
                         onClicked: {
                             if (root.nState) root.nState.wallpaperFilterType = "video"
@@ -426,7 +426,7 @@ PageBase {
 
         StyledText {
             Layout.topMargin: Tokens.spacing.large
-            text: Tr.tr("Local wallpapers")
+            text: Tr.tr("Wallpapers locais")
             font: Tokens.font.title.small
         }
 
@@ -581,7 +581,7 @@ PageBase {
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: Tr.tr("No local wallpapers found")
+                        text: Tr.tr("Nenhum wallpaper local encontrado")
                         color: Colours.palette.m3outline
                         font: Tokens.font.title.small
                     }

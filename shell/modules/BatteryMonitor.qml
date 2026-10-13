@@ -23,14 +23,14 @@ Scope {
         if (root.lastPercentage >= 0) {
             for (const level of root.warnLevels) {
                 if (p <= level.level && root.lastPercentage > level.level) {
-                    Toaster.toast(Tr.trMarked(level.title ?? Tr.tr("Battery warning")), Tr.trMarked(level.message ?? Tr.tr("Battery level is low")), level.icon ?? "battery_android_alert", level.critical ? Toast.Error : Toast.Warning);
+                    Toaster.toast(Tr.trMarked(level.title ?? Tr.tr("Aviso de bateria")), Tr.trMarked(level.message ?? Tr.tr("Bateria fraca")), level.icon ?? "battery_android_alert", level.critical ? Toast.Error : Toast.Warning);
                     break;
                 }
             }
         }
 
         if (!hibernateTimer.running && p <= GlobalConfig.general.battery.criticalLevel) {
-            Toaster.toast(Tr.tr("Hibernating in 5 seconds"), Tr.tr("Hibernating to prevent data loss"), "battery_android_alert", Toast.Error);
+            Toaster.toast(Tr.tr("Hibernando em 5 segundos"), Tr.tr("Hibernando para evitar perda de dados"), "battery_android_alert", Toast.Error);
             hibernateTimer.start();
         }
 
@@ -44,11 +44,11 @@ Scope {
 
             if (UPower.onBattery) {
                 if (GlobalConfig.utilities.toasts.chargingChanged)
-                    Toaster.toast(Tr.tr("Charger unplugged"), Tr.tr("Battery is discharging"), "power_off");
+                    Toaster.toast(Tr.tr("Carregador desconectado"), Tr.tr("A bateria está descarregando"), "power_off");
                 root.handleBatteryWarnings();
             } else {
                 if (GlobalConfig.utilities.toasts.chargingChanged)
-                    Toaster.toast(Tr.tr("Charger plugged in"), Tr.tr("Battery is charging"), "power");
+                    Toaster.toast(Tr.tr("Carregador conectado"), Tr.tr("A bateria está carregando"), "power");
                 root.lastPercentage = 100;
             }
         }

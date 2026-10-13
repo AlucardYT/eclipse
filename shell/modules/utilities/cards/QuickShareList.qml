@@ -66,7 +66,7 @@ StyledRect {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: QuickShare.isEnabled ? (QuickShare.isVisible ? qsTr("Visible to everyone") : qsTr("Hidden")) : qsTr("Disabled")
+                    text: QuickShare.isEnabled ? (QuickShare.isVisible ? qsTr("Visível para todos") : qsTr("Oculto")) : qsTr("Desativado")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     elide: Text.ElideRight
@@ -105,7 +105,7 @@ StyledRect {
                     StyledText {
                         Layout.alignment: Qt.AlignVCenter
                         Layout.fillWidth: true
-                        text: qsTr("Recent Transfers")
+                        text: qsTr("Transferências recentes")
                         font: Tokens.font.body.medium
                     }
 
@@ -146,7 +146,7 @@ StyledRect {
                         Layout.rightMargin: Tokens.spacing.extraSmall
                         text: {
                             const date = new Date(modelData.timestamp * 1000);
-                            return qsTr("%1 at %2").arg(modelData.fileName).arg(Qt.formatDateTime(date, Qt.locale()));
+                            return qsTr("%1 às %2").arg(modelData.fileName).arg(Qt.formatDateTime(date, Qt.locale()));
                         }
                         color: Colours.palette.m3onSurfaceVariant
                         elide: Text.ElideRight
@@ -258,7 +258,7 @@ StyledRect {
                             }
 
                             StyledText {
-                                text: qsTr("No recent transfers")
+                                text: qsTr("Nenhuma transferência recente")
                                 color: Colours.palette.m3outline
                             }
                         }

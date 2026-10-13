@@ -31,7 +31,7 @@ ColumnLayout {
     StyledText {
         Layout.topMargin: Tokens.padding.medium
         Layout.leftMargin: Tokens.padding.small
-        text: qsTr("Audio")
+        text: qsTr("Áudio")
         font.weight: 500
     }
 
@@ -52,7 +52,7 @@ ColumnLayout {
             spacing: Tokens.spacing.medium
 
             StyledText {
-                text: qsTr("Output device")
+                text: qsTr("Dispositivo de saída")
                 font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
             }
 
@@ -91,7 +91,7 @@ ColumnLayout {
             spacing: Tokens.spacing.medium
 
             StyledText {
-                text: qsTr("Input device")
+                text: qsTr("Dispositivo de entrada")
                 font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
             }
 
@@ -115,7 +115,7 @@ ColumnLayout {
 
     StyledText {
         Layout.topMargin: Tokens.spacing.medium
-        text: Audio.muted ? qsTr("Volume (Muted)") : qsTr("Volume (%1%)").arg(Math.round(Audio.volume * 100))
+        text: Audio.muted ? qsTr("Volume (silenciado)") : qsTr("Volume (%1%)").arg(Math.round(Audio.volume * 100))
         font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
     }
 
@@ -146,7 +146,7 @@ ColumnLayout {
         inactiveColour: Colours.palette.m3primaryContainer
         inactiveOnColour: Colours.palette.m3onPrimaryContainer
         verticalPadding: Tokens.padding.small
-        text: qsTr("Open settings")
+        text: qsTr("Abrir configurações")
         icon: "settings"
 
         onClicked: root.popouts.detachRequested("audio")

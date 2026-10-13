@@ -27,7 +27,13 @@ Item {
         radius: Tokens.rounding.large
         acceptedButtons: Qt.LeftButton
         onClicked: {
-            Apps.launch(root.modelData);
+            // Dock pediu para escolher um app para fixar
+            if (root.screenState.launcherPickCallback) {
+                root.screenState.launcherPickCallback(root.modelData);
+                root.screenState.launcherPickCallback = undefined;
+            } else {
+                Apps.launch(root.modelData);
+            }
             root.screenState.launcher = false;
         }
     }

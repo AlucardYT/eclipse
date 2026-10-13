@@ -20,7 +20,7 @@ QtObject {
     property int ageMins: 0
     readonly property string timeStr: {
         if (ageMins < 1)
-            return Tr.tr("now");
+            return Tr.tr("agora");
 
         const h = Math.floor(ageMins / 60);
         const d = Math.floor(h / 24);

@@ -1,0 +1,176 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
+import Caelestia.Config
+import qs.components.controls
+import qs.modules.nexus.common
+
+// Plugins: coisas que rodam fora do Caelestia mas são controladas daqui.
+//  - Relógio do end-4 (~/.config/illogical-impulse/config.json, o end4 recarrega sozinho)
+//  - Fetch do terminal (~/.config/fastfetch/greeting-mode, lido pelo fish_greeting)
+//  - OpenRGB seguindo o wallpaper (caelestia-rgb.service)
+PageBase {
+    id: root
+
+    title: qsTr("Plugins")
+
+    readonly property string home: Quickshell.env("HOME")
+
+    // ---------- Relógio end-4 ----------
+    property bool end4ClockEnabled: true
+
+    readonly property FileView end4Config: FileView {
+        path: `${root.home}/.config/illogical-impulse/config.json`
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                root.end4ClockEnabled = JSON.parse(text())?.background?.widgets?.clock?.enable ?? true;
+            } catch (e) {}
+        }
+    }
+
+    function setEnd4Clock(enabled: bool): void {
+        let data;
+        try {
+            data = JSON.parse(end4Config.text());
+        } catch (e) {
+            return;
+        }
+        if (!data.background)
+            data.background = {};
+        if (!data.background.widgets)
+            data.background.widgets = {};
+        if (!data.background.widgets.clock)
+            data.background.widgets.clock = {};
+        data.background.widgets.clock.enable = enabled;
+        end4Config.setText(JSON.stringify(data, null, 4));
+        root.end4ClockEnabled = enabled;
+    }
+
+    // ---------- Fetch do terminal ----------
+    readonly property list<string> fetchModes: ["planet", "plain", "off"]
+    readonly property list<MenuItem> fetchItems: [
+        MenuItem { text: qsTr("Planeta animado") },
+        MenuItem { text: qsTr("Fastfetch padrão") },
+        MenuItem { text: qsTr("Nenhum") }
+    ]
+    property string fetchMode: "planet"
+
+    readonly property FileView fetchModeFile: FileView {
+        path: `${root.home}/.config/fastfetch/greeting-mode`
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: root.fetchMode = text().trim() || "planet"
+        onLoadFailed: root.fetchMode = "planet"
+    }
+
+    function setFetchMode(mode: string): void {
+        root.fetchMode = mode;
+        Quickshell.execDetached(["sh", "-c", 'printf "%s\\n" "$1" > "$HOME/.config/fastfetch/greeting-mode"', "sh", mode]);
+    }
+
+    // ---------- OpenRGB ----------
+    property bool rgbFollow: false
+
+    readonly property Process rgbStatusProc: Process {
+        running: true
+        command: ["systemctl", "--user", "is-enabled", "caelestia-rgb.service"]
+        stdout: StdioCollector {
+            onStreamFinished: root.rgbFollow = text.trim() === "enabled"
+        }
+    }
+
+    readonly property Process rgbToggleProc: Process {
+        onExited: {
+            root.rgbStatusProc.running = false;
+            root.rgbStatusProc.running = true;
+        }
+    }
+
+    function setRgbFollow(enabled: bool): void {
+        root.rgbFollow = enabled;
+        rgbToggleProc.command = ["systemctl", "--user", enabled ? "enable" : "disable", "--now", "caelestia-rgb.service"];
+        rgbToggleProc.running = true;
+    }
+
+    ColumnLayout {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        width: root.cappedWidth
+        spacing: Tokens.spacing.extraSmall / 2
+
+        // Relógio end-4
+        SectionHeader {
+            first: true
+            text: qsTr("Relógio end-4")
+        }
+
+        ToggleRow {
+            first: true
+            Layout.fillWidth: true
+            text: qsTr("Mostrar relógio do end-4")
+            subtext: qsTr("Relógio cookie/digital na área de trabalho, arrastável")
+            checked: root.end4ClockEnabled
+            onToggled: root.setEnd4Clock(checked)
+        }
+
+        NavRow {
+            last: true
+            icon: "nest_clock_farsight_analog"
+            text: qsTr("Personalizar relógio")
+            subtext: qsTr("Estilo, ponteiros, posição, frase")
+            onClicked: root.nState.openSubPage(1)
+        }
+
+        // Fetch
+        SectionHeader {
+            text: qsTr("Fetch do terminal")
+        }
+
+        SelectRow {
+            first: true
+            last: true
+            label: qsTr("Ao abrir o terminal")
+            subtext: qsTr("Vale para os próximos terminais abertos")
+            menuItems: root.fetchItems
+            active: root.fetchItems[Math.max(0, root.fetchModes.indexOf(root.fetchMode))]
+            onSelected: item => root.setFetchMode(root.fetchModes[root.fetchItems.indexOf(item)])
+        }
+
+        // OpenRGB
+        SectionHeader {
+            text: qsTr("OpenRGB")
+        }
+
+        ToggleRow {
+            first: true
+            Layout.fillWidth: true
+            text: qsTr("Seguir a cor do wallpaper")
+            subtext: root.rgbFollow ? qsTr("Os LEDs mudam junto com o esquema de cores") : qsTr("Os LEDs ficam na última cor aplicada")
+            checked: root.rgbFollow
+            onToggled: root.setRgbFollow(checked)
+        }
+
+        RowButton {
+            Layout.fillWidth: true
+            icon: "palette"
+            text: qsTr("Aplicar cor do wallpaper agora")
+            subtext: qsTr("Pinta os LEDs uma vez, sem ligar o modo automático")
+            onClicked: Quickshell.execDetached([`${root.home}/.local/bin/caelestia-rgb`])
+        }
+
+        RowButton {
+            last: true
+            Layout.fillWidth: true
+            icon: "build"
+            text: qsTr("Consertar RGB")
+            subtext: qsTr("Fecha a interface do OpenRGB e reinicia os serviços")
+            onClicked: Quickshell.execDetached([`${root.home}/.local/bin/consertar-rgb`])
+        }
+    }
+}

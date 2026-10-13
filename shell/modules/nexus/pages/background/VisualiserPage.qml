@@ -6,7 +6,7 @@ import qs.modules.nexus.common
 
 PageBase {
     id: root
-    title: qsTr("Background visualiser")
+    title: qsTr("Visualizador no plano de fundo")
     isSubPage: true
 
     ColumnLayout {
@@ -17,13 +17,13 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("General")
+            text: qsTr("Geral")
         }
 
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: qsTr("Enable background visualiser")
+            text: qsTr("Ativar visualizador no plano de fundo")
             configNode: root.targetConfig.background.visualiser
             propertyName: "enabled"
             checked: root.targetConfig.background.visualiser.enabled
@@ -36,8 +36,8 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            text: qsTr("Auto-hide visualiser")
-            subtext: qsTr("Hide visualiser when a window is open")
+            text: qsTr("Esconder visualizador automaticamente")
+            subtext: qsTr("Esconder o visualizador quando houver janela aberta")
             configNode: root.targetConfig.background.visualiser
             propertyName: "autoHide"
             checked: root.targetConfig.background.visualiser.autoHide
@@ -51,8 +51,8 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            text: qsTr("Blur background")
-            subtext: qsTr("Blur the wallpaper behind the visualiser")
+            text: qsTr("Desfocar o fundo")
+            subtext: qsTr("Desfocar o wallpaper atrás do visualizador")
             configNode: root.targetConfig.background.visualiser
             propertyName: "blur"
             checked: root.targetConfig.background.visualiser.blur
@@ -67,7 +67,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: qsTr("Renderer")
+            label: qsTr("Renderizador")
             configNode: root.targetConfig.background.visualiser
             propertyName: "renderer"
             menuItems: [
@@ -83,13 +83,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Appearance")
+            text: qsTr("Aparência")
         }
 
         SliderRow {
             first: true
             Layout.fillWidth: true
-            label: qsTr("Rounding")
+            label: qsTr("Arredondamento")
             configNode: root.targetConfig.background.visualiser
             propertyName: "rounding"
             value: root.targetConfig.background.visualiser.rounding / 10.0
@@ -103,7 +103,7 @@ PageBase {
         SliderRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Spacing")
+            label: qsTr("Espaçamento")
             configNode: root.targetConfig.background.visualiser
             propertyName: "spacing"
             value: root.targetConfig.background.visualiser.spacing / 10.0
@@ -118,8 +118,8 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: qsTr("Visualiser bars")
-            subtext: qsTr("Number of bars in the audio visualisers")
+            label: qsTr("Barras do visualizador")
+            subtext: qsTr("Número de barras nos visualizadores de áudio")
             configNode: root.targetConfig.services
             propertyName: "visualiserBars"
             value: root.targetConfig.services.visualiserBars

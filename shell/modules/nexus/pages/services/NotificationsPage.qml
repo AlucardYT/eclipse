@@ -11,11 +11,11 @@ PageBase {
     // Notification fullscreen visibility, ordered to match config::NotifsFullscreen (On, Off)
     readonly property list<MenuItem> notifFullscreenItems: [
         MenuItem {
-            text: Tr.trCtx("On", "show notifications over fullscreen apps")
+            text: Tr.trCtx("Ligado", "show notifications over fullscreen apps")
             icon: "notifications"
         },
         MenuItem {
-            text: Tr.trCtx("Off", "show notifications over fullscreen apps")
+            text: Tr.trCtx("Desligado", "show notifications over fullscreen apps")
             icon: "notifications_off"
         }
     ]
@@ -23,21 +23,21 @@ PageBase {
     // Toast fullscreen visibility, mapped to GlobalConfig.utilities.toasts.fullscreen
     readonly property list<MenuItem> toastFullscreenItems: [
         MenuItem {
-            text: Tr.trCtx("Off", "show toasts over fullscreen apps")
+            text: Tr.trCtx("Desligado", "show toasts over fullscreen apps")
             icon: "notifications_off"
         },
         MenuItem {
-            text: Tr.trCtx("Important", "show toasts over fullscreen apps: important ones only")
+            text: Tr.trCtx("Importante", "show toasts over fullscreen apps: important ones only")
             icon: "priority_high"
         },
         MenuItem {
-            text: Tr.trCtx("On", "show toasts over fullscreen apps")
+            text: Tr.trCtx("Ligado", "show toasts over fullscreen apps")
             icon: "notifications"
         }
     ]
     readonly property list<string> toastFullscreenValues: ["off", "important", "all"]
 
-    title: Tr.tr("Notifications")
+    title: Tr.tr("Notificações")
     isSubPage: true
 
     ColumnLayout {
@@ -49,13 +49,13 @@ PageBase {
         // Notifications
         SectionHeader {
             first: true
-            text: Tr.tr("Notifications")
+            text: Tr.tr("Notificações")
         }
 
         SelectRow {
             first: true
-            label: qsTr("Show in fullscreen")
-            subtext: qsTr("Whether notifications appear over fullscreen apps")
+            label: qsTr("Mostrar em tela cheia")
+            subtext: qsTr("Se as notificações aparecem sobre apps em tela cheia")
             configNode: root.targetConfig.notifs
             propertyName: "fullscreen"
             menuItems: root.notifFullscreenItems
@@ -67,8 +67,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Expire automatically")
-            subtext: qsTr("Dismiss notifications after their timeout")
+            text: qsTr("Expirar automaticamente")
+            subtext: qsTr("Fechar notificações quando o tempo acabar")
             configNode: root.targetConfig.notifs
             propertyName: "expire"
             checked: root.targetConfig.notifs.expire
@@ -79,8 +79,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Open expanded")
-            subtext: qsTr("Show notifications expanded by default")
+            text: qsTr("Abrir expandido")
+            subtext: qsTr("Mostrar notificações expandidas por padrão")
             configNode: root.targetConfig.notifs
             propertyName: "openExpanded"
             checked: root.targetConfig.notifs.openExpanded
@@ -91,8 +91,8 @@ PageBase {
         }
 
         StepperRow {
-            label: qsTr("Default timeout")
-            subtext: qsTr("Time before a notification dismisses (ms)")
+            label: qsTr("Tempo padrão")
+            subtext: qsTr("Tempo até a notificação sumir (ms)")
             configNode: root.targetConfig.notifs
             propertyName: "defaultExpireTimeout"
             value: root.targetConfig.notifs.defaultExpireTimeout
@@ -107,8 +107,8 @@ PageBase {
 
         StepperRow {
             last: true
-            label: qsTr("Group preview count")
-            subtext: qsTr("Notifications shown per group before collapsing")
+            label: qsTr("Quantidade na prévia do grupo")
+            subtext: qsTr("Notificações exibidas por grupo antes de recolher")
             configNode: root.targetConfig.notifs
             propertyName: "groupPreviewNum"
             value: root.targetConfig.notifs.groupPreviewNum
@@ -123,13 +123,13 @@ PageBase {
 
         // Toasts
         SectionHeader {
-            text: Tr.tr("Toasts")
+            text: Tr.tr("Avisos")
         }
 
         SelectRow {
             first: true
-            label: qsTr("Show in fullscreen")
-            subtext: qsTr("Whether toasts appear over fullscreen apps")
+            label: qsTr("Mostrar em tela cheia")
+            subtext: qsTr("Se os avisos aparecem sobre apps em tela cheia")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "fullscreen"
             menuItems: root.toastFullscreenItems
@@ -141,8 +141,8 @@ PageBase {
         }
 
         StepperRow {
-            label: qsTr("Visible toasts")
-            subtext: qsTr("Maximum number of toasts shown at once")
+            label: qsTr("Avisos visíveis")
+            subtext: qsTr("Máximo de avisos exibidos ao mesmo tempo")
             configNode: root.targetConfig.utilities
             propertyName: "maxToasts"
             value: root.targetConfig.utilities.maxToasts
@@ -156,8 +156,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Toast transparency")
-            subtext: qsTr("Apply transparency and blur to toast notifications")
+            text: qsTr("Transparência dos avisos")
+            subtext: qsTr("Aplicar transparência e desfoque nos avisos")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "transparency"
             checked: root.targetConfig.utilities.toasts.transparency
@@ -169,7 +169,7 @@ PageBase {
 
         SliderRow {
             last: true
-            label: qsTr("Base transparency")
+            label: qsTr("Transparência base")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "transparencyBase"
             valueLabel: Math.round(value * 100) + "%"
@@ -183,12 +183,12 @@ PageBase {
 
         // Toast events
         SectionHeader {
-            text: Tr.tr("Toast events")
+            text: Tr.tr("Eventos de aviso")
         }
 
         ToggleRow {
             first: true
-            text: qsTr("Charging changes")
+            text: qsTr("Mudanças no carregamento")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "chargingChanged"
             checked: root.targetConfig.utilities.toasts.chargingChanged
@@ -199,7 +199,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Game mode changes")
+            text: qsTr("Mudanças no modo jogo")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "gameModeChanged"
             checked: root.targetConfig.utilities.toasts.gameModeChanged
@@ -210,7 +210,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Do not disturb changes")
+            text: qsTr("Mudanças no Não perturbe")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "dndChanged"
             checked: root.targetConfig.utilities.toasts.dndChanged
@@ -221,7 +221,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Audio output changes")
+            text: qsTr("Mudanças na saída de áudio")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "audioOutputChanged"
             checked: root.targetConfig.utilities.toasts.audioOutputChanged
@@ -232,7 +232,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Audio input changes")
+            text: qsTr("Mudanças na entrada de áudio")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "audioInputChanged"
             checked: root.targetConfig.utilities.toasts.audioInputChanged
@@ -243,7 +243,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Caps lock changes")
+            text: qsTr("Mudanças no Caps Lock")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "capsLockChanged"
             checked: root.targetConfig.utilities.toasts.capsLockChanged
@@ -254,7 +254,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Num lock changes")
+            text: qsTr("Mudanças no Num Lock")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "numLockChanged"
             checked: root.targetConfig.utilities.toasts.numLockChanged
@@ -265,7 +265,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Keyboard layout changes")
+            text: qsTr("Mudanças no layout do teclado")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "kbLayoutChanged"
             checked: root.targetConfig.utilities.toasts.kbLayoutChanged
@@ -276,7 +276,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("VPN changes")
+            text: qsTr("Mudanças na VPN")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "vpnChanged"
             checked: root.targetConfig.utilities.toasts.vpnChanged
@@ -288,7 +288,7 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: qsTr("Now playing")
+            text: qsTr("Tocando agora")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "nowPlaying"
             checked: root.targetConfig.utilities.toasts.nowPlaying

@@ -61,7 +61,7 @@ Item {
             }
 
             StyledText {
-                text: Tr.tr("This folder is empty")
+                text: Tr.tr("Esta pasta está vazia")
                 color: Colours.palette.m3outline
                 font: Tokens.font.body.builders.large.weight(Font.Medium).build()
             }

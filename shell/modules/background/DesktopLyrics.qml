@@ -288,7 +288,7 @@ Item {
                 }
 
                 StyledText {
-                    text: qsTr("Loading lyrics...")
+                    text: qsTr("Carregando letra...")
                     color: root.safeSecondary
                     font.pointSize: Tokens.font.title.medium.pointSize * root.lyricsScale
                     font.family: Tokens.font.title.medium.family

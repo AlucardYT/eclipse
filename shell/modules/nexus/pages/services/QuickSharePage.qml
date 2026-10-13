@@ -18,14 +18,14 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("Startup")
+            text: qsTr("Inicialização")
         }
 
         ToggleRow {
             first: true
             last: true
-            text: qsTr("Auto-start on launch")
-            subtext: qsTr("Enable Quick Share when the shell starts")
+            text: qsTr("Iniciar junto com o shell")
+            subtext: qsTr("Ativar o Quick Share quando o shell iniciar")
             configNode: root.targetConfig.services
             propertyName: "quickShareAutoStart"
             checked: root.targetConfig.services.quickShareAutoStart
@@ -42,8 +42,8 @@ PageBase {
         ToggleRow {
             first: true
             last: true
-            text: qsTr("Enable Quick Share")
-            subtext: QuickShare.isEnabled ? qsTr("Discoverable by nearby devices") : qsTr("Disabled")
+            text: qsTr("Ativar Quick Share")
+            subtext: QuickShare.isEnabled ? qsTr("Visível para dispositivos próximos") : qsTr("Desativado")
             checked: QuickShare.isEnabled
             onToggled: {
                 QuickShare.setEnabled(checked);

@@ -46,7 +46,7 @@ ColumnLayout {
 
     StyledText {
         Layout.fillWidth: true
-        text: Players.active?.trackArtist || Tr.tr("Unknown artist")
+        text: Players.active?.trackArtist || Tr.tr("Artista desconhecido")
         color: Colours.palette.m3onSurfaceVariant
         font: Tokens.font.title.medium
         elide: Text.ElideRight
@@ -55,7 +55,7 @@ ColumnLayout {
 
     StyledText {
         Layout.fillWidth: true
-        text: Players.active?.trackAlbum || Tr.tr("Unknown album")
+        text: Players.active?.trackAlbum || Tr.tr("Álbum desconhecido")
         color: Colours.palette.m3secondary
         font: Tokens.font.title.medium
         elide: Text.ElideRight

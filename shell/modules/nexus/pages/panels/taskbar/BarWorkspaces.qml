@@ -8,7 +8,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: Tr.tr("Workspaces")
+    title: Tr.tr("Áreas de trabalho")
     isSubPage: true
 
     ColumnLayout {
@@ -19,8 +19,8 @@ PageBase {
 
         StepperRow {
             first: true
-            label: qsTr("Shown")
-            subtext: qsTr("Number of workspaces displayed")
+            label: qsTr("Visível")
+            subtext: qsTr("Número de áreas de trabalho exibidas")
             configNode: root.targetConfig.bar.workspaces
             propertyName: "shown"
             value: root.targetConfig.bar.workspaces.shown
@@ -34,7 +34,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Active indicator")
+            text: qsTr("Indicador de ativo")
             configNode: root.targetConfig.bar.workspaces
             propertyName: "activeIndicator"
             checked: root.targetConfig.bar.workspaces.activeIndicator
@@ -45,7 +45,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Active trail")
+            text: qsTr("Rastro ativo")
             configNode: root.targetConfig.bar.workspaces
             propertyName: "activeTrail"
             checked: root.targetConfig.bar.workspaces.activeTrail
@@ -56,7 +56,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Occupied background")
+            text: qsTr("Fundo das ocupadas")
             configNode: root.targetConfig.bar.workspaces
             propertyName: "occupiedBg"
             checked: root.targetConfig.bar.workspaces.occupiedBg
@@ -68,7 +68,7 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Use material icons for indicators")
+            text: qsTr("Usar ícones Material nos indicadores")
             configNode: root.targetConfig.bar.workspaces
             propertyName: "useIcon"
             checked: root.targetConfig.bar.workspaces.useIcon
@@ -79,8 +79,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Show windows")
-            subtext: qsTr("Show icons of open windows on each workspace")
+            text: qsTr("Mostrar janelas")
+            subtext: qsTr("Mostrar os ícones das janelas abertas em cada área de trabalho")
             configNode: root.targetConfig.bar.workspaces
             propertyName: "showWindows"
             checked: root.targetConfig.bar.workspaces.showWindows
@@ -91,8 +91,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Show unoccupied")
-            subtext: qsTr("Show workspaces that are inactive and empty")
+            text: qsTr("Mostrar vazias")
+            subtext: qsTr("Mostrar áreas de trabalho inativas e vazias")
             configNode: root.targetConfig.bar.workspaces
             propertyName: "showUnoccupied"
             checked: root.targetConfig.bar.workspaces.showUnoccupied
@@ -104,7 +104,7 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: qsTr("Windows on special workspaces")
+            text: qsTr("Janelas em áreas de trabalho especiais")
             configNode: root.targetConfig.bar.workspaces
             propertyName: "showWindowsOnSpecialWorkspaces"
             checked: root.targetConfig.bar.workspaces.showWindowsOnSpecialWorkspaces
@@ -115,8 +115,8 @@ PageBase {
         }
 
         StepperRow {
-            label: qsTr("Max window icons")
-            subtext: qsTr("Maximum number of window icons shown per workspace")
+            label: qsTr("Máximo de ícones de janela")
+            subtext: qsTr("Máximo de ícones de janela por área de trabalho")
             configNode: root.targetConfig.bar.workspaces
             propertyName: "maxWindowIcons"
             value: root.targetConfig.bar.workspaces.maxWindowIcons

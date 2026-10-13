@@ -452,14 +452,14 @@ Item {
 
         StyledText {
             Layout.alignment: Qt.AlignHCenter
-            text: qsTr("PLAY DINO RUNNER")
+            text: qsTr("JOGAR DINO RUNNER")
             color: Colours.palette.m3primary
             font: Tokens.font.title.builders.small.weight(Font.Bold).build()
         }
 
         StyledText {
             Layout.alignment: Qt.AlignHCenter
-            text: qsTr("Press Space to Start, Down to Duck")
+            text: qsTr("Espaço para começar, seta para baixo para abaixar")
             color: Colours.palette.m3outline
             font: Tokens.font.body.small
         }
@@ -481,7 +481,7 @@ Item {
 
         StyledText {
             Layout.alignment: Qt.AlignHCenter
-            text: qsTr("Score: %1").arg(score)
+            text: qsTr("Pontos: %1").arg(score)
             color: Colours.palette.m3outline
             font: Tokens.font.body.medium
         }

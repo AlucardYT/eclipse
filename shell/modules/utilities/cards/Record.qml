@@ -65,14 +65,14 @@ StyledRect {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Tr.tr("Screen recorder")
+                    text: Tr.tr("Gravador de tela")
                     font: Tokens.font.body.medium
                     elide: Text.ElideRight
                 }
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Recorder.paused ? Tr.trCtx("Paused", "recorder state") : Recorder.running ? Tr.trCtx("Running...", "recorder state") : Tr.trCtx("Ready", "recorder state")
+                    text: Recorder.paused ? Tr.trCtx("Pausado", "recorder state") : Recorder.running ? Tr.trCtx("Executando...", "recorder state") : Tr.trCtx("Pronto", "recorder state")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     elide: Text.ElideRight
@@ -89,26 +89,26 @@ StyledRect {
                 menuItems: [
                     MenuItem {
                         icon: "fullscreen"
-                        text: Tr.tr("Record fullscreen")
-                        activeText: Tr.trCtx("Fullscreen", "recording mode")
+                        text: Tr.tr("Gravar tela inteira")
+                        activeText: Tr.trCtx("Tela cheia", "recording mode")
                         onClicked: Recorder.start()
                     },
                     MenuItem {
                         icon: "screenshot_region"
-                        text: Tr.tr("Record region")
-                        activeText: Tr.trCtx("Region", "recording mode")
+                        text: Tr.tr("Gravar região")
+                        activeText: Tr.trCtx("Região", "recording mode")
                         onClicked: Recorder.start(["-r"])
                     },
                     MenuItem {
                         icon: "select_to_speak"
-                        text: Tr.tr("Record fullscreen with sound")
-                        activeText: Tr.trCtx("Fullscreen", "recording mode")
+                        text: Tr.tr("Gravar tela inteira com som")
+                        activeText: Tr.trCtx("Tela cheia", "recording mode")
                         onClicked: Recorder.start(["-s"])
                     },
                     MenuItem {
                         icon: "volume_up"
-                        text: Tr.tr("Record region with sound")
-                        activeText: Tr.trCtx("Region", "recording mode")
+                        text: Tr.tr("Gravar região com som")
+                        activeText: Tr.trCtx("Região", "recording mode")
                         onClicked: Recorder.start(["-sr"])
                     }
                 ]
@@ -198,7 +198,7 @@ StyledRect {
 
                     anchors.centerIn: parent
                     animate: true
-                    text: Recorder.paused ? Tr.trCtx("PAUSED", "recording status") : Tr.trCtx("REC", "recording status")
+                    text: Recorder.paused ? Tr.trCtx("PAUSADO", "recording status") : Tr.trCtx("GRAV", "recording status")
                     color: Recorder.paused ? Colours.palette.m3onTertiary : Colours.palette.m3onError
                     font: Tokens.font.mono.small
                 }
@@ -243,7 +243,7 @@ StyledRect {
                         time = `${mins}:${secs}`;
 
                     // TRANSLATORS: %1 = elapsed recording duration, e.g. 01:23
-                    return Tr.tr("Recording for %1").arg(time);
+                    return Tr.tr("Gravando há %1").arg(time);
                 }
                 font: Tokens.font.body.medium
                 elide: Text.ElideMiddle

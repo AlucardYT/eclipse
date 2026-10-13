@@ -14,7 +14,7 @@ PageBase {
     // Temperature units (there must be one for each value of the TemperatureUnit enum)
     readonly property list<MenuItem> tempItems: [
         MenuItem {
-            text: Tr.tr("Auto")
+            text: Tr.tr("Automático")
             value: TemperatureUnit.Auto
         },
         MenuItem {
@@ -34,7 +34,7 @@ PageBase {
     // Data size units (there must be one for each value of the DataUnit enum)
     readonly property list<MenuItem> dataItems: [
         MenuItem {
-            text: Tr.tr("Binary (KiB, MiB)")
+            text: Tr.tr("Binário (KiB, MiB)")
             value: DataUnit.Binary
         },
         MenuItem {
@@ -46,20 +46,20 @@ PageBase {
     // Clock formats (there must be one for each value of the ClockFormat enum)
     readonly property list<MenuItem> clockItems: [
         MenuItem {
-            text: Tr.tr("Auto")
+            text: Tr.tr("Automático")
             value: ClockFormat.Auto
         },
         MenuItem {
-            text: Tr.tr("12-hour")
+            text: Tr.tr("12 horas")
             value: ClockFormat.TwelveHour
         },
         MenuItem {
-            text: Tr.tr("24-hour")
+            text: Tr.tr("24 horas")
             value: ClockFormat.TwentyFourHour
         }
     ]
 
-    title: Tr.tr("Language & region")
+    title: Tr.tr("Idioma e região")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -70,14 +70,14 @@ PageBase {
         // Language
         SectionHeader {
             first: true
-            text: Tr.tr("Language")
+            text: Tr.tr("Idioma")
         }
 
         SelectRow {
             first: true
             last: true
-            label: Tr.tr("UI language")
-            subtext: Tr.tr("The language used in the shell UI")
+            label: Tr.tr("Idioma da interface")
+            subtext: Tr.tr("O idioma da interface do shell")
             active: menuItems.find(i => i.modelData === Tr.language) ?? autoLang
             onSelected: item => {
                 Tr.language = item.modelData ?? ""; // qmllint disable missing-property
@@ -88,7 +88,7 @@ PageBase {
             MenuItem {
                 id: autoLang
 
-                text: Tr.tr("Auto")
+                text: Tr.tr("Automático")
             }
 
             Variants {
@@ -109,7 +109,7 @@ PageBase {
 
         // Weather
         SectionHeader {
-            text: Tr.tr("Weather")
+            text: Tr.tr("Clima")
         }
 
         // Placeholder until the map-based location picker lands
@@ -135,7 +135,7 @@ PageBase {
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Tr.tr("Location picker coming soon")
+                    text: Tr.tr("Seletor de localização em breve")
                     color: Colours.palette.m3outlineVariant
                     font: Tokens.font.title.small
                 }
@@ -144,7 +144,7 @@ PageBase {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
-                    text: Tr.tr("Choose your weather location on a map in a future update")
+                    text: Tr.tr("Escolha sua localização do clima num mapa em uma atualização futura")
                     color: Colours.palette.m3outlineVariant
                     font: Tokens.font.body.small
                 }
@@ -153,21 +153,21 @@ PageBase {
 
         // Units
         SectionHeader {
-            text: Tr.tr("Units")
+            text: Tr.tr("Unidades")
         }
 
         SelectRow {
             first: true
-            label: Tr.tr("Temperature")
-            subtext: Tr.tr("Units for weather temperatures")
+            label: Tr.tr("Temperatura")
+            subtext: Tr.tr("Unidade da temperatura do clima")
             menuItems: root.tempItems
             active: root.tempItems.find(i => i.value === GlobalConfig.services.weatherUnits)
             onSelected: item => GlobalConfig.services.weatherUnits = item.value
         }
 
         SelectRow {
-            label: Tr.tr("System temperatures")
-            subtext: Tr.tr("Units for CPU and GPU temperatures")
+            label: Tr.tr("Temperaturas do sistema")
+            subtext: Tr.tr("Unidade das temperaturas de CPU e GPU")
             menuItems: root.tempItems
             active: root.tempItems.find(i => i.value === GlobalConfig.services.sensorUnits)
             onSelected: item => GlobalConfig.services.sensorUnits = item.value
@@ -175,8 +175,8 @@ PageBase {
 
         SelectRow {
             last: true
-            label: Tr.tr("Data sizes")
-            subtext: Tr.tr("Units for data sizes and network speeds")
+            label: Tr.tr("Tamanhos de dados")
+            subtext: Tr.tr("Unidade de tamanhos de dados e velocidade de rede")
             menuItems: root.dataItems
             active: root.dataItems.find(i => i.value === GlobalConfig.services.dataUnits)
             onSelected: item => GlobalConfig.services.dataUnits = item.value
@@ -184,14 +184,14 @@ PageBase {
 
         // Time & date
         SectionHeader {
-            text: Tr.tr("Time & date")
+            text: Tr.tr("Data e hora")
         }
 
         SelectRow {
             first: true
             last: true
-            label: Tr.tr("Clock format")
-            subtext: Tr.tr("How times are shown across the shell")
+            label: Tr.tr("Formato do relógio")
+            subtext: Tr.tr("Como os horários aparecem no shell")
             menuOnTop: true
             menuItems: root.clockItems
             active: root.clockItems.find(i => i.value === GlobalConfig.services.clockFormat)

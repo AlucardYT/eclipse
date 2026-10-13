@@ -51,7 +51,7 @@ PageBase {
         });
     }
 
-    title: Tr.tr("Add network")
+    title: Tr.tr("Adicionar rede")
     isSubPage: true
 
     ColumnLayout {
@@ -76,7 +76,7 @@ PageBase {
         StyledText {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.extraSmall
-            text: Tr.tr("Enter the details below to manually connect to a network.")
+            text: Tr.tr("Preencha os dados abaixo para conectar a uma rede manualmente.")
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.small
             wrapMode: Text.WordWrap
@@ -88,11 +88,11 @@ PageBase {
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.extraSmall
             // TRANSLATORS: SSID is a protocol term, leave it untranslated
-            placeholderText: Tr.tr("Network name (SSID)")
+            placeholderText: Tr.tr("Nome da rede (SSID)")
             // TRANSLATORS: sample network name, translate the e.g. but the name is a placeholder
-            supportingText: Tr.tr("e.g. MyHiddenNetwork")
+            supportingText: Tr.tr("ex.: MinhaRedeOculta")
             leadingIcon: "wifi"
-            errorText: Tr.tr("Network name is required")
+            errorText: Tr.tr("O nome da rede é obrigatório")
             inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
 
             onAccepted: root.secured ? passwordField.forceActiveFocus() : root.submit()
@@ -102,8 +102,8 @@ PageBase {
             id: hiddenToggle
 
             first: true
-            text: Tr.tr("Hidden network")
-            subtext: Tr.tr("Actively probe for a network that doesn't broadcast its name")
+            text: Tr.tr("Rede oculta")
+            subtext: Tr.tr("Procura ativamente uma rede que não divulga o nome")
             checked: true
         }
 
@@ -112,22 +112,22 @@ PageBase {
 
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             last: !root.secured
-            label: Tr.tr("Security")
+            label: Tr.tr("Segurança")
             // TRANSLATORS: WPA/WPA2/WPA3 are protocol names, leave them untranslated
-            fallbackText: Tr.tr("WPA/WPA2/WPA3 Personal")
+            fallbackText: Tr.tr("WPA/WPA2/WPA3 Pessoal")
             fallbackIcon: "lock"
 
             menuItems: [
                 MenuItem {
                     icon: "lock"
                     // TRANSLATORS: WPA/WPA2/WPA3 are protocol names, leave them untranslated
-                    text: Tr.tr("WPA/WPA2/WPA3 Personal")
+                    text: Tr.tr("WPA/WPA2/WPA3 Pessoal")
                 },
                 MenuItem {
                     id: noneItem
 
                     icon: "lock_open"
-                    text: Tr.trCtx("None (open)", "wifi security type")
+                    text: Tr.trCtx("Nenhuma (aberta)", "wifi security type")
                 }
             ]
 
@@ -175,12 +175,12 @@ PageBase {
                 anchors.right: parent.right
 
                 enabled: root.secured
-                placeholderText: Tr.tr("Password")
+                placeholderText: Tr.tr("Senha")
                 leadingIcon: "key"
                 echoMode: TextInput.Password
                 // TRANSLATORS: WPA is a protocol name, leave it untranslated
-                supportingText: Tr.tr("WPA passwords are at least 8 characters")
-                errorText: root.failed ? Tr.tr("Connection failed — check the password") : Tr.tr("Password must be at least 8 characters")
+                supportingText: Tr.tr("Senhas WPA têm pelo menos 8 caracteres")
+                errorText: root.failed ? Tr.tr("Falha na conexão: confira a senha") : Tr.tr("A senha precisa ter pelo menos 8 caracteres")
 
                 onAccepted: root.submit()
             }
@@ -196,7 +196,7 @@ PageBase {
                 isRound: true
                 horizontalPadding: Tokens.padding.extraLarge
                 type: TextButton.Tonal
-                text: Tr.trCtx("Cancel", "button")
+                text: Tr.trCtx("Cancelar", "button")
                 onClicked: root.nState.closeSubPage()
             }
 
@@ -222,7 +222,7 @@ PageBase {
                 TextMetrics {
                     id: connectMetrics
 
-                    text: Tr.tr("Connect")
+                    text: Tr.tr("Conectar")
                     font: connectBtn.font
                 }
 

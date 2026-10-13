@@ -58,7 +58,7 @@ Item {
                 return Colours.palette.m3onSurface;
             }
 
-            text: root.math.length > 0 ? (Qalculator.result ? Tr.trMarked(Qalculator.result) : Tr.tr("Calculating...")) : Tr.tr("Type an expression to calculate")
+            text: root.math.length > 0 ? (Qalculator.result ? Tr.trMarked(Qalculator.result) : Tr.tr("Calculando...")) : Tr.tr("Digite uma expressão para calcular")
             elide: Text.ElideLeft
 
             Layout.fillWidth: true
@@ -93,7 +93,7 @@ Item {
                 anchors.right: icon.left
                 anchors.rightMargin: Tokens.spacing.small
 
-                text: Tr.tr("Open in calculator")
+                text: Tr.tr("Abrir na calculadora")
                 color: Colours.palette.m3onTertiary
                 font: Tokens.font.label.medium
 

@@ -37,7 +37,7 @@ PageBase {
 
             ToggleRow {
                 last: true
-                text: qsTr("Mute")
+                text: qsTr("Silenciar")
                 checked: Wallpapers.weSilent
                 onToggled: Wallpapers.weSilent = checked
             }

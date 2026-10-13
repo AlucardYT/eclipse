@@ -11,15 +11,15 @@ PageBase {
     title: qsTr("Picture in Picture")
 
     readonly property list<MenuItem> positionItems: [
-        MenuItem { text: qsTr("Top left") },
-        MenuItem { text: qsTr("Top center") },
-        MenuItem { text: qsTr("Top right") },
-        MenuItem { text: qsTr("Middle left") },
-        MenuItem { text: qsTr("Middle center") },
-        MenuItem { text: qsTr("Middle right") },
-        MenuItem { text: qsTr("Bottom left") },
-        MenuItem { text: qsTr("Bottom center") },
-        MenuItem { text: qsTr("Bottom right") }
+        MenuItem { text: qsTr("Em cima à esquerda") },
+        MenuItem { text: qsTr("Em cima no centro") },
+        MenuItem { text: qsTr("Em cima à direita") },
+        MenuItem { text: qsTr("Meio à esquerda") },
+        MenuItem { text: qsTr("Meio no centro") },
+        MenuItem { text: qsTr("Meio à direita") },
+        MenuItem { text: qsTr("Embaixo à esquerda") },
+        MenuItem { text: qsTr("Embaixo no centro") },
+        MenuItem { text: qsTr("Embaixo à direita") }
     ]
 
     function getPositionIndex(): int {
@@ -47,13 +47,13 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("Behavior")
+            text: qsTr("Comportamento")
         }
 
         SelectRow {
             first: true
-            label: qsTr("Position")
-            subtext: qsTr("Anchor quadrant for Picture in Picture windows")
+            label: qsTr("Posição")
+            subtext: qsTr("Canto de ancoragem das janelas Picture in Picture")
             configNode: root.targetConfig.services
             propertyName: "pipPosition"
             menuItems: root.positionItems
@@ -67,8 +67,8 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             last: true
-            text: qsTr("Follow active focus")
-            subtext: qsTr("Automatically warp PiP to the active monitor and workspace")
+            text: qsTr("Seguir o foco ativo")
+            subtext: qsTr("Mover o PiP automaticamente para o monitor e área de trabalho ativos")
             configNode: root.targetConfig.services
             propertyName: "pipFollowFocus"
             checked: root.targetConfig.services.pipFollowFocus

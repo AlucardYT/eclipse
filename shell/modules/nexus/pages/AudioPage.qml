@@ -13,7 +13,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: Tr.tr("Audio")
+    title: Tr.tr("Áudio")
 
     function addApp() {
         let appName = silenceAppInput.text.trim();
@@ -38,7 +38,7 @@ PageBase {
         SliderRow {
             first: true
             icon: Icons.getVolumeIcon(Audio.volume, Audio.muted)
-            label: Tr.trCtx("Output", "audio output")
+            label: Tr.trCtx("Saída", "audio output")
             valueLabel: Strings.percentOne(value)
             value: Audio.volume
             enabled: !Audio.muted
@@ -47,7 +47,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.trCtx("Muted", "audio output muted")
+            text: Tr.trCtx("Silenciado", "audio output muted")
             checked: Audio.muted
             onToggled: Audio.setStreamMuted(Audio.sink, checked)
         }
@@ -57,7 +57,7 @@ PageBase {
             currentId: Audio.sink?.id ?? -1
             iconName: "speaker"
             placeholderIcon: "speaker"
-            placeholderText: Tr.trCtx("No output devices", "no audio outputs")
+            placeholderText: Tr.trCtx("Nenhum dispositivo de saída", "no audio outputs")
             onSelected: node => Audio.setAudioSink(node)
         }
 
@@ -66,7 +66,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.large - parent.spacing
             first: true
             icon: Icons.getMicVolumeIcon(Audio.sourceVolume, Audio.sourceMuted)
-            label: Tr.trCtx("Input", "audio input")
+            label: Tr.trCtx("Entrada", "audio input")
             valueLabel: Strings.percentOne(value)
             value: Audio.sourceVolume
             enabled: !Audio.sourceMuted
@@ -75,7 +75,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.trCtx("Muted", "audio input muted")
+            text: Tr.trCtx("Silenciado", "audio input muted")
             checked: Audio.sourceMuted
             onToggled: Audio.setStreamMuted(Audio.source, checked)
         }
@@ -85,7 +85,7 @@ PageBase {
             currentId: Audio.source?.id ?? -1
             iconName: "mic"
             placeholderIcon: "mic_off"
-            placeholderText: Tr.trCtx("No input devices", "no audio inputs")
+            placeholderText: Tr.trCtx("Nenhum dispositivo de entrada", "no audio inputs")
             onSelected: node => Audio.setAudioSource(node)
         }
 
@@ -96,8 +96,8 @@ PageBase {
             last: true
 
             icon: "tune"
-            text: Tr.tr("App volumes")
-            subtext: Audio.streams.length === 0 ? Tr.tr("No apps playing audio") : Tr.trN("%n app playing audio", "%n apps playing audio", Audio.streams.length)
+            text: Tr.tr("Volume por app")
+            subtext: Audio.streams.length === 0 ? Tr.tr("Nenhum app tocando áudio") : Tr.trN("%n app tocando áudio", "%n apps tocando áudio", Audio.streams.length)
             onClicked: root.nState.openSubPage(1)
         }
 
@@ -105,7 +105,7 @@ PageBase {
         StyledText {
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.large - parent.spacing
-            text: qsTr("Sound effects")
+            text: qsTr("Efeitos sonoros")
             font: Tokens.font.body.small
             color: Colours.palette.m3primary
         }
@@ -113,7 +113,7 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             first: true
-            text: qsTr("Enable sound effects")
+            text: qsTr("Ativar efeitos sonoros")
             checked: GlobalConfig.audio.sounds.enabled
             onToggled: GlobalConfig.audio.sounds.enabled = checked
         }
@@ -121,7 +121,7 @@ PageBase {
         SliderRow {
             Layout.fillWidth: true
             icon: "volume_up"
-            label: qsTr("SFX Volume")
+            label: qsTr("Volume dos efeitos")
             valueLabel: Math.round(value * 100) + "%"
             value: GlobalConfig.audio.sounds.sfxVolume
             enabled: GlobalConfig.audio.sounds.enabled
@@ -132,7 +132,7 @@ PageBase {
         SliderRow {
             Layout.fillWidth: true
             icon: "notifications"
-            label: qsTr("Notification Volume")
+            label: qsTr("Volume das notificações")
             valueLabel: Math.round(value * 100) + "%"
             value: GlobalConfig.audio.sounds.notificationVolume
             enabled: GlobalConfig.audio.sounds.enabled
@@ -142,7 +142,7 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Camera click")
+            text: qsTr("Clique de câmera")
             checked: GlobalConfig.audio.sounds.cameraClick
             enabled: GlobalConfig.audio.sounds.enabled
             onToggled: GlobalConfig.audio.sounds.cameraClick = checked
@@ -150,7 +150,7 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Charging started")
+            text: qsTr("Carregamento iniciado")
             checked: GlobalConfig.audio.sounds.chargingStarted
             enabled: GlobalConfig.audio.sounds.enabled
             onToggled: GlobalConfig.audio.sounds.chargingStarted = checked
@@ -158,7 +158,7 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Volume tick")
+            text: qsTr("Som do volume")
             checked: GlobalConfig.audio.sounds.effectTick
             enabled: GlobalConfig.audio.sounds.enabled
             onToggled: GlobalConfig.audio.sounds.effectTick = checked
@@ -166,7 +166,7 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Screen lock")
+            text: qsTr("Bloqueio de tela")
             checked: GlobalConfig.audio.sounds.lock
             enabled: GlobalConfig.audio.sounds.enabled
             onToggled: GlobalConfig.audio.sounds.lock = checked
@@ -174,7 +174,7 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Screen unlock")
+            text: qsTr("Desbloqueio de tela")
             checked: GlobalConfig.audio.sounds.unlock
             enabled: GlobalConfig.audio.sounds.enabled
             onToggled: GlobalConfig.audio.sounds.unlock = checked
@@ -182,7 +182,7 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Low battery")
+            text: qsTr("Bateria fraca")
             checked: GlobalConfig.audio.sounds.lowBattery
             enabled: GlobalConfig.audio.sounds.enabled
             onToggled: GlobalConfig.audio.sounds.lowBattery = checked
@@ -191,7 +191,7 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             last: true
-            text: qsTr("Screen record")
+            text: qsTr("Gravação de tela")
             checked: GlobalConfig.audio.sounds.screenRecord
             enabled: GlobalConfig.audio.sounds.enabled
             onToggled: GlobalConfig.audio.sounds.screenRecord = checked
@@ -201,7 +201,7 @@ PageBase {
         StyledText {
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.large - parent.spacing
-            text: qsTr("Notification silencing")
+            text: qsTr("Silenciar notificações")
             font: Tokens.font.body.small
             color: Colours.palette.m3primary
         }
@@ -210,7 +210,7 @@ PageBase {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.small
             Layout.bottomMargin: Tokens.spacing.medium
-            text: qsTr("Mute notification sounds for specific apps")
+            text: qsTr("Silenciar o som de notificações de apps específicos")
             color: Colours.palette.m3outline
             font: Tokens.font.body.small
             wrapMode: Text.WordWrap
@@ -228,7 +228,7 @@ PageBase {
             }
 
             IconTextButton {
-                text: qsTr("Add")
+                text: qsTr("Adicionar")
                 icon: "add"
                 onClicked: root.addApp()
             }

@@ -101,13 +101,13 @@ Item {
                             id: tabRepeater
                             model: {
                                 var tabs = [
-                                    { id: "notifications", label: qsTr("Notifications"), icon: "notifications" }
+                                    { id: "notifications", label: qsTr("Notificações"), icon: "notifications" }
                                 ];
                                 if (root.aiAvailable) {
-                                    tabs.push({ id: "ai", label: qsTr("AI Assistant"), icon: "smart_toy" });
+                                    tabs.push({ id: "ai", label: qsTr("Assistente de IA"), icon: "smart_toy" });
                                 }
                                 if (GlobalConfig.sidebar.showNews !== false) {
-                                    tabs.push({ id: "news", label: qsTr("News"), icon: "newspaper" });
+                                    tabs.push({ id: "news", label: qsTr("Notícias"), icon: "newspaper" });
                                 }
                                 return tabs;
                             }

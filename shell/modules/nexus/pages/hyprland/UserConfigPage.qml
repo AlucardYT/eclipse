@@ -8,7 +8,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: qsTr("User configuration")
+    title: qsTr("Configuração do usuário")
     isSubPage: true
 
     ColumnLayout {
@@ -24,14 +24,14 @@ PageBase {
 
         StyledText {
             Layout.alignment: Qt.AlignHCenter
-            text: qsTr("Page under construction")
+            text: qsTr("Página em construção")
             color: Colours.palette.m3outlineVariant
             font: Tokens.font.title.large
         }
 
         StyledText {
             Layout.alignment: Qt.AlignHCenter
-            text: qsTr("This page will be available in a future update.")
+            text: qsTr("Esta página estará disponível numa atualização futura.")
             color: Colours.palette.m3outlineVariant
             font: Tokens.font.body.large
         }

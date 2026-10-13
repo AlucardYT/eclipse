@@ -15,27 +15,27 @@ Item {
     readonly property string msg: {
         // Errors
         if (pam.fprint.state === Pam.Error)
-            return Tr.tr("FP ERROR: %1").arg(pam.fprint.message);
+            return Tr.tr("ERRO DE DIGITAL: %1").arg(pam.fprint.message);
         if (pam.howdy.state === Pam.Error)
-            return Tr.tr("FACE ERROR: %1").arg(pam.howdy.message);
+            return Tr.tr("ERRO DE ROSTO: %1").arg(pam.howdy.message);
         if (pam.state === Pam.Error)
-            return Tr.tr("PW ERROR: %1").arg(pam.passwd.message);
+            return Tr.tr("ERRO DE SENHA: %1").arg(pam.passwd.message);
 
         // Fprint/howdy fail
         if (pam.state !== Pam.MaxTries) {
             if (pam.fprint.state === Pam.Failed)
                 // TRANSLATORS: %1 = attempts used so far, %2 = maximum attempts allowed
-                return Tr.tr("Fingerprint not recognised (%1/%2). Please try again or use password.").arg(pam.fprint.tries).arg(GlobalConfig.lock.maxFprintTries);
+                return Tr.tr("Digital não reconhecida (%1/%2). Tente de novo ou use a senha.").arg(pam.fprint.tries).arg(GlobalConfig.lock.maxFprintTries);
             if (pam.howdy.state === Pam.Failed)
                 // TRANSLATORS: %1 = attempts used so far, %2 = maximum attempts allowed
-                return Tr.tr("Face not recognised (%1/%2). Please try again or use password.").arg(pam.howdy.tries).arg(GlobalConfig.lock.maxHowdyTries);
+                return Tr.tr("Rosto não reconhecido (%1/%2). Tente de novo ou use a senha.").arg(pam.howdy.tries).arg(GlobalConfig.lock.maxHowdyTries);
         } else {
             if (pam.fprint.state === Pam.Failed)
                 // TRANSLATORS: %1 = attempts used so far, %2 = maximum attempts allowed
-                return Tr.tr("Fingerprint not recognised (%1/%2). Please try again.").arg(pam.fprint.tries).arg(GlobalConfig.lock.maxFprintTries);
+                return Tr.tr("Digital não reconhecida (%1/%2). Tente de novo.").arg(pam.fprint.tries).arg(GlobalConfig.lock.maxFprintTries);
             if (pam.howdy.state === Pam.Failed)
                 // TRANSLATORS: %1 = attempts used so far, %2 = maximum attempts allowed
-                return Tr.tr("Face not recognised (%1/%2). Please try again.").arg(pam.howdy.tries).arg(GlobalConfig.lock.maxHowdyTries);
+                return Tr.tr("Rosto não reconhecido (%1/%2). Tente de novo.").arg(pam.howdy.tries).arg(GlobalConfig.lock.maxHowdyTries);
         }
 
         if (pam.lockMessage) // Password max tries message
@@ -44,26 +44,26 @@ Item {
         // Password fail
         if (pam.state === Pam.Failed) {
             if (pam.fprint.available && pam.fprint.state !== Pam.MaxTries)
-                return Tr.tr("Incorrect password. Please try again or use fingerprint.");
+                return Tr.tr("Senha incorreta. Tente de novo ou use a digital.");
             if (pam.howdy.available && pam.howdy.state !== Pam.MaxTries)
-                return Tr.tr("Incorrect password. Please try again or use face.");
-            return Tr.tr("Incorrect password. Please try again.");
+                return Tr.tr("Senha incorreta. Tente de novo ou use o rosto.");
+            return Tr.tr("Senha incorreta. Tente de novo.");
         }
 
         // Maxed out
         if (pam.state === Pam.MaxTries) {
             if (pam.fprint.available && pam.fprint.state !== Pam.MaxTries)
-                return Tr.tr("Maximum password attempts reached. Please use fingerprint.");
+                return Tr.tr("Limite de tentativas de senha atingido. Use a digital.");
             if (pam.howdy.available && pam.howdy.state !== Pam.MaxTries)
-                return Tr.tr("Maximum password attempts reached. Please use face.");
+                return Tr.tr("Limite de tentativas de senha atingido. Use o rosto.");
             if (pam.fprint.available || pam.howdy.available)
-                return Tr.tr("Maximum attempts for all authentication methods reached.");
-            return Tr.tr("Maximum password attempts reached.");
+                return Tr.tr("Limite de tentativas atingido em todos os métodos de autenticação.");
+            return Tr.tr("Limite de tentativas de senha atingido.");
         }
         if (pam.fprint.state === Pam.MaxTries)
-            return Tr.tr("Maximum fingerprint attempts reached. Please use password.");
+            return Tr.tr("Limite de tentativas com a digital atingido. Use a senha.");
         if (pam.howdy.state === Pam.MaxTries)
-            return Tr.tr("Maximum face attempts reached. Please use password.");
+            return Tr.tr("Limite de tentativas com o rosto atingido. Use a senha.");
 
         return "";
     }
@@ -72,23 +72,23 @@ Item {
         if (Hypr.kbLayout !== Hypr.defaultKbLayout) {
             if (Hypr.capsLock && Hypr.numLock)
                 // TRANSLATORS: %1 = the active keyboard layout name, e.g. "English (US)"
-                return Tr.tr("Caps lock and Num lock are ON.\nKeyboard layout: %1").arg(Hypr.kbLayoutFull);
+                return Tr.tr("Caps Lock e Num Lock estão ATIVADOS.\nLayout do teclado: %1").arg(Hypr.kbLayoutFull);
             if (Hypr.capsLock)
                 // TRANSLATORS: %1 = the active keyboard layout name, e.g. "English (US)"
-                return Tr.tr("Caps lock is ON. Keyboard layout: %1").arg(Hypr.kbLayoutFull);
+                return Tr.tr("Caps Lock está ATIVADO. Layout do teclado: %1").arg(Hypr.kbLayoutFull);
             if (Hypr.numLock)
                 // TRANSLATORS: %1 = the active keyboard layout name, e.g. "English (US)"
-                return Tr.tr("Num lock is ON. Keyboard layout: %1").arg(Hypr.kbLayoutFull);
+                return Tr.tr("Num Lock está ATIVADO. Layout do teclado: %1").arg(Hypr.kbLayoutFull);
             // TRANSLATORS: %1 = the active keyboard layout name, e.g. "English (US)"
-            return Tr.tr("Keyboard layout: %1").arg(Hypr.kbLayoutFull);
+            return Tr.tr("Layout do teclado: %1").arg(Hypr.kbLayoutFull);
         }
 
         if (Hypr.capsLock && Hypr.numLock)
-            return Tr.tr("Caps lock and Num lock are ON.");
+            return Tr.tr("Caps Lock e Num Lock estão ATIVADOS.");
         if (Hypr.capsLock)
-            return Tr.tr("Caps lock is ON.");
+            return Tr.tr("Caps Lock está ATIVADO.");
         if (Hypr.numLock)
-            return Tr.tr("Num lock is ON.");
+            return Tr.tr("Num Lock está ATIVADO.");
 
         return "";
     }

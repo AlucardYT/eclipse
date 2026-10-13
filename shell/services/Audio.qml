@@ -102,9 +102,9 @@ Singleton {
 
     function getStreamName(stream: PwNode): string {
         if (!stream)
-            return Tr.trCtx("Unknown", "unknown audio stream");
+            return Tr.trCtx("Desconhecido", "unknown audio stream");
         // Try application name first, then description, then name
-        return stream.properties["application.name"] || stream.description || stream.name || Tr.trCtx("Unknown application", "unknown application audio stream");
+        return stream.properties["application.name"] || stream.description || stream.name || Tr.trCtx("App desconhecido", "unknown application audio stream");
     }
 
     function playSound(sfx: SoundEffect, setting: bool): void {
@@ -137,6 +137,17 @@ Singleton {
 
     function playUnlock(): void {
         playSound(sfxUnlock, GlobalConfig.audio.sounds.unlock);
+    }
+
+    // Sons do primeiro boot (independem dos toggles de som do caelestia)
+    function playStartup(): void {
+        if (ShellExtras.introSound)
+            sfxStartup.play();
+    }
+
+    function playBootUnlock(): void {
+        if (ShellExtras.introSound)
+            sfxBootUnlock.play();
     }
 
     function playLowBattery(): void {
@@ -176,10 +187,10 @@ Singleton {
         if (!sink?.ready)
             return;
 
-        const newSinkName = sink.description || sink.name || Tr.trCtx("Unknown device", "unknown audio device");
+        const newSinkName = sink.description || sink.name || Tr.trCtx("Dispositivo desconhecido", "unknown audio device");
 
         if (previousSinkName && previousSinkName !== newSinkName && GlobalConfig.utilities.toasts.audioOutputChanged)
-            Toaster.toast(Tr.tr("Audio output changed"), Tr.tr("Now using: %1").arg(newSinkName), "volume_up");
+            Toaster.toast(Tr.tr("Saída de áudio alterada"), Tr.tr("Usando agora: %1").arg(newSinkName), "volume_up");
 
         previousSinkName = newSinkName;
     }
@@ -188,10 +199,10 @@ Singleton {
         if (!source?.ready)
             return;
 
-        const newSourceName = source.description || source.name || Tr.trCtx("Unknown device", "unknown audio device");
+        const newSourceName = source.description || source.name || Tr.trCtx("Dispositivo desconhecido", "unknown audio device");
 
         if (previousSourceName && previousSourceName !== newSourceName && GlobalConfig.utilities.toasts.audioInputChanged)
-            Toaster.toast(Tr.tr("Audio input changed"), Tr.tr("Now using: %1").arg(newSourceName), "mic");
+            Toaster.toast(Tr.tr("Entrada de áudio alterada"), Tr.tr("Usando agora: %1").arg(newSourceName), "mic");
 
         previousSourceName = newSourceName;
     }
@@ -200,8 +211,8 @@ Singleton {
     // lazily-loaded singleton is created, so onValuesChanged would never fire.
     Component.onCompleted: {
         refreshNodes();
-        previousSinkName = sink?.description || sink?.name || Tr.trCtx("Unknown device", "unknown audio device");
-        previousSourceName = source?.description || source?.name || Tr.trCtx("Unknown device", "unknown audio device");
+        previousSinkName = sink?.description || sink?.name || Tr.trCtx("Dispositivo desconhecido", "unknown audio device");
+        previousSourceName = source?.description || source?.name || Tr.trCtx("Dispositivo desconhecido", "unknown audio device");
     }
 
     Connections {
@@ -260,15 +271,29 @@ Singleton {
     SoundEffect {
         id: sfxLock
 
-        source: Qt.resolvedUrl("../assets/sounds/Lock.wav")
+        source: Qt.resolvedUrl(ShellExtras.modernSounds ? "../assets/sounds/modern/Lock.wav" : "../assets/sounds/Lock.wav")
         volume: GlobalConfig.audio.sounds.sfxVolume
     }
 
     SoundEffect {
         id: sfxUnlock
 
-        source: Qt.resolvedUrl("../assets/sounds/Unlock.wav")
+        source: Qt.resolvedUrl(ShellExtras.modernSounds ? "../assets/sounds/modern/Unlock.wav" : "../assets/sounds/Unlock.wav")
         volume: GlobalConfig.audio.sounds.sfxVolume
+    }
+
+    SoundEffect {
+        id: sfxStartup
+
+        source: Qt.resolvedUrl("../assets/sounds/modern/Startup.wav")
+        volume: GlobalConfig.audio.sounds.sfxVolume * 0.5
+    }
+
+    SoundEffect {
+        id: sfxBootUnlock
+
+        source: Qt.resolvedUrl("../assets/sounds/modern/BootUnlock.wav")
+        volume: GlobalConfig.audio.sounds.sfxVolume * 0.5
     }
 
     SoundEffect {

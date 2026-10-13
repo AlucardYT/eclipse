@@ -8,7 +8,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: Tr.tr("Clock")
+    title: Tr.tr("Relógio")
     isSubPage: true
 
     ColumnLayout {
@@ -19,7 +19,7 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: qsTr("Background")
+            text: qsTr("Plano de fundo")
             configNode: root.targetConfig.bar.clock
             propertyName: "background"
             checked: root.targetConfig.bar.clock.background
@@ -30,7 +30,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Show date")
+            text: qsTr("Mostrar data")
             configNode: root.targetConfig.bar.clock
             propertyName: "showDate"
             checked: root.targetConfig.bar.clock.showDate
@@ -41,7 +41,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Show icon")
+            text: qsTr("Mostrar ícone")
             configNode: root.targetConfig.bar.clock
             propertyName: "showIcon"
             checked: root.targetConfig.bar.clock.showIcon
@@ -53,7 +53,7 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: qsTr("Show seconds")
+            text: qsTr("Mostrar segundos")
             configNode: root.targetConfig.bar.clock
             propertyName: "showSeconds"
             checked: root.targetConfig.bar.clock.showSeconds

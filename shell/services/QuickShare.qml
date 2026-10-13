@@ -59,16 +59,16 @@ QtObject {
             console.log("Quick Share: Incoming transfer from " + deviceName + " - " + fileName)
             root.currentDeviceName = deviceName
             root.currentFileName = fileName
-            let body = qsTr("%1 wants to share %2").arg(deviceName).arg(fileName)
+            let body = qsTr("%1 quer compartilhar %2").arg(deviceName).arg(fileName)
             if (root.currentPinCode)
                 body += qsTr("\nPIN: %1").arg(root.currentPinCode)
             root.currentNotification = Notifs.addCustomNotification(
-                qsTr("Incoming file"),
+                qsTr("Arquivo recebido"),
                 body,
                 "",
                 [
-                    { text: qsTr("Decline"), invoke: function() { QuickShareService.rejectIncomingTransfer(); } },
-                    { text: qsTr("Accept"), invoke: function() { QuickShareService.acceptIncomingTransfer(); } }
+                    { text: qsTr("Recusar"), invoke: function() { QuickShareService.rejectIncomingTransfer(); } },
+                    { text: qsTr("Aceitar"), invoke: function() { QuickShareService.acceptIncomingTransfer(); } }
                 ],
                 true
             );
@@ -76,11 +76,11 @@ QtObject {
         QuickShareService.incomingTransferPinReady.connect(function(pinCode) {
             root.currentPinCode = pinCode
             if (root.currentNotification) {
-                root.currentNotification.body = qsTr("%1 wants to share %2\nPIN: %3").arg(root.currentDeviceName).arg(root.currentFileName).arg(pinCode)
+                root.currentNotification.body = qsTr("%1 quer compartilhar %2\nPIN: %3").arg(root.currentDeviceName).arg(root.currentFileName).arg(pinCode)
             }
         })
         QuickShareService.errorOccurred.connect(function(message) {
-            Toaster.toast(qsTr("Quick Share Error"), message, "error");
+            Toaster.toast(qsTr("Erro no Quick Share"), message, "error");
         })
         QuickShareService.transferFinished.connect(function(deviceId, success) {
             if (root.currentNotification) {

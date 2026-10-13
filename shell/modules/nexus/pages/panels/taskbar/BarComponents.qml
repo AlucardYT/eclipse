@@ -12,23 +12,23 @@ PageBase {
 
     readonly property var builtinComponents: ({
             logo: qsTr("Logo"),
-            workspaces: qsTr("Workspaces"),
+            workspaces: qsTr("Áreas de trabalho"),
             github: qsTr("GitHub"),
             spotify: qsTr("Spotify"),
-            spacer: qsTr("Spacer"),
-            activeWindow: qsTr("Active window"),
-            tray: qsTr("System tray"),
-            clock: qsTr("Clock"),
-            statusIcons: qsTr("Status icons"),
+            spacer: qsTr("Espaçador"),
+            activeWindow: qsTr("Janela ativa"),
+            tray: qsTr("Bandeja do sistema"),
+            clock: qsTr("Relógio"),
+            statusIcons: qsTr("Ícones de status"),
             dock: qsTr("Dock"),
-            power: qsTr("Power menu")
+            power: qsTr("Menu de energia")
         })
 
     readonly property bool isHorizontal: root.targetConfig.bar.position === "top" || root.targetConfig.bar.position === "bottom"
-    readonly property string startLabel: isHorizontal ? qsTr("Left") : qsTr("Top")
-    readonly property string endLabel: isHorizontal ? qsTr("Right") : qsTr("Bottom")
+    readonly property string startLabel: isHorizontal ? qsTr("Esquerda") : qsTr("Em cima")
+    readonly property string endLabel: isHorizontal ? qsTr("Direita") : qsTr("Embaixo")
 
-    title: qsTr("Taskbar components")
+    title: qsTr("Componentes da barra de tarefas")
     isSubPage: true
 
     ColumnLayout {
@@ -44,7 +44,7 @@ PageBase {
         }
 
         EntrySectionEditor {
-            sectionLabel: qsTr("Center")
+            sectionLabel: qsTr("Centro")
             targetList: root.targetConfig.bar.entries.center
         }
 
@@ -101,9 +101,9 @@ PageBase {
         DialogSelectButton {
             rootParent: root.flickable
             icon: "add"
-            label: qsTr("Add entry")
-            header: qsTr("Add new entry")
-            acceptLabel: qsTr("Add")
+            label: qsTr("Adicionar item")
+            header: qsTr("Adicionar novo item")
+            acceptLabel: qsTr("Adicionar")
 
             model: {
                 const builtins = Object.keys(root.builtinComponents).map(k => ({

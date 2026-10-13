@@ -12,18 +12,18 @@ PageBase {
     id: root
 
     readonly property var builtinIcons: ({
-            lockStatus: qsTr("Lock keys"),
-            kbLayout: qsTr("Keyboard layout"),
-            audio: qsTr("Speakers"),
-            microphone: qsTr("Microphone"),
-            network: qsTr("Network"),
+            lockStatus: qsTr("Teclas de trava"),
+            kbLayout: qsTr("Layout do teclado"),
+            audio: qsTr("Alto-falantes"),
+            microphone: qsTr("Microfone"),
+            network: qsTr("Rede"),
             bluetooth: qsTr("Bluetooth"),
-            battery: qsTr("Battery"),
-            peripheralBattery: qsTr("Peripheral battery"),
-            notifications: qsTr("Notifications")
+            battery: qsTr("Bateria"),
+            peripheralBattery: qsTr("Bateria de periféricos"),
+            notifications: qsTr("Notificações")
         })
 
-    title: Tr.tr("Status icons")
+    title: Tr.tr("Ícones de status")
     isSubPage: true
 
     ColumnLayout {
@@ -38,7 +38,7 @@ PageBase {
             Layout.leftMargin: Tokens.padding.small
 
             StyledText {
-                text: qsTr("Visible icons")
+                text: qsTr("Ícones visíveis")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.label.medium
                 elide: Text.ElideRight
@@ -89,9 +89,9 @@ PageBase {
 
             rootParent: root.flickable
             icon: "add"
-            label: Tr.tr("Add entry")
-            header: Tr.tr("Add new entry")
-            acceptLabel: Tr.trCtx("Add", "button")
+            label: Tr.tr("Adicionar item")
+            header: Tr.tr("Adicionar novo item")
+            acceptLabel: Tr.trCtx("Adicionar", "button")
 
             model: {
                 const builtins = Object.keys(root.builtinIcons).map(k => ({
@@ -115,14 +115,14 @@ PageBase {
 
         // Behaviour
         SectionHeader {
-            text: Tr.tr("Behaviour")
+            text: Tr.tr("Comportamento")
         }
 
         ToggleRow {
             first: true
             last: true
-            text: qsTr("Popout on hover")
-            subtext: qsTr("Show a details popout when hovering the status icons")
+            text: qsTr("Abrir pop-up ao passar o mouse")
+            subtext: qsTr("Mostrar detalhes ao passar o mouse nos ícones de status")
             configNode: root.targetConfig.bar.popouts
             propertyName: "statusIcons"
             checked: root.targetConfig.bar.popouts.statusIcons

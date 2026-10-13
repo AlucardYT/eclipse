@@ -14,7 +14,7 @@ PageBase {
     // Lyrics backends, ordered to match config::LyricsBackend (Auto, Local, LRCLIB, NetEase)
     readonly property list<MenuItem> lyricsItems: [
         MenuItem {
-            text: Tr.trCtx("Auto", "lyrics backend")
+            text: Tr.trCtx("Automático", "lyrics backend")
         },
         MenuItem {
             text: Tr.trCtx("Local", "lyrics backend")
@@ -30,20 +30,20 @@ PageBase {
     // GPU types, ordered to match config::GpuType (Auto, Nvidia, Generic, None)
     readonly property list<MenuItem> gpuItems: [
         MenuItem {
-            text: Tr.trCtx("Auto", "gpu type")
+            text: Tr.trCtx("Automático", "gpu type")
         },
         MenuItem {
             text: "NVIDIA"
         },
         MenuItem {
-            text: Tr.trCtx("Generic", "gpu type")
+            text: Tr.trCtx("Genérico", "gpu type")
         },
         MenuItem {
-            text: Tr.trCtx("None", "gpu type")
+            text: Tr.trCtx("Nenhum", "gpu type")
         }
     ]
 
-    title: Tr.tr("Services")
+    title: Tr.tr("Serviços")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -69,28 +69,28 @@ PageBase {
         // Notifications
         SectionHeader {
             first: true
-            text: Tr.tr("Notifications")
+            text: Tr.tr("Notificações")
         }
 
         NavRow {
             first: true
             last: true
             icon: "notifications"
-            text: Tr.tr("Notifications")
-            subtext: Tr.tr("Notifications, toasts, timeouts")
+            text: Tr.tr("Notificações")
+            subtext: Tr.tr("Notificações, avisos, tempos")
             onClicked: root.nState.openSubPage(1)
         }
 
         // Connections
         SectionHeader {
-            text: Tr.tr("Polling")
+            text: Tr.tr("Atualização")
         }
 
         StepperRow {
             first: true
-            label: Tr.tr("Media refresh")
+            label: Tr.tr("Atualização da mídia")
             // TRANSLATORS: ms is the millisecond unit, leave it untranslated
-            subtext: Tr.tr("How often the media position updates (ms)")
+            subtext: Tr.tr("De quanto em quanto tempo a posição da mídia atualiza (ms)")
             value: GlobalConfig.dashboard.mediaUpdateInterval
             from: 100
             to: 2000
@@ -99,9 +99,9 @@ PageBase {
         }
 
         StepperRow {
-            label: Tr.tr("System stats refresh")
+            label: Tr.tr("Atualização das estatísticas do sistema")
             // TRANSLATORS: CPU and GPU are hardware abbreviations, leave them untranslated
-            subtext: Tr.tr("CPU, memory and GPU update interval (seconds)")
+            subtext: Tr.tr("Intervalo de atualização de CPU, memória e GPU (segundos)")
             value: GlobalConfig.dashboard.resourceUpdateInterval / 1000
             from: 0.5
             to: 10
@@ -111,8 +111,8 @@ PageBase {
 
         StepperRow {
             last: true
-            label: Tr.tr("Wi-Fi rescan")
-            subtext: Tr.tr("How often available networks are rescanned (seconds)")
+            label: Tr.tr("Nova busca de Wi-Fi")
+            subtext: Tr.tr("De quanto em quanto tempo as redes são buscadas de novo (segundos)")
             value: GlobalConfig.nexus.networkRescanInterval / 1000
             from: 5
             to: 120
@@ -122,13 +122,13 @@ PageBase {
 
         // Media & lyrics
         SectionHeader {
-            text: Tr.tr("Media & lyrics")
+            text: Tr.tr("Mídia e letras")
         }
 
         SelectRow {
             first: true
-            label: Tr.tr("Lyrics backend")
-            subtext: Tr.tr("Source used to fetch synced lyrics")
+            label: Tr.tr("Fonte das letras")
+            subtext: Tr.tr("Fonte usada para buscar letras sincronizadas")
             menuItems: root.lyricsItems
             active: root.lyricsItems[Lyrics.preferredBackend] ?? root.lyricsItems[0]
             onSelected: item => Lyrics.preferredBackend = root.lyricsItems.indexOf(item)
@@ -136,24 +136,24 @@ PageBase {
 
         SelectRow {
             last: true
-            label: Tr.tr("Default player")
-            subtext: Tr.tr("Preferred media player when several are open")
+            label: Tr.tr("Player padrão")
+            subtext: Tr.tr("Player preferido quando vários estão abertos")
             menuItems: playerVariants.instances
             active: menuItems.find(i => i.text === GlobalConfig.services.defaultPlayer) ?? null
             fallbackIcon: "music_note"
-            fallbackText: GlobalConfig.services.defaultPlayer || Tr.trCtx("Auto", "default media player")
+            fallbackText: GlobalConfig.services.defaultPlayer || Tr.trCtx("Automático", "default media player")
             onSelected: item => GlobalConfig.services.defaultPlayer = item.text
         }
 
         // Input increments
         SectionHeader {
-            text: Tr.tr("Input increments")
+            text: Tr.tr("Incrementos de entrada")
         }
 
         StepperRow {
             first: true
-            label: Tr.tr("Volume step")
-            subtext: Tr.tr("Amount the volume changes per scroll (%)")
+            label: Tr.tr("Passo do volume")
+            subtext: Tr.tr("Quanto o volume muda a cada rolagem (%)")
             value: Math.round(GlobalConfig.services.audioIncrement * 100)
             from: 1
             to: 50
@@ -162,8 +162,8 @@ PageBase {
         }
 
         StepperRow {
-            label: Tr.tr("Brightness step")
-            subtext: Tr.tr("Amount the brightness changes per scroll (%)")
+            label: Tr.tr("Passo do brilho")
+            subtext: Tr.tr("Quanto o brilho muda a cada rolagem (%)")
             value: Math.round(GlobalConfig.services.brightnessIncrement * 100)
             from: 1
             to: 50
@@ -173,8 +173,8 @@ PageBase {
 
         StepperRow {
             last: true
-            label: Tr.tr("Max volume")
-            subtext: Tr.tr("Upper limit for output volume (%)")
+            label: Tr.tr("Volume máximo")
+            subtext: Tr.tr("Limite máximo do volume de saída (%)")
             value: Math.round(GlobalConfig.services.maxVolume * 100)
             from: 50
             to: 200
@@ -184,35 +184,35 @@ PageBase {
 
         // Service tuning
         SectionHeader {
-            text: Tr.tr("Service tuning")
+            text: Tr.tr("Ajuste de serviços")
         }
 
         NavRow {
             first: true
             icon: "sports_esports"
-            text: qsTr("Game mode")
-            subtext: qsTr("Manage how MiDnight behaves while gaming")
+            text: qsTr("Modo jogo")
+            subtext: qsTr("Defina como o MiDnight se comporta durante jogos")
             onClicked: root.nState.openSubPage(2)
         }
 
         NavRow {
             icon: "chat" // Using chat since discord icon might not be available in Material icons
             text: qsTr("Discord Rich Presence")
-            subtext: qsTr("Broadcast your status to Vesktop")
+            subtext: qsTr("Divulgar seu status no Vesktop")
             onClicked: root.nState.openSubPage(4)
         }
 
         NavRow {
             icon: "picture_in_picture"
             text: qsTr("Picture in Picture")
-            subtext: qsTr("Configure PiP positioning and focus behavior")
+            subtext: qsTr("Configure a posição e o foco do PiP")
             onClicked: root.nState.openSubPage(5)
         }
 
         NavRow {
             icon: "near_me"
             text: qsTr("Quick Share")
-            subtext: qsTr("Auto-start and discoverability settings")
+            subtext: qsTr("Início automático e visibilidade")
             onClicked: root.nState.openSubPage(6)
         }
 
@@ -221,7 +221,7 @@ PageBase {
             Layout.fillWidth: true
             last: true
             label: Tr.tr("GPU")
-            subtext: Gpu.name ? Tr.tr("Monitoring: %1").arg(Gpu.name) : Tr.tr("Override for GPU type")
+            subtext: Gpu.name ? Tr.tr("Monitorando: %1").arg(Gpu.name) : Tr.tr("Forçar tipo de GPU")
             menuOnTop: true
             menuItems: root.gpuItems
             active: root.gpuItems[GlobalConfig.services.gpuType]

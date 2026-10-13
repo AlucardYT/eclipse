@@ -176,7 +176,7 @@ Item {
         var secs = [];
         var recents = recentEntries;
         if (recents.length > 0)
-            secs.push({ "id": "recent", "label": qsTr("Recent"), "icon": "history", "models": recents });
+            secs.push({ "id": "recent", "label": qsTr("Recentes"), "icon": "history", "models": recents });
 
         var order = ["anthropic", "ollama", "openclaw", "openrouter"];
         var byId = {};
@@ -432,6 +432,13 @@ Item {
 
     function fetchProviderModels(providerId) {
         if (modelFetchState[providerId] === "loading" || modelFetchState[providerId] === "done") return;
+
+        // No modo assinatura não há chave para listar modelos pela API
+        if (providerId === "anthropic" && ClaudeConfig.useSubscription) {
+            modelFetchState = Object.assign({}, modelFetchState, { [providerId]: "done" });
+            modelsByProvider = Object.assign({}, modelsByProvider, { [providerId]: fallbackModelsFor[providerId] });
+            return;
+        }
 
         var requestUrl;
         if (providerId === "anthropic") {
@@ -928,6 +935,13 @@ Item {
     function generateTitleAnthropic(chatId, firstMessage) {
         if (claudeTitleRequested[chatId]) return;
         claudeTitleRequested = Object.assign({}, claudeTitleRequested, { [chatId]: true });
+        if (ClaudeConfig.useSubscription) {
+            // Título local: não gasta o limite da assinatura com uma chamada extra
+            var words = firstMessage.replace(/\s+/g, " ").trim().split(" ").slice(0, 5).join(" ");
+            if (words.length > 40) words = words.substring(0, 40) + "...";
+            if (words.length > 0) updateChatTitle(chatId, words);
+            return;
+        }
         var model = currentModel;
         var xhr = new XMLHttpRequest();
         xhr.open("POST", ClaudeConfig.baseUrl + "/v1/messages", true);
@@ -1044,6 +1058,140 @@ Item {
         });
         listView.positionViewAtEnd();
         saveHistory();
+    }
+
+    // ---- Claude pela assinatura (Claude Code em modo `claude -p`) ----
+
+    Component {
+        id: claudeCliComp
+
+        Process {
+            id: cliProc
+
+            property string input: ""
+            property var lineHandler: null
+            property var doneHandler: null
+
+            stdinEnabled: true
+            workingDirectory: `${Paths.data}/ai`
+            // Sem ANTHROPIC_API_KEY o Claude Code usa o login da assinatura
+            environment: ({ "ANTHROPIC_API_KEY": null })
+            stdout: SplitParser {
+                onRead: data => {
+                    if (cliProc.lineHandler) cliProc.lineHandler(data);
+                }
+            }
+            stderr: StdioCollector { id: cliErr }
+            onStarted: {
+                write(input);
+                stdinEnabled = false;
+            }
+            onExited: code => {
+                if (doneHandler) doneHandler(code, cliErr.text || "");
+                destroy();
+            }
+        }
+    }
+
+    // Monta o histórico como texto, já que cada chamada do CLI começa sem sessão
+    function claudeCliPrompt() {
+        var lastUser = -1;
+        for (var i = 0; i < chatHistory.count; i++) {
+            if (chatHistory.get(i).isUser) lastUser = i;
+        }
+        if (lastUser === -1) return "";
+        var history = "";
+        for (var j = 0; j < lastUser; j++) {
+            var m = chatHistory.get(j);
+            var text = (m.text || "").trim();
+            if (!text) continue;
+            history += (m.isUser ? "User: " : "Assistant: ") + text + "\n\n";
+        }
+        var latest = chatHistory.get(lastUser).text || "";
+        if (!history) return latest;
+        return "<conversation_history>\n" + history.trim() + "\n</conversation_history>\n\n" + latest;
+    }
+
+    function startClaudeCli(onEvent, refresh, stopReason, contentText, appendNote) {
+        var useWeb = GlobalConfig.ai.enableCelestialMode === true;
+        var sys = "You are a helpful AI assistant integrated into the user's Linux desktop (Caelestia shell sidebar). " +
+                  "Answer in the user's language. Earlier turns of this chat, if any, are inside <conversation_history>; " +
+                  "the text after it is the user's latest message.";
+        if (useWeb)
+            sys += " You can use WebSearch and WebFetch when the question needs current information.";
+
+        var args = ["-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+                    "--model", currentModel, "--effort", ClaudeConfig.effort || "medium",
+                    "--system-prompt", sys, "--no-session-persistence",
+                    "--setting-sources", "", "--strict-mcp-config",
+                    "--tools", useWeb ? "WebSearch,WebFetch" : ""];
+        if (useWeb)
+            args.push("--allowedTools", "WebSearch,WebFetch");
+
+        var cancelled = false;
+        var resultError = "";
+        var proc = claudeCliComp.createObject(root, {
+            "command": ["sh", "-c", "PATH=\"$HOME/.local/bin:$PATH\" exec claude \"$@\"", "claude"].concat(args),
+            "input": claudeCliPrompt()
+        });
+
+        proc.lineHandler = line => {
+            var obj;
+            try {
+                obj = JSON.parse(line);
+            } catch (e) {
+                return;
+            }
+            if (obj.type === "stream_event" && obj.event) {
+                var ev = obj.event;
+                if (ev.type === "content_block_start" && ev.content_block && ev.content_block.type === "tool_use") {
+                    currentActionText = ev.content_block.name === "WebFetch" ? "Reading webpage..." : "Searching the web...";
+                    isThinking = true;
+                }
+                onEvent(ev);
+                refresh();
+            } else if (obj.type === "result" && (obj.is_error || obj.subtype !== "success")) {
+                resultError = obj.result || (obj.errors || []).join("\n") || obj.subtype || "erro";
+            }
+        };
+
+        proc.doneHandler = (code, stderrText) => {
+            if (root.currentRequest && root.currentRequest.proc === proc)
+                root.currentRequest = null;
+            if (cancelled) {
+                if (!contentText().trim()) appendNote("Generation cancelled");
+            } else if (resultError || code !== 0) {
+                var msg = resultError || stderrText.trim() || ("claude saiu com código " + code);
+                if (code === 127)
+                    msg = "Não achei o comando `claude`. Instale o Claude Code e faça login com `claude` → /login.";
+                else if (/log ?in|auth|credential|401/i.test(msg))
+                    msg += "\nAbra um terminal, rode `claude` e use /login com sua conta da assinatura.";
+                appendNote("*[" + msg + "]*");
+            } else if (stopReason() === "refusal") {
+                appendNote("*[O Claude recusou este pedido.]*");
+            } else if (stopReason() === "max_tokens") {
+                appendNote("*[Resposta cortada: limite de tokens atingido.]*");
+            }
+            refresh();
+            if (chatHistory.count > 0)
+                chatHistory.setProperty(chatHistory.count - 1, "isFinished", true);
+            currentActionText = "Thinking...";
+            isTyping = false;
+            isThinking = false;
+            inAgentLoop = false;
+            isStreaming = false;
+            saveHistory();
+        };
+
+        root.currentRequest = {
+            "proc": proc,
+            "abort": () => {
+                cancelled = true;
+                proc.running = false;
+            }
+        };
+        isStreaming = true;
+        proc.running = true;
     }
 
     function sendPrompt(promptText, isSystemToolResult = false, toolName = "") {
@@ -1683,6 +1831,12 @@ Item {
             ];
         }
         
+        if (provider === "anthropic" && ClaudeConfig.useSubscription) {
+            startClaudeCli(processClaudeEvent, updateChatDisplay, () => claudeStopReason, () => accumulatedContentText,
+                text => { accumulatedContentText += (accumulatedContentText ? "\n\n" : "") + text; });
+            return;
+        }
+
         if (provider === "anthropic") {
             var claudeTools = [];
             for (var ct = 0; ct < (requestBody["tools"] || []).length; ct++) {
@@ -1823,7 +1977,7 @@ Item {
                              }
                              Text {
                                  anchors.verticalCenter: parent.verticalCenter
-                                 text: "Chat"
+                                 text: "Conversa"
                                  color: !isHistoryTab ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
                                  font: Tokens.font.body.small
                                  visible: isHistoryTab
@@ -1856,7 +2010,7 @@ Item {
                              }
                              Text {
                                  anchors.verticalCenter: parent.verticalCenter
-                                 text: "History"
+                                 text: "Histórico"
                                  color: isHistoryTab ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
                                  font: Tokens.font.body.small
                                  visible: !isHistoryTab
@@ -2180,7 +2334,7 @@ Item {
                                          id: thoughtRow
                                          spacing: Tokens.spacing.small
                                          Text {
-                                             text: "Thought Process"
+                                             text: "Raciocínio"
                                              color: Colours.palette.m3onSurfaceVariant
                                              font: Tokens.font.body.small
                                          }
@@ -2392,7 +2546,7 @@ Item {
                              TextArea {
                                  id: inputArea
                                  verticalAlignment: TextInput.AlignVCenter
-                                 placeholderText: qsTr("Ask assistant...")
+                                 placeholderText: qsTr("Pergunte ao assistente...")
                                  color: Colours.palette.m3onSurface
                                  placeholderTextColor: Colours.palette.m3outline
                                  font: Tokens.font.body.small
@@ -2528,7 +2682,7 @@ Item {
                                   id: modelSearch
                                   Layout.fillWidth: true
                                   visible: root.totalModelCount > 8
-                                  placeholderText: qsTr("Search models...")
+                                  placeholderText: qsTr("Buscar modelos...")
                                   font: Tokens.font.body.small
                                   onTextEdited: searchDebounce.restart()
                               }
@@ -2702,7 +2856,7 @@ Item {
 
                                   StyledText {
                                       anchors.verticalCenter: parent.verticalCenter
-                                      text: qsTr("Loading models...")
+                                      text: qsTr("Carregando modelos...")
                                       color: Colours.palette.m3onSurfaceVariant
                                       font: Tokens.font.body.small
                                   }
@@ -2712,7 +2866,7 @@ Item {
                                   id: statusEmpty
                                   Layout.alignment: Qt.AlignHCenter
                                   visible: root.searchResultCount === 0 && root.modelQuery.length > 0 && !root.modelsLoading
-                                  text: qsTr("No models found")
+                                  text: qsTr("Nenhum modelo encontrado")
                                   color: Colours.palette.m3onSurfaceVariant
                                   font: Tokens.font.body.small
                               }
@@ -2787,7 +2941,7 @@ Item {
                                  
                                      Text {
                                          Layout.fillWidth: true
-                                         text: chatTitle ? chatTitle : "New Chat"
+                                         text: chatTitle ? chatTitle : "Nova conversa"
                                          color: Colours.palette.m3onSurface
                                          font: Tokens.font.label.small
                                          elide: Text.ElideRight
@@ -2871,7 +3025,7 @@ Item {
                              font: Tokens.font.icon.small
                          }
                          Text {
-                             text: "Clear All"
+                             text: "Limpar tudo"
                              color: Colours.palette.m3onErrorContainer
                              font: Tokens.font.body.small
                          }
@@ -2903,7 +3057,7 @@ Item {
                              font: Tokens.font.icon.small
                          }
                          Text {
-                             text: "New Chat"
+                             text: "Nova conversa"
                              color: Colours.palette.m3onPrimaryContainer
                              font: Tokens.font.body.small
                          }

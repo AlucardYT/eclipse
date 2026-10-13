@@ -24,6 +24,9 @@ Item {
     property real sourceVolume
     property bool sourceMuted
     property real brightness
+    property bool expanded
+
+    onShouldBeActiveChanged: if (!shouldBeActive) expanded = false
 
     function show(): void {
         screenState.osd = true;
@@ -109,6 +112,8 @@ Item {
             sourceVolume: root.sourceVolume
             sourceMuted: root.sourceMuted
             brightness: root.brightness
+            expanded: root.expanded
+            onToggleExpanded: root.expanded = !root.expanded
         }
     }
 }

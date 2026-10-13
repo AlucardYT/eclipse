@@ -1,12 +1,13 @@
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
+import qs.services
 import qs.modules.nexus.common
 
 PageBase {
     id: root
 
-    title: Tr.tr("Panels")
+    title: Tr.tr("Painéis")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -17,37 +18,44 @@ PageBase {
         NavRow {
             first: true
             icon: "dashboard"
-            text: Tr.tr("Dashboard")
-            subtext: Config.dashboard.enabled ? Tr.trCtx("Enabled", "panel status") : Tr.trCtx("Disabled", "panel status")
+            text: Tr.tr("Painel")
+            subtext: Config.dashboard.enabled ? Tr.trCtx("Ativado", "panel status") : Tr.trCtx("Desativado", "panel status")
             onClicked: root.nState.openSubPage(1)
         }
 
         NavRow {
             icon: "dock_to_bottom"
-            text: Tr.tr("Taskbar")
-            subtext: Config.bar.persistent ? Tr.tr("Always visible") : Config.bar.showOnHover ? Tr.tr("Reveal on hover") : Tr.tr("Reveal on drag")
+            text: Tr.tr("Barra de tarefas")
+            subtext: Config.bar.persistent ? Tr.tr("Sempre visível") : Config.bar.showOnHover ? Tr.tr("Mostrar ao passar o mouse") : Tr.tr("Mostrar ao arrastar")
             onClicked: root.nState.openSubPage(2)
         }
 
         NavRow {
             icon: "apps"
             text: Tr.tr("Launcher")
-            subtext: Config.launcher.enabled ? Tr.trCtx("Enabled", "panel status") : Tr.trCtx("Disabled", "panel status")
+            subtext: Config.launcher.enabled ? Tr.trCtx("Ativado", "panel status") : Tr.trCtx("Desativado", "panel status")
             onClicked: root.nState.openSubPage(3)
         }
 
         NavRow {
             icon: "dock_to_right"
-            text: Tr.tr("Sidebar")
-            subtext: Config.sidebar.enabled ? Tr.trCtx("Enabled", "panel status") : Tr.trCtx("Disabled", "panel status")
+            text: Tr.tr("Barra lateral")
+            subtext: Config.sidebar.enabled ? Tr.trCtx("Ativado", "panel status") : Tr.trCtx("Desativado", "panel status")
             onClicked: root.nState.openSubPage(4)
+        }
+
+        NavRow {
+            icon: "space_dashboard"
+            text: Tr.tr("Dock")
+            subtext: DockSettings.enabled ? Tr.trCtx("Ativado", "panel status") : Tr.trCtx("Desativado", "panel status")
+            onClicked: root.nState.openSubPage(15)
         }
 
         NavRow {
             last: true
             icon: "construction"
-            text: Tr.tr("Utilities")
-            subtext: Config.utilities.enabled ? Tr.trCtx("Enabled", "panel status") : Tr.trCtx("Disabled", "panel status")
+            text: Tr.tr("Utilitários")
+            subtext: Config.utilities.enabled ? Tr.trCtx("Ativado", "panel status") : Tr.trCtx("Desativado", "panel status")
             onClicked: root.nState.openSubPage(5)
         }
     }

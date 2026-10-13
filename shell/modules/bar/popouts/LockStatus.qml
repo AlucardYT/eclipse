@@ -15,7 +15,7 @@ ColumnLayout {
     StyledText {
         Layout.topMargin: Tokens.padding.medium
         Layout.leftMargin: Tokens.padding.small
-        text: qsTr("Keyboard Locks")
+        text: qsTr("Travas do teclado")
         font.weight: 500
     }
 
@@ -36,11 +36,11 @@ ColumnLayout {
             spacing: Tokens.spacing.small
 
             StyledText {
-                text: qsTr("Capslock: %1").arg(Hypr.capsLock ? "Enabled" : "Disabled")
+                text: qsTr("Caps Lock: %1").arg(Hypr.capsLock ? "Enabled" : "Disabled")
             }
 
             StyledText {
-                text: qsTr("Numlock: %1").arg(Hypr.numLock ? "Enabled" : "Disabled")
+                text: qsTr("Num Lock: %1").arg(Hypr.numLock ? "Enabled" : "Disabled")
             }
         }
     }

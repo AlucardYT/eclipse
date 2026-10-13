@@ -8,7 +8,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: Tr.tr("Tray")
+    title: Tr.tr("Bandeja")
     isSubPage: true
 
     ColumnLayout {
@@ -19,7 +19,7 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: qsTr("Background")
+            text: qsTr("Plano de fundo")
             configNode: root.targetConfig.bar.tray
             propertyName: "background"
             checked: root.targetConfig.bar.tray.background
@@ -30,7 +30,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Recolour icons")
+            text: qsTr("Recolorir ícones")
             configNode: root.targetConfig.bar.tray
             propertyName: "recolour"
             checked: root.targetConfig.bar.tray.recolour
@@ -41,7 +41,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Compact")
+            text: qsTr("Compacto")
             configNode: root.targetConfig.bar.tray
             propertyName: "compact"
             checked: root.targetConfig.bar.tray.compact
@@ -53,8 +53,8 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: qsTr("Popout on hover")
-            subtext: qsTr("Show the tray menu popout when hovering")
+            text: qsTr("Abrir pop-up ao passar o mouse")
+            subtext: qsTr("Mostrar o menu da bandeja ao passar o mouse")
             configNode: root.targetConfig.bar.popouts
             propertyName: "tray"
             checked: root.targetConfig.bar.popouts.tray

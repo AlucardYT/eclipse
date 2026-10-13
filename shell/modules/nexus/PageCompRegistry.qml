@@ -153,7 +153,15 @@ QtObject {
             PlaceholderComp {}
         },
         Component {
-            PlaceholderComp {}
+            // Plugins
+            StackPage {
+                Component {
+                    PluginsPage {}
+                }
+                Component {
+                    End4ClockPage {}
+                }
+            }
         },
 
         // Shell
@@ -207,6 +215,11 @@ QtObject {
                 Component {
                     BarSpotify {}
                 }
+
+                // Dock flutuante (op-caelestia), subpágina 15
+                Component {
+                    DockPanel {}
+                }
             }
         },
         Component {
@@ -220,6 +233,14 @@ QtObject {
                 }
                 Component {
                     AppInfo {}
+                }
+            }
+        },
+        Component {
+            // Inicialização
+            StackPage {
+                Component {
+                    StartupPage {}
                 }
             }
         },
@@ -306,14 +327,14 @@ QtObject {
 
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
-                text: Tr.tr("Page under construction")
+                text: Tr.tr("Página em construção")
                 color: Colours.palette.m3outlineVariant
                 font: Tokens.font.title.large
             }
 
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
-                text: Tr.tr("This page will be available in a future update.")
+                text: Tr.tr("Esta página estará disponível numa atualização futura.")
                 color: Colours.palette.m3outlineVariant
                 font: Tokens.font.body.large
             }

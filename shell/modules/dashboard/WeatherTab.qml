@@ -31,7 +31,7 @@ Item {
 
                 StyledText {
                     visible: Config.dashboard.showWeatherLocation !== false
-                    text: Weather.city || qsTr("Loading...")
+                    text: Weather.city || qsTr("Carregando...")
                     font: Tokens.font.body.builders.large.size(28).weight(Font.DemiBold).build()
                     color: Colours.palette.m3onSurface
                 }
@@ -56,14 +56,14 @@ Item {
 
                 WeatherStat {
                     icon: "wb_twilight"
-                    label: Tr.tr("Sunrise")
+                    label: Tr.tr("Nascer do sol")
                     value: Weather.sunrise
                     colour: Colours.palette.m3tertiary
                 }
 
                 WeatherStat {
                     icon: "bedtime"
-                    label: Tr.tr("Sunset")
+                    label: Tr.tr("Pôr do sol")
                     value: Weather.sunset
                     colour: Colours.palette.m3tertiary
                 }
@@ -117,19 +117,19 @@ Item {
 
             DetailCard {
                 icon: "water_drop"
-                label: Tr.tr("Humidity")
+                label: Tr.tr("Umidade")
                 value: Strings.percent(Weather.humidity)
                 colour: Colours.palette.m3secondary
             }
             DetailCard {
                 icon: "thermostat"
-                label: Tr.trCtx("Feels like", "apparent temperature")
+                label: Tr.trCtx("Sensação térmica", "apparent temperature")
                 value: Weather.feelsLike
                 colour: Colours.palette.m3primary
             }
             DetailCard {
                 icon: "air"
-                label: Tr.tr("Wind")
+                label: Tr.tr("Vento")
                 value: Weather.windSpeed ? Tr.tr("%1 km/h").arg(Weather.windSpeed) : "--"
                 colour: Colours.palette.m3tertiary
             }
@@ -139,7 +139,7 @@ Item {
             Layout.topMargin: Tokens.spacing.medium
             Layout.leftMargin: Tokens.padding.medium
             visible: forecastRepeater.count > 0
-            text: Tr.tr("7-day forecast")
+            text: Tr.tr("Previsão de 7 dias")
             font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
             color: Colours.palette.m3onSurface
         }
@@ -173,7 +173,7 @@ Item {
 
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: forecastItem.index === 0 ? Tr.trCtx("Today", "forecast column") : new Date(forecastItem.modelData.date).toLocaleDateString(Qt.locale(), "ddd")
+                            text: forecastItem.index === 0 ? Tr.trCtx("Hoje", "forecast column") : new Date(forecastItem.modelData.date).toLocaleDateString(Qt.locale(), "ddd")
                             font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
                             color: Colours.palette.m3primary
                         }

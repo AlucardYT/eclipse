@@ -413,12 +413,12 @@ Item {
             StyledText {
                 text: {
                     if (root.state === "wallpapers")
-                        return qsTr("No wallpapers found");
+                        return qsTr("Nenhum wallpaper encontrado");
                     if (root.state === "keybinds")
-                        return qsTr("No keybinds found");
+                        return qsTr("Nenhum atalho encontrado");
                     if (root.state === "animations")
-                        return qsTr("No animations found");
-                    return qsTr("No results");
+                        return qsTr("Nenhuma animação encontrada");
+                    return qsTr("Nenhum resultado");
                 }
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.builders.large.weight(Font.Medium).build()
@@ -427,12 +427,12 @@ Item {
             StyledText {
                 text: {
                     if (root.state === "wallpapers")
-                        return Wallpapers.list.length === 0 ? qsTr("Try putting some wallpapers in %1").arg(Paths.shortenHome(Paths.wallsdir)) : qsTr("Try searching for something else");
+                        return Wallpapers.list.length === 0 ? qsTr("Tente colocar alguns wallpapers em %1").arg(Paths.shortenHome(Paths.wallsdir)) : qsTr("Tente buscar outra coisa");
                     if (root.state === "keybinds")
-                        return qsTr("No keybinds match your search");
+                        return qsTr("Nenhum atalho corresponde à busca");
                     if (root.state === "animations")
-                        return qsTr("Try adding .lua files to\n~/.config/caelestia/animations/");
-                    return qsTr("Try searching for something else");
+                        return qsTr("Tente adicionar arquivos .lua em\n~/.config/caelestia/animations/");
+                    return qsTr("Tente buscar outra coisa");
                 }
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.medium

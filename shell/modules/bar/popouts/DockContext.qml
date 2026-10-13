@@ -92,7 +92,7 @@ ColumnLayout {
                     id: pinLabel
 
                     anchors.left: parent.left
-                    text: isPinned ? qsTr("Unpin from dock") : qsTr("Pin to dock")
+                    text: isPinned ? qsTr("Desafixar do dock") : qsTr("Fixar no dock")
                 }
             }
 
@@ -131,7 +131,7 @@ ColumnLayout {
                     id: newWinLabel
 
                     anchors.left: parent.left
-                    text: qsTr("Open new window")
+                    text: qsTr("Abrir nova janela")
                 }
             }
         }
@@ -142,7 +142,7 @@ ColumnLayout {
         inactiveColour: Colours.palette.m3primaryContainer
         inactiveOnColour: Colours.palette.m3onPrimaryContainer
         verticalPadding: Tokens.padding.small
-        text: qsTr("End task")
+        text: qsTr("Finalizar tarefa")
         icon: "close"
         visible: model && model.toplevels && model.toplevels.length > 0
 

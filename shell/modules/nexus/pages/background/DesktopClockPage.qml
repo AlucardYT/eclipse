@@ -6,20 +6,20 @@ import qs.modules.nexus.common
 
 PageBase {
     id: root
-    title: qsTr("Desktop clock")
+    title: qsTr("Relógio na área de trabalho")
     isSubPage: true
 
     readonly property list<string> positionValues: ["top-left", "top-center", "top-right", "middle-left", "middle-center", "middle-right", "bottom-left", "bottom-center", "bottom-right"]
     readonly property list<MenuItem> positionItems: [
-        MenuItem { text: qsTr("Top Left") },
-        MenuItem { text: qsTr("Top Center") },
-        MenuItem { text: qsTr("Top Right") },
-        MenuItem { text: qsTr("Middle Left") },
-        MenuItem { text: qsTr("Middle Center") },
-        MenuItem { text: qsTr("Middle Right") },
-        MenuItem { text: qsTr("Bottom Left") },
-        MenuItem { text: qsTr("Bottom Center") },
-        MenuItem { text: qsTr("Bottom Right") }
+        MenuItem { text: qsTr("Em cima à esquerda") },
+        MenuItem { text: qsTr("Em cima no centro") },
+        MenuItem { text: qsTr("Em cima à direita") },
+        MenuItem { text: qsTr("Meio à esquerda") },
+        MenuItem { text: qsTr("Meio no centro") },
+        MenuItem { text: qsTr("Meio à direita") },
+        MenuItem { text: qsTr("Embaixo à esquerda") },
+        MenuItem { text: qsTr("Embaixo no centro") },
+        MenuItem { text: qsTr("Embaixo à direita") }
     ]
 
     ColumnLayout {
@@ -30,14 +30,14 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("General")
+            text: qsTr("Geral")
         }
 
         ToggleRow {
             first: true
             last: true
             Layout.fillWidth: true
-            text: qsTr("Enable desktop clock")
+            text: qsTr("Ativar relógio na área de trabalho")
             configNode: root.targetConfig.background.desktopClock
             propertyName: "enabled"
             checked: root.targetConfig.background.desktopClock.enabled
@@ -48,13 +48,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Appearance")
+            text: qsTr("Aparência")
         }
 
         SelectRow {
             first: true
             Layout.fillWidth: true
-            label: qsTr("Position")
+            label: qsTr("Posição")
             configNode: root.targetConfig.background.desktopClock
             propertyName: "position"
             menuItems: root.positionItems
@@ -71,7 +71,7 @@ PageBase {
         SliderRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Scale")
+            label: qsTr("Escala")
             configNode: root.targetConfig.background.desktopClock
             propertyName: "scale"
             value: (root.targetConfig.background.desktopClock.scale - 0.5) / 2.5
@@ -86,8 +86,8 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            text: qsTr("Invert colors")
-            subtext: qsTr("Invert the clock color when using light wallpaper")
+            text: qsTr("Inverter cores")
+            subtext: qsTr("Inverter a cor do relógio com wallpaper claro")
             configNode: root.targetConfig.background.desktopClock
             propertyName: "invertColors"
             checked: root.targetConfig.background.desktopClock.invertColors
@@ -98,13 +98,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Background")
+            text: qsTr("Plano de fundo")
         }
 
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: qsTr("Enable background")
+            text: qsTr("Ativar fundo")
             configNode: root.targetConfig.background.desktopClock.background
             propertyName: "enabled"
             checked: root.targetConfig.background.desktopClock.background.enabled
@@ -117,7 +117,7 @@ PageBase {
         SliderRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Opacity")
+            label: qsTr("Opacidade")
             configNode: root.targetConfig.background.desktopClock.background
             propertyName: "opacity"
             value: root.targetConfig.background.desktopClock.background.opacity
@@ -133,7 +133,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            text: qsTr("Blur")
+            text: qsTr("Desfoque")
             configNode: root.targetConfig.background.desktopClock.background
             propertyName: "blur"
             checked: root.targetConfig.background.desktopClock.background.blur
@@ -145,13 +145,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Shadow")
+            text: qsTr("Sombra")
         }
 
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: qsTr("Enable shadow")
+            text: qsTr("Ativar sombra")
             configNode: root.targetConfig.background.desktopClock.shadow
             propertyName: "enabled"
             checked: root.targetConfig.background.desktopClock.shadow.enabled
@@ -164,7 +164,7 @@ PageBase {
         SliderRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Opacity")
+            label: qsTr("Opacidade")
             configNode: root.targetConfig.background.desktopClock.shadow
             propertyName: "opacity"
             value: root.targetConfig.background.desktopClock.shadow.opacity
@@ -180,7 +180,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: qsTr("Blur strength")
+            label: qsTr("Intensidade do desfoque")
             configNode: root.targetConfig.background.desktopClock.shadow
             propertyName: "blur"
             value: root.targetConfig.background.desktopClock.shadow.blur / 2.0

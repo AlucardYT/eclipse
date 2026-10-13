@@ -25,10 +25,10 @@ Variants {
         anchors.left: true
         anchors.right: true
 
-        mask: Region {
-            width: root.width
-            height: root.height
-        }
+        // Região de input vazia: o overlay é só visual. Com a tela inteira aqui ele
+        // ficava na mesma camada (Bottom) que o relógio do end-4 e, dependendo de
+        // qual shell abriu por último, engolia os cliques e impedia arrastar o relógio.
+        mask: Region {}
 
         Item {
             id: badAppleMaskContainer

@@ -41,6 +41,15 @@ Region {
     }
 
     R {
+        panel: root.panels.dock
+        y: root.win.height - height
+        height: {
+            const base = panel.height * (1 - root.panels.dock.offsetScale) + root.borderThickness;
+            return root.panels.dock.contextMenuOpen ? base + root.panels.dock.contextMenuHeight : base;
+        }
+    }
+
+    R {
         id: sessionRegion
 
         panel: root.panels.sessionWrapper
@@ -86,6 +95,27 @@ Region {
     R {
         panel: root.panels.popoutsWrapper
         width: panel.width * (1 - root.panels.popoutsWrapper.offsetScale)
+    }
+
+    // Abas clicáveis da borda direita (sidebar e utilities) precisam receber clique
+    HandleRegion {
+        handle: root.win.interactionWrapper?.sidebarHandle ?? null
+    }
+
+    HandleRegion {
+        handle: root.win.interactionWrapper?.utilitiesHandle ?? null
+    }
+
+    component HandleRegion: Region {
+        Config.screen: win.screen.name
+
+        required property Item handle
+
+        x: handle?.x ?? 0
+        y: handle?.y ?? 0
+        width: handle?.visible ? handle.width : 0
+        height: handle?.visible ? handle.height : 0
+        intersection: Intersection.Subtract
     }
 
     component R: Region {

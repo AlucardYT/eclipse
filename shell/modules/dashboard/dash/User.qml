@@ -204,7 +204,7 @@ Item {
         anchors.verticalCenterOffset: Math.round(fontInfo.pointSize * 0.1)
 
         // TRANSLATORS: %1 = system uptime, e.g. "2 days, 3 hours"
-        text: Tr.trCtx("up %1", "system uptime").arg(SysInfo.uptimeShort)
+        text: Tr.trCtx("ligado há %1", "system uptime").arg(SysInfo.uptimeShort)
         width: Tokens.sizes.dashboard.userWidth - x - Tokens.padding.extraLarge
         elide: Text.ElideRight
     }

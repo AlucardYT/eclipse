@@ -152,7 +152,7 @@ PageBase {
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: root.device?.connected ? Tr.tr("Disconnect") : Tr.tr("Connect")
+                        text: root.device?.connected ? Tr.tr("Desconectar") : Tr.tr("Conectar")
                         color: connectBtn.onColour
                     }
                 }
@@ -162,14 +162,14 @@ PageBase {
         // ---- Connection info ------------------------------------------------
         SectionHeader {
             first: true
-            text: Tr.tr("Connection")
+            text: Tr.tr("Conexão")
         }
 
         InfoRow {
             first: true
             icon: "link"
             label: Tr.tr("Status")
-            value: root.device?.connected ? Tr.trCtx("Connected", "ethernet link state") : Tr.trCtx("Not connected", "ethernet link state")
+            value: root.device?.connected ? Tr.trCtx("Conectado", "ethernet link state") : Tr.trCtx("Não conectado", "ethernet link state")
         }
 
         InfoRow {
@@ -180,14 +180,14 @@ PageBase {
 
         InfoRow {
             icon: "speed"
-            label: Tr.tr("Speed")
+            label: Tr.tr("Velocidade")
             visible: Nmcli.ethernetSpeed.length > 0
             value: Nmcli.ethernetSpeed
         }
 
         InfoRow {
             icon: "lan"
-            label: Tr.tr("IP address")
+            label: Tr.tr("Endereço IP")
             value: root.details?.ipAddress || "—"
         }
 
@@ -200,7 +200,7 @@ PageBase {
         InfoRow {
             last: true
             icon: "memory"
-            label: Tr.tr("MAC address")
+            label: Tr.tr("Endereço MAC")
             value: root.details?.macAddress || "—"
         }
 
@@ -215,8 +215,8 @@ PageBase {
             Layout.fillWidth: true
             first: true
             last: root.ipMethod === "auto"
-            label: Tr.tr("IP assignment")
-            fallbackText: Tr.tr("Automatic (DHCP)")
+            label: Tr.tr("Atribuição de IP")
+            fallbackText: Tr.tr("Automático (DHCP)")
             fallbackIcon: "lan"
 
             menuItems: [autoItem, autoDnsItem, manualItem]
@@ -227,14 +227,14 @@ PageBase {
                 id: autoItem
 
                 icon: "lan"
-                text: Tr.tr("Automatic (DHCP)")
+                text: Tr.tr("Automático (DHCP)")
             }
 
             MenuItem {
                 id: autoDnsItem
 
                 icon: "dns"
-                text: Tr.tr("Automatic, DNS only")
+                text: Tr.tr("Automático, só DNS")
             }
 
             MenuItem {
@@ -256,10 +256,10 @@ PageBase {
 
                 Layout.fillWidth: true
                 visible: root.ipMethod === "manual"
-                placeholderText: Tr.tr("Address (CIDR)")
+                placeholderText: Tr.tr("Endereço (CIDR)")
                 leadingIcon: "router"
-                supportingText: Tr.tr("IP and prefix, e.g. 192.168.1.50/24")
-                errorText: Tr.tr("Enter a valid address in CIDR notation")
+                supportingText: Tr.tr("IP e prefixo, ex.: 192.168.1.50/24")
+                errorText: Tr.tr("Digite um endereço válido em notação CIDR")
                 inputMethodHints: Qt.ImhNoPredictiveText
                 validate: /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\/(?:3[0-2]|[12]?\d)$/
             }
@@ -271,7 +271,7 @@ PageBase {
                 visible: root.ipMethod === "manual"
                 placeholderText: Tr.tr("Gateway")
                 leadingIcon: "exit_to_app"
-                errorText: Tr.tr("Enter a valid gateway address")
+                errorText: Tr.tr("Digite um endereço de gateway válido")
                 inputMethodHints: Qt.ImhNoPredictiveText
                 validate: /^$|^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/
             }
@@ -280,10 +280,10 @@ PageBase {
                 id: dnsField
 
                 Layout.fillWidth: true
-                placeholderText: Tr.tr("DNS servers")
+                placeholderText: Tr.tr("Servidores DNS")
                 leadingIcon: "dns"
-                supportingText: Tr.tr("Comma-separated")
-                errorText: Tr.tr("Enter valid DNS server addresses")
+                supportingText: Tr.tr("Separado por vírgulas")
+                errorText: Tr.tr("Digite endereços de servidor DNS válidos")
                 inputMethodHints: Qt.ImhNoPredictiveText
                 validate: /^$|^\s*(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\s*,\s*(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d))*\s*$/
             }
@@ -338,7 +338,7 @@ PageBase {
                     id: applyTextComp
 
                     StyledText {
-                        text: Tr.tr("Apply")
+                        text: Tr.tr("Aplicar")
                         color: applyBtn.onColour
                         animate: true
                     }

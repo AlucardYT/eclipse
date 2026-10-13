@@ -17,7 +17,7 @@ import Caelestia
 PageBase {
     id: root
     
-    title: qsTr("Target windows")
+    title: qsTr("Janelas alvo")
     isSubPage: true
     scrollable: false
 
@@ -29,7 +29,7 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("Add target window")
+            text: qsTr("Adicionar janela alvo")
         }
 
         Item {
@@ -56,13 +56,13 @@ PageBase {
                     spacing: 0
 
                     StyledText {
-                        text: qsTr("Custom regex")
+                        text: qsTr("Regex personalizado")
                         font: Tokens.font.body.small
                         elide: Text.ElideRight
                     }
 
                     StyledText {
-                        text: qsTr("Add a custom class or regex pattern")
+                        text: qsTr("Adicione uma classe ou padrão regex personalizado")
                         font: Tokens.font.label.small
                         color: Colours.palette.m3outline
                         elide: Text.ElideRight
@@ -119,8 +119,8 @@ PageBase {
             Layout.fillWidth: true
             last: true
             icon: "touch_app"
-            label: qsTr("Pick from running windows")
-            status: qsTr("Select an open window to add it automatically")
+            label: qsTr("Escolher entre as janelas abertas")
+            status: qsTr("Selecione uma janela aberta para adicioná-la automaticamente")
             onSelected: windowClass => {
                 let list = Array.from(GlobalConfig.utilities.gameMode.autoEnableRegexes);
                 if (!list.includes(windowClass)) {
@@ -132,7 +132,7 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Target window list")
+            text: qsTr("Lista de janelas alvo")
         }
 
         StyledRect {

@@ -12,6 +12,19 @@ PersistentProperties {
     property bool utilities
     property bool sidebar
     property bool workspaceDrawer
+    property bool dock
+    property bool overview
+
+    // Usado pelo Dock para escolher um app no launcher e fixá-lo
+    property var launcherPickCallback: undefined
+
+    onLauncherChanged: {
+        if (launcher)
+            dock = false;
+        else
+            launcherPickCallback = undefined; // Fechou sem escolher: não fixa nada no próximo clique
+
+    }
 
     // Dashboard state
     property int dashboardTab

@@ -18,11 +18,11 @@ Column {
 
         let comps = [];
         if (day > 0)
-            comps.push(Tr.trN("%n day", "%n days", day));
+            comps.push(Tr.trN("%n dia", "%n dias", day));
         if (hr > 0)
-            comps.push(Tr.trN("%n hour", "%n hours", hr));
+            comps.push(Tr.trN("%n hora", "%n horas", hr));
         if (min > 0)
-            comps.push(Tr.trN("%n min", "%n mins", min));
+            comps.push(Tr.trN("%n min", "%n min", min));
 
         return comps.join(Tr.trCtx(", ", "duration component separator"));
     }
@@ -33,27 +33,27 @@ Column {
     width: Math.max(Tokens.sizes.bar.batteryWidth, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
 
     StyledText {
-        text: UPower.displayDevice.isLaptopBattery ? Tr.trCtx("Remaining: %1%", "battery remaining").arg(Math.round(UPower.displayDevice.percentage * 100)) : Tr.tr("No battery detected")
+        text: UPower.displayDevice.isLaptopBattery ? Tr.trCtx("Restante: %1%", "battery remaining").arg(Math.round(UPower.displayDevice.percentage * 100)) : Tr.tr("Nenhuma bateria detectada")
     }
 
     StyledText {
         text: {
             const dev = UPower.displayDevice;
             if (!dev.isLaptopBattery)
-                return Tr.tr("Power profile: %1").arg(root.powerProfileToString(PowerProfiles.profile));
+                return Tr.tr("Perfil de energia: %1").arg(root.powerProfileToString(PowerProfiles.profile));
 
             if (UPower.onBattery) {
                 const time = root.formatSeconds(dev.timeToEmpty);
                 if (time)
-                    return Tr.tr("Time remaining: %1").arg(time);
-                return Tr.tr("Calculating remaining battery life...");
+                    return Tr.tr("Tempo restante: %1").arg(time);
+                return Tr.tr("Calculando tempo restante de bateria...");
             }
 
             if (dev.timeToFull > 0)
-                return Tr.tr("Time until charged: %1").arg(root.formatSeconds(dev.timeToFull));
+                return Tr.tr("Tempo até carregar: %1").arg(root.formatSeconds(dev.timeToFull));
             if (Math.round(dev.percentage * 100) === 100)
-                return Tr.tr("Fully charged!");
-            return Tr.tr("Calculating time until charged...");
+                return Tr.tr("Carga completa!");
+            return Tr.tr("Calculando tempo até carregar...");
         }
     }
 
@@ -92,7 +92,7 @@ Column {
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
                         // TRANSLATORS: charger or thermal warning: the battery cannot draw full power
-                        text: Tr.tr("Performance degraded")
+                        text: Tr.tr("Desempenho reduzido")
                         color: Colours.palette.m3onError
                         font: Tokens.font.title.small
                     }

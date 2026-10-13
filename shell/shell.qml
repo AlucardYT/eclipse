@@ -17,6 +17,7 @@ import "modules/drawers"
 import "modules/background"
 import "modules/shimeji"
 import "modules/areapicker"
+import "modules/overview"
 import "modules/lock"
 import QtQuick
 import "modules/polkit"
@@ -41,6 +42,7 @@ ShellRoot {
     BadAppleOverlay {}
 
     Drawers {}
+    Overview {}
     AreaPicker {}
     Lock {
         id: lock
@@ -60,7 +62,7 @@ ShellRoot {
     Component.onCompleted: {
         Qt.callLater(() => {
             Weather.reload();
-            PastafarianCalendar.reload();
+            GoogleCalendar.reload();
         });
     }
     BatteryMonitor {}
@@ -68,6 +70,7 @@ ShellRoot {
         lock: lock
     }
     BluetoothReconnect {}
+    Autostart {}
 
     // Force service initialization
     property var _arpcInit: DiscordRPC

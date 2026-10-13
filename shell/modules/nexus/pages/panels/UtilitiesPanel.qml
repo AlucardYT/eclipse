@@ -28,7 +28,7 @@ PageBase {
         });
     }
 
-    title: Tr.tr("Utilities")
+    title: Tr.tr("Utilitários")
     isSubPage: true
 
     ColumnLayout {
@@ -40,14 +40,14 @@ PageBase {
         // General
         SectionHeader {
             first: true
-            text: Tr.tr("General")
+            text: Tr.tr("Geral")
         }
 
         ToggleRow {
             first: true
             last: true
-            text: qsTr("Enabled")
-            subtext: qsTr("Show the utilities panel")
+            text: qsTr("Ativado")
+            subtext: qsTr("Mostrar o painel de utilitários")
             configNode: root.targetConfig.utilities
             propertyName: "enabled"
             checked: root.targetConfig.utilities.enabled
@@ -59,13 +59,13 @@ PageBase {
 
         // Cards
         SectionHeader {
-            text: Tr.tr("Cards")
+            text: Tr.tr("Cartões")
         }
 
         ToggleRow {
             first: true
-            text: qsTr("Keep awake")
-            subtext: qsTr("Show the idle inhibitor card")
+            text: qsTr("Manter acordado")
+            subtext: qsTr("Mostrar o cartão de manter acordado")
             configNode: root.targetConfig.utilities.cards
             propertyName: "keepAwake"
             checked: root.targetConfig.utilities.cards.keepAwake
@@ -76,8 +76,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Screen recorder")
-            subtext: qsTr("Show the screen recorder card")
+            text: qsTr("Gravador de tela")
+            subtext: qsTr("Mostrar o cartão do gravador de tela")
             configNode: root.targetConfig.utilities.cards
             propertyName: "recorder"
             checked: root.targetConfig.utilities.cards.recorder
@@ -89,8 +89,8 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: qsTr("Quick toggles")
-            subtext: qsTr("Show the quick toggles card")
+            text: qsTr("Atalhos rápidos")
+            subtext: qsTr("Mostrar o cartão de atalhos rápidos")
             configNode: root.targetConfig.utilities.cards
             propertyName: "quickToggles"
             checked: root.targetConfig.utilities.cards.quickToggles
@@ -102,13 +102,13 @@ PageBase {
 
         // Quick toggles
         SectionHeader {
-            text: Tr.tr("Quick toggles")
+            text: Tr.tr("Atalhos rápidos")
         }
 
         ToggleRow {
             first: true
             text: Tr.tr("Wi-Fi")
-            subtext: Tr.tr("Toggle wireless networking")
+            subtext: Tr.tr("Ligar/desligar o Wi-Fi")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("wifi")
             onToggled: root.setToggleOn("wifi", checked)
@@ -116,39 +116,39 @@ PageBase {
 
         ToggleRow {
             text: Tr.tr("Bluetooth")
-            subtext: Tr.tr("Toggle the Bluetooth adapter")
+            subtext: Tr.tr("Ligar/desligar o Bluetooth")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("bluetooth")
             onToggled: root.setToggleOn("bluetooth", checked)
         }
 
         ToggleRow {
-            text: Tr.tr("Microphone")
-            subtext: Tr.tr("Mute or unmute the default source")
+            text: Tr.tr("Microfone")
+            subtext: Tr.tr("Silenciar ou reativar a entrada padrão")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("mic")
             onToggled: root.setToggleOn("mic", checked)
         }
 
         ToggleRow {
-            text: Tr.tr("Settings")
-            subtext: Tr.tr("Open the settings window")
+            text: Tr.tr("Configurações")
+            subtext: Tr.tr("Abrir a janela de configurações")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("settings")
             onToggled: root.setToggleOn("settings", checked)
         }
 
         ToggleRow {
-            text: Tr.tr("Game mode")
-            subtext: Tr.tr("Toggle game mode")
+            text: Tr.tr("Modo jogo")
+            subtext: Tr.tr("Ligar/desligar modo jogo")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("gameMode")
             onToggled: root.setToggleOn("gameMode", checked)
         }
 
         ToggleRow {
-            text: Tr.tr("Do not disturb")
-            subtext: Tr.tr("Silence notifications")
+            text: Tr.tr("Não perturbe")
+            subtext: Tr.tr("Silenciar notificações")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("dnd")
             onToggled: root.setToggleOn("dnd", checked)
@@ -157,7 +157,7 @@ PageBase {
         ToggleRow {
             last: true
             text: Tr.tr("VPN")
-            subtext: Tr.tr("Connect or disconnect the VPN")
+            subtext: Tr.tr("Conectar ou desconectar a VPN")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("vpn")
             onToggled: root.setToggleOn("vpn", checked)
@@ -165,15 +165,15 @@ PageBase {
 
         ToggleRow {
             text: qsTr("Quick Share")
-            subtext: qsTr("Send and receive files nearby")
+            subtext: qsTr("Enviar e receber arquivos por perto")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("quickshare")
             onToggled: root.setToggleOn("quickshare", checked)
         }
 
         ToggleRow {
-            text: qsTr("Wallpaper selector")
-            subtext: qsTr("Show the wallpaper picker menu")
+            text: qsTr("Seletor de wallpaper")
+            subtext: qsTr("Mostrar o seletor de wallpaper")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("wallpaper")
             onToggled: root.setToggleOn("wallpaper", checked)
@@ -181,15 +181,15 @@ PageBase {
 
         ToggleRow {
             text: qsTr("Bad Apple")
-            subtext: qsTr("Play the Bad Apple animation")
+            subtext: qsTr("Tocar a animação Bad Apple")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("badapple")
             onToggled: root.setToggleOn("badapple", checked)
         }
 
         ToggleRow {
-            text: qsTr("Pause video wallpaper")
-            subtext: qsTr("Pause or resume the video wallpaper")
+            text: qsTr("Pausar wallpaper de vídeo")
+            subtext: qsTr("Pausar ou retomar o wallpaper de vídeo")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("pauseWallpaper")
             onToggled: root.setToggleOn("pauseWallpaper", checked)
@@ -197,8 +197,8 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: qsTr("Pause PiP")
-            subtext: qsTr("Pause or resume picture-in-picture")
+            text: qsTr("Pausar PiP")
+            subtext: qsTr("Pausar ou retomar o picture-in-picture")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("pipPause")
             onToggled: root.setToggleOn("pipPause", checked)

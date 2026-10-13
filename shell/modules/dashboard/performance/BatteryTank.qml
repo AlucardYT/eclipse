@@ -76,7 +76,7 @@ StyledClippingRect {
 
         StyledText {
             Layout.fillWidth: true
-            text: Tr.tr("Battery")
+            text: Tr.tr("Bateria")
             color: contents.textColour
             font: Tokens.font.body.medium
         }
@@ -89,10 +89,10 @@ StyledClippingRect {
             Layout.alignment: Qt.AlignRight
             text: {
                 if (UPower.displayDevice.state === UPowerDeviceState.FullyCharged)
-                    return Tr.trCtx("Full", "battery state");
+                    return Tr.trCtx("Carregada", "battery state");
 
                 if (contents.charging)
-                    return Tr.trCtx("Charging", "battery state");
+                    return Tr.trCtx("Carregando", "battery state");
 
                 const s = UPower.displayDevice.timeToEmpty;
                 if (s === 0)

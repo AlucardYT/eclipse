@@ -40,7 +40,7 @@ Item {
                 if (xhr.status === 200) {
                     parseNews(xhr.responseText);
                 } else {
-                    root.errorMessage = qsTr("Failed to fetch news (Status: %1)").arg(xhr.status);
+                    root.errorMessage = qsTr("Não foi possível buscar as notícias (status: %1)").arg(xhr.status);
                 }
             }
         };
@@ -82,7 +82,7 @@ Item {
         }
         
         if (newsModel.count === 0) {
-            root.errorMessage = qsTr("No news articles found.");
+            root.errorMessage = qsTr("Nenhuma notícia encontrada.");
         }
     }
 
@@ -102,7 +102,7 @@ Item {
 
             StyledText {
                 Layout.fillWidth: true
-                text: qsTr("Arch Linux News")
+                text: qsTr("Notícias do Arch Linux")
                 font: Tokens.font.title.medium
                 color: root.cOnSurface
             }
@@ -130,7 +130,7 @@ Item {
 
             StyledText {
                 anchors.centerIn: parent
-                text: qsTr("Fetching latest news...")
+                text: qsTr("Buscando as últimas notícias...")
                 color: root.cOnSurfaceVariant
             }
         }

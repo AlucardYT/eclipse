@@ -96,7 +96,7 @@ StyledRect {
 
                         if (!hasBatt && rHeight > Tokens.sizes.lock.fetch4LinesHeight)
                             // TRANSLATORS: keep the label padded to 4 chars so the column stays aligned
-                            items.push(Tr.tr("OS  : %1").arg(SysInfo.osPrettyName || SysInfo.osName));
+                            items.push(Tr.tr("SO  : %1").arg(SysInfo.osPrettyName || SysInfo.osName));
 
                         if (rHeight > (hasBatt ? Tokens.sizes.lock.fetch4LinesHeight : Tokens.sizes.lock.fetch3LinesHeight))
                             // TRANSLATORS: keep the label padded to 4 chars so the column stays aligned
@@ -104,16 +104,16 @@ StyledRect {
 
                         if (!hasBatt || rHeight > Tokens.sizes.lock.fetch3LinesHeight)
                             // TRANSLATORS: keep the label padded to 4 chars so the column stays aligned
-                            items.push(Tr.tr("USER: %1").arg(SysInfo.user));
+                            items.push(Tr.tr("USUÁRIO: %1").arg(SysInfo.user));
 
                         // TRANSLATORS: keep the label padded to 4 chars so the column stays aligned
-                        items.push(Tr.tr("UP  : %1").arg(SysInfo.uptime));
+                        items.push(Tr.tr("LIG : %1").arg(SysInfo.uptime));
 
                         if (hasBatt) {
                             const charging = [UPowerDeviceState.Charging, UPowerDeviceState.FullyCharged, UPowerDeviceState.PendingCharge].includes(UPower.displayDevice.state);
                             const pct = Math.round(UPower.displayDevice.percentage * 100);
                             // TRANSLATORS: keep the label padded to 4 chars, (+) marks charging
-                            items.push(charging ? Tr.tr("BATT: (+) %1%").arg(pct) : Tr.tr("BATT: %1%").arg(pct));
+                            items.push(charging ? Tr.tr("BAT: (+) %1%").arg(pct) : Tr.tr("BAT: %1%").arg(pct));
                         }
 
                         return items;

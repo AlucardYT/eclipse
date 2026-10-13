@@ -21,12 +21,12 @@ PageBase {
         // General
         SectionHeader {
             first: true
-            text: Tr.tr("General")
+            text: Tr.tr("Geral")
         }
 
         ToggleRow {
             first: true
-            text: qsTr("Enabled")
+            text: qsTr("Ativado")
             configNode: root.targetConfig.launcher
             propertyName: "enabled"
             checked: root.targetConfig.launcher.enabled
@@ -37,8 +37,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Show on hover")
-            subtext: qsTr("Reveal when the cursor reaches the screen edge")
+            text: qsTr("Mostrar ao passar o mouse")
+            subtext: qsTr("Mostrar quando o cursor chegar na borda da tela")
             configNode: root.targetConfig.launcher
             propertyName: "showOnHover"
             checked: root.targetConfig.launcher.showOnHover
@@ -52,11 +52,11 @@ PageBase {
             id: prefixRow
 
             last: true
-            label: qsTr("Action prefix")
-            subtext: qsTr("Prefix used to run actions in the launcher")
+            label: qsTr("Prefixo de ações")
+            subtext: qsTr("Prefixo usado para executar ações no launcher")
             configNode: root.targetConfig.launcher
             propertyName: "actionPrefix"
-            errorText: qsTr("Prefix must not be alphanumeric")
+            errorText: qsTr("O prefixo não pode ser letra nem número")
             value: root.targetConfig.launcher.actionPrefix === ">" ? "" : root.targetConfig.launcher.actionPrefix
             placeholderText: ">"
             maximumLength: 1
@@ -74,12 +74,12 @@ PageBase {
 
         // Display
         SectionHeader {
-            text: Tr.tr("Display")
+            text: Tr.tr("Tela")
         }
 
         StepperRow {
             first: true
-            label: qsTr("Max items shown")
+            label: qsTr("Máximo de itens exibidos")
             configNode: root.targetConfig.launcher
             propertyName: "maxShown"
             value: root.targetConfig.launcher.maxShown
@@ -93,7 +93,7 @@ PageBase {
         }
 
         StepperRow {
-            label: qsTr("Max wallpapers")
+            label: qsTr("Máximo de wallpapers")
             configNode: root.targetConfig.launcher
             propertyName: "maxWallpapers"
             value: root.targetConfig.launcher.maxWallpapers
@@ -108,8 +108,8 @@ PageBase {
 
         StepperRow {
             last: true
-            label: qsTr("Drag threshold")
-            subtext: qsTr("Pixels dragged before the launcher opens")
+            label: qsTr("Distância para arrastar")
+            subtext: qsTr("Pixels arrastados até o launcher abrir")
             configNode: root.targetConfig.launcher
             propertyName: "dragThreshold"
             value: root.targetConfig.launcher.dragThreshold
@@ -124,13 +124,13 @@ PageBase {
 
         // Behaviour
         SectionHeader {
-            text: Tr.tr("Behaviour")
+            text: Tr.tr("Comportamento")
         }
 
         ToggleRow {
             first: true
-            text: qsTr("Vim keybinds")
-            subtext: qsTr("Navigate results with Ctrl+hjkl")
+            text: qsTr("Atalhos do Vim")
+            subtext: qsTr("Navegar pelos resultados com Ctrl+hjkl")
             configNode: root.targetConfig.launcher
             propertyName: "vimKeybinds"
             checked: root.targetConfig.launcher.vimKeybinds
@@ -142,8 +142,8 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: qsTr("Enable dangerous actions")
-            subtext: qsTr("Allow actions that shut down or log out")
+            text: qsTr("Permitir ações perigosas")
+            subtext: qsTr("Permitir ações que desligam ou encerram a sessão")
             configNode: root.targetConfig.launcher
             propertyName: "enableDangerousActions"
             checked: root.targetConfig.launcher.enableDangerousActions
@@ -155,7 +155,7 @@ PageBase {
 
         // Fuzzy search
         SectionHeader {
-            text: Tr.tr("Fuzzy search")
+            text: Tr.tr("Busca aproximada")
         }
 
         ToggleRow {
@@ -171,7 +171,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Actions")
+            text: qsTr("Ações")
             configNode: root.targetConfig.launcher.useFuzzy
             propertyName: "actions"
             checked: root.targetConfig.launcher.useFuzzy.actions
@@ -182,7 +182,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Schemes")
+            text: qsTr("Esquemas")
             configNode: root.targetConfig.launcher.useFuzzy
             propertyName: "schemes"
             checked: root.targetConfig.launcher.useFuzzy.schemes
@@ -193,7 +193,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Variants")
+            text: qsTr("Variantes")
             configNode: root.targetConfig.launcher.useFuzzy
             propertyName: "variants"
             checked: root.targetConfig.launcher.useFuzzy.variants

@@ -200,7 +200,7 @@ Item {
             }
 
             StyledText {
-                text: Tr.tr("Loading lyrics...")
+                text: Tr.tr("Carregando letra...")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.title.medium
             }
@@ -232,7 +232,7 @@ Item {
             }
 
             StyledText {
-                text: Tr.tr("No lyrics found")
+                text: Tr.tr("Nenhuma letra encontrada")
                 color: Colours.palette.m3outline
                 font: Tokens.font.title.medium
             }

@@ -19,7 +19,7 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             first: true
-            text: qsTr("Enable component")
+            text: qsTr("Ativar componente")
             checked: {
                 const entries = Config.bar.entries;
                 for (const section of [entries.start, entries.center, entries.end]) {
@@ -51,8 +51,8 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Monitor center")
-            subtext: qsTr("Center the dock relative to the physical monitor")
+            text: qsTr("Centro do monitor")
+            subtext: qsTr("Centralizar o dock em relação ao monitor")
             configNode: root.targetConfig.bar.dock
             propertyName: "monitorCenter"
             checked: root.targetConfig.bar.dock.monitorCenter
@@ -65,8 +65,8 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             last: true
-            text: qsTr("Recolour icons")
-            subtext: qsTr("Recolour application icons using the system theme")
+            text: qsTr("Recolorir ícones")
+            subtext: qsTr("Recolorir os ícones dos apps com o tema do sistema")
             configNode: root.targetConfig.bar.dock
             propertyName: "recolourIcons"
             checked: root.targetConfig.bar.dock.recolourIcons

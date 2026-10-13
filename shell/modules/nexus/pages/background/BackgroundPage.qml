@@ -5,7 +5,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: qsTr("Background elements")
+    title: qsTr("Elementos do plano de fundo")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -16,29 +16,29 @@ PageBase {
         NavRow {
             first: true
             icon: "schedule"
-            text: qsTr("Desktop clock")
-            subtext: root.targetConfig.background.desktopClock.enabled ? qsTr("Enabled") : qsTr("Disabled")
+            text: qsTr("Relógio na área de trabalho")
+            subtext: root.targetConfig.background.desktopClock.enabled ? qsTr("Ativado") : qsTr("Desativado")
             onClicked: root.nState.openSubPage(1)
         }
 
         NavRow {
             icon: "lyrics"
-            text: qsTr("Desktop lyrics")
-            subtext: root.targetConfig.background.desktopLyrics.enabled ? qsTr("Enabled") : qsTr("Disabled")
+            text: qsTr("Letras na área de trabalho")
+            subtext: root.targetConfig.background.desktopLyrics.enabled ? qsTr("Ativado") : qsTr("Desativado")
             onClicked: root.nState.openSubPage(2)
         }
 
         NavRow {
             icon: "equalizer"
-            text: qsTr("Background visualiser")
-            subtext: root.targetConfig.background.visualiser.enabled ? qsTr("Enabled") : qsTr("Disabled")
+            text: qsTr("Visualizador no plano de fundo")
+            subtext: root.targetConfig.background.visualiser.enabled ? qsTr("Ativado") : qsTr("Desativado")
             onClicked: root.nState.openSubPage(3)
         }
 
         NavRow {
             icon: "pets"
-            text: qsTr("Shimeji characters")
-            subtext: root.targetConfig.shimeji.enabled ? qsTr("Enabled") : qsTr("Disabled")
+            text: qsTr("Personagens Shimeji")
+            subtext: root.targetConfig.shimeji.enabled ? qsTr("Ativado") : qsTr("Desativado")
             onClicked: root.nState.openSubPage(4)
         }
 

@@ -17,6 +17,7 @@ MouseArea {
     required property ShellScreen screen
 
     property bool onClient
+    property bool editMode
 
     property real realBorderWidth: onClient ? (Hypr.options["general:border_size"] ?? 1) : 2
     property real realRounding: onClient ? (Hypr.options["decoration:rounding"] ?? 0) : 0
@@ -90,8 +91,10 @@ MouseArea {
                 Quickshell.execDetached(["touch", "/tmp/caelestia-search.done"]);
             } else if (root.loader.clipboardOnly) {
                 Quickshell.execDetached(["caelestia", "screenshot", "--copy", "--file", path]);
+            } else if (root.editMode) {
+                Quickshell.execDetached(["caelestia", "screenshot", "--edit", "--file", path]);
             } else {
-                Quickshell.execDetached(["caelestia", "screenshot", "--file", path]);
+                Quickshell.execDetached(["caelestia", "screenshot", "--copy", "--file", path]);
             }
             Audio.playCameraClick();
             closeAnim.start();
@@ -103,6 +106,7 @@ MouseArea {
     anchors.fill: parent
     opacity: 0
     hoverEnabled: true
+    acceptedButtons: Qt.LeftButton | Qt.RightButton
     cursorShape: Qt.CrossCursor
 
     Component.onCompleted: {
@@ -132,6 +136,7 @@ MouseArea {
     }
 
     onPressed: event => {
+        editMode = event.button === Qt.RightButton;
         ssx = event.x;
         ssy = event.y;
     }

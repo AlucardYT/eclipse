@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Caelestia
 import Caelestia.Config
 import Caelestia.Models
 import qs.components
@@ -24,6 +25,22 @@ Item {
         opacity = Qt.binding(() => PathView.onPath ? 1 : 0);
     }
 
+    // project.json do Wallpaper Engine (null para imagens comuns)
+    readonly property var weProject: {
+        if (modelData.name !== "project.json") return null;
+        try {
+            return JSON.parse(CUtils.readFile(modelData.path)) || {};
+        } catch (e) {
+            return {};
+        }
+    }
+    // O linux-wallpaperengine só roda "scene" e "video"; presets (sem tipo) e "web" fecham na hora
+    readonly property bool weIncompatible: {
+        if (!weProject) return false;
+        const type = String(weProject.type || "").toLowerCase();
+        return type !== "scene" && type !== "video";
+    }
+
     implicitWidth: image.width + Tokens.padding.medium * 2
     implicitHeight: image.height + label.height + Tokens.spacing.extraSmall + Tokens.padding.large + Tokens.padding.medium
 
@@ -40,6 +57,7 @@ Item {
     StateLayer {
         radius: Tokens.rounding.large
         onClicked: {
+            if (root.weIncompatible) return;
             Wallpapers.setWallpaper(root.modelData.path);
             root.screenState.launcher = false;
         }
@@ -96,6 +114,33 @@ Item {
         }
     }
 
+    // Aviso de wallpaper incompatível por cima da miniatura
+    StyledClippingRect {
+        anchors.fill: image
+        radius: image.radius
+        visible: root.weIncompatible
+        color: Qt.alpha(Colours.palette.m3error, 0.55)
+
+        Column {
+            anchors.centerIn: parent
+            spacing: Tokens.spacing.extraSmall
+
+            MaterialIcon {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "block"
+                color: Colours.palette.m3onError
+                fontStyle: Tokens.font.icon.builders.extraLarge.scale(1.5).weight(Font.DemiBold).build()
+            }
+
+            StyledText {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Incompatível")
+                color: Colours.palette.m3onError
+                font: Tokens.font.label.medium
+            }
+        }
+    }
+
     StyledText {
         id: label
 
@@ -107,13 +152,10 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight
         renderType: Text.QtRendering
+        color: root.weIncompatible ? Colours.palette.m3error : Colours.palette.m3onSurface
         text: {
-            if (root.modelData.name === "project.json") {
-                let content = CUtils.readFile(root.modelData.path);
-                try {
-                    let json = JSON.parse(content);
-                    if (json.title) return json.title;
-                } catch (e) {}
+            if (root.weProject) {
+                if (root.weProject.title) return root.weProject.title;
                 return root.modelData.path.split('/').slice(-2, -1)[0];
             }
             return root.modelData.name;

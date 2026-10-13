@@ -24,6 +24,9 @@ Variants {
         WlrLayershell.layer: (contentItem.Config.background.wallpaperEnabled && !(wallpaper.item && wallpaper.item.weActive)) ? WlrLayer.Background : WlrLayer.Bottom
         color: contentItem.Config.background.wallpaperEnabled && !(wallpaper.item && wallpaper.item.weActive) ? "black" : "transparent"
         surfaceFormat.opaque: false
+        // Sem área de clique: nada aqui é interativo. Com wallpaper animado esta janela
+        // sobe para a camada Bottom, por cima do relógio do end-4, e engolia os cliques.
+        mask: Region {}
 
         anchors.top: true
         anchors.bottom: true
@@ -48,18 +51,62 @@ Variants {
 
                 anchors.fill: parent
                 active: Config.background.wallpaperEnabled
-                opacity: (item && item.weActive) ? 0 : 1
+                opacity: (item && item.weActive) || ShellExtras.bootHold ? 0 : 1
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 600
+                        easing.type: Easing.OutCubic
+                    }
+                }
 
                 sourceComponent: Wallpaper {
                     screen: win.modelData
                 }
             }
 
+            Timer {
+                id: weSyncTimer
+                interval: 150
+                onTriggered: weProc.apply()
+            }
+
             Process {
                 id: weProc
                 property string weDir: wallpaper.item ? wallpaper.item.weDir : ""
                 property bool weActive: wallpaper.item ? wallpaper.item.weActive : false
-                
+                readonly property bool wanted: weActive && weDir !== "" && contentItem.Config.background.wallpaperEnabled
+                // O processo antigo ainda está fechando; só inicia o próximo depois do exited
+                property bool stopping: false
+                property string runningCommand: ""
+                // Comando que fechou sozinho (wallpaper incompatível): não tenta de novo em loop
+                property string failedCommand: ""
+
+                // Mudar o command de um Process rodando não reinicia ele. Trocas rápidas
+                // (rolando a lista de wallpapers) são agrupadas pelo timer.
+                function apply(): void {
+                    if (stopping) return;
+                    const cmd = JSON.stringify(command);
+                    if (running) {
+                        if (wanted && cmd === runningCommand) return;
+                        stopping = true;
+                        running = false;
+                    } else if (wanted && cmd !== failedCommand) {
+                        runningCommand = cmd;
+                        running = true;
+                    }
+                }
+
+                onWantedChanged: weSyncTimer.restart()
+                onCommandChanged: weSyncTimer.restart()
+                onExited: {
+                    if (!stopping) failedCommand = runningCommand;
+                    stopping = false;
+                    runningCommand = "";
+                    weSyncTimer.restart();
+                }
+                Component.onCompleted: weSyncTimer.restart()
+
                 command: {
                     let cmd = ["linux-wallpaperengine", "--screen-root", win.modelData.name, "--layer", "background"];
                     if (Wallpapers.weSilent) {
@@ -70,7 +117,6 @@ Variants {
                     cmd.push(weDir);
                     return cmd;
                 }
-                running: weActive && weDir !== "" && contentItem.Config.background.wallpaperEnabled
             }
 
 

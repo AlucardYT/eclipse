@@ -44,7 +44,7 @@ Item {
             spacing: Tokens.spacing.medium
 
             StyledText {
-                text: qsTr("Workspaces")
+                text: qsTr("Áreas de trabalho")
                 font: Tokens.font.title.large
                 Layout.alignment: Qt.AlignHCenter
                 Layout.bottomMargin: Tokens.spacing.small

@@ -18,7 +18,7 @@ Item {
         root.list.screenState.launcher = false;
         Quickshell.execDetached(["wl-copy", root.modelData.char]);
         Emojis.recordUsage(root.modelData.char);
-        Toaster.toast(qsTr("Copied to clipboard"), root.modelData.char + " " + root.modelData.name, "emoji_emotions");
+        Toaster.toast(qsTr("Copiado para a área de transferência"), root.modelData.char + " " + root.modelData.name, "emoji_emotions");
     }
 
     implicitHeight: Tokens.sizes.launcher.itemHeight

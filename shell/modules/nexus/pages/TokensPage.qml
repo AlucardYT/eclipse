@@ -5,7 +5,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: qsTr("Shell Tokens")
+    title: qsTr("Tokens do shell")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -15,43 +15,43 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("General")
+            text: qsTr("Geral")
         }
 
         NavRow {
             first: true
             icon: "grid_view"
-            text: qsTr("Rounding & Spacing")
-            subtext: qsTr("Adjust outer margins, paddings, and corner rounding")
+            text: qsTr("Arredondamento e espaçamento")
+            subtext: qsTr("Ajuste margens externas, espaçamentos e arredondamento dos cantos")
             onClicked: root.nState.openSubPage(1)
         }
 
         NavRow {
             icon: "format_size"
-            text: qsTr("Font Sizes")
-            subtext: qsTr("Set typography scaling for interface text")
+            text: qsTr("Tamanhos de fonte")
+            subtext: qsTr("Defina a escala da tipografia da interface")
             onClicked: root.nState.openSubPage(2)
         }
 
         NavRow {
             icon: "space_dashboard"
-            text: qsTr("Bar & Dashboard Sizes")
-            subtext: qsTr("Adjust widths of top bar widgets and dashboard tiles")
+            text: qsTr("Tamanhos da barra e do painel")
+            subtext: qsTr("Ajuste a largura dos widgets da barra e dos blocos do painel")
             onClicked: root.nState.openSubPage(3)
         }
 
         NavRow {
             icon: "desktop_windows"
-            text: qsTr("Window & Lock Sizes")
-            subtext: qsTr("Modify proportions for main settings window and lock screen")
+            text: qsTr("Tamanhos da janela e do bloqueio")
+            subtext: qsTr("Altere as proporções da janela de configurações e da tela de bloqueio")
             onClicked: root.nState.openSubPage(4)
         }
 
         NavRow {
             last: true
             icon: "widgets"
-            text: qsTr("Shell Element Sizes")
-            subtext: qsTr("Configure launcher grid, notifications, OSD, and sidebars")
+            text: qsTr("Tamanhos dos elementos do shell")
+            subtext: qsTr("Configure a grade do launcher, notificações, OSD e barras laterais")
             onClicked: root.nState.openSubPage(5)
         }
     }

@@ -6,7 +6,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: qsTr("Shimeji characters")
+    title: qsTr("Personagens Shimeji")
     isSubPage: true
 
     ColumnLayout {
@@ -17,13 +17,13 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("General")
+            text: qsTr("Geral")
         }
 
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: qsTr("Enable Shimeji")
+            text: qsTr("Ativar Shimeji")
             configNode: root.targetConfig.shimeji
             propertyName: "enabled"
             checked: root.targetConfig.shimeji.enabled
@@ -36,8 +36,8 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            text: qsTr("Auto-hide Shimeji")
-            subtext: qsTr("Hide Shimeji when a window is open")
+            text: qsTr("Esconder Shimeji automaticamente")
+            subtext: qsTr("Esconder o Shimeji quando houver janela aberta")
             configNode: root.targetConfig.shimeji
             propertyName: "autoHide"
             checked: root.targetConfig.shimeji.autoHide
@@ -53,7 +53,7 @@ PageBase {
             Layout.fillWidth: true
             configNode: root.targetConfig.shimeji
             propertyName: "scale"
-            label: qsTr("Size")
+            label: qsTr("Tamanho")
             value: (root.targetConfig.shimeji.scale - 0.5) / 1.5
             valueLabel: Math.round(root.targetConfig.shimeji.scale * 100) + "%"
             onMoved: v => {
@@ -67,7 +67,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: qsTr("Shimeji count per screen")
+            label: qsTr("Quantidade de Shimejis por tela")
             configNode: root.targetConfig.shimeji
             propertyName: "count"
             from: 1

@@ -41,14 +41,14 @@ StyledRect {
             }
 
             StyledText {
-                text: qsTr("Quick Share Request")
+                text: qsTr("Pedido do Quick Share")
                 font: Tokens.font.body.large
                 Layout.fillWidth: true
             }
         }
 
         StyledText {
-            text: qsTr("%1 wants to share '%2' (%3) with you.").arg(root.deviceName).arg(root.fileName).arg(root.fileSize)
+            text: qsTr("%1 quer compartilhar '%2' (%3) com você.").arg(root.deviceName).arg(root.fileName).arg(root.fileSize)
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.medium
             Layout.fillWidth: true
@@ -61,7 +61,7 @@ StyledRect {
             Layout.topMargin: Tokens.spacing.small
 
             TextButton {
-                text: qsTr("Decline")
+                text: qsTr("Recusar")
                 type: TextButton.Text
                 onClicked: {
                     QuickShare.rejectIncomingTransfer();
@@ -70,7 +70,7 @@ StyledRect {
             }
 
             TextButton {
-                text: qsTr("Accept")
+                text: qsTr("Aceitar")
                 type: TextButton.Filled
                 onClicked: {
                     QuickShare.acceptIncomingTransfer();

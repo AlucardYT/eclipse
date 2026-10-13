@@ -54,7 +54,7 @@ StyledRect {
         spacing: Tokens.spacing.medium
 
         StyledText {
-            text: Tr.tr("Quick toggles")
+            text: Tr.tr("Atalhos rápidos")
             font: Tokens.font.body.medium
         }
 

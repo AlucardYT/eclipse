@@ -107,7 +107,7 @@ Item {
                         id: searchField
 
                         Layout.fillWidth: true
-                        placeholderText: qsTr("Search wallpapers...")
+                        placeholderText: qsTr("Buscar wallpapers...")
                         onTextChanged: root.searchQuery = text
 
                         Keys.onReturnPressed: {
@@ -147,7 +147,7 @@ Item {
                 // Results header with pagination
                 RowLayout {
                     StyledText {
-                        text: root.currentResults.length > 0 ? qsTr("Found %1 wallpapers (page %2 of %3)").arg(root.currentResults.length).arg(WallhavenSearcher.currentPage).arg(WallhavenSearcher.lastPage) : qsTr("No results")
+                        text: root.currentResults.length > 0 ? qsTr("%1 wallpapers encontrados (página %2 de %3)").arg(root.currentResults.length).arg(WallhavenSearcher.currentPage).arg(WallhavenSearcher.lastPage) : qsTr("Nenhum resultado")
                         font: Tokens.font.body.small
                     }
 
@@ -156,7 +156,7 @@ Item {
                     }
 
                     TextButton {
-                        text: qsTr("Load more")
+                        text: qsTr("Carregar mais")
                         visible: WallhavenSearcher.currentPage < WallhavenSearcher.lastPage && !root.isLoading && root.currentResults.length > 0
                         onClicked: {
                             root.isLoading = true;
@@ -268,7 +268,7 @@ Item {
                 }
 
                 TextButton {
-                    text: qsTr("Download & Set")
+                    text: qsTr("Baixar e aplicar")
                     onClicked: {
                         const wallpaper = root.selectedWallpaper;
                         if (wallpaper)

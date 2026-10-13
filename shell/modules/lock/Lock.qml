@@ -9,22 +9,74 @@ import qs.services
 import Caelestia.Config
 
 Scope {
+    id: scope
+
     property alias lock: lock
+    // Sessão recém-iniciada: o próximo bloqueio é o do primeiro boot
+    property bool introPending: false
+    // Este bloqueio usa a tela de boot (só o primeiro depois de ligar); os outros, a clássica
+    property bool specialActive: false
+    property bool introActive: false
+    // Pedido de bloqueio que chegou antes de saber se a sessão é nova
+    property bool lockQueued: false
+
+    function lockNow(): void {
+        if (lock.locked)
+            return;
+        if (startupLockProc.running) {
+            lockQueued = true;
+            return;
+        }
+        specialActive = introPending && ShellExtras.firstBootLock;
+        introActive = specialActive && ShellExtras.introEnabled;
+        introPending = false;
+        lock.locked = true;
+        if (!specialActive)
+            Audio.playLock();
+    }
 
     WlSessionLock {
         id: lock
 
         signal unlock
 
-        onUnlock: Audio.playUnlock()
+        onUnlock: {
+            if (scope.specialActive)
+                Audio.playBootUnlock();
+            else
+                Audio.playUnlock();
+        }
 
         onLockedChanged: {
-            // Nothing needed here anymore since we play sounds explicitly
+            // a tela de bloqueio já cobre tudo: o wallpaper pode carregar por trás
+            if (locked)
+                ShellExtras.bootHold = false;
+            if (!locked)
+                Qt.callLater(() => {
+                    scope.specialActive = false;
+                    scope.introActive = false;
+                });
         }
+
+        surface: scope.specialActive ? bootSurface : classicSurface
+    }
+
+    Component {
+        id: classicSurface
 
         LockSurface {
             lock: lock
             pam: pam
+        }
+    }
+
+    Component {
+        id: bootSurface
+
+        BootLockSurface {
+            lock: lock
+            pam: pam
+            playIntro: scope.introActive
         }
     }
 
@@ -53,10 +105,7 @@ Scope {
         // qmllint enable unresolved-type
         name: "lock"
         description: "Lock the current session"
-        onPressed: {
-            lock.locked = true;
-            Audio.playLock();
-        }
+        onPressed: scope.lockNow()
     }
 
     // qmllint disable unresolved-type
@@ -69,8 +118,15 @@ Scope {
 
     IpcHandler {
         function lock(): void {
-            lock.locked = true;
-            Audio.playLock();
+            scope.lockNow();
+        }
+
+        // Testa o primeiro boot: intro + tela de boot (bloqueia a tela)
+        function intro(): void {
+            if (lock.locked)
+                return;
+            scope.introPending = true;
+            scope.lockNow();
         }
 
         function unlock(): void {
@@ -89,9 +145,8 @@ Scope {
 
         interval: 750
         onTriggered: {
-            if (GlobalConfig.lock.lockOnStartup) {
-                lock.locked = true;
-            }
+            if (GlobalConfig.lock.lockOnStartup)
+                scope.lockNow();
         }
     }
 
@@ -104,16 +159,31 @@ Scope {
             "leader=$(loginctl show-session \"$XDG_SESSION_ID\" -p Leader --value 2>/dev/null); if [ -n \"$leader\" ]; then age=$(ps -o etimes= -p \"$leader\" | tr -d ' '); if [ -n \"$age\" ] && [ \"$age\" -lt 30 ]; then exit 0; else exit 1; fi; else age=$(awk '{print int($1)}' /proc/uptime); if [ -n \"$age\" ] && [ \"$age\" -lt 30 ]; then exit 0; else exit 1; fi; fi"
         ]
         onExited: code => {
-            if (code === 0 && GlobalConfig.lock.lockOnStartup) {
-                startupLockTimer.start();
+            if (code === 0) {
+                scope.introPending = true;
+                // Primeiro boot: bloqueia na hora, antes do wallpaper/barra aparecerem
+                // (o "sleep 2 && caelestia shell lock lock" do execs.lua vira no-op)
+                if (ShellExtras.firstBootLock)
+                    scope.lockQueued = true;
+                else if (GlobalConfig.lock.lockOnStartup)
+                    startupLockTimer.start();
+            }
+            if (!scope.lockQueued)
+                ShellExtras.bootHold = false;
+            if (scope.lockQueued) {
+                scope.lockQueued = false;
+                scope.lockNow();
             }
         }
     }
 
-    Component.onCompleted: {
-        if (GlobalConfig.lock.lockOnStartup) {
-            startupLockProc.running = true;
-        }
+    Component.onCompleted: startupLockProc.running = true
+
+    // Sem bloqueio logo após o login a intro não toca depois
+    Timer {
+        running: scope.introPending
+        interval: 60000
+        onTriggered: scope.introPending = false
     }
 }
 

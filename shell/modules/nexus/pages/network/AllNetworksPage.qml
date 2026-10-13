@@ -12,7 +12,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: Tr.tr("All networks")
+    title: Tr.tr("Todas as redes")
     isSubPage: true
     flickable.bottomMargin: Tokens.padding.extraExtraLarge * 2 // Extra scrolling space at the bottom
 
@@ -48,7 +48,7 @@ PageBase {
                 spacing: Tokens.spacing.extraSmall / 2
 
                 StyledText {
-                    text: Tr.trCtx("Filters", "network filter heading")
+                    text: Tr.trCtx("Filtros", "network filter heading")
                     font: Tokens.font.title.small
                 }
 
@@ -63,7 +63,7 @@ PageBase {
                         return Nmcli.hasSavedProfile(ap.ssid);
                     }
 
-                    text: Tr.trCtx("Saved", "network filter")
+                    text: Tr.trCtx("Salvas", "network filter")
                     topLeftRadius: pressed ? pressedRadius : implicitHeight / 2
                     bottomLeftRadius: pressed ? pressedRadius : implicitHeight / 2
 
@@ -87,7 +87,7 @@ PageBase {
                         return ap.security !== "none";
                     }
 
-                    text: Tr.trCtx("Secured", "network filter")
+                    text: Tr.trCtx("Protegidas", "network filter")
                 }
 
                 FilterButton {

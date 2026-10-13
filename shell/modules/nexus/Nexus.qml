@@ -18,10 +18,14 @@ Item {
     }
     Config.screen: nState.targetScreen
     property color blobColour: Colours.tPalette.m3surfaceContainerLow
+    // Compact: only the current page, no nav pane (used by bar popout "Abrir configurações")
+    property bool compact: false
+    readonly property int fullWidth: Math.round(implicitHeight * Tokens.sizes.nexus.ratio)
+    readonly property int navWidth: Math.min(Tokens.sizes.nexus.maxNavWidth, Math.round(fullWidth / 3))
 
     signal close
 
-    implicitWidth: Math.round(implicitHeight * Tokens.sizes.nexus.ratio)
+    implicitWidth: compact ? fullWidth - navWidth - Tokens.padding.large : fullWidth
     implicitHeight: Math.round(nState.screen.height * Tokens.sizes.nexus.heightMult)
 
     Behavior on blobColour {
@@ -45,7 +49,7 @@ Item {
         opacity: root.blobColour.a
         radius: Tokens.rounding.large
 
-        borderLeft: navPane.width + navPane.anchors.margins * 2
+        borderLeft: root.compact ? Tokens.padding.medium : navPane.width + navPane.anchors.margins * 2
         borderRight: Tokens.padding.medium
         borderTop: Tokens.padding.medium
         borderBottom: Tokens.padding.medium
@@ -97,16 +101,17 @@ Item {
         anchors.left: parent.left
         anchors.margins: Tokens.padding.large
 
+        visible: !root.compact
         nState: nState
-        width: Math.min(Tokens.sizes.nexus.maxNavWidth, Math.round(root.width / 3))
+        width: root.compact ? 0 : Math.min(Tokens.sizes.nexus.maxNavWidth, Math.round(root.width / 3))
     }
 
     Pages {
-        anchors.left: navPane.right
+        anchors.left: root.compact ? parent.left : navPane.right
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.leftMargin: navPane.anchors.margins + anchors.margins
+        anchors.leftMargin: root.compact ? anchors.margins : navPane.anchors.margins + anchors.margins
         anchors.margins: Tokens.padding.extraLarge
 
         nState: nState

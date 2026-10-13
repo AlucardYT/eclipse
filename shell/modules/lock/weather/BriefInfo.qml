@@ -46,7 +46,7 @@ ColumnLayout {
         Layout.alignment: Qt.AlignHCenter
         animate: true
         // TRANSLATORS: %1 = apparent temperature, unit already included
-        text: Tr.tr("Feels like %1").arg(Weather.temp)
+        text: Tr.tr("Sensação de %1").arg(Weather.temp)
         color: Colours.palette.m3onSurfaceVariant
         font: Tokens.font.body.large
     }
@@ -58,7 +58,7 @@ ColumnLayout {
         text: {
             const today = Weather.forecast[0];
             // TRANSLATORS: %1/%2 = today's max and min temperature, units already included
-            return Tr.tr("High %1 • Low %2").arg(Weather.formatTemp(today?.maxTempC)).arg(Weather.formatTemp(today?.minTempC));
+            return Tr.tr("Máx. %1 • Mín. %2").arg(Weather.formatTemp(today?.maxTempC)).arg(Weather.formatTemp(today?.minTempC));
         }
         color: Colours.palette.m3onSurfaceVariant
         font: Tokens.font.body.medium

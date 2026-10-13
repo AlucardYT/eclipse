@@ -23,7 +23,7 @@ Singleton {
     property string pendingCoords
 
     readonly property string icon: cc ? Icons.getWeatherIcon(cc.weatherCode) : "cloud_alert"
-    readonly property string description: cc ? getWeatherCondition(cc.weatherCode) : Tr.tr("No weather")
+    readonly property string description: cc ? getWeatherCondition(cc.weatherCode) : Tr.tr("Sem clima")
     readonly property string temp: formatTemp(cc?.tempC)
     readonly property string feelsLike: formatTemp(cc?.feelsLikeC)
     readonly property int humidity: cc?.humidity ?? 0
@@ -189,7 +189,7 @@ Singleton {
                 geo = JSON.parse(text).features?.[0]?.properties.geocoding;
             } catch (error) {
                 console.warn(lc, `Unable to parse response from nominatim: ${error}`);
-                city = Tr.trCtx("Unknown city", "weather location unavailable");
+                city = Tr.trCtx("Cidade desconhecida", "weather location unavailable");
                 return;
             }
 
@@ -203,10 +203,10 @@ Singleton {
             }
 
             console.warn(lc, "No locality in nominatim response");
-            city = Tr.trCtx("Unknown city", "weather location unavailable");
+            city = Tr.trCtx("Cidade desconhecida", "weather location unavailable");
         }, error => {
             console.warn(lc, `Nominatim request failed: ${error}`);
-            city = Tr.trCtx("Unknown city", "weather location unavailable");
+            city = Tr.trCtx("Cidade desconhecida", "weather location unavailable");
         }, nominatimHeaders);
     }
 
@@ -295,36 +295,36 @@ Singleton {
 
     function getWeatherCondition(code: string): string {
         const conditions = {
-            "0": Tr.tr("Clear"),
-            "1": Tr.tr("Clear"),
-            "2": Tr.tr("Partly cloudy"),
-            "3": Tr.tr("Overcast"),
-            "45": Tr.tr("Fog"),
-            "48": Tr.tr("Fog"),
-            "51": Tr.tr("Drizzle"),
-            "53": Tr.tr("Drizzle"),
-            "55": Tr.tr("Drizzle"),
-            "56": Tr.tr("Freezing drizzle"),
-            "57": Tr.tr("Freezing drizzle"),
-            "61": Tr.tr("Light rain"),
-            "63": Tr.tr("Rain"),
-            "65": Tr.tr("Heavy rain"),
-            "66": Tr.tr("Light rain"),
-            "67": Tr.tr("Heavy rain"),
-            "71": Tr.tr("Light snow"),
-            "73": Tr.tr("Snow"),
-            "75": Tr.tr("Heavy snow"),
-            "77": Tr.tr("Snow"),
-            "80": Tr.tr("Light rain"),
-            "81": Tr.tr("Rain"),
-            "82": Tr.tr("Heavy rain"),
-            "85": Tr.tr("Light snow showers"),
-            "86": Tr.tr("Heavy snow showers"),
-            "95": Tr.tr("Thunderstorm"),
-            "96": Tr.tr("Thunderstorm with hail"),
-            "99": Tr.tr("Thunderstorm with hail")
+            "0": Tr.tr("Céu limpo"),
+            "1": Tr.tr("Céu limpo"),
+            "2": Tr.tr("Parcialmente nublado"),
+            "3": Tr.tr("Nublado"),
+            "45": Tr.tr("Neblina"),
+            "48": Tr.tr("Neblina"),
+            "51": Tr.tr("Garoa"),
+            "53": Tr.tr("Garoa"),
+            "55": Tr.tr("Garoa"),
+            "56": Tr.tr("Garoa congelante"),
+            "57": Tr.tr("Garoa congelante"),
+            "61": Tr.tr("Chuva fraca"),
+            "63": Tr.tr("Chuva"),
+            "65": Tr.tr("Chuva forte"),
+            "66": Tr.tr("Chuva fraca"),
+            "67": Tr.tr("Chuva forte"),
+            "71": Tr.tr("Neve fraca"),
+            "73": Tr.tr("Neve"),
+            "75": Tr.tr("Neve forte"),
+            "77": Tr.tr("Neve"),
+            "80": Tr.tr("Chuva fraca"),
+            "81": Tr.tr("Chuva"),
+            "82": Tr.tr("Chuva forte"),
+            "85": Tr.tr("Pancadas de neve fraca"),
+            "86": Tr.tr("Pancadas de neve forte"),
+            "95": Tr.tr("Tempestade"),
+            "96": Tr.tr("Tempestade com granizo"),
+            "99": Tr.tr("Tempestade com granizo")
         };
-        return conditions[code] || Tr.trCtx("Unknown", "weather condition");
+        return conditions[code] || Tr.trCtx("Desconhecido", "weather condition");
     }
 
     onLocChanged: fetchWeatherData()

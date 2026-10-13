@@ -24,10 +24,10 @@ PageBase {
             return "";
         if (connected && device.batteryAvailable)
             // TRANSLATORS: %1 = battery level, already formatted as a percentage
-            return Tr.trCtx("Connected • %1", "bluetooth device state with battery").arg(Strings.percentOne(device.battery));
+            return Tr.trCtx("Conectado • %1", "bluetooth device state with battery").arg(Strings.percentOne(device.battery));
         if (connected)
-            return Tr.trCtx("Connected", "bluetooth device state");
-        return device.bonded ? Tr.trCtx("Paired", "bluetooth device state") : Tr.trCtx("Not paired", "bluetooth device state");
+            return Tr.trCtx("Conectado", "bluetooth device state");
+        return device.bonded ? Tr.trCtx("Pareado", "bluetooth device state") : Tr.trCtx("Não pareado", "bluetooth device state");
     }
 
     onDeviceChanged: {
@@ -36,7 +36,7 @@ PageBase {
             nState.closeSubPage();
     }
 
-    title: device?.name ?? Tr.trCtx("Device", "unnamed bluetooth device")
+    title: device?.name ?? Tr.trCtx("Dispositivo", "unnamed bluetooth device")
     isSubPage: true
 
     ColumnLayout {
@@ -85,7 +85,7 @@ PageBase {
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: Tr.trCtx("Forget", "button")
+                        text: Tr.trCtx("Esquecer", "button")
                         color: forgetBtn.onColour
                     }
                 }
@@ -140,7 +140,7 @@ PageBase {
 
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: root.connected ? Tr.trCtx("Disconnect", "button") : Tr.trCtx("Connect", "button")
+                            text: root.connected ? Tr.trCtx("Desconectar", "button") : Tr.trCtx("Conectar", "button")
                             color: connectBtn.inactiveOnColour
                             animate: true
                         }
@@ -153,8 +153,8 @@ PageBase {
         ToggleRow {
             verticalPadding: Tokens.padding.large
             first: true
-            text: Tr.trCtx("Trusted", "bluetooth device state")
-            subtext: Tr.tr("Allow this device to connect automatically")
+            text: Tr.trCtx("Confiável", "bluetooth device state")
+            subtext: Tr.tr("Permitir que este dispositivo conecte automaticamente")
             checked: root.device?.trusted ?? false
             onToggled: {
                 if (root.device)
@@ -164,8 +164,8 @@ PageBase {
 
         ToggleRow {
             verticalPadding: Tokens.padding.large
-            text: qsTr("Reconnect on startup")
-            subtext: qsTr("Attempt to connect this device when the shell starts")
+            text: qsTr("Reconectar ao iniciar")
+            subtext: qsTr("Tentar conectar este dispositivo quando o shell iniciar")
             checked: root.device && GlobalConfig.services.bluetoothAutoReconnectDevices.includes(root.device.address)
             onToggled: {
                 if (!root.device || !root.device.address)
@@ -189,8 +189,8 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             verticalPadding: Tokens.padding.large
-            text: qsTr("Blocked")
-            subtext: qsTr("Prevent this device from connecting")
+            text: qsTr("Bloqueado")
+            subtext: qsTr("Impedir que este dispositivo conecte")
             checked: root.device?.blocked ?? false
             onToggled: {
                 if (root.device)
@@ -201,8 +201,8 @@ PageBase {
         ToggleRow {
             verticalPadding: Tokens.padding.large
             last: true
-            text: Tr.tr("Wake allowed")
-            subtext: Tr.tr("Allow this device to wake the system")
+            text: Tr.tr("Pode acordar o sistema")
+            subtext: Tr.tr("Permitir que este dispositivo acorde o sistema")
             checked: root.device?.wakeAllowed ?? false
             onToggled: {
                 if (root.device)
@@ -232,11 +232,11 @@ PageBase {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: Tr.tr("Battery")
+                        text: Tr.tr("Bateria")
                     }
 
                     StyledText {
-                        text: root.device?.batteryAvailable ? Strings.percentOne(root.device.battery) : Tr.trCtx("Unavailable", "bluetooth device state")
+                        text: root.device?.batteryAvailable ? Strings.percentOne(root.device.battery) : Tr.trCtx("Indisponível", "bluetooth device state")
                         color: Colours.palette.m3outline
                         font: Tokens.font.body.small
                     }
@@ -272,7 +272,7 @@ PageBase {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Tr.trCtx("Address", "bluetooth MAC address")
+                    text: Tr.trCtx("Endereço", "bluetooth MAC address")
                 }
 
                 StyledText {
