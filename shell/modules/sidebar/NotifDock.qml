@@ -20,8 +20,6 @@ Item {
     required property ScreenState screenState
     readonly property int notifCount: Notifs.list.reduce((acc, n) => n.closed ? acc : acc + 1, 0)
 
-    property bool gameActive: false
-
     anchors.fill: parent
     anchors.margins: Tokens.padding.medium
 
@@ -93,7 +91,7 @@ Item {
             asynchronous: true
             anchors.centerIn: parent
             active: opacity > 0
-            opacity: root.notifCount > 0 || root.gameActive ? 0 : 1
+            opacity: root.notifCount > 0 ? 0 : 1
 
             sourceComponent: ColumnLayout {
                 spacing: Tokens.spacing.extraLarge
@@ -108,12 +106,6 @@ Item {
                     layer.effect: Colouriser {
                         colorizationColor: Colours.palette.m3outlineVariant
                         brightness: 1
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.gameActive = true
                     }
                 }
 
@@ -136,7 +128,6 @@ Item {
             id: view
 
             anchors.fill: parent
-            visible: !root.gameActive
 
             flickableDirection: Flickable.VerticalFlick
             contentWidth: width
@@ -152,16 +143,6 @@ Item {
                 props: root.props
                 screenState: root.screenState
                 container: view
-            }
-        }
-
-        Loader {
-            z: 2
-            anchors.fill: parent
-            active: root.gameActive
-            visible: active
-            sourceComponent: DinoGame {
-                onExit: root.gameActive = false
             }
         }
     }

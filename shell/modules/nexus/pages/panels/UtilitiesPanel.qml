@@ -180,14 +180,6 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Bad Apple")
-            subtext: qsTr("Tocar a animação Bad Apple")
-            disabled: !Config.utilities.cards.quickToggles
-            checked: root.isToggleOn("badapple")
-            onToggled: root.setToggleOn("badapple", checked)
-        }
-
-        ToggleRow {
             text: qsTr("Pausar wallpaper de vídeo")
             subtext: qsTr("Pausar ou retomar o wallpaper de vídeo")
             disabled: !Config.utilities.cards.quickToggles

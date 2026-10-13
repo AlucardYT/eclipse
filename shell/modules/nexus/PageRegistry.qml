@@ -17,7 +17,7 @@ QtObject {
         {
             label: qsTr("Elementos do plano de fundo"),
             icon: "wallpaper",
-            description: qsTr("Relógio, letras, visualizador, shimeji"),
+            description: qsTr("Relógio, letras, visualizador, relógio end-4"),
             category: "appearance"
         },
         {

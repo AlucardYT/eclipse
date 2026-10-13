@@ -164,20 +164,6 @@ StyledRect {
                     }
                 }
                 DelegateChoice {
-                    roleValue: "badapple"
-                    delegate: Toggle {
-                        icon: "nutrition"
-                        isToggle: false
-                        inactiveOnColour: Colours.palette.m3onSurfaceVariant
-                        onClicked: {
-                            if (BadApplePlayer.shouldPlay)
-                                BadApplePlayer.stop();
-                            else
-                                BadApplePlayer.play();
-                        }
-                    }
-                }
-                DelegateChoice {
                     roleValue: "wallpaper"
                     delegate: Toggle {
                         icon: "wallpaper"
