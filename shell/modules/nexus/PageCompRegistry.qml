@@ -145,21 +145,6 @@ QtObject {
             }
         },
 
-        // System
-        Component {
-            PlaceholderComp {}
-        },
-        Component {
-            // Plugins
-            StackPage {
-                Component {
-                    PluginsPage {}
-                }
-                Component {
-                    End4ClockPage {}
-                }
-            }
-        },
 
         // Shell
         Component {
@@ -284,6 +269,16 @@ QtObject {
                 }
             }
         },
+
+        // Sistema
+        Component {
+            // Extras (fetch do terminal, RGB)
+            StackPage {
+                Component {
+                    PluginsPage {}
+                }
+            }
+        },
         Component {
             // Language & region
             StackPage {
@@ -293,8 +288,6 @@ QtObject {
             }
         },
 
-
-        // About
         Component {
             StackPage {
                 Component {

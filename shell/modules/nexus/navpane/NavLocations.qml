@@ -13,7 +13,10 @@ VerticalFadeFlickable {
 
     required property NexusState nState
 
-    topMargin: Tokens.padding.large
+    // fade curto e a lista começa abaixo do seletor de monitor (antes ela passava por
+    // baixo dele e deixava um item "fantasma" aparecendo atrás do cartão)
+    fadeAmount: 0.06
+    clip: true
     bottomMargin: Tokens.padding.large
     contentHeight: content.implicitHeight
 

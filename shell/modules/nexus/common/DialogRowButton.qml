@@ -57,6 +57,7 @@ Item {
 
         anchors.fill: parent
         parent: root.open ? root.rootParent : root
+        z: 1
         enabled: false
         hoverEnabled: enabled
         onClicked: root.open = false
@@ -65,7 +66,7 @@ Item {
     Item {
         id: dialogWrapper
 
-        z: 1
+        z: 2
         width: root.width
         height: openButton.implicitHeight
 
@@ -181,6 +182,8 @@ Item {
                     spacing: 0
 
                     StyledText {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
                         text: root.header
                         font: Tokens.font.title.builders.large.weight(Font.Normal).build()
                     }

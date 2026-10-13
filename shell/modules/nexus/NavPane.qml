@@ -52,7 +52,6 @@ ColumnLayout {
         z: 1
         Layout.fillWidth: true
         Layout.fillHeight: true
-        Layout.topMargin: -topMargin
         Layout.bottomMargin: -bottomMargin
         nState: root.nState
     }

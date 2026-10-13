@@ -159,7 +159,7 @@ PageBase {
             rootParent: root.flickable
             icon: "add"
             label: qsTr("Adicionar app")
-            header: qsTr("Escolha o app que abre ao iniciar")
+            header: qsTr("Escolha um app")
             acceptLabel: qsTr("Adicionar")
 
             model: [...DesktopEntries.applications.values].filter(a => a.id && a.name && !(ShellExtras.autostart ?? []).some(i => i.id === a.id)).sort((a, b) => a.name.localeCompare(b.name)).map(a => ({
@@ -193,16 +193,16 @@ PageBase {
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: qsTr("Tela de bloqueio moderna")
-            subtext: qsTr("Relógio grande, papel de parede desfocado e senha embaixo (desligado = a clássica)")
-            checked: ShellExtras.lockStyle === "modern"
-            onToggled: ShellExtras.lockStyle = checked ? "modern" : "classic"
+            text: qsTr("Tela de boot no primeiro bloqueio")
+            subtext: qsTr("Tela espacial calma ao ligar o PC (os outros bloqueios usam a clássica)")
+            checked: ShellExtras.firstBootLock
+            onToggled: ShellExtras.firstBootLock = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
             text: qsTr("Sons modernos")
-            subtext: qsTr("Sons novos de bloquear e desbloquear")
+            subtext: qsTr("Sons novos também nos bloqueios normais")
             checked: ShellExtras.modernSounds
             onToggled: ShellExtras.modernSounds = checked
         }
@@ -210,14 +210,16 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             text: qsTr("Intro no primeiro boot")
-            subtext: qsTr("Animação nas cores do tema antes da tela de bloqueio (só na tela moderna)")
+            subtext: qsTr("Animação antes da tela de boot")
+            enabled: ShellExtras.firstBootLock
             checked: ShellExtras.introEnabled
             onToggled: ShellExtras.introEnabled = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Som da intro")
+            text: qsTr("Sons do boot")
+            enabled: ShellExtras.firstBootLock
             checked: ShellExtras.introSound
             onToggled: ShellExtras.introSound = checked
         }

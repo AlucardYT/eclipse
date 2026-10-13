@@ -15,9 +15,9 @@ QtObject {
             category: "appearance"
         },
         {
-            label: qsTr("Elementos do plano de fundo"),
+            label: qsTr("Área de trabalho"),
             icon: "wallpaper",
-            description: qsTr("Relógio, letras, visualizador, relógio end-4"),
+            description: qsTr("Relógios, letras, visualizador"),
             category: "appearance"
         },
         {
@@ -29,13 +29,6 @@ QtObject {
         },
 
         // Connectivity
-        // TODO
-        // {
-        //     label: Tr.tr("Tela"),
-        //     icon: "monitor",
-        //     description: Tr.tr("Configuração de saída"),
-        //     category: "connectivity"
-        // },
         {
             label: Tr.tr("Rede"),
             icon: "wifi",
@@ -43,9 +36,9 @@ QtObject {
             category: "connectivity"
         },
         {
-            label: Tr.tr("Dispositivos conectados"),
+            label: Tr.tr("Bluetooth"),
             icon: "devices_other",
-            description: Tr.tr("Bluetooth, pareamento"),
+            description: Tr.tr("Dispositivos, pareamento"),
             category: "connectivity",
             noFill: true
         },
@@ -54,20 +47,6 @@ QtObject {
             icon: "volume_up",
             description: Tr.tr("Volume por app, dispositivos de som"),
             category: "connectivity"
-        },
-
-        // System
-        {
-            label: Tr.tr("Atualizações"),
-            icon: "update",
-            description: Tr.tr("Atualizações do sistema"),
-            category: "system"
-        },
-        {
-            label: Tr.tr("Plugins"),
-            icon: "extension",
-            description: Tr.tr("Gerenciar plugins"),
-            category: "system"
         },
 
         // Shell
@@ -92,20 +71,28 @@ QtObject {
         {
             label: qsTr("Hyprland"),
             icon: "layers",
-            description: qsTr("Configuração do gerenciador de janelas"),
+            description: qsTr("Variáveis, atalhos, config do usuário"),
             category: "shell"
         },
         {
             label: qsTr("Serviços"),
             icon: "build",
-            description: Tr.tr("Intervalos de atualização, fonte das letras"),
+            description: qsTr("Notificações, modo jogo, PiP, Quick Share"),
             category: "shell"
+        },
+
+        // Sistema
+        {
+            label: qsTr("Extras"),
+            icon: "extension",
+            description: qsTr("Fetch do terminal, RGB"),
+            category: "system"
         },
         {
             label: Tr.tr("Idioma e região"),
             icon: "globe",
             description: Tr.tr("Idioma, local do clima, unidades"),
-            category: "shell"
+            category: "system"
         },
 
         // About

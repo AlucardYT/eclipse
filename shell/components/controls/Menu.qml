@@ -61,6 +61,7 @@ MouseArea {
     onClicked: expanded = false
 
     opacity: expanded ? 1 : 0
+    visible: opacity > 0
 
     Behavior on opacity {
         Anim {

@@ -8,48 +8,16 @@ import Caelestia.Config
 import qs.components.controls
 import qs.modules.nexus.common
 
-// Plugins: coisas que rodam fora do Caelestia mas são controladas daqui.
-//  - Relógio do end-4 (~/.config/illogical-impulse/config.json, o end4 recarrega sozinho)
+// Extras: coisas que rodam fora do Caelestia mas são controladas daqui.
+//  (o relógio do end-4 fica em Área de trabalho)
 //  - Fetch do terminal (~/.config/fastfetch/greeting-mode, lido pelo fish_greeting)
 //  - OpenRGB: liga/desliga, dinâmico (cor do wallpaper) ou rainbow (caelestia-rgb.service)
 PageBase {
     id: root
 
-    title: qsTr("Plugins")
+    title: qsTr("Extras")
 
     readonly property string home: Quickshell.env("HOME")
-
-    // ---------- Relógio end-4 ----------
-    property bool end4ClockEnabled: true
-
-    readonly property FileView end4Config: FileView {
-        path: `${root.home}/.config/illogical-impulse/config.json`
-        watchChanges: true
-        onFileChanged: reload()
-        onLoaded: {
-            try {
-                root.end4ClockEnabled = JSON.parse(text())?.background?.widgets?.clock?.enable ?? true;
-            } catch (e) {}
-        }
-    }
-
-    function setEnd4Clock(enabled: bool): void {
-        let data;
-        try {
-            data = JSON.parse(end4Config.text());
-        } catch (e) {
-            return;
-        }
-        if (!data.background)
-            data.background = {};
-        if (!data.background.widgets)
-            data.background.widgets = {};
-        if (!data.background.widgets.clock)
-            data.background.widgets.clock = {};
-        data.background.widgets.clock.enable = enabled;
-        end4Config.setText(JSON.stringify(data, null, 4));
-        root.end4ClockEnabled = enabled;
-    }
 
     // ---------- Fetch do terminal ----------
     readonly property list<string> fetchModes: ["planet", "plain", "off"]
@@ -126,31 +94,9 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // Relógio end-4
-        SectionHeader {
-            first: true
-            text: qsTr("Relógio end-4")
-        }
-
-        ToggleRow {
-            first: true
-            Layout.fillWidth: true
-            text: qsTr("Mostrar relógio do end-4")
-            subtext: qsTr("Relógio cookie/digital na área de trabalho, arrastável")
-            checked: root.end4ClockEnabled
-            onToggled: root.setEnd4Clock(checked)
-        }
-
-        NavRow {
-            last: true
-            icon: "nest_clock_farsight_analog"
-            text: qsTr("Personalizar relógio")
-            subtext: qsTr("Estilo, ponteiros, posição, frase")
-            onClicked: root.nState.openSubPage(1)
-        }
-
         // Fetch
         SectionHeader {
+            first: true
             text: qsTr("Fetch do terminal")
         }
 
