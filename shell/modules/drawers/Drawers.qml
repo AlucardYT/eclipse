@@ -5,7 +5,9 @@ import Quickshell
 import qs.services
 
 Variants {
-    model: Screens.screens
+    // No primeiro boot a barra/painéis só nascem depois que o bloqueio cobre a tela
+    // (ShellExtras.bootHold), pra não piscarem antes da intro
+    model: ShellExtras.bootHold ? [] : Screens.screens
 
     Scope {
         id: scope

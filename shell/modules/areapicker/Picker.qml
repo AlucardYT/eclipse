@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Caelestia
+import Caelestia.Config
 import Caelestia.I18n
 import qs.components
 import qs.components.effects
@@ -16,11 +17,16 @@ MouseArea {
     required property LazyLoader loader
     required property ShellScreen screen
 
+    // region: arrastar livre | window: clica numa janela | circle: recorte redondo | full: tela inteira
+    readonly property string mode: loader.searchMode ? "region" : loader.mode
+    readonly property bool snapWindows: mode === "window"
+    readonly property bool hasSelection: Math.abs(sx - ex) > 2 && Math.abs(sy - ey) > 2
+
     property bool onClient
     property bool editMode
 
-    property real realBorderWidth: onClient ? (Hypr.options["general:border_size"] ?? 1) : 2
-    property real realRounding: onClient ? (Hypr.options["decoration:rounding"] ?? 0) : 0
+    property real realBorderWidth: onClient ? Math.max(2, Hypr.options["general:border_size"] ?? 2) : 2
+    property real realRounding: mode === "circle" ? Math.min(sw, sh) / 2 : onClient ? (Hypr.options["decoration:rounding"] ?? 0) : 0
 
     property real ssx
     property real ssy
@@ -56,6 +62,8 @@ MouseArea {
     }
 
     function checkClientRects(x: real, y: real): void {
+        if (!snapWindows)
+            return;
         for (const client of clients) {
             if (!client)
                 continue;
@@ -81,20 +89,75 @@ MouseArea {
         }
     }
 
+    // Seleção inicial de cada modo
+    function applyMode(): void {
+        onClient = false;
+        if (mode === "full") {
+            sx = 0;
+            sy = 0;
+            ex = screen.width;
+            ey = screen.height;
+        } else if (mode === "window") {
+            const ipc = clients[0]?.lastIpcObject;
+            if (ipc?.at && ipc?.size) {
+                onClient = true;
+                sx = ipc.at[0] - screen.x;
+                sy = ipc.at[1] - screen.y;
+                ex = sx + ipc.size[0];
+                ey = sy + ipc.size[1];
+            }
+            checkClientRects(mouseX, mouseY);
+        } else {
+            // região/círculo: nada selecionado até arrastar
+            sx = ex = mouseX || screen.width / 2;
+            sy = ey = mouseY || screen.height / 2;
+        }
+    }
+
+    function setMode(m: string): void {
+        if (closeAnim.running || loader.searchMode)
+            return;
+        loader.mode = m;
+        applyMode();
+        // tela inteira não precisa de mais nada: já captura
+        if (m === "full")
+            capture();
+    }
+
+    function capture(): void {
+        if (closeAnim.running || !hasSelection)
+            return;
+        if (root.loader.freeze) {
+            save();
+        } else {
+            // esconde tudo (sombra, borda, barra) e captura a tela ao vivo
+            overlay.visible = border.visible = chrome.visible = false;
+            screencopy.visible = false;
+            screencopy.active = true;
+        }
+    }
+
     function save(): void {
         const isSearch = root.loader.searchMode;
+        const circle = mode === "circle" && !isSearch;
         const tmpfile = isSearch
             ? Qt.resolvedUrl("/tmp/caelestia-search.png")
             : Qt.resolvedUrl(`/tmp/caelestia-picker-${Quickshell.processId}-${Date.now()}.png`);
-        CUtils.saveItem(screencopy, tmpfile, Qt.rect(Math.ceil(rsx), Math.ceil(rsy), Math.floor(sw), Math.floor(sh)), path => {
+        // valores finais (rsx/sw podem estar no meio da animação)
+        const w = Math.floor(Math.abs(sx - ex));
+        const h = Math.floor(Math.abs(sy - ey));
+        CUtils.saveItem(screencopy, tmpfile, Qt.rect(Math.ceil(Math.min(sx, ex)), Math.ceil(Math.min(sy, ey)), w, h), path => {
             if (isSearch) {
                 Quickshell.execDetached(["touch", "/tmp/caelestia-search.done"]);
-            } else if (root.loader.clipboardOnly) {
-                Quickshell.execDetached(["caelestia", "screenshot", "--copy", "--file", path]);
-            } else if (root.editMode) {
-                Quickshell.execDetached(["caelestia", "screenshot", "--edit", "--file", path]);
             } else {
-                Quickshell.execDetached(["caelestia", "screenshot", "--copy", "--file", path]);
+                const action = root.editMode ? "--edit" : "--copy";
+                if (circle) {
+                    // recorte redondo: fundo transparente fora do círculo
+                    const r = Math.min(w, h) / 2;
+                    Quickshell.execDetached(["sh", "-c", 'magick "$1" \\( +clone -alpha off -fill black -colorize 100 -fill white -draw "circle $2,$3 $2,$4" \\) -alpha off -compose CopyOpacity -composite "$1"; caelestia screenshot "$5" --file "$1"', "sh", path, String(w / 2), String(h / 2), String(h / 2 - r), action]);
+                } else {
+                    Quickshell.execDetached(["caelestia", "screenshot", action, "--file", path]);
+                }
             }
             Audio.playCameraClick();
             closeAnim.start();
@@ -102,6 +165,7 @@ MouseArea {
     }
 
     onClientsChanged: checkClientRects(mouseX, mouseY)
+    onModeChanged: applyMode()
 
     anchors.fill: parent
     opacity: 0
@@ -117,22 +181,7 @@ MouseArea {
             clients = clients;
 
         opacity = 1;
-
-        const ipc = clients[0]?.lastIpcObject;
-        if (ipc?.at && ipc?.size) {
-            const cx = ipc.at[0] - screen.x;
-            const cy = ipc.at[1] - screen.y;
-            onClient = true;
-            sx = cx;
-            sy = cy;
-            ex = cx + ipc.size[0];
-            ey = cy + ipc.size[1];
-        } else {
-            sx = screen.width / 2 - 100;
-            sy = screen.height / 2 - 100;
-            ex = screen.width / 2 + 100;
-            ey = screen.height / 2 + 100;
-        }
+        applyMode();
     }
 
     onPressed: event => {
@@ -144,33 +193,52 @@ MouseArea {
     onReleased: {
         if (closeAnim.running)
             return;
-
-        if (root.loader.freeze) {
-            save();
-        } else {
-            overlay.visible = border.visible = false;
-            screencopy.visible = false;
-            screencopy.active = true;
-        }
+        // clique sem arrastar em região/círculo: não há o que capturar
+        if (!hasSelection)
+            return;
+        capture();
     }
 
     onPositionChanged: event => {
         const x = event.x;
         const y = event.y;
 
-        if (pressed) {
+        if (pressed && mode !== "full") {
+            if (mode === "window" && Math.abs(x - ssx) < 4 && Math.abs(y - ssy) < 4)
+                return; // só um clique: mantém a janela escolhida
             onClient = false;
             sx = ssx;
             sy = ssy;
-            ex = x;
-            ey = y;
-        } else {
+            if (mode === "circle") {
+                const side = Math.max(Math.abs(x - ssx), Math.abs(y - ssy));
+                ex = ssx + (x < ssx ? -side : side);
+                ey = ssy + (y < ssy ? -side : side);
+            } else {
+                ex = x;
+                ey = y;
+            }
+        } else if (!pressed) {
             checkClientRects(x, y);
         }
     }
 
     focus: true
     Keys.onEscapePressed: closeAnim.start()
+    Keys.onPressed: event => {
+        const modes = {
+            [Qt.Key_1]: "region",
+            [Qt.Key_2]: "window",
+            [Qt.Key_3]: "circle",
+            [Qt.Key_4]: "full"
+        };
+        if (modes[event.key]) {
+            setMode(modes[event.key]);
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            capture();
+            event.accepted = true;
+        }
+    }
 
     SequentialAnimation {
         id: closeAnim
@@ -241,12 +309,13 @@ MouseArea {
         }
     }
 
-    StyledRect {
+    // Escurece bem a tela fora da seleção, pra ficar óbvio que está no modo captura
+    Rectangle {
         id: overlay
 
         anchors.fill: parent
-        color: Colours.palette.m3secondaryContainer
-        opacity: 0.3
+        color: Qt.tint("#000000", Qt.alpha(Colours.palette.m3primary, 0.08))
+        opacity: 0.55
 
         layer.enabled: true
         layer.effect: Mask {
@@ -276,6 +345,7 @@ MouseArea {
     Rectangle {
         id: border
 
+        visible: root.hasSelection
         color: "transparent"
         radius: root.realRounding > 0 ? root.realRounding + root.realBorderWidth : 0
         border.width: root.realBorderWidth
@@ -288,6 +358,190 @@ MouseArea {
 
         Behavior on border.color {
             CAnim {}
+        }
+    }
+
+    // Barra de modos, dica e tamanho (some antes da captura)
+    Item {
+        id: chrome
+
+        anchors.fill: parent
+
+        // tamanho da seleção
+        StyledRect {
+            visible: root.hasSelection && root.mode !== "full"
+            x: Math.min(Math.max(root.rsx, 8), root.width - width - 8)
+            y: root.rsy + root.sh + 10 + height < root.height ? root.rsy + root.sh + 10 : root.rsy - height - 10
+            implicitWidth: sizeText.implicitWidth + Tokens.padding.medium * 2
+            implicitHeight: sizeText.implicitHeight + Tokens.padding.small * 2
+            radius: Tokens.rounding.full
+            color: Colours.palette.m3surfaceContainerHigh
+
+            StyledText {
+                id: sizeText
+
+                anchors.centerIn: parent
+                text: `${Math.round(root.sw)} × ${Math.round(root.sh)}`
+                font.pointSize: Tokens.font.body.small.pointSize
+                color: Colours.palette.m3onSurface
+            }
+        }
+
+        Column {
+            visible: !root.loader.searchMode
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            anchors.topMargin: Tokens.padding.large * 2
+            spacing: Tokens.spacing.small
+
+            StyledRect {
+                id: bar
+
+                anchors.horizontalCenter: parent.horizontalCenter
+                implicitWidth: barRow.implicitWidth + Tokens.padding.small * 2
+                implicitHeight: barRow.implicitHeight + Tokens.padding.small * 2
+                radius: Tokens.rounding.full
+                color: Colours.palette.m3surfaceContainer
+
+                Elevation {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    z: -1
+                    level: 3
+                }
+
+                Row {
+                    id: barRow
+
+                    anchors.centerIn: parent
+                    spacing: Tokens.spacing.small / 2
+
+                    Repeater {
+                        model: [
+                            {
+                                id: "region",
+                                icon: "crop",
+                                label: qsTr("Região")
+                            },
+                            {
+                                id: "window",
+                                icon: "select_window",
+                                label: qsTr("Janela")
+                            },
+                            {
+                                id: "circle",
+                                icon: "circle",
+                                label: qsTr("Círculo")
+                            },
+                            {
+                                id: "full",
+                                icon: "fullscreen",
+                                label: qsTr("Tela inteira")
+                            }
+                        ]
+
+                        StyledRect {
+                            id: modeBtn
+
+                            required property var modelData
+                            required property int index
+                            readonly property bool active: root.mode === modelData.id
+
+                            implicitWidth: modeRow.implicitWidth + Tokens.padding.medium * 2
+                            implicitHeight: modeRow.implicitHeight + Tokens.padding.small * 2
+                            radius: Tokens.rounding.full
+                            color: active ? Colours.palette.m3primary : "transparent"
+
+                            Behavior on color {
+                                CAnim {}
+                            }
+
+                            StateLayer {
+                                radius: Tokens.rounding.full
+                                color: modeBtn.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                                onClicked: root.setMode(modeBtn.modelData.id)
+                            }
+
+                            Row {
+                                id: modeRow
+
+                                anchors.centerIn: parent
+                                spacing: Tokens.spacing.small
+
+                                MaterialIcon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: modeBtn.modelData.icon
+                                    fill: modeBtn.active ? 1 : 0
+                                    color: modeBtn.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                                    fontStyle: Tokens.font.icon.medium
+                                }
+
+                                StyledText {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: modeBtn.modelData.label
+                                    color: modeBtn.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                                    font.pointSize: Tokens.font.body.medium.pointSize
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        implicitWidth: 1
+                        implicitHeight: barRow.height * 0.55
+                        color: Colours.palette.m3outlineVariant
+                    }
+
+                    StyledRect {
+                        implicitWidth: implicitHeight
+                        implicitHeight: closeIcon.implicitHeight + Tokens.padding.small * 2
+                        radius: Tokens.rounding.full
+                        color: "transparent"
+
+                        StateLayer {
+                            radius: Tokens.rounding.full
+                            color: Colours.palette.m3onSurface
+                            onClicked: closeAnim.start()
+                        }
+
+                        MaterialIcon {
+                            id: closeIcon
+
+                            anchors.centerIn: parent
+                            text: "close"
+                            color: Colours.palette.m3onSurfaceVariant
+                            fontStyle: Tokens.font.icon.medium
+                        }
+                    }
+                }
+            }
+
+            StyledRect {
+                anchors.horizontalCenter: parent.horizontalCenter
+                implicitWidth: hint.implicitWidth + Tokens.padding.medium * 2
+                implicitHeight: hint.implicitHeight + Tokens.padding.small * 2
+                radius: Tokens.rounding.full
+                color: Qt.alpha(Colours.palette.m3surfaceContainer, 0.85)
+
+                StyledText {
+                    id: hint
+
+                    anchors.centerIn: parent
+                    color: Colours.palette.m3onSurfaceVariant
+                    font.pointSize: Tokens.font.body.small.pointSize
+                    text: {
+                        const tail = qsTr("botão direito: editar · Esc: sair");
+                        if (root.mode === "window")
+                            return qsTr("Clique numa janela · ") + tail;
+                        if (root.mode === "circle")
+                            return qsTr("Arraste para recortar em círculo · ") + tail;
+                        if (root.mode === "full")
+                            return qsTr("Enter ou clique para capturar · ") + tail;
+                        return qsTr("Arraste para selecionar · ") + tail;
+                    }
+                }
+            }
         }
     }
 

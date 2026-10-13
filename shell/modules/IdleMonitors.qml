@@ -28,9 +28,9 @@ Scope {
             return;
 
         if (action === "lock")
-            lock.lock.locked = true;
+            lock.lockNow(true);
         else if (action === "unlock")
-            lock.lock.locked = false;
+            lock.unlockNow();
         else if (typeof action === "string")
             Hypr.dispatch(Hypr.usingLua && ["dpms off", "dpms on"].includes(action) ? `hl.dsp.dpms({ action = "${action === "dpms off" ? "off" : "on"}" })` : action);
         else if (!SessionManager.exec(action))
@@ -40,15 +40,15 @@ Scope {
     Connections {
         function onAboutToSleep(): void {
             if (GlobalConfig.general.idle.lockBeforeSleep)
-                root.lock.lock.locked = true;
+                root.lock.lockNow(true);
         }
 
         function onLockRequested(): void {
-            root.lock.lock.locked = true;
+            root.lock.lockNow(false);
         }
 
         function onUnlockRequested(): void {
-            root.lock.lock.unlock();
+            root.lock.unlockNow();
         }
 
         target: SessionManager

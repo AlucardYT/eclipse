@@ -15,6 +15,9 @@ Scope {
         property bool closing
         property bool clipboardOnly
         property bool searchMode
+        // Modo da captura escolhido na barra do topo (lembrado entre usos):
+        // region | window | circle | full
+        property string mode: "region"
 
         Variants {
             model: Screens.screens

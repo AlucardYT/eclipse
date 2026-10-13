@@ -20,8 +20,12 @@ Scope {
     // Pedido de bloqueio que chegou antes de saber se a sessão é nova
     property bool lockQueued: false
 
-    function lockNow(): void {
-        if (lock.locked)
+    function anyLocked(): bool {
+        return lock.locked || bootLock.locked;
+    }
+
+    function lockNow(quiet: bool): void {
+        if (anyLocked())
             return;
         if (startupLockProc.running) {
             lockQueued = true;
@@ -30,25 +34,54 @@ Scope {
         specialActive = introPending && ShellExtras.firstBootLock;
         introActive = specialActive && ShellExtras.introEnabled;
         introPending = false;
-        lock.locked = true;
-        if (!specialActive)
-            Audio.playLock();
+        if (specialActive) {
+            bootLock.locked = true;
+        } else {
+            lock.locked = true;
+            if (!quiet)
+                Audio.playLock();
+        }
     }
 
+    function unlockNow(): void {
+        if (bootLock.locked)
+            bootLock.unlock();
+        else if (lock.locked)
+            lock.unlock();
+    }
+
+    // Duas travas separadas: o WlSessionLock apaga o Component antigo quando
+    // `surface` muda, então alternar entre boot/clássica deixava surface == null
+    // ("Aborting lock") e o Super+L parava de funcionar depois do 1º boot.
     WlSessionLock {
         id: lock
 
         signal unlock
 
-        onUnlock: {
-            if (scope.specialActive)
-                Audio.playBootUnlock();
-            else
-                Audio.playUnlock();
-        }
+        onUnlock: Audio.playUnlock()
 
         onLockedChanged: {
             // a tela de bloqueio já cobre tudo: o wallpaper pode carregar por trás
+            if (locked)
+                ShellExtras.bootHold = false;
+        }
+
+        surface: Component {
+            LockSurface {
+                lock: lock
+                pam: pam
+            }
+        }
+    }
+
+    WlSessionLock {
+        id: bootLock
+
+        signal unlock
+
+        onUnlock: Audio.playBootUnlock()
+
+        onLockedChanged: {
             if (locked)
                 ShellExtras.bootHold = false;
             if (!locked)
@@ -58,25 +91,12 @@ Scope {
                 });
         }
 
-        surface: scope.specialActive ? bootSurface : classicSurface
-    }
-
-    Component {
-        id: classicSurface
-
-        LockSurface {
-            lock: lock
-            pam: pam
-        }
-    }
-
-    Component {
-        id: bootSurface
-
-        BootLockSurface {
-            lock: lock
-            pam: pam
-            playIntro: scope.introActive
+        surface: Component {
+            BootLockSurface {
+                lock: bootLock
+                pam: bootPam
+                playIntro: scope.introActive
+            }
         }
     }
 
@@ -84,6 +104,12 @@ Scope {
         id: pam
 
         lock: lock
+    }
+
+    Pam {
+        id: bootPam
+
+        lock: bootLock
     }
 
     Loader {
@@ -105,7 +131,7 @@ Scope {
         // qmllint enable unresolved-type
         name: "lock"
         description: "Lock the current session"
-        onPressed: scope.lockNow()
+        onPressed: scope.lockNow(false)
     }
 
     // qmllint disable unresolved-type
@@ -113,28 +139,28 @@ Scope {
         // qmllint enable unresolved-type
         name: "unlock"
         description: "Unlock the current session"
-        onPressed: lock.unlock()
+        onPressed: scope.unlockNow()
     }
 
     IpcHandler {
         function lock(): void {
-            scope.lockNow();
+            scope.lockNow(false);
         }
 
         // Testa o primeiro boot: intro + tela de boot (bloqueia a tela)
         function intro(): void {
-            if (lock.locked)
+            if (scope.anyLocked())
                 return;
             scope.introPending = true;
-            scope.lockNow();
+            scope.lockNow(false);
         }
 
         function unlock(): void {
-            lock.unlock();
+            scope.unlockNow();
         }
 
         function isLocked(): bool {
-            return lock.locked;
+            return scope.anyLocked();
         }
 
         target: "lock"
@@ -146,7 +172,7 @@ Scope {
         interval: 750
         onTriggered: {
             if (GlobalConfig.lock.lockOnStartup)
-                scope.lockNow();
+                scope.lockNow(false);
         }
     }
 
@@ -172,7 +198,7 @@ Scope {
                 ShellExtras.bootHold = false;
             if (scope.lockQueued) {
                 scope.lockQueued = false;
-                scope.lockNow();
+                scope.lockNow(false);
             }
         }
     }
