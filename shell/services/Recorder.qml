@@ -47,7 +47,9 @@ Singleton {
         id: checkProc
 
         running: true
-        command: ["pidof", "gpu-screen-recorder"]
+        // Só o gravador do `caelestia record` (que sempre grava em
+        // caelestia/record/recording.mp4); outros, como o replay do Vice, ficam de fora
+        command: ["pgrep", "-f", "^gpu-screen-recorder .*caelestia/record/recording"]
         onExited: code => { // qmllint disable signal-handler-parameters
             const running = code === 0;
 
