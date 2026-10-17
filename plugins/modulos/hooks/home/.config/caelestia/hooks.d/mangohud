@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Gera ~/.config/MangoHud/MangoHud.conf com as cores do wallpaper.
+O MangoHud lê a config quando o jogo abre (Shift+F12 mostra/esconde o HUD)."""
+import json, os, sys
+from pathlib import Path
+
+c = json.loads(Path(sys.argv[1]).read_text())["colours"]
+out = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "MangoHud/MangoHud.conf"
+out.parent.mkdir(parents=True, exist_ok=True)
+out.write_text(f"""# Gerado por ~/.config/caelestia/hooks.d/mangohud — edite lá, não aqui.
+legacy_layout=false
+horizontal
+hud_compact
+round_corners=10
+background_alpha=0.6
+position=top-left
+font_size=18
+toggle_hud=Shift_R+F12
+
+gpu_stats
+gpu_temp
+gpu_load_change
+cpu_stats
+cpu_temp
+cpu_load_change
+ram
+fps
+frametime=0
+frame_timing=1
+fps_limit_method=late
+toggle_fps_limit=Shift_L+F1
+
+background_color={c['surfaceContainer']}
+text_color={c['onSurface']}
+gpu_color={c['primary']}
+cpu_color={c['tertiary']}
+ram_color={c['secondary']}
+vram_color={c['secondary']}
+engine_color={c['primary']}
+frametime_color={c['primary']}
+gpu_load_color={c['primary']},{c['tertiary']},{c['error']}
+cpu_load_color={c['primary']},{c['tertiary']},{c['error']}
+fps_color_change
+fps_color={c['error']},{c['tertiary']},{c['primary']}
+fps_value=30,60
+""")

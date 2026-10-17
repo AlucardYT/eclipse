@@ -1,0 +1,7 @@
+[Unit]
+Description=Rodar ganchos de ~/.config/caelestia/hooks.d
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/caelestia-hooks

@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Cores do wallpaper no foot.
+
+Ao trocar claro/escuro o foot muda para [colors-light]/[colors-dark] e reseta a
+paleta para essas seções, descartando as cores que o caelestia mandou por OSC
+(por isso no modo claro apareciam o verde/vermelho padrão do foot).
+Aqui: 1) escreve ~/.config/foot/colors.ini (incluído no foot.ini) com a paleta
+nas duas seções, para terminais novos; 2) reenvia sequences.txt para os
+terminais abertos, depois da troca de tema."""
+import json, os, sys, time
+from pathlib import Path
+
+c = json.loads(Path(sys.argv[1]).read_text())["colours"]
+cfg = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "foot"
+pal = "\n".join(
+    [f"foreground={c['onSurface']}", f"background={c['surface']}",
+     f"cursor={c['surface']} {c['secondary']}",
+     f"selection-foreground={c['onSurface']}", f"selection-background={c['secondaryContainer']}"]
+    + [f"regular{i}={c[f'term{i}']}" for i in range(8)]
+    + [f"bright{i}={c[f'term{i + 8}']}" for i in range(8)]
+)
+cfg.mkdir(parents=True, exist_ok=True)
+(cfg / "colors.ini").write_text(
+    "# Gerado por ~/.config/caelestia/hooks.d/foot — edite lá, não aqui.\n"
+    f"[colors-dark]\n{pal}\n\n[colors-light]\n{pal}\n"
+)
+
+time.sleep(0.5)  # garante que o foot já trocou de tema antes de reenviar
+seq = (Path.home() / ".local/state/caelestia/sequences.txt").read_bytes()
+for pt in Path("/dev/pts").iterdir():
+    if pt.name.isdigit():
+        try:
+            fd = os.open(pt, os.O_WRONLY | os.O_NONBLOCK | os.O_NOCTTY)
+            try:
+                os.write(fd, seq)
+            finally:
+                os.close(fd)
+        except OSError:
+            pass

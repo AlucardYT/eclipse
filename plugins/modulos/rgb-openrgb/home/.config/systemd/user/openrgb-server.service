@@ -1,0 +1,11 @@
+[Unit]
+Description=Servidor SDK do OpenRGB (sem janela)
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/openrgb --server --noautoconnect
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,118 @@
+-- Teclado US Internacional com teclas mortas
+hl.config({
+    input = {
+        kb_layout  = "us",
+        kb_variant = "intl",
+    },
+})
+
+------------------------------------------------------------
+-- Coisas trazidas do end-4/dots-hyprland
+------------------------------------------------------------
+
+-- Animações (substituem as do Caelestia; carregam depois de hyprland/animations.lua)
+hl.curve("expressiveFastSpatial", { type = "bezier", points = { { 0.42, 1.67 }, { 0.21, 0.90 } } })
+hl.curve("expressiveSlowSpatial", { type = "bezier", points = { { 0.39, 1.29 }, { 0.35, 0.98 } } })
+hl.curve("expressiveDefaultSpatial", { type = "bezier", points = { { 0.38, 1.21 }, { 0.22, 1.00 } } })
+hl.curve("emphasizedDecel", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1 } } })
+hl.curve("emphasizedAccel", { type = "bezier", points = { { 0.3, 0 }, { 0.8, 0.15 } } })
+hl.curve("standardDecel", { type = "bezier", points = { { 0, 0 }, { 0, 1 } } })
+hl.curve("menu_decel", { type = "bezier", points = { { 0.1, 1 }, { 0, 1 } } })
+hl.curve("menu_accel", { type = "bezier", points = { { 0.52, 0.03 }, { 0.72, 0.08 } } })
+hl.curve("stall", { type = "bezier", points = { { 1, -0.1 }, { 0.7, 0.85 } } })
+
+-- Janelas
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 3, bezier = "emphasizedDecel", style = "popin 80%" })
+hl.animation({ leaf = "fadeIn", enabled = true, speed = 3, bezier = "emphasizedDecel" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 2, bezier = "emphasizedDecel", style = "popin 90%" })
+hl.animation({ leaf = "fadeOut", enabled = true, speed = 2, bezier = "emphasizedDecel" })
+hl.animation({ leaf = "windowsMove", enabled = true, speed = 3, bezier = "emphasizedDecel", style = "slide" })
+hl.animation({ leaf = "border", enabled = true, speed = 10, bezier = "emphasizedDecel" })
+-- Layers
+hl.animation({ leaf = "layersIn", enabled = true, speed = 2.7, bezier = "emphasizedDecel", style = "popin 93%" })
+hl.animation({ leaf = "layersOut", enabled = true, speed = 2.4, bezier = "menu_accel", style = "popin 94%" })
+hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 0.5, bezier = "menu_decel" })
+hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 2.7, bezier = "stall" })
+-- Workspaces
+hl.animation({ leaf = "workspaces", enabled = true, speed = 7, bezier = "menu_decel", style = "slide" })
+hl.animation({ leaf = "specialWorkspaceIn", enabled = true, speed = 2.8, bezier = "emphasizedDecel", style = "slidevert" })
+hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 1.2, bezier = "emphasizedAccel", style = "slidevert" })
+-- Zoom
+hl.animation({ leaf = "zoomFactor", enabled = true, speed = 3, bezier = "standardDecel" })
+
+-- Cheatsheet + relógio (~/.config/quickshell/end4, roda junto com o Caelestia)
+hl.layer_rule({ match = { namespace = "quickshell:cheatsheet" }, blur = true })
+hl.layer_rule({ match = { namespace = "quickshell:cheatsheet" }, ignore_alpha = 0.79 })
+hl.layer_rule({ match = { namespace = "quickshell:cheatsheet" }, animation = "popin 90%" }) -- abre/fecha do centro, como as outras camadas
+hl.layer_rule({ match = { namespace = "quickshell:background" }, no_anim = true })
+
+hl.bind("SUPER + Slash", hl.dsp.global("quickshell:cheatsheetToggle"), { description = "Shell: Mostrar atalhos e comandos" })
+hl.bind("CTRL + SUPER + ALT + Slash", hl.dsp.exec_cmd("qs -c end4 kill; sleep .1; ILLOGICAL_IMPULSE_VIRTUAL_ENV=~/.local/state/quickshell/.venv qs -c end4 -d"),
+    { release = true, description = "Shell: Reiniciar cheatsheet/relógio" })
+
+-- Visão das workspaces em tela cheia (portada do op-caelestia-shell)
+hl.bind("SUPER + TAB", hl.dsp.global("caelestia:overview"), { description = "Shell: Visão das workspaces" })
+
+hl.on("hyprland.start", function()
+    -- espera o bloqueio do 1º boot cobrir a tela (~/.local/bin/end4-start)
+    hl.exec_cmd("~/.local/bin/end4-start")
+end)
+
+-- Exporta o estilo das janelas para o cheatsheet do end-4 seguir (borda, opacidade, arredondamento)
+do
+    local vars = require("variables")
+    local border = tostring(vars.activeWindowBorderColour):match("%x%x%x%x%x%x%x%x") or "ffffffff"
+    local f = io.open(os.getenv("HOME") .. "/.config/illogical-impulse/window-style.json", "w")
+    if f then
+        f:write(string.format(
+            '{"opacity": %.3f, "borderSize": %d, "rounding": %d, "borderColor": "%s"}\n',
+            vars.windowOpacity, vars.windowBorderSize, vars.windowRounding, border
+        ))
+        f:close()
+    end
+end
+
+------------------------------------------------------------
+-- Jogos
+------------------------------------------------------------
+
+-- FreeSync só em tela cheia: jogos mais fluidos, sem piscar no desktop
+hl.config({ misc = { vrr = 2 } })
+
+-- Mesmo tratamento dos jogos da Steam (opaco, sem descanso de tela) para o
+-- Roblox (Sober) e o Minecraft (Prism Launcher)
+for _, class in ipairs({ "org.vinegarhq.Sober", "^[Mm]inecraft.*" }) do
+    hl.window_rule({ match = { class = class }, opaque = true, immediate = true, idle_inhibit = "always" })
+end
+
+------------------------------------------------------------
+-- Terminal flutuante do tamanho do fetch (925x530, medido do foot na ws 3)
+------------------------------------------------------------
+hl.window_rule({ match = { class = "foot-fetch" }, float = true, center = true })
+hl.bind("CTRL + SUPER + T", hl.dsp.exec_cmd("foot --app-id=foot-fetch --window-size-pixels=925x530"),
+    { description = "Apps: Terminal flutuante (tamanho do fetch)" })
+
+-- Nexus (configurações do Caelestia)
+hl.bind("SUPER + I", hl.dsp.global("caelestia:nexus"), { description = "Shell: Abrir Nexus (configurações)" })
+
+-- Print abre a captura com a barra de modos (região, janela, círculo, tela inteira);
+-- Shift + Print tira a tela inteira direto, sem barra
+hl.bind("Print", hl.dsp.global("caelestia:screenshotFreeze"), { description = "Utilitários: Captura de tela (escolher modo)" })
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("caelestia screenshot"), { description = "Utilitários: Tela inteira direto" })
+
+-- Gravação simples já sai com o áudio do sistema
+hl.bind("CTRL + ALT + R", hl.dsp.exec_cmd("caelestia record -s"), { description = "Utilitários: Gravar tela com som" })
+
+-- Nossos apps GTK (Cryoscreen, AULA F75, Attack Shark): vidro fosco igual ao Dolphin;
+-- o blur em si é pedido pelo próprio app (backdrop-filter no CSS da janela).
+-- O Elo cuida da translucidez sozinho (fundo do WebKit transparente).
+hl.window_rule({
+    match = { class = "^(io\\.github\\.cryoscreen\\.Linux|io\\.github\\.aulaf75\\.Linux|io\\.github\\.attackshark\\.X11)$", fullscreen = false },
+    opacity = "0.85 override",
+})
+
+-- Elo: janela do espelhamento do celular sempre 100% opaca, sem blur e no centro
+hl.window_rule({
+    match = { class = "^io\\.github\\.alucky\\.Elo$", title = "^Tela do celular$" },
+    float = true, center = true, opaque = true, no_blur = true, opacity = "1.0 override",
+})

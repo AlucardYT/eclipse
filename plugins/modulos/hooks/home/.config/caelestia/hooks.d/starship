@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Prompt do starship (estilo end-4) com as cores do tema: preenche os
+{marcadores} de ~/.config/starship.template.toml e grava starship.toml.
+
+As pílulas são montadas em HCT a partir do hue do tema: no escuro ficam claras
+(tom alto), no claro ficam mais saturadas que os containers do Material."""
+import json, os, sys
+from pathlib import Path
+
+from materialyoucolor.hct import Hct
+
+scheme = json.loads(Path(sys.argv[1]).read_text())
+c = scheme["colours"]
+dark = scheme.get("mode") == "dark"
+cfg = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+
+
+def hct(key):
+    return Hct.from_int(0xFF000000 | int(c[key].lstrip("#"), 16))
+
+
+def tone(key, t, chroma=None):
+    h = hct(key)
+    out = Hct.from_hct(h.hue, h.chroma if chroma is None else chroma, t)
+    return "%06x" % (out.to_int() & 0xFFFFFF)
+
+
+# Mesmo critério do caelestia_tweaks: chroma do wallpaper <=6 é cinza, >=30 é
+# colorido. O reforço de saturação escala junto, senão um wallpaper P&B ganha
+# um hue aleatório (azul).
+LOW, HIGH = 6.0, 30.0
+f = min(max((hct("primaryPaletteKeyColor").chroma - LOW) / (HIGH - LOW), 0.0), 1.0)
+
+
+def pill(key, strong):
+    """(fundo, texto) da pílula a partir da cor-chave da paleta; a da pasta
+    (strong=False) fica um pouco mais clara e suave, como no end-4."""
+    k = hct(key)
+    boost = lambda target: k.chroma + (max(k.chroma, target) - k.chroma) * f
+    t = 82 if strong else 88
+    if dark:
+        return tone(key, t, boost(30 if strong else 18)), tone(key, 15)
+    return (tone(key, t - 4, boost(max(k.chroma * 1.6, 56 if strong else 32))),
+            tone(key, 15, boost(40 if strong else 24)))
+
+
+p_bg, p_fg = pill("primaryPaletteKeyColor", True)
+d_bg, d_fg = pill("secondaryPaletteKeyColor", False)
+colors = {
+    "pill": p_bg, "onPill": p_fg,
+    "dir": d_bg, "onDir": d_fg,
+    "ok": p_bg if dark else c["primary"], "err": c["error"], "fill": c["outline"],
+}
+out = (cfg / "starship.template.toml").read_text()
+for k, v in colors.items():
+    out = out.replace("{%s}" % k, "#" + v.lstrip("#"))
+tmp = cfg / "starship.toml.tmp"
+tmp.write_text(out)
+tmp.replace(cfg / "starship.toml")
+
+# avisa os fish abertos para redesenhar o prompt (ver conf.d/caelestia-repaint.fish)
+os.system("fish -c 'set -U __caelestia_scheme_rev (date +%s%N)' >/dev/null 2>&1")

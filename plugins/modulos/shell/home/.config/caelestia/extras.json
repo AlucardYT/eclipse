@@ -1,0 +1,33 @@
+{
+    "autostart": [
+        {
+            "command": "\"$HOME/cryoscreen/cryoscreen-linux\" --background",
+            "enabled": true,
+            "name": "Cryoscreen"
+        },
+        {
+            "enabled": true,
+            "id": "vesktop",
+            "name": "Vesktop"
+        },
+        {
+            "enabled": true,
+            "id": "io.github.mroz59.Hermes",
+            "name": "Hermes"
+        },
+        {
+            "enabled": true,
+            "id": "parsecd",
+            "name": "Parsec"
+        },
+        {
+            "command": "tailscale up",
+            "enabled": true,
+            "name": "Tailscale"
+        }
+    ],
+    "firstBootLock": true,
+    "introEnabled": true,
+    "introSound": true,
+    "modernSounds": true
+}

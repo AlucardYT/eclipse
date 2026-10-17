@@ -1,0 +1,6 @@
+{
+  "screenshot": {
+    "fullscreenAction": "notify",
+    "regionAction": "notify"
+  }
+}

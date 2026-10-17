@@ -1,0 +1,14 @@
+#!/bin/sh
+# Roda os scripts de ~/.config/caelestia/hooks.d quando o esquema de cores do
+# Caelestia muda (via caelestia-hooks.path). Cada script recebe o caminho do
+# scheme.json e deve ser rápido e não reiniciar nada que esteja aberto.
+# Rodam em paralelo, para um gancho lento (ex.: foot, que espera o terminal
+# trocar de tema) não atrasar os outros.
+SCHEME="${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/scheme.json"
+DIR="${XDG_CONFIG_HOME:-$HOME/.config}/caelestia/hooks.d"
+[ -f "$SCHEME" ] || exit 0
+for hook in "$DIR"/*; do
+    [ -x "$hook" ] || continue
+    ( "$hook" "$SCHEME" || echo "gancho falhou: $(basename "$hook")" >&2 ) &
+done
+wait

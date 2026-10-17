@@ -1,0 +1,14 @@
+#!/bin/sh
+# Sobe o end-4 (relógio/cheatsheet). No começo da sessão espera o Caelestia
+# bloquear a tela do primeiro boot (até 15 s), pra o relógio não aparecer antes da intro.
+age=$(ps -o etimes= -p "$(pgrep -o -x Hyprland || pgrep -o Hyprland)" 2>/dev/null | tr -d ' ')
+if [ -n "$age" ] && [ "$age" -lt 60 ] && ! grep -q '"firstBootLock": *false' "$HOME/.config/caelestia/extras.json" 2>/dev/null; then
+    i=0
+    while [ $i -lt 75 ]; do
+        [ "$(qs -c caelestia ipc call lock isLocked 2>/dev/null)" = "true" ] && break
+        sleep 0.2
+        i=$((i + 1))
+    done
+fi
+export ILLOGICAL_IMPULSE_VIRTUAL_ENV="$HOME/.local/state/quickshell/.venv"
+exec qs -c end4 -d
