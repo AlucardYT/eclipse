@@ -41,8 +41,25 @@ CustomMouseArea {
     function inUtilitiesTrigger(x: real, y: real): bool {
         if (popouts.hasCurrent || panels.popoutsWrapper.offsetScale <= 0.99)
             return false;
+        if (inRecordBar(x, y))
+            return false;
         const inStrip = Config.bar.position === "bottom" ? inTopPanel(panels.utilities, x, y) : inBottomPanel(panels.utilities, x, y, true);
         return inStrip || (utilitiesHandle.visible && utilitiesHandle.contains(mapToItem(utilitiesHandle, x, y)));
+    }
+
+    // O mini painel de gravação fica no canto do Utilities: em cima dele (e na
+    // borda logo abaixo/ao lado) o hover não deve puxar o Utilities
+    function inRecordBar(x: real, y: real): bool {
+        const rb = panels.recordBar;
+        if (!rb.visible)
+            return false;
+        const left = rb.x + panels.leftMargin - Config.border.rounding;
+        const right = rb.x + panels.leftMargin + rb.width + Config.border.rounding;
+        if (x < left || x > right)
+            return false;
+        if (Config.bar.position === "bottom")
+            return y < rb.y + panels.topMargin + rb.height + Config.border.rounding;
+        return y > rb.y + panels.topMargin - Config.border.rounding;
     }
 
     Timer {
@@ -459,6 +476,11 @@ CustomMouseArea {
 
         required property bool shown
         required property bool vertical
+        // Lado da tela em que a aba fica; a pílula é desenhada dentro da faixa da borda
+        required property string edge
+        readonly property real band: Math.max(Config.border.thickness, 4)
+        readonly property real thickness: Math.max(3, Math.round(band * 0.5))
+        readonly property real length: shown ? 72 : 32
 
         visible: opacity > 0
         opacity: shown ? 1 : 0
@@ -470,10 +492,22 @@ CustomMouseArea {
             }
         }
 
+        // Brilho suave na cor de destaque
         StyledRect {
-            anchors.centerIn: parent
-            width: handle.vertical ? (handle.shown ? 6 : 3) : (handle.shown ? 72 : 32)
-            height: handle.vertical ? (handle.shown ? 72 : 32) : (handle.shown ? 6 : 3)
+            anchors.centerIn: pill
+            width: pill.width + 6
+            height: pill.height + 6
+            radius: Tokens.rounding.full
+            color: Qt.alpha(Colours.palette.m3primary, 0.3)
+        }
+
+        StyledRect {
+            id: pill
+
+            width: handle.vertical ? handle.thickness : handle.length
+            height: handle.vertical ? handle.length : handle.thickness
+            x: handle.edge === "right" ? handle.width - handle.band / 2 - width / 2 : handle.edge === "left" ? handle.band / 2 - width / 2 : (handle.width - width) / 2
+            y: handle.edge === "bottom" ? handle.height - handle.band / 2 - height / 2 : handle.edge === "top" ? handle.band / 2 - height / 2 : (handle.height - height) / 2
             radius: Tokens.rounding.full
             color: Colours.palette.m3primary
 
@@ -491,10 +525,15 @@ CustomMouseArea {
 
         shown: root.sidebarHandleHovered && !root.screenState.sidebar && !root.fullscreen
         vertical: true
+        edge: Config.bar.position === "right" ? "left" : "right"
         width: 22
         height: 96
         x: Config.bar.position === "right" ? 0 : root.width - width
-        y: Math.max(Config.border.rounding, Math.min(root.mouseY - height / 2, Math.max(Config.sidebar.minHoverThreshold, root.panels.notifications.y + root.panels.notifications.height) - height))
+        // Fixa no meio da zona de hover, como a aba do Utilities
+        y: {
+            const zoneBottom = Math.max(Config.sidebar.minHoverThreshold, root.panels.notifications.y + root.panels.notifications.height);
+            return Math.max(Config.border.rounding, zoneBottom / 2 - height / 2);
+        }
     }
 
     EdgeHandle {
@@ -502,9 +541,19 @@ CustomMouseArea {
 
         shown: root.utilitiesHandleHovered && !root.screenState.utilities && !root.fullscreen
         vertical: false
+        edge: Config.bar.position === "bottom" ? "top" : "bottom"
         width: 110
         height: 22
-        x: root.panels.leftMargin + root.panels.utilities.x + root.panels.utilities.width / 2 - width / 2
+        x: {
+            const u = root.panels.utilities;
+            const rb = root.panels.recordBar;
+            // Gravando: centraliza na parte da faixa que sobra ao lado do mini painel
+            if (rb.visible && Config.bar.position !== "right")
+                return root.panels.leftMargin + (u.x + rb.x - Config.border.rounding) / 2 - width / 2;
+            if (rb.visible)
+                return root.panels.leftMargin + (rb.x + rb.width + Config.border.rounding + u.x + u.width) / 2 - width / 2;
+            return root.panels.leftMargin + u.x + u.width / 2 - width / 2;
+        }
         y: Config.bar.position === "bottom" ? 0 : root.height - height
     }
 }

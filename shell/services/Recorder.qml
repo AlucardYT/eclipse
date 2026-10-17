@@ -93,6 +93,16 @@ Singleton {
         onTriggered: checkProc.running = true
     }
 
+    // Slow background poll so recordings started from a keybind still show the
+    // edge record bar while nothing else holds a ref
+    Timer {
+        interval: 2000
+        running: root.refCount === 0
+        repeat: true
+
+        onTriggered: checkProc.running = true
+    }
+
     Connections {
         enabled: props.running && !props.paused
         function onSecondsChanged(): void {

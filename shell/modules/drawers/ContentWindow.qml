@@ -289,6 +289,13 @@ StyledWindow {
         }
 
         PanelBg {
+            id: recordBg
+
+            panel: panels.recordBar
+            deformAmount: 0.15
+        }
+
+        PanelBg {
             id: popoutBg
 
             // Extra width/height to prevent dynamic movement deformation partially detaching panel from bar
@@ -486,6 +493,9 @@ StyledWindow {
             }
             popouts.transform: Matrix4x4 {
                 matrix: popoutBg.deformMatrix
+            }
+            recordBar.transform: Matrix4x4 {
+                matrix: recordBg.deformMatrix
             }
         }
 

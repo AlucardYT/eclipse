@@ -13,6 +13,7 @@ import qs.modules.utilities as Utilities
 import qs.modules.dock as Dock
 import qs.modules.bar.popouts as BarPopouts
 import qs.modules.utilities.toasts as Toasts
+import qs.modules.recordbar as RecordBar
 
 Item {
     id: root
@@ -35,6 +36,7 @@ Item {
     readonly property alias popoutsWrapper: popoutsWrapper
     readonly property alias utilities: utilities
     readonly property alias toasts: toasts
+    readonly property alias recordBar: recordBar
     readonly property alias sidebar: sidebar
     readonly property alias workspaceOverview: workspaceOverview
 
@@ -96,6 +98,11 @@ Item {
                 anchors.rightMargin: 0
             }
             AnchorChanges {
+                target: recordBar
+                anchors.left: parent.left
+                anchors.right: undefined
+            }
+            AnchorChanges {
                 target: sidebar
                 anchors.left: parent.left
                 anchors.right: undefined
@@ -119,6 +126,11 @@ Item {
             }
             AnchorChanges {
                 target: utilities
+                anchors.bottom: undefined
+                anchors.top: parent.top
+            }
+            AnchorChanges {
+                target: recordBar
                 anchors.bottom: undefined
                 anchors.top: parent.top
             }
@@ -261,10 +273,20 @@ Item {
         anchors.right: parent.right
     }
 
+    RecordBar.Wrapper {
+        id: recordBar
+
+        screen: root.screen
+        screenState: root.screenState
+
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+    }
+
     Toasts.Toasts {
         id: toasts
 
-        anchors.bottom: sidebar.visible ? parent.bottom : utilities.top
+        anchors.bottom: sidebar.visible ? parent.bottom : (recordBar.visible && !utilities.visible ? recordBar.top : utilities.top)
         anchors.right: parent.right
         anchors.margins: Tokens.padding.medium
         anchors.rightMargin: Tokens.padding.medium + (sidebar.visible ? sidebar.width * (1 - sidebar.offsetScale) : 0)

@@ -93,6 +93,12 @@ Region {
     }
 
     R {
+        panel: root.panels.recordBar
+        y: root.Config.bar.position === "bottom" ? 0 : root.win.height - height
+        height: panel.height * (1 - root.panels.recordBar.offsetScale) + root.borderThickness
+    }
+
+    R {
         panel: root.panels.popoutsWrapper
         width: panel.width * (1 - root.panels.popoutsWrapper.offsetScale)
     }
