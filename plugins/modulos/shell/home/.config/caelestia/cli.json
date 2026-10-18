@@ -1,6 +1,8 @@
 {
   "screenshot": {
-    "fullscreenAction": "notify",
-    "regionAction": "notify"
+    "fullscreenAction": "save",
+    "regionAction": "save",
+    "copyOnSave": true,
+    "saveDir": "~/Imagens/Screenshots"
   }
 }
