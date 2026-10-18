@@ -10,6 +10,7 @@ import qs.components.controls
 import qs.services
 import qs.modules.nexus
 import qs.modules.nexus.common
+import qs.i18n
 
 ColumnLayout {
     id: root

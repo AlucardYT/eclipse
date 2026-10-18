@@ -8,6 +8,7 @@ import qs.components
 import qs.services
 import qs.utils
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root
@@ -80,7 +81,7 @@ PageBase {
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: Tokens.spacing.small
-                    text: qsTr("por DiM • Basicamente Caelestia+")
+                    text: Tr.tr("por DiM • Basicamente Caelestia+")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.label.medium
                     opacity: 0.8
@@ -96,18 +97,18 @@ PageBase {
                         anchors.fill: parent
                         onClicked: {
                             if (GlobalConfig.general.developerMode) {
-                                Toaster.toast(qsTr("Opções de desenvolvedor"), qsTr("Não precisa, você já é desenvolvedor."), "construction");
+                                Toaster.toast(Tr.tr("Opções de desenvolvedor"), Tr.tr("Não precisa, você já é desenvolvedor."), "construction");
                                 return;
                             }
 
                             hero.clicks++;
                             const remaining = 7 - hero.clicks;
                             if (remaining > 0 && remaining <= 4) {
-                                Toaster.toast(qsTr("Opções de desenvolvedor"), qsTr("Faltam %1 passos para você virar desenvolvedor.").arg(remaining), "construction");
+                                Toaster.toast(Tr.tr("Opções de desenvolvedor"), Tr.tr("Faltam %1 passos para você virar desenvolvedor.").arg(remaining), "construction");
                             } else if (remaining === 0) {
                                 root.nState.justUnlockedDevMode = true;
                                 GlobalConfig.general.developerMode = true;
-                                Toaster.toast(qsTr("Opções de desenvolvedor"), qsTr("Agora você é desenvolvedor!"), "construction");
+                                Toaster.toast(Tr.tr("Opções de desenvolvedor"), Tr.tr("Agora você é desenvolvedor!"), "construction");
                             }
                         }
                     }

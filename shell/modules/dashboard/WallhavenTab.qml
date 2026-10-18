@@ -12,6 +12,7 @@ import qs.components.effects
 import qs.components.images
 import qs.services
 import qs.utils
+import qs.i18n
 
 Item {
     id: root
@@ -107,7 +108,7 @@ Item {
                         id: searchField
 
                         Layout.fillWidth: true
-                        placeholderText: qsTr("Buscar wallpapers...")
+                        placeholderText: Tr.tr("Buscar wallpapers...")
                         onTextChanged: root.searchQuery = text
 
                         Keys.onReturnPressed: {
@@ -147,7 +148,7 @@ Item {
                 // Results header with pagination
                 RowLayout {
                     StyledText {
-                        text: root.currentResults.length > 0 ? qsTr("%1 wallpapers encontrados (página %2 de %3)").arg(root.currentResults.length).arg(KonachanSearcher.currentPage).arg(KonachanSearcher.lastPage) : qsTr("Nenhum resultado")
+                        text: root.currentResults.length > 0 ? Tr.tr("%1 wallpapers encontrados (página %2 de %3)").arg(root.currentResults.length).arg(KonachanSearcher.currentPage).arg(KonachanSearcher.lastPage) : Tr.tr("Nenhum resultado")
                         font: Tokens.font.body.small
                     }
 
@@ -156,7 +157,7 @@ Item {
                     }
 
                     TextButton {
-                        text: qsTr("Carregar mais")
+                        text: Tr.tr("Carregar mais")
                         visible: KonachanSearcher.currentPage < KonachanSearcher.lastPage && !root.isLoading && root.currentResults.length > 0
                         onClicked: {
                             root.isLoading = true;
@@ -268,7 +269,7 @@ Item {
                 }
 
                 TextButton {
-                    text: qsTr("Baixar e aplicar")
+                    text: Tr.tr("Baixar e aplicar")
                     onClicked: {
                         const wallpaper = root.selectedWallpaper;
                         if (wallpaper)

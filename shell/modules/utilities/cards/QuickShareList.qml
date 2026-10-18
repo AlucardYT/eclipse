@@ -10,6 +10,7 @@ import qs.components.containers
 import qs.components.controls
 import qs.services
 import qs.utils
+import qs.i18n
 
 StyledRect {
     id: root
@@ -59,14 +60,14 @@ StyledRect {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: qsTr("Quick Share")
+                    text: Tr.tr("Quick Share")
                     font: Tokens.font.body.medium
                     elide: Text.ElideRight
                 }
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: QuickShare.isEnabled ? (QuickShare.isVisible ? qsTr("Visível para todos") : qsTr("Oculto")) : qsTr("Desativado")
+                    text: QuickShare.isEnabled ? (QuickShare.isVisible ? Tr.tr("Visível para todos") : Tr.tr("Oculto")) : Tr.tr("Desativado")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     elide: Text.ElideRight
@@ -105,7 +106,7 @@ StyledRect {
                     StyledText {
                         Layout.alignment: Qt.AlignVCenter
                         Layout.fillWidth: true
-                        text: qsTr("Transferências recentes")
+                        text: Tr.tr("Transferências recentes")
                         font: Tokens.font.body.medium
                     }
 
@@ -146,7 +147,7 @@ StyledRect {
                         Layout.rightMargin: Tokens.spacing.extraSmall
                         text: {
                             const date = new Date(modelData.timestamp * 1000);
-                            return qsTr("%1 às %2").arg(modelData.fileName).arg(Qt.formatDateTime(date, Qt.locale()));
+                            return Tr.tr("%1 às %2").arg(modelData.fileName).arg(date.toLocaleString(Tr.locale, Locale.ShortFormat));
                         }
                         color: Colours.palette.m3onSurfaceVariant
                         elide: Text.ElideRight
@@ -258,7 +259,7 @@ StyledRect {
                             }
 
                             StyledText {
-                                text: qsTr("Nenhuma transferência recente")
+                                text: Tr.tr("Nenhuma transferência recente")
                                 color: Colours.palette.m3outline
                             }
                         }

@@ -13,11 +13,12 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Widgets
 import Caelestia
+import qs.i18n
 
 PageBase {
     id: root
     
-    title: qsTr("Janelas alvo")
+    title: Tr.tr("Janelas alvo")
     isSubPage: true
     scrollable: false
 
@@ -29,7 +30,7 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("Adicionar janela alvo")
+            text: Tr.tr("Adicionar janela alvo")
         }
 
         Item {
@@ -56,13 +57,13 @@ PageBase {
                     spacing: 0
 
                     StyledText {
-                        text: qsTr("Regex personalizado")
+                        text: Tr.tr("Regex personalizado")
                         font: Tokens.font.body.small
                         elide: Text.ElideRight
                     }
 
                     StyledText {
-                        text: qsTr("Adicione uma classe ou padrão regex personalizado")
+                        text: Tr.tr("Adicione uma classe ou padrão regex personalizado")
                         font: Tokens.font.label.small
                         color: Colours.palette.m3outline
                         elide: Text.ElideRight
@@ -119,8 +120,8 @@ PageBase {
             Layout.fillWidth: true
             last: true
             icon: "touch_app"
-            label: qsTr("Escolher entre as janelas abertas")
-            status: qsTr("Selecione uma janela aberta para adicioná-la automaticamente")
+            label: Tr.tr("Escolher entre as janelas abertas")
+            status: Tr.tr("Selecione uma janela aberta para adicioná-la automaticamente")
             onSelected: windowClass => {
                 let list = Array.from(GlobalConfig.utilities.gameMode.autoEnableRegexes);
                 if (!list.includes(windowClass)) {
@@ -132,7 +133,7 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Lista de janelas alvo")
+            text: Tr.tr("Lista de janelas alvo")
         }
 
         StyledRect {

@@ -7,6 +7,7 @@ import Caelestia.Config
 import Caelestia.Services
 import qs.components
 import qs.services
+import qs.i18n
 
 StyledRect {
     id: root
@@ -17,7 +18,7 @@ StyledRect {
     readonly property MprisPlayer player: Players.active
 
     readonly property int maxLen: Config.bar.spotify.maxTitleLength
-    readonly property string rawTitle: player?.trackTitle || qsTr("Spotify")
+    readonly property string rawTitle: player?.trackTitle || Tr.tr("Spotify")
     readonly property string trackTitle: rawTitle.length > maxLen ? rawTitle.substring(0, maxLen) + "…" : rawTitle
     readonly property bool isPlaying: player?.isPlaying ?? false
 

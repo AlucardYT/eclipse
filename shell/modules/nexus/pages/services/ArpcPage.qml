@@ -13,11 +13,12 @@ import Quickshell.Hyprland
 import Quickshell.Widgets
 import Quickshell.Io
 import Caelestia
+import qs.i18n
 
 PageBase {
     id: root
 
-    title: qsTr("Discord Rich Presence")
+    title: Tr.tr("Discord Rich Presence")
     isSubPage: true
 
     function saveToken(token) {
@@ -49,14 +50,14 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("Configurações de divulgação")
+            text: Tr.tr("Configurações de divulgação")
         }
 
         ToggleRow {
             Layout.fillWidth: true
             first: true
-            text: qsTr("Ativar Rich Presence")
-            subtext: qsTr("Divulgar status personalizado no Vesktop")
+            text: Tr.tr("Ativar Rich Presence")
+            subtext: Tr.tr("Divulgar status personalizado no Vesktop")
             checked: GlobalConfig.services.arpcEnabled
             onToggled: GlobalConfig.services.arpcEnabled = checked
         }
@@ -64,8 +65,8 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            text: qsTr("Detectar jogos da Steam automaticamente")
-            subtext: qsTr("Divulgar automaticamente os jogos da Steam abertos")
+            text: Tr.tr("Detectar jogos da Steam automaticamente")
+            subtext: Tr.tr("Divulgar automaticamente os jogos da Steam abertos")
             checked: GlobalConfig.services.arpcSteamAutoDetect
             onToggled: GlobalConfig.services.arpcSteamAutoDetect = checked
         }
@@ -74,14 +75,14 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             last: true
-            text: qsTr("Divulgar informações do MiDnight")
-            subtext: qsTr("Divulgar tempo ligado do shell e informações do sistema")
+            text: Tr.tr("Divulgar informações do MiDnight")
+            subtext: Tr.tr("Divulgar tempo ligado do shell e informações do sistema")
             checked: GlobalConfig.services.arpcCaelestiaInfo
             onToggled: GlobalConfig.services.arpcCaelestiaInfo = checked
         }
 
         SectionHeader {
-            text: qsTr("Integração com o SteamGridDB")
+            text: Tr.tr("Integração com o SteamGridDB")
         }
 
         Item {
@@ -109,13 +110,13 @@ PageBase {
                     spacing: 0
 
                     StyledText {
-                        text: qsTr("Chave de API do SteamGridDB")
+                        text: Tr.tr("Chave de API do SteamGridDB")
                         font: Tokens.font.body.small
                         elide: Text.ElideRight
                     }
 
                     StyledText {
-                        text: qsTr("Usada para buscar os ícones dos jogos da Steam")
+                        text: Tr.tr("Usada para buscar os ícones dos jogos da Steam")
                         font: Tokens.font.label.small
                         color: Colours.palette.m3outline
                         elide: Text.ElideRight
@@ -126,7 +127,7 @@ PageBase {
                     id: tokenInput
                     Layout.preferredWidth: 200
                     Layout.alignment: Qt.AlignVCenter
-                    placeholderText: "Chave de API..."
+                    placeholderText: Tr.tr("Chave de API...")
                     echoMode: TextInput.Password
                     passwordCharacter: "•"
                     onAccepted: root.saveToken(text)
@@ -152,7 +153,7 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Seletor de janelas alvo")
+            text: Tr.tr("Seletor de janelas alvo")
         }
 
         AutoEnableRow {
@@ -160,8 +161,8 @@ PageBase {
             first: true
             last: true
             icon: "touch_app"
-            label: qsTr("Escolher entre as janelas abertas")
-            status: qsTr("Selecione uma janela aberta para adicionar ao ARPC")
+            label: Tr.tr("Escolher entre as janelas abertas")
+            status: Tr.tr("Selecione uma janela aberta para adicionar ao ARPC")
             onSelected: windowClass => {
                 let list = Array.from(GlobalConfig.services.arpcTargetWindows);
                 if (!list.includes(windowClass)) {
@@ -249,7 +250,7 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Jogos da Steam ocultos")
+            text: Tr.tr("Jogos da Steam ocultos")
         }
 
         AutoEnableRow {
@@ -257,8 +258,8 @@ PageBase {
             first: true
             last: true
             icon: "visibility_off"
-            label: qsTr("Ocultar um jogo da Steam aberto")
-            status: qsTr("Selecione um jogo da Steam aberto para não divulgá-lo")
+            label: Tr.tr("Ocultar um jogo da Steam aberto")
+            status: Tr.tr("Selecione um jogo da Steam aberto para não divulgá-lo")
             onSelected: windowClass => {
                 let appId = windowClass.replace("steam_app_", "");
                 let list = Array.from(GlobalConfig.services.arpcSteamBlacklist);
@@ -315,7 +316,7 @@ PageBase {
                         StyledText {
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignVCenter
-                            text: "Steam App ID: " + blacklistDelegateRect.modelData
+                            text: Tr.tr("ID do app na Steam: %1").arg(blacklistDelegateRect.modelData)
                             font: Tokens.font.body.small
                             elide: Text.ElideRight
                         }
@@ -348,14 +349,14 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Status personalizado manual")
+            text: Tr.tr("Status personalizado manual")
         }
 
         ToggleRow {
             first: true
             last: true
-            text: qsTr("Ativar modo manual")
-            subtext: qsTr("Forçar este status personalizado e ignorar todos os outros apps")
+            text: Tr.tr("Ativar modo manual")
+            subtext: Tr.tr("Forçar este status personalizado e ignorar todos os outros apps")
             checked: GlobalConfig.services.arpcManualOverride
             onToggled: GlobalConfig.services.arpcManualOverride = checked
         }
@@ -375,35 +376,35 @@ PageBase {
                 StyledTextField {
                     id: manualAppName
                     Layout.fillWidth: true
-                    placeholderText: "Nome do app/jogo"
+                    placeholderText: Tr.tr("Nome do app/jogo")
                     text: GlobalConfig.services.arpcAppName
                 }
 
                 StyledTextField {
                     id: manualDetails
                     Layout.fillWidth: true
-                    placeholderText: "Detalhes"
+                    placeholderText: Tr.tr("Detalhes")
                     text: GlobalConfig.services.arpcDetails
                 }
 
                 StyledTextField {
                     id: manualState
                     Layout.fillWidth: true
-                    placeholderText: "Estado"
+                    placeholderText: Tr.tr("Estado")
                     text: GlobalConfig.services.arpcState
                 }
 
                 StyledTextField {
                     id: manualLargeImage
                     Layout.fillWidth: true
-                    placeholderText: "Chave/URL da imagem grande"
+                    placeholderText: Tr.tr("Chave/URL da imagem grande")
                     text: GlobalConfig.services.arpcLargeImage
                 }
 
                 StyledTextField {
                     id: manualSmallImage
                     Layout.fillWidth: true
-                    placeholderText: "Chave/URL da imagem pequena"
+                    placeholderText: Tr.tr("Chave/URL da imagem pequena")
                     text: GlobalConfig.services.arpcSmallImage
                 }
 
@@ -414,7 +415,7 @@ PageBase {
                     IconTextButton {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Salvar status"
+                        text: Tr.tr("Salvar status")
                         icon: "save"
                         type: TextButton.Filled
                         onClicked: {

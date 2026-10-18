@@ -10,6 +10,7 @@ import qs.components
 import qs.services
 import qs.utils
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root

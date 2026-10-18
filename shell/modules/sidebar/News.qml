@@ -7,6 +7,7 @@ import Caelestia.Config
 import qs.components
 import qs.components.controls
 import qs.services
+import qs.i18n
 
 Item {
     id: root
@@ -40,7 +41,7 @@ Item {
                 if (xhr.status === 200) {
                     parseNews(xhr.responseText);
                 } else {
-                    root.errorMessage = qsTr("Não foi possível buscar as notícias (status: %1)").arg(xhr.status);
+                    root.errorMessage = Tr.tr("Não foi possível buscar as notícias (status: %1)").arg(xhr.status);
                 }
             }
         };
@@ -70,7 +71,7 @@ Item {
                 
                 // Format date nicely
                 var dateObj = new Date(dateStr);
-                var formattedDate = dateObj.toLocaleDateString();
+                var formattedDate = dateObj.toLocaleDateString(Tr.locale, Locale.ShortFormat);
                 if (formattedDate === "Invalid Date") formattedDate = dateStr;
                 
                 newsModel.append({
@@ -82,7 +83,7 @@ Item {
         }
         
         if (newsModel.count === 0) {
-            root.errorMessage = qsTr("Nenhuma notícia encontrada.");
+            root.errorMessage = Tr.tr("Nenhuma notícia encontrada.");
         }
     }
 
@@ -102,7 +103,7 @@ Item {
 
             StyledText {
                 Layout.fillWidth: true
-                text: qsTr("Notícias do Arch Linux")
+                text: Tr.tr("Notícias do Arch Linux")
                 font: Tokens.font.title.medium
                 color: root.cOnSurface
             }
@@ -130,7 +131,7 @@ Item {
 
             StyledText {
                 anchors.centerIn: parent
-                text: qsTr("Buscando as últimas notícias...")
+                text: Tr.tr("Buscando as últimas notícias...")
                 color: root.cOnSurfaceVariant
             }
         }

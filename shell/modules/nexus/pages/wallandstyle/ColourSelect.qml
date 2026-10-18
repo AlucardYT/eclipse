@@ -8,6 +8,7 @@ import qs.components.controls
 import qs.services
 import qs.modules.nexus.common
 import qs.modules.launcher.services
+import qs.i18n
 
 PageBase {
     id: root
@@ -16,15 +17,15 @@ PageBase {
     isSubPage: true
 
     readonly property list<var> variantData: [
-        { name: "vibrant", label: qsTr("Vibrante") },
-        { name: "tonalspot", label: qsTr("Tonal Spot") },
-        { name: "expressive", label: qsTr("Expressivo") },
-        { name: "fidelity", label: qsTr("Fidelidade") },
-        { name: "content", label: qsTr("Conteúdo") },
-        { name: "fruitsalad", label: qsTr("Salada de frutas") },
-        { name: "rainbow", label: qsTr("Arco-íris") },
-        { name: "neutral", label: qsTr("Neutro") },
-        { name: "monochrome", label: qsTr("Monocromático") }
+        { name: "vibrant", label: Tr.tr("Vibrante") },
+        { name: "tonalspot", label: Tr.tr("Tonal Spot") },
+        { name: "expressive", label: Tr.tr("Expressivo") },
+        { name: "fidelity", label: Tr.tr("Fidelidade") },
+        { name: "content", label: Tr.tr("Conteúdo") },
+        { name: "fruitsalad", label: Tr.tr("Salada de frutas") },
+        { name: "rainbow", label: Tr.tr("Arco-íris") },
+        { name: "neutral", label: Tr.tr("Neutro") },
+        { name: "monochrome", label: Tr.tr("Monocromático") }
     ]
 
     ColumnLayout {
@@ -59,27 +60,27 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("Geral")
+            text: Tr.tr("Geral")
         }
 
         ToggleRow {
             first: true
             last: true
             Layout.fillWidth: true
-            text: qsTr("Esquema de cores inteligente")
-            subtext: qsTr("Definir o modo e a variante do tema a partir do wallpaper")
+            text: Tr.tr("Esquema de cores inteligente")
+            subtext: Tr.tr("Definir o modo e a variante do tema a partir do wallpaper")
             checked: GlobalConfig.services.smartScheme
             onToggled: GlobalConfig.services.smartScheme = checked
         }
 
         SectionHeader {
-            text: qsTr("Configurações do esquema")
+            text: Tr.tr("Configurações do esquema")
         }
 
         SelectRow {
             first: true
-            label: qsTr("Esquema de cores")
-            subtext: qsTr("Selecione o estilo base do esquema de cores")
+            label: Tr.tr("Esquema de cores")
+            subtext: Tr.tr("Selecione o estilo base do esquema de cores")
             menuItems: schemeItems.instances
             active: {
                 const current = Colours.scheme + " " + Colours.flavour;
@@ -95,8 +96,8 @@ PageBase {
 
         SelectRow {
             last: true
-            label: qsTr("Variante do esquema")
-            subtext: qsTr("Selecione o algoritmo de distribuição de cores")
+            label: Tr.tr("Variante do esquema")
+            subtext: Tr.tr("Selecione o algoritmo de distribuição de cores")
             menuItems: variantItems.instances
             active: {
                 const current = Colours.variant;

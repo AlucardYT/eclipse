@@ -8,6 +8,7 @@ import Caelestia.I18n
 import qs.components
 import qs.components.filedialog
 import qs.utils
+import qs.i18n
 
 Item {
     id: root

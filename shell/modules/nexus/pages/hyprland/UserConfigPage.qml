@@ -4,11 +4,12 @@ import Caelestia.Config
 import qs.components
 import qs.services
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root
 
-    title: qsTr("Configuração do usuário")
+    title: Tr.tr("Configuração do usuário")
     isSubPage: true
 
     ColumnLayout {
@@ -24,14 +25,14 @@ PageBase {
 
         StyledText {
             Layout.alignment: Qt.AlignHCenter
-            text: qsTr("Página em construção")
+            text: Tr.tr("Página em construção")
             color: Colours.palette.m3outlineVariant
             font: Tokens.font.title.large
         }
 
         StyledText {
             Layout.alignment: Qt.AlignHCenter
-            text: qsTr("Esta página estará disponível numa atualização futura.")
+            text: Tr.tr("Esta página estará disponível numa atualização futura.")
             color: Colours.palette.m3outlineVariant
             font: Tokens.font.body.large
         }

@@ -7,6 +7,7 @@ import Quickshell.Io
 import Caelestia.Config
 import qs.components.controls
 import qs.modules.nexus.common
+import qs.i18n
 
 // Extras: coisas que rodam fora do Caelestia mas são controladas daqui.
 //  (o relógio do end-4 fica em Área de trabalho)
@@ -15,16 +16,16 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: qsTr("Extras")
+    title: Tr.tr("Extras")
 
     readonly property string home: Quickshell.env("HOME")
 
     // ---------- Fetch do terminal ----------
     readonly property list<string> fetchModes: ["planet", "plain", "off"]
     readonly property list<MenuItem> fetchItems: [
-        MenuItem { text: qsTr("Planeta animado") },
-        MenuItem { text: qsTr("Fastfetch padrão") },
-        MenuItem { text: qsTr("Nenhum") }
+        MenuItem { text: Tr.tr("Planeta animado") },
+        MenuItem { text: Tr.tr("Fastfetch padrão") },
+        MenuItem { text: Tr.tr("Nenhum") }
     ]
     property string fetchMode: "planet"
 
@@ -46,9 +47,9 @@ PageBase {
     // O caelestia-rgb.service fica sempre ligado e segue ~/.config/caelestia-rgb/config.json
     readonly property list<string> rgbModes: ["dynamic", "rainbow", "custom"]
     readonly property list<MenuItem> rgbModeItems: [
-        MenuItem { text: qsTr("Dinâmico (cor do wallpaper)") },
-        MenuItem { text: qsTr("Rainbow") },
-        MenuItem { text: qsTr("Cor fixa") }
+        MenuItem { text: Tr.tr("Dinâmico (cor do wallpaper)") },
+        MenuItem { text: Tr.tr("Rainbow") },
+        MenuItem { text: Tr.tr("Cor fixa") }
     ]
     property bool rgbEnabled: true
     property string rgbMode: "dynamic"
@@ -97,14 +98,14 @@ PageBase {
         // Fetch
         SectionHeader {
             first: true
-            text: qsTr("Fetch do terminal")
+            text: Tr.tr("Fetch do terminal")
         }
 
         SelectRow {
             first: true
             last: true
-            label: qsTr("Ao abrir o terminal")
-            subtext: qsTr("Vale para os próximos terminais abertos")
+            label: Tr.tr("Ao abrir o terminal")
+            subtext: Tr.tr("Vale para os próximos terminais abertos")
             menuItems: root.fetchItems
             active: root.fetchItems[Math.max(0, root.fetchModes.indexOf(root.fetchMode))]
             onSelected: item => root.setFetchMode(root.fetchModes[root.fetchItems.indexOf(item)])
@@ -112,14 +113,14 @@ PageBase {
 
         // OpenRGB
         SectionHeader {
-            text: qsTr("OpenRGB")
+            text: Tr.tr("OpenRGB")
         }
 
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: qsTr("RGB ligado")
-            subtext: root.rgbEnabled ? qsTr("Placa-mãe e memórias acesas") : qsTr("Todos os LEDs apagados")
+            text: Tr.tr("RGB ligado")
+            subtext: root.rgbEnabled ? Tr.tr("Placa-mãe e memórias acesas") : Tr.tr("Todos os LEDs apagados")
             checked: root.rgbEnabled
             onToggled: {
                 root.rgbEnabled = checked;
@@ -131,7 +132,7 @@ PageBase {
             Layout.fillWidth: true
             enabled: root.rgbEnabled
             icon: "brightness_6"
-            label: qsTr("Brilho")
+            label: Tr.tr("Brilho")
             value: root.rgbBrightness / 100
             valueLabel: Math.round(root.rgbBrightness) + "%"
             onMoved: v => root.rgbBrightness = Math.max(5, Math.round(v * 100))
@@ -142,7 +143,7 @@ PageBase {
             Layout.fillWidth: true
             enabled: root.rgbEnabled
             icon: "contrast"
-            label: qsTr("Saturação")
+            label: Tr.tr("Saturação")
             value: root.rgbSaturation / 100
             valueLabel: Math.round(root.rgbSaturation) + "%"
             onMoved: v => root.rgbSaturation = Math.round(v * 100)
@@ -152,8 +153,8 @@ PageBase {
         SelectRow {
             Layout.fillWidth: true
             enabled: root.rgbEnabled
-            label: qsTr("Efeito")
-            subtext: root.rgbMode === "rainbow" ? qsTr("Arco-íris girando, sincronizado em tudo") : root.rgbMode === "custom" ? qsTr("Uma cor só, sem efeito") : qsTr("Os LEDs mudam junto com o esquema de cores")
+            label: Tr.tr("Efeito")
+            subtext: root.rgbMode === "rainbow" ? Tr.tr("Arco-íris girando, sincronizado em tudo") : root.rgbMode === "custom" ? Tr.tr("Uma cor só, sem efeito") : Tr.tr("Os LEDs mudam junto com o esquema de cores")
             menuItems: root.rgbModeItems
             active: root.rgbModeItems[Math.max(0, root.rgbModes.indexOf(root.rgbMode))]
             onSelected: item => {
@@ -167,7 +168,7 @@ PageBase {
             visible: root.rgbMode === "rainbow"
             enabled: root.rgbEnabled
             icon: "speed"
-            label: qsTr("Velocidade do rainbow")
+            label: Tr.tr("Velocidade do rainbow")
             value: (root.rgbSpeed - 1) / 9
             valueLabel: String(Math.round(root.rgbSpeed))
             onMoved: v => root.rgbSpeed = Math.round(1 + v * 9)
@@ -179,7 +180,7 @@ PageBase {
             visible: root.rgbMode === "custom"
             enabled: root.rgbEnabled
             icon: "palette"
-            label: qsTr("Matiz")
+            label: Tr.tr("Matiz")
             value: Math.max(0, Qt.color("#" + root.rgbColor).hsvHue)
             valueLabel: "#" + root.rgbColor
             onMoved: v => root.rgbColor = Qt.hsva(Math.min(v, 0.999), 1, 1, 1).toString().slice(1).toUpperCase()
@@ -190,8 +191,8 @@ PageBase {
             Layout.fillWidth: true
             visible: root.rgbMode === "custom"
             enabled: root.rgbEnabled
-            label: qsTr("Código da cor")
-            subtext: qsTr("Hex, ex.: #FF8800")
+            label: Tr.tr("Código da cor")
+            subtext: Tr.tr("Hex, ex.: #FF8800")
             smallField: true
             value: "#" + root.rgbColor
             placeholderText: "#RRGGBB"
@@ -208,8 +209,8 @@ PageBase {
             last: true
             Layout.fillWidth: true
             icon: "build"
-            text: qsTr("Consertar RGB")
-            subtext: qsTr("Fecha a interface do OpenRGB e reinicia os serviços")
+            text: Tr.tr("Consertar RGB")
+            subtext: Tr.tr("Fecha a interface do OpenRGB e reinicia os serviços")
             onClicked: Quickshell.execDetached([`${root.home}/.local/bin/consertar-rgb`])
         }
     }

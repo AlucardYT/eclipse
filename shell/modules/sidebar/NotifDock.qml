@@ -12,6 +12,7 @@ import qs.components.controls
 import qs.components.effects
 import qs.services
 import qs.utils
+import qs.i18n
 
 Item {
     id: root

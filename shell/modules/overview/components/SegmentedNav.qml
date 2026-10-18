@@ -6,14 +6,15 @@ import qs.components
 import qs.components.controls
 import qs.services
 import ".."
+import qs.i18n
 
 StyledRect {
     id: root
 
     readonly property list<var> tabs: [
-        { name: qsTr("Áreas de trabalho"), icon: "view_carousel", tabId: 0 },
-        { name: qsTr("Especiais"), icon: "crop_square", tabId: 1 },
-        { name: qsTr("Todas as janelas"), icon: "grid_view", tabId: 2 }
+        { name: Tr.tr("Áreas de trabalho"), icon: "view_carousel", tabId: 0 },
+        { name: Tr.tr("Especiais"), icon: "crop_square", tabId: 1 },
+        { name: Tr.tr("Todas as janelas"), icon: "grid_view", tabId: 2 }
     ]
 
     implicitWidth: row.implicitWidth + Tokens.padding.extraSmall * 2

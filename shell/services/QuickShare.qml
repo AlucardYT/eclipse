@@ -3,6 +3,7 @@ import QtQuick
 import Caelestia
 import Caelestia.Config
 import Caelestia.Services
+import qs.i18n
 
 QtObject {
     id: root
@@ -59,16 +60,16 @@ QtObject {
             console.log("Quick Share: Incoming transfer from " + deviceName + " - " + fileName)
             root.currentDeviceName = deviceName
             root.currentFileName = fileName
-            let body = qsTr("%1 quer compartilhar %2").arg(deviceName).arg(fileName)
+            let body = Tr.tr("%1 quer compartilhar %2").arg(deviceName).arg(fileName)
             if (root.currentPinCode)
-                body += qsTr("\nPIN: %1").arg(root.currentPinCode)
+                body += Tr.tr("\nPIN: %1").arg(root.currentPinCode)
             root.currentNotification = Notifs.addCustomNotification(
-                qsTr("Arquivo recebido"),
+                Tr.tr("Arquivo recebido"),
                 body,
                 "",
                 [
-                    { text: qsTr("Recusar"), invoke: function() { QuickShareService.rejectIncomingTransfer(); } },
-                    { text: qsTr("Aceitar"), invoke: function() { QuickShareService.acceptIncomingTransfer(); } }
+                    { text: Tr.tr("Recusar"), invoke: function() { QuickShareService.rejectIncomingTransfer(); } },
+                    { text: Tr.tr("Aceitar"), invoke: function() { QuickShareService.acceptIncomingTransfer(); } }
                 ],
                 true
             );
@@ -76,11 +77,11 @@ QtObject {
         QuickShareService.incomingTransferPinReady.connect(function(pinCode) {
             root.currentPinCode = pinCode
             if (root.currentNotification) {
-                root.currentNotification.body = qsTr("%1 quer compartilhar %2\nPIN: %3").arg(root.currentDeviceName).arg(root.currentFileName).arg(pinCode)
+                root.currentNotification.body = Tr.tr("%1 quer compartilhar %2\nPIN: %3").arg(root.currentDeviceName).arg(root.currentFileName).arg(pinCode)
             }
         })
         QuickShareService.errorOccurred.connect(function(message) {
-            Toaster.toast(qsTr("Erro no Quick Share"), message, "error");
+            Toaster.toast(Tr.tr("Erro no Quick Share"), message, "error");
         })
         QuickShareService.transferFinished.connect(function(deviceId, success) {
             if (root.currentNotification) {

@@ -3,6 +3,7 @@ import Caelestia.Config
 import Caelestia.I18n
 import qs.components
 import qs.services
+import qs.i18n
 
 ColumnLayout {
     required property PopoutState popouts
@@ -15,7 +16,7 @@ ColumnLayout {
     StyledText {
         Layout.topMargin: Tokens.padding.medium
         Layout.leftMargin: Tokens.padding.small
-        text: qsTr("Travas do teclado")
+        text: Tr.tr("Travas do teclado")
         font.weight: 500
     }
 
@@ -36,11 +37,11 @@ ColumnLayout {
             spacing: Tokens.spacing.small
 
             StyledText {
-                text: qsTr("Caps Lock: %1").arg(Hypr.capsLock ? "Enabled" : "Disabled")
+                text: Tr.tr("Caps Lock: %1").arg(Hypr.capsLock ? "Enabled" : "Disabled")
             }
 
             StyledText {
-                text: qsTr("Num Lock: %1").arg(Hypr.numLock ? "Enabled" : "Disabled")
+                text: Tr.tr("Num Lock: %1").arg(Hypr.numLock ? "Enabled" : "Disabled")
             }
         }
     }

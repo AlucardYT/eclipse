@@ -6,29 +6,30 @@ import Caelestia.Config
 import qs.components
 import qs.services
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root
 
     readonly property var builtinComponents: ({
-            logo: qsTr("Logo"),
-            workspaces: qsTr("Áreas de trabalho"),
-            github: qsTr("GitHub"),
-            spotify: qsTr("Spotify"),
-            spacer: qsTr("Espaçador"),
-            activeWindow: qsTr("Janela ativa"),
-            tray: qsTr("Bandeja do sistema"),
-            clock: qsTr("Relógio"),
-            statusIcons: qsTr("Ícones de status"),
-            dock: qsTr("Dock"),
-            power: qsTr("Menu de energia")
+            logo: Tr.tr("Logo"),
+            workspaces: Tr.tr("Áreas de trabalho"),
+            github: Tr.tr("GitHub"),
+            spotify: Tr.tr("Spotify"),
+            spacer: Tr.tr("Espaçador"),
+            activeWindow: Tr.tr("Janela ativa"),
+            tray: Tr.tr("Bandeja do sistema"),
+            clock: Tr.tr("Relógio"),
+            statusIcons: Tr.tr("Ícones de status"),
+            dock: Tr.tr("Dock"),
+            power: Tr.tr("Menu de energia")
         })
 
     readonly property bool isHorizontal: root.targetConfig.bar.position === "top" || root.targetConfig.bar.position === "bottom"
-    readonly property string startLabel: isHorizontal ? qsTr("Esquerda") : qsTr("Em cima")
-    readonly property string endLabel: isHorizontal ? qsTr("Direita") : qsTr("Embaixo")
+    readonly property string startLabel: isHorizontal ? Tr.tr("Esquerda") : Tr.tr("Em cima")
+    readonly property string endLabel: isHorizontal ? Tr.tr("Direita") : Tr.tr("Embaixo")
 
-    title: qsTr("Componentes da barra de tarefas")
+    title: Tr.tr("Componentes da barra de tarefas")
     isSubPage: true
 
     ColumnLayout {
@@ -44,7 +45,7 @@ PageBase {
         }
 
         EntrySectionEditor {
-            sectionLabel: qsTr("Centro")
+            sectionLabel: Tr.tr("Centro")
             targetList: root.targetConfig.bar.entries.center
         }
 
@@ -101,9 +102,9 @@ PageBase {
         DialogSelectButton {
             rootParent: root.flickable
             icon: "add"
-            label: qsTr("Adicionar item")
-            header: qsTr("Adicionar novo item")
-            acceptLabel: qsTr("Adicionar")
+            label: Tr.tr("Adicionar item")
+            header: Tr.tr("Adicionar novo item")
+            acceptLabel: Tr.tr("Adicionar")
 
             model: {
                 const builtins = Object.keys(root.builtinComponents).map(k => ({

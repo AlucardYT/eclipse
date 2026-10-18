@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import qs.services
+import qs.i18n
 
 Singleton {
     id: root
@@ -16,9 +17,9 @@ Singleton {
     property int selectedWindowIndex: 0
 
     readonly property list<string> tabNames: [
-        qsTr("Áreas de trabalho"),
-        qsTr("Especiais"),
-        qsTr("Todas as janelas")
+        Tr.tr("Áreas de trabalho"),
+        Tr.tr("Especiais"),
+        Tr.tr("Todas as janelas")
     ]
 
     function reset(): void {

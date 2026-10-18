@@ -9,6 +9,7 @@ import Caelestia.I18n
 import qs.components
 import qs.components.controls
 import qs.services
+import qs.i18n
 
 ColumnLayout {
     id: root
@@ -31,7 +32,7 @@ ColumnLayout {
     StyledText {
         Layout.topMargin: Tokens.padding.medium
         Layout.leftMargin: Tokens.padding.small
-        text: qsTr("Áudio")
+        text: Tr.tr("Áudio")
         font.weight: 500
     }
 
@@ -52,7 +53,7 @@ ColumnLayout {
             spacing: Tokens.spacing.medium
 
             StyledText {
-                text: qsTr("Dispositivo de saída")
+                text: Tr.tr("Dispositivo de saída")
                 font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
             }
 
@@ -91,7 +92,7 @@ ColumnLayout {
             spacing: Tokens.spacing.medium
 
             StyledText {
-                text: qsTr("Dispositivo de entrada")
+                text: Tr.tr("Dispositivo de entrada")
                 font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
             }
 
@@ -115,7 +116,7 @@ ColumnLayout {
 
     StyledText {
         Layout.topMargin: Tokens.spacing.medium
-        text: Audio.muted ? qsTr("Volume (silenciado)") : qsTr("Volume (%1%)").arg(Math.round(Audio.volume * 100))
+        text: Audio.muted ? Tr.tr("Volume (silenciado)") : Tr.tr("Volume (%1%)").arg(Math.round(Audio.volume * 100))
         font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
     }
 
@@ -146,7 +147,7 @@ ColumnLayout {
         inactiveColour: Colours.palette.m3primaryContainer
         inactiveOnColour: Colours.palette.m3onPrimaryContainer
         verticalPadding: Tokens.padding.small
-        text: qsTr("Abrir configurações")
+        text: Tr.tr("Abrir configurações")
         icon: "settings"
 
         onClicked: root.popouts.detachRequested("audio")

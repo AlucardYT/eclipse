@@ -10,6 +10,7 @@ import qs.components.controls
 import qs.services
 import "items"
 import "services"
+import qs.i18n
 
 StyledListView {
     id: root
@@ -138,7 +139,7 @@ StyledListView {
                 }
 
                 StyledText {
-                    text: modelData ? (modelData.path === "default" ? qsTr("Usar as animações padrão do shell") : qsTr("Clique para aplicar a animação")) : ""
+                    text: modelData ? (modelData.path === "default" ? Tr.tr("Usar as animações padrão do shell") : Tr.tr("Clique para aplicar a animação")) : ""
                     font: Tokens.font.body.small
                     color: Colours.palette.m3outline
                     elide: Text.ElideRight

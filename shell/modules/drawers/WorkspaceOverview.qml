@@ -15,6 +15,7 @@ import qs.components.controls
 import qs.components.effects
 import qs.services
 import qs.utils
+import qs.i18n
 Item {
     id: root
 
@@ -44,7 +45,7 @@ Item {
             spacing: Tokens.spacing.medium
 
             StyledText {
-                text: qsTr("Áreas de trabalho")
+                text: Tr.tr("Áreas de trabalho")
                 font: Tokens.font.title.large
                 Layout.alignment: Qt.AlignHCenter
                 Layout.bottomMargin: Tokens.spacing.small

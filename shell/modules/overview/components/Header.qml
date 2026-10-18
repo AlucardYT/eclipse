@@ -6,6 +6,7 @@ import qs.components
 import qs.components.controls
 import qs.services
 import ".."
+import qs.i18n
 
 Item {
     id: root
@@ -48,7 +49,7 @@ Item {
 
                 StyledText {
                     anchors.centerIn: parent
-                    text: qsTr("Esc")
+                    text: Tr.tr("Esc")
                     font.pixelSize: 10
                     font.weight: Font.Bold
                     color: Colours.palette.m3onSurfaceVariant
@@ -56,7 +57,7 @@ Item {
             }
 
             StyledText {
-                text: qsTr("Fechar")
+                text: Tr.tr("Fechar")
                 font.pixelSize: 12
                 color: Colours.palette.m3onSurface
                 anchors.verticalCenter: parent.verticalCenter

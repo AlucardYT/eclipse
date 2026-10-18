@@ -11,6 +11,7 @@ import qs.components
 import qs.components.controls
 import qs.components.effects
 import qs.services
+import qs.i18n
 
 CustomMouseArea {
     id: root
@@ -147,7 +148,7 @@ CustomMouseArea {
                     }
 
                     anchors.centerIn: parent
-                    text: grid.title
+                    text: `${grid.locale.standaloneMonthName(grid.month)} ${grid.year}`
                     color: Colours.palette.m3primary
                     font: Tokens.font.title.builders.small.capitalisation(Font.Capitalize).build()
                 }
@@ -198,7 +199,7 @@ CustomMouseArea {
                 anchors.fill: parent
 
                 spacing: 3
-                locale: Qt.locale()
+                locale: Tr.locale
 
                 delegate: Item {
                     id: dayItem

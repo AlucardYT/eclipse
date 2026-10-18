@@ -7,6 +7,7 @@ import Caelestia.I18n
 import qs.components
 import qs.services
 import qs.modules.nexus
+import qs.i18n
 
 Singleton {
     id: root

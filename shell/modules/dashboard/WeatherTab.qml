@@ -5,6 +5,7 @@ import Caelestia.I18n
 import qs.components
 import qs.services
 import qs.utils
+import qs.i18n
 
 Item {
     id: root
@@ -31,13 +32,13 @@ Item {
 
                 StyledText {
                     visible: Config.dashboard.showWeatherLocation !== false
-                    text: Weather.city || qsTr("Carregando...")
+                    text: Weather.city || Tr.tr("Carregando...")
                     font: Tokens.font.body.builders.large.size(28).weight(Font.DemiBold).build()
                     color: Colours.palette.m3onSurface
                 }
 
                 StyledText {
-                    text: new Date().toLocaleDateString(Qt.locale(), "dddd, MMMM d")
+                    text: new Date().toLocaleDateString(Tr.locale, Tr.trCtx("dddd, d 'de' MMMM", "date format"))
                     font: Config.dashboard.showWeatherLocation !== false 
                         ? Tokens.font.body.small 
                         : Tokens.font.body.builders.large.size(28).weight(Font.DemiBold).build()
@@ -173,7 +174,7 @@ Item {
 
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: forecastItem.index === 0 ? Tr.trCtx("Hoje", "forecast column") : new Date(forecastItem.modelData.date).toLocaleDateString(Qt.locale(), "ddd")
+                            text: forecastItem.index === 0 ? Tr.trCtx("Hoje", "forecast column") : new Date(forecastItem.modelData.date).toLocaleDateString(Tr.locale, "ddd")
                             font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
                             color: Colours.palette.m3primary
                         }
@@ -181,7 +182,7 @@ Item {
                         StyledText {
                             Layout.topMargin: -Tokens.spacing.extraSmall
                             Layout.alignment: Qt.AlignHCenter
-                            text: new Date(forecastItem.modelData.date).toLocaleDateString(Qt.locale(), "MMM d")
+                            text: new Date(forecastItem.modelData.date).toLocaleDateString(Tr.locale, Tr.trCtx("d MMM", "date format"))
                             font: Tokens.font.body.small
                             opacity: 0.7
                             color: Colours.palette.m3onSurfaceVariant

@@ -8,6 +8,7 @@ import Caelestia.I18n
 import qs.components
 import qs.services
 import ".."
+import qs.i18n
 
 ColumnLayout {
     id: root

@@ -8,6 +8,7 @@ import qs.components.containers
 import qs.services
 import qs.modules.nexus
 import "../SearchIndex.js" as SearchIndex
+import qs.i18n
 
 VerticalFadeFlickable {
     id: root
@@ -40,8 +41,12 @@ VerticalFadeFlickable {
         for (const e of SearchIndex.entries) {
             if (out.length >= 80)
                 break;
-            if (allowed(e.p) && matches(e.n))
-                out.push({ p: e.p, s: e.s, t: e.t, isPage: false });
+            if (!allowed(e.p))
+                continue;
+            // procura no texto original (pt) e no traduzido para o idioma atual
+            const t = Tr.tr(e.t);
+            if (matches(e.n) || (t !== e.t && matches(norm(t))))
+                out.push({ p: e.p, s: e.s, t, isPage: false });
         }
         return out;
     }
@@ -79,7 +84,7 @@ VerticalFadeFlickable {
             Layout.topMargin: Tokens.padding.large
             visible: root.searchResults.length === 0
             horizontalAlignment: Text.AlignHCenter
-            text: qsTr("Nada encontrado")
+            text: Tr.tr("Nada encontrado")
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.medium
         }

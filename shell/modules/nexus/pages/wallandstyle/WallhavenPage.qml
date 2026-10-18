@@ -2,9 +2,10 @@ import QtQuick
 import QtQuick.Layouts
 import qs.modules.dashboard
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
-    title: qsTr("Konachan")
+    title: Tr.tr("Konachan")
     isSubPage: true
     scrollable: false
 

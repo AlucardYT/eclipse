@@ -9,6 +9,7 @@ import qs.components.images
 import qs.services
 import qs.utils
 import Quickshell.Io
+import qs.i18n
 
 Item {
     id: root
@@ -134,7 +135,7 @@ Item {
 
             StyledText {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Incompatível")
+                text: Tr.tr("Incompatível")
                 color: Colours.palette.m3onError
                 font: Tokens.font.label.medium
             }

@@ -12,13 +12,14 @@ import qs.components.images
 import qs.services
 import qs.utils
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root
 
     readonly property list<MenuItem> hwDecoderItems: [
-        MenuItem { text: qsTr("Automático") },
-        MenuItem { text: qsTr("Software") },
+        MenuItem { text: Tr.tr("Automático") },
+        MenuItem { text: Tr.tr("Software") },
         MenuItem { text: "VAAPI" },
         MenuItem { text: "VDPAU" },
         MenuItem { text: "CUDA" },
@@ -36,7 +37,7 @@ PageBase {
         return v in hwDecoderIndexMap ? hwDecoderIndexMap[v] : 1; // Default to software (none)
     }
 
-    title: qsTr("Wallpaper e estilo")
+    title: Tr.tr("Wallpaper e estilo")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -168,7 +169,7 @@ PageBase {
                 anchors.margins: Tokens.padding.medium
 
                 icon: "save"
-                text: qsTr("Salvar recolorido")
+                text: Tr.tr("Salvar recolorido")
                 font: Tokens.font.body.large
                 isRound: true
                 shapeMorph: true
@@ -228,7 +229,7 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Wallpaper")
+            text: Tr.tr("Wallpaper")
         }
 
         ToggleRow {
@@ -242,8 +243,8 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            text: qsTr("Recolorir wallpaper")
-            subtext: qsTr("Tingir o wallpaper para combinar com esquemas de cores fixos")
+            text: Tr.tr("Recolorir wallpaper")
+            subtext: Tr.tr("Tingir o wallpaper para combinar com esquemas de cores fixos")
             checked: Config.background.wallpaperRecolor
             onToggled: GlobalConfig.background.wallpaperRecolor = checked
             enabled: Config.background.wallpaperEnabled
@@ -253,7 +254,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             icon: ""
-            label: qsTr("Intensidade da recoloração")
+            label: Tr.tr("Intensidade da recoloração")
             valueLabel: Math.round(value * 100) + "%"
             value: Config.background.wallpaperRecolorStrength
             enabled: Config.background.wallpaperRecolor && Config.background.wallpaperEnabled
@@ -264,7 +265,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
 
-            label: qsTr("Decodificador de vídeo por hardware")
+            label: Tr.tr("Decodificador de vídeo por hardware")
             menuOnTop: true
             menuItems: root.hwDecoderItems
             active: root.hwDecoderItems[root.hwDecoderToIndex(WallpaperPauser.hwDecoder)]
@@ -275,7 +276,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
 
-            text: qsTr("Pausar wallpapers animados na bateria")
+            text: Tr.tr("Pausar wallpapers animados na bateria")
             checked: WallpaperPauser.pauseOnBattery
             onToggled: WallpaperPauser.pauseOnBattery = checked
         }
@@ -284,7 +285,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
 
-            text: qsTr("Pausar wallpapers animados atrás de janelas")
+            text: Tr.tr("Pausar wallpapers animados atrás de janelas")
             checked: WallpaperPauser.pauseOnWindowOverlap
             onToggled: WallpaperPauser.pauseOnWindowOverlap = checked
         }
@@ -294,20 +295,20 @@ PageBase {
             Layout.fillWidth: true
 
             last: true
-            text: qsTr("Animar troca de wallpaper")
+            text: Tr.tr("Animar troca de wallpaper")
             checked: Wallpapers.enableAnimation
             onToggled: Wallpapers.enableAnimation = checked
         }
 
         SectionHeader {
-            text: qsTr("Aparência")
+            text: Tr.tr("Aparência")
         }
 
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: qsTr("Modo moldura (preto total)")
-            subtext: qsTr("Deixar o shell preto total para combinar com a moldura da tela")
+            text: Tr.tr("Modo moldura (preto total)")
+            subtext: Tr.tr("Deixar o shell preto total para combinar com a moldura da tela")
             checked: Config.appearance.pitchBlack
             onToggled: GlobalConfig.appearance.pitchBlack = checked
         }
@@ -315,8 +316,8 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            text: qsTr("Ilhas")
-            subtext: qsTr("Cada elemento aparece como um widget flutuante separado (muito experimental)")
+            text: Tr.tr("Ilhas")
+            subtext: Tr.tr("Cada elemento aparece como um widget flutuante separado (muito experimental)")
             checked: GlobalConfig.appearance.islands
             onToggled: GlobalConfig.appearance.islands = checked
         }
@@ -324,7 +325,7 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            text: qsTr("Transparência")
+            text: Tr.tr("Transparência")
             checked: Colours.transparency.enabled
             onToggled: {
                 GlobalConfig.appearance.transparency.enabled = checked;
@@ -335,7 +336,7 @@ PageBase {
         SliderRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Nível de transparência base")
+            label: Tr.tr("Nível de transparência base")
             value: Colours.transparency.base
             valueLabel: Math.round(value * 100) + "%"
             onMoved: v => GlobalConfig.appearance.transparency.base = v
@@ -345,7 +346,7 @@ PageBase {
         SliderRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Nível de transparência das camadas")
+            label: Tr.tr("Nível de transparência das camadas")
             value: Colours.transparency.layers
             valueLabel: Math.round(value * 100) + "%"
             onMoved: v => GlobalConfig.appearance.transparency.layers = v

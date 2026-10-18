@@ -6,6 +6,7 @@ import Caelestia.Config
 import qs.components
 import qs.components.controls
 import qs.services
+import qs.i18n
 
 StyledRect {
     id: root
@@ -41,14 +42,14 @@ StyledRect {
             }
 
             StyledText {
-                text: qsTr("Pedido do Quick Share")
+                text: Tr.tr("Pedido do Quick Share")
                 font: Tokens.font.body.large
                 Layout.fillWidth: true
             }
         }
 
         StyledText {
-            text: qsTr("%1 quer compartilhar '%2' (%3) com você.").arg(root.deviceName).arg(root.fileName).arg(root.fileSize)
+            text: Tr.tr("%1 quer compartilhar '%2' (%3) com você.").arg(root.deviceName).arg(root.fileName).arg(root.fileSize)
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.medium
             Layout.fillWidth: true
@@ -61,7 +62,7 @@ StyledRect {
             Layout.topMargin: Tokens.spacing.small
 
             TextButton {
-                text: qsTr("Recusar")
+                text: Tr.tr("Recusar")
                 type: TextButton.Text
                 onClicked: {
                     QuickShare.rejectIncomingTransfer();
@@ -70,7 +71,7 @@ StyledRect {
             }
 
             TextButton {
-                text: qsTr("Aceitar")
+                text: Tr.tr("Aceitar")
                 type: TextButton.Filled
                 onClicked: {
                     QuickShare.acceptIncomingTransfer();

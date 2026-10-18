@@ -10,6 +10,7 @@ import qs.components
 import qs.components.controls
 import qs.services
 import qs.utils
+import qs.i18n
 
 ColumnLayout {
     id: root
@@ -24,7 +25,7 @@ ColumnLayout {
     StyledText {
         Layout.topMargin: Tokens.padding.medium
         Layout.leftMargin: Tokens.padding.small
-        text: qsTr("Bluetooth")
+        text: Tr.tr("Bluetooth")
         font.weight: 500
     }
 
@@ -135,7 +136,7 @@ ColumnLayout {
 
                 StyledText {
                     visible: device.modelData.batteryAvailable // qmllint disable unresolved-type
-                    text: device.modelData.batteryAvailable ? qsTr("%1%").arg(Math.round(device.modelData.battery * 100)) : "" // qmllint disable unresolved-type
+                    text: device.modelData.batteryAvailable ? Tr.tr("%1%").arg(Math.round(device.modelData.battery * 100)) : "" // qmllint disable unresolved-type
                     font: Tokens.font.body.small
                     color: device.modelData.batteryAvailable && device.modelData.battery < 0.2 ? Colours.palette.m3error : Colours.palette.m3onSurfaceVariant
                 }
@@ -209,7 +210,7 @@ ColumnLayout {
         inactiveColour: Colours.palette.m3primaryContainer
         inactiveOnColour: Colours.palette.m3onPrimaryContainer
         verticalPadding: Tokens.padding.small
-        text: qsTr("Abrir configurações")
+        text: Tr.tr("Abrir configurações")
         icon: "settings"
 
         onClicked: root.popouts.detachRequested("bluetooth")

@@ -6,6 +6,7 @@ import Caelestia.I18n
 import qs.components
 import qs.services
 import qs.modules.lock
+import qs.i18n
 
 Item {
     id: root

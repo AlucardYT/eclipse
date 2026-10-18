@@ -9,6 +9,7 @@ import qs.components
 import qs.components.controls
 import qs.services
 import qs.utils
+import qs.i18n
 
 ColumnLayout {
     id: root
@@ -27,7 +28,7 @@ ColumnLayout {
     StyledText {
         Layout.topMargin: Tokens.padding.medium
         Layout.leftMargin: Tokens.padding.small
-        text: qsTr("Rede")
+        text: Tr.tr("Rede")
         font.weight: 500
     }
 

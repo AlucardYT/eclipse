@@ -7,6 +7,7 @@ import Caelestia.Services
 import qs.components.controls
 import qs.services
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root
@@ -190,29 +191,29 @@ PageBase {
         NavRow {
             first: true
             icon: "sports_esports"
-            text: qsTr("Modo jogo")
-            subtext: qsTr("Defina como o MiDnight se comporta durante jogos")
+            text: Tr.tr("Modo jogo")
+            subtext: Tr.tr("Defina como o MiDnight se comporta durante jogos")
             onClicked: root.nState.openSubPage(2)
         }
 
         NavRow {
             icon: "chat" // Using chat since discord icon might not be available in Material icons
-            text: qsTr("Discord Rich Presence")
-            subtext: qsTr("Divulgar seu status no Vesktop")
+            text: Tr.tr("Discord Rich Presence")
+            subtext: Tr.tr("Divulgar seu status no Vesktop")
             onClicked: root.nState.openSubPage(4)
         }
 
         NavRow {
             icon: "picture_in_picture"
-            text: qsTr("Picture in Picture")
-            subtext: qsTr("Configure a posição e o foco do PiP")
+            text: Tr.tr("Picture in Picture")
+            subtext: Tr.tr("Configure a posição e o foco do PiP")
             onClicked: root.nState.openSubPage(5)
         }
 
         NavRow {
             icon: "near_me"
-            text: qsTr("Quick Share")
-            subtext: qsTr("Início automático e visibilidade")
+            text: Tr.tr("Quick Share")
+            subtext: Tr.tr("Início automático e visibilidade")
             onClicked: root.nState.openSubPage(6)
         }
 

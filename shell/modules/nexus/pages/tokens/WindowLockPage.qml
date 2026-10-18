@@ -2,11 +2,12 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root
 
-    title: qsTr("Tamanhos da janela e do bloqueio")
+    title: Tr.tr("Tamanhos da janela e do bloqueio")
     isSubPage: true
 
     ColumnLayout {
@@ -17,13 +18,13 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("Tela de bloqueio")
+            text: Tr.tr("Tela de bloqueio")
         }
 
         SliderRow {
             first: true
             Layout.fillWidth: true
-            label: qsTr("Multiplicador de altura")
+            label: Tr.tr("Multiplicador de altura")
             value: TokenConfig.sizes.lock.heightMult
             valueLabel: value.toFixed(2)
             showReset: true
@@ -34,7 +35,7 @@ PageBase {
         SliderRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Proporção")
+            label: Tr.tr("Proporção")
             value: (TokenConfig.sizes.lock.ratio - 1.0) / 1.5
             valueLabel: (1.0 + value * 1.5).toFixed(2)
             showReset: true
@@ -45,7 +46,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Largura do cartão central")
+            label: Tr.tr("Largura do cartão central")
             value: TokenConfig.sizes.lock.centerWidth
             from: 200
             to: 1000
@@ -58,7 +59,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Largura do item da previsão")
+            label: Tr.tr("Largura do item da previsão")
             value: TokenConfig.sizes.lock.forecastItemWidth
             from: 20
             to: 100
@@ -71,7 +72,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Largura do logo grande")
+            label: Tr.tr("Largura do logo grande")
             value: TokenConfig.sizes.lock.largeLogoWidth
             from: 100
             to: 500
@@ -85,7 +86,7 @@ PageBase {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: qsTr("Largura da fonte grande")
+            label: Tr.tr("Largura da fonte grande")
             value: TokenConfig.sizes.lock.largeFontWidth
             from: 100
             to: 600
@@ -96,13 +97,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Janela de configurações do Nexus")
+            text: Tr.tr("Janela de configurações do Nexus")
         }
 
         SliderRow {
             first: true
             Layout.fillWidth: true
-            label: qsTr("Multiplicador de altura")
+            label: Tr.tr("Multiplicador de altura")
             value: TokenConfig.sizes.nexus.heightMult
             valueLabel: value.toFixed(2)
             showReset: true
@@ -113,7 +114,7 @@ PageBase {
         SliderRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Proporção")
+            label: Tr.tr("Proporção")
             value: (TokenConfig.sizes.nexus.ratio - 1.0) / 1.5
             valueLabel: (1.0 + value * 1.5).toFixed(2)
             showReset: true
@@ -124,7 +125,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Largura mínima")
+            label: Tr.tr("Largura mínima")
             value: TokenConfig.sizes.nexus.minWidth
             from: 400
             to: 1200
@@ -137,7 +138,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Altura mínima")
+            label: Tr.tr("Altura mínima")
             value: TokenConfig.sizes.nexus.minHeight
             from: 300
             to: 900
@@ -150,7 +151,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Largura máxima da navegação")
+            label: Tr.tr("Largura máxima da navegação")
             value: TokenConfig.sizes.nexus.maxNavWidth
             from: 200
             to: 800
@@ -163,7 +164,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Largura máxima do conteúdo")
+            label: Tr.tr("Largura máxima do conteúdo")
             value: TokenConfig.sizes.nexus.maxContentWidth
             from: 400
             to: 1200
@@ -177,7 +178,7 @@ PageBase {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: qsTr("Largura do pop-up")
+            label: Tr.tr("Largura do pop-up")
             value: TokenConfig.sizes.nexus.popupWidth
             from: 150
             to: 500
@@ -188,13 +189,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Informações da janela")
+            text: Tr.tr("Informações da janela")
         }
 
         SliderRow {
             first: true
             Layout.fillWidth: true
-            label: qsTr("Multiplicador de altura")
+            label: Tr.tr("Multiplicador de altura")
             value: TokenConfig.sizes.winfo.heightMult
             valueLabel: value.toFixed(2)
             showReset: true
@@ -206,7 +207,7 @@ PageBase {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: qsTr("Largura do painel de detalhes")
+            label: Tr.tr("Largura do painel de detalhes")
             value: TokenConfig.sizes.winfo.detailsWidth
             from: 200
             to: 800

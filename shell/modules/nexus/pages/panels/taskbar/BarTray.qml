@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root
@@ -19,7 +20,7 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: qsTr("Plano de fundo")
+            text: Tr.tr("Plano de fundo")
             configNode: root.targetConfig.bar.tray
             propertyName: "background"
             checked: root.targetConfig.bar.tray.background
@@ -30,7 +31,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Recolorir ícones")
+            text: Tr.tr("Recolorir ícones")
             configNode: root.targetConfig.bar.tray
             propertyName: "recolour"
             checked: root.targetConfig.bar.tray.recolour
@@ -41,7 +42,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Compacto")
+            text: Tr.tr("Compacto")
             configNode: root.targetConfig.bar.tray
             propertyName: "compact"
             checked: root.targetConfig.bar.tray.compact
@@ -53,8 +54,8 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: qsTr("Abrir pop-up ao passar o mouse")
-            subtext: qsTr("Mostrar o menu da bandeja ao passar o mouse")
+            text: Tr.tr("Abrir pop-up ao passar o mouse")
+            subtext: Tr.tr("Mostrar o menu da bandeja ao passar o mouse")
             configNode: root.targetConfig.bar.popouts
             propertyName: "tray"
             checked: root.targetConfig.bar.popouts.tray

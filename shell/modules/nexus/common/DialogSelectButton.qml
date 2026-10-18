@@ -8,6 +8,7 @@ import qs.components.containers
 import qs.components.controls
 import qs.services
 import qs.modules.nexus.common
+import qs.i18n
 
 DialogRowButton {
     id: root
@@ -46,7 +47,7 @@ DialogRowButton {
                 Layout.leftMargin: Tokens.padding.small
                 Layout.rightMargin: Tokens.padding.small
                 visible: root.model.length > 8
-                placeholderText: qsTr("Buscar…")
+                placeholderText: Tr.tr("Buscar…")
                 Component.onCompleted: if (visible) forceActiveFocus()
                 onTextChanged: root.filter = text.trim().toLowerCase()
             }

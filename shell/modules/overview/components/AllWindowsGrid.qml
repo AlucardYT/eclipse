@@ -11,6 +11,7 @@ import qs.components.controls
 import qs.services
 import qs.utils
 import ".."
+import qs.i18n
 
 Item {
     id: root
@@ -114,7 +115,7 @@ Item {
                                         }
 
                                         StyledText {
-                                            text: itemCard.modelData?.title || itemCard.ipc.class || qsTr("Janela")
+                                            text: itemCard.modelData?.title || itemCard.ipc.class || Tr.tr("Janela")
                                             font.pixelSize: 11
                                             font.weight: Font.DemiBold
                                             color: Colours.palette.m3onSurface
@@ -147,7 +148,7 @@ Item {
                                     StyledText {
                                         id: wsText
                                         anchors.centerIn: parent
-                                        text: itemCard.modelData?.workspace?.name ?? qsTr("AT")
+                                        text: itemCard.modelData?.workspace?.name ?? Tr.tr("AT")
                                         font.pixelSize: 10
                                         font.weight: Font.Medium
                                         color: itemCard.isFocused ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurfaceVariant
@@ -193,7 +194,7 @@ Item {
         }
 
         StyledText {
-            text: qsTr("Nenhuma janela aberta")
+            text: Tr.tr("Nenhuma janela aberta")
             font.pixelSize: 14
             color: Colours.palette.m3onSurfaceVariant
             anchors.horizontalCenter: parent.horizontalCenter

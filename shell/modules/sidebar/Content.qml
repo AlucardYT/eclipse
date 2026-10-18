@@ -4,6 +4,7 @@ import Caelestia.Config
 import qs.components
 import qs.components.controls
 import qs.services
+import qs.i18n
 
 Item {
     id: root
@@ -101,13 +102,13 @@ Item {
                             id: tabRepeater
                             model: {
                                 var tabs = [
-                                    { id: "notifications", label: qsTr("Notificações"), icon: "notifications" }
+                                    { id: "notifications", label: Tr.tr("Notificações"), icon: "notifications" }
                                 ];
                                 if (root.aiAvailable) {
-                                    tabs.push({ id: "ai", label: qsTr("Assistente de IA"), icon: "smart_toy" });
+                                    tabs.push({ id: "ai", label: Tr.tr("Assistente de IA"), icon: "smart_toy" });
                                 }
                                 if (GlobalConfig.sidebar.showNews !== false) {
-                                    tabs.push({ id: "news", label: qsTr("Notícias"), icon: "newspaper" });
+                                    tabs.push({ id: "news", label: Tr.tr("Notícias"), icon: "newspaper" });
                                 }
                                 return tabs;
                             }

@@ -2,11 +2,12 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root
 
-    title: qsTr("Arredondamento e espaçamento")
+    title: Tr.tr("Arredondamento e espaçamento")
     isSubPage: true
 
     ColumnLayout {
@@ -17,13 +18,13 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("Arredondamento dos cantos")
+            text: Tr.tr("Arredondamento dos cantos")
         }
 
         StepperRow {
             first: true
             Layout.fillWidth: true
-            label: qsTr("Extra pequeno")
+            label: Tr.tr("Extra pequeno")
             value: TokenConfig.appearance.rounding.extraSmall
             from: 0
             to: 100
@@ -36,7 +37,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Pequeno")
+            label: Tr.tr("Pequeno")
             value: TokenConfig.appearance.rounding.small
             from: 0
             to: 100
@@ -49,7 +50,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Médio")
+            label: Tr.tr("Médio")
             value: TokenConfig.appearance.rounding.medium
             from: 0
             to: 100
@@ -62,7 +63,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Grande")
+            label: Tr.tr("Grande")
             value: TokenConfig.appearance.rounding.large
             from: 0
             to: 100
@@ -75,7 +76,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Grande aumentado")
+            label: Tr.tr("Grande aumentado")
             value: TokenConfig.appearance.rounding.largeIncreased
             from: 0
             to: 100
@@ -88,7 +89,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Extra grande")
+            label: Tr.tr("Extra grande")
             value: TokenConfig.appearance.rounding.extraLarge
             from: 0
             to: 100
@@ -101,7 +102,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Extra grande aumentado")
+            label: Tr.tr("Extra grande aumentado")
             value: TokenConfig.appearance.rounding.extraLargeIncreased
             from: 0
             to: 100
@@ -115,7 +116,7 @@ PageBase {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: qsTr("Extra extra grande")
+            label: Tr.tr("Extra extra grande")
             value: TokenConfig.appearance.rounding.extraExtraLarge
             from: 0
             to: 150
@@ -126,13 +127,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Espaçamento do layout")
+            text: Tr.tr("Espaçamento do layout")
         }
 
         StepperRow {
             first: true
             Layout.fillWidth: true
-            label: qsTr("Extra pequeno")
+            label: Tr.tr("Extra pequeno")
             value: TokenConfig.appearance.spacing.extraSmall
             from: 0
             to: 100
@@ -145,7 +146,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Pequeno")
+            label: Tr.tr("Pequeno")
             value: TokenConfig.appearance.spacing.small
             from: 0
             to: 100
@@ -158,7 +159,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Médio")
+            label: Tr.tr("Médio")
             value: TokenConfig.appearance.spacing.medium
             from: 0
             to: 100
@@ -171,7 +172,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Grande")
+            label: Tr.tr("Grande")
             value: TokenConfig.appearance.spacing.large
             from: 0
             to: 100
@@ -184,7 +185,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Grande aumentado")
+            label: Tr.tr("Grande aumentado")
             value: TokenConfig.appearance.spacing.largeIncreased
             from: 0
             to: 100
@@ -197,7 +198,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Extra grande")
+            label: Tr.tr("Extra grande")
             value: TokenConfig.appearance.spacing.extraLarge
             from: 0
             to: 100
@@ -210,7 +211,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Extra grande aumentado")
+            label: Tr.tr("Extra grande aumentado")
             value: TokenConfig.appearance.spacing.extraLargeIncreased
             from: 0
             to: 100
@@ -224,7 +225,7 @@ PageBase {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: qsTr("Extra extra grande")
+            label: Tr.tr("Extra extra grande")
             value: TokenConfig.appearance.spacing.extraExtraLarge
             from: 0
             to: 150
@@ -235,13 +236,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Espaçamento interno")
+            text: Tr.tr("Espaçamento interno")
         }
 
         StepperRow {
             first: true
             Layout.fillWidth: true
-            label: qsTr("Extra pequeno")
+            label: Tr.tr("Extra pequeno")
             value: TokenConfig.appearance.padding.extraSmall
             from: 0
             to: 100
@@ -254,7 +255,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Pequeno")
+            label: Tr.tr("Pequeno")
             value: TokenConfig.appearance.padding.small
             from: 0
             to: 100
@@ -267,7 +268,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Médio")
+            label: Tr.tr("Médio")
             value: TokenConfig.appearance.padding.medium
             from: 0
             to: 100
@@ -280,7 +281,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Grande")
+            label: Tr.tr("Grande")
             value: TokenConfig.appearance.padding.large
             from: 0
             to: 100
@@ -293,7 +294,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Grande aumentado")
+            label: Tr.tr("Grande aumentado")
             value: TokenConfig.appearance.padding.largeIncreased
             from: 0
             to: 100
@@ -306,7 +307,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Extra grande")
+            label: Tr.tr("Extra grande")
             value: TokenConfig.appearance.padding.extraLarge
             from: 0
             to: 100
@@ -319,7 +320,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Extra grande aumentado")
+            label: Tr.tr("Extra grande aumentado")
             value: TokenConfig.appearance.padding.extraLargeIncreased
             from: 0
             to: 100
@@ -333,7 +334,7 @@ PageBase {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: qsTr("Extra extra grande")
+            label: Tr.tr("Extra extra grande")
             value: TokenConfig.appearance.padding.extraExtraLarge
             from: 0
             to: 150

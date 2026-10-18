@@ -3,11 +3,12 @@ pragma ComponentBehavior: Bound
 import QtQuick.Layouts
 import Caelestia.Config
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root
 
-    title: qsTr("Dock")
+    title: Tr.tr("Dock")
     isSubPage: true
 
     ColumnLayout {
@@ -19,7 +20,7 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             first: true
-            text: qsTr("Ativar componente")
+            text: Tr.tr("Ativar componente")
             checked: {
                 const entries = Config.bar.entries;
                 for (const section of [entries.start, entries.center, entries.end]) {
@@ -51,8 +52,8 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Centro do monitor")
-            subtext: qsTr("Centralizar o dock em relação ao monitor")
+            text: Tr.tr("Centro do monitor")
+            subtext: Tr.tr("Centralizar o dock em relação ao monitor")
             configNode: root.targetConfig.bar.dock
             propertyName: "monitorCenter"
             checked: root.targetConfig.bar.dock.monitorCenter
@@ -65,8 +66,8 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             last: true
-            text: qsTr("Recolorir ícones")
-            subtext: qsTr("Recolorir os ícones dos apps com o tema do sistema")
+            text: Tr.tr("Recolorir ícones")
+            subtext: Tr.tr("Recolorir os ícones dos apps com o tema do sistema")
             configNode: root.targetConfig.bar.dock
             propertyName: "recolourIcons"
             checked: root.targetConfig.bar.dock.recolourIcons

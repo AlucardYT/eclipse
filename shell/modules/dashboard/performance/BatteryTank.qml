@@ -7,6 +7,7 @@ import Caelestia.Services
 import qs.components
 import qs.services
 import qs.utils
+import qs.i18n
 
 StyledClippingRect {
     id: root

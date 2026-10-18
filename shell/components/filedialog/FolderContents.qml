@@ -13,6 +13,7 @@ import qs.components.filedialog
 import qs.components.images
 import qs.services
 import qs.utils
+import qs.i18n
 
 Item {
     id: root

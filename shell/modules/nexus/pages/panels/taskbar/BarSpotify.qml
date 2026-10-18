@@ -3,11 +3,12 @@ pragma ComponentBehavior: Bound
 import QtQuick.Layouts
 import Caelestia.Config
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root
 
-    title: qsTr("Spotify")
+    title: Tr.tr("Spotify")
     isSubPage: true
 
     ColumnLayout {
@@ -18,13 +19,13 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("Configuração")
+            text: Tr.tr("Configuração")
         }
 
         ToggleRow {
             first: true
-            text: qsTr("Plano de fundo")
-            subtext: qsTr("Desenhar um fundo sólido atrás do widget do Spotify")
+            text: Tr.tr("Plano de fundo")
+            subtext: Tr.tr("Desenhar um fundo sólido atrás do widget do Spotify")
             configNode: root.targetConfig.bar.spotify
             propertyName: "background"
             checked: root.targetConfig.bar.spotify.background
@@ -35,8 +36,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Mostrar visualizador")
-            subtext: qsTr("Mostrar barras animadas do visualizador de frequência")
+            text: Tr.tr("Mostrar visualizador")
+            subtext: Tr.tr("Mostrar barras animadas do visualizador de frequência")
             configNode: root.targetConfig.bar.spotify
             propertyName: "showVisualiser"
             checked: root.targetConfig.bar.spotify.showVisualiser
@@ -47,8 +48,8 @@ PageBase {
         }
 
         StepperRow {
-            label: qsTr("Tamanho máximo do título")
-            subtext: qsTr("Limite de caracteres do título da música")
+            label: Tr.tr("Tamanho máximo do título")
+            subtext: Tr.tr("Limite de caracteres do título da música")
             configNode: root.targetConfig.bar.spotify
             propertyName: "maxTitleLength"
             value: root.targetConfig.bar.spotify.maxTitleLength
@@ -62,8 +63,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Direção do texto invertida")
-            subtext: qsTr("Girar o texto no sentido oposto quando a barra estiver na vertical")
+            text: Tr.tr("Direção do texto invertida")
+            subtext: Tr.tr("Girar o texto no sentido oposto quando a barra estiver na vertical")
             configNode: root.targetConfig.bar.spotify
             propertyName: "inverted"
             checked: root.targetConfig.bar.spotify.inverted
@@ -74,8 +75,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Esconder automaticamente")
-            subtext: qsTr("Esconder o widget quando não houver mídia tocando")
+            text: Tr.tr("Esconder automaticamente")
+            subtext: Tr.tr("Esconder o widget quando não houver mídia tocando")
             configNode: root.targetConfig.bar.spotify
             propertyName: "autoHide"
             checked: root.targetConfig.bar.spotify.autoHide
@@ -87,8 +88,8 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: qsTr("Controle de volume horizontal")
-            subtext: qsTr("Colocar um controle de volume horizontal abaixo dos controles de reprodução")
+            text: Tr.tr("Controle de volume horizontal")
+            subtext: Tr.tr("Colocar um controle de volume horizontal abaixo dos controles de reprodução")
             configNode: root.targetConfig.bar.spotify
             propertyName: "horizontalVolume"
             checked: root.targetConfig.bar.spotify.horizontalVolume

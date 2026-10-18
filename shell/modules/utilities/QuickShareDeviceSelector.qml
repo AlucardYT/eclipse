@@ -13,6 +13,7 @@ import qs.components.controls
 import qs.components.effects
 import qs.services
 import qs.components.filedialog
+import qs.i18n
 
 Loader {
     id: root
@@ -25,7 +26,7 @@ Loader {
 
     FileDialog {
         id: fileDialog
-        title: qsTr("Selecione um arquivo para enviar")
+        title: Tr.tr("Selecione um arquivo para enviar")
         
         property string targetDeviceId: ""
         
@@ -113,13 +114,13 @@ Loader {
                 spacing: Tokens.spacing.medium
 
                 StyledText {
-                    text: qsTr("Selecionar dispositivo")
+                    text: Tr.tr("Selecionar dispositivo")
                     font: Tokens.font.body.large
                 }
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: qsTr("Escolha um dispositivo próximo para enviar o arquivo.")
+                    text: Tr.tr("Escolha um dispositivo próximo para enviar o arquivo.")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
@@ -177,7 +178,7 @@ Loader {
                     
                     StyledText {
                         anchors.centerIn: parent
-                        text: qsTr("Nenhum dispositivo encontrado")
+                        text: Tr.tr("Nenhum dispositivo encontrado")
                         color: Colours.palette.m3outline
                         visible: deviceList.count === 0
                     }
@@ -189,7 +190,7 @@ Loader {
                     spacing: Tokens.spacing.medium
 
                     TextButton {
-                        text: qsTr("Cancelar")
+                        text: Tr.tr("Cancelar")
                         type: TextButton.Text
                         onClicked: root.props.quickShareDeviceSelectorOpen = false
                     }

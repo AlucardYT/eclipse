@@ -11,6 +11,7 @@ import Caelestia.Services
 import QtQuick.Effects
 import qs.utils
 import "../dash" as DashTab
+import qs.i18n
 
 Item {
     ColumnLayout {

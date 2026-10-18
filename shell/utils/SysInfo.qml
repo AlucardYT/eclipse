@@ -6,6 +6,7 @@ import Quickshell.Io
 import Caelestia.Config
 import Caelestia.I18n
 import qs.utils
+import qs.i18n
 
 Singleton {
     id: root
@@ -126,6 +127,15 @@ Singleton {
         repeat: true
         interval: 15000
         onTriggered: fileUptime.reload()
+    }
+
+    // retraduz o tempo ligado na hora ao trocar de idioma
+    Connections {
+        function onRevChanged(): void {
+            fileUptime.reload();
+        }
+
+        target: Tr
     }
 
     FileView {

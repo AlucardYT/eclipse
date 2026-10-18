@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Caelestia.I18n
+import qs.i18n
 
 Singleton {
     property alias enabled: clock.enabled
@@ -18,7 +19,7 @@ Singleton {
     readonly property string amPmStr: timeComponents[2] ?? ""
 
     function format(fmt: string): string {
-        return Qt.formatDateTime(clock.date, fmt);
+        return clock.date.toLocaleString(Tr.locale, fmt);
     }
 
     SystemClock {

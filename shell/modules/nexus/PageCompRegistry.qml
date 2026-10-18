@@ -19,6 +19,7 @@ import qs.modules.nexus.pages.panels.taskbar
 import qs.modules.nexus.pages.background
 import qs.modules.nexus.pages.tokens
 import qs.modules.nexus.pages.hyprland
+import qs.i18n
 
 QtObject {
     id: root

@@ -7,20 +7,21 @@ import Caelestia.I18n
 import qs.components
 import qs.services
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root
 
     readonly property var builtinIcons: ({
-            lockStatus: qsTr("Teclas de trava"),
-            kbLayout: qsTr("Layout do teclado"),
-            audio: qsTr("Alto-falantes"),
-            microphone: qsTr("Microfone"),
-            network: qsTr("Rede"),
-            bluetooth: qsTr("Bluetooth"),
-            battery: qsTr("Bateria"),
-            peripheralBattery: qsTr("Bateria de periféricos"),
-            notifications: qsTr("Notificações")
+            lockStatus: Tr.tr("Teclas de trava"),
+            kbLayout: Tr.tr("Layout do teclado"),
+            audio: Tr.tr("Alto-falantes"),
+            microphone: Tr.tr("Microfone"),
+            network: Tr.tr("Rede"),
+            bluetooth: Tr.tr("Bluetooth"),
+            battery: Tr.tr("Bateria"),
+            peripheralBattery: Tr.tr("Bateria de periféricos"),
+            notifications: Tr.tr("Notificações")
         })
 
     title: Tr.tr("Ícones de status")
@@ -38,7 +39,7 @@ PageBase {
             Layout.leftMargin: Tokens.padding.small
 
             StyledText {
-                text: qsTr("Ícones visíveis")
+                text: Tr.tr("Ícones visíveis")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.label.medium
                 elide: Text.ElideRight
@@ -121,8 +122,8 @@ PageBase {
         ToggleRow {
             first: true
             last: true
-            text: qsTr("Abrir pop-up ao passar o mouse")
-            subtext: qsTr("Mostrar detalhes ao passar o mouse nos ícones de status")
+            text: Tr.tr("Abrir pop-up ao passar o mouse")
+            subtext: Tr.tr("Mostrar detalhes ao passar o mouse nos ícones de status")
             configNode: root.targetConfig.bar.popouts
             propertyName: "statusIcons"
             checked: root.targetConfig.bar.popouts.statusIcons

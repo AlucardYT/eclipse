@@ -10,6 +10,7 @@ import Caelestia.I18n
 import qs.components
 import qs.components.filedialog
 import "../../services"
+import qs.i18n
 
 Item {
     id: root
@@ -46,7 +47,7 @@ Item {
             {
                 component: terminalComponent,
                 iconName: "terminal",
-                text: qsTr("Terminal"),
+                text: Tr.tr("Terminal"),
                 enabled: Config.dashboard.showTerminal
             }
         ];

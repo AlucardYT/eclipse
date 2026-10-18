@@ -10,6 +10,7 @@ import qs.components.controls
 import qs.services
 import qs.utils
 import qs.modules.nexus
+import qs.i18n
 
 ItemList {
     id: root

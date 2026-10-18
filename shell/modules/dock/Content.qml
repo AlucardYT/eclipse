@@ -11,6 +11,7 @@ import qs.components.controls
 import qs.modules.launcher.services
 import qs.services
 import QtQml.Models
+import qs.i18n
 
 Item {
     id: root
@@ -183,7 +184,7 @@ Item {
             const items = [];
 
             if (instances.length > 0) {
-                items.push({ text: qsTr("Nova instância"), icon: "add", action: () => {
+                items.push({ text: Tr.tr("Nova instância"), icon: "add", action: () => {
                     const entry = getAppEntry(appId);
                     if (entry) Apps.launch(entry);
                     root.screenState.dock = false;
@@ -191,7 +192,7 @@ Item {
 
                 for (let i = 0; i < instances.length; i++) {
                     const t = instances[i];
-                    const title = t.title || t.lastIpcObject?.class || qsTr("Janela");
+                    const title = t.title || t.lastIpcObject?.class || Tr.tr("Janela");
                     items.push({ text: title, icon: "open_in_new", action: () => {
                         focusWindow(t);
                     }, closeAction: () => {
@@ -202,11 +203,11 @@ Item {
                 items.push({ separator: true });
 
                 if (instances.length === 1) {
-                    items.push({ text: qsTr("Fechar"), icon: "close", action: () => {
+                    items.push({ text: Tr.tr("Fechar"), icon: "close", action: () => {
                         closeWindow(instances[0]);
                     }});
                 } else {
-                    items.push({ text: qsTr("Fechar todas (%1)").arg(instances.length), icon: "close", action: () => {
+                    items.push({ text: Tr.tr("Fechar todas (%1)").arg(instances.length), icon: "close", action: () => {
                         for (const t of instances) closeWindow(t);
                     }});
                 }
@@ -214,13 +215,13 @@ Item {
                 items.push({ separator: true });
             }
 
-            items.push({ text: qsTr("Desafixar"), icon: "keep_off", action: () => {
+            items.push({ text: Tr.tr("Desafixar"), icon: "keep_off", action: () => {
                 root.removePinned(appId);
             }});
-            items.push({ text: qsTr("Editar"), icon: "edit", action: () => {
+            items.push({ text: Tr.tr("Editar"), icon: "edit", action: () => {
                 root.editMode = true;
             }});
-            items.push({ text: qsTr("Adicionar app"), icon: "add_circle_outline", action: () => {
+            items.push({ text: Tr.tr("Adicionar app"), icon: "add_circle_outline", action: () => {
                 root.screenState.launcherPickCallback = (app) => {
                     let arr = [...DockSettings.pinnedApps];
                     if (!arr.includes(app.id)) {
@@ -259,7 +260,7 @@ Item {
             const items = [];
             const entry = DesktopEntries.heuristicLookup(className);
 
-            items.push({ text: qsTr("Nova instância"), icon: "add", action: () => {
+            items.push({ text: Tr.tr("Nova instância"), icon: "add", action: () => {
                 if (entry) entry.execute();
                 root.screenState.dock = false;
             }});
@@ -277,18 +278,18 @@ Item {
             items.push({ separator: true });
 
             if (currentToplevels.length === 1) {
-                items.push({ text: qsTr("Fechar"), icon: "close", action: () => {
+                items.push({ text: Tr.tr("Fechar"), icon: "close", action: () => {
                     closeWindow(currentToplevels[0]);
                 }});
             } else {
-                items.push({ text: qsTr("Fechar todas (%1)").arg(currentToplevels.length), icon: "close", action: () => {
+                items.push({ text: Tr.tr("Fechar todas (%1)").arg(currentToplevels.length), icon: "close", action: () => {
                     for (const t of currentToplevels) closeWindow(t);
                 }});
             }
 
             items.push({ separator: true });
 
-            items.push({ text: qsTr("Fixar no dock"), icon: "push_pin", action: () => {
+            items.push({ text: Tr.tr("Fixar no dock"), icon: "push_pin", action: () => {
                 if (entry) {
                     let arr = [...DockSettings.pinnedApps];
                     if (!arr.includes(entry.id)) {
@@ -321,7 +322,7 @@ Item {
     function openEmptySpaceMenu(sourceItem: Item, mouseX: real, mouseY: real): void {
         const items = [];
 
-        items.push({ text: qsTr("Adicionar app"), icon: "add_circle_outline", action: () => {
+        items.push({ text: Tr.tr("Adicionar app"), icon: "add_circle_outline", action: () => {
             root.screenState.launcherPickCallback = (app) => {
                 let arr = [...DockSettings.pinnedApps];
                 if (!arr.includes(app.id)) {
@@ -332,7 +333,7 @@ Item {
             root.screenState.launcher = true;
             root.screenState.dock = false;
         }});
-        items.push({ text: qsTr("Editar dock"), icon: "edit", action: () => {
+        items.push({ text: Tr.tr("Editar dock"), icon: "edit", action: () => {
             root.editMode = true;
         }});
 

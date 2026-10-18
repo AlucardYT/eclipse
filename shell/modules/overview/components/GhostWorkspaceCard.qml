@@ -7,6 +7,7 @@ import qs.components
 import qs.components.controls
 import qs.services
 import ".."
+import qs.i18n
 
 Item {
     id: root
@@ -57,7 +58,7 @@ Item {
             }
 
             StyledText {
-                text: qsTr("Nova área de trabalho")
+                text: Tr.tr("Nova área de trabalho")
                 font.pixelSize: 12
                 font.weight: Font.Medium
                 color: hoverHandler.hovered ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant

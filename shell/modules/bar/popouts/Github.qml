@@ -8,6 +8,7 @@ import qs.components.controls
 import qs.modules.bar.components as BarComponents
 import qs.services as Services
 import M3Shapes
+import qs.i18n
 
 ColumnLayout {
     id: root
@@ -24,7 +25,7 @@ ColumnLayout {
     StyledText {
         Layout.topMargin: Tokens.padding.medium
         Layout.leftMargin: Tokens.padding.small
-        text: qsTr("GitHub")
+        text: Tr.tr("GitHub")
         font.weight: 500
     }
 
@@ -55,7 +56,7 @@ ColumnLayout {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: root.username.length > 0 ? `@${root.username}` : qsTr("Não autenticado")
+                    text: root.username.length > 0 ? `@${root.username}` : Tr.tr("Não autenticado")
                     color: Services.Colours.palette.m3onSurface
                 }
             }
@@ -72,12 +73,12 @@ ColumnLayout {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: qsTr("Últimos 7 dias")
+                    text: Tr.tr("Últimos 7 dias")
                     color: Services.Colours.palette.m3onSurfaceVariant
                 }
 
                 StyledText {
-                    text: qsTr("%1 commits").arg(root.total)
+                    text: Tr.tr("%1 commits").arg(root.total)
                     font.weight: 600
                     color: Services.Colours.palette.m3onSurface
                 }
@@ -109,7 +110,7 @@ ColumnLayout {
         inactiveColour: Services.Colours.palette.m3primaryContainer
         inactiveOnColour: Services.Colours.palette.m3onPrimaryContainer
         verticalPadding: Tokens.padding.small
-        text: qsTr("Abrir perfil")
+        text: Tr.tr("Abrir perfil")
         icon: "open_in_new"
 
         onClicked: {

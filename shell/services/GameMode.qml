@@ -9,6 +9,7 @@ import Caelestia.Config
 import Caelestia.I18n
 import qs.services
 import qs.utils
+import qs.i18n
 
 Singleton {
     id: root

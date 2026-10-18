@@ -8,6 +8,7 @@ import Caelestia.Services
 import qs.components
 import qs.services
 import "../../../components/controls"
+import qs.i18n
 
 Item {
     id: root
@@ -164,7 +165,7 @@ Item {
                     StyledText {
                         Layout.fillWidth: true
                         Layout.maximumWidth: Tokens.sizes.dashboard.mediaTabWidth / 2
-                        text: qsTr("Candidato selecionado: %1 | %2 | %3").arg(Lyrics.selectedCandidate.title).arg(Lyrics.selectedCandidate.artist).arg(Lyrics.selectedCandidate.album)
+                        text: Tr.tr("Candidato selecionado: %1 | %2 | %3").arg(Lyrics.selectedCandidate.title).arg(Lyrics.selectedCandidate.artist).arg(Lyrics.selectedCandidate.album)
                         color: Colours.palette.m3onSurfaceVariant
                         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                         animate: true
@@ -183,7 +184,7 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: qsTr("Deslocamento: %1 ms").arg(Math.round(Lyrics.offset))
+                        text: Tr.tr("Deslocamento: %1 ms").arg(Math.round(Lyrics.offset))
                         color: Colours.palette.m3onSurfaceVariant
                         animate: true
                     }

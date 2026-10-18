@@ -8,6 +8,7 @@ import Caelestia.I18n
 import Caelestia.Services
 import qs.services
 import qs.utils
+import qs.i18n
 
 Searcher {
     id: root

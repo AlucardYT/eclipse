@@ -8,6 +8,7 @@ import qs.components
 import qs.components.controls
 import qs.services
 import qs.modules.nexus.common
+import qs.i18n
 
 // Sub-page for manually adding a (typically hidden) Wi-Fi network. Reached from
 // the "Add network" row on NetworkPage via nState.openSubPage.

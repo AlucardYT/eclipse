@@ -15,6 +15,7 @@ import Quickshell
 import Quickshell.Io
 import M3Shapes
 import Caelestia.Blobs
+import qs.i18n
 
 Item {
     id: root
@@ -121,15 +122,15 @@ Item {
     readonly property var providerList: {
         var list = [];
         if (ClaudeConfig.enabled === true)
-            list.push({ "id": "anthropic", "label": qsTr("Claude (Anthropic)"), "icon": "auto_awesome" });
+            list.push({ "id": "anthropic", "label": Tr.tr("Claude (Anthropic)"), "icon": "auto_awesome" });
         if (GlobalConfig.ai.enableOllama !== false)
-            list.push({ "id": "ollama", "label": qsTr("Local (Ollama)"), "icon": "memory" });
+            list.push({ "id": "ollama", "label": Tr.tr("Local (Ollama)"), "icon": "memory" });
         if (GlobalConfig.ai.enableOpenRouter === true)
-            list.push({ "id": "openrouter", "label": qsTr("OpenRouter"), "icon": "public" });
+            list.push({ "id": "openrouter", "label": Tr.tr("OpenRouter"), "icon": "public" });
         if (GlobalConfig.ai.enableOpenClaw === true)
-            list.push({ "id": "openclaw", "label": qsTr("OpenClaw"), "icon": "hub" });
+            list.push({ "id": "openclaw", "label": Tr.tr("OpenClaw"), "icon": "hub" });
         if (list.length === 0)
-            list.push({ "id": "ollama", "label": qsTr("Local (Ollama)"), "icon": "memory" });
+            list.push({ "id": "ollama", "label": Tr.tr("Local (Ollama)"), "icon": "memory" });
         return list;
     }
 
@@ -176,7 +177,7 @@ Item {
         var secs = [];
         var recents = recentEntries;
         if (recents.length > 0)
-            secs.push({ "id": "recent", "label": qsTr("Recentes"), "icon": "history", "models": recents });
+            secs.push({ "id": "recent", "label": Tr.tr("Recentes"), "icon": "history", "models": recents });
 
         var order = ["anthropic", "ollama", "openclaw", "openrouter"];
         var byId = {};
@@ -1161,16 +1162,16 @@ Item {
             if (cancelled) {
                 if (!contentText().trim()) appendNote("Generation cancelled");
             } else if (resultError || code !== 0) {
-                var msg = resultError || stderrText.trim() || ("claude saiu com código " + code);
+                var msg = resultError || stderrText.trim() || Tr.tr("claude saiu com código %1").arg(code);
                 if (code === 127)
-                    msg = "Não achei o comando `claude`. Instale o Claude Code e faça login com `claude` → /login.";
+                    msg = Tr.tr("Não achei o comando `claude`. Instale o Claude Code e faça login com `claude` → /login.");
                 else if (/log ?in|auth|credential|401/i.test(msg))
-                    msg += "\nAbra um terminal, rode `claude` e use /login com sua conta da assinatura.";
+                    msg += "\n" + Tr.tr("Abra um terminal, rode `claude` e use /login com sua conta da assinatura.");
                 appendNote("*[" + msg + "]*");
             } else if (stopReason() === "refusal") {
                 appendNote("*[O Claude recusou este pedido.]*");
             } else if (stopReason() === "max_tokens") {
-                appendNote("*[Resposta cortada: limite de tokens atingido.]*");
+                appendNote("*[" + Tr.tr("Resposta cortada: limite de tokens atingido.") + "]*");
             }
             refresh();
             if (chatHistory.count > 0)
@@ -1379,7 +1380,7 @@ Item {
                     return;
                 }
                 if (claudeStopReason === "max_tokens") {
-                    accumulatedContentText += (accumulatedContentText ? "\n\n" : "") + "*[Resposta cortada: limite de tokens atingido.]*";
+                    accumulatedContentText += (accumulatedContentText ? "\n\n" : "") + "*[" + Tr.tr("Resposta cortada: limite de tokens atingido.") + "]*";
                     updateChatDisplay();
                     return;
                 }
@@ -1977,7 +1978,7 @@ Item {
                              }
                              Text {
                                  anchors.verticalCenter: parent.verticalCenter
-                                 text: "Conversa"
+                                 text: Tr.tr("Conversa")
                                  color: !isHistoryTab ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
                                  font: Tokens.font.body.small
                                  visible: isHistoryTab
@@ -2010,7 +2011,7 @@ Item {
                              }
                              Text {
                                  anchors.verticalCenter: parent.verticalCenter
-                                 text: "Histórico"
+                                 text: Tr.tr("Histórico")
                                  color: isHistoryTab ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
                                  font: Tokens.font.body.small
                                  visible: !isHistoryTab
@@ -2334,7 +2335,7 @@ Item {
                                          id: thoughtRow
                                          spacing: Tokens.spacing.small
                                          Text {
-                                             text: "Raciocínio"
+                                             text: Tr.tr("Raciocínio")
                                              color: Colours.palette.m3onSurfaceVariant
                                              font: Tokens.font.body.small
                                          }
@@ -2546,7 +2547,7 @@ Item {
                              TextArea {
                                  id: inputArea
                                  verticalAlignment: TextInput.AlignVCenter
-                                 placeholderText: qsTr("Pergunte ao assistente...")
+                                 placeholderText: Tr.tr("Pergunte ao assistente...")
                                  color: Colours.palette.m3onSurface
                                  placeholderTextColor: Colours.palette.m3outline
                                  font: Tokens.font.body.small
@@ -2682,7 +2683,7 @@ Item {
                                   id: modelSearch
                                   Layout.fillWidth: true
                                   visible: root.totalModelCount > 8
-                                  placeholderText: qsTr("Buscar modelos...")
+                                  placeholderText: Tr.tr("Buscar modelos...")
                                   font: Tokens.font.body.small
                                   onTextEdited: searchDebounce.restart()
                               }
@@ -2856,7 +2857,7 @@ Item {
 
                                   StyledText {
                                       anchors.verticalCenter: parent.verticalCenter
-                                      text: qsTr("Carregando modelos...")
+                                      text: Tr.tr("Carregando modelos...")
                                       color: Colours.palette.m3onSurfaceVariant
                                       font: Tokens.font.body.small
                                   }
@@ -2866,7 +2867,7 @@ Item {
                                   id: statusEmpty
                                   Layout.alignment: Qt.AlignHCenter
                                   visible: root.searchResultCount === 0 && root.modelQuery.length > 0 && !root.modelsLoading
-                                  text: qsTr("Nenhum modelo encontrado")
+                                  text: Tr.tr("Nenhum modelo encontrado")
                                   color: Colours.palette.m3onSurfaceVariant
                                   font: Tokens.font.body.small
                               }
@@ -2941,7 +2942,7 @@ Item {
                                  
                                      Text {
                                          Layout.fillWidth: true
-                                         text: chatTitle ? chatTitle : "Nova conversa"
+                                         text: chatTitle ? chatTitle : Tr.tr("Nova conversa")
                                          color: Colours.palette.m3onSurface
                                          font: Tokens.font.label.small
                                          elide: Text.ElideRight
@@ -3025,7 +3026,7 @@ Item {
                              font: Tokens.font.icon.small
                          }
                          Text {
-                             text: "Limpar tudo"
+                             text: Tr.tr("Limpar tudo")
                              color: Colours.palette.m3onErrorContainer
                              font: Tokens.font.body.small
                          }
@@ -3057,7 +3058,7 @@ Item {
                              font: Tokens.font.icon.small
                          }
                          Text {
-                             text: "Nova conversa"
+                             text: Tr.tr("Nova conversa")
                              color: Colours.palette.m3onPrimaryContainer
                              font: Tokens.font.body.small
                          }

@@ -11,6 +11,7 @@ import qs.components.controls
 import qs.services
 import qs.utils
 import ".."
+import qs.i18n
 
 Item {
     id: root
@@ -121,7 +122,7 @@ Item {
 
                         StyledText {
                             id: titleText
-                            text: root.modelData?.title || root.ipc.class || qsTr("Janela")
+                            text: root.modelData?.title || root.ipc.class || Tr.tr("Janela")
                             font.pixelSize: Math.max(8, Math.min(11, topBar.height * 0.6))
                             font.weight: Font.DemiBold
                             color: Colours.palette.m3onSurface

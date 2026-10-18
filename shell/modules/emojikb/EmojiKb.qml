@@ -8,6 +8,7 @@ import Caelestia.Config
 import qs.components.misc
 import qs.services
 import qs.utils
+import qs.i18n
 
 // Estado do teclado de emojis (Super+. abre e fecha). O painel em si é uma gaveta
 // das drawers (Wrapper/Content), que sai da borda de baixo como o launcher.
@@ -28,16 +29,16 @@ Singleton {
     property var tones: ({})
 
     readonly property var groups: [
-        { name: "Recentes", icon: "schedule" },
-        { name: "Carinhas e emoções", icon: "mood" },
-        { name: "Pessoas e corpo", icon: "emoji_people" },
-        { name: "Animais e natureza", icon: "pets" },
-        { name: "Comidas e bebidas", icon: "restaurant" },
-        { name: "Viagens e lugares", icon: "directions_car" },
-        { name: "Atividades", icon: "sports_soccer" },
-        { name: "Objetos", icon: "lightbulb" },
-        { name: "Símbolos", icon: "emoji_symbols" },
-        { name: "Bandeiras", icon: "flag" }
+        { name: Tr.tr("Recentes"), icon: "schedule" },
+        { name: Tr.tr("Carinhas e emoções"), icon: "mood" },
+        { name: Tr.tr("Pessoas e corpo"), icon: "emoji_people" },
+        { name: Tr.tr("Animais e natureza"), icon: "pets" },
+        { name: Tr.tr("Comidas e bebidas"), icon: "restaurant" },
+        { name: Tr.tr("Viagens e lugares"), icon: "directions_car" },
+        { name: Tr.tr("Atividades"), icon: "sports_soccer" },
+        { name: Tr.tr("Objetos"), icon: "lightbulb" },
+        { name: Tr.tr("Símbolos"), icon: "emoji_symbols" },
+        { name: Tr.tr("Bandeiras"), icon: "flag" }
     ]
 
     readonly property var sections: {

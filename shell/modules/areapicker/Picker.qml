@@ -10,6 +10,7 @@ import Caelestia.I18n
 import qs.components
 import qs.components.effects
 import qs.services
+import qs.i18n
 
 MouseArea {
     id: root
@@ -421,22 +422,22 @@ MouseArea {
                             {
                                 id: "region",
                                 icon: "crop",
-                                label: qsTr("Região")
+                                label: Tr.tr("Região")
                             },
                             {
                                 id: "window",
                                 icon: "select_window",
-                                label: qsTr("Janela")
+                                label: Tr.tr("Janela")
                             },
                             {
                                 id: "circle",
                                 icon: "circle",
-                                label: qsTr("Círculo")
+                                label: Tr.tr("Círculo")
                             },
                             {
                                 id: "full",
                                 icon: "fullscreen",
-                                label: qsTr("Tela inteira")
+                                label: Tr.tr("Tela inteira")
                             }
                         ]
 
@@ -531,14 +532,14 @@ MouseArea {
                     color: Colours.palette.m3onSurfaceVariant
                     font.pointSize: Tokens.font.body.small.pointSize
                     text: {
-                        const tail = qsTr("botão direito: editar · Esc: sair");
+                        const tail = Tr.tr("botão direito: editar · Esc: sair");
                         if (root.mode === "window")
-                            return qsTr("Clique numa janela · ") + tail;
+                            return Tr.tr("Clique numa janela · ") + tail;
                         if (root.mode === "circle")
-                            return qsTr("Arraste para recortar em círculo · ") + tail;
+                            return Tr.tr("Arraste para recortar em círculo · ") + tail;
                         if (root.mode === "full")
-                            return qsTr("Enter ou clique para capturar · ") + tail;
-                        return qsTr("Arraste para selecionar · ") + tail;
+                            return Tr.tr("Enter ou clique para capturar · ") + tail;
+                        return Tr.tr("Arraste para selecionar · ") + tail;
                     }
                 }
             }

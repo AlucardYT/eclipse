@@ -7,6 +7,7 @@ import qs.components
 import qs.components.images
 import qs.services
 import qs.modules.launcher.services
+import qs.i18n
 
 Item {
     id: root
@@ -20,7 +21,7 @@ Item {
         root.list.screenState.launcher = false;
         const preview = root.modelData.preview.length > 30 ? root.modelData.preview.slice(0, 30) + "..." : root.modelData.preview;
         Quickshell.execDetached(["sh", "-c", "cliphist decode " + root.modelData.id + " | wl-copy"]);
-        Toaster.toast(qsTr("Copiado para a área de transferência"), preview, "content_paste");
+        Toaster.toast(Tr.tr("Copiado para a área de transferência"), preview, "content_paste");
     }
 
     Component.onCompleted: {

@@ -12,6 +12,7 @@ import qs.components.containers
 import qs.components.controls
 import qs.services
 import M3Shapes
+import qs.i18n
 
 StyledWindow {
     id: root
@@ -110,7 +111,7 @@ StyledWindow {
     TextMetrics {
         id: nonAnimPlaceholder
 
-        text: "Digite sua senha"
+        text: Tr.tr("Digite sua senha")
         font: Tokens.font.body.builders.medium.scale(centerScale).width(110).build()
     }
 
@@ -208,7 +209,7 @@ StyledWindow {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: "Autenticação necessária"
+                        text: Tr.tr("Autenticação necessária")
                         font: Tokens.font.title.builders.large.weight(Font.Medium).build()
                         color: Colours.palette.m3onSurface
                         horizontalAlignment: Text.AlignHCenter

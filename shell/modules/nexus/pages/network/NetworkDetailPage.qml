@@ -10,6 +10,7 @@ import qs.components.controls
 import qs.services
 import qs.utils
 import qs.modules.nexus.common
+import qs.i18n
 
 // Detail / settings sub-page for the active Wi-Fi network. Reached by tapping
 // the active network row (settings icon) on NetworkPage.

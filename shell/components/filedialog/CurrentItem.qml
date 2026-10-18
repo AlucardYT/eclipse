@@ -4,6 +4,7 @@ import Caelestia.Config
 import Caelestia.I18n
 import qs.components
 import qs.services
+import qs.i18n
 
 Item {
     id: root

@@ -9,13 +9,14 @@ import qs.components
 import qs.components.controls
 import qs.services
 import qs.modules.nexus.common
+import qs.i18n
 
 // Inicialização: apps que abrem ao entrar na sessão, intro e tela de bloqueio.
 // Tudo fica em ~/.config/caelestia/extras.json (ver services/ShellExtras.qml).
 PageBase {
     id: root
 
-    title: qsTr("Inicialização")
+    title: Tr.tr("Inicialização")
 
     function entryFor(item: var): var {
         return item?.id ? DesktopEntries.heuristicLookup(item.id) : null;
@@ -73,7 +74,7 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("Apps ao iniciar a sessão")
+            text: Tr.tr("Apps ao iniciar a sessão")
         }
 
         StyledText {
@@ -81,7 +82,7 @@ PageBase {
             Layout.bottomMargin: Tokens.spacing.small
             Layout.leftMargin: Tokens.padding.large
             visible: (ShellExtras.autostart ?? []).length === 0
-            text: qsTr("Nenhum app ainda. Os apps daqui abrem sozinhos logo depois do boot (atrás da tela de bloqueio).")
+            text: Tr.tr("Nenhum app ainda. Os apps daqui abrem sozinhos logo depois do boot (atrás da tela de bloqueio).")
             color: Colours.palette.m3onSurfaceVariant
             wrapMode: Text.WordWrap
             font: Tokens.font.body.small
@@ -132,7 +133,7 @@ PageBase {
 
                         StyledText {
                             Layout.fillWidth: true
-                            text: itemRow.modelData.command ? itemRow.modelData.command : qsTr("App")
+                            text: itemRow.modelData.command ? itemRow.modelData.command : Tr.tr("App")
                             color: Colours.palette.m3onSurfaceVariant
                             font: Tokens.font.body.small
                             elide: Text.ElideMiddle
@@ -158,9 +159,9 @@ PageBase {
 
             rootParent: root.flickable
             icon: "add"
-            label: qsTr("Adicionar app")
-            header: qsTr("Escolha um app")
-            acceptLabel: qsTr("Adicionar")
+            label: Tr.tr("Adicionar app")
+            header: Tr.tr("Escolha um app")
+            acceptLabel: Tr.tr("Adicionar")
 
             model: [...DesktopEntries.applications.values].filter(a => a.id && a.name && !(ShellExtras.autostart ?? []).some(i => i.id === a.id)).sort((a, b) => a.name.localeCompare(b.name)).map(a => ({
                         id: a.id,
@@ -175,9 +176,9 @@ PageBase {
 
         TextFieldRow {
             last: true
-            label: qsTr("Adicionar comando")
-            subtext: qsTr("Enter para adicionar (ex.: um script ou app com argumentos)")
-            placeholderText: qsTr("comando…")
+            label: Tr.tr("Adicionar comando")
+            subtext: Tr.tr("Enter para adicionar (ex.: um script ou app com argumentos)")
+            placeholderText: Tr.tr("comando…")
             onEditingFinished: v => {
                 if (v.trim().length > 0) {
                     root.addCommand(v);
@@ -187,30 +188,30 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Tela de bloqueio e intro")
+            text: Tr.tr("Tela de bloqueio e intro")
         }
 
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: qsTr("Tela de boot no primeiro bloqueio")
-            subtext: qsTr("Tela espacial calma ao ligar o PC (os outros bloqueios usam a clássica)")
+            text: Tr.tr("Tela de boot no primeiro bloqueio")
+            subtext: Tr.tr("Tela espacial calma ao ligar o PC (os outros bloqueios usam a clássica)")
             checked: ShellExtras.firstBootLock
             onToggled: ShellExtras.firstBootLock = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Sons modernos")
-            subtext: qsTr("Sons novos também nos bloqueios normais")
+            text: Tr.tr("Sons modernos")
+            subtext: Tr.tr("Sons novos também nos bloqueios normais")
             checked: ShellExtras.modernSounds
             onToggled: ShellExtras.modernSounds = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Intro no primeiro boot")
-            subtext: qsTr("Animação antes da tela de boot")
+            text: Tr.tr("Intro no primeiro boot")
+            subtext: Tr.tr("Animação antes da tela de boot")
             enabled: ShellExtras.firstBootLock
             checked: ShellExtras.introEnabled
             onToggled: ShellExtras.introEnabled = checked
@@ -218,7 +219,7 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Sons do boot")
+            text: Tr.tr("Sons do boot")
             enabled: ShellExtras.firstBootLock
             checked: ShellExtras.introSound
             onToggled: ShellExtras.introSound = checked
@@ -227,8 +228,8 @@ PageBase {
         RowButton {
             last: true
             icon: "play_circle"
-            text: qsTr("Ver a intro agora")
-            subtext: qsTr("Bloqueia a tela e toca a intro (desbloqueie com a senha)")
+            text: Tr.tr("Ver a intro agora")
+            subtext: Tr.tr("Bloqueia a tela e toca a intro (desbloqueie com a senha)")
             onClicked: Quickshell.execDetached(["qs", "-c", "caelestia", "ipc", "call", "lock", "intro"])
         }
     }

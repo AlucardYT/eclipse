@@ -2,11 +2,12 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root
 
-    title: qsTr("Tamanhos da barra e do painel")
+    title: Tr.tr("Tamanhos da barra e do painel")
     isSubPage: true
 
     ColumnLayout {
@@ -17,13 +18,13 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("Widgets da barra de status")
+            text: Tr.tr("Widgets da barra de status")
         }
 
         StepperRow {
             first: true
             Layout.fillWidth: true
-            label: qsTr("Largura interna")
+            label: Tr.tr("Largura interna")
             value: TokenConfig.sizes.bar.innerWidth
             from: 10
             to: 100
@@ -36,7 +37,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Tamanho da prévia da janela")
+            label: Tr.tr("Tamanho da prévia da janela")
             value: TokenConfig.sizes.bar.windowPreviewSize
             from: 100
             to: 600
@@ -49,7 +50,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Largura do menu da bandeja")
+            label: Tr.tr("Largura do menu da bandeja")
             value: TokenConfig.sizes.bar.trayMenuWidth
             from: 150
             to: 500
@@ -62,7 +63,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Largura da bateria")
+            label: Tr.tr("Largura da bateria")
             value: TokenConfig.sizes.bar.batteryWidth
             from: 100
             to: 400
@@ -75,7 +76,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Largura da rede")
+            label: Tr.tr("Largura da rede")
             value: TokenConfig.sizes.bar.networkWidth
             from: 150
             to: 500
@@ -89,7 +90,7 @@ PageBase {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: qsTr("Largura do layout de teclado")
+            label: Tr.tr("Largura do layout de teclado")
             value: TokenConfig.sizes.bar.kbLayoutWidth
             from: 150
             to: 500
@@ -100,13 +101,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Widgets do painel")
+            text: Tr.tr("Widgets do painel")
         }
 
         StepperRow {
             first: true
             Layout.fillWidth: true
-            label: qsTr("Largura do cartão do usuário")
+            label: Tr.tr("Largura do cartão do usuário")
             value: TokenConfig.sizes.dashboard.userWidth
             from: 200
             to: 500
@@ -119,7 +120,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Tamanho do logo")
+            label: Tr.tr("Tamanho do logo")
             value: TokenConfig.sizes.dashboard.logoSize
             from: 16
             to: 64
@@ -132,7 +133,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Tamanho do texto de tempo ligado")
+            label: Tr.tr("Tamanho do texto de tempo ligado")
             value: TokenConfig.sizes.dashboard.uptimeSize
             from: 16
             to: 64
@@ -145,7 +146,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Largura do widget de data/hora")
+            label: Tr.tr("Largura do widget de data/hora")
             value: TokenConfig.sizes.dashboard.dateTimeWidth
             from: 80
             to: 300
@@ -158,7 +159,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Largura do clima")
+            label: Tr.tr("Largura do clima")
             value: TokenConfig.sizes.dashboard.weatherWidth
             from: 150
             to: 400
@@ -171,7 +172,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Largura do widget de mídia")
+            label: Tr.tr("Largura do widget de mídia")
             value: TokenConfig.sizes.dashboard.mediaWidth
             from: 100
             to: 400
@@ -184,7 +185,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Largura da seção de mídia")
+            label: Tr.tr("Largura da seção de mídia")
             value: TokenConfig.sizes.dashboard.mediaSectionWidth
             from: 150
             to: 500
@@ -197,7 +198,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Tamanho da capa")
+            label: Tr.tr("Tamanho da capa")
             value: TokenConfig.sizes.dashboard.mediaCoverArtSize
             from: 100
             to: 300
@@ -210,7 +211,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: qsTr("Largura da aba de mídia")
+            label: Tr.tr("Largura da aba de mídia")
             value: TokenConfig.sizes.dashboard.mediaTabWidth
             from: 400
             to: 1500
@@ -224,7 +225,7 @@ PageBase {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: qsTr("Altura da aba de mídia")
+            label: Tr.tr("Altura da aba de mídia")
             value: TokenConfig.sizes.dashboard.mediaTabHeight
             from: 200
             to: 600

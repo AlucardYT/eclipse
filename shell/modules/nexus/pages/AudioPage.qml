@@ -9,6 +9,7 @@ import qs.components.controls
 import qs.services
 import qs.utils
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root
@@ -105,7 +106,7 @@ PageBase {
         StyledText {
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.large - parent.spacing
-            text: qsTr("Efeitos sonoros")
+            text: Tr.tr("Efeitos sonoros")
             font: Tokens.font.body.small
             color: Colours.palette.m3primary
         }
@@ -113,7 +114,7 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             first: true
-            text: qsTr("Ativar efeitos sonoros")
+            text: Tr.tr("Ativar efeitos sonoros")
             checked: GlobalConfig.audio.sounds.enabled
             onToggled: GlobalConfig.audio.sounds.enabled = checked
         }
@@ -121,7 +122,7 @@ PageBase {
         SliderRow {
             Layout.fillWidth: true
             icon: "volume_up"
-            label: qsTr("Volume dos efeitos")
+            label: Tr.tr("Volume dos efeitos")
             valueLabel: Math.round(value * 100) + "%"
             value: GlobalConfig.audio.sounds.sfxVolume
             enabled: GlobalConfig.audio.sounds.enabled
@@ -132,7 +133,7 @@ PageBase {
         SliderRow {
             Layout.fillWidth: true
             icon: "notifications"
-            label: qsTr("Volume das notificações")
+            label: Tr.tr("Volume das notificações")
             valueLabel: Math.round(value * 100) + "%"
             value: GlobalConfig.audio.sounds.notificationVolume
             enabled: GlobalConfig.audio.sounds.enabled
@@ -142,7 +143,7 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Clique de câmera")
+            text: Tr.tr("Clique de câmera")
             checked: GlobalConfig.audio.sounds.cameraClick
             enabled: GlobalConfig.audio.sounds.enabled
             onToggled: GlobalConfig.audio.sounds.cameraClick = checked
@@ -150,7 +151,7 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Carregamento iniciado")
+            text: Tr.tr("Carregamento iniciado")
             checked: GlobalConfig.audio.sounds.chargingStarted
             enabled: GlobalConfig.audio.sounds.enabled
             onToggled: GlobalConfig.audio.sounds.chargingStarted = checked
@@ -158,7 +159,7 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Som do volume")
+            text: Tr.tr("Som do volume")
             checked: GlobalConfig.audio.sounds.effectTick
             enabled: GlobalConfig.audio.sounds.enabled
             onToggled: GlobalConfig.audio.sounds.effectTick = checked
@@ -166,7 +167,7 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Bloqueio de tela")
+            text: Tr.tr("Bloqueio de tela")
             checked: GlobalConfig.audio.sounds.lock
             enabled: GlobalConfig.audio.sounds.enabled
             onToggled: GlobalConfig.audio.sounds.lock = checked
@@ -174,7 +175,7 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Desbloqueio de tela")
+            text: Tr.tr("Desbloqueio de tela")
             checked: GlobalConfig.audio.sounds.unlock
             enabled: GlobalConfig.audio.sounds.enabled
             onToggled: GlobalConfig.audio.sounds.unlock = checked
@@ -182,7 +183,7 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Bateria fraca")
+            text: Tr.tr("Bateria fraca")
             checked: GlobalConfig.audio.sounds.lowBattery
             enabled: GlobalConfig.audio.sounds.enabled
             onToggled: GlobalConfig.audio.sounds.lowBattery = checked
@@ -191,7 +192,7 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             last: true
-            text: qsTr("Gravação de tela")
+            text: Tr.tr("Gravação de tela")
             checked: GlobalConfig.audio.sounds.screenRecord
             enabled: GlobalConfig.audio.sounds.enabled
             onToggled: GlobalConfig.audio.sounds.screenRecord = checked
@@ -201,7 +202,7 @@ PageBase {
         StyledText {
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.large - parent.spacing
-            text: qsTr("Silenciar notificações")
+            text: Tr.tr("Silenciar notificações")
             font: Tokens.font.body.small
             color: Colours.palette.m3primary
         }
@@ -210,7 +211,7 @@ PageBase {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.small
             Layout.bottomMargin: Tokens.spacing.medium
-            text: qsTr("Silenciar o som de notificações de apps específicos")
+            text: Tr.tr("Silenciar o som de notificações de apps específicos")
             color: Colours.palette.m3outline
             font: Tokens.font.body.small
             wrapMode: Text.WordWrap
@@ -228,7 +229,7 @@ PageBase {
             }
 
             IconTextButton {
-                text: qsTr("Adicionar")
+                text: Tr.tr("Adicionar")
                 icon: "add"
                 onClicked: root.addApp()
             }

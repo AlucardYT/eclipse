@@ -9,6 +9,7 @@ import qs.components
 import qs.components.controls
 import qs.services
 import qs.utils
+import qs.i18n
 
 ColumnLayout {
     id: root
@@ -92,7 +93,7 @@ ColumnLayout {
                     id: pinLabel
 
                     anchors.left: parent.left
-                    text: isPinned ? qsTr("Desafixar do dock") : qsTr("Fixar no dock")
+                    text: isPinned ? Tr.tr("Desafixar do dock") : Tr.tr("Fixar no dock")
                 }
             }
 
@@ -131,7 +132,7 @@ ColumnLayout {
                     id: newWinLabel
 
                     anchors.left: parent.left
-                    text: qsTr("Abrir nova janela")
+                    text: Tr.tr("Abrir nova janela")
                 }
             }
         }
@@ -142,7 +143,7 @@ ColumnLayout {
         inactiveColour: Colours.palette.m3primaryContainer
         inactiveOnColour: Colours.palette.m3onPrimaryContainer
         verticalPadding: Tokens.padding.small
-        text: qsTr("Finalizar tarefa")
+        text: Tr.tr("Finalizar tarefa")
         icon: "close"
         visible: model && model.toplevels && model.toplevels.length > 0
 

@@ -4,22 +4,23 @@ import qs.components.controls
 import qs.modules.nexus.common
 import qs.services
 import Caelestia.Config
+import qs.i18n
 
 PageBase {
     id: root
 
-    title: qsTr("Picture in Picture")
+    title: Tr.tr("Picture in Picture")
 
     readonly property list<MenuItem> positionItems: [
-        MenuItem { text: qsTr("Em cima à esquerda") },
-        MenuItem { text: qsTr("Em cima no centro") },
-        MenuItem { text: qsTr("Em cima à direita") },
-        MenuItem { text: qsTr("Meio à esquerda") },
-        MenuItem { text: qsTr("Meio no centro") },
-        MenuItem { text: qsTr("Meio à direita") },
-        MenuItem { text: qsTr("Embaixo à esquerda") },
-        MenuItem { text: qsTr("Embaixo no centro") },
-        MenuItem { text: qsTr("Embaixo à direita") }
+        MenuItem { text: Tr.tr("Em cima à esquerda") },
+        MenuItem { text: Tr.tr("Em cima no centro") },
+        MenuItem { text: Tr.tr("Em cima à direita") },
+        MenuItem { text: Tr.tr("Meio à esquerda") },
+        MenuItem { text: Tr.tr("Meio no centro") },
+        MenuItem { text: Tr.tr("Meio à direita") },
+        MenuItem { text: Tr.tr("Embaixo à esquerda") },
+        MenuItem { text: Tr.tr("Embaixo no centro") },
+        MenuItem { text: Tr.tr("Embaixo à direita") }
     ]
 
     function getPositionIndex(): int {
@@ -47,13 +48,13 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("Comportamento")
+            text: Tr.tr("Comportamento")
         }
 
         SelectRow {
             first: true
-            label: qsTr("Posição")
-            subtext: qsTr("Canto de ancoragem das janelas Picture in Picture")
+            label: Tr.tr("Posição")
+            subtext: Tr.tr("Canto de ancoragem das janelas Picture in Picture")
             configNode: root.targetConfig.services
             propertyName: "pipPosition"
             menuItems: root.positionItems
@@ -67,8 +68,8 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             last: true
-            text: qsTr("Seguir o foco ativo")
-            subtext: qsTr("Mover o PiP automaticamente para o monitor e área de trabalho ativos")
+            text: Tr.tr("Seguir o foco ativo")
+            subtext: Tr.tr("Mover o PiP automaticamente para o monitor e área de trabalho ativos")
             configNode: root.targetConfig.services
             propertyName: "pipFollowFocus"
             checked: root.targetConfig.services.pipFollowFocus

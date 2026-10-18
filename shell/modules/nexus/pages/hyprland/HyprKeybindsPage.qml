@@ -11,11 +11,12 @@ import qs.components.containers
 import qs.services
 import qs.utils
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root
     
-    title: qsTr("Atalhos")
+    title: Tr.tr("Atalhos")
     isSubPage: true
     
     property var vars: ({})
@@ -487,67 +488,67 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("Áreas de trabalho")
+            text: Tr.tr("Áreas de trabalho")
         }
         
-        KeybindRow { first: true; label: "Mover janela para área de trabalho"; varKey: "kbMoveWinToWs" }
-        KeybindRow { label: "Mover janela para grupo de áreas de trabalho"; varKey: "kbMoveWinToWsGroup" }
-        KeybindRow { label: "Ir para área de trabalho"; varKey: "kbGoToWs" }
-        KeybindRow { label: "Ir para grupo de áreas de trabalho"; varKey: "kbGoToWsGroup" }
-        KeybindRow { label: "Próxima área de trabalho"; varKey: "kbNextWs" }
-        KeybindRow { last: true; label: "Área de trabalho anterior"; varKey: "kbPrevWs" }
+        KeybindRow { first: true; label: Tr.tr("Mover janela para área de trabalho"); varKey: "kbMoveWinToWs" }
+        KeybindRow { label: Tr.tr("Mover janela para grupo de áreas de trabalho"); varKey: "kbMoveWinToWsGroup" }
+        KeybindRow { label: Tr.tr("Ir para área de trabalho"); varKey: "kbGoToWs" }
+        KeybindRow { label: Tr.tr("Ir para grupo de áreas de trabalho"); varKey: "kbGoToWsGroup" }
+        KeybindRow { label: Tr.tr("Próxima área de trabalho"); varKey: "kbNextWs" }
+        KeybindRow { last: true; label: Tr.tr("Área de trabalho anterior"); varKey: "kbPrevWs" }
         
         SectionHeader {
-            text: qsTr("Grupo de janelas")
+            text: Tr.tr("Grupo de janelas")
         }
         
-        KeybindRow { first: true; label: "Próxima do grupo"; varKey: "kbWindowGroupCycleNext" }
-        KeybindRow { label: "Anterior do grupo"; varKey: "kbWindowGroupCyclePrev" }
-        KeybindRow { label: "Desagrupar"; varKey: "kbUngroup" }
-        KeybindRow { last: true; label: "Alternar grupo"; varKey: "kbToggleGroup" }
+        KeybindRow { first: true; label: Tr.tr("Próxima do grupo"); varKey: "kbWindowGroupCycleNext" }
+        KeybindRow { label: Tr.tr("Anterior do grupo"); varKey: "kbWindowGroupCyclePrev" }
+        KeybindRow { label: Tr.tr("Desagrupar"); varKey: "kbUngroup" }
+        KeybindRow { last: true; label: Tr.tr("Alternar grupo"); varKey: "kbToggleGroup" }
         
         SectionHeader {
-            text: qsTr("Ação da janela")
+            text: Tr.tr("Ação da janela")
         }
         
-        KeybindRow { first: true; label: "Mover janela"; varKey: "kbMoveWindow" }
-        KeybindRow { label: "Redimensionar janela"; varKey: "kbResizeWindow" }
-        KeybindRow { label: "Picture-in-picture"; varKey: "kbWindowPip" }
-        KeybindRow { label: "Fixar janela"; varKey: "kbPinWindow" }
-        KeybindRow { label: "Tela cheia"; varKey: "kbWindowFullscreen" }
-        KeybindRow { label: "Tela cheia com borda"; varKey: "kbWindowBorderedFullscreen" }
-        KeybindRow { label: "Alternar flutuante"; varKey: "kbToggleWindowFloating" }
-        KeybindRow { last: true; label: "Fechar janela"; varKey: "kbCloseWindow" }
+        KeybindRow { first: true; label: Tr.tr("Mover janela"); varKey: "kbMoveWindow" }
+        KeybindRow { label: Tr.tr("Redimensionar janela"); varKey: "kbResizeWindow" }
+        KeybindRow { label: Tr.tr("Picture-in-picture"); varKey: "kbWindowPip" }
+        KeybindRow { label: Tr.tr("Fixar janela"); varKey: "kbPinWindow" }
+        KeybindRow { label: Tr.tr("Tela cheia"); varKey: "kbWindowFullscreen" }
+        KeybindRow { label: Tr.tr("Tela cheia com borda"); varKey: "kbWindowBorderedFullscreen" }
+        KeybindRow { label: Tr.tr("Alternar flutuante"); varKey: "kbToggleWindowFloating" }
+        KeybindRow { last: true; label: Tr.tr("Fechar janela"); varKey: "kbCloseWindow" }
 
         SectionHeader {
-            text: qsTr("Áreas de trabalho especiais")
+            text: Tr.tr("Áreas de trabalho especiais")
         }
         
-        KeybindRow { first: true; label: "Alternar área de trabalho especial"; varKey: "kbSpecialWs" }
-        KeybindRow { label: "Monitor do sistema"; varKey: "kbSystemMonitorWs" }
-        KeybindRow { label: "Música"; varKey: "kbMusicWs" }
-        KeybindRow { label: "Comunicação"; varKey: "kbCommunicationWs" }
-        KeybindRow { last: true; label: "Tarefas"; varKey: "kbTodoWs" }
+        KeybindRow { first: true; label: Tr.tr("Alternar área de trabalho especial"); varKey: "kbSpecialWs" }
+        KeybindRow { label: Tr.tr("Monitor do sistema"); varKey: "kbSystemMonitorWs" }
+        KeybindRow { label: Tr.tr("Música"); varKey: "kbMusicWs" }
+        KeybindRow { label: Tr.tr("Comunicação"); varKey: "kbCommunicationWs" }
+        KeybindRow { last: true; label: Tr.tr("Tarefas"); varKey: "kbTodoWs" }
 
         SectionHeader {
-            text: qsTr("Apps")
+            text: Tr.tr("Apps")
         }
         
-        KeybindRow { first: true; label: "Terminal"; varKey: "kbTerminal" }
-        KeybindRow { label: "Navegador"; varKey: "kbBrowser" }
-        KeybindRow { label: "Editor"; varKey: "kbEditor" }
-        KeybindRow { last: true; label: "Gerenciador de arquivos"; varKey: "kbFileExplorer" }
+        KeybindRow { first: true; label: Tr.tr("Terminal"); varKey: "kbTerminal" }
+        KeybindRow { label: Tr.tr("Navegador"); varKey: "kbBrowser" }
+        KeybindRow { label: Tr.tr("Editor"); varKey: "kbEditor" }
+        KeybindRow { last: true; label: Tr.tr("Gerenciador de arquivos"); varKey: "kbFileExplorer" }
         
         SectionHeader {
-            text: qsTr("Diversos")
+            text: Tr.tr("Diversos")
         }
         
-        KeybindRow { first: true; label: "Menu de sessão"; varKey: "kbSession" }
-        KeybindRow { label: "Mostrar barra lateral"; varKey: "kbShowSidebar" }
-        KeybindRow { label: "Limpar notificações"; varKey: "kbClearNotifs" }
-        KeybindRow { label: "Mostrar painéis"; varKey: "kbShowPanels" }
-        KeybindRow { label: "Bloquear tela"; varKey: "kbLock" }
-        KeybindRow { last: true; label: "Restaurar tela de bloqueio"; varKey: "kbRestoreLock" }
+        KeybindRow { first: true; label: Tr.tr("Menu de sessão"); varKey: "kbSession" }
+        KeybindRow { label: Tr.tr("Mostrar barra lateral"); varKey: "kbShowSidebar" }
+        KeybindRow { label: Tr.tr("Limpar notificações"); varKey: "kbClearNotifs" }
+        KeybindRow { label: Tr.tr("Mostrar painéis"); varKey: "kbShowPanels" }
+        KeybindRow { label: Tr.tr("Bloquear tela"); varKey: "kbLock" }
+        KeybindRow { last: true; label: Tr.tr("Restaurar tela de bloqueio"); varKey: "kbRestoreLock" }
         
         Item { Layout.preferredHeight: Tokens.padding.large; Layout.fillWidth: true }
     }

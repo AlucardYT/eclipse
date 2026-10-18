@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root
@@ -19,7 +20,7 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: qsTr("Ativar componente")
+            text: Tr.tr("Ativar componente")
             checked: {
                 const entries = Config.bar.entries;
                 for (const section of [entries.start, entries.center, entries.end]) {
@@ -51,7 +52,7 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Compacto")
+            text: Tr.tr("Compacto")
             configNode: root.targetConfig.bar.activeWindow
             propertyName: "compact"
             checked: root.targetConfig.bar.activeWindow.compact
@@ -62,7 +63,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Invertido")
+            text: Tr.tr("Invertido")
             configNode: root.targetConfig.bar.activeWindow
             propertyName: "inverted"
             checked: root.targetConfig.bar.activeWindow.inverted
@@ -73,8 +74,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Mostrar ao passar o mouse")
-            subtext: qsTr("Mostrar o título da janela ativa só ao passar o mouse")
+            text: Tr.tr("Mostrar ao passar o mouse")
+            subtext: Tr.tr("Mostrar o título da janela ativa só ao passar o mouse")
             configNode: root.targetConfig.bar.activeWindow
             propertyName: "showOnHover"
             checked: root.targetConfig.bar.activeWindow.showOnHover
@@ -86,8 +87,8 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: qsTr("Abrir pop-up ao passar o mouse")
-            subtext: qsTr("Mostrar detalhes da janela ao passar o mouse")
+            text: Tr.tr("Abrir pop-up ao passar o mouse")
+            subtext: Tr.tr("Mostrar detalhes da janela ao passar o mouse")
             configNode: root.targetConfig.bar.popouts
             propertyName: "activeWindow"
             checked: root.targetConfig.bar.popouts.activeWindow

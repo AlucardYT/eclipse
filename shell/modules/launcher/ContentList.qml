@@ -10,6 +10,7 @@ import qs.components
 import qs.components.controls
 import qs.services
 import qs.utils
+import qs.i18n
 
 Item {
     id: root
@@ -478,7 +479,7 @@ Item {
             inactiveColour: Colours.palette.m3primaryContainer
             inactiveOnColour: Colours.palette.m3onPrimaryContainer
             verticalPadding: Tokens.padding.small
-            text: qsTr("Oficina")
+            text: Tr.tr("Oficina")
             icon: "storefront"
             onClicked: {
                 root.screenState.launcher = false;
@@ -568,12 +569,12 @@ Item {
             StyledText {
                 text: {
                     if (root.state === "wallpapers")
-                        return qsTr("Nenhum wallpaper encontrado");
+                        return Tr.tr("Nenhum wallpaper encontrado");
                     if (root.state === "keybinds")
-                        return qsTr("Nenhum atalho encontrado");
+                        return Tr.tr("Nenhum atalho encontrado");
                     if (root.state === "animations")
-                        return qsTr("Nenhuma animação encontrada");
-                    return qsTr("Nenhum resultado");
+                        return Tr.tr("Nenhuma animação encontrada");
+                    return Tr.tr("Nenhum resultado");
                 }
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.builders.large.weight(Font.Medium).build()
@@ -582,12 +583,12 @@ Item {
             StyledText {
                 text: {
                     if (root.state === "wallpapers")
-                        return Wallpapers.list.length === 0 ? qsTr("Tente colocar alguns wallpapers em %1").arg(Paths.shortenHome(Paths.wallsdir)) : qsTr("Tente buscar outra coisa");
+                        return Wallpapers.list.length === 0 ? Tr.tr("Tente colocar alguns wallpapers em %1").arg(Paths.shortenHome(Paths.wallsdir)) : Tr.tr("Tente buscar outra coisa");
                     if (root.state === "keybinds")
-                        return qsTr("Nenhum atalho corresponde à busca");
+                        return Tr.tr("Nenhum atalho corresponde à busca");
                     if (root.state === "animations")
-                        return qsTr("Tente adicionar arquivos .lua em\n~/.config/caelestia/animations/");
-                    return qsTr("Tente buscar outra coisa");
+                        return Tr.tr("Tente adicionar arquivos .lua em\n~/.config/caelestia/animations/");
+                    return Tr.tr("Tente buscar outra coisa");
                 }
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.medium

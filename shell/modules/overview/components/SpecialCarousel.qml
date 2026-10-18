@@ -8,6 +8,7 @@ import qs.components
 import qs.components.controls
 import qs.services
 import ".."
+import qs.i18n
 
 Item {
     id: root
@@ -88,7 +89,7 @@ Item {
         }
 
         StyledText {
-            text: qsTr("Nenhum scratchpad ativo")
+            text: Tr.tr("Nenhum scratchpad ativo")
             font.pixelSize: 16
             font.weight: Font.DemiBold
             color: Colours.palette.m3onSurface
@@ -96,7 +97,7 @@ Item {
         }
 
         StyledText {
-            text: qsTr("Use áreas de trabalho 'special:<nome>' para gerenciar janelas scratchpad em segundo plano")
+            text: Tr.tr("Use áreas de trabalho 'special:<nome>' para gerenciar janelas scratchpad em segundo plano")
             font.pixelSize: 12
             color: Colours.palette.m3onSurfaceVariant
             anchors.horizontalCenter: parent.horizontalCenter

@@ -9,6 +9,7 @@ import qs.components
 import qs.components.controls
 import qs.services
 import qs.modules.nexus.common
+import qs.i18n
 
 // Add or edit a VPN provider. editingVpnIndex (-1 = add) is read from NexusState.
 PageBase {

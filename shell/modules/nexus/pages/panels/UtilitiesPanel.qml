@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root
@@ -46,8 +47,8 @@ PageBase {
         ToggleRow {
             first: true
             last: true
-            text: qsTr("Ativado")
-            subtext: qsTr("Mostrar o painel de utilitários")
+            text: Tr.tr("Ativado")
+            subtext: Tr.tr("Mostrar o painel de utilitários")
             configNode: root.targetConfig.utilities
             propertyName: "enabled"
             checked: root.targetConfig.utilities.enabled
@@ -64,8 +65,8 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: qsTr("Manter acordado")
-            subtext: qsTr("Mostrar o cartão de manter acordado")
+            text: Tr.tr("Manter acordado")
+            subtext: Tr.tr("Mostrar o cartão de manter acordado")
             configNode: root.targetConfig.utilities.cards
             propertyName: "keepAwake"
             checked: root.targetConfig.utilities.cards.keepAwake
@@ -76,8 +77,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Gravador de tela")
-            subtext: qsTr("Mostrar o cartão do gravador de tela")
+            text: Tr.tr("Gravador de tela")
+            subtext: Tr.tr("Mostrar o cartão do gravador de tela")
             configNode: root.targetConfig.utilities.cards
             propertyName: "recorder"
             checked: root.targetConfig.utilities.cards.recorder
@@ -89,8 +90,8 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: qsTr("Atalhos rápidos")
-            subtext: qsTr("Mostrar o cartão de atalhos rápidos")
+            text: Tr.tr("Atalhos rápidos")
+            subtext: Tr.tr("Mostrar o cartão de atalhos rápidos")
             configNode: root.targetConfig.utilities.cards
             propertyName: "quickToggles"
             checked: root.targetConfig.utilities.cards.quickToggles
@@ -164,24 +165,24 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Quick Share")
-            subtext: qsTr("Enviar e receber arquivos por perto")
+            text: Tr.tr("Quick Share")
+            subtext: Tr.tr("Enviar e receber arquivos por perto")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("quickshare")
             onToggled: root.setToggleOn("quickshare", checked)
         }
 
         ToggleRow {
-            text: qsTr("Seletor de wallpaper")
-            subtext: qsTr("Mostrar o seletor de wallpaper")
+            text: Tr.tr("Seletor de wallpaper")
+            subtext: Tr.tr("Mostrar o seletor de wallpaper")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("wallpaper")
             onToggled: root.setToggleOn("wallpaper", checked)
         }
 
         ToggleRow {
-            text: qsTr("Pausar wallpaper de vídeo")
-            subtext: qsTr("Pausar ou retomar o wallpaper de vídeo")
+            text: Tr.tr("Pausar wallpaper de vídeo")
+            subtext: Tr.tr("Pausar ou retomar o wallpaper de vídeo")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("pauseWallpaper")
             onToggled: root.setToggleOn("pauseWallpaper", checked)
@@ -189,8 +190,8 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: qsTr("Pausar PiP")
-            subtext: qsTr("Pausar ou retomar o picture-in-picture")
+            text: Tr.tr("Pausar PiP")
+            subtext: Tr.tr("Pausar ou retomar o picture-in-picture")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("pipPause")
             onToggled: root.setToggleOn("pipPause", checked)

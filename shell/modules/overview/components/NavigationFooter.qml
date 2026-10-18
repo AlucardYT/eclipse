@@ -4,6 +4,7 @@ import QtQuick
 import Caelestia.Config
 import qs.components
 import qs.services
+import qs.i18n
 
 Item {
     id: root
@@ -28,7 +29,7 @@ Item {
             }
 
             StyledText {
-                text: qsTr("Navegar")
+                text: Tr.tr("Navegar")
                 font.pixelSize: 12
                 color: Colours.palette.m3onSurfaceVariant
                 anchors.verticalCenter: parent.verticalCenter
@@ -51,7 +52,7 @@ Item {
                 StyledText {
                     id: enterText
                     anchors.centerIn: parent
-                    text: qsTr("Enter")
+                    text: Tr.tr("Enter")
                     font.pixelSize: 10
                     font.weight: Font.Bold
                     color: Colours.palette.m3primary
@@ -59,7 +60,7 @@ Item {
             }
 
             StyledText {
-                text: qsTr("Ir para a área de trabalho")
+                text: Tr.tr("Ir para a área de trabalho")
                 font.pixelSize: 12
                 color: Colours.palette.m3onSurfaceVariant
                 anchors.verticalCenter: parent.verticalCenter
@@ -82,7 +83,7 @@ Item {
                 StyledText {
                     id: dragKeyText
                     anchors.centerIn: parent
-                    text: qsTr("Arrastar")
+                    text: Tr.tr("Arrastar")
                     font.pixelSize: 10
                     font.weight: Font.Bold
                     color: Colours.palette.m3primary
@@ -90,7 +91,7 @@ Item {
             }
 
             StyledText {
-                text: qsTr("Mover janela")
+                text: Tr.tr("Mover janela")
                 font.pixelSize: 12
                 color: Colours.palette.m3onSurfaceVariant
                 anchors.verticalCenter: parent.verticalCenter
@@ -113,7 +114,7 @@ Item {
                 StyledText {
                     id: midKeyText
                     anchors.centerIn: parent
-                    text: qsTr("Clique do meio")
+                    text: Tr.tr("Clique do meio")
                     font.pixelSize: 10
                     font.weight: Font.Bold
                     color: Colours.palette.m3primary
@@ -121,7 +122,7 @@ Item {
             }
 
             StyledText {
-                text: qsTr("Fechar janela")
+                text: Tr.tr("Fechar janela")
                 font.pixelSize: 12
                 color: Colours.palette.m3onSurfaceVariant
                 anchors.verticalCenter: parent.verticalCenter
@@ -141,7 +142,7 @@ Item {
             }
 
             StyledText {
-                text: qsTr("Gesto com 4 dedos")
+                text: Tr.tr("Gesto com 4 dedos")
                 font.pixelSize: 12
                 color: Colours.palette.m3onSurfaceVariant
                 anchors.verticalCenter: parent.verticalCenter

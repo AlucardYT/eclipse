@@ -16,6 +16,7 @@ import qs.components.images
 import qs.services
 import qs.utils
 import "center"
+import qs.i18n
 
 // Tela do primeiro boot (só o primeiro bloqueio depois de ligar; os outros usam a
 // LockSurface clássica). 2D e calma, tema espacial: céu estrelado, planeta com anel e
@@ -39,10 +40,10 @@ WlSessionLockSurface {
     readonly property string greeting: {
         const h = Time.hours;
         if (h >= 5 && h < 12)
-            return qsTr("Bom dia");
+            return Tr.tr("Bom dia");
         if (h >= 12 && h < 18)
-            return qsTr("Boa tarde");
-        return qsTr("Boa noite");
+            return Tr.tr("Boa tarde");
+        return Tr.tr("Boa noite");
     }
 
     // ── Paleta escura fixa ──────────────────────────────────────────
@@ -484,7 +485,7 @@ WlSessionLockSurface {
 
         StyledText {
             Layout.alignment: Qt.AlignHCenter
-            text: qsTr("Bem-vindo de volta")
+            text: Tr.tr("Bem-vindo de volta")
             color: root.cDim
             font: Tokens.font.title.builders.medium.scale(root.sc).build()
         }
@@ -514,7 +515,7 @@ WlSessionLockSurface {
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
                 text: {
-                    const t = Time.date.toLocaleDateString(Qt.locale("pt_BR"), "dddd, d 'de' MMMM");
+                    const t = Time.date.toLocaleDateString(Tr.locale, Tr.trCtx("dddd, d 'de' MMMM", "date format"));
                     return t.length > 0 ? t[0].toUpperCase() + t.slice(1) : t;
                 }
                 color: root.cDim
@@ -583,7 +584,7 @@ WlSessionLockSurface {
 
                 CardTitle {
                     icon: "partly_cloudy_day"
-                    text: Weather.city || qsTr("Clima")
+                    text: Weather.city || Tr.tr("Clima")
                 }
 
                 RowLayout {
@@ -621,7 +622,7 @@ WlSessionLockSurface {
 
                     MiniStat {
                         icon: "thermostat"
-                        text: qsTr("sensação %1").arg(Weather.feelsLike)
+                        text: Tr.tr("sensação %1").arg(Weather.feelsLike)
                     }
                     MiniStat {
                         icon: "humidity_percentage"
@@ -968,7 +969,7 @@ WlSessionLockSurface {
 
                 StyledText {
                     anchors.centerIn: parent
-                    text: root.pam.passwd.active ? qsTr("Verificando...") : root.pam.state === Pam.MaxTries ? qsTr("Limite de tentativas atingido") : qsTr("Digite sua senha")
+                    text: root.pam.passwd.active ? Tr.tr("Verificando...") : root.pam.state === Pam.MaxTries ? Tr.tr("Limite de tentativas atingido") : Tr.tr("Digite sua senha")
                     color: root.cFaint
                     opacity: root.pam.buffer.length > 0 ? 0 : 1
                     font: Tokens.font.body.builders.medium.scale(root.sc).build()
@@ -1072,22 +1073,22 @@ WlSessionLockSurface {
 
             PowerButton {
                 icon: "logout"
-                label: qsTr("Sair")
+                label: Tr.tr("Sair")
                 onConfirmed: SessionManager.logout()
             }
             PowerButton {
                 icon: "downloading"
-                label: qsTr("Hibernar")
+                label: Tr.tr("Hibernar")
                 onConfirmed: SessionManager.hibernate()
             }
             PowerButton {
                 icon: "restart_alt"
-                label: qsTr("Reiniciar")
+                label: Tr.tr("Reiniciar")
                 onConfirmed: SessionManager.reboot()
             }
             PowerButton {
                 icon: "power_settings_new"
-                label: qsTr("Desligar")
+                label: Tr.tr("Desligar")
                 onConfirmed: SessionManager.poweroff()
             }
         }
@@ -1254,7 +1255,7 @@ WlSessionLockSurface {
             StyledText {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: pbtn.armed
-                text: qsTr("%1?").arg(pbtn.label)
+                text: Tr.tr("%1?").arg(pbtn.label)
                 color: root.cOnAccent
                 font: Tokens.font.body.builders.medium.scale(root.sc).weight(Font.Medium).build()
             }

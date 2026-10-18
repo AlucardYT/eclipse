@@ -9,11 +9,12 @@ import qs.modules.nexus.common
 import qs.services
 import Quickshell
 import Quickshell.Io
+import qs.i18n
 
 PageBase {
     id: root
 
-    title: qsTr("GitHub")
+    title: Tr.tr("GitHub")
     isSubPage: true
 
     function saveToken(token) {
@@ -44,14 +45,14 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("Configuração")
+            text: Tr.tr("Configuração")
         }
 
         ToggleRow {
             Layout.fillWidth: true
             first: true
-            text: qsTr("Fundo dos componentes")
-            subtext: qsTr("Desenhar um fundo sólido atrás do widget de atividade do GitHub")
+            text: Tr.tr("Fundo dos componentes")
+            subtext: Tr.tr("Desenhar um fundo sólido atrás do widget de atividade do GitHub")
             configNode: root.targetConfig.bar.github
             propertyName: "background"
             checked: root.targetConfig.bar.github.background
@@ -63,8 +64,8 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Recolorir ícones")
-            subtext: qsTr("Usar a cor do tema nos quadrados de contribuição")
+            text: Tr.tr("Recolorir ícones")
+            subtext: Tr.tr("Usar a cor do tema nos quadrados de contribuição")
             configNode: root.targetConfig.bar.github
             propertyName: "recolourIcons"
             checked: root.targetConfig.bar.github.recolourIcons
@@ -98,13 +99,13 @@ PageBase {
                     spacing: 0
 
                     StyledText {
-                        text: qsTr("Token de acesso pessoal")
+                        text: Tr.tr("Token de acesso pessoal")
                         font: Tokens.font.body.small
                         elide: Text.ElideRight
                     }
 
                     StyledText {
-                        text: qsTr("Usado para buscar seu gráfico de contribuições (read:user)")
+                        text: Tr.tr("Usado para buscar seu gráfico de contribuições (read:user)")
                         font: Tokens.font.label.small
                         color: Colours.palette.m3outline
                         elide: Text.ElideRight

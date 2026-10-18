@@ -6,6 +6,7 @@ import Caelestia.Config
 import qs.components
 import qs.components.controls
 import qs.services
+import qs.i18n
 
 ColumnLayout {
     id: root
@@ -21,7 +22,7 @@ ColumnLayout {
     StyledText {
         Layout.topMargin: Tokens.padding.medium
         Layout.leftMargin: Tokens.padding.small
-        text: qsTr("Notificações")
+        text: Tr.tr("Notificações")
         font.weight: 500
     }
 
@@ -42,13 +43,13 @@ ColumnLayout {
             spacing: Tokens.spacing.medium
 
             Toggle {
-                label: qsTr("Não perturbe")
+                label: Tr.tr("Não perturbe")
                 checked: Notifs.dnd
                 toggle.onToggled: Notifs.dnd = checked
             }
 
             StyledText {
-                text: Notifs.dnd ? qsTr("Notificações desligadas") : qsTr("%1 não lidas").arg(Notifs.notClosed.length)
+                text: Notifs.dnd ? Tr.tr("Notificações desligadas") : Tr.tr("%1 não lidas").arg(Notifs.notClosed.length)
                 color: Colours.palette.m3onSurfaceVariant
                 font.pointSize: Tokens.font.body.small.pointSize
             }
@@ -60,7 +61,7 @@ ColumnLayout {
         inactiveColour: Colours.palette.m3primaryContainer
         inactiveOnColour: Colours.palette.m3onPrimaryContainer
         verticalPadding: Tokens.padding.small
-        text: qsTr("Limpar tudo")
+        text: Tr.tr("Limpar tudo")
         icon: "clear_all"
 
         onClicked: Notifs.clear()

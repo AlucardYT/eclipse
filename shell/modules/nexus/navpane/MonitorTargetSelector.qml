@@ -9,6 +9,7 @@ import qs.components.containers
 import qs.components.controls
 import qs.services
 import qs.modules.nexus
+import qs.i18n
 
 StyledRect {
     id: root
@@ -31,7 +32,7 @@ StyledRect {
 
         MenuItem {
             required property string modelData
-            text: modelData === "" ? qsTr("Global") : modelData
+            text: modelData === "" ? Tr.tr("Global") : modelData
             icon: modelData === "" ? "globe" : "desktop_windows"
             onClicked: root.nState.targetScreen = modelData
         }
@@ -64,14 +65,14 @@ StyledRect {
 
             StyledText {
                 Layout.fillWidth: true
-                text: root.nState.targetScreen === "" ? qsTr("Configuração global") : qsTr("Monitor: %1").arg(root.nState.targetScreen)
+                text: root.nState.targetScreen === "" ? Tr.tr("Configuração global") : Tr.tr("Monitor: %1").arg(root.nState.targetScreen)
                 font: Tokens.font.body.medium
                 elide: Text.ElideRight
             }
 
             StyledText {
                 Layout.fillWidth: true
-                text: root.nState.targetScreen === "" ? qsTr("Vale para todos os monitores") : qsTr("Ajustes por monitor")
+                text: root.nState.targetScreen === "" ? Tr.tr("Vale para todos os monitores") : Tr.tr("Ajustes por monitor")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.label.small
                 elide: Text.ElideRight
@@ -83,11 +84,11 @@ StyledRect {
 
             type: SplitButton.Tonal
             fallbackIcon: root.nState.targetScreen === "" ? "globe" : "desktop_windows"
-            fallbackText: root.nState.targetScreen === "" ? qsTr("Global") : root.nState.targetScreen
+            fallbackText: root.nState.targetScreen === "" ? Tr.tr("Global") : root.nState.targetScreen
 
             menuItems: screenVariants.instances
 
-            active: screenVariants.instances.find(i => (root.nState.targetScreen === "" && i.text === qsTr("Global")) || i.text === root.nState.targetScreen) ?? screenVariants.instances[0]
+            active: screenVariants.instances.find(i => (root.nState.targetScreen === "" && i.text === Tr.tr("Global")) || i.text === root.nState.targetScreen) ?? screenVariants.instances[0]
         }
     }
 }

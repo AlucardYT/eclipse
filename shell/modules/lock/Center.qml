@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Caelestia.Config
 import qs.components
 import qs.services
+import qs.i18n
 
 Item {
     id: root
@@ -36,7 +37,7 @@ Item {
 
         StyledText {
             Layout.alignment: Qt.AlignHCenter
-            text: Time.format("dddd • d MMM").toUpperCase()
+            text: Time.format(Tr.trCtx("dddd • d MMM", "date format")).toUpperCase()
             color: Colours.palette.m3onSurface
             font: Tokens.font.title.builders.medium.weight(Font.DemiBold).build()
         }
@@ -93,7 +94,7 @@ Item {
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Time.format("dddd • d MMM").toUpperCase()
+                    text: Time.format(Tr.trCtx("dddd • d MMM", "date format")).toUpperCase()
                     color: Colours.palette.m3onSurface
                     font: Tokens.font.title.builders.medium.weight(Font.DemiBold).build()
                 }

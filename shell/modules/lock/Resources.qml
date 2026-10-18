@@ -13,6 +13,7 @@ import qs.components.effects
 import qs.components.widgets
 import qs.services
 import qs.utils
+import qs.i18n
 
 StyledRect {
     id: root

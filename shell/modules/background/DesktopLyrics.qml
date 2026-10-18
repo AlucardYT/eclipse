@@ -11,6 +11,7 @@ import qs.components
 import qs.components.controls
 import qs.components.effects
 import qs.services
+import qs.i18n
 
 Item {
     id: root
@@ -288,7 +289,7 @@ Item {
                 }
 
                 StyledText {
-                    text: qsTr("Carregando letra...")
+                    text: Tr.tr("Carregando letra...")
                     color: root.safeSecondary
                     font.pointSize: Tokens.font.title.medium.pointSize * root.lyricsScale
                     font.family: Tokens.font.title.medium.family

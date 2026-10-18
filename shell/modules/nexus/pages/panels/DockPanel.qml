@@ -9,13 +9,14 @@ import qs.components
 import qs.components.controls
 import qs.services
 import qs.modules.nexus.common
+import qs.i18n
 
 // Dock flutuante (portado do op-caelestia-shell).
 // As opções ficam em ~/.config/caelestia/dock.json (ver services/DockSettings.qml).
 PageBase {
     id: root
 
-    title: qsTr("Dock")
+    title: Tr.tr("Dock")
     isSubPage: true
 
     function appEntry(appId: string): var {
@@ -72,14 +73,14 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("Geral")
+            text: Tr.tr("Geral")
         }
 
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: qsTr("Ativado")
-            subtext: qsTr("Mostra o dock de aplicativos na parte de baixo da tela")
+            text: Tr.tr("Ativado")
+            subtext: Tr.tr("Mostra o dock de aplicativos na parte de baixo da tela")
             checked: DockSettings.enabled
             onToggled: DockSettings.enabled = checked
         }
@@ -87,8 +88,8 @@ PageBase {
         ToggleRow {
             last: true
             Layout.fillWidth: true
-            text: qsTr("Mostrar ao passar o mouse")
-            subtext: DockSettings.showOnHover ? qsTr("O dock aparece no hover; o launcher abre arrastando") : qsTr("O dock aparece arrastando; o launcher abre no hover")
+            text: Tr.tr("Mostrar ao passar o mouse")
+            subtext: DockSettings.showOnHover ? Tr.tr("O dock aparece no hover; o launcher abre arrastando") : Tr.tr("O dock aparece arrastando; o launcher abre no hover")
             checked: DockSettings.showOnHover
             onToggled: {
                 DockSettings.showOnHover = checked;
@@ -98,14 +99,14 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Comportamento e tamanho")
+            text: Tr.tr("Comportamento e tamanho")
         }
 
         StepperRow {
             first: true
             Layout.fillWidth: true
-            label: qsTr("Apps em tamanho cheio")
-            subtext: qsTr("Com mais apps que isso o dock vai encolhendo os ícones")
+            label: Tr.tr("Apps em tamanho cheio")
+            subtext: Tr.tr("Com mais apps que isso o dock vai encolhendo os ícones")
             value: DockSettings.maxSlots
             from: 3
             to: 30
@@ -116,8 +117,8 @@ PageBase {
         StepperRow {
             last: true
             Layout.fillWidth: true
-            label: qsTr("Distância para arrastar")
-            subtext: qsTr("Quantos pixels arrastar até o dock aparecer")
+            label: Tr.tr("Distância para arrastar")
+            subtext: Tr.tr("Quantos pixels arrastar até o dock aparecer")
             value: DockSettings.dragThreshold
             from: 0
             to: 200
@@ -126,7 +127,7 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Apps fixados — arraste ⠿ para reordenar")
+            text: Tr.tr("Apps fixados — arraste ⠿ para reordenar")
         }
 
         Repeater {
@@ -238,9 +239,9 @@ PageBase {
 
             rootParent: root.flickable
             icon: "add"
-            label: qsTr("Fixar um app")
-            header: qsTr("Escolha o app para fixar")
-            acceptLabel: qsTr("Fixar")
+            label: Tr.tr("Fixar um app")
+            header: Tr.tr("Escolha o app para fixar")
+            acceptLabel: Tr.tr("Fixar")
 
             model: [...DesktopEntries.applications.values].filter(a => a.id && a.name && !DockSettings.pinnedApps.includes(a.id)).sort((a, b) => a.name.localeCompare(b.name)).map(a => ({
                         id: a.id,

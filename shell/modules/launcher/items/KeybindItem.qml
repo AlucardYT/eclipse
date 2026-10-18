@@ -5,6 +5,7 @@ import Caelestia.Config
 import qs.components
 import qs.services
 import qs.modules.launcher.services
+import qs.i18n
 
 Item {
     id: root
@@ -53,7 +54,7 @@ Item {
 
             StyledText {
                 Layout.fillWidth: true
-                text: (modelData && modelData.bind) ? modelData.bind : qsTr("Nenhum atalho")
+                text: (modelData && modelData.bind) ? modelData.bind : Tr.tr("Nenhum atalho")
                 font: Tokens.font.body.medium
                 color: Colours.palette.m3onSurface
                 elide: Text.ElideRight

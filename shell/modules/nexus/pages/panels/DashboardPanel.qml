@@ -8,6 +8,7 @@ import M3Shapes
 import qs.components
 import qs.components.controls
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root
@@ -18,102 +19,102 @@ PageBase {
     readonly property list<MenuItem> dashboardShapeItems: [
         MenuItem {
             property int value: MaterialShape.Circle
-            text: qsTr("Círculo")
+            text: Tr.tr("Círculo")
         },
         MenuItem {
             property int value: MaterialShape.Square
-            text: qsTr("Quadrado")
+            text: Tr.tr("Quadrado")
         },
         MenuItem {
             property int value: MaterialShape.Pill
-            text: qsTr("Pílula")
+            text: Tr.tr("Pílula")
         },
         MenuItem {
             property int value: MaterialShape.Diamond
-            text: qsTr("Diamante")
+            text: Tr.tr("Diamante")
         },
         MenuItem {
             property int value: MaterialShape.ClamShell
-            text: qsTr("Concha")
+            text: Tr.tr("Concha")
         },
         MenuItem {
             property int value: MaterialShape.Pentagon
-            text: qsTr("Pentágono")
+            text: Tr.tr("Pentágono")
         },
         MenuItem {
             property int value: MaterialShape.Gem
-            text: qsTr("Gema")
+            text: Tr.tr("Gema")
         },
         MenuItem {
             property int value: MaterialShape.Cookie4Sided
-            text: qsTr("Cookie de 4 lados")
+            text: Tr.tr("Cookie de 4 lados")
         },
         MenuItem {
             property int value: MaterialShape.Cookie6Sided
-            text: qsTr("Cookie de 6 lados")
+            text: Tr.tr("Cookie de 6 lados")
         },
         MenuItem {
             property int value: MaterialShape.Cookie7Sided
-            text: qsTr("Cookie de 7 lados")
+            text: Tr.tr("Cookie de 7 lados")
         },
         MenuItem {
             property int value: MaterialShape.Cookie9Sided
-            text: qsTr("Cookie de 9 lados")
+            text: Tr.tr("Cookie de 9 lados")
         },
         MenuItem {
             property int value: MaterialShape.Cookie12Sided
-            text: qsTr("Cookie de 12 lados")
+            text: Tr.tr("Cookie de 12 lados")
         }
     ]
 
     readonly property list<MenuItem> lockShapeItems: [
         MenuItem {
             property int value: MaterialShape.Circle
-            text: qsTr("Círculo")
+            text: Tr.tr("Círculo")
         },
         MenuItem {
             property int value: MaterialShape.Square
-            text: qsTr("Quadrado")
+            text: Tr.tr("Quadrado")
         },
         MenuItem {
             property int value: MaterialShape.Pill
-            text: qsTr("Pílula")
+            text: Tr.tr("Pílula")
         },
         MenuItem {
             property int value: MaterialShape.Diamond
-            text: qsTr("Diamante")
+            text: Tr.tr("Diamante")
         },
         MenuItem {
             property int value: MaterialShape.ClamShell
-            text: qsTr("Concha")
+            text: Tr.tr("Concha")
         },
         MenuItem {
             property int value: MaterialShape.Pentagon
-            text: qsTr("Pentágono")
+            text: Tr.tr("Pentágono")
         },
         MenuItem {
             property int value: MaterialShape.Gem
-            text: qsTr("Gema")
+            text: Tr.tr("Gema")
         },
         MenuItem {
             property int value: MaterialShape.Cookie4Sided
-            text: qsTr("Cookie de 4 lados")
+            text: Tr.tr("Cookie de 4 lados")
         },
         MenuItem {
             property int value: MaterialShape.Cookie6Sided
-            text: qsTr("Cookie de 6 lados")
+            text: Tr.tr("Cookie de 6 lados")
         },
         MenuItem {
             property int value: MaterialShape.Cookie7Sided
-            text: qsTr("Cookie de 7 lados")
+            text: Tr.tr("Cookie de 7 lados")
         },
         MenuItem {
             property int value: MaterialShape.Cookie9Sided
-            text: qsTr("Cookie de 9 lados")
+            text: Tr.tr("Cookie de 9 lados")
         },
         MenuItem {
             property int value: MaterialShape.Cookie12Sided
-            text: qsTr("Cookie de 12 lados")
+            text: Tr.tr("Cookie de 12 lados")
         }
     ]
 
@@ -131,7 +132,7 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: qsTr("Ativado")
+            text: Tr.tr("Ativado")
             configNode: root.targetConfig.dashboard
             propertyName: "enabled"
             checked: root.targetConfig.dashboard.enabled
@@ -143,8 +144,8 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Mostrar ao passar o mouse")
-            subtext: qsTr("Mostrar quando o cursor chegar na borda da tela")
+            text: Tr.tr("Mostrar ao passar o mouse")
+            subtext: Tr.tr("Mostrar quando o cursor chegar na borda da tela")
             configNode: root.targetConfig.dashboard
             propertyName: "showOnHover"
             checked: root.targetConfig.dashboard.showOnHover
@@ -156,12 +157,12 @@ PageBase {
 
         SelectRow {
             Layout.fillWidth: true
-            label: qsTr("Formato da foto de perfil no painel")
-            subtext: qsTr("Escolha o formato da foto de perfil no painel")
+            label: Tr.tr("Formato da foto de perfil no painel")
+            subtext: Tr.tr("Escolha o formato da foto de perfil no painel")
             configNode: root.targetConfig.dashboard
             propertyName: "profilePicShape"
             fallbackIcon: "person"
-            fallbackText: qsTr("Pílula")
+            fallbackText: Tr.tr("Pílula")
             active: {
                 for (let i = 0; i < dashboardShapeItems.length; i++) {
                     if (dashboardShapeItems[i].value === root.targetConfig.dashboard.profilePicShape)
@@ -179,12 +180,12 @@ PageBase {
         SelectRow {
             Layout.fillWidth: true
             last: true
-            label: qsTr("Formato da foto de perfil na tela de bloqueio")
-            subtext: qsTr("Escolha o formato da foto de perfil na tela de bloqueio")
+            label: Tr.tr("Formato da foto de perfil na tela de bloqueio")
+            subtext: Tr.tr("Escolha o formato da foto de perfil na tela de bloqueio")
             configNode: root.targetConfig.lock
             propertyName: "profilePicShape"
             fallbackIcon: "lock"
-            fallbackText: qsTr("Concha")
+            fallbackText: Tr.tr("Concha")
             active: {
                 for (let i = 0; i < lockShapeItems.length; i++) {
                     if (lockShapeItems[i].value === root.targetConfig.lock.profilePicShape)
@@ -201,8 +202,8 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: qsTr("Mostrar segundos no relógio")
-            subtext: qsTr("Mostrar os segundos no relógio do painel principal")
+            text: Tr.tr("Mostrar segundos no relógio")
+            subtext: Tr.tr("Mostrar os segundos no relógio do painel principal")
             configNode: root.targetConfig.dashboard
             propertyName: "showClockSeconds"
             checked: root.targetConfig.dashboard.showClockSeconds
@@ -219,7 +220,7 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: qsTr("Painel")
+            text: Tr.tr("Painel")
             configNode: root.targetConfig.dashboard
             propertyName: "showDashboard"
             checked: root.targetConfig.dashboard.showDashboard
@@ -230,7 +231,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Mídia")
+            text: Tr.tr("Mídia")
             configNode: root.targetConfig.dashboard
             propertyName: "showMedia"
             checked: root.targetConfig.dashboard.showMedia
@@ -241,7 +242,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Desempenho")
+            text: Tr.tr("Desempenho")
             configNode: root.targetConfig.dashboard
             propertyName: "showPerformance"
             checked: root.targetConfig.dashboard.showPerformance
@@ -253,7 +254,7 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Clima")
+            text: Tr.tr("Clima")
             configNode: root.targetConfig.dashboard
             propertyName: "showWeather"
             checked: root.targetConfig.dashboard.showWeather
@@ -266,7 +267,7 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             last: true
-            text: qsTr("Terminal")
+            text: Tr.tr("Terminal")
             configNode: root.targetConfig.dashboard
             propertyName: "showTerminal"
             checked: root.targetConfig.dashboard.showTerminal
@@ -278,15 +279,15 @@ PageBase {
 
         // General
         SectionHeader {
-            text: qsTr("Geral")
+            text: Tr.tr("Geral")
         }
 
         ToggleRow {
             first: true
             last: true
             Layout.fillWidth: true
-            text: qsTr("Mensagem do Hyprland")
-            subtext: qsTr("Mostrar a mensagem atual do Hyprland")
+            text: Tr.tr("Mensagem do Hyprland")
+            subtext: Tr.tr("Mostrar a mensagem atual do Hyprland")
             configNode: root.targetConfig.dashboard
             propertyName: "showHyprlandSplash"
             checked: root.targetConfig.dashboard.showHyprlandSplash
@@ -298,14 +299,14 @@ PageBase {
 
         // Media
         SectionHeader {
-            text: qsTr("Mídia")
+            text: Tr.tr("Mídia")
         }
 
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: qsTr("Recolorir GIF de mídia")
-            subtext: qsTr("Aplicar as cores do tema no GIF de mídia")
+            text: Tr.tr("Recolorir GIF de mídia")
+            subtext: Tr.tr("Aplicar as cores do tema no GIF de mídia")
             configNode: root.targetConfig.dashboard
             propertyName: "colorizeMediaGif"
             checked: root.targetConfig.dashboard.colorizeMediaGif
@@ -317,8 +318,8 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Usar formas Material")
-            subtext: qsTr("Trocar o GIF de mídia por formas que reagem ao áudio")
+            text: Tr.tr("Usar formas Material")
+            subtext: Tr.tr("Trocar o GIF de mídia por formas que reagem ao áudio")
             configNode: root.targetConfig.dashboard
             propertyName: "useMediaShapes"
             checked: root.targetConfig.dashboard.useMediaShapes
@@ -330,8 +331,8 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Cores aleatórias nas formas")
-            subtext: qsTr("Mudar as cores das formas aleatoriamente durante a transformação")
+            text: Tr.tr("Cores aleatórias nas formas")
+            subtext: Tr.tr("Mudar as cores das formas aleatoriamente durante a transformação")
             configNode: root.targetConfig.dashboard
             propertyName: "randomizeMediaShapeColors"
             checked: root.targetConfig.dashboard.randomizeMediaShapeColors
@@ -343,8 +344,8 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: qsTr("Sincronizar com a música")
-            subtext: qsTr("Escolher formas aleatórias no ritmo, em vez de pelo grave")
+            text: Tr.tr("Sincronizar com a música")
+            subtext: Tr.tr("Escolher formas aleatórias no ritmo, em vez de pelo grave")
             configNode: root.targetConfig.dashboard
             propertyName: "syncMediaShapesToBeat"
             checked: root.targetConfig.dashboard.syncMediaShapesToBeat
@@ -357,8 +358,8 @@ PageBase {
         ToggleRow {
             last: true
             Layout.fillWidth: true
-            text: qsTr("Trocar letras por visuais")
-            subtext: qsTr("Mostrar o GIF/formas na aba de mídia em vez das letras")
+            text: Tr.tr("Trocar letras por visuais")
+            subtext: Tr.tr("Mostrar o GIF/formas na aba de mídia em vez das letras")
             configNode: root.targetConfig.dashboard
             propertyName: "replaceMediaLyricsWithVisuals"
             checked: root.targetConfig.dashboard.replaceMediaLyricsWithVisuals
@@ -370,15 +371,15 @@ PageBase {
 
         // Weather
         SectionHeader {
-            text: qsTr("Clima")
+            text: Tr.tr("Clima")
         }
 
         ToggleRow {
             first: true
             last: true
             Layout.fillWidth: true
-            text: qsTr("Local do clima")
-            subtext: qsTr("Mostrar a localização na aba do clima")
+            text: Tr.tr("Local do clima")
+            subtext: Tr.tr("Mostrar a localização na aba do clima")
             configNode: root.targetConfig.dashboard
             propertyName: "showWeatherLocation"
             checked: root.targetConfig.dashboard.showWeatherLocation !== false
@@ -395,7 +396,7 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: qsTr("Bateria")
+            text: Tr.tr("Bateria")
             configNode: root.targetConfig.dashboard.performance
             propertyName: "showBattery"
             checked: root.targetConfig.dashboard.performance.showBattery
@@ -406,7 +407,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("GPU")
+            text: Tr.tr("GPU")
             configNode: root.targetConfig.dashboard.performance
             propertyName: "showGpu"
             checked: root.targetConfig.dashboard.performance.showGpu
@@ -417,7 +418,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("CPU")
+            text: Tr.tr("CPU")
             configNode: root.targetConfig.dashboard.performance
             propertyName: "showCpu"
             checked: root.targetConfig.dashboard.performance.showCpu
@@ -428,7 +429,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Memória")
+            text: Tr.tr("Memória")
             configNode: root.targetConfig.dashboard.performance
             propertyName: "showMemory"
             checked: root.targetConfig.dashboard.performance.showMemory
@@ -439,7 +440,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Armazenamento")
+            text: Tr.tr("Armazenamento")
             configNode: root.targetConfig.dashboard.performance
             propertyName: "showStorage"
             checked: root.targetConfig.dashboard.performance.showStorage
@@ -451,7 +452,7 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: qsTr("Rede")
+            text: Tr.tr("Rede")
             configNode: root.targetConfig.dashboard.performance
             propertyName: "showNetwork"
             checked: root.targetConfig.dashboard.performance.showNetwork
@@ -469,8 +470,8 @@ PageBase {
         StepperRow {
             first: true
             last: true
-            label: qsTr("Distância para arrastar")
-            subtext: qsTr("Pixels arrastados até o painel abrir")
+            label: Tr.tr("Distância para arrastar")
+            subtext: Tr.tr("Pixels arrastados até o painel abrir")
             configNode: root.targetConfig.dashboard
             propertyName: "dragThreshold"
             value: root.targetConfig.dashboard.dragThreshold

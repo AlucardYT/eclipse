@@ -5,6 +5,7 @@ import Caelestia.Config
 import Caelestia.I18n
 import qs.components.controls
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root
@@ -13,26 +14,26 @@ PageBase {
         MenuItem {
             property string value: "top"
 
-            text: qsTr("Em cima")
+            text: Tr.tr("Em cima")
         },
         MenuItem {
             property string value: "bottom"
 
-            text: qsTr("Embaixo")
+            text: Tr.tr("Embaixo")
         },
         MenuItem {
             property string value: "left"
 
-            text: qsTr("Esquerda")
+            text: Tr.tr("Esquerda")
         },
         MenuItem {
             property string value: "right"
 
-            text: qsTr("Direita")
+            text: Tr.tr("Direita")
         }
     ]
 
-    title: qsTr("Barra de tarefas")
+    title: Tr.tr("Barra de tarefas")
     isSubPage: true
 
     ColumnLayout {
@@ -49,8 +50,8 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: qsTr("Fixa")
-            subtext: qsTr("Manter a barra sempre visível")
+            text: Tr.tr("Fixa")
+            subtext: Tr.tr("Manter a barra sempre visível")
             configNode: root.targetConfig.bar
             propertyName: "persistent"
             checked: root.targetConfig.bar.persistent
@@ -62,8 +63,8 @@ PageBase {
 
         SelectRow {
             Layout.fillWidth: true
-            label: qsTr("Posição")
-            subtext: qsTr("Borda da tela onde fica a barra")
+            label: Tr.tr("Posição")
+            subtext: Tr.tr("Borda da tela onde fica a barra")
             configNode: root.targetConfig.bar
             propertyName: "position"
             active: {
@@ -81,8 +82,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Mostrar ao passar o mouse")
-            subtext: qsTr("Mostrar a barra quando o cursor chegar na borda da tela")
+            text: Tr.tr("Mostrar ao passar o mouse")
+            subtext: Tr.tr("Mostrar a barra quando o cursor chegar na borda da tela")
             configNode: root.targetConfig.bar
             propertyName: "showOnHover"
             checked: root.targetConfig.bar.showOnHover
@@ -94,8 +95,8 @@ PageBase {
 
         StepperRow {
             last: true
-            label: qsTr("Distância para arrastar")
-            subtext: qsTr("Pixels arrastados até a barra aparecer")
+            label: Tr.tr("Distância para arrastar")
+            subtext: Tr.tr("Pixels arrastados até a barra aparecer")
             configNode: root.targetConfig.bar
             propertyName: "dragThreshold"
             value: root.targetConfig.bar.dragThreshold
@@ -116,65 +117,65 @@ PageBase {
         NavRow {
             first: true
             icon: "view_agenda"
-            text: qsTr("Componentes da barra de tarefas")
-            subtext: qsTr("Adicionar, remover ou reordenar componentes")
+            text: Tr.tr("Componentes da barra de tarefas")
+            subtext: Tr.tr("Adicionar, remover ou reordenar componentes")
             onClicked: root.nState.openSubPage(6)
         }
 
         NavRow {
             icon: "workspaces"
-            text: qsTr("Áreas de trabalho")
-            subtext: qsTr("Indicadores, ícones das janelas")
+            text: Tr.tr("Áreas de trabalho")
+            subtext: Tr.tr("Indicadores, ícones das janelas")
             onClicked: root.nState.openSubPage(7)
         }
 
         NavRow {
             icon: "web_asset"
-            text: qsTr("Janela ativa")
-            subtext: qsTr("Exibição do título, pop-up")
+            text: Tr.tr("Janela ativa")
+            subtext: Tr.tr("Exibição do título, pop-up")
             onClicked: root.nState.openSubPage(8)
         }
 
         NavRow {
             icon: "dock"
-            text: qsTr("Dock")
-            subtext: qsTr("Posição, recoloração")
+            text: Tr.tr("Dock")
+            subtext: Tr.tr("Posição, recoloração")
             onClicked: root.nState.openSubPage(12)
         }
 
         NavRow {
             icon: "widgets"
-            text: qsTr("Bandeja")
-            subtext: qsTr("Ícones da bandeja do sistema")
+            text: Tr.tr("Bandeja")
+            subtext: Tr.tr("Ícones da bandeja do sistema")
             onClicked: root.nState.openSubPage(9)
         }
 
         NavRow {
             icon: "signal_cellular_alt"
-            text: qsTr("Ícones de status")
-            subtext: qsTr("Indicadores visíveis")
+            text: Tr.tr("Ícones de status")
+            subtext: Tr.tr("Indicadores visíveis")
             onClicked: root.nState.openSubPage(10)
         }
 
         NavRow {
             icon: "schedule"
-            text: qsTr("Relógio")
-            subtext: qsTr("Data, ícone, fundo")
+            text: Tr.tr("Relógio")
+            subtext: Tr.tr("Data, ícone, fundo")
             onClicked: root.nState.openSubPage(11)
         }
 
         NavRow {
             icon: "code"
-            text: qsTr("GitHub")
-            subtext: qsTr("Contribuições, configuração do token")
+            text: Tr.tr("GitHub")
+            subtext: Tr.tr("Contribuições, configuração do token")
             onClicked: root.nState.openSubPage(13)
         }
 
         NavRow {
             last: true
             icon: "music_note"
-            text: qsTr("Spotify")
-            subtext: qsTr("Visualizador, tamanho do título, fundo")
+            text: Tr.tr("Spotify")
+            subtext: Tr.tr("Visualizador, tamanho do título, fundo")
             onClicked: root.nState.openSubPage(14)
         }
 

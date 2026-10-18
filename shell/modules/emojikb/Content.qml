@@ -8,6 +8,7 @@ import qs.components
 import qs.components.containers
 import qs.components.controls
 import qs.services
+import qs.i18n
 
 // Conteúdo da gaveta do teclado de emojis (o fundo é o blob das drawers)
 Item {
@@ -74,7 +75,7 @@ Item {
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: !search.text
-                        text: "Pesquisar emojis"
+                        text: Tr.tr("Pesquisar emojis")
                         color: Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.body.medium
                     }
@@ -107,7 +108,7 @@ Item {
             spacing: Tokens.spacing.small
             cacheBuffer: 600
 
-            model: EmojiKb.query.trim() ? [{ name: EmojiKb.results.length ? "Resultados" : "Nenhum emoji encontrado", items: EmojiKb.results }] : EmojiKb.sections
+            model: EmojiKb.query.trim() ? [{ name: EmojiKb.results.length ? Tr.tr("Resultados") : Tr.tr("Nenhum emoji encontrado"), items: EmojiKb.results }] : EmojiKb.sections
 
             readonly property int currentSection: {
                 contentY;
@@ -135,7 +136,7 @@ Item {
                     visible: section.modelData.items.length === 0 && !EmojiKb.query
                     leftPadding: Tokens.padding.small
                     bottomPadding: Tokens.padding.small
-                    text: "Os emojis que você usar aparecem aqui"
+                    text: Tr.tr("Os emojis que você usar aparecem aqui")
                     color: Colours.palette.m3outline
                     font: Tokens.font.body.small
                 }

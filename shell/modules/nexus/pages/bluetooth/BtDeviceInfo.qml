@@ -11,6 +11,7 @@ import qs.components.controls
 import qs.services
 import qs.utils
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root
@@ -164,8 +165,8 @@ PageBase {
 
         ToggleRow {
             verticalPadding: Tokens.padding.large
-            text: qsTr("Reconectar ao iniciar")
-            subtext: qsTr("Tentar conectar este dispositivo quando o shell iniciar")
+            text: Tr.tr("Reconectar ao iniciar")
+            subtext: Tr.tr("Tentar conectar este dispositivo quando o shell iniciar")
             checked: root.device && GlobalConfig.services.bluetoothAutoReconnectDevices.includes(root.device.address)
             onToggled: {
                 if (!root.device || !root.device.address)
@@ -189,8 +190,8 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             verticalPadding: Tokens.padding.large
-            text: qsTr("Bloqueado")
-            subtext: qsTr("Impedir que este dispositivo conecte")
+            text: Tr.tr("Bloqueado")
+            subtext: Tr.tr("Impedir que este dispositivo conecte")
             checked: root.device?.blocked ?? false
             onToggled: {
                 if (root.device)

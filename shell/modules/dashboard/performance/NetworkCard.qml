@@ -6,6 +6,7 @@ import Caelestia.I18n
 import Caelestia.Services
 import qs.components
 import qs.services
+import qs.i18n
 
 StyledRect {
     id: root

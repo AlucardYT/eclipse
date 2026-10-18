@@ -10,6 +10,7 @@ import qs.components.controls
 import qs.services
 import qs.utils
 import ".."
+import qs.i18n
 
 Item {
     id: root
@@ -72,7 +73,7 @@ Item {
 
         // Workspace Name
         StyledText {
-            text: root.modelData?.name ?? qsTr("Área de trabalho")
+            text: root.modelData?.name ?? Tr.trCtx("Área de trabalho", "workspace")
             font.pixelSize: 13
             font.weight: Font.DemiBold
             color: root.isFocused ? Colours.palette.m3primary : Colours.palette.m3onSurface
@@ -93,7 +94,7 @@ Item {
             StyledText {
                 id: statusText
                 anchors.centerIn: parent
-                text: root.isFocused ? qsTr("Em foco") : qsTr("Ativo")
+                text: root.isFocused ? Tr.tr("Em foco") : Tr.tr("Ativo")
                 font.pixelSize: 10
                 font.weight: Font.Bold
                 color: root.isFocused ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurfaceVariant

@@ -8,6 +8,7 @@ import qs.components
 import qs.components.controls
 import qs.components.images
 import qs.services
+import qs.i18n
 
 StyledClippingRect {
     id: root

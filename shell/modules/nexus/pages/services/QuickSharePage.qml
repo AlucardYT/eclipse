@@ -4,11 +4,12 @@ import qs.components.controls
 import qs.modules.nexus.common
 import qs.services
 import Caelestia.Config
+import qs.i18n
 
 PageBase {
     id: root
 
-    title: qsTr("Quick Share")
+    title: Tr.tr("Quick Share")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -18,14 +19,14 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("Inicialização")
+            text: Tr.tr("Inicialização")
         }
 
         ToggleRow {
             first: true
             last: true
-            text: qsTr("Iniciar junto com o shell")
-            subtext: qsTr("Ativar o Quick Share quando o shell iniciar")
+            text: Tr.tr("Iniciar junto com o shell")
+            subtext: Tr.tr("Ativar o Quick Share quando o shell iniciar")
             configNode: root.targetConfig.services
             propertyName: "quickShareAutoStart"
             checked: root.targetConfig.services.quickShareAutoStart
@@ -36,14 +37,14 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Status")
+            text: Tr.tr("Status")
         }
 
         ToggleRow {
             first: true
             last: true
-            text: qsTr("Ativar Quick Share")
-            subtext: QuickShare.isEnabled ? qsTr("Visível para dispositivos próximos") : qsTr("Desativado")
+            text: Tr.tr("Ativar Quick Share")
+            subtext: QuickShare.isEnabled ? Tr.tr("Visível para dispositivos próximos") : Tr.tr("Desativado")
             checked: QuickShare.isEnabled
             onToggled: {
                 QuickShare.setEnabled(checked);

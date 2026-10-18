@@ -6,6 +6,7 @@ import Quickshell
 import Caelestia.I18n
 import qs.components
 import qs.services
+import qs.i18n
 
 LazyLoader {
     id: loader

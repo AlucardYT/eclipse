@@ -14,6 +14,7 @@ import qs.utils
 import qs.modules.nexus
 import qs.modules.bar.popouts as BarPopouts
 import "../../background"
+import qs.i18n
 
 StyledRect {
     id: root

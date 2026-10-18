@@ -3,6 +3,7 @@ import Caelestia.Config
 import Caelestia.I18n
 import qs.services
 import qs.modules.nexus.common
+import qs.i18n
 
 PageBase {
     id: root

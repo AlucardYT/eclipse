@@ -12,6 +12,7 @@ import qs.components.containers
 import qs.components.controls
 import qs.services
 import qs.utils
+import qs.i18n
 
 ColumnLayout {
     id: root
@@ -93,7 +94,7 @@ ColumnLayout {
                         return time;
                     const date = new Date(...matches.slice(1));
                     date.setMonth(date.getMonth() - 1); // Woe (months start from 0)
-                    return Tr.tr("Gravando em %1").arg(Qt.formatDateTime(date, Qt.locale()));
+                    return Tr.tr("Gravando em %1").arg(date.toLocaleString(Tr.locale, Locale.ShortFormat));
                 }
                 color: Colours.palette.m3onSurfaceVariant
                 elide: Text.ElideRight

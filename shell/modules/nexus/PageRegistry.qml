@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Caelestia.I18n
+import qs.i18n
 
 QtObject {
     id: root
@@ -15,15 +16,15 @@ QtObject {
             category: "appearance"
         },
         {
-            label: qsTr("Área de trabalho"),
+            label: Tr.tr("Área de trabalho"),
             icon: "wallpaper",
-            description: qsTr("Relógios, letras, visualizador"),
+            description: Tr.tr("Relógios, letras, visualizador"),
             category: "appearance"
         },
         {
-            label: qsTr("Tokens do shell"),
+            label: Tr.tr("Tokens do shell"),
             icon: "tune",
-            description: qsTr("Altere espaçamentos, arredondamento e tamanhos da interface"),
+            description: Tr.tr("Altere espaçamentos, arredondamento e tamanhos da interface"),
             category: "appearance",
             developerOnly: true
         },
@@ -63,29 +64,29 @@ QtObject {
             category: "shell"
         },
         {
-            label: qsTr("Inicialização"),
+            label: Tr.tr("Inicialização"),
             icon: "rocket_launch",
-            description: qsTr("Apps ao iniciar, intro, tela de bloqueio"),
+            description: Tr.tr("Apps ao iniciar, intro, tela de bloqueio"),
             category: "shell"
         },
         {
-            label: qsTr("Hyprland"),
+            label: Tr.tr("Hyprland"),
             icon: "layers",
-            description: qsTr("Variáveis, atalhos, config do usuário"),
+            description: Tr.tr("Variáveis, atalhos, config do usuário"),
             category: "shell"
         },
         {
-            label: qsTr("Serviços"),
+            label: Tr.tr("Serviços"),
             icon: "build",
-            description: qsTr("Notificações, modo jogo, PiP, Quick Share"),
+            description: Tr.tr("Notificações, modo jogo, PiP, Quick Share"),
             category: "shell"
         },
 
         // Sistema
         {
-            label: qsTr("Extras"),
+            label: Tr.tr("Extras"),
             icon: "extension",
-            description: qsTr("Fetch do terminal, RGB"),
+            description: Tr.tr("Fetch do terminal, RGB"),
             category: "system"
         },
         {

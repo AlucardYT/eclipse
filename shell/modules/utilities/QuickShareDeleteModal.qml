@@ -9,6 +9,7 @@ import qs.components
 import qs.components.controls
 import qs.components.effects
 import qs.services
+import qs.i18n
 
 Loader {
     id: root
@@ -91,13 +92,13 @@ Loader {
                 spacing: Tokens.spacing.medium
 
                 StyledText {
-                    text: qsTr("Excluir arquivo?")
+                    text: Tr.tr("Excluir arquivo?")
                     font: Tokens.font.body.large
                 }
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: qsTr("O arquivo '%1' será excluído permanentemente.").arg(deleteConfirmation.path)
+                    text: Tr.tr("O arquivo '%1' será excluído permanentemente.").arg(deleteConfirmation.path)
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
@@ -109,7 +110,7 @@ Loader {
                     spacing: Tokens.spacing.medium
 
                     TextButton {
-                        text: qsTr("Cancelar")
+                        text: Tr.tr("Cancelar")
                         type: TextButton.Text
                         onClicked: {
                             root.props.quickShareConfirmDeletePath = "";
@@ -118,7 +119,7 @@ Loader {
                     }
 
                     TextButton {
-                        text: qsTr("Excluir")
+                        text: Tr.tr("Excluir")
                         type: TextButton.Text
                         onClicked: {
                             if (deleteConfirmation.path !== "") {

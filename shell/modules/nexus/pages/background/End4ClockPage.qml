@@ -9,12 +9,13 @@ import qs.components
 import qs.components.controls
 import qs.services
 import qs.modules.nexus.common
+import qs.i18n
 
 // Relógio do end-4 (roda em ~/.config/quickshell/end4).
 // Edita ~/.config/illogical-impulse/config.json, que o end4 observa e recarrega sozinho.
 PageBase {
     id: root
-    title: qsTr("Relógio end-4")
+    title: Tr.tr("Relógio end-4")
     isSubPage: true
 
     property var clock: ({})
@@ -156,29 +157,29 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: qsTr("Geral")
+            text: Tr.tr("Geral")
         }
 
         OptionToggle {
             first: true
             path: ["enable"]
             fallback: true
-            text: qsTr("Mostrar relógio do end-4")
+            text: Tr.tr("Mostrar relógio do end-4")
         }
 
         OptionRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             path: ["placementStrategy"]
             values: ["free", "leastBusy", "mostBusy"]
-            labels: [qsTr("Arrastável"), qsTr("Área mais vazia do wallpaper"), qsTr("Área mais cheia do wallpaper")]
-            label: qsTr("Posicionamento")
+            labels: [Tr.tr("Arrastável"), Tr.tr("Área mais vazia do wallpaper"), Tr.tr("Área mais cheia do wallpaper")]
+            label: Tr.tr("Posicionamento")
         }
 
         OptionRow {
             path: ["style"]
             values: ["cookie", "digital"]
-            labels: [qsTr("Cookie (analógico)"), qsTr("Digital")]
-            label: qsTr("Estilo")
+            labels: [Tr.tr("Cookie (analógico)"), Tr.tr("Digital")]
+            label: Tr.tr("Estilo")
         }
 
         RowButton {
@@ -186,8 +187,8 @@ PageBase {
             last: true
             Layout.fillWidth: true
             icon: "restart_alt"
-            text: qsTr("Resetar posição")
-            subtext: qsTr("Volta para o modo arrastável, no canto superior esquerdo")
+            text: Tr.tr("Resetar posição")
+            subtext: Tr.tr("Volta para o modo arrastável, no canto superior esquerdo")
             onClicked: {
                 root.setOption(["placementStrategy"], "free");
                 root.setOption(["x"], 120);
@@ -196,7 +197,7 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Cookie")
+            text: Tr.tr("Cookie")
             visible: root.opt(["style"], "cookie") === "cookie"
         }
 
@@ -208,8 +209,8 @@ PageBase {
             StepperRow {
                 first: true
                 Layout.fillWidth: true
-                label: qsTr("Lados do cookie")
-                subtext: qsTr("0 deixa o relógio redondo")
+                label: Tr.tr("Lados do cookie")
+                subtext: Tr.tr("0 deixa o relógio redondo")
                 from: 0
                 to: 36
                 value: root.opt(["cookie", "sides"], 14)
@@ -219,76 +220,76 @@ PageBase {
             OptionRow {
                 path: ["cookie", "dialNumberStyle"]
                 values: ["full", "numbers", "dots", "none"]
-                labels: [qsTr("Completo"), qsTr("Números"), qsTr("Pontos"), qsTr("Nenhum")]
-                label: qsTr("Mostrador")
+                labels: [Tr.tr("Completo"), Tr.tr("Números"), Tr.tr("Pontos"), Tr.tr("Nenhum")]
+                label: Tr.tr("Mostrador")
             }
 
             OptionRow {
                 path: ["cookie", "hourHandStyle"]
                 values: ["fill", "classic", "hollow", "hide"]
-                labels: [qsTr("Preenchido"), qsTr("Clássico"), qsTr("Vazado"), qsTr("Esconder")]
-                label: qsTr("Ponteiro das horas")
+                labels: [Tr.tr("Preenchido"), Tr.tr("Clássico"), Tr.tr("Vazado"), Tr.tr("Esconder")]
+                label: Tr.tr("Ponteiro das horas")
             }
 
             OptionRow {
                 path: ["cookie", "minuteHandStyle"]
                 values: ["medium", "classic", "thin", "bold", "hide"]
-                labels: [qsTr("Médio"), qsTr("Clássico"), qsTr("Fino"), qsTr("Grosso"), qsTr("Esconder")]
-                label: qsTr("Ponteiro dos minutos")
+                labels: [Tr.tr("Médio"), Tr.tr("Clássico"), Tr.tr("Fino"), Tr.tr("Grosso"), Tr.tr("Esconder")]
+                label: Tr.tr("Ponteiro dos minutos")
             }
 
             OptionRow {
                 path: ["cookie", "secondHandStyle"]
                 values: ["dot", "line", "classic", "hide"]
-                labels: [qsTr("Ponto"), qsTr("Linha"), qsTr("Clássico"), qsTr("Esconder")]
-                label: qsTr("Ponteiro dos segundos")
+                labels: [Tr.tr("Ponto"), Tr.tr("Linha"), Tr.tr("Clássico"), Tr.tr("Esconder")]
+                label: Tr.tr("Ponteiro dos segundos")
             }
 
             OptionRow {
                 path: ["cookie", "dateStyle"]
                 values: ["bubble", "border", "rect", "hide"]
-                labels: [qsTr("Bolha"), qsTr("Borda"), qsTr("Retângulo"), qsTr("Esconder")]
-                label: qsTr("Dados")
+                labels: [Tr.tr("Bolha"), Tr.tr("Borda"), Tr.tr("Retângulo"), Tr.tr("Esconder")]
+                label: Tr.tr("Dados")
             }
 
             OptionToggle {
                 path: ["cookie", "dateInClock"]
                 fallback: true
-                text: qsTr("Data dentro do relógio")
+                text: Tr.tr("Data dentro do relógio")
             }
 
             OptionToggle {
                 path: ["cookie", "timeIndicators"]
                 fallback: true
-                text: qsTr("Indicadores de hora")
+                text: Tr.tr("Indicadores de hora")
             }
 
             OptionToggle {
                 path: ["cookie", "hourMarks"]
-                text: qsTr("Marcas das horas")
+                text: Tr.tr("Marcas das horas")
             }
 
             OptionToggle {
                 path: ["cookie", "useSineCookie"]
-                text: qsTr("Bordas onduladas (senoide)")
+                text: Tr.tr("Bordas onduladas (senoide)")
             }
 
             OptionToggle {
                 path: ["cookie", "constantlyRotate"]
-                text: qsTr("Girar constantemente")
+                text: Tr.tr("Girar constantemente")
             }
 
             OptionToggle {
                 path: ["cookie", "shadow"]
                 fallback: true
-                text: qsTr("Sombra")
+                text: Tr.tr("Sombra")
             }
 
             SliderRow {
                 last: true
                 Layout.fillWidth: true
                 enabled: root.opt(["cookie", "shadow"], true)
-                label: qsTr("Tamanho da sombra")
+                label: Tr.tr("Tamanho da sombra")
                 value: root.opt(["cookie", "shadowSize"], 8) / 32
                 valueLabel: Math.round(value * 32) + "px"
                 onMoved: v => root.setOption(["cookie", "shadowSize"], Math.round(v * 32))
@@ -296,7 +297,7 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Digital")
+            text: Tr.tr("Digital")
             visible: root.opt(["style"], "cookie") === "digital"
         }
 
@@ -309,42 +310,42 @@ PageBase {
                 first: true
                 path: ["digital", "showDate"]
                 fallback: true
-                text: qsTr("Mostrar data")
+                text: Tr.tr("Mostrar data")
             }
 
             OptionToggle {
                 path: ["digital", "vertical"]
-                text: qsTr("Vertical")
+                text: Tr.tr("Vertical")
             }
 
             OptionToggle {
                 path: ["digital", "animateChange"]
                 fallback: true
-                text: qsTr("Animar troca de números")
+                text: Tr.tr("Animar troca de números")
             }
 
             OptionRow {
                 path: ["digital", "colorMode"]
                 values: ["auto", "light", "dark"]
-                labels: [qsTr("Automático"), qsTr("Claro"), qsTr("Escuro")]
-                label: qsTr("Cor do relógio")
+                labels: [Tr.tr("Automático"), Tr.tr("Claro"), Tr.tr("Escuro")]
+                label: Tr.tr("Cor do relógio")
             }
 
             OptionRow {
                 path: ["digital", "font", "family"]
                 values: ["Google Sans Flex", "Nunito", "Rubik", "Space Grotesk", "JetBrainsMono Nerd Font", "Digital dream Fat"]
-                labels: [qsTr("Google Sans Flex"), qsTr("Nunito (arredondada)"), qsTr("Rubik"), qsTr("Space Grotesk"), qsTr("JetBrains Mono"), qsTr("Digital (LCD)")]
-                label: qsTr("Fonte")
+                labels: [Tr.tr("Google Sans Flex"), Tr.tr("Nunito (arredondada)"), Tr.tr("Rubik"), Tr.tr("Space Grotesk"), Tr.tr("JetBrains Mono"), Tr.tr("Digital (LCD)")]
+                label: Tr.tr("Fonte")
             }
 
             OptionToggle {
                 path: ["digital", "font", "italic"]
-                text: qsTr("Itálico")
+                text: Tr.tr("Itálico")
             }
 
             SliderRow {
                 Layout.fillWidth: true
-                label: qsTr("Tamanho da fonte")
+                label: Tr.tr("Tamanho da fonte")
                 value: (root.opt(["digital", "font", "size"], 90) - 40) / 160
                 valueLabel: Math.round(40 + value * 160) + "px"
                 onMoved: v => root.setOption(["digital", "font", "size"], Math.round(40 + v * 160))
@@ -352,7 +353,7 @@ PageBase {
 
             SliderRow {
                 Layout.fillWidth: true
-                label: qsTr("Peso da fonte")
+                label: Tr.tr("Peso da fonte")
                 value: (root.opt(["digital", "font", "weight"], 350) - 100) / 800
                 valueLabel: Math.round(100 + value * 800)
                 onMoved: v => root.setOption(["digital", "font", "weight"], Math.round(100 + v * 800))
@@ -361,7 +362,7 @@ PageBase {
             SliderRow {
                 Layout.fillWidth: true
                 visible: root.opt(["digital", "font", "family"], "Google Sans Flex").includes("Flex")
-                label: qsTr("Arredondamento")
+                label: Tr.tr("Arredondamento")
                 value: root.opt(["digital", "font", "roundness"], 0) / 100
                 valueLabel: Math.round(value * 100) + "%"
                 onMoved: v => root.setOption(["digital", "font", "roundness"], Math.round(v * 100))
@@ -370,7 +371,7 @@ PageBase {
             SliderRow {
                 Layout.fillWidth: true
                 visible: root.opt(["digital", "font", "family"], "Google Sans Flex").includes("Flex")
-                label: qsTr("Largura")
+                label: Tr.tr("Largura")
                 value: (root.opt(["digital", "font", "width"], 100) - 25) / 100
                 valueLabel: Math.round(25 + value * 100) + "%"
                 onMoved: v => root.setOption(["digital", "font", "width"], Math.round(25 + v * 100))
@@ -379,15 +380,15 @@ PageBase {
             OptionRow {
                 path: ["digital", "shadowStyle"]
                 values: ["raised", "soft", "outline", "none"]
-                labels: [qsTr("Leve (1px)"), qsTr("Suave (desfocada)"), qsTr("Contorno"), qsTr("Nenhuma")]
-                label: qsTr("Sombra")
+                labels: [Tr.tr("Leve (1px)"), Tr.tr("Suave (desfocada)"), Tr.tr("Contorno"), Tr.tr("Nenhuma")]
+                label: Tr.tr("Sombra")
             }
 
             SliderRow {
                 last: true
                 Layout.fillWidth: true
                 enabled: root.opt(["digital", "shadowStyle"], "raised") === "soft"
-                label: qsTr("Tamanho da sombra")
+                label: Tr.tr("Tamanho da sombra")
                 value: root.opt(["digital", "shadowSize"], 12) / 32
                 valueLabel: Math.round(value * 32) + "px"
                 onMoved: v => root.setOption(["digital", "shadowSize"], Math.round(v * 32))
@@ -395,22 +396,22 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Frase")
+            text: Tr.tr("Frase")
         }
 
         OptionToggle {
             first: true
             path: ["quote", "enable"]
-            text: qsTr("Mostrar frase junto ao relógio")
+            text: Tr.tr("Mostrar frase junto ao relógio")
         }
 
         TextFieldRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: qsTr("Texto da frase")
+            label: Tr.tr("Texto da frase")
             value: root.opt(["quote", "text"], "")
-            placeholderText: qsTr("Escreva algo...")
+            placeholderText: Tr.tr("Escreva algo...")
             onEditingFinished: value => root.setOption(["quote", "text"], value)
         }
     }
