@@ -9,7 +9,8 @@
         "org.vinegarhq.Sober",
         "steam",
         "spotify",
-        "io.github.alucky.Elo"
+        "io.github.alucky.Elo",
+        "foot"
     ],
     "showOnHover": true
 }

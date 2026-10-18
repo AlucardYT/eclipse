@@ -36,4 +36,5 @@ return {
     -- Custom
     kbScreenshot               = "", -- Print abre a barra de captura (hypr-user.lua),
     kbRecord                   = "", -- Ctrl+Alt+R grava com som (hypr-user.lua),
+    kbEmoji                    = "", -- Super+. abre o seletor de emoji do shell (hypr-user.lua),
 }

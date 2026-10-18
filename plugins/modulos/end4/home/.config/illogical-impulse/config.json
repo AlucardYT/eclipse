@@ -123,10 +123,10 @@
                     "text": "te amo :3"
                 },
                 "showOnlyWhenLocked": false,
-                "style": "digital",
+                "style": "cookie",
                 "styleLocked": "cookie",
-                "x": 1464.88671875,
-                "y": 18.34765625
+                "x": 333.14453125,
+                "y": 385.80859375
             },
             "weather": {
                 "enable": false,

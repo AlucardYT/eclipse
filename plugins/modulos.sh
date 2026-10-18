@@ -14,9 +14,10 @@ MODULOS=(shell end4 cores hooks terminal cmatrix-clock cursor rgb-openrgb rgb-wa
 
 declare -A MOD_DESC MOD_PADRAO MOD_HOME MOD_ETC MOD_PACOTES MOD_SERVICOS MOD_EXTRA MOD_DEPS
 
-MOD_DESC[shell]="Shell Caelestia modificado (lock 2D, Nexus, dock, gravação, OSD por app)"
+MOD_DESC[shell]="Shell Caelestia modificado (lock 2D, Nexus, dock, gravação, OSD por app, teclado de emojis)"
 MOD_PADRAO[shell]=on
 MOD_HOME[shell]=".config/caelestia/shell.json .config/caelestia/extras.json .config/caelestia/dock.json .config/caelestia/cli.json .config/caelestia/hypr-user.lua .config/caelestia/hypr-vars.lua .config/caelestia/end4-binddesc.lua .local/bin/caelestia-sync .local/share/applications/caelestia-nexus.desktop"
+MOD_PACOTES[shell]="wtype"
 MOD_EXTRA[shell]="clona AlucardYT/caelestia-shell em ~/.config/quickshell/caelestia (branches main + upstream)"
 
 MOD_DESC[end4]="Relógio e cheatsheet do end-4 rodando junto do Caelestia"
@@ -32,9 +33,9 @@ MOD_HOME[cores]=".local/bin/caelestia-hooks .config/systemd/user/caelestia-hooks
 MOD_SERVICOS[cores]="caelestia-hooks.path"
 MOD_EXTRA[cores]="caelestia_tweaks.py + .pth no site-packages do usuário (python3 -m site --user-site)"
 
-MOD_DESC[hooks]="Hooks de cor: foot, MangoHud, Spotify, Prism, starship, fastfetch, cursor"
+MOD_DESC[hooks]="Hooks de cor: foot, MangoHud, Spotify, Prism, starship, fastfetch, cursor, Discord (system24)"
 MOD_PADRAO[hooks]=on
-MOD_HOME[hooks]=".config/caelestia/hooks.d"
+MOD_HOME[hooks]=".config/caelestia/hooks.d .config/caelestia/system24.template.css"
 MOD_DEPS[hooks]="cores"
 
 MOD_DESC[terminal]="Terminal: fish (saudação, repaint), starship estilo end-4, foot, fastfetch planeta"

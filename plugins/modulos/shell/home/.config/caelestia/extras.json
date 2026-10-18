@@ -1,7 +1,7 @@
 {
     "autostart": [
         {
-            "command": "\"$HOME/cryoscreen/cryoscreen-linux\" --background",
+            "command": "\"$HOME/Projetos/cryoscreen/cryoscreen-linux\" --background",
             "enabled": true,
             "name": "Cryoscreen"
         },
@@ -14,11 +14,6 @@
             "enabled": true,
             "id": "io.github.mroz59.Hermes",
             "name": "Hermes"
-        },
-        {
-            "enabled": true,
-            "id": "parsecd",
-            "name": "Parsec"
         },
         {
             "command": "tailscale up",

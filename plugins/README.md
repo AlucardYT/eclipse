@@ -5,8 +5,8 @@ As mods que fizemos no Caelestia (midnight-shell), separadas do backup pessoal (
 ## Instalar
 
 ```bash
-gh repo clone AlucardYT/caelestia-alucard ~/caelestia-alucard
-~/caelestia-alucard/install.sh
+gh repo clone AlucardYT/caelestia-alucard ~/Projetos/caelestia-alucard
+~/Projetos/caelestia-alucard/install.sh
 ```
 
 Sem git:
@@ -55,10 +55,10 @@ Observações do RGB:
 As mudanças nas mods vão para **este** repo, não para o `dotfiles`:
 
 ```bash
-~/caelestia-alucard/atualizar.sh
+~/Projetos/caelestia-alucard/atualizar.sh
 ```
 
-Copia do sistema para `modulos/<id>/`, faz commit + push daqui e do `caelestia-shell`. O `~/dotfiles/salvar.sh` já chama ele. Nos arquivos de texto a home vira `@HOME@`, e o instalador troca pela home de quem instala.
+Copia do sistema para `modulos/<id>/`, faz commit + push daqui e do `caelestia-shell`. O `~/Projetos/dotfiles/salvar.sh` já chama ele. Nos arquivos de texto a home vira `@HOME@`, e o instalador troca pela home de quem instala.
 
 Para mexer num módulo, edite `modulos.sh`: caminhos (`MOD_HOME`, `MOD_ETC`), pacotes, serviços e dependências. Passos especiais ficam em `pos_<id>` no `install.sh`.
 

@@ -103,6 +103,9 @@ hl.bind("SHIFT + Print", hl.dsp.exec_cmd("caelestia screenshot"), { description 
 -- Gravação simples já sai com o áudio do sistema
 hl.bind("CTRL + ALT + R", hl.dsp.exec_cmd("caelestia record -s"), { description = "Utilitários: Gravar tela com som" })
 
+-- Teclado de emojis (grade com abas, igual celular/Win+.): abre e fecha no mesmo atalho
+hl.bind("SUPER + Period", hl.dsp.global("caelestia:emojiKeyboard"), { description = "Shell: Teclado de emojis" })
+
 -- Nossos apps GTK (Cryoscreen, AULA F75, Attack Shark): vidro fosco igual ao Dolphin;
 -- o blur em si é pedido pelo próprio app (backdrop-filter no CSS da janela).
 -- O Elo cuida da translucidez sozinho (fundo do WebKit transparente).
