@@ -80,6 +80,7 @@ Item {
     readonly property bool shadowEnabled: Config.options.background.widgets.clock.cookie.shadow
     readonly property real shadowSize: Config.options.background.widgets.clock.cookie.shadowSize
     StyledDropShadow {
+        id: cookieShadow
         target: root.useSineCookie ? sineCookieLoader : roundedPolygonCookieLoader
         // Sem sombra: o DropShadow continua desenhando o cookie, só com a sombra transparente
         radius: root.shadowEnabled ? root.shadowSize : 0
@@ -87,13 +88,15 @@ Item {
         verticalOffset: root.shadowEnabled ? Math.round(root.shadowSize / 6) : 0
         color: root.shadowEnabled ? root.colShadow : "transparent"
 
-        RotationAnimation on rotation {
+        // Sombra cacheada + giro a ~30 fps: uma volta a cada 30 s não precisa de 144 fps,
+        // e animar a 144 fps deixava o Hyprland e a GPU redesenhando o fundo sem parar
+        cached: true
+        Timer {
             running: Config.options.background.widgets.clock.cookie.constantlyRotate
-            duration: 30000
-            easing.type: Easing.Linear
-            loops: Animation.Infinite
-            from: 360
-            to: 0
+            interval: 33
+            repeat: true
+            triggeredOnStart: true
+            onTriggered: cookieShadow.rotation = 360 - (Date.now() % 30000) / 30000 * 360
         }
     }
     Loader {

@@ -119,3 +119,14 @@ hl.window_rule({
     match = { class = "^io\\.github\\.alucky\\.Elo$", title = "^Tela do celular$" },
     float = true, center = true, opaque = true, no_blur = true, opacity = "1.0 override",
 })
+
+------------------------------------------------------------
+-- Desempenho
+------------------------------------------------------------
+
+hl.config({
+    render = {
+        new_render_scheduling = true, -- triple buffering quando a GPU tá ocupada: menos frame perdido
+        direct_scanout        = 2,    -- jogos em tela cheia pulam a composição
+    },
+})

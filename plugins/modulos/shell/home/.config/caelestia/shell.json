@@ -291,13 +291,14 @@
             "vesktop",
             "foot"
         ],
+        "clockFormat": "TwentyFourHour",
         "maxVolume": 1.15,
         "pipFollowFocus": true,
         "pipPaused": true,
         "pipPosition": "embaixo à direita",
         "smartScheme": true,
         "visualiserBars": 66,
-        "weatherLocation": ""
+        "weatherLocation": "-23.5441,-46.3046"
     },
     "sidebar": {
         "dragThreshold": 200,
