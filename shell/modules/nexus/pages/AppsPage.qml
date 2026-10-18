@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import Quickshell.Widgets
 import Caelestia
 import Caelestia.Config
@@ -19,11 +20,40 @@ PageBase {
 
     title: Tr.tr("Apps")
 
+    // padrão atual + apps que declaram suporte, por categoria (assets/scripts/apps_padrao.py)
+    property var tipos: ({})
+    readonly property string script: `${Quickshell.shellDir}/assets/scripts/apps_padrao.py`
+
+    function nomeApp(id: string): string {
+        if (!id)
+            return Tr.tr("Nenhum");
+        return DesktopEntries.applications.values.find(a => a.id === id)?.name ?? id;
+    }
+
+    function definirTipo(cat: string, app: DesktopEntry): void {
+        root.tipos = Object.assign({}, root.tipos, {
+            [cat]: Object.assign({}, root.tipos[cat], { padrao: app.id })
+        });
+        Quickshell.execDetached(["python3", root.script, "definir", cat, app.id]);
+    }
+
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
+
+        Process {
+            running: true
+            command: ["python3", root.script, "listar"]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    try {
+                        root.tipos = JSON.parse(text);
+                    } catch (e) {}
+                }
+            }
+        }
 
         // Default applications
         SectionHeader {
@@ -61,6 +91,42 @@ PageBase {
             onSelected: app => GlobalConfig.general.apps.explorer = app.command
         }
 
+        // Abrir arquivos por padrão (xdg mimeapps.list)
+        SectionHeader {
+            text: Tr.tr("Abrir por padrão")
+        }
+
+        Repeater {
+            id: tiposRep
+
+            model: [
+                { id: "navegador", icon: "language", label: Tr.trCtx("Navegador (links)", "default app category") },
+                { id: "imagem", icon: "image", label: Tr.trCtx("Imagens", "default app category") },
+                { id: "video", icon: "movie", label: Tr.trCtx("Vídeos", "default app category") },
+                { id: "musica", icon: "music_note", label: Tr.trCtx("Músicas", "default app category") },
+                { id: "texto", icon: "description", label: Tr.trCtx("Arquivos de texto", "default app category") },
+                { id: "codigo", icon: "code", label: Tr.trCtx("Códigos e scripts (HTML, JS, Python, shell…)", "default app category") },
+                { id: "pdf", icon: "picture_as_pdf", label: Tr.trCtx("PDF e e-books", "default app category") },
+                { id: "office", icon: "article", label: Tr.trCtx("Documentos e planilhas", "default app category") },
+                { id: "compactados", icon: "folder_zip", label: Tr.trCtx("Compactados (ZIP, RAR, 7z, tar…)", "default app category") },
+                { id: "torrent", icon: "download", label: Tr.trCtx("Torrents e magnet", "default app category") },
+                { id: "email", icon: "mail", label: Tr.trCtx("E-mail", "default app category") }
+            ]
+
+            DefaultRow {
+                required property var modelData
+                required property int index
+
+                first: index === 0
+                last: index === tiposRep.count - 1
+                icon: modelData.icon
+                label: modelData.label
+                status: root.nomeApp(root.tipos[modelData.id]?.padrao ?? "")
+                recomendados: root.tipos[modelData.id]?.suportam ?? []
+                onSelected: app => root.definirTipo(modelData.id, app)
+            }
+        }
+
         // Library
         SectionHeader {
             text: Tr.trCtx("Biblioteca", "app library")
@@ -80,6 +146,9 @@ PageBase {
         id: row
 
         readonly property int popupHeight: root.flickable.height - y + root.flickable.contentY - Tokens.padding.large - Tokens.padding.extraExtraLarge
+
+        // apps que declaram suporte ao tipo vêm primeiro; os outros ficam esmaecidos
+        property list<string> recomendados
 
         signal selected(app: DesktopEntry)
 
@@ -107,7 +176,8 @@ PageBase {
                 model: {
                     const apps = [...DesktopEntries.applications.values];
                     const favourited = new Set(apps.filter(a => Strings.testRegexList(GlobalConfig.launcher.favouriteApps, a.id)));
-                    return apps.sort((a, b) => (favourited.has(b) - favourited.has(a)) || a.name.localeCompare(b.name));
+                    const rec = new Set(row.recomendados);
+                    return apps.sort((a, b) => (rec.has(b.id) - rec.has(a.id)) || (favourited.has(b) - favourited.has(a)) || a.name.localeCompare(b.name));
                 }
 
                 delegate: StateLayer {
@@ -121,6 +191,7 @@ PageBase {
                     anchors.right: list.contentItem.right
                     implicitHeight: itemLayout.implicitHeight + itemLayout.anchors.margins * 2
                     radius: Tokens.rounding.small
+                    opacity: row.recomendados.length === 0 || row.recomendados.includes(modelData.id) ? 1 : 0.55
 
                     onClicked: {
                         row.popup.open = false;
