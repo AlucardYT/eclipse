@@ -151,7 +151,7 @@ MouseArea {
             if (isSearch) {
                 Quickshell.execDetached(["touch", "/tmp/caelestia-search.done"]);
             } else {
-                const action = root.editMode ? "--edit" : "--copy";
+                const action = root.editMode ? "--edit" : "--save";
                 if (circle) {
                     // recorte redondo: fundo transparente fora do círculo
                     const r = Math.min(w, h) / 2;
