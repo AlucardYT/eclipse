@@ -287,12 +287,17 @@
         "arpcSmallImage": "s",
         "arpcState": "ss",
         "arpcSteamAutoDetect": true,
+        "arpcTargetWindows": [
+            "vesktop",
+            "foot"
+        ],
         "maxVolume": 1.15,
         "pipFollowFocus": true,
         "pipPaused": true,
         "pipPosition": "embaixo à direita",
         "smartScheme": true,
-        "visualiserBars": 66
+        "visualiserBars": 66,
+        "weatherLocation": ""
     },
     "sidebar": {
         "dragThreshold": 200,
