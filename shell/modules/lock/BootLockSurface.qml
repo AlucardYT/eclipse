@@ -1077,9 +1077,9 @@ WlSessionLockSurface {
                 onConfirmed: SessionManager.logout()
             }
             PowerButton {
-                icon: "downloading"
-                label: Tr.tr("Hibernar")
-                onConfirmed: SessionManager.hibernate()
+                icon: "bedtime"
+                label: Tr.tr("Suspender")
+                onConfirmed: SessionManager.suspend()
             }
             PowerButton {
                 icon: "restart_alt"
@@ -1204,7 +1204,9 @@ WlSessionLockSurface {
         }
     }
 
-    component PowerButton: Rectangle {
+    // Item por fora (sem clip) segura a dica; o fundo com clip anima a largura.
+    // Antes a dica era filha do Row e virava mais um item dele, empurrando os botões.
+    component PowerButton: Item {
         id: pbtn
 
         property string icon
@@ -1214,22 +1216,70 @@ WlSessionLockSurface {
         signal confirmed
 
         implicitHeight: 46 * root.sc
-        implicitWidth: armed ? pRow.implicitWidth + 32 * root.sc : implicitHeight
-        radius: implicitHeight / 2
-        color: armed ? root.cAccent : pMouse.containsMouse ? root.cCardHi : root.cCard
-        border.width: 1
-        border.color: armed ? "transparent" : root.cBorder
-        clip: true
+        implicitWidth: bg.implicitWidth
 
-        Behavior on implicitWidth {
-            NumberAnimation {
-                duration: 220
-                easing.type: Easing.OutCubic
+        Rectangle {
+            id: bg
+
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            height: parent.implicitHeight
+            width: implicitWidth
+            implicitWidth: pbtn.armed ? pRow.implicitWidth + 32 * root.sc : height
+            radius: height / 2
+            color: pbtn.armed ? root.cAccent : pMouse.containsMouse ? root.cCardHi : root.cCard
+            border.width: 1
+            border.color: pbtn.armed ? "transparent" : root.cBorder
+            clip: true
+
+            Behavior on implicitWidth {
+                NumberAnimation {
+                    duration: 220
+                    easing.type: Easing.OutCubic
+                }
             }
-        }
-        Behavior on color {
-            ColorAnimation {
-                duration: 180
+            Behavior on color {
+                ColorAnimation {
+                    duration: 180
+                }
+            }
+
+            Row {
+                id: pRow
+
+                anchors.centerIn: parent
+                spacing: 6 * root.sc
+
+                MaterialIcon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: pbtn.icon
+                    color: pbtn.armed ? root.cOnAccent : root.cDim
+                    fontStyle: Tokens.font.icon.size(21 * root.sc).build()
+                }
+
+                StyledText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: pbtn.armed
+                    text: Tr.tr("%1?").arg(pbtn.label)
+                    color: root.cOnAccent
+                    font: Tokens.font.body.builders.medium.scale(root.sc).weight(Font.Medium).build()
+                }
+            }
+
+            MouseArea {
+                id: pMouse
+
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    if (pbtn.armed) {
+                        pbtn.armed = false;
+                        pbtn.confirmed();
+                    } else {
+                        pbtn.armed = true;
+                    }
+                }
             }
         }
 
@@ -1239,49 +1289,10 @@ WlSessionLockSurface {
             onTriggered: pbtn.armed = false
         }
 
-        Row {
-            id: pRow
-
-            anchors.centerIn: parent
-            spacing: 6 * root.sc
-
-            MaterialIcon {
-                anchors.verticalCenter: parent.verticalCenter
-                text: pbtn.icon
-                color: pbtn.armed ? root.cOnAccent : root.cDim
-                fontStyle: Tokens.font.icon.size(21 * root.sc).build()
-            }
-
-            StyledText {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: pbtn.armed
-                text: Tr.tr("%1?").arg(pbtn.label)
-                color: root.cOnAccent
-                font: Tokens.font.body.builders.medium.scale(root.sc).weight(Font.Medium).build()
-            }
-        }
-
-        MouseArea {
-            id: pMouse
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                if (pbtn.armed) {
-                    pbtn.armed = false;
-                    pbtn.confirmed();
-                } else {
-                    pbtn.armed = true;
-                }
-            }
-        }
-
         // dica com o nome ao passar o mouse
         StyledText {
-            parent: pbtn.parent
-            x: pbtn.x + pbtn.width / 2 - width / 2
-            y: pbtn.y - height - 8 * root.sc
+            x: bg.x + bg.width / 2 - width / 2
+            y: bg.y - height - 8 * root.sc
             text: pbtn.label
             color: root.cDim
             opacity: pMouse.containsMouse && !pbtn.armed ? 1 : 0
