@@ -96,22 +96,17 @@ PathView {
         readonly property string search: root.search.text.split(" ").slice(1).join(" ")
 
         values: {
+            const tab = contentList.currentWallpaperTab;
+            let walls = Wallpapers.grouped[tab] || [];
+            // Cor da bolinha ou da busca ("azul", "blue", "verde"...); senão busca pelo nome
+            const color = contentList.activeColor;
+            if (color)
+                return walls.filter(w => Wallpapers.colorFolderFor(w) === color);
             if (search) {
-                const allWalls = Wallpapers.query(search);
-                const targetCategory = contentList.currentWallpaperTab;
-                const baseDir = Paths.wallsdir;
-                if (targetCategory === "Main") {
-                    return allWalls.filter(w => w.parentDir === baseDir);
-                } else {
-                    return allWalls.filter(w => {
-                        let cat = w.parentDir.slice(baseDir.length + 1);
-                        if (cat.includes("/")) cat = cat.slice(0, cat.indexOf("/"));
-                        return cat === targetCategory;
-                    });
-                }
-            } else {
-                return Wallpapers.grouped[contentList.currentWallpaperTab] || [];
+                const paths = new Set(walls.map(w => w.path));
+                walls = Wallpapers.query(search).filter(w => paths.has(w.path));
             }
+            return walls;
         }
         onValuesChanged: {
             let idx = search ? 0 : values.findIndex(w => w.path === Wallpapers.actualCurrent);

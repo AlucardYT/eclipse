@@ -80,49 +80,41 @@ Searcher {
         return validVideoExtensions.includes(ext);
     }
 
-    readonly property var categories: {
-        let dummy = root.list;
-        const baseDir = Paths.wallsdir;
+    // Launcher: só duas abas. As pastas de cor do Main viram filtros (bolinhas) via colorFolders
+    readonly property var categories: ["Main", "Wallpaper Engine"]
+
+    readonly property var colorFolders: {
         let cats = [];
         for (let i = 0; i < root.list.length; i++) {
-            let p = root.list[i].parentDir;
-            if (p.includes("steamapps/workshop/content/431960")) {
-                let cat = "Wallpaper Engine";
-                if (!cats.includes(cat)) cats.push(cat);
-                continue;
-            }
-            if (p !== baseDir) {
-                let cat = p.slice(baseDir.length + 1);
-                if (cat.includes("/")) cat = cat.slice(0, cat.indexOf("/"));
-                if (!cats.includes(cat)) cats.push(cat);
-            }
+            const cat = root.colorFolderFor(root.list[i]);
+            if (cat && !cats.includes(cat))
+                cats.push(cat);
         }
-        return ["Main"].concat(cats.sort());
+        return cats.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
     }
 
     readonly property var grouped: {
-        let dummy = root.list;
-        const baseDir = Paths.wallsdir;
-        let grp = { "Main": [] };
+        let grp = { "Main": [], "Wallpaper Engine": [] };
         for (let i = 0; i < root.list.length; i++) {
-            let w = root.list[i];
-            let p = w.parentDir;
-            if (p.includes("steamapps/workshop/content/431960")) {
-                let cat = "Wallpaper Engine";
-                if (!grp[cat]) grp[cat] = [];
-                grp[cat].push(w);
-                continue;
-            }
-            if (p === baseDir) {
+            const w = root.list[i];
+            if (w.parentDir.includes("steamapps/workshop/content/431960"))
+                grp["Wallpaper Engine"].push(w);
+            else
                 grp["Main"].push(w);
-            } else {
-                let cat = p.slice(baseDir.length + 1);
-                if (cat.includes("/")) cat = cat.slice(0, cat.indexOf("/"));
-                if (!grp[cat]) grp[cat] = [];
-                grp[cat].push(w);
-            }
         }
         return grp;
+    }
+
+    // Pasta de primeiro nível dentro de wallsdir ("" se estiver na raiz ou for da Workshop)
+    function colorFolderFor(w: FileSystemEntry): string {
+        const baseDir = Paths.wallsdir;
+        const p = w.parentDir;
+        if (p.includes("steamapps/workshop/content/431960") || !p.startsWith(baseDir + "/"))
+            return "";
+        let cat = p.slice(baseDir.length + 1);
+        if (cat.includes("/"))
+            cat = cat.slice(0, cat.indexOf("/"));
+        return cat;
     }
 
     function getCategoryFor(w: FileSystemEntry): string {
@@ -374,6 +366,8 @@ Searcher {
 
     property alias weVolume: weAdapter.volume
     property alias weSilent: weAdapter.silent
+    property alias weAutomute: weAdapter.automute
+    property alias weFps: weAdapter.fps
     onWeVolumeChanged: weStore.writeAdapter()
     onWeSilentChanged: weStore.writeAdapter()
     
@@ -392,6 +386,11 @@ Searcher {
 
             property real volume: 0.15
             property bool silent: false
+            // o linux-wallpaperengine se cala sozinho quando outro app toca som
+            // (Discord/navegador abertos = wallpaper sempre mudo); false passa --noautomute
+            property bool automute: false
+            // limite de FPS do linux-wallpaperengine (o padrão dele é 30)
+            property int fps: 90
         }
     }
 

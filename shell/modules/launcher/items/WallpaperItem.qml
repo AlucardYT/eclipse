@@ -42,7 +42,7 @@ Item {
     }
 
     implicitWidth: image.width + Tokens.padding.medium * 2
-    implicitHeight: image.height + label.height + Tokens.spacing.extraSmall + Tokens.padding.large + Tokens.padding.medium
+    implicitHeight: image.height + (label.visible ? label.height + Tokens.spacing.extraSmall : 0) + Tokens.padding.large + Tokens.padding.medium
 
     Process {
         id: thumbGenerator
@@ -149,6 +149,8 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
 
         width: image.width - Tokens.padding.medium * 2
+        // Nome do arquivo fica oculto; só os do Wallpaper Engine mostram o título
+        visible: root.weProject !== null
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight
         renderType: Text.QtRendering

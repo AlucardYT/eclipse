@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
+import Quickshell
 import Caelestia
 import Caelestia.Config
 import Caelestia.I18n
@@ -26,8 +27,10 @@ Item {
         if (showWallpapers) {
             for (let category of Wallpapers.categories) {
                 let walls = Wallpapers.grouped[category] || [];
-                if (walls.some(w => w.path === Wallpapers.actualCurrent)) {
+                let cur = walls.find(w => w.path === Wallpapers.actualCurrent);
+                if (cur) {
                     currentWallpaperTab = category;
+                    currentColor = category === "Main" ? Wallpapers.colorFolderFor(cur) : "";
                     break;
                 }
             }
@@ -39,6 +42,53 @@ Item {
     readonly property var currentList: showWallpapers ? wallpaperList.item : (showWindowSwitcher ? windowSwitcherList.item : (showAnimations ? animationsList.item : (showKeybinds ? keybindsList.item : appList.item)))
 
     property string currentWallpaperTab: "Main"
+    property string currentColor: ""
+
+    // Nomes que a busca entende como cor (pasta em minúsculas → apelidos sem acento)
+    readonly property var colorAliases: ({
+        "black and white": ["preto e branco", "preto", "branco", "cinza", "black and white", "black", "white", "gray", "grey", "bw", "pb"],
+        "blue": ["azul", "blue"],
+        "orange": ["laranja", "orange"],
+        "red": ["vermelho", "red"],
+        "green": ["verde", "green"],
+        "pink": ["rosa", "pink"],
+        "purple": ["roxo", "lilas", "violeta", "purple"],
+        "yellow": ["amarelo", "yellow"]
+    })
+
+    // Texto digitado depois de ">wallpaper " (ex.: "azul")
+    readonly property string wallpaperQuery: showWallpapers ? search.text.split(" ").slice(1).join(" ").trim() : ""
+    // Pasta de cor que a busca escolheu ("" se o texto não for uma cor)
+    readonly property string searchColor: {
+        const q = wallpaperQuery.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        if (q.length < 2)
+            return "";
+        for (const folder of Wallpapers.colorFolders) {
+            const aliases = colorAliases[folder.toLowerCase()] ?? [folder.toLowerCase()];
+            if (aliases.some(a => a.startsWith(q)))
+                return folder;
+        }
+        return "";
+    }
+    // Cor efetiva: a da busca tem prioridade sobre a bolinha clicada
+    readonly property string activeColor: currentWallpaperTab === "Main" ? (searchColor || currentColor) : ""
+    // Buscar uma cor leva pra aba Main (os do Wallpaper Engine não têm pasta de cor)
+    onSearchColorChanged: {
+        if (searchColor)
+            currentWallpaperTab = "Main";
+    }
+
+    // Cor de cada bolinha (nome da pasta em minúsculas); pasta desconhecida fica cinza
+    readonly property var colorSwatches: ({
+        "black and white": "bw",
+        "blue": "#3b82f6",
+        "orange": "#f97316",
+        "red": "#ef4444",
+        "green": "#22c55e",
+        "pink": "#ec4899",
+        "purple": "#a855f7",
+        "yellow": "#eab308"
+    })
 
     readonly property var wallpaperTabs: {
         const res = [];
@@ -112,7 +162,7 @@ Item {
             PropertyChanges {
                 target: root
                 implicitWidth: Math.max(root.Tokens.sizes.launcher.itemWidth * 1.2, wallpaperList.implicitWidth)
-                implicitHeight: root.Tokens.sizes.launcher.wallpaperHeight + 56 // Extra space for color buttons
+                implicitHeight: root.Tokens.sizes.launcher.wallpaperHeight + 56 + wallpaperExtras.implicitHeight + Tokens.spacing.small
             }
             PropertyChanges {
                 target: wallpaperList
@@ -215,8 +265,8 @@ Item {
         id: wallpaperTabsWrapper
 
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Tokens.padding.medium
+        anchors.bottom: wallpaperExtras.top
+        anchors.bottomMargin: Tokens.spacing.small
         implicitWidth: Math.min(parent.width - Tokens.padding.large * 2, tabsRow.implicitWidth)
         implicitHeight: tabsRow.implicitHeight + indicator.implicitHeight + 5
 
@@ -294,7 +344,7 @@ Item {
                 anchors.topMargin: 5
 
                 property int currentIndex: Math.max(0, root.wallpaperTabs.findIndex(t => t.id === root.currentWallpaperTab))
-                property Item currentTab: tabsRepeater.itemAt(currentIndex)
+                property Item currentTab: tabsRepeater.count > 0 ? tabsRepeater.itemAt(currentIndex) : null
 
                 implicitWidth: currentTab ? currentTab.implicitWidth : 0
                 implicitHeight: 3
@@ -328,6 +378,111 @@ Item {
                 Behavior on implicitWidth {
                     Anim {}
                 }
+            }
+        }
+    }
+
+    // Embaixo das abas: bolinhas de cor (Main) ou botão da Oficina (Wallpaper Engine)
+    Item {
+        id: wallpaperExtras
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Tokens.padding.medium
+        implicitWidth: root.currentWallpaperTab === "Main" ? colorDots.implicitWidth : oficinaBtn.implicitWidth
+        implicitHeight: 36
+
+        visible: root.state === "wallpapers"
+
+        Row {
+            id: colorDots
+
+            anchors.centerIn: parent
+            spacing: Tokens.spacing.medium
+            visible: root.currentWallpaperTab === "Main"
+
+            Repeater {
+                model: [""].concat(Wallpapers.colorFolders)
+
+                delegate: Item {
+                    id: dot
+
+                    required property string modelData
+
+                    readonly property bool current: root.activeColor === modelData
+                    readonly property string swatch: modelData === "" ? "all" : (root.colorSwatches[modelData.toLowerCase()] ?? "#9ca3af")
+
+                    implicitWidth: 30
+                    implicitHeight: 30
+
+                    // anel da selecionada
+                    StyledRect {
+                        anchors.fill: parent
+                        radius: Tokens.rounding.full
+                        color: "transparent"
+                        border.width: 2
+                        border.color: dot.current ? Colours.palette.m3primary : "transparent"
+
+                        Behavior on border.color {
+                            CAnim {}
+                        }
+                    }
+
+                    StyledClippingRect {
+                        anchors.centerIn: parent
+                        implicitWidth: dot.current ? 20 : 22
+                        implicitHeight: implicitWidth
+                        radius: Tokens.rounding.full
+                        color: dot.swatch === "bw" ? "#111111" : (dot.swatch === "all" ? Colours.palette.m3surfaceContainerHighest : dot.swatch)
+                        border.width: 1
+                        border.color: Qt.alpha(Colours.palette.m3outline, 0.6)
+
+                        // metade branca da Black and White
+                        Rectangle {
+                            visible: dot.swatch === "bw"
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: parent.width / 2
+                            color: "#f5f5f5"
+                        }
+
+                        MaterialIcon {
+                            visible: dot.swatch === "all"
+                            anchors.centerIn: parent
+                            text: "apps"
+                            color: Colours.palette.m3onSurfaceVariant
+                            fontStyle: Tokens.font.icon.small
+                        }
+
+                        Behavior on implicitWidth {
+                            Anim {}
+                        }
+                    }
+
+                    StateLayer {
+                        anchors.fill: parent
+                        radius: Tokens.rounding.full
+                        color: Colours.palette.m3onSurface
+                        onClicked: root.currentColor = dot.current ? "" : dot.modelData
+                    }
+                }
+            }
+        }
+
+        IconTextButton {
+            id: oficinaBtn
+
+            anchors.centerIn: parent
+            visible: root.currentWallpaperTab === "Wallpaper Engine"
+            inactiveColour: Colours.palette.m3primaryContainer
+            inactiveOnColour: Colours.palette.m3onPrimaryContainer
+            verticalPadding: Tokens.padding.small
+            text: qsTr("Oficina")
+            icon: "storefront"
+            onClicked: {
+                root.screenState.launcher = false;
+                Quickshell.execDetached(["wallpaper-engine-gui", "--oficina"]);
             }
         }
     }
