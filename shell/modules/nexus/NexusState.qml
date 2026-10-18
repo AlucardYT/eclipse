@@ -9,6 +9,7 @@ QtObject {
     property int currentPageIdx
     property list<int> subPageIdxStack
     property bool searchOpen
+    property string searchText
     property bool justUnlockedDevMode: false
     property string targetScreen: ""
 
@@ -22,12 +23,28 @@ QtObject {
     property bool networkDetailsFromSaved
 
     signal close
+    signal clearSearch
     signal subPageOpened(idx: int)
     signal subPageClosed
 
     function openSubPage(idx: int): void {
         subPageIdxStack.push(idx);
         subPageOpened(idx);
+    }
+
+    // abre o resultado da busca: página p, subpágina s (0 = raiz da página)
+    function openSearchResult(p: int, s: int): void {
+        clearSearch();
+        if (p !== currentPageIdx) {
+            currentPageIdx = p;
+            if (s > 0)
+                subPageIdxStack = [s];
+            return;
+        }
+        while (subPageIdxStack.length > 0)
+            closeSubPage();
+        if (s > 0)
+            openSubPage(s);
     }
 
     function closeSubPage(): void {

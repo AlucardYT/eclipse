@@ -84,7 +84,6 @@ Item {
 
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: -Tokens.padding.extraLarge * 2
-                asynchronous: true
                 active: opacity > 0
                 opacity: 0
 
@@ -131,7 +130,7 @@ Item {
                 id: content
 
                 anchors.fill: parent
-                asynchronous: true
+                // síncrono: async espalhava a criação por vários frames e a aba levava ~1s pra aparecer
                 active: opacity > 0
 
                 sourceComponent: RowLayout {

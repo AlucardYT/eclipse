@@ -113,7 +113,7 @@ PageBase {
 
             IconTextButton {
                 icon: "image_search"
-                text: qsTr("Wallhaven")
+                text: qsTr("Konachan")
                 font: Tokens.font.body.large
                 isRound: true
                 shapeMorph: true

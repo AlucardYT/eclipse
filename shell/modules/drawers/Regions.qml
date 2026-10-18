@@ -41,6 +41,12 @@ Region {
     }
 
     R {
+        panel: root.panels.emojiKb
+        y: root.win.height - height
+        height: panel.height * (1 - root.panels.emojiKb.offsetScale) + root.borderThickness
+    }
+
+    R {
         panel: root.panels.dock
         y: root.win.height - height
         height: {

@@ -20,6 +20,7 @@ import "modules/overview"
 import "modules/lock"
 import QtQuick
 import "modules/polkit"
+import qs.modules.emojikb
 import Quickshell.Services.SystemTray
 
 ShellRoot {
@@ -68,4 +69,5 @@ ShellRoot {
     property var _gameModeInit: GameMode
     property var _pipInit: PipManager
     property var _systemTrayInit: SystemTray
+    property var _emojiKbInit: EmojiKb // registra o atalho Super+. e o IPC
 }

@@ -113,7 +113,7 @@ Item {
                         Keys.onReturnPressed: {
                             if (root.searchQuery.trim()) {
                                 root.isLoading = true;
-                                WallhavenSearcher.search(root.searchQuery);
+                                KonachanSearcher.search(root.searchQuery);
                             }
                         }
                     }
@@ -128,7 +128,7 @@ Item {
                         onClicked: {
                             if (root.searchQuery.trim()) {
                                 root.isLoading = true;
-                                WallhavenSearcher.searchRandom(root.searchQuery);
+                                KonachanSearcher.searchRandom(root.searchQuery);
                             }
                         }
                     }
@@ -138,7 +138,7 @@ Item {
                         onClicked: {
                             if (root.searchQuery.trim()) {
                                 root.isLoading = true;
-                                WallhavenSearcher.search(root.searchQuery);
+                                KonachanSearcher.search(root.searchQuery);
                             }
                         }
                     }
@@ -147,7 +147,7 @@ Item {
                 // Results header with pagination
                 RowLayout {
                     StyledText {
-                        text: root.currentResults.length > 0 ? qsTr("%1 wallpapers encontrados (página %2 de %3)").arg(root.currentResults.length).arg(WallhavenSearcher.currentPage).arg(WallhavenSearcher.lastPage) : qsTr("Nenhum resultado")
+                        text: root.currentResults.length > 0 ? qsTr("%1 wallpapers encontrados (página %2 de %3)").arg(root.currentResults.length).arg(KonachanSearcher.currentPage).arg(KonachanSearcher.lastPage) : qsTr("Nenhum resultado")
                         font: Tokens.font.body.small
                     }
 
@@ -157,10 +157,10 @@ Item {
 
                     TextButton {
                         text: qsTr("Carregar mais")
-                        visible: WallhavenSearcher.currentPage < WallhavenSearcher.lastPage && !root.isLoading && root.currentResults.length > 0
+                        visible: KonachanSearcher.currentPage < KonachanSearcher.lastPage && !root.isLoading && root.currentResults.length > 0
                         onClicked: {
                             root.isLoading = true;
-                            WallhavenSearcher.searchNextPage();
+                            KonachanSearcher.searchNextPage();
                         }
                     }
                 }
@@ -272,7 +272,7 @@ Item {
                     onClicked: {
                         const wallpaper = root.selectedWallpaper;
                         if (wallpaper)
-                            WallhavenSearcher.downloadWallpaper(wallpaper);
+                            KonachanSearcher.downloadWallpaper(wallpaper);
                     }
                 }
             }
@@ -294,7 +294,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         anchors.margins: Tokens.padding.large
-                        source: root.selectedWallpaper?.path || ""
+                        source: root.selectedWallpaper?.sample || root.selectedWallpaper?.path || ""
                         asynchronous: true
                         fillMode: Image.PreserveAspectFit
                     }
@@ -342,7 +342,7 @@ Item {
 
     Connections {
         function onSearchComplete(results, meta) {
-            if (WallhavenSearcher.currentPage > 1) {
+            if (KonachanSearcher.currentPage > 1) {
                 const merged = [...root.currentResults, ...results];
                 root.currentResults = merged;
             } else {
@@ -352,7 +352,7 @@ Item {
         }
 
         function onDownloadComplete(id, path) {
-            console.log("Wallhaven: Wallpaper saved to", path);
+            console.log("Konachan: Wallpaper saved to", path);
             if (root.selectedWallpaper && root.selectedWallpaper.id === id) {
                 Wallpapers.setWallpaper(path);
                 root.detailPanelOpen = false;
@@ -361,9 +361,9 @@ Item {
 
         function onDownloadFailed(id, error) {
             root.isLoading = false;
-            console.error("Wallhaven: Download failed", error);
+            console.error("Konachan: Download failed", error);
         }
 
-        target: WallhavenSearcher
+        target: KonachanSearcher
     }
 }

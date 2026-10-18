@@ -40,6 +40,32 @@ ColumnLayout {
             property: "searchOpen"
             value: searchField.text.length > 0
         }
+
+        Binding {
+            target: root.nState
+            property: "searchText"
+            value: searchField.text
+        }
+
+        Keys.onReturnPressed: navLocations.openFirstResult()
+        Keys.onEnterPressed: navLocations.openFirstResult()
+        Keys.onEscapePressed: event => {
+            if (searchField.text) {
+                searchField.text = "";
+                event.accepted = true;
+            } else {
+                event.accepted = false;
+            }
+        }
+
+        Connections {
+            function onClearSearch(): void {
+                searchField.text = "";
+                searchField.focus = false;
+            }
+
+            target: root.nState
+        }
     }
 
     MonitorTargetSelector {
@@ -49,6 +75,8 @@ ColumnLayout {
     }
 
     NavLocations {
+        id: navLocations
+
         z: 1
         Layout.fillWidth: true
         Layout.fillHeight: true

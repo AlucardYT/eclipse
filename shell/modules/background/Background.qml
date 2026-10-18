@@ -114,6 +114,13 @@ Variants {
                     } else {
                         cmd.push("--volume", Math.round(Wallpapers.weVolume * 100).toString());
                     }
+                    if (!Wallpapers.weAutomute)
+                        cmd.push("--noautomute");
+                    // Por padrão o WE pausa com QUALQUER janela em tela cheia, até em outro
+                    // workspace (Roblox em tela cheia no ws 1 = wallpaper preto/parado no resto).
+                    // Assim ele só pausa quando a janela em tela cheia é a que está em foco.
+                    cmd.push("--fullscreen-pause-only-active");
+                    cmd.push("--fps", Math.max(1, Wallpapers.weFps).toString());
                     cmd.push(weDir);
                     return cmd;
                 }

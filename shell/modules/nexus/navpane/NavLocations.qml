@@ -7,6 +7,7 @@ import qs.components
 import qs.components.containers
 import qs.services
 import qs.modules.nexus
+import "../SearchIndex.js" as SearchIndex
 
 VerticalFadeFlickable {
     id: root
@@ -18,10 +19,152 @@ VerticalFadeFlickable {
     fadeAmount: 0.06
     clip: true
     bottomMargin: Tokens.padding.large
-    contentHeight: content.implicitHeight
+    contentHeight: searching ? results.implicitHeight : content.implicitHeight
+
+    // busca: páginas (nome/descrição) + todos os textos das páginas (SearchIndex.js, gerado por
+    // utils/scripts/gerar-busca-nexus.py). Todas as palavras precisam aparecer, sem ligar pra acento.
+    readonly property bool searching: query.length > 0
+    readonly property string query: norm(nState.searchText.trim())
+    readonly property var searchResults: {
+        if (!searching)
+            return [];
+        const words = query.split(/\s+/);
+        const matches = t => words.every(w => t.includes(w));
+        const allowed = p => !PageRegistry.pages[p].developerOnly || GlobalConfig.general.developerMode;
+        const out = [];
+        for (let i = 0; i < PageRegistry.pages.length; i++) {
+            const page = PageRegistry.pages[i];
+            if (allowed(i) && matches(norm(page.label + " " + page.description)))
+                out.push({ p: i, s: 0, t: page.label, isPage: true });
+        }
+        for (const e of SearchIndex.entries) {
+            if (out.length >= 80)
+                break;
+            if (allowed(e.p) && matches(e.n))
+                out.push({ p: e.p, s: e.s, t: e.t, isPage: false });
+        }
+        return out;
+    }
+
+    function norm(t: string): string {
+        t = t.toLowerCase();
+        try {
+            return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        } catch (e) {
+            return t;
+        }
+    }
+
+    function openFirstResult(): void {
+        if (searchResults.length > 0)
+            nState.openSearchResult(searchResults[0].p, searchResults[0].s);
+    }
+
+    onSearchingChanged: contentY = 0
 
     TapHandler {
         onTapped: root.focus = true
+    }
+
+    ColumnLayout {
+        id: results
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        spacing: Tokens.spacing.extraSmall
+        visible: root.searching
+
+        StyledText {
+            Layout.fillWidth: true
+            Layout.topMargin: Tokens.padding.large
+            visible: root.searchResults.length === 0
+            horizontalAlignment: Text.AlignHCenter
+            text: qsTr("Nada encontrado")
+            color: Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.body.medium
+        }
+
+        Repeater {
+            model: root.searchResults
+
+            StyledRect {
+                id: result
+
+                required property var modelData
+                required property int index
+
+                readonly property var page: PageRegistry.pages[modelData.p]
+                readonly property bool isFirst: index === 0
+                readonly property bool isLast: index === root.searchResults.length - 1
+
+                Layout.fillWidth: true
+                implicitHeight: resultLayout.implicitHeight + Tokens.padding.large * 2
+                clip: true
+
+                color: Colours.layer(Colours.palette.m3surfaceContainerHigh, 2)
+                topLeftRadius: isFirst ? Tokens.rounding.extraLarge : Tokens.rounding.extraSmall
+                topRightRadius: topLeftRadius
+                bottomLeftRadius: isLast ? Tokens.rounding.extraLarge : Tokens.rounding.extraSmall
+                bottomRightRadius: bottomLeftRadius
+
+                StateLayer {
+                    anchors.fill: parent
+                    topLeftRadius: parent.topLeftRadius
+                    topRightRadius: parent.topRightRadius
+                    bottomLeftRadius: parent.bottomLeftRadius
+                    bottomRightRadius: parent.bottomRightRadius
+
+                    onClicked: root.nState.openSearchResult(result.modelData.p, result.modelData.s)
+                }
+
+                RowLayout {
+                    id: resultLayout
+
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.margins: Tokens.padding.large
+                    spacing: Tokens.spacing.medium
+
+                    StyledRect {
+                        implicitWidth: resultIcon.implicitHeight + Tokens.padding.small * 2
+                        implicitHeight: implicitWidth
+                        radius: Tokens.rounding.full
+                        color: result.modelData.isPage ? Colours.palette.m3primary : Colours.palette.m3secondaryContainer
+
+                        MaterialIcon {
+                            id: resultIcon
+
+                            anchors.centerIn: parent
+                            text: result.page.icon
+                            color: result.modelData.isPage ? Colours.palette.m3onPrimary : Colours.palette.m3onSecondaryContainer
+                            fontStyle: Tokens.font.icon.builders.medium.weight(Font.Medium).build()
+                            fill: result.page.noFill ? 0 : 1
+                        }
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: result.modelData.t
+                            font: Tokens.font.body.medium
+                            elide: Text.ElideRight
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: result.modelData.isPage ? result.page.description : result.page.label
+                            color: Colours.palette.m3onSurfaceVariant
+                            font: Tokens.font.label.small
+                            elide: Text.ElideRight
+                        }
+                    }
+                }
+            }
+        }
     }
 
     ColumnLayout {
@@ -29,6 +172,7 @@ VerticalFadeFlickable {
 
         anchors.left: parent.left
         anchors.right: parent.right
+        visible: !root.searching
         spacing: Tokens.spacing.extraSmall
 
         Repeater {

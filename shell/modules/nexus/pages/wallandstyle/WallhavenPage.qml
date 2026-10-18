@@ -4,7 +4,7 @@ import qs.modules.dashboard
 import qs.modules.nexus.common
 
 PageBase {
-    title: qsTr("Wallhaven")
+    title: qsTr("Konachan")
     isSubPage: true
     scrollable: false
 

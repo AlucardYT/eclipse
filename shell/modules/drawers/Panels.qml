@@ -14,6 +14,7 @@ import qs.modules.dock as Dock
 import qs.modules.bar.popouts as BarPopouts
 import qs.modules.utilities.toasts as Toasts
 import qs.modules.recordbar as RecordBar
+import qs.modules.emojikb as EmojiKb
 
 Item {
     id: root
@@ -37,6 +38,7 @@ Item {
     readonly property alias utilities: utilities
     readonly property alias toasts: toasts
     readonly property alias recordBar: recordBar
+    readonly property alias emojiKb: emojiKb
     readonly property alias sidebar: sidebar
     readonly property alias workspaceOverview: workspaceOverview
 
@@ -228,6 +230,16 @@ Item {
         screen: root.screen
         screenState: root.screenState
         panels: root
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+    }
+
+    EmojiKb.Wrapper {
+        id: emojiKb
+
+        screen: root.screen
+        screenState: root.screenState
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
