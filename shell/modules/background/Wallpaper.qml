@@ -24,6 +24,7 @@ Item {
 
     // Só cenas do Wallpaper Engine precisam do linux-wallpaperengine. Projetos do tipo
     // "video" tocam aqui dentro (VideoWallpaper), com a mesma transição dos estáticos.
+    readonly property int transitionMs: 500
     readonly property bool transitioning: !!current && current.maskRunning
 
     property var _weCache: ({})
@@ -237,7 +238,7 @@ Item {
 
         Timer {
             id: cleanupTimer
-            interval: (img.animsEnabled && root.completed) ? 2600 : (img.fadeMs + 20)
+            interval: (img.animsEnabled && root.completed) ? root.transitionMs + 100 : (img.fadeMs + 20)
             repeat: false
             onTriggered: img.state = "inactive"
         }
@@ -363,11 +364,6 @@ Item {
 
                 maskSource: maskLoader.item ? maskLoader.item.maskSource : null
 
-                shadowEnabled: img.needsMask && !img.isVideo
-                shadowColor: "black"
-                shadowBlur: 1.0
-                shadowVerticalOffset: 15
-                shadowHorizontalOffset: 5
 
                 saturation: (root.shouldRecolor && root.isDynamicMonochrome) ? -1 : 0
                 colorization: (root.shouldRecolor && !root.isDynamicMonochrome) ? (Config.background ? Config.background["wallpaperRecolorStrength"] : 0) : 0
@@ -511,14 +507,16 @@ Item {
             }
         }
 
-        Anim {
+        // Como no Caelestia-Live-Wallpapers-Integration: forma cresce em InOutCubic
+        // (começa e termina suave), sem sombra
+        NumberAnimation {
             id: maskAnim
             target: img
             property: "maskRadius"
             from: 0
             to: img.maxRadius
-            type: Anim.Emphasized
-            duration: 2500
+            duration: root.transitionMs
+            easing.type: Easing.InOutCubic
         }
     }
 }
