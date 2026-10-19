@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import Caelestia
 import Caelestia.Config
 import QtQuick.Effects
@@ -21,15 +22,61 @@ Item {
     property bool weActive: false
     property string weDir: ""
 
-    function checkWE(path: string): void {
-        if (!path) {
-            weActive = false;
-            return;
-        }
-        let dir = path.substring(0, path.lastIndexOf('/'));
-        let projJson = dir + "/project.json";
+    // Só cenas do Wallpaper Engine precisam do linux-wallpaperengine. Projetos do tipo
+    // "video" tocam aqui dentro (VideoWallpaper), com a mesma transição dos estáticos.
+    readonly property bool transitioning: !!current && current.maskRunning
+
+    property var _weCache: ({})
+    property var _coverRequested: ({})
+
+    function weProject(path: string): var {
+        if (!path)
+            return null;
+        const dir = path.substring(0, path.lastIndexOf('/'));
+        if (dir in _weCache)
+            return _weCache[dir];
+        let info = null;
+        const projJson = dir + "/project.json";
         if (CUtils.fileExists(projJson)) {
-            weDir = dir;
+            info = { dir: dir, video: "" };
+            try {
+                const json = JSON.parse(CUtils.readFile(projJson));
+                const file = json.file ? dir + "/" + json.file : "";
+                if (String(json.type || "").toLowerCase() === "video" && file && CUtils.fileExists(file))
+                    info.video = file;
+            } catch (e) {
+                console.warn("Wallpaper: project.json inválido:", projJson, e);
+            }
+        }
+        _weCache[dir] = info;
+        return info;
+    }
+
+    function weVideoFor(path: string): string {
+        const info = weProject(path);
+        return info ? info.video : "";
+    }
+
+    // Capa = quadro do wallpaper já renderizado no tamanho da tela (caelestia-we-capas).
+    // Cobre a troca no lugar da preview do projeto, que é pequena/quadrada e dá zoom.
+    function weCoverFor(path: string): string {
+        const info = weProject(path);
+        if (!info)
+            return "";
+        const cover = Paths.cache + "/wecovers/" + info.dir.substring(info.dir.lastIndexOf('/') + 1) + ".jpg";
+        if (CUtils.fileExists(cover))
+            return cover;
+        if (!_coverRequested[info.dir]) {
+            _coverRequested[info.dir] = true;
+            Quickshell.execDetached(["caelestia-we-capas", info.dir]);
+        }
+        return "";
+    }
+
+    function checkWE(path: string): void {
+        const info = weProject(path);
+        if (info && !info.video) {
+            weDir = info.dir;
             weActive = true;
         } else {
             weActive = false;
@@ -104,6 +151,8 @@ Item {
             prevLayer.state = "background";
         }
 
+        nextLayer.videoPath = weVideoFor(settledSource);
+        nextLayer.coverPath = weCoverFor(settledSource);
         nextLayer.path = settledSource;
         nextLayer.state = "active";
         root.current = nextLayer;
@@ -113,6 +162,8 @@ Item {
         if (source) {
             checkWE(source);
             settledSource = source;
+            one.videoPath = weVideoFor(settledSource);
+            one.coverPath = weCoverFor(settledSource);
             one.path = settledSource;
             one.state = "active";
             root.current = one;
@@ -142,10 +193,25 @@ Item {
         id: img
 
         property string path: ""
+        // Vídeo de um projeto do Wallpaper Engine; `path` continua sendo a preview dele
+        property string videoPath: ""
+        property string coverPath: ""
         state: "inactive"
 
-        readonly property bool isGif: img.verifiedPath.toLowerCase().endsWith(".gif")
-        readonly property bool isVideo: Wallpapers.isVideo(path)
+        readonly property bool isWeVideo: videoPath !== ""
+        readonly property bool isGif: !isWeVideo && !coverPath && img.verifiedPath.toLowerCase().endsWith(".gif")
+        readonly property bool isVideo: isWeVideo || Wallpapers.isVideo(path)
+        readonly property string playbackPath: videoPath || verifiedPath
+        readonly property bool maskRunning: maskAnim.running
+        // Vídeo do WE segue a regra do WE: só pausa com tela cheia em foco (ou pausa manual)
+        readonly property bool shouldPause: {
+            if (!isWeVideo)
+                return WallpaperPauser.paused;
+            if (WallpaperPauser.manualPause || WallpaperPauser.cfgVideoPaused)
+                return true;
+            const t = Hypr.activeToplevel;
+            return !!(t && t.lastIpcObject && t.lastIpcObject.fullscreen && t.monitor && root.screen && t.monitor.name === root.screen.name);
+        }
         readonly property bool animsEnabled: !!Wallpapers.enableAnimation
         readonly property string verifiedPath: path || ""
         readonly property int fadeMs: 400
@@ -153,6 +219,18 @@ Item {
         property bool renderActive: false
 
         readonly property bool isPlayerPlaying: !!(videoChannelLoader.item && videoChannelLoader.item["playing"])
+        // Fica true no primeiro play: a miniatura some (com fade) e não volta ao pausar
+        property bool videoStarted: false
+        onIsPlayerPlayingChanged: if (isPlayerPlaying) videoStartTimer.restart()
+        onPlaybackPathChanged: videoStarted = false
+        onRenderActiveChanged: if (!renderActive) videoStarted = false
+
+        // "playing" chega um pouco antes do primeiro quadro na tela
+        Timer {
+            id: videoStartTimer
+            interval: 120
+            onTriggered: img.videoStarted = img.isPlayerPlaying || img.videoStarted
+        }
 
         anchors.fill: parent
         opacity: 0
@@ -278,7 +356,6 @@ Item {
         Item {
             id: contentItem
             anchors.fill: parent
-            opacity: root.weActive ? 0 : 1
 
             layer.enabled: img.needsMask || (root.shouldRecolor && img.renderActive)
             layer.effect: MultiEffect {
@@ -345,6 +422,10 @@ Item {
                 source: {
                     if (!img.verifiedPath)
                         return "";
+                    if (img.coverPath)
+                        return img.coverPath;
+                    if (img.isWeVideo)
+                        return img.verifiedPath;
                     if (img.isVideo) {
                         const thumb = Wallpapers.getWallpaperThumb(img.verifiedPath, Wallpapers.cacheBuster);
                         return typeof thumb === "string" ? thumb : "";
@@ -352,11 +433,11 @@ Item {
                     return img.verifiedPath;
                 }
 
-                visible: (!img.isVideo && !img.isGif) || (img.isVideo && !img.isPlayerPlaying && videoChannelLoader.status !== Loader.Ready)
+                visible: (!img.isVideo && !img.isGif) || (img.isVideo && videoChannelLoader.opacity < 1)
                 asynchronous: true
 
                 onStatusChanged: {
-                    if (status === Image.Ready && !img.isVideo && !img.isGif && img.verifiedPath === root.settledSource)
+                    if (status === Image.Ready && !img.isGif && img.verifiedPath === root.settledSource && (!img.isVideo || img.isWeVideo))
                         root.current = img;
                 }
             }
@@ -368,13 +449,21 @@ Item {
 
                 active: img.isVideo && img.verifiedPath !== "" && img.renderActive
                 source: "VideoWallpaper.qml"
+                opacity: img.videoStarted ? 1 : 0
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 450
+                        easing.type: Easing.OutCubic
+                    }
+                }
 
                 Timer {
                     id: resumeTimer
                     interval: 150
                     repeat: false
                     onTriggered: {
-                        if (videoChannelLoader.item && img.isVideo && !WallpaperPauser.paused && img.state === "active") {
+                        if (videoChannelLoader.item && img.isVideo && !img.shouldPause && img.state === "active") {
                             videoChannelLoader.item["stop"]();
                             videoChannelLoader.item["play"]();
                         }
@@ -382,13 +471,12 @@ Item {
                 }
 
                 Connections {
-                    target: WallpaperPauser
-                    ignoreUnknownSignals: true
+                    target: img
                     enabled: img.isVideo && videoChannelLoader.active
 
-                    function onPausedChanged() {
+                    function onShouldPauseChanged() {
                         if (videoChannelLoader.item && img.isVideo) {
-                            if (WallpaperPauser.paused) {
+                            if (img.shouldPause) {
                                 resumeTimer.stop();
                                 videoChannelLoader.item["pause"]();
                             } else {
@@ -400,10 +488,24 @@ Item {
                     }
                 }
 
+                // Som só para vídeo do WE, com o volume/mudo do wallpaper-engine.json
+                Binding {
+                    when: videoChannelLoader.item !== null
+                    target: videoChannelLoader.item
+                    property: "audioMuted"
+                    value: !img.isWeVideo || Wallpapers.weSilent || img.state !== "active"
+                }
+                Binding {
+                    when: videoChannelLoader.item !== null
+                    target: videoChannelLoader.item
+                    property: "audioVolume"
+                    value: Wallpapers.weVolume
+                }
+
                 onLoaded: {
-                    if (item && img.verifiedPath !== "") {
-                        item.videoSource = root.toFileUrl(img.verifiedPath);
-                        item.autoStart = !WallpaperPauser.paused;
+                    if (item && img.playbackPath !== "") {
+                        item.videoSource = root.toFileUrl(img.playbackPath);
+                        item.autoStart = !img.shouldPause;
                     }
                 }
             }

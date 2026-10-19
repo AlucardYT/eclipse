@@ -6,6 +6,8 @@ Item {
 
     property url videoSource
     property bool autoStart: true
+    property bool audioMuted: true
+    property real audioVolume: 1
 
     // Expose active player state
     property alias playbackState: root._activePlaybackState
@@ -49,6 +51,16 @@ Item {
 
     anchors.fill: parent
 
+    AudioOutput {
+        id: audioA
+        volume: root.audioVolume
+    }
+
+    AudioOutput {
+        id: audioB
+        volume: root.audioVolume
+    }
+
     // ── Player A ──
 
     VideoOutput {
@@ -62,7 +74,7 @@ Item {
         id: playerA
 
         videoOutput: outputA
-        audioOutput: null
+        audioOutput: root.audioMuted ? null : audioA
         loops: MediaPlayer.Infinite
         autoPlay: false
 
@@ -112,7 +124,7 @@ Item {
         id: playerB
 
         videoOutput: outputB
-        audioOutput: null
+        audioOutput: root.audioMuted ? null : audioB
         loops: MediaPlayer.Infinite
         autoPlay: false
 

@@ -21,8 +21,11 @@ Variants {
         screen: modelData
         name: "background"
         WlrLayershell.exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: (contentItem.Config.background.wallpaperEnabled && !(wallpaper.item && wallpaper.item.weActive)) ? WlrLayer.Background : WlrLayer.Bottom
-        color: contentItem.Config.background.wallpaperEnabled && !(wallpaper.item && wallpaper.item.weActive) ? "black" : "transparent"
+        // O linux-wallpaperengine fica na mesma camada, logo abaixo desta janela (layer rule
+        // "order" no hypr-user.lua): com a capa opaca o shell cobre a troca enquanto o WE sobe.
+        readonly property bool weLayer: (wallpaper.item && wallpaper.item.weActive) || weProc.running
+        WlrLayershell.layer: contentItem.Config.background.wallpaperEnabled ? WlrLayer.Background : WlrLayer.Bottom
+        color: contentItem.Config.background.wallpaperEnabled && !weLayer ? "black" : "transparent"
         surfaceFormat.opaque: false
         // Sem área de clique: nada aqui é interativo. Com wallpaper animado esta janela
         // sobe para a camada Bottom, por cima do relógio do end-4, e engolia os cliques.
@@ -51,11 +54,14 @@ Variants {
 
                 anchors.fill: parent
                 active: Config.background.wallpaperEnabled
-                opacity: (item && item.weActive) || ShellExtras.bootHold ? 0 : 1
+                // A preview cobre o WE enquanto ele sobe; só some quando ele já desenha
+                // e a transição de forma terminou. Volta a cobrir antes de matar o WE.
+                readonly property bool uncover: !!item && item.weActive && !item.transitioning && weProc.showing && weProc.current
+                opacity: uncover || ShellExtras.bootHold ? 0 : 1
 
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: 600
+                        duration: wallpaper.uncover ? 700 : 220
                         easing.type: Easing.OutCubic
                     }
                 }
@@ -71,6 +77,48 @@ Variants {
                 onTriggered: weProc.apply()
             }
 
+            // O layer do WE aparece ~0,6 s antes do primeiro quadro e ele não avisa quando
+            // começa a desenhar: espera o layer existir e a saída dele ficar quieta.
+            Timer {
+                id: weReadyTimer
+                interval: 150
+                repeat: true
+                onTriggered: {
+                    const now = Date.now();
+                    if (now - weProc.startedAt > 10000) {
+                        weProc.showing = true;
+                    } else if (weProc.mappedAt === 0) {
+                        if (!weLayersProc.running)
+                            weLayersProc.running = true;
+                    } else if (now - weProc.mappedAt > 900 && now - weProc.lastOutputAt > 400) {
+                        weProc.showing = true;
+                    }
+                    if (weProc.showing)
+                        stop();
+                }
+            }
+
+            Process {
+                id: weLayersProc
+                command: ["hyprctl", "layers", "-j"]
+                stdout: StdioCollector {
+                    onStreamFinished: {
+                        if (!weProc.running || weProc.mappedAt !== 0)
+                            return;
+                        try {
+                            const pid = weProc.processId;
+                            const mons = JSON.parse(text);
+                            for (const m of Object.values(mons))
+                                for (const lv of Object.values(m.levels))
+                                    if (lv.some(l => l.pid === pid)) {
+                                        weProc.mappedAt = Date.now();
+                                        return;
+                                    }
+                        } catch (e) {}
+                    }
+                }
+            }
+
             Process {
                 id: weProc
                 property string weDir: wallpaper.item ? wallpaper.item.weDir : ""
@@ -81,6 +129,30 @@ Variants {
                 property string runningCommand: ""
                 // Comando que fechou sozinho (wallpaper incompatível): não tenta de novo em loop
                 property string failedCommand: ""
+                // WE já está desenhando (a capa pode sumir)
+                property bool showing: false
+                property real startedAt: 0
+                property real mappedAt: 0
+                property real lastOutputAt: 0
+                readonly property bool current: running && JSON.stringify(command) === runningCommand
+
+                onRunningChanged: {
+                    showing = false;
+                    mappedAt = 0;
+                    if (running) {
+                        startedAt = lastOutputAt = Date.now();
+                        weReadyTimer.restart();
+                    } else {
+                        weReadyTimer.stop();
+                    }
+                }
+
+                stdout: SplitParser {
+                    onRead: weProc.lastOutputAt = Date.now()
+                }
+                stderr: SplitParser {
+                    onRead: weProc.lastOutputAt = Date.now()
+                }
 
                 // Mudar o command de um Process rodando não reinicia ele. Trocas rápidas
                 // (rolando a lista de wallpapers) são agrupadas pelo timer.
@@ -89,6 +161,11 @@ Variants {
                     const cmd = JSON.stringify(command);
                     if (running) {
                         if (wanted && cmd === runningCommand) return;
+                        // Espera a capa voltar antes de matar, senão pisca preto
+                        if (wallpaper.active && !ShellExtras.bootHold && wallpaper.opacity < 0.99) {
+                            weSyncTimer.restart();
+                            return;
+                        }
                         stopping = true;
                         running = false;
                     } else if (wanted && cmd !== failedCommand) {
