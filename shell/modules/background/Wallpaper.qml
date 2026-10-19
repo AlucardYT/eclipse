@@ -26,7 +26,7 @@ Item {
     // "video" tocam aqui dentro (VideoWallpaper), com a mesma transição dos estáticos.
     // Troca = crossfade (como no Caelestia-Live-Wallpapers-Integration). A forma
     // (mask) continua no código, desligada em useMask.
-    readonly property int transitionMs: 450
+    readonly property int transitionMs: 250
     readonly property bool useMask: false
     readonly property bool transitioning: !!current && current.revealing
 
@@ -218,7 +218,8 @@ Item {
             property: "reveal"
             to: 1
             duration: root.transitionMs
-            easing.type: Easing.InOutCubic
+            // Medido no vídeo de referência: ~250 ms, sobe rápido e freia no fim
+            easing.type: Easing.OutCubic
         }
 
         function startReveal(): void {
