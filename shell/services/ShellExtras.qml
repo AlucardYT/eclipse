@@ -65,7 +65,7 @@ Singleton {
             property bool eloShareButton: true
             property bool eloMirrorButton: true
             property bool eloOpenButton: true
-            property bool eloWallpaper: true
+            property bool eloWallpaper: false
             property bool weatherHourlyCollapsed: false
         }
     }

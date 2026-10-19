@@ -415,7 +415,7 @@ PageBase {
             first: true
             Layout.fillWidth: true
             text: Tr.tr("Papel de parede do celular")
-            subtext: Tr.tr("Mostrar o fundo de tela do celular no cartão")
+            subtext: Tr.tr("No desenho do celular, em vez do degradê com as cores do tema")
             checked: ShellExtras.eloWallpaper
             onToggled: ShellExtras.eloWallpaper = checked
         }

@@ -53,30 +53,87 @@ Item {
                 anchors.margins: Tokens.padding.large
                 spacing: Tokens.spacing.large
 
-                // Papel de parede do celular (ou o ícone)
-                StyledClippingRect {
-                    implicitWidth: 64
-                    implicitHeight: 112
-                    radius: Tokens.rounding.medium
-                    color: Colours.tPalette.m3surfaceContainerHigh
-
-                    MaterialIcon {
-                        anchors.centerIn: parent
-                        visible: !wall.visible
-                        text: Elo.connected ? "smartphone" : "mobile_off"
-                        color: Colours.palette.m3onSurfaceVariant
-                        fontStyle: Tokens.font.icon.builders.extraLarge.scale(1.4).build()
+                // Desenho do celular como no app do Elo: moldura escura e tela em degradê
+                // (cor primária → terciária); com a opção ligada, o papel de parede do celular
+                Rectangle {
+                    implicitWidth: 66
+                    implicitHeight: 128
+                    radius: 17
+                    gradient: Gradient {
+                        orientation: Gradient.Vertical
+                        GradientStop { position: 0; color: "#3a3f4a" }
+                        GradientStop { position: 1; color: "#15171c" }
                     }
+                    border.width: 1
+                    border.color: Qt.rgba(1, 1, 1, 0.08)
 
-                    Image {
-                        id: wall
+                    StyledClippingRect {
+                        id: screen
+
+                        readonly property bool on: Elo.connected
+                        readonly property bool showWall: ShellExtras.eloWallpaper && on && wall.status === Image.Ready
 
                         anchors.fill: parent
-                        visible: ShellExtras.eloWallpaper && Elo.connected && Elo.wallpaper !== "" && status === Image.Ready
-                        source: ShellExtras.eloWallpaper && Elo.wallpaper ? `file://${Elo.wallpaper}` : ""
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        sourceSize.width: 128
+                        anchors.margins: 4
+                        radius: 13
+                        color: "#0b0c0e"
+
+                        Rectangle {
+                            anchors.fill: parent
+                            visible: screen.on && !screen.showWall
+                            gradient: Gradient {
+                                orientation: Gradient.Vertical
+                                GradientStop {
+                                    position: 0
+                                    color: Qt.rgba(Colours.palette.m3primary.r * 0.75, Colours.palette.m3primary.g * 0.75, Colours.palette.m3primary.b * 0.75, 1)
+                                }
+                                GradientStop {
+                                    position: 1
+                                    color: Qt.rgba(Colours.palette.m3tertiary.r * 0.55, Colours.palette.m3tertiary.g * 0.55, Colours.palette.m3tertiary.b * 0.55, 1)
+                                }
+                            }
+                        }
+
+                        Image {
+                            id: wall
+
+                            anchors.fill: parent
+                            visible: screen.showWall
+                            source: ShellExtras.eloWallpaper && Elo.wallpaper ? `file://${Elo.wallpaper}` : ""
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            sourceSize.width: 128
+                        }
+
+                        // câmera
+                        Rectangle {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: 5
+                            width: 7
+                            height: 7
+                            radius: 4
+                            color: "black"
+                        }
+
+                        Column {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: 18
+                            opacity: screen.on ? 1 : 0.25
+
+                            StyledText {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: Qt.formatTime(Time.date, "HH:mm")
+                                color: screen.on ? "white" : "#555555"
+                                font: Tokens.font.title.builders.medium.weight(Font.DemiBold).build()
+                            }
+
+                            StyledText {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: Time.date.toLocaleDateString(Tr.locale, "ddd, d")
+                                color: screen.on ? Qt.rgba(1, 1, 1, 0.85) : "#555555"
+                                font.pointSize: 6
+                            }
+                        }
                     }
                 }
 
