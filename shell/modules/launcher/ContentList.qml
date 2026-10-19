@@ -10,6 +10,7 @@ import qs.components
 import qs.components.controls
 import qs.services
 import qs.utils
+import Quickshell.Io
 import qs.i18n
 
 Item {
@@ -24,17 +25,11 @@ Item {
     required property int rounding
 
     readonly property bool showWallpapers: search.text.startsWith(`${GlobalConfig.launcher.actionPrefix}wallpaper `) || search.text === `${GlobalConfig.launcher.actionPrefix}wallpaper`
+    // Abre sempre em "Todos", com o wallpaper atual no centro do carrossel
     onShowWallpapersChanged: {
         if (showWallpapers) {
-            for (let category of Wallpapers.categories) {
-                let walls = Wallpapers.grouped[category] || [];
-                let cur = walls.find(w => w.path === Wallpapers.actualCurrent);
-                if (cur) {
-                    currentWallpaperTab = category;
-                    currentColor = category === "Main" ? Wallpapers.colorFolderFor(cur) : "";
-                    break;
-                }
-            }
+            currentWallpaperTab = "Todos";
+            currentColor = "";
         }
     }
     readonly property bool showWindowSwitcher: search.text.startsWith(`${GlobalConfig.launcher.actionPrefix}windows `) || search.text === `${GlobalConfig.launcher.actionPrefix}windows`
@@ -42,8 +37,54 @@ Item {
     readonly property bool showAnimations: search.text.startsWith(`${GlobalConfig.launcher.actionPrefix}animations `) || search.text === `${GlobalConfig.launcher.actionPrefix}animations`
     readonly property var currentList: showWallpapers ? wallpaperList.item : (showWindowSwitcher ? windowSwitcherList.item : (showAnimations ? animationsList.item : (showKeybinds ? keybindsList.item : appList.item)))
 
-    property string currentWallpaperTab: "Main"
+    // "Todos" | "Main" (estáticos, pastas de cor) | "Wallpaper Engine" (animados)
+    property string currentWallpaperTab: "Todos"
     property string currentColor: ""
+    readonly property var wallpaperModes: ["Todos", "Main", "Wallpaper Engine"]
+
+    function cycleWallpaperMode(step: int): void {
+        const i = wallpaperModes.indexOf(currentWallpaperTab);
+        currentWallpaperTab = wallpaperModes[(i + step + wallpaperModes.length) % wallpaperModes.length];
+    }
+
+    // Cor escolhida na barra; os do Wallpaper Engine não têm pasta de cor, então sai dessa aba
+    function selectColor(folder: string): void {
+        currentColor = currentColor === folder ? "" : folder;
+        if (currentColor && currentWallpaperTab === "Wallpaper Engine")
+            currentWallpaperTab = "Main";
+    }
+
+    function cycleColor(): void {
+        const opts = [""].concat(Wallpapers.colorFolders);
+        currentColor = opts[(opts.indexOf(currentColor) + 1) % opts.length];
+        if (currentColor && currentWallpaperTab === "Wallpaper Engine")
+            currentWallpaperTab = "Main";
+    }
+
+    property real lastRandomTime: 0
+
+    function randomWallpaper(): void {
+        const list = wallpaperList.item;
+        const now = Date.now();
+        if (!list || list.count < 2 || now - lastRandomTime < 80)
+            return;
+        lastRandomTime = now;
+        let idx = list.currentIndex;
+        while (idx === list.currentIndex)
+            idx = Math.floor(Math.random() * list.count);
+        list.currentIndex = idx;
+    }
+
+    // Atualizar = gera as capas que faltam do Wallpaper Engine (a lista já se atualiza sozinha)
+    function refreshWallpapers(): void {
+        if (!refreshProc.running)
+            refreshProc.running = true;
+    }
+
+    Process {
+        id: refreshProc
+        command: ["caelestia-we-capas"]
+    }
 
     // Nomes que a busca entende como cor (pasta em minúsculas → apelidos sem acento)
     readonly property var colorAliases: ({
@@ -72,10 +113,10 @@ Item {
         return "";
     }
     // Cor efetiva: a da busca tem prioridade sobre a bolinha clicada
-    readonly property string activeColor: currentWallpaperTab === "Main" ? (searchColor || currentColor) : ""
-    // Buscar uma cor leva pra aba Main (os do Wallpaper Engine não têm pasta de cor)
+    readonly property string activeColor: currentWallpaperTab !== "Wallpaper Engine" ? (searchColor || currentColor) : ""
+    // Buscar uma cor sai da aba do Wallpaper Engine (eles não têm pasta de cor)
     onSearchColorChanged: {
-        if (searchColor)
+        if (searchColor && currentWallpaperTab === "Wallpaper Engine")
             currentWallpaperTab = "Main";
     }
 
@@ -91,13 +132,6 @@ Item {
         "yellow": "#eab308"
     })
 
-    readonly property var wallpaperTabs: {
-        const res = [];
-        for (let dir of Wallpapers.categories) {
-            res.push({ id: dir, text: dir });
-        }
-        return res;
-    }
     property string animState: showAnimations ? "animations" : (showWindowSwitcher ? "windowSwitcher" : (showKeybinds ? "keybinds" : (showWallpapers ? "wallpapers" : "apps")))
 
     anchors.horizontalCenter: parent.horizontalCenter
@@ -162,8 +196,9 @@ Item {
 
             PropertyChanges {
                 target: root
-                implicitWidth: Math.max(root.Tokens.sizes.launcher.itemWidth * 1.2, wallpaperList.implicitWidth)
-                implicitHeight: root.Tokens.sizes.launcher.wallpaperHeight + 56 + wallpaperExtras.implicitHeight + Tokens.spacing.small
+                implicitWidth: Math.max(root.Tokens.sizes.launcher.itemWidth * 1.2, wallpaperList.implicitWidth, wallpaperFilterBar.implicitWidth + root.padding * 2, wallpaperChips.implicitWidth + root.padding * 2)
+                // + spacing.large: espaço pro título do card central (Wallpaper Engine) não encostar nos botões
+                implicitHeight: wallpaperFilterBar.implicitHeight + Tokens.spacing.small + root.Tokens.sizes.launcher.wallpaperHeight + Tokens.spacing.large + wallpaperChips.implicitHeight + Tokens.spacing.small + Tokens.padding.medium
             }
             PropertyChanges {
                 target: wallpaperList
@@ -247,7 +282,8 @@ Item {
         active: false
         visible: active
 
-        anchors.top: parent.top
+        anchors.top: wallpaperFilterBar.bottom
+        anchors.topMargin: Tokens.spacing.small
         anchors.horizontalCenter: parent.horizontalCenter
         height: root.Tokens.sizes.launcher.wallpaperHeight
 
@@ -262,228 +298,237 @@ Item {
         }
     }
 
-    Item {
-        id: wallpaperTabsWrapper
+    // Barra de cima (como no Caelestia-Live-Wallpapers-Integration): pasta de cor ativa,
+    // bolinhas das pastas de cor e atalho pra Oficina
+    StyledRect {
+        id: wallpaperFilterBar
 
+        anchors.top: parent.top
+        anchors.topMargin: Tokens.padding.medium
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: wallpaperExtras.top
-        anchors.bottomMargin: Tokens.spacing.small
-        implicitWidth: Math.min(parent.width - Tokens.padding.large * 2, tabsRow.implicitWidth)
-        implicitHeight: tabsRow.implicitHeight + indicator.implicitHeight + 5
-
         visible: root.state === "wallpapers"
 
-        Flickable {
-            id: tabsFlickable
-            anchors.fill: parent
-            contentWidth: tabsRow.implicitWidth
-            contentHeight: parent.height
-            flickableDirection: Flickable.HorizontalFlick
-            clip: true
-            
-            ScrollBar.horizontal: StyledScrollBar {
-                flickable: tabsFlickable
-                active: tabsFlickable.moving || tabsFlickable.dragging
+        color: Qt.alpha(Colours.palette.m3surfaceContainerHigh, 0.9)
+        radius: Tokens.rounding.large
+        implicitWidth: filterRow.implicitWidth + Tokens.padding.medium * 2
+        implicitHeight: 38
+
+        Row {
+            id: filterRow
+
+            anchors.centerIn: parent
+            spacing: Tokens.spacing.medium
+
+            // Pasta ativa (clique limpa)
+            StyledRect {
+                id: activeBadge
+
+                readonly property bool on: root.activeColor !== ""
+
+                anchors.verticalCenter: parent.verticalCenter
+                color: on ? Colours.palette.m3secondaryContainer : "transparent"
+                radius: Tokens.rounding.medium
+                implicitWidth: badgeRow.implicitWidth + (on ? Tokens.padding.medium : Tokens.padding.small)
+                implicitHeight: 26
+
+                Row {
+                    id: badgeRow
+
+                    anchors.centerIn: parent
+                    spacing: Tokens.spacing.extraSmall
+
+                    MaterialIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "palette"
+                        fontStyle: Tokens.font.icon.small
+                        color: activeBadge.on ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3outline
+                    }
+
+                    StyledText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: activeBadge.on ? root.activeColor : Tr.tr("Todas as cores")
+                        font: Tokens.font.label.small
+                        color: activeBadge.on ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                    }
+
+                    MaterialIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: activeBadge.on
+                        text: "close"
+                        fontStyle: Tokens.font.icon.small
+                        color: Colours.palette.m3onSecondaryContainer
+                    }
+                }
+
+                StateLayer {
+                    radius: parent.radius
+                    disabled: !activeBadge.on
+                    onClicked: {
+                        root.currentColor = "";
+                        if (root.searchColor)
+                            root.search.text = `${GlobalConfig.launcher.actionPrefix}wallpaper `;
+                    }
+                }
+            }
+
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 1
+                height: 18
+                color: Colours.palette.m3outlineVariant
             }
 
             Row {
-                id: tabsRow
-                spacing: Tokens.spacing.large
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Tokens.spacing.small
 
                 Repeater {
-                    id: tabsRepeater
-                    model: root.wallpaperTabs
+                    model: Wallpapers.colorFolders
 
                     delegate: Item {
-                        id: tab
-                        required property var modelData
-                        required property int index
+                        id: pill
 
-                        readonly property bool current: root.currentWallpaperTab === tab.modelData.id
+                        required property string modelData
 
-                        implicitWidth: label.implicitWidth + Tokens.padding.medium * 2
-                        implicitHeight: label.implicitHeight + Tokens.padding.small * 2
+                        readonly property bool current: root.activeColor === modelData
+                        readonly property string swatch: root.colorSwatches[modelData.toLowerCase()] ?? "#9ca3af"
 
-                        CustomMouseArea {
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
+                        width: current ? 30 : 22
+                        height: 22
 
-                            function onWheel(event: WheelEvent): void {
-                                let idx = root.wallpaperTabs.findIndex(t => t.id === root.currentWallpaperTab);
-                                if (event.angleDelta.y < 0 || event.angleDelta.x < 0)
-                                    idx = Math.min(idx + 1, root.wallpaperTabs.length - 1);
-                                else if (event.angleDelta.y > 0 || event.angleDelta.x > 0)
-                                    idx = Math.max(idx - 1, 0);
-                                
-                                root.currentWallpaperTab = root.wallpaperTabs[idx].id;
-                            }
-
-                            StateLayer {
-                                anchors.fill: parent
-                                radius: Tokens.rounding.medium
-                                color: tab.current ? Colours.palette.m3primary : Colours.palette.m3onSurface
-                                onClicked: root.currentWallpaperTab = tab.modelData.id
+                        Behavior on width {
+                            Anim {
+                                duration: 150
+                                type: Anim.DefaultEffects
                             }
                         }
 
-                        StyledText {
-                            id: label
-                            anchors.centerIn: parent
-                            text: tab.modelData.text
-                            color: tab.current ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
-                            font: Tokens.font.label.large
+                        StyledClippingRect {
+                            anchors.fill: parent
+                            radius: Tokens.rounding.small
+                            color: pill.swatch === "bw" ? "#111111" : pill.swatch
+                            border.width: pill.current ? 2 : 1
+                            border.color: pill.current ? Colours.palette.m3onSurface : Qt.alpha(Colours.palette.m3outline, 0.6)
+                            scale: pillState.containsMouse ? 1.15 : (pill.current ? 1.08 : 1)
+
+                            // metade branca da Black and White
+                            Rectangle {
+                                visible: pill.swatch === "bw"
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.bottom: parent.bottom
+                                width: parent.width / 2
+                                color: "#f5f5f5"
+                            }
+
+                            Behavior on scale {
+                                Anim {
+                                    duration: 150
+                                    type: Anim.DefaultEffects
+                                }
+                            }
+
+                            StateLayer {
+                                id: pillState
+
+                                radius: Tokens.rounding.small
+                                onClicked: root.selectColor(pill.modelData)
+                            }
                         }
                     }
                 }
             }
 
-            Item {
-                id: indicator
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 1
+                height: 18
+                color: Colours.palette.m3outlineVariant
+            }
 
-                anchors.top: tabsRow.bottom
-                anchors.topMargin: 5
+            // Oficina do Wallpaper Engine
+            StyledRect {
+                anchors.verticalCenter: parent.verticalCenter
+                implicitWidth: 26
+                implicitHeight: 26
+                radius: Tokens.rounding.full
+                color: oficinaState.containsMouse ? Colours.palette.m3secondaryContainer : "transparent"
 
-                property int currentIndex: Math.max(0, root.wallpaperTabs.findIndex(t => t.id === root.currentWallpaperTab))
-                property Item currentTab: tabsRepeater.count > 0 ? tabsRepeater.itemAt(currentIndex) : null
+                MaterialIcon {
+                    anchors.centerIn: parent
+                    text: "storefront"
+                    fontStyle: Tokens.font.icon.small
+                    color: oficinaState.containsMouse ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                }
 
-                implicitWidth: currentTab ? currentTab.implicitWidth : 0
-                implicitHeight: 3
-                x: currentTab ? tabsRow.x + currentTab.x : 0
+                StateLayer {
+                    id: oficinaState
 
-                onCurrentIndexChanged: {
-                    if (currentTab) {
-                        const targetX = currentTab.x;
-                        const targetWidth = currentTab.implicitWidth;
-                        if (targetX < tabsFlickable.contentX)
-                            tabsFlickable.contentX = targetX;
-                        else if (targetX + targetWidth > tabsFlickable.contentX + tabsFlickable.width)
-                            tabsFlickable.contentX = targetX + targetWidth - tabsFlickable.width;
+                    radius: parent.radius
+                    onClicked: {
+                        root.screenState.launcher = false;
+                        Quickshell.execDetached(["wallpaper-engine-gui", "--oficina"]);
                     }
-                }
-
-                clip: true
-
-                StyledRect {
-                    anchors.top: parent.top
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    implicitHeight: parent.implicitHeight * 2
-                    color: Colours.palette.m3primary
-                    radius: Tokens.rounding.full
-                }
-
-                Behavior on x {
-                    Anim {}
-                }
-                Behavior on implicitWidth {
-                    Anim {}
                 }
             }
         }
     }
 
-    // Embaixo das abas: bolinhas de cor (Main) ou botão da Oficina (Wallpaper Engine)
-    Item {
-        id: wallpaperExtras
+    // Embaixo do carrossel: tipo (Todos / Estáticos / Animados), aleatório e atualizar
+    Row {
+        id: wallpaperChips
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Tokens.padding.medium
-        implicitWidth: root.currentWallpaperTab === "Main" ? colorDots.implicitWidth : oficinaBtn.implicitWidth
-        implicitHeight: 36
-
+        spacing: Tokens.spacing.medium
         visible: root.state === "wallpapers"
 
-        Row {
-            id: colorDots
+        Repeater {
+            model: [
+                { id: "Todos", icon: "collections", text: Tr.tr("Todos") },
+                { id: "Main", icon: "image", text: Tr.tr("Estáticos") },
+                { id: "Wallpaper Engine", icon: "smart_display", text: Tr.tr("Animados") }
+            ]
 
-            anchors.centerIn: parent
-            spacing: Tokens.spacing.medium
-            visible: root.currentWallpaperTab === "Main"
+            delegate: IconTextButton {
+                required property var modelData
 
-            Repeater {
-                model: [""].concat(Wallpapers.colorFolders)
-
-                delegate: Item {
-                    id: dot
-
-                    required property string modelData
-
-                    readonly property bool current: root.activeColor === modelData
-                    readonly property string swatch: modelData === "" ? "all" : (root.colorSwatches[modelData.toLowerCase()] ?? "#9ca3af")
-
-                    implicitWidth: 30
-                    implicitHeight: 30
-
-                    // anel da selecionada
-                    StyledRect {
-                        anchors.fill: parent
-                        radius: Tokens.rounding.full
-                        color: "transparent"
-                        border.width: 2
-                        border.color: dot.current ? Colours.palette.m3primary : "transparent"
-
-                        Behavior on border.color {
-                            CAnim {}
-                        }
-                    }
-
-                    StyledClippingRect {
-                        anchors.centerIn: parent
-                        implicitWidth: dot.current ? 20 : 22
-                        implicitHeight: implicitWidth
-                        radius: Tokens.rounding.full
-                        color: dot.swatch === "bw" ? "#111111" : (dot.swatch === "all" ? Colours.palette.m3surfaceContainerHighest : dot.swatch)
-                        border.width: 1
-                        border.color: Qt.alpha(Colours.palette.m3outline, 0.6)
-
-                        // metade branca da Black and White
-                        Rectangle {
-                            visible: dot.swatch === "bw"
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            anchors.bottom: parent.bottom
-                            width: parent.width / 2
-                            color: "#f5f5f5"
-                        }
-
-                        MaterialIcon {
-                            visible: dot.swatch === "all"
-                            anchors.centerIn: parent
-                            text: "apps"
-                            color: Colours.palette.m3onSurfaceVariant
-                            fontStyle: Tokens.font.icon.small
-                        }
-
-                        Behavior on implicitWidth {
-                            Anim {}
-                        }
-                    }
-
-                    StateLayer {
-                        anchors.fill: parent
-                        radius: Tokens.rounding.full
-                        color: Colours.palette.m3onSurface
-                        onClicked: root.currentColor = dot.current ? "" : dot.modelData
-                    }
-                }
+                // Só o selecionado fica colorido (sem isToggle o botão Filled seria sempre primary)
+                internalChecked: root.currentWallpaperTab === modelData.id
+                inactiveColour: Colours.tPalette.m3surfaceContainerHigh
+                inactiveOnColour: Colours.palette.m3onSurface
+                icon: modelData.icon
+                text: modelData.text
+                onClicked: root.currentWallpaperTab = modelData.id
             }
         }
 
         IconTextButton {
-            id: oficinaBtn
+            inactiveColour: Colours.tPalette.m3surfaceContainerHigh
+            inactiveOnColour: Colours.palette.m3onSurface
+            icon: "shuffle"
+            text: Tr.tr("Aleatório")
+            onClicked: root.randomWallpaper()
+        }
 
-            anchors.centerIn: parent
-            visible: root.currentWallpaperTab === "Wallpaper Engine"
-            inactiveColour: Colours.palette.m3primaryContainer
-            inactiveOnColour: Colours.palette.m3onPrimaryContainer
-            verticalPadding: Tokens.padding.small
-            text: Tr.tr("Oficina")
-            icon: "storefront"
-            onClicked: {
-                root.screenState.launcher = false;
-                Quickshell.execDetached(["wallpaper-engine-gui", "--oficina"]);
+        IconTextButton {
+            id: refreshBtn
+
+            inactiveColour: Colours.tPalette.m3surfaceContainerHigh
+            inactiveOnColour: Colours.palette.m3onSurface
+            property int phase: 0
+            readonly property var frames: ["hourglass_empty", "hourglass_top", "hourglass_bottom", "hourglass_full"]
+
+            icon: refreshProc.running ? frames[phase] : "refresh"
+            text: refreshProc.running ? Tr.tr("Atualizando") : Tr.tr("Atualizar")
+            onClicked: root.refreshWallpapers()
+
+            Timer {
+                running: refreshProc.running
+                repeat: true
+                interval: 300
+                onTriggered: refreshBtn.phase = (refreshBtn.phase + 1) % 4
             }
         }
     }

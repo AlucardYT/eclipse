@@ -281,6 +281,15 @@ Scope {
             visibilities.launcher = true;
         }
 
+        // Abre direto no carrossel de wallpapers
+        function openWallpapers(): void {
+            if (root.hasFullscreen)
+                return;
+            Visibilities.launcherInitialSearch = `${GlobalConfig.launcher.actionPrefix}wallpaper `;
+            const visibilities = Visibilities.getForActive();
+            visibilities.launcher = true;
+        }
+
         function openClipboard(): void {
             if (root.hasFullscreen)
                 return;

@@ -42,6 +42,22 @@ Item {
         return type !== "scene" && type !== "video";
     }
 
+    // Selo no canto da miniatura: tipo do wallpaper
+    readonly property var badge: {
+        if (weProject) {
+            const type = String(weProject.type || "").toLowerCase();
+            if (type === "scene")
+                return { icon: "auto_awesome", text: Tr.tr("Cena") };
+            if (type === "video")
+                return { icon: "smart_display", text: Tr.tr("Vídeo") };
+            return null;
+        }
+        const ext = String(modelData.name).split(".").pop().toUpperCase();
+        if (Images.isVideo(modelData.name))
+            return { icon: "smart_display", text: ext };
+        return { icon: ext === "GIF" ? "gif_box" : "image", text: ext };
+    }
+
     implicitWidth: image.width + Tokens.padding.medium * 2
     implicitHeight: image.height + (label.visible ? label.height + Tokens.spacing.extraSmall : 0) + Tokens.padding.large + Tokens.padding.medium
 
@@ -111,6 +127,40 @@ Item {
                         thumbGenerator.running = true;
                     }
                 }
+            }
+        }
+    }
+
+    StyledRect {
+        z: 2
+        anchors.top: image.top
+        anchors.left: image.left
+        anchors.margins: Tokens.spacing.small
+        visible: root.badge !== null
+
+        color: Qt.alpha(Colours.palette.m3surfaceContainer, 0.8)
+        radius: Tokens.rounding.small
+        implicitWidth: badgeRow.implicitWidth + Tokens.padding.small * 2
+        implicitHeight: badgeRow.implicitHeight + Tokens.padding.extraSmall * 2
+
+        Row {
+            id: badgeRow
+
+            anchors.centerIn: parent
+            spacing: Tokens.spacing.extraSmall
+
+            MaterialIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.badge?.icon ?? ""
+                fontStyle: Tokens.font.icon.small
+                color: Colours.palette.m3onSurface
+            }
+
+            StyledText {
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.badge?.text ?? ""
+                font: Tokens.font.label.small
+                color: Colours.palette.m3onSurface
             }
         }
     }

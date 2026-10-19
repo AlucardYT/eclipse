@@ -97,7 +97,7 @@ PathView {
 
         values: {
             const tab = contentList.currentWallpaperTab;
-            let walls = Wallpapers.grouped[tab] || [];
+            let walls = tab === "Todos" ? (Wallpapers.grouped["Main"] || []).concat(Wallpapers.grouped["Wallpaper Engine"] || []) : (Wallpapers.grouped[tab] || []);
             // Cor da bolinha ou da busca ("azul", "blue", "verde"...); senão busca pelo nome
             const color = contentList.activeColor;
             if (color)

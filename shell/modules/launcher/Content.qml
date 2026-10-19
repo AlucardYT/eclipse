@@ -90,6 +90,31 @@ Item {
         Keys.onEscapePressed: root.screenState.launcher = false
 
         Keys.onPressed: event => {
+            // Carrossel de wallpapers: ←/→ trocam Todos/Estáticos/Animados, Tab sorteia,
+            // Shift+Tab passa pelas pastas de cor, Ctrl+R atualiza
+            if (list.showWallpapers) {
+                if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
+                    list.cycleWallpaperMode(event.key === Qt.Key_Right ? 1 : -1);
+                    event.accepted = true;
+                    return;
+                }
+                if (event.key === Qt.Key_Backtab || (event.key === Qt.Key_Tab && (event.modifiers & Qt.ShiftModifier))) {
+                    list.cycleColor();
+                    event.accepted = true;
+                    return;
+                }
+                if (event.key === Qt.Key_Tab) {
+                    list.randomWallpaper();
+                    event.accepted = true;
+                    return;
+                }
+                if (event.key === Qt.Key_R && (event.modifiers & Qt.ControlModifier)) {
+                    list.refreshWallpapers();
+                    event.accepted = true;
+                    return;
+                }
+            }
+
             if (!GlobalConfig.launcher.vimKeybinds)
                 return;
 
