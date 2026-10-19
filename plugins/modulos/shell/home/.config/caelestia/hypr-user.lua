@@ -142,7 +142,7 @@ hl.config({
     },
 })
 
--- Wallpaper Engine sempre abaixo da janela de fundo do Caelestia (mesma camada):
+-- Wallpaper Engine sempre abaixo da janela de fundo do Caelestia (mesma camada; order MAIOR = mais embaixo):
 -- assim o shell cobre a troca de wallpaper com a captura da cena enquanto o WE sobe.
-hl.layer_rule({ match = { namespace = "linux-wallpaperengine" }, order = -10 })
+hl.layer_rule({ match = { namespace = "linux-wallpaperengine" }, order = 10 })
 hl.layer_rule({ match = { namespace = "linux-wallpaperengine" }, no_anim = true })
