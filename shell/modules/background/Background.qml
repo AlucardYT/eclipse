@@ -58,6 +58,9 @@ Variants {
                 // e a transição de forma terminou. Volta a cobrir antes de matar o WE.
                 readonly property bool uncover: !!item && item.weActive && !item.transitioning && weProc.showing && weProc.current
                 opacity: uncover || ShellExtras.bootHold ? 0 : 1
+                // No fade, compõe as duas camadas (antiga + nova) juntas; sem isso a antiga
+                // aparece por transparência por cima do WE
+                layer.enabled: opacity > 0 && opacity < 1
 
                 Behavior on opacity {
                     NumberAnimation {
