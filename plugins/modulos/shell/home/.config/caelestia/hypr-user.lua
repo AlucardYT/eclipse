@@ -54,6 +54,9 @@ hl.bind("CTRL + SUPER + ALT + Slash", hl.dsp.exec_cmd("qs -c end4 kill; sleep .1
 hl.bind("SUPER + TAB", hl.dsp.global("caelestia:overview"), { description = "Shell: Visão das workspaces" })
 
 hl.on("hyprland.start", function()
+    -- graphical-session.target fica de pé enquanto o Hyprland roda (Hermes, Elo e outros
+    -- serviços PartOf dele caíam ~10 s após o login)
+    hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_TYPE && systemctl --user start hyprland-session.target")
     -- espera o bloqueio do 1º boot cobrir a tela (~/.local/bin/end4-start)
     hl.exec_cmd("~/.local/bin/end4-start")
 end)
@@ -84,6 +87,14 @@ hl.config({ misc = { vrr = 2 } })
 for _, class in ipairs({ "org.vinegarhq.Sober", "^[Mm]inecraft.*" }) do
     hl.window_rule({ match = { class = class }, opaque = true, immediate = true, idle_inhibit = "always" })
 end
+
+-- Shadow of the Colossus (port PC via Proton): o jogo abre em tela cheia direto; sem isso o
+-- Hyprland encaixa a janela lado a lado e o redimensionamento derruba o frame gen (lsfg-vk).
+-- Título do jogo em maiúsculas; o launcher ("Shadow of the Colossus — port nativo") fica de fora.
+hl.window_rule({
+    match = { class = "^steam_proton$", title = "^SHADOW OF THE COLOSSUS" },
+    fullscreen = true, opaque = true, immediate = true, idle_inhibit = "always",
+})
 
 ------------------------------------------------------------
 -- Terminal flutuante do tamanho do fetch (925x530, medido do foot na ws 3)
@@ -130,3 +141,8 @@ hl.config({
         direct_scanout        = 2,    -- jogos em tela cheia pulam a composição
     },
 })
+
+-- Wallpaper Engine sempre abaixo da janela de fundo do Caelestia (mesma camada):
+-- assim o shell cobre a troca de wallpaper com a captura da cena enquanto o WE sobe.
+hl.layer_rule({ match = { namespace = "linux-wallpaperengine" }, order = -10 })
+hl.layer_rule({ match = { namespace = "linux-wallpaperengine" }, no_anim = true })

@@ -322,7 +322,18 @@ def main():
     parser.add_argument("--horizontal-padding", "-hp", type=int, default=50, help="Minimum horizontal distance from region to image edge")
     parser.add_argument("--vertical-padding", "-vp", type=int, default=50, help="Minimum vertical distance from region to image edge")
     parser.add_argument("--busiest", action="store_true", help="Find the busiest region instead of the least busy")
+    parser.add_argument("--sample-x", type=int, default=None, help="Only sample the dominant color of the region at this x (screen coords)")
+    parser.add_argument("--sample-y", type=int, default=None, help="Only sample the dominant color of the region at this y (screen coords)")
     args = parser.parse_args()
+
+    # Amostra só a cor embaixo do widget (modos fixo/arrastável), sem procurar região
+    if args.sample_x is not None and args.sample_y is not None:
+        dominant_color = get_dominant_color(
+            args.image_path, args.sample_x, args.sample_y, args.width, args.height,
+            screen_width=args.screen_width, screen_height=args.screen_height, screen_mode=args.screen_mode
+        )
+        print(json.dumps({"dominant_color": '#{:02x}{:02x}{:02x}'.format(*dominant_color)}))
+        return
 
     if args.largest_region:
         center, size, var = find_largest_region(

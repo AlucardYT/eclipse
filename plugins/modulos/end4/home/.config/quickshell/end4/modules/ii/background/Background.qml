@@ -263,6 +263,7 @@ Variants {
                         scaledScreenWidth: bgRoot.screen.width
                         scaledScreenHeight: bgRoot.screen.height
                         wallpaperScale: 1
+                        reservedArea: HyprlandData.monitors.find(m => m.name === bgRoot.screen.name)?.reserved ?? [0, 0, 0, 0]
                     }
                 }
 
@@ -274,6 +275,7 @@ Variants {
                         scaledScreenWidth: bgRoot.screen.width
                         scaledScreenHeight: bgRoot.screen.height
                         wallpaperScale: 1
+                        reservedArea: HyprlandData.monitors.find(m => m.name === bgRoot.screen.name)?.reserved ?? [0, 0, 0, 0]
                         wallpaperSafetyTriggered: bgRoot.wallpaperSafetyTriggered
                     }
                 }

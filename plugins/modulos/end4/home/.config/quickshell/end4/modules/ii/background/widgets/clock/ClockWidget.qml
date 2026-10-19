@@ -20,18 +20,48 @@ AbstractBackgroundWidget {
     readonly property bool forceCenter: (GlobalStates.screenLocked && Config.options.lock.centerClock)
     readonly property bool shouldShow: (!Config.options.background.widgets.clock.showOnlyWhenLocked || GlobalStates.screenLocked)
     property bool wallpaperSafetyTriggered: false
-    // Cor do relógio digital: "auto" segue o wallpaper, "light"/"dark" forçam
-    readonly property string digitalColorMode: Config.options.background.widgets.clock.digital.colorMode
+    // Cor do relógio digital: "auto" segue o wallpaper, "light"/"dark" forçam,
+    // "solid" usa uma cor só, "split" uma cor por parte, "gradient" um degradê
+    readonly property var digitalOptions: Config.options.background.widgets.clock.digital
+    readonly property string digitalColorMode: digitalOptions.colorMode
     readonly property color digitalColText: {
         if (digitalColorMode === "light")
             return ColorUtils.colorWithLightness(Appearance.colors.colPrimary, 0.8);
         if (digitalColorMode === "dark")
             return ColorUtils.colorWithLightness(Appearance.colors.colPrimary, 0.12);
+        if (digitalColorMode === "solid")
+            return resolveColor(digitalOptions.solidColor);
         return root.colText;
     }
+    readonly property bool digitalSplit: digitalColorMode === "split"
+    readonly property color digitalColHours: digitalSplit ? resolveColor(digitalOptions.split.hours) : digitalColText
+    readonly property color digitalColMinutes: digitalSplit ? resolveColor(digitalOptions.split.minutes) : digitalColText
+    readonly property color digitalColDate: digitalSplit ? resolveColor(digitalOptions.split.date) : digitalColText
+    readonly property color digitalColQuote: digitalSplit ? resolveColor(digitalOptions.split.quote) : digitalColText
+
+    // "#rrggbb" é cor fixa; "papel@light"/"papel@dark" é a cor do esquema do wallpaper no tom claro ou escuro.
+    // Papel sem tom (configs antigas) segue o fundo, como o "auto"
+    function resolveColor(spec) {
+        if (typeof spec === "string" && /^#[0-9a-fA-F]{6}$/.test(spec))
+            return spec;
+        const [name, tone] = String(spec).split("@");
+        let role;
+        switch (name) {
+        case "primary": role = Appearance.m3colors.m3primary; break;
+        case "secondary": role = Appearance.m3colors.m3secondary; break;
+        case "tertiary": role = Appearance.m3colors.m3tertiary; break;
+        case "primaryContainer": role = Appearance.m3colors.m3primaryContainer; break;
+        case "onSurface": role = Appearance.m3colors.m3onSurface; break;
+        default: return root.colText;
+        }
+        const light = tone === "light" ? true : tone === "dark" ? false : root.dominantColorIsDark;
+        // Mantém um pouco da diferença de luminosidade entre os papéis, para o degradê não ficar chapado
+        const lightness = (light ? 0.75 : 0.32) + (role.hslLightness - 0.5) * 0.2;
+        return ColorUtils.colorWithLightness(role, Math.max(0.05, Math.min(0.95, lightness)));
+    }
     needsColText: clockStyle === "digital"
-    x: forceCenter ? ((root.screenWidth - root.width) / 2) : targetX
-    y: forceCenter ? ((root.screenHeight - root.height) / 2) : targetY
+    x: forceCenter ? ((root.screenWidth - root.width) / 2) : placedX
+    y: forceCenter ? ((root.screenHeight - root.height) / 2) : placedY
     visibleWhenLocked: true
 
     property var textHorizontalAlignment: {
@@ -74,6 +104,15 @@ AbstractBackgroundWidget {
             fade: false
             sourceComponent: DigitalClock {
                 colText: root.digitalColText
+                colHours: root.digitalColHours
+                colMinutes: root.digitalColMinutes
+                colDate: root.digitalColDate
+                colQuote: root.digitalColQuote
+                splitTime: root.digitalSplit
+                gradientMode: root.digitalColorMode === "gradient"
+                colGradientFrom: root.resolveColor(root.digitalOptions.gradient.from)
+                colGradientTo: root.resolveColor(root.digitalOptions.gradient.to)
+                colShadowCustom: root.resolveColor(root.digitalOptions.shadowColor)
                 textHorizontalAlignment: root.textHorizontalAlignment
             }
         }

@@ -5,8 +5,8 @@
         "enableOllama": true,
         "enableOpenRouter": false,
         "recentModels": [
-            "anthropic|claude-haiku-5-5",
             "anthropic|claude-opus-5-5",
+            "anthropic|claude-haiku-5-5",
             "anthropic|claude-fable-5-1",
             "anthropic|claude-sonnet-5-5"
         ]
@@ -283,7 +283,7 @@
         "arpcDetails": "ss",
         "arpcEnabled": true,
         "arpcLargeImage": "s",
-        "arpcManualOverride": true,
+        "arpcManualOverride": false,
         "arpcSmallImage": "s",
         "arpcState": "ss",
         "arpcSteamAutoDetect": true,
@@ -298,7 +298,7 @@
         "pipPosition": "embaixo à direita",
         "smartScheme": true,
         "visualiserBars": 66,
-        "weatherLocation": "-23.5441,-46.3046"
+        "weatherLocation": "-23.6630,-46.3360"
     },
     "sidebar": {
         "dragThreshold": 200,

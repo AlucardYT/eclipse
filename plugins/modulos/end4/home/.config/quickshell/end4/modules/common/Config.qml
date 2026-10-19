@@ -166,7 +166,9 @@ Singleton {
                     property JsonObject clock: JsonObject {
                         property bool enable: true
                         property bool showOnlyWhenLocked: false
-                        property string placementStrategy: "leastBusy" // "free", "leastBusy", "mostBusy"
+                        property string placementStrategy: "leastBusy" // "free", "leastBusy", "mostBusy", "anchored"
+                        property string anchor: "topRight" // "topLeft", "top", "topRight", "left", "center", "right", "bottomLeft", "bottom", "bottomRight"
+                        property real margin: 48
                         property real x: 100
                         property real y: 100
                         property string style: "cookie"        // Options: "cookie", "digital"
@@ -192,9 +194,28 @@ Singleton {
                             property bool showDate: true
                             property bool animateChange: true
                             property bool vertical: false
-                            property string colorMode: "auto"    // "auto", "light", "dark"
+                            property string colorMode: "auto"    // "auto", "light", "dark", "solid", "split", "gradient"
+                            // Cores: "primary"/"secondary"/"tertiary"/"primaryContainer"/"onSurface" + "@light"/"@dark" (dinâmicas), "auto" ou "#rrggbb" (fixa)
+                            property string solidColor: "primary@light"
+                            property JsonObject split: JsonObject {
+                                property string hours: "primary@light"
+                                property string minutes: "tertiary@light"
+                                property string date: "auto"
+                                property string quote: "auto"
+                            }
+                            property JsonObject gradient: JsonObject {
+                                property string from: "primary@light"
+                                property string to: "tertiary@light"
+                                property string direction: "horizontal" // "horizontal", "vertical", "diagonal"
+                            }
                             property string shadowStyle: "raised" // "none", "raised", "outline", "soft"
-                            property real shadowSize: 12
+                            property real shadowSize: 12          // desfoque (só "soft")
+                            property real shadowOpacity: 0.7       // intensidade
+                            property real shadowDistance: 3        // px ("raised"/"soft")
+                            property real shadowAngle: 90          // graus, 90 = para baixo
+                            property real shadowSpread: 0          // 0–1 (só "soft")
+                            property string shadowColorMode: "auto" // "auto", "dark", "light", "custom"
+                            property string shadowColor: "#000000"  // usado no "custom" (hex ou papel@tom)
                             property JsonObject font: JsonObject {
                                 property bool italic: false
                                 property string family: "Google Sans Flex"
@@ -207,11 +228,15 @@ Singleton {
                         property JsonObject quote: JsonObject {
                             property bool enable: false
                             property string text: ""
+                            property bool background: false // caixa arredondada igual à do cookie (no digital)
+                            property string icon: "random" // "random", "none" ou um nome de ícone Material
                         }
                     }
                     property JsonObject weather: JsonObject {
                         property bool enable: false
-                        property string placementStrategy: "free" // "free", "leastBusy", "mostBusy"
+                        property string placementStrategy: "free" // "free", "leastBusy", "mostBusy", "anchored"
+                        property string anchor: "topRight" // "topLeft", "top", "topRight", "left", "center", "right", "bottomLeft", "bottom", "bottomRight"
+                        property real margin: 48
                         property real x: 400
                         property real y: 100
                     }

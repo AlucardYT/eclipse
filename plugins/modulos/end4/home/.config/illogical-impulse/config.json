@@ -83,6 +83,7 @@
         "wallpaperPath": "",
         "widgets": {
             "clock": {
+                "anchor": "left",
                 "cookie": {
                     "aiStyling": false,
                     "constantlyRotate": true,
@@ -102,34 +103,57 @@
                 "digital": {
                     "adaptiveAlignment": true,
                     "animateChange": true,
-                    "colorMode": "light",
+                    "colorMode": "auto",
                     "font": {
-                        "family": "JetBrainsMono Nerd Font",
+                        "family": "Space Grotesk",
                         "italic": false,
                         "roundness": 100,
-                        "size": 129,
-                        "weight": 497,
+                        "size": 124,
+                        "weight": 477,
                         "width": 59
                     },
-                    "shadowSize": 8,
-                    "shadowStyle": "raised",
+                    "gradient": {
+                        "direction": "vertical",
+                        "from": "primaryContainer@light",
+                        "to": "secondary@light"
+                    },
+                    "shadowAngle": 45,
+                    "shadowColor": "primary@dark",
+                    "shadowColorMode": "custom",
+                    "shadowDistance": 0,
+                    "shadowOpacity": 0.67,
+                    "shadowSize": 18,
+                    "shadowSpread": 0.26,
+                    "shadowStyle": "soft",
                     "showDate": true,
-                    "vertical": false
+                    "solidColor": "#c5ae4f",
+                    "split": {
+                        "date": "primary",
+                        "hours": "primary@light",
+                        "minutes": "tertiary@light",
+                        "quote": "#4ddb7a"
+                    },
+                    "vertical": true
                 },
                 "enable": true,
-                "placementStrategy": "free",
+                "margin": 48,
+                "placementStrategy": "anchored",
                 "quote": {
+                    "background": true,
                     "enable": true,
-                    "text": "te amo :3"
+                    "icon": "distro:tux",
+                    "text": "amo linux btw"
                 },
                 "showOnlyWhenLocked": false,
-                "style": "cookie",
+                "style": "digital",
                 "styleLocked": "cookie",
-                "x": 275.6796875,
-                "y": 367.76953125
+                "x": 136.9453125,
+                "y": 366.10546875
             },
             "weather": {
+                "anchor": "topRight",
                 "enable": false,
+                "margin": 48,
                 "placementStrategy": "free",
                 "x": 400,
                 "y": 100
@@ -162,8 +186,7 @@
             "memoryWarningThreshold": 95,
             "swapWarningThreshold": 85
         },
-        "screenList": [
-        ],
+        "screenList": [],
         "showBackground": true,
         "tooltips": {
             "clickToShow": false
@@ -233,8 +256,7 @@
         "height": 60,
         "hoverRegionHeight": 2,
         "hoverToReveal": true,
-        "ignoredAppRegexes": [
-        ],
+        "ignoredAppRegexes": [],
         "monochromeIcons": true,
         "pinnedApps": [
             "org.kde.dolphin",
