@@ -8,6 +8,7 @@ import M3Shapes
 import qs.components
 import qs.components.controls
 import qs.modules.nexus.common
+import qs.services
 import qs.i18n
 
 PageBase {
@@ -254,6 +255,14 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
+            text: Tr.tr("Elo")
+            subtext: Tr.tr("Celular conectado pelo Elo")
+            checked: ShellExtras.dashElo
+            onToggled: ShellExtras.dashElo = checked
+        }
+
+        ToggleRow {
+            Layout.fillWidth: true
             text: Tr.tr("Clima")
             configNode: root.targetConfig.dashboard
             propertyName: "showWeather"
@@ -376,7 +385,6 @@ PageBase {
 
         ToggleRow {
             first: true
-            last: true
             Layout.fillWidth: true
             text: Tr.tr("Local do clima")
             subtext: Tr.tr("Mostrar a localização na aba do clima")
@@ -387,6 +395,78 @@ PageBase {
                 root.targetConfig.dashboard.showWeatherLocation = checked;
                 root.targetConfig.save();
             }
+        }
+
+        ToggleRow {
+            last: true
+            Layout.fillWidth: true
+            text: Tr.tr("Previsão por hora recolhida")
+            subtext: Tr.tr("O gráfico por hora começa fechado ao abrir a aba")
+            checked: ShellExtras.weatherHourlyCollapsed
+            onToggled: ShellExtras.weatherHourlyCollapsed = checked
+        }
+
+        // Elo
+        SectionHeader {
+            text: Tr.tr("Elo")
+        }
+
+        ToggleRow {
+            first: true
+            Layout.fillWidth: true
+            text: Tr.tr("Papel de parede do celular")
+            subtext: Tr.tr("Mostrar o fundo de tela do celular no cartão")
+            checked: ShellExtras.eloWallpaper
+            onToggled: ShellExtras.eloWallpaper = checked
+        }
+
+        ToggleRow {
+            Layout.fillWidth: true
+            text: Tr.tr("Bateria")
+            subtext: Tr.tr("Barra com a carga do celular")
+            checked: ShellExtras.eloBattery
+            onToggled: ShellExtras.eloBattery = checked
+        }
+
+        ToggleRow {
+            Layout.fillWidth: true
+            text: Tr.tr("Notificações")
+            subtext: Tr.tr("Notificações do celular, com botão para dispensar")
+            checked: ShellExtras.eloNotifs
+            onToggled: ShellExtras.eloNotifs = checked
+        }
+
+        StepperRow {
+            Layout.fillWidth: true
+            label: Tr.tr("Notificações mostradas")
+            subtext: Tr.tr("As outras ficam no app do Elo")
+            value: ShellExtras.eloMaxNotifs
+            from: 1
+            to: 10
+            stepSize: 1
+            onMoved: v => ShellExtras.eloMaxNotifs = v
+        }
+
+        ToggleRow {
+            Layout.fillWidth: true
+            text: Tr.tr("Botão Enviar arquivo")
+            checked: ShellExtras.eloShareButton
+            onToggled: ShellExtras.eloShareButton = checked
+        }
+
+        ToggleRow {
+            Layout.fillWidth: true
+            text: Tr.tr("Botão Transmitir tela")
+            checked: ShellExtras.eloMirrorButton
+            onToggled: ShellExtras.eloMirrorButton = checked
+        }
+
+        ToggleRow {
+            last: true
+            Layout.fillWidth: true
+            text: Tr.tr("Botão Abrir o Elo")
+            checked: ShellExtras.eloOpenButton
+            onToggled: ShellExtras.eloOpenButton = checked
         }
 
         // Performance widgets

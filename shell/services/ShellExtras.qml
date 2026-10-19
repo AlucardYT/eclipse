@@ -19,6 +19,17 @@ Singleton {
     property alias modernSounds: adapter.modernSounds
     // Apps abertos ao iniciar a sessão: [{ name, id?, command?, enabled }]
     property alias autostart: adapter.autostart
+    // Painel: aba do Elo e o que aparece nela
+    property alias dashElo: adapter.dashElo
+    property alias eloBattery: adapter.eloBattery
+    property alias eloNotifs: adapter.eloNotifs
+    property alias eloMaxNotifs: adapter.eloMaxNotifs
+    property alias eloShareButton: adapter.eloShareButton
+    property alias eloMirrorButton: adapter.eloMirrorButton
+    property alias eloOpenButton: adapter.eloOpenButton
+    property alias eloWallpaper: adapter.eloWallpaper
+    // Clima: previsão por hora começa recolhida
+    property alias weatherHourlyCollapsed: adapter.weatherHourlyCollapsed
     // Não salvo: segura o wallpaper escondido no começo da sessão até o Lock decidir
     // se é o primeiro boot, pra ele não aparecer antes da intro
     property bool bootHold: true
@@ -47,6 +58,15 @@ Singleton {
             property bool introSound: true
             property bool modernSounds: false
             property var autostart: []
+            property bool dashElo: true
+            property bool eloBattery: true
+            property bool eloNotifs: true
+            property int eloMaxNotifs: 4
+            property bool eloShareButton: true
+            property bool eloMirrorButton: true
+            property bool eloOpenButton: true
+            property bool eloWallpaper: true
+            property bool weatherHourlyCollapsed: false
         }
     }
 }

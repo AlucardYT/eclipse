@@ -39,6 +39,12 @@ Item {
                 enabled: Config.dashboard.showPerformance
             },
             {
+                component: eloComponent,
+                iconName: "smartphone",
+                text: Tr.tr("Elo"),
+                enabled: ShellExtras.dashElo
+            },
+            {
                 component: weatherComponent,
                 iconName: "cloud",
                 text: Tr.tr("Clima"),
@@ -197,6 +203,12 @@ Item {
                 id: performanceComponent
 
                 Performance {}
+            }
+
+            Component {
+                id: eloComponent
+
+                EloTab {}
             }
 
             Component {
