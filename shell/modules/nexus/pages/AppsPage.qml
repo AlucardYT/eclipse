@@ -55,9 +55,23 @@ PageBase {
             }
         }
 
-        // Default applications
+        // Library
         SectionHeader {
             first: true
+            text: Tr.trCtx("Biblioteca", "app library")
+        }
+
+        NavRow {
+            first: true
+            last: true
+            icon: "apps"
+            text: Tr.tr("Todos os apps")
+            subtext: Tr.tr("Veja os apps instalados, defina favoritos e ocultos")
+            onClicked: root.nState.openSubPage(1)
+        }
+
+        // Default applications
+        SectionHeader {
             text: Tr.tr("Apps padrão")
         }
 
@@ -127,19 +141,6 @@ PageBase {
             }
         }
 
-        // Library
-        SectionHeader {
-            text: Tr.trCtx("Biblioteca", "app library")
-        }
-
-        NavRow {
-            first: true
-            last: true
-            icon: "apps"
-            text: Tr.tr("Todos os apps")
-            subtext: Tr.tr("Veja os apps instalados, defina favoritos e ocultos")
-            onClicked: root.nState.openSubPage(1)
-        }
     }
 
     component DefaultRow: PopupRow {
