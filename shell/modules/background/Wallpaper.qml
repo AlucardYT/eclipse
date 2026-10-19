@@ -24,8 +24,11 @@ Item {
 
     // Só cenas do Wallpaper Engine precisam do linux-wallpaperengine. Projetos do tipo
     // "video" tocam aqui dentro (VideoWallpaper), com a mesma transição dos estáticos.
-    readonly property int transitionMs: 500
-    readonly property bool transitioning: !!current && current.maskRunning
+    // Troca = crossfade (como no Caelestia-Live-Wallpapers-Integration). A forma
+    // (mask) continua no código, desligada em useMask.
+    readonly property int transitionMs: 450
+    readonly property bool useMask: false
+    readonly property bool transitioning: !!current && current.revealing
 
     property var _weCache: ({})
     property var _coverRequested: ({})
@@ -204,6 +207,25 @@ Item {
         readonly property bool isVideo: isWeVideo || Wallpapers.isVideo(path)
         readonly property string playbackPath: videoPath || verifiedPath
         readonly property bool maskRunning: maskAnim.running
+        // 0 → 1 quando a camada nova já tem conteúdo; a antiga fica embaixo até lá
+        property real reveal: 1
+        readonly property bool revealing: maskAnim.running || revealAnim.running || (state === "active" && reveal < 1)
+        readonly property bool useMask: animsEnabled && root.useMask
+
+        NumberAnimation {
+            id: revealAnim
+            target: img
+            property: "reveal"
+            to: 1
+            duration: root.transitionMs
+            easing.type: Easing.InOutCubic
+        }
+
+        function startReveal(): void {
+            if (state === "active" && reveal < 1 && hasReadyContent && !revealAnim.running)
+                revealAnim.restart();
+        }
+        onHasReadyContentChanged: startReveal()
         // Vídeo do WE segue a regra do WE: só pausa com tela cheia em foco (ou pausa manual)
         readonly property bool shouldPause: {
             if (!isWeVideo)
@@ -238,9 +260,15 @@ Item {
 
         Timer {
             id: cleanupTimer
-            interval: (img.animsEnabled && root.completed) ? root.transitionMs + 100 : (img.fadeMs + 20)
+            interval: root.transitionMs + 100
             repeat: false
-            onTriggered: img.state = "inactive"
+            onTriggered: {
+                // Só some quando a nova já apareceu por inteiro (senão pisca preto)
+                if (root.current && root.current !== img && root.current.revealing)
+                    restart();
+                else
+                    img.state = "inactive";
+            }
         }
 
         states: [
@@ -274,7 +302,7 @@ Item {
             Transition {
                 from: "inactive"
                 to: "active"
-                enabled: root.completed && !img.animsEnabled
+                enabled: false
                 NumberAnimation {
                     property: "opacity"
                     duration: img.fadeMs
@@ -286,7 +314,10 @@ Item {
         onStateChanged: {
             if (state === "active") {
                 cleanupTimer.stop();
-                if (animsEnabled && root.completed) {
+                revealAnim.stop();
+                reveal = (animsEnabled && root.completed && !useMask) ? 0 : 1;
+                startReveal();
+                if (useMask && root.completed) {
                     maskRadius = 0;
                     maskAnim.restart();
                 } else {
@@ -294,7 +325,9 @@ Item {
                 }
             } else if (state === "background") {
                 cleanupTimer.restart();
-                if (animsEnabled) {
+                revealAnim.stop();
+                reveal = 1;
+                if (useMask) {
                     maskRadius = maxRadius;
                     currentShape = root.shapes[Math.floor(Math.random() * root.shapes.length)];
                 }
@@ -306,7 +339,7 @@ Item {
         Loader {
             id: maskLoader
             anchors.fill: parent
-            active: img.animsEnabled
+            active: img.useMask
 
             sourceComponent: Item {
                 id: maskContainer
@@ -350,13 +383,14 @@ Item {
         }
         
         readonly property bool hasReadyContent: thumbImg.status === Image.Ready || isPlayerPlaying || gifImg.status === Image.Ready
-        readonly property bool needsMask: animsEnabled && img.z === 1 && hasReadyContent && img.maskRadius < (img.maxRadius - 1.5) && !!maskLoader.item
+        readonly property bool needsMask: useMask && img.z === 1 && hasReadyContent && img.maskRadius < (img.maxRadius - 1.5) && !!maskLoader.item
 
         Component.onCompleted: maskRadius = maxRadius
 
         Item {
             id: contentItem
             anchors.fill: parent
+            opacity: img.reveal
 
             layer.enabled: img.needsMask || (root.shouldRecolor && img.renderActive)
             layer.effect: MultiEffect {

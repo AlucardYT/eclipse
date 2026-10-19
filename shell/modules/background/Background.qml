@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
+import Caelestia
 import Caelestia.Config
 import qs.components
 import qs.components.containers
@@ -80,45 +81,17 @@ Variants {
                 onTriggered: weProc.apply()
             }
 
-            // O layer do WE aparece ~0,6 s antes do primeiro quadro e ele não avisa quando
-            // começa a desenhar: espera o layer existir e a saída dele ficar quieta.
+            // O WE não avisa quando começa a desenhar. Ele mesmo tira um print depois de
+            // alguns quadros (--screenshot): o arquivo existir = já tem imagem na tela.
             Timer {
                 id: weReadyTimer
-                interval: 150
+                interval: 50
                 repeat: true
                 onTriggered: {
-                    const now = Date.now();
-                    if (now - weProc.startedAt > 10000) {
+                    if (Date.now() - weProc.startedAt > 10000 || CUtils.fileExists(weProc.readyFile))
                         weProc.showing = true;
-                    } else if (weProc.mappedAt === 0) {
-                        if (!weLayersProc.running)
-                            weLayersProc.running = true;
-                    } else if (now - weProc.mappedAt > 900 && now - weProc.lastOutputAt > 400) {
-                        weProc.showing = true;
-                    }
                     if (weProc.showing)
                         stop();
-                }
-            }
-
-            Process {
-                id: weLayersProc
-                command: ["hyprctl", "layers", "-j"]
-                stdout: StdioCollector {
-                    onStreamFinished: {
-                        if (!weProc.running || weProc.mappedAt !== 0)
-                            return;
-                        try {
-                            const pid = weProc.processId;
-                            const mons = JSON.parse(text);
-                            for (const m of Object.values(mons))
-                                for (const lv of Object.values(m.levels))
-                                    if (lv.some(l => l.pid === pid)) {
-                                        weProc.mappedAt = Date.now();
-                                        return;
-                                    }
-                        } catch (e) {}
-                    }
                 }
             }
 
@@ -135,26 +108,17 @@ Variants {
                 // WE já está desenhando (a capa pode sumir)
                 property bool showing: false
                 property real startedAt: 0
-                property real mappedAt: 0
-                property real lastOutputAt: 0
+                readonly property string readyFile: `${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/caelestia-we-pronto-${win.modelData.name}.bmp`
                 readonly property bool current: running && JSON.stringify(command) === runningCommand
 
                 onRunningChanged: {
                     showing = false;
-                    mappedAt = 0;
                     if (running) {
-                        startedAt = lastOutputAt = Date.now();
+                        startedAt = Date.now();
                         weReadyTimer.restart();
                     } else {
                         weReadyTimer.stop();
                     }
-                }
-
-                stdout: SplitParser {
-                    onRead: weProc.lastOutputAt = Date.now()
-                }
-                stderr: SplitParser {
-                    onRead: weProc.lastOutputAt = Date.now()
                 }
 
                 // Mudar o command de um Process rodando não reinicia ele. Trocas rápidas
@@ -201,8 +165,10 @@ Variants {
                     // Assim ele só pausa quando a janela em tela cheia é a que está em foco.
                     cmd.push("--fullscreen-pause-only-active");
                     cmd.push("--fps", Math.max(1, Wallpapers.weFps).toString());
+                    cmd.push("--screenshot", readyFile, "--screenshot-delay", "3");
                     cmd.push(weDir);
-                    return cmd;
+                    // Apaga o print da execução anterior antes de subir (mesmo processo, sem corrida)
+                    return ["sh", "-c", 'rm -f "$1"; shift; exec "$@"', "sh", readyFile, ...cmd];
                 }
             }
 
