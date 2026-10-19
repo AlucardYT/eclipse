@@ -98,18 +98,13 @@ PageBase {
         }
 
         DefaultRow {
-            last: true
             icon: "folder"
             label: Tr.trCtx("Gerenciador de arquivos", "default app category")
             status: GlobalConfig.general.apps.explorer.join(" ")
             onSelected: app => GlobalConfig.general.apps.explorer = app.command
         }
 
-        // Abrir arquivos por padrão (xdg mimeapps.list)
-        SectionHeader {
-            text: Tr.tr("Abrir por padrão")
-        }
-
+        // por tipo de arquivo (xdg mimeapps.list)
         Repeater {
             id: tiposRep
 
@@ -131,7 +126,6 @@ PageBase {
                 required property var modelData
                 required property int index
 
-                first: index === 0
                 last: index === tiposRep.count - 1
                 icon: modelData.icon
                 label: modelData.label
