@@ -16,6 +16,11 @@ Singleton {
     property var device: null
     property bool mirroring: false
     property var notifs: []
+    // pedidos de pareamento abertos: [{ id, name, model, code }]
+    property var pairing: []
+    // { name, ips, port } do PC e celulares já pareados [{ name, model, last_seen, online }]
+    property var server: null
+    property var devices: []
 
     readonly property string name: device?.name ?? ""
     readonly property string model: device?.model ?? ""
@@ -54,6 +59,14 @@ Singleton {
         action("dismiss", `'${String(key).replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`);
     }
 
+    function acceptPairing(id: string): void {
+        action("pair-accept", `'${id}'`);
+    }
+
+    function rejectPairing(id: string): void {
+        action("pair-reject", `'${id}'`);
+    }
+
     function dismissAll(): void {
         action("dismiss-all");
     }
@@ -71,6 +84,9 @@ Singleton {
                 root.device = d.device ?? null;
                 root.mirroring = !!d.mirroring;
                 root.notifs = d.notifs ?? [];
+                root.pairing = d.pairing ?? [];
+                root.server = d.server ?? null;
+                root.devices = d.devices ?? [];
             } catch (e) {}
         }
         onLoadFailed: {
@@ -78,6 +94,7 @@ Singleton {
             root.connected = false;
             root.device = null;
             root.notifs = [];
+            root.pairing = [];
         }
     }
 }

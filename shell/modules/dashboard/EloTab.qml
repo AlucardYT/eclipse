@@ -16,6 +16,17 @@ Item {
     id: root
 
     readonly property var shownNotifs: Elo.notifs.slice(0, Math.max(1, ShellExtras.eloMaxNotifs))
+    // Pareamento tem prioridade; depois Elo fechado, nenhum celular e o celular conectado
+    readonly property string view: Elo.pairing.length > 0 ? "pairing" : !Elo.running ? "closed" : !Elo.connected ? "empty" : "device"
+    readonly property var pairReq: Elo.pairing.length > 0 ? Elo.pairing[0] : null
+    readonly property var knownDevices: (Elo.devices ?? []).slice().sort((a, b) => b.last_seen - a.last_seen)
+
+    function seen(sec: real): string {
+        if (!sec)
+            return "";
+        const r = relTime(sec * 1000);
+        return /^\d\d:\d\d$/.test(r) ? Tr.tr("visto às %1").arg(r) : Tr.tr("visto %1").arg(r);
+    }
 
     function relTime(ms: real): string {
         const d = (Date.now() - ms) / 1000;
@@ -30,7 +41,13 @@ Item {
     }
 
     implicitWidth: 720
-    implicitHeight: layout.implicitHeight
+    implicitHeight: {
+        if (view === "pairing")
+            return pairView.implicitHeight;
+        if (view === "empty" || view === "closed")
+            return emptyView.implicitHeight;
+        return layout.implicitHeight;
+    }
 
     ColumnLayout {
         id: layout
@@ -38,6 +55,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         spacing: Tokens.spacing.medium
+        visible: root.view === "device"
 
         // ---------- celular ----------
         StyledRect {
@@ -390,6 +408,440 @@ Item {
             text: Tr.tr("+%1 no Elo").arg(Elo.notifs.length - root.shownNotifs.length)
             font: Tokens.font.label.medium
             color: Colours.palette.m3onSurfaceVariant
+        }
+    }
+
+    // ---------- sem celular / Elo fechado ----------
+    ColumnLayout {
+        id: emptyView
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        spacing: Tokens.spacing.medium
+        visible: root.view === "empty" || root.view === "closed"
+
+        StyledRect {
+            Layout.fillWidth: true
+            implicitHeight: emptyRow.implicitHeight + Tokens.padding.extraLarge * 2
+            radius: Tokens.rounding.large
+            color: Colours.tPalette.m3surfaceContainer
+
+            RowLayout {
+                id: emptyRow
+
+                anchors.fill: parent
+                anchors.margins: Tokens.padding.extraLarge
+                spacing: Tokens.spacing.extraLarge
+
+                // Celular apagado com ondas procurando o PC
+                Item {
+                    implicitWidth: 120
+                    implicitHeight: 150
+
+                    Repeater {
+                        model: root.view === "empty" ? 3 : 0
+
+                        delegate: Rectangle {
+                            id: wave
+
+                            required property int index
+
+                            anchors.centerIn: parent
+                            width: 70
+                            height: 70
+                            radius: width / 2
+                            color: "transparent"
+                            border.width: 2
+                            border.color: Colours.palette.m3primary
+                            opacity: 0
+
+                            SequentialAnimation on scale {
+                                running: emptyView.visible
+                                loops: Animation.Infinite
+                                PauseAnimation {
+                                    duration: wave.index * 700
+                                }
+                                NumberAnimation {
+                                    from: 0.6
+                                    to: 2.1
+                                    duration: 2100
+                                    easing.type: Easing.OutCubic
+                                }
+                                PauseAnimation {
+                                    duration: (2 - wave.index) * 700
+                                }
+                            }
+
+                            SequentialAnimation on opacity {
+                                running: emptyView.visible
+                                loops: Animation.Infinite
+                                PauseAnimation {
+                                    duration: wave.index * 700
+                                }
+                                NumberAnimation {
+                                    from: 0.7
+                                    to: 0
+                                    duration: 2100
+                                    easing.type: Easing.OutCubic
+                                }
+                                PauseAnimation {
+                                    duration: (2 - wave.index) * 700
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 62
+                        height: 118
+                        radius: 16
+                        gradient: Gradient {
+                            GradientStop {
+                                position: 0
+                                color: "#3a3f4a"
+                            }
+                            GradientStop {
+                                position: 1
+                                color: "#15171c"
+                            }
+                        }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 4
+                            radius: 12
+                            color: "#0b0c0e"
+
+                            MaterialIcon {
+                                anchors.centerIn: parent
+                                text: root.view === "closed" ? "power_settings_new" : "wifi_find"
+                                color: Qt.alpha(Colours.palette.m3primary, 0.8)
+                                fontStyle: Tokens.font.icon.large
+                            }
+                        }
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: Tokens.spacing.small
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: root.view === "closed" ? Tr.tr("Elo fechado") : Tr.tr("Nenhum celular conectado")
+                        font: Tokens.font.title.large
+                        wrapMode: Text.Wrap
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: root.view === "closed" ? Tr.tr("Inicie o Elo para receber notificações, enviar arquivos e ver a tela do celular por aqui.") : Tr.tr("Abra o Elo no celular: ele acha este PC sozinho na mesma rede Wi-Fi ou pelo Tailscale.")
+                        font: Tokens.font.body.medium
+                        color: Colours.palette.m3onSurfaceVariant
+                        wrapMode: Text.Wrap
+                    }
+
+                    // Passos
+                    ColumnLayout {
+                        Layout.topMargin: Tokens.spacing.small
+                        visible: root.view === "empty"
+                        spacing: Tokens.spacing.small
+
+                        Repeater {
+                            model: [Tr.tr("Abra o app Elo no celular"), Tr.tr("Fique na mesma rede do PC (ou no Tailscale)"), Tr.tr("Na primeira vez, confirme o código de pareamento aqui")]
+
+                            delegate: RowLayout {
+                                id: step
+
+                                required property string modelData
+                                required property int index
+
+                                spacing: Tokens.spacing.medium
+
+                                StyledRect {
+                                    implicitWidth: 24
+                                    implicitHeight: 24
+                                    radius: Tokens.rounding.full
+                                    color: Colours.palette.m3primaryContainer
+
+                                    StyledText {
+                                        anchors.centerIn: parent
+                                        text: step.index + 1
+                                        font: Tokens.font.label.large
+                                        color: Colours.palette.m3onPrimaryContainer
+                                    }
+                                }
+
+                                StyledText {
+                                    text: step.modelData
+                                    font: Tokens.font.body.medium
+                                }
+                            }
+                        }
+                    }
+
+                    // Endereço do PC
+                    Flow {
+                        Layout.fillWidth: true
+                        Layout.topMargin: Tokens.spacing.small
+                        visible: root.view === "empty" && !!Elo.server
+                        spacing: Tokens.spacing.small
+
+                        InfoChip {
+                            icon: "computer"
+                            text: Elo.server?.name ?? ""
+                        }
+
+                        Repeater {
+                            model: (Elo.server?.ips ?? []).slice(0, 2)
+
+                            delegate: InfoChip {
+                                required property var modelData
+
+                                icon: modelData.tailscale ? "vpn_lock" : "lan"
+                                text: `${modelData.ip ?? modelData}:${Elo.server?.port ?? ""}`
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Celulares já pareados
+        StyledText {
+            Layout.topMargin: Tokens.spacing.small
+            visible: root.view === "empty" && root.knownDevices.length > 0
+            text: Tr.tr("Celulares pareados")
+            font: Tokens.font.title.small
+        }
+
+        Repeater {
+            model: root.view === "empty" ? root.knownDevices.slice(0, 3) : []
+
+            delegate: StyledRect {
+                id: known
+
+                required property var modelData
+
+                Layout.fillWidth: true
+                implicitHeight: 56
+                radius: Tokens.rounding.medium
+                color: Colours.tPalette.m3surfaceContainer
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Tokens.padding.large
+                    anchors.rightMargin: Tokens.padding.large
+                    spacing: Tokens.spacing.medium
+
+                    MaterialIcon {
+                        text: "smartphone"
+                        color: Colours.palette.m3onSurfaceVariant
+                        fontStyle: Tokens.font.icon.large
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: known.modelData.model ? `${known.modelData.name} · ${known.modelData.model}` : known.modelData.name
+                        font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
+                        elide: Text.ElideRight
+                    }
+
+                    StyledText {
+                        text: root.seen(known.modelData.last_seen)
+                        font: Tokens.font.label.medium
+                        color: Colours.palette.m3onSurfaceVariant
+                    }
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Tokens.spacing.medium
+
+            ActionCard {
+                visible: root.view === "closed"
+                icon: "play_arrow"
+                text: Tr.tr("Iniciar o Elo")
+                onClicked: Elo.start()
+            }
+
+            ActionCard {
+                icon: "open_in_new"
+                text: Tr.tr("Abrir o Elo")
+                onClicked: Elo.open()
+            }
+        }
+    }
+
+    // ---------- pareamento ----------
+    ColumnLayout {
+        id: pairView
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        spacing: Tokens.spacing.medium
+        visible: root.view === "pairing"
+
+        StyledRect {
+            Layout.fillWidth: true
+            implicitHeight: pairCol.implicitHeight + Tokens.padding.extraLarge * 2
+            radius: Tokens.rounding.large
+            color: Colours.tPalette.m3surfaceContainer
+
+            ColumnLayout {
+                id: pairCol
+
+                anchors.fill: parent
+                anchors.margins: Tokens.padding.extraLarge
+                spacing: Tokens.spacing.medium
+
+                StyledRect {
+                    Layout.alignment: Qt.AlignHCenter
+                    implicitWidth: 64
+                    implicitHeight: 64
+                    radius: Tokens.rounding.full
+                    color: Colours.palette.m3primaryContainer
+
+                    MaterialIcon {
+                        anchors.centerIn: parent
+                        text: "phonelink_lock"
+                        color: Colours.palette.m3onPrimaryContainer
+                        fontStyle: Tokens.font.icon.builders.extraLarge.build()
+                    }
+                }
+
+                StyledText {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: Tr.tr("%1 quer se conectar").arg(root.pairReq?.name ?? "")
+                    font: Tokens.font.title.large
+                }
+
+                StyledText {
+                    Layout.alignment: Qt.AlignHCenter
+                    visible: text !== ""
+                    text: root.pairReq?.model ?? ""
+                    font: Tokens.font.body.medium
+                    color: Colours.palette.m3onSurfaceVariant
+                }
+
+                StyledText {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.topMargin: Tokens.spacing.small
+                    text: Tr.tr("Confira se o código é o mesmo que aparece no celular")
+                    font: Tokens.font.body.medium
+                    color: Colours.palette.m3onSurfaceVariant
+                }
+
+                // Código de 6 dígitos, em dois grupos de 3
+                Row {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.topMargin: Tokens.spacing.small
+                    spacing: Tokens.spacing.small
+
+                    Repeater {
+                        model: String(root.pairReq?.code ?? "").slice(0, 3).split("")
+                        delegate: digit
+                    }
+
+                    Item {
+                        width: Tokens.spacing.large
+                        height: 1
+                    }
+
+                    Repeater {
+                        model: String(root.pairReq?.code ?? "").slice(3).split("")
+                        delegate: digit
+                    }
+                }
+
+                Component {
+                    id: digit
+
+                    StyledRect {
+                        id: digitBox
+
+                        required property string modelData
+
+                        implicitWidth: 52
+                        implicitHeight: 64
+                        radius: Tokens.rounding.medium
+                        color: Colours.palette.m3secondaryContainer
+
+                        StyledText {
+                            anchors.centerIn: parent
+                            text: digitBox.modelData
+                            font: Tokens.font.headline.builders.large.weight(Font.DemiBold).build()
+                            color: Colours.palette.m3onSecondaryContainer
+                        }
+                    }
+                }
+
+                RowLayout {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.topMargin: Tokens.spacing.medium
+                    spacing: Tokens.spacing.medium
+
+                    IconTextButton {
+                        type: ButtonBase.Tonal
+                        icon: "close"
+                        text: Tr.tr("Recusar")
+                        horizontalPadding: Tokens.padding.extraLarge
+                        verticalPadding: Tokens.padding.medium
+                        onClicked: Elo.rejectPairing(root.pairReq.id)
+                    }
+
+                    IconTextButton {
+                        icon: "check"
+                        text: Tr.tr("Aceitar")
+                        horizontalPadding: Tokens.padding.extraLarge
+                        verticalPadding: Tokens.padding.medium
+                        onClicked: Elo.acceptPairing(root.pairReq.id)
+                    }
+                }
+            }
+        }
+
+        StyledText {
+            Layout.alignment: Qt.AlignHCenter
+            visible: Elo.pairing.length > 1
+            text: Tr.tr("+%1 pedido(s) esperando").arg(Elo.pairing.length - 1)
+            font: Tokens.font.label.medium
+            color: Colours.palette.m3onSurfaceVariant
+        }
+    }
+
+    component InfoChip: StyledRect {
+        id: chip
+
+        property string icon
+        property string text
+
+        implicitWidth: chipRow.implicitWidth + Tokens.padding.medium * 2
+        implicitHeight: 30
+        radius: Tokens.rounding.full
+        color: Colours.tPalette.m3surfaceContainerHigh
+
+        Row {
+            id: chipRow
+
+            anchors.centerIn: parent
+            spacing: Tokens.spacing.extraSmall
+
+            MaterialIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: chip.icon
+                color: Colours.palette.m3primary
+                fontStyle: Tokens.font.icon.small
+            }
+
+            StyledText {
+                anchors.verticalCenter: parent.verticalCenter
+                text: chip.text
+                font: Tokens.font.label.large
+            }
         }
     }
 
