@@ -103,13 +103,13 @@
                 "digital": {
                     "adaptiveAlignment": true,
                     "animateChange": true,
-                    "colorMode": "auto",
+                    "colorMode": "split",
                     "font": {
-                        "family": "Space Grotesk",
+                        "family": "Rubik",
                         "italic": false,
                         "roundness": 100,
-                        "size": 124,
-                        "weight": 477,
+                        "size": 139,
+                        "weight": 505,
                         "width": 59
                     },
                     "gradient": {
@@ -117,21 +117,21 @@
                         "from": "primaryContainer@light",
                         "to": "secondary@light"
                     },
-                    "shadowAngle": 45,
+                    "shadowAngle": 0,
                     "shadowColor": "primary@dark",
                     "shadowColorMode": "custom",
                     "shadowDistance": 0,
                     "shadowOpacity": 0.67,
-                    "shadowSize": 18,
-                    "shadowSpread": 0.26,
-                    "shadowStyle": "soft",
+                    "shadowSize": 0,
+                    "shadowSpread": 0,
+                    "shadowStyle": "none",
                     "showDate": true,
                     "solidColor": "#c5ae4f",
                     "split": {
-                        "date": "primary",
-                        "hours": "primary@light",
-                        "minutes": "tertiary@light",
-                        "quote": "#4ddb7a"
+                        "date": "primaryContainer@light",
+                        "hours": "primaryContainer@light",
+                        "minutes": "primary@light",
+                        "quote": "primaryContainer@light"
                     },
                     "vertical": true
                 },
@@ -141,14 +141,14 @@
                 "quote": {
                     "background": true,
                     "enable": true,
-                    "icon": "distro:tux",
+                    "icon": "distro:cachyos",
                     "text": "amo linux btw"
                 },
                 "showOnlyWhenLocked": false,
                 "style": "digital",
                 "styleLocked": "cookie",
-                "x": 136.9453125,
-                "y": 366.10546875
+                "x": 893.5,
+                "y": 358
             },
             "weather": {
                 "anchor": "topRight",

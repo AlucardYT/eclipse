@@ -12,25 +12,26 @@ return {
     blurSpecialWs              = true,
     blurPopups                 = true,
     blurInputMethods           = true,
-    blurSize                   = 9,
+    blurSize                   = 10,
     blurPasses                 = 2,
     blurXray                   = false,
 
     -- Shadow
     shadowEnabled              = true,
-    shadowRange                = 21,
-    shadowRenderPower          = 4,
+    shadowRange                = 30,
+    shadowRenderPower          = 3,
 
     -- Gaps
     workspaceGaps              = 20,
 
     -- Window styling
-    windowOpacity              = 0.92,
+    windowOpacity              = 0.88,
+    windowRounding             = 15,
     windowBorderSize           = 2,
 
     -- Misc
     cursorTheme                = "W11-Dynamic",
-    cursorSize                 = 33,
+    cursorSize                 = 30,
     sleepGestureCmd            = "systemctl suspend", -- sem hibernação (zram): suspend-then-hibernate falhava,
 
     -- Custom

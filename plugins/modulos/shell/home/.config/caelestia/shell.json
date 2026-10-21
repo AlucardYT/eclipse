@@ -15,9 +15,9 @@
         "islands": false,
         "pitchBlack": false,
         "transparency": {
-            "base": 0.8955951891447369,
+            "base": 0.6974752210399101,
             "enabled": true,
-            "layers": 0.5682103207236842
+            "layers": 0.5039899918671853
         }
     },
     "audio": {
@@ -32,11 +32,17 @@
     },
     "background": {
         "desktopClock": {
+            "background": {
+                "enabled": false,
+                "opacity": 0
+            },
             "enabled": false,
-            "position": "top-left",
+            "position": "middle-center",
             "scale": 1.213147615131579,
             "shadow": {
-                "opacity": 0.6
+                "blur": 0.32691200657894737,
+                "enabled": true,
+                "opacity": 0.2418379934210526
             }
         },
         "desktopLyrics": {
@@ -64,7 +70,7 @@
         },
         "wallpaperEnabled": true,
         "wallpaperRecolor": true,
-        "wallpaperRecolorStrength": 0.9
+        "wallpaperRecolorStrength": 0.9234113182429486
     },
     "bar": {
         "activeWindow": {
@@ -250,7 +256,6 @@
             "qvidcap",
             "org.cachyos.scx-manager",
             "com.shellyorg.shelly",
-            "todoist",
             "qv4l2",
             "zen",
             "acegeek-cryodash",
@@ -261,7 +266,6 @@
             "protontricks",
             "org.kde.ark",
             "Wallpaper Engine",
-            "espelhar-celular",
             "org.vinegarhq.Vinegar",
             "consertar-rgb",
             "uuctl",
@@ -274,6 +278,7 @@
         "showOnHover": false,
         "useFuzzy": {
             "apps": true,
+            "schemes": true,
             "wallpapers": true
         }
     },
@@ -292,13 +297,14 @@
             "foot"
         ],
         "clockFormat": "TwentyFourHour",
+        "dataUnits": "Decimal",
         "maxVolume": 1.15,
         "pipFollowFocus": true,
         "pipPaused": true,
         "pipPosition": "embaixo à direita",
         "smartScheme": true,
         "visualiserBars": 66,
-        "weatherLocation": "-23.6630,-46.3360"
+        "weatherLocation": ""
     },
     "sidebar": {
         "dragThreshold": 200,

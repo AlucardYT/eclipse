@@ -20,9 +20,9 @@ MOD_HOME[shell]=".config/caelestia/shell.json .config/caelestia/i18n.json .confi
 MOD_PACOTES[shell]="wtype gamescope ffmpeg python-pillow"
 MOD_EXTRA[shell]="clona AlucardYT/caelestia-shell em ~/.config/quickshell/caelestia (branches main + upstream)"
 
-MOD_DESC[end4]="Relógio e cheatsheet do end-4 rodando junto do Caelestia"
+MOD_DESC[end4]="Config do relógio e do cheatsheet do end-4 (o código vem no shell, em modules/end4)"
 MOD_PADRAO[end4]=on
-MOD_HOME[end4]=".config/quickshell/end4 .config/illogical-impulse .local/bin/end4-start"
+MOD_HOME[end4]=".config/illogical-impulse"
 MOD_PACOTES[end4]="python"
 MOD_EXTRA[end4]="venv ~/.local/state/quickshell/.venv com numpy + opencv-python-headless (posição automática do relógio)"
 MOD_DEPS[end4]="shell"

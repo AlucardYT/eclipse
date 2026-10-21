@@ -129,7 +129,32 @@ def _patch_theme(theme):
     theme.apply_qt = apply_qt
 
 
-PATCHES = {TARGET: _patch, THEME: _patch_theme}
+def _patch_record(rec):
+    """Fonte de áudio da gravação: com -s, CAELESTIA_RECORD_AUDIO troca o default_output
+    (só o som do PC) por default_input (microfone) ou "default_output|default_input" (os dois)."""
+    import os
+
+    audio = os.environ.get("CAELESTIA_RECORD_AUDIO", "").strip()
+    if not audio:
+        return
+    real = rec.subprocess
+
+    class _Sub:
+        def __getattr__(self, name):
+            return getattr(real, name)
+
+        @staticmethod
+        def Popen(cmd, *a, **kw):
+            cmd = list(cmd)
+            for i in range(len(cmd) - 1):
+                if cmd[i] == "-a" and cmd[i + 1] == "default_output":
+                    cmd[i + 1] = audio
+            return real.Popen(cmd, *a, **kw)
+
+    rec.subprocess = _Sub()
+
+
+PATCHES = {TARGET: _patch, THEME: _patch_theme, "caelestia.subcommands.record": _patch_record}
 
 
 class _Loader(importlib.abc.Loader):
