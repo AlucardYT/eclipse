@@ -42,7 +42,7 @@ Item {
     }
 
     ServiceRef {
-        service: Audio.beatTracker
+        service: root.visible ? Audio.beatTracker : null // só com o painel aberto
     }
 
     CircularProgress {

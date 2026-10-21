@@ -21,7 +21,7 @@ StyledRect {
     implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
 
     ServiceRef {
-        service: Memory
+        service: root.visible ? Memory : null // só com o painel aberto
     }
 
     ColumnLayout {

@@ -48,7 +48,8 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
 
-        active: root.shouldBeActive || root.visible
+        // Pré-carregado: montado quando a shell inicia, pra abrir sem engasgar
+        active: true
 
         sourceComponent: Content {
             screenState: root.screenState

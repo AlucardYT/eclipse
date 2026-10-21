@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
@@ -19,7 +20,8 @@ Item {
     // Pareamento tem prioridade; depois Elo fechado, nenhum celular e o celular conectado
     readonly property string view: Elo.pairing.length > 0 ? "pairing" : !Elo.running ? "closed" : !Elo.connected ? "empty" : "device"
     readonly property var pairReq: Elo.pairing.length > 0 ? Elo.pairing[0] : null
-    readonly property var knownDevices: (Elo.devices ?? []).slice().sort((a, b) => b.last_seen - a.last_seen)
+    readonly property var knownDevices: (Elo.devices ?? []).slice().sort((a, b) => (b.online - a.online) || (b.last_seen - a.last_seen))
+    readonly property var otherDevices: knownDevices.filter(d => !d.current)
 
     function seen(sec: real): string {
         if (!sec)
@@ -58,11 +60,51 @@ Item {
         visible: root.view === "device"
 
         // ---------- celular ----------
-        StyledRect {
+        StyledClippingRect {
+            id: hero
+
             Layout.fillWidth: true
             implicitHeight: phoneRow.implicitHeight + Tokens.padding.large * 2
             radius: Tokens.rounding.large
             color: Colours.tPalette.m3surfaceContainer
+
+            // fundo: o papel de parede do celular, bem desfocado e coberto pela cor do tema
+            Image {
+                id: heroWall
+
+                anchors.fill: parent
+                visible: false
+                source: Elo.wallpaper ? `file://${Elo.wallpaper}` : ""
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                sourceSize.width: 360
+            }
+
+            MultiEffect {
+                anchors.fill: parent
+                visible: heroWall.status === Image.Ready
+                source: heroWall
+                blurEnabled: true
+                blur: 1
+                blurMax: 64
+                saturation: 0.15
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                visible: heroWall.status === Image.Ready
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop {
+                        position: 0
+                        color: Qt.alpha(Colours.palette.m3surfaceContainer, 0.45)
+                    }
+                    GradientStop {
+                        position: 0.55
+                        color: Qt.alpha(Colours.palette.m3surfaceContainer, 0.82)
+                    }
+                }
+            }
 
             RowLayout {
                 id: phoneRow
@@ -184,14 +226,16 @@ Item {
                         elide: Text.ElideRight
                     }
 
-                    // Bateria
-                    RowLayout {
+                    // Bateria, rota da conexão e tela aberta
+                    Flow {
+                        Layout.fillWidth: true
                         Layout.topMargin: Tokens.spacing.small
-                        visible: ShellExtras.eloBattery && Elo.connected && Elo.battery !== null
+                        visible: Elo.connected
                         spacing: Tokens.spacing.small
 
-                        MaterialIcon {
-                            text: {
+                        InfoChip {
+                            visible: ShellExtras.eloBattery && Elo.battery !== null
+                            icon: {
                                 if (Elo.charging)
                                     return "battery_charging_full";
                                 const b = Elo.battery ?? 0;
@@ -199,74 +243,184 @@ Item {
                                     return "battery_full";
                                 return `battery_${Math.max(0, Math.min(6, Math.floor(b / 100 * 7)))}_bar`;
                             }
-                            color: (Elo.battery ?? 100) <= 15 && !Elo.charging ? Colours.palette.m3error : Colours.palette.m3primary
-                            fontStyle: Tokens.font.icon.large
-                        }
-
-                        StyledRect {
-                            implicitWidth: 140
-                            implicitHeight: 8
-                            radius: Tokens.rounding.full
-                            color: Colours.tPalette.m3surfaceContainerHighest
-
-                            StyledRect {
-                                anchors.left: parent.left
-                                anchors.top: parent.top
-                                anchors.bottom: parent.bottom
-                                width: parent.width * Math.max(0, Math.min(1, (Elo.battery ?? 0) / 100))
-                                radius: Tokens.rounding.full
-                                color: (Elo.battery ?? 100) <= 15 && !Elo.charging ? Colours.palette.m3error : Colours.palette.m3primary
-
-                                Behavior on width {
-                                    Anim {}
-                                }
-                            }
-                        }
-
-                        StyledText {
+                            iconColour: (Elo.battery ?? 100) <= 15 && !Elo.charging ? Colours.palette.m3error : Colours.palette.m3primary
                             text: Elo.charging ? Tr.tr("%1% · carregando").arg(Elo.battery) : `${Elo.battery}%`
-                            font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
+                        }
+
+                        InfoChip {
+                            visible: Elo.route !== ""
+                            icon: Elo.route === "Tailscale" ? "vpn_lock" : "wifi"
+                            text: Elo.route === "Tailscale" ? "Tailscale" : Tr.tr("Rede local")
+                        }
+
+                        InfoChip {
+                            visible: Elo.mirroring
+                            icon: "cast_connected"
+                            text: Tr.tr("Tela aberta")
                         }
                     }
                 }
             }
         }
 
-        // ---------- atalhos ----------
+        // ---------- atalhos (compactos, lado a lado) ----------
         RowLayout {
             Layout.fillWidth: true
-            spacing: Tokens.spacing.medium
-            visible: ShellExtras.eloShareButton || ShellExtras.eloMirrorButton || ShellExtras.eloOpenButton || !Elo.running
+            spacing: Tokens.spacing.small
 
-            ActionCard {
+            QuickAction {
                 visible: !Elo.running
                 icon: "play_arrow"
-                text: Tr.tr("Iniciar o Elo")
+                text: Tr.tr("Iniciar")
                 onClicked: Elo.start()
             }
 
-            ActionCard {
+            QuickAction {
                 visible: Elo.running && ShellExtras.eloShareButton
                 enabled: Elo.connected
                 icon: "upload_file"
-                text: Tr.tr("Enviar arquivo")
+                text: Tr.tr("Arquivo")
                 onClicked: Elo.pickFiles()
             }
 
-            ActionCard {
+            QuickAction {
+                visible: Elo.running && ShellExtras.eloShareButton
+                enabled: Elo.connected
+                icon: "content_paste_go"
+                text: Tr.tr("Cópia")
+                onClicked: Elo.sendClip()
+            }
+
+            QuickAction {
                 visible: Elo.running && ShellExtras.eloMirrorButton
                 enabled: Elo.connected
+                active: Elo.mirroring
                 icon: Elo.mirroring ? "cast_connected" : "cast"
-                text: Elo.mirroring ? Tr.tr("Tela aberta") : Tr.tr("Transmitir tela")
+                text: Tr.tr("Tela")
                 onClicked: Elo.mirror()
             }
 
-            ActionCard {
+            QuickAction {
+                visible: Elo.running
+                enabled: Elo.connected
+                icon: "wallpaper"
+                text: Tr.tr("Wallpaper")
+                onClicked: Elo.wallToPhone()
+            }
+
+            QuickAction {
                 visible: ShellExtras.eloOpenButton
                 icon: "open_in_new"
-                text: Tr.tr("Abrir o Elo")
+                text: Tr.tr("Abrir")
                 onClicked: Elo.open()
             }
+        }
+
+        // ---------- tocando no celular ----------
+        StyledRect {
+            id: mediaCard
+
+            Layout.fillWidth: true
+            visible: Elo.connected && !!Elo.media?.active
+            implicitHeight: mediaRow.implicitHeight + Tokens.padding.medium * 2
+            radius: Tokens.rounding.large
+            color: Colours.tPalette.m3surfaceContainer
+
+            RowLayout {
+                id: mediaRow
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: Tokens.padding.medium
+                anchors.rightMargin: Tokens.padding.medium
+                spacing: Tokens.spacing.medium
+
+                StyledClippingRect {
+                    implicitWidth: 56
+                    implicitHeight: 56
+                    radius: Tokens.rounding.medium
+                    color: Colours.palette.m3surfaceContainerHighest
+
+                    Image {
+                        anchors.fill: parent
+                        source: Elo.media?.art_path ? `file://${Elo.media.art_path}?v=${Elo.media.art_stamp}` : ""
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        sourceSize.width: 112
+                        visible: status === Image.Ready
+                    }
+
+                    MaterialIcon {
+                        anchors.centerIn: parent
+                        visible: !Elo.media?.art_path
+                        text: "music_note"
+                        color: Colours.palette.m3primary
+                        fontStyle: Tokens.font.icon.large
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 0
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: Elo.media?.app ? Tr.tr("Tocando no celular · %1").arg(Elo.media.app) : Tr.tr("Tocando no celular")
+                        font: Tokens.font.label.medium
+                        color: Colours.palette.m3onSurfaceVariant
+                        elide: Text.ElideRight
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: Elo.media?.title || Tr.tr("Sem título")
+                        font: Tokens.font.body.builders.large.weight(Font.DemiBold).build()
+                        elide: Text.ElideRight
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        visible: text !== ""
+                        text: Elo.media?.artist ?? ""
+                        font: Tokens.font.body.small
+                        color: Colours.palette.m3onSurfaceVariant
+                        elide: Text.ElideRight
+                    }
+                }
+
+                IconButton {
+                    icon: "skip_previous"
+                    type: ButtonBase.Text
+                    onClicked: Elo.mediaCmd("prev")
+                }
+
+                IconButton {
+                    icon: Elo.media?.playing ? "pause" : "play_arrow"
+                    type: ButtonBase.Filled
+                    onClicked: Elo.mediaCmd("play_pause")
+                }
+
+                IconButton {
+                    icon: "skip_next"
+                    type: ButtonBase.Text
+                    onClicked: Elo.mediaCmd("next")
+                }
+            }
+        }
+
+        // ---------- transferências (com progresso e cancelar) ----------
+        StyledText {
+            Layout.topMargin: Tokens.spacing.small
+            visible: Elo.transfers.length > 0
+            text: Tr.tr("Transferências")
+            font: Tokens.font.title.small
+        }
+
+        Repeater {
+            model: Elo.transfers
+
+            delegate: TransferRow {}
         }
 
         // ---------- notificações ----------
@@ -315,88 +469,106 @@ Item {
             }
         }
 
-        Repeater {
-            model: ShellExtras.eloNotifs && Elo.connected ? root.shownNotifs : []
+        // lista compacta: uma linha com app · título e outra com o texto
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 2
+            visible: ShellExtras.eloNotifs && Elo.connected && root.shownNotifs.length > 0
 
-            delegate: StyledRect {
-                id: notif
+            Repeater {
+                model: ShellExtras.eloNotifs && Elo.connected ? root.shownNotifs : []
 
-                required property var modelData
+                delegate: StyledRect {
+                    id: notif
 
-                Layout.fillWidth: true
-                implicitHeight: notifRow.implicitHeight + Tokens.padding.medium * 2
-                radius: Tokens.rounding.medium
-                color: Colours.tPalette.m3surfaceContainer
+                    required property var modelData
+                    required property int index
 
-                RowLayout {
-                    id: notifRow
+                    readonly property bool first: index === 0
+                    readonly property bool last: index === root.shownNotifs.length - 1
 
-                    anchors.fill: parent
-                    anchors.margins: Tokens.padding.medium
-                    spacing: Tokens.spacing.medium
+                    Layout.fillWidth: true
+                    implicitHeight: notifRow.implicitHeight + Tokens.padding.small * 2
+                    color: Colours.tPalette.m3surfaceContainer
+                    topLeftRadius: first ? Tokens.rounding.large : Tokens.rounding.extraSmall
+                    topRightRadius: first ? Tokens.rounding.large : Tokens.rounding.extraSmall
+                    bottomLeftRadius: last ? Tokens.rounding.large : Tokens.rounding.extraSmall
+                    bottomRightRadius: last ? Tokens.rounding.large : Tokens.rounding.extraSmall
 
-                    StyledClippingRect {
-                        Layout.alignment: Qt.AlignTop
-                        implicitWidth: 36
-                        implicitHeight: 36
-                        radius: Tokens.rounding.full
-                        color: Colours.palette.m3secondaryContainer
+                    RowLayout {
+                        id: notifRow
 
-                        MaterialIcon {
-                            anchors.centerIn: parent
-                            visible: appIcon.status !== Image.Ready
-                            text: "notifications"
-                            color: Colours.palette.m3onSecondaryContainer
+                        anchors.fill: parent
+                        anchors.leftMargin: Tokens.padding.medium
+                        anchors.rightMargin: Tokens.padding.extraSmall
+                        anchors.topMargin: Tokens.padding.small
+                        anchors.bottomMargin: Tokens.padding.small
+                        spacing: Tokens.spacing.medium
+
+                        StyledClippingRect {
+                            implicitWidth: 28
+                            implicitHeight: 28
+                            radius: Tokens.rounding.full
+                            color: Colours.palette.m3secondaryContainer
+
+                            MaterialIcon {
+                                anchors.centerIn: parent
+                                visible: appIcon.status !== Image.Ready
+                                text: "notifications"
+                                color: Colours.palette.m3onSecondaryContainer
+                                fontStyle: Tokens.font.icon.small
+                            }
+
+                            Image {
+                                id: appIcon
+
+                                anchors.fill: parent
+                                anchors.margins: 4
+                                source: notif.modelData.icon ? `file://${notif.modelData.icon}` : ""
+                                asynchronous: true
+                                sourceSize.width: 40
+                            }
                         }
 
-                        Image {
-                            id: appIcon
-
-                            anchors.fill: parent
-                            anchors.margins: 6
-                            source: notif.modelData.icon ? `file://${notif.modelData.icon}` : ""
-                            asynchronous: true
-                            sourceSize.width: 48
-                        }
-                    }
-
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 0
-
-                        StyledText {
+                        ColumnLayout {
                             Layout.fillWidth: true
-                            text: `${notif.modelData.app} · ${root.relTime(notif.modelData.time)}`
-                            font: Tokens.font.label.medium
-                            color: Colours.palette.m3onSurfaceVariant
-                            elide: Text.ElideRight
+                            spacing: 0
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: Tokens.spacing.small
+
+                                StyledText {
+                                    Layout.fillWidth: true
+                                    text: notif.modelData.title ? `${notif.modelData.app} · ${notif.modelData.title}` : notif.modelData.app
+                                    font: Tokens.font.body.builders.small.weight(Font.DemiBold).build()
+                                    elide: Text.ElideRight
+                                }
+
+                                StyledText {
+                                    text: root.relTime(notif.modelData.time)
+                                    font: Tokens.font.label.small
+                                    color: Colours.palette.m3onSurfaceVariant
+                                }
+                            }
+
+                            StyledText {
+                                Layout.fillWidth: true
+                                visible: text !== ""
+                                text: notif.modelData.text
+                                font: Tokens.font.body.small
+                                color: Colours.palette.m3onSurfaceVariant
+                                elide: Text.ElideRight
+                                maximumLineCount: 1
+                            }
                         }
 
-                        StyledText {
-                            Layout.fillWidth: true
-                            visible: text !== ""
-                            text: notif.modelData.title
-                            font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
-                            elide: Text.ElideRight
+                        IconButton {
+                            icon: "close"
+                            type: ButtonBase.Text
+                            label.fontStyle: Tokens.font.icon.small
+                            onClicked: Elo.dismiss(notif.modelData.key)
                         }
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            visible: text !== ""
-                            text: notif.modelData.text
-                            font: Tokens.font.body.small
-                            color: Colours.palette.m3onSurfaceVariant
-                            elide: Text.ElideRight
-                            maximumLineCount: 2
-                            wrapMode: Text.Wrap
-                        }
-                    }
-
-                    IconButton {
-                        Layout.alignment: Qt.AlignTop
-                        icon: "close"
-                        type: ButtonBase.Text
-                        onClicked: Elo.dismiss(notif.modelData.key)
                     }
                 }
             }
@@ -408,6 +580,20 @@ Item {
             text: Tr.tr("+%1 no Elo").arg(Elo.notifs.length - root.shownNotifs.length)
             font: Tokens.font.label.medium
             color: Colours.palette.m3onSurfaceVariant
+        }
+
+        // ---------- outros celulares pareados ----------
+        StyledText {
+            Layout.topMargin: Tokens.spacing.small
+            visible: root.otherDevices.length > 0
+            text: Tr.tr("Outros celulares")
+            font: Tokens.font.title.small
+        }
+
+        Repeater {
+            model: root.otherDevices
+
+            delegate: DeviceRow {}
         }
     }
 
@@ -617,44 +803,9 @@ Item {
         }
 
         Repeater {
-            model: root.view === "empty" ? root.knownDevices.slice(0, 3) : []
+            model: root.view === "empty" ? root.knownDevices.slice(0, 4) : []
 
-            delegate: StyledRect {
-                id: known
-
-                required property var modelData
-
-                Layout.fillWidth: true
-                implicitHeight: 56
-                radius: Tokens.rounding.medium
-                color: Colours.tPalette.m3surfaceContainer
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: Tokens.padding.large
-                    anchors.rightMargin: Tokens.padding.large
-                    spacing: Tokens.spacing.medium
-
-                    MaterialIcon {
-                        text: "smartphone"
-                        color: Colours.palette.m3onSurfaceVariant
-                        fontStyle: Tokens.font.icon.large
-                    }
-
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: known.modelData.model ? `${known.modelData.name} · ${known.modelData.model}` : known.modelData.name
-                        font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
-                        elide: Text.ElideRight
-                    }
-
-                    StyledText {
-                        text: root.seen(known.modelData.last_seen)
-                        font: Tokens.font.label.medium
-                        color: Colours.palette.m3onSurfaceVariant
-                    }
-                }
-            }
+            delegate: DeviceRow {}
         }
 
         RowLayout {
@@ -813,11 +964,249 @@ Item {
         }
     }
 
+    // Transferência em andamento: nome, barra de progresso e cancelar
+    component TransferRow: StyledRect {
+        id: xfer
+
+        required property var modelData
+        readonly property bool running: modelData.state === "running"
+
+        Layout.fillWidth: true
+        implicitHeight: xferRow.implicitHeight + Tokens.padding.medium * 2
+        radius: Tokens.rounding.medium
+        color: Colours.tPalette.m3surfaceContainer
+
+        RowLayout {
+            id: xferRow
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.leftMargin: Tokens.padding.large
+            anchors.rightMargin: Tokens.padding.small
+            spacing: Tokens.spacing.medium
+
+            MaterialIcon {
+                text: xfer.modelData.dir === "up" ? "upload" : "download"
+                color: xfer.modelData.state === "failed" ? Colours.palette.m3error : Colours.palette.m3primary
+                fontStyle: Tokens.font.icon.large
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: Tokens.spacing.extraSmall
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: xfer.modelData.name
+                    font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
+                    elide: Text.ElideMiddle
+                }
+
+                StyledText {
+                    text: {
+                        const st = xfer.modelData.state;
+                        if (st === "done")
+                            return xfer.modelData.dir === "up" ? Tr.tr("Enviado ao celular") : Tr.tr("Recebido");
+                        if (st === "failed")
+                            return Tr.tr("Falhou");
+                        if (st === "canceled")
+                            return Tr.tr("Cancelado");
+                        const pct = Math.round((xfer.modelData.frac ?? 0) * 100);
+                        return xfer.modelData.dir === "up" ? Tr.tr("Enviando · %1%").arg(pct) : Tr.tr("Recebendo · %1%").arg(pct);
+                    }
+                    font: Tokens.font.label.medium
+                    color: Colours.palette.m3onSurfaceVariant
+                }
+
+                StyledRect {
+                    Layout.fillWidth: true
+                    visible: xfer.running
+                    implicitHeight: 5
+                    radius: Tokens.rounding.full
+                    color: Colours.palette.m3surfaceContainerHighest
+
+                    StyledRect {
+                        height: parent.height
+                        width: parent.width * Math.max(0, Math.min(1, xfer.modelData.frac ?? 0))
+                        radius: Tokens.rounding.full
+                        color: Colours.palette.m3primary
+
+                        Behavior on width {
+                            Anim {}
+                        }
+                    }
+                }
+            }
+
+            IconButton {
+                visible: xfer.running
+                icon: "close"
+                type: ButtonBase.Text
+                onClicked: Elo.cancelTransfer(xfer.modelData.id)
+            }
+        }
+    }
+
+    // Celular pareado: papel de parede como avatar, status e remover (mesmo desconectado)
+    component DeviceRow: StyledRect {
+        id: known
+
+        required property var modelData
+        property bool confirming: false
+
+        Layout.fillWidth: true
+        implicitHeight: 60
+        radius: Tokens.rounding.medium
+        color: Colours.tPalette.m3surfaceContainer
+
+        // o "Remover?" volta sozinho se não confirmar
+        Timer {
+            running: known.confirming
+            interval: 4000
+            onTriggered: known.confirming = false
+        }
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: Tokens.padding.large
+            anchors.rightMargin: Tokens.padding.small
+            spacing: Tokens.spacing.medium
+
+            StyledClippingRect {
+                implicitWidth: 22
+                implicitHeight: 38
+                radius: 6
+                color: Colours.palette.m3surfaceContainerHighest
+                opacity: known.modelData.online ? 1 : 0.55
+
+                Image {
+                    anchors.fill: parent
+                    visible: status === Image.Ready
+                    source: known.modelData.wall_path ? `file://${known.modelData.wall_path}?v=${known.modelData.wall}` : ""
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    sourceSize.width: 48
+                }
+
+                MaterialIcon {
+                    anchors.centerIn: parent
+                    visible: !known.modelData.wall_path
+                    text: "smartphone"
+                    color: Colours.palette.m3onSurfaceVariant
+                    fontStyle: Tokens.font.icon.small
+                }
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 0
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: known.modelData.name
+                    font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
+                    elide: Text.ElideRight
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: {
+                        if (!known.modelData.online)
+                            return root.seen(known.modelData.last_seen) || known.modelData.model;
+                        const b = known.modelData.battery;
+                        return b !== null && b !== undefined && b >= 0 ? Tr.tr("Conectado · %1%").arg(b) : Tr.tr("Conectado");
+                    }
+                    font: Tokens.font.label.medium
+                    color: known.modelData.online ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+                    elide: Text.ElideRight
+                }
+            }
+
+            StyledRect {
+                visible: known.confirming
+                implicitWidth: confirmText.implicitWidth + Tokens.padding.large * 2
+                implicitHeight: 34
+                radius: Tokens.rounding.full
+                color: Colours.palette.m3error
+
+                StyledText {
+                    id: confirmText
+
+                    anchors.centerIn: parent
+                    text: Tr.tr("Remover")
+                    font: Tokens.font.label.large
+                    color: Colours.palette.m3onError
+                }
+
+                StateLayer {
+                    radius: parent.radius
+                    color: Colours.palette.m3onError
+                    onClicked: {
+                        known.confirming = false;
+                        Elo.forget(known.modelData.id);
+                    }
+                }
+            }
+
+            IconButton {
+                icon: known.confirming ? "close" : "delete"
+                type: ButtonBase.Text
+                onClicked: known.confirming = !known.confirming
+            }
+        }
+    }
+
+    // atalho compacto: ícone com o nome embaixo, na cor de destaque secundária
+    component QuickAction: StyledRect {
+        id: qa
+
+        property string icon
+        property string text
+        property bool enabled: true
+        property bool active: false
+
+        signal clicked
+
+        Layout.fillWidth: true
+        implicitHeight: 58
+        radius: Tokens.rounding.large
+        color: active ? Colours.palette.m3primary : Colours.palette.m3secondaryContainer
+        opacity: enabled ? 1 : 0.45
+
+        StateLayer {
+            radius: qa.radius
+            disabled: !qa.enabled
+            color: qa.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSecondaryContainer
+            onClicked: qa.clicked()
+        }
+
+        Column {
+            anchors.centerIn: parent
+            spacing: 2
+
+            MaterialIcon {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qa.icon
+                color: qa.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSecondaryContainer
+                fontStyle: Tokens.font.icon.medium
+            }
+
+            StyledText {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qa.text
+                font: Tokens.font.label.medium
+                color: qa.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSecondaryContainer
+            }
+        }
+    }
+
     component InfoChip: StyledRect {
         id: chip
 
         property string icon
         property string text
+        property color iconColour: Colours.palette.m3primary
 
         implicitWidth: chipRow.implicitWidth + Tokens.padding.medium * 2
         implicitHeight: 30
@@ -833,7 +1222,7 @@ Item {
             MaterialIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 text: chip.icon
-                color: Colours.palette.m3primary
+                color: chip.iconColour
                 fontStyle: Tokens.font.icon.small
             }
 
@@ -855,9 +1244,9 @@ Item {
         signal clicked
 
         Layout.fillWidth: true
-        implicitHeight: 76
+        implicitHeight: 70
         radius: Tokens.rounding.large
-        color: Colours.tPalette.m3surfaceContainer
+        color: Colours.palette.m3secondaryContainer
         opacity: enabled ? 1 : 0.45
 
         StateLayer {
@@ -873,7 +1262,7 @@ Item {
             MaterialIcon {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: card.icon
-                color: Colours.palette.m3primary
+                color: Colours.palette.m3onSecondaryContainer
                 fontStyle: Tokens.font.icon.large
             }
 
@@ -881,6 +1270,7 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: card.text
                 font: Tokens.font.label.large
+                color: Colours.palette.m3onSecondaryContainer
             }
         }
     }

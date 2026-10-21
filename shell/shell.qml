@@ -21,6 +21,7 @@ import "modules/lock"
 import QtQuick
 import "modules/polkit"
 import qs.modules.emojikb
+import qs.modules.end4 as End4
 import Quickshell.Services.SystemTray
 
 ShellRoot {
@@ -39,6 +40,7 @@ ShellRoot {
 
     Background {}
     DesktopLyricsOverlay {}
+    End4.End4 {} // relógio do fundo + cheatsheet (Super + /)
 
     Drawers {}
     Overview {}

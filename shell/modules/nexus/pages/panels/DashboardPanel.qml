@@ -385,6 +385,7 @@ PageBase {
 
         ToggleRow {
             first: true
+            last: true
             Layout.fillWidth: true
             text: Tr.tr("Local do clima")
             subtext: Tr.tr("Mostrar a localização na aba do clima")
@@ -395,15 +396,6 @@ PageBase {
                 root.targetConfig.dashboard.showWeatherLocation = checked;
                 root.targetConfig.save();
             }
-        }
-
-        ToggleRow {
-            last: true
-            Layout.fillWidth: true
-            text: Tr.tr("Previsão por hora recolhida")
-            subtext: Tr.tr("O gráfico por hora começa fechado ao abrir a aba")
-            checked: ShellExtras.weatherHourlyCollapsed
-            onToggled: ShellExtras.weatherHourlyCollapsed = checked
         }
 
         // Elo

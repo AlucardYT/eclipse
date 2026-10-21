@@ -188,7 +188,8 @@ Variants {
             readonly property int clockBaseMargin: Tokens.padding.extraLargeIncreased
 
             asynchronous: true
-            active: Config.background.desktopClock.enabled
+            // O relógio do Caelestia agora é um estilo do relógio do end-4 (modules/end4), que cuida da posição
+            active: false
 
             anchors.margins: clockBaseMargin
             anchors.leftMargin: Config.bar.position === "left" ? clockBaseMargin + clockBarZone : clockBaseMargin

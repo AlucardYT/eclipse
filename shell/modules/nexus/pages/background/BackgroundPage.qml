@@ -14,12 +14,14 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
+        // Relógio único: estilos Caelestia, cookie e digital (página do end-4, índice 4).
+        // A página antiga do relógio do Caelestia (índice 1) fica sem atalho
         NavRow {
             first: true
             icon: "schedule"
             text: Tr.tr("Relógio na área de trabalho")
-            subtext: root.targetConfig.background.desktopClock.enabled ? Tr.tr("Ativado") : Tr.tr("Desativado")
-            onClicked: root.nState.openSubPage(1)
+            subtext: Tr.tr("Caelestia, cookie ou digital")
+            onClicked: root.nState.openSubPage(4)
         }
 
         NavRow {
@@ -30,18 +32,12 @@ PageBase {
         }
 
         NavRow {
+            last: true
             icon: "equalizer"
             text: Tr.tr("Visualizador no plano de fundo")
             subtext: root.targetConfig.background.visualiser.enabled ? Tr.tr("Ativado") : Tr.tr("Desativado")
             onClicked: root.nState.openSubPage(3)
         }
 
-        NavRow {
-            last: true
-            icon: "nest_clock_farsight_analog"
-            text: Tr.tr("Relógio end-4")
-            subtext: Tr.tr("Relógio cookie do end-4 (quickshell end4)")
-            onClicked: root.nState.openSubPage(4)
-        }
     }
 }

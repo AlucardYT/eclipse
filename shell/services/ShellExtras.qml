@@ -29,7 +29,6 @@ Singleton {
     property alias eloOpenButton: adapter.eloOpenButton
     property alias eloWallpaper: adapter.eloWallpaper
     // Clima: previsão por hora começa recolhida
-    property alias weatherHourlyCollapsed: adapter.weatherHourlyCollapsed
     // Não salvo: segura o wallpaper escondido no começo da sessão até o Lock decidir
     // se é o primeiro boot, pra ele não aparecer antes da intro
     property bool bootHold: true
@@ -65,8 +64,7 @@ Singleton {
             property bool eloShareButton: true
             property bool eloMirrorButton: true
             property bool eloOpenButton: true
-            property bool eloWallpaper: false
-            property bool weatherHourlyCollapsed: false
+            property bool eloWallpaper: true
         }
     }
 }

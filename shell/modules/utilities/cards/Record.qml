@@ -90,27 +90,51 @@ StyledRect {
                 menuItems: [
                     MenuItem {
                         icon: "fullscreen"
-                        text: Tr.tr("Gravar tela inteira")
+                        text: Tr.tr("Gravar tela inteira sem som")
                         activeText: Tr.trCtx("Tela cheia", "recording mode")
-                        onClicked: Recorder.start()
+                        onClicked: Recorder.start([])
                     },
                     MenuItem {
-                        icon: "screenshot_region"
-                        text: Tr.tr("Gravar região")
-                        activeText: Tr.trCtx("Região", "recording mode")
-                        onClicked: Recorder.start(["-r"])
-                    },
-                    MenuItem {
-                        icon: "select_to_speak"
-                        text: Tr.tr("Gravar tela inteira com som")
+                        icon: "volume_up"
+                        text: Tr.tr("Gravar tela inteira com som do PC")
                         activeText: Tr.trCtx("Tela cheia", "recording mode")
                         onClicked: Recorder.start(["-s"])
                     },
                     MenuItem {
+                        icon: "mic"
+                        text: Tr.tr("Gravar tela inteira com microfone")
+                        activeText: Tr.trCtx("Tela cheia", "recording mode")
+                        onClicked: Recorder.start(["-s"], "default_input")
+                    },
+                    MenuItem {
+                        icon: "settings_voice"
+                        text: Tr.tr("Gravar tela inteira com som do PC e microfone")
+                        activeText: Tr.trCtx("Tela cheia", "recording mode")
+                        onClicked: Recorder.start(["-s"], "default_output|default_input")
+                    },
+                    MenuItem {
+                        icon: "screenshot_region"
+                        text: Tr.tr("Gravar região sem som")
+                        activeText: Tr.trCtx("Região", "recording mode")
+                        onClicked: Recorder.start(["-r"])
+                    },
+                    MenuItem {
                         icon: "volume_up"
-                        text: Tr.tr("Gravar região com som")
+                        text: Tr.tr("Gravar região com som do PC")
                         activeText: Tr.trCtx("Região", "recording mode")
                         onClicked: Recorder.start(["-sr"])
+                    },
+                    MenuItem {
+                        icon: "mic"
+                        text: Tr.tr("Gravar região com microfone")
+                        activeText: Tr.trCtx("Região", "recording mode")
+                        onClicked: Recorder.start(["-sr"], "default_input")
+                    },
+                    MenuItem {
+                        icon: "settings_voice"
+                        text: Tr.tr("Gravar região com som do PC e microfone")
+                        activeText: Tr.trCtx("Região", "recording mode")
+                        onClicked: Recorder.start(["-sr"], "default_output|default_input")
                     }
                 ]
             }

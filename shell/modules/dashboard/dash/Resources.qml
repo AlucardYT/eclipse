@@ -15,15 +15,15 @@ Item {
     implicitWidth: layout.implicitWidth + layout.anchors.margins * 2
 
     ServiceRef {
-        service: Cpu
+        service: root.visible ? Cpu : null // só com o painel aberto
     }
 
     ServiceRef {
-        service: Memory
+        service: root.visible ? Memory : null // só com o painel aberto
     }
 
     ServiceRef {
-        service: Storage
+        service: root.visible ? Storage : null // só com o painel aberto
     }
 
     ColumnLayout {

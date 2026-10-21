@@ -14,12 +14,16 @@ Singleton {
     property int refCount: 0
     property bool needsStart
     property list<string> startArgs
+    property string startAudio
     property bool needsStop
     property bool needsPause
 
-    function start(extraArgs = []): void {
+    // audio: fonte do som com -s ("" = só o som do PC; "default_input" = microfone;
+    // "default_output|default_input" = os dois), via caelestia_tweaks (CAELESTIA_RECORD_AUDIO)
+    function start(extraArgs = [], audio = ""): void {
         needsStart = true;
         startArgs = extraArgs;
+        startAudio = audio;
         checkProc.running = true;
     }
 
@@ -66,7 +70,12 @@ Singleton {
                 Quickshell.execDetached(["caelestia", "record", "-p"]);
                 props.paused = !props.paused;
             } else if (!running && root.needsStart) {
-                Quickshell.execDetached(["caelestia", "record", ...root.startArgs]);
+                Quickshell.execDetached({
+                    command: ["caelestia", "record", ...root.startArgs],
+                    environment: {
+                        CAELESTIA_RECORD_AUDIO: root.startAudio
+                    }
+                });
                 props.running = true;
                 props.paused = false;
                 props.elapsed = 0;

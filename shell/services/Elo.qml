@@ -20,18 +20,26 @@ Singleton {
     property var pairing: []
     // { name, ips, port } do PC e celulares já pareados [{ name, model, last_seen, online }]
     property var server: null
+    // [{ id, name, model, last_seen, online, current, battery, wall_path, wall }]
     property var devices: []
+    // transferências em andamento: [{ id, name, dir: "up"|"down", size, frac, state }]
+    property var transfers: []
+    // o que toca no celular: { active, app, title, artist, playing, art_path, art_stamp }
+    property var media: ({ active: false })
 
     readonly property string name: device?.name ?? ""
     readonly property string model: device?.model ?? ""
     readonly property var battery: device?.battery ?? null
     readonly property bool charging: !!device?.charging
     readonly property string wallpaper: device?.wall_path ? `${device.wall_path}?v=${device.wall}` : ""
+    readonly property string route: device?.route ?? ""
 
-    function action(name: string, param: string): void {
+    // Sem tipo no param: com "param: string" o QML transformava o argumento ausente em
+    // "undefined", o gapplication recusava a ação e nenhum botão funcionava
+    function action(name: string, param): void {
         const cmd = ["gapplication", "action", appId, name];
-        if (param !== undefined && param !== "")
-            cmd.push(param);
+        if (param !== undefined && param !== null && param !== "")
+            cmd.push(String(param));
         Quickshell.execDetached(cmd);
     }
 
@@ -44,6 +52,12 @@ Singleton {
     }
 
     function open(): void {
+        // Janela já aberta (talvez em outro workspace): o present() do GTK sem token de ativação
+        // não traz ela pra frente no Hyprland, então foca direto pelo compositor
+        if (Hypr.toplevels.values.some(t => (t.wayland?.appId || t.lastIpcObject?.class) === appId)) {
+            Hypr.dispatch(Hypr.usingLua ? `hl.dsp.focus({ window = "class:${appId}" })` : `focuswindow class:${appId}`);
+            return;
+        }
         if (running)
             action("show");
         else
@@ -71,6 +85,29 @@ Singleton {
         action("dismiss-all");
     }
 
+    // esquece o celular (funciona mesmo com ele desconectado)
+    function forget(id: string): void {
+        action("forget", `'${String(id).replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`);
+    }
+
+    // controla o player do celular: play_pause, next, prev, vol_up, vol_down
+    function mediaCmd(a: string): void {
+        action("media", `'${a}'`);
+    }
+
+    // manda o papel de parede do PC para o celular
+    function wallToPhone(): void {
+        action("wall-to-phone");
+    }
+
+    function sendClip(): void {
+        action("send-clip");
+    }
+
+    function cancelTransfer(id): void {
+        action("cancel-transfer", `'${id}'`);
+    }
+
     FileView {
         path: `${Quickshell.env("XDG_RUNTIME_DIR")}/elo/state.json`
         watchChanges: true
@@ -87,6 +124,8 @@ Singleton {
                 root.pairing = d.pairing ?? [];
                 root.server = d.server ?? null;
                 root.devices = d.devices ?? [];
+                root.transfers = d.transfers ?? [];
+                root.media = d.media ?? { active: false };
             } catch (e) {}
         }
         onLoadFailed: {
@@ -95,6 +134,16 @@ Singleton {
             root.device = null;
             root.notifs = [];
             root.pairing = [];
+            root.transfers = [];
+        }
+    }
+
+    // qs -c caelestia ipc call elo open
+    IpcHandler {
+        target: "elo"
+
+        function open(): void {
+            root.open();
         }
     }
 }

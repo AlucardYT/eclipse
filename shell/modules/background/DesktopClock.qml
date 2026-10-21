@@ -12,13 +12,14 @@ import qs.i18n
 Item {
     id: root
 
-    required property Item wallpaper
-    required property real absX
-    required property real absY
+    // Sem wallpaper (no relógio do end-4, que fica em outra janela) não tem como desfocar o fundo
+    property Item wallpaper: null
+    property real absX
+    property real absY
 
     property real clockScale: Config.background.desktopClock.scale
     readonly property bool bgEnabled: Config.background.desktopClock.background.enabled
-    readonly property bool blurEnabled: bgEnabled && Config.background.desktopClock.background.blur && !GameMode.enabled
+    readonly property bool blurEnabled: bgEnabled && wallpaper !== null && Config.background.desktopClock.background.blur && !GameMode.enabled
     readonly property bool invertColors: Config.background.desktopClock.invertColors
     readonly property bool useLightSet: Colours.light ? !invertColors : invertColors
     readonly property color safePrimary: useLightSet ? Colours.palette.m3primaryContainer : Colours.palette.m3primary
