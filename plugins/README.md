@@ -4,16 +4,13 @@ As mods que fizemos no Caelestia (midnight-shell), separadas do backup pessoal (
 
 ## Instalar
 
+Os repos são privados: primeiro o Alucard te convida no GitHub (caelestia-alucard e caelestia-shell) e você aceita os convites no e-mail ou em github.com/notifications.
+
 ```bash
+sudo pacman -S --needed github-cli git
+gh auth login
 gh repo clone AlucardYT/caelestia-alucard ~/Projetos/caelestia-alucard
 ~/Projetos/caelestia-alucard/install.sh
-```
-
-Sem git:
-
-```bash
-curl -fsSL https://github.com/AlucardYT/caelestia-alucard/archive/refs/heads/main.tar.gz | tar -xz -C ~
-~/caelestia-alucard-main/install.sh
 ```
 
 Abre um menu de caixas. Depois de escolher aparece **"Vai instalar:"** com cada arquivo, pacote, serviço e passo com sudo de cada módulo, e só então pede confirmação. O que for sobrescrito vai para `~/.cache/caelestia-alucard/backup-<data>/`.
@@ -49,6 +46,10 @@ Sem menu:
 Observações do RGB:
 - Não abra a GUI do OpenRGB com o serviço rodando, porque as cores quebram. Se acontecer, use "Consertar RGB".
 - Se o RGB ficar desmarcado numa máquina que já tem os serviços ativos, o instalador pergunta se quer desativá-los.
+
+## Receber atualizações
+
+Abra o **Caelestia Update** (menu de apps ou `caelestia-update`). Ele mostra cada mudança que o Alucard mandou e o que ela mexe. Você adiciona uma por uma ou clica em **Atualizar tudo**. Só os arquivos dos módulos que você instalou são copiados. Se a atualização trouxer pacote ou serviço novo, ele avisa pra rodar o `install.sh` de novo.
 
 ## Atualizar o repo (daqui pra frente)
 

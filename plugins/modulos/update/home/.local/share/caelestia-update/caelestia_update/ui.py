@@ -76,13 +76,15 @@ class Pagina(Gtk.Paned):
         rol = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
         rol.set_child(self.lista)
         esq.append(rol)
-        if fonte == "midnight":
-            self.btn_todos = Gtk.Button(css_classes=["pill"])
-            self.btn_todos.connect("clicked", lambda _b: self.adicionar_todos())
-            esq.append(self.btn_todos)
-        else:
+        self.envio = None
+        if fonte == "alucard" and fontes.DONO:
             self.envio = Gtk.Label(xalign=0, wrap=True, css_classes=["aviso"])
             esq.append(self.envio)
+        self.btn_todos = Gtk.Button(css_classes=["pill"])
+        if fonte == "alucard":
+            self.btn_todos.add_css_class("suggested-action")
+        self.btn_todos.connect("clicked", lambda _b: self.adicionar_todos())
+        esq.append(self.btn_todos)
         self.set_start_child(esq)
 
         # -- detalhe
@@ -150,7 +152,7 @@ class Pagina(Gtk.Paned):
 
     def carregar(self, commits, extra=None):
         self.commits = commits
-        if self.fonte == "alucard" and extra is not None:
+        if self.envio is not None and extra is not None:
             linhas = []
             for f, (n, sujos) in extra.items():
                 if n or sujos:
@@ -203,12 +205,19 @@ class Pagina(Gtk.Paned):
             self.btn_todos.set_label(f"Adicionar todos os \"Shell\" ({len(so_shell)})")
             self.botoes()
         else:
-            self.resumo.set_label(f"{len(self.commits)} commits no GitHub que ainda não estão aqui")
+            self.resumo.set_label(f"{len(novos)} atualização(ões) do Alucard que você ainda não tem"
+                                  if novos else "Nenhuma atualização nova")
+            self.btn_todos.set_label(f"Atualizar tudo ({len(novos)})" if novos else "Tudo em dia")
+            self.botoes()
         if not vis:
-            self.vazio.set_title("Nada novo" if self.commits or self.fonte == "alucard" else "Nada aqui")
-            self.vazio.set_description(
-                "Troque o filtro pra ver os outros." if self.commits and self.filtro else
-                "Quando aparecer commit novo, ele vem pra cá.")
+            if self.fonte == "alucard":
+                self.vazio.set_title("Você está em dia")
+                self.vazio.set_description("Quando o Alucard mandar alguma mudança, ela aparece aqui.")
+            else:
+                self.vazio.set_title("Nada novo" if self.commits else "Nada aqui")
+                self.vazio.set_description(
+                    "Troque o filtro pra ver os outros." if self.commits else
+                    "Quando aparecer commit novo, ele vem pra cá.")
             self.direita.set_visible_child_name("vazio")
             self.atual = None
             return
@@ -241,7 +250,7 @@ class Pagina(Gtk.Paned):
         self._aviso(c)
 
         self.botoes()
-        self.btn_add.set_label("Adicionar" if c.fonte == "midnight" else "Trazer até aqui")
+        self.btn_add.set_label("Adicionar")
         self.btn_ign.set_visible(c.fonte == "midnight" and c.estado != "aplicado")
         self.btn_ign.set_label("Desfazer ignorar" if c.estado == "ignorado" else "Ignorar")
 
@@ -265,16 +274,20 @@ class Pagina(Gtk.Paned):
         if self.fonte == "midnight":
             self.btn_todos.set_sensitive(livre and any(
                 x.aplicavel and x.tipo == "shell" for x in self.commits))
+        else:
+            self.btn_todos.set_sensitive(livre and any(x.estado == "novo" for x in self.commits))
 
     def _aviso(self, c, erro=None):
         ruim = False
         if erro:
             txt, ruim = erro, True
         elif c.fonte != "midnight":
-            txt = ("Veio do GitHub (outro PC). \"Trazer até aqui\" puxa esse commit e os "
-                   "anteriores do mesmo repo; os seus commits locais continuam por cima.")
-            if c.fonte == "alucard":
-                txt += " Os arquivos das mods são copiados pra sua home."
+            txt = ("Já está no seu PC." if c.estado == "aplicado" else
+                   "Mudança que o Alucard mandou pro GitHub. \"Adicionar\" traz esta e as "
+                   f"anteriores do {FONTES[c.fonte]}.")
+            if c.fonte == "alucard" and c.estado != "aplicado":
+                txt += (" Os arquivos das mods que você instalou são copiados pra sua home "
+                        "(os de módulos que você não instalou ficam de fora).")
         elif c.estado == "aplicado":
             txt = "Já está no seu shell."
         elif c.tipo == "misto":
@@ -363,6 +376,15 @@ class Pagina(Gtk.Paned):
         self.win.rodar(lambda: fn(c), feito, falhou)
 
     def adicionar_todos(self):
+        if self.fonte == "alucard":
+            def feito_alucard(avisos):
+                msg = "Tudo atualizado"
+                if avisos:
+                    msg += " · " + "; ".join(avisos)
+                self.win.avisar(msg, reiniciar=True)
+                self.win.recarregar(buscar=False)
+            self.win.rodar(lambda: fontes.atualizar_tudo(self.commits), feito_alucard)
+            return
         fila = sorted((c for c in self.commits if c.aplicavel and c.tipo == "shell"),
                       key=lambda c: c.data)
 
@@ -399,16 +421,20 @@ class Janela(Adw.ApplicationWindow):
 
         self.toasts = Adw.ToastOverlay()
         self.stack = Adw.ViewStack()
-        self.midnight = Pagina(self, "midnight")
+        # A aba do Midnight é só pra quem mantém as mods; os amigos veem só as atualizações
+        self.midnight = Pagina(self, "midnight") if fontes.DONO else None
         self.alucard = Pagina(self, "alucard")
-        self.stack.add_titled_with_icon(self.midnight, "midnight", "Midnight",
-                                        "weather-clear-night-symbolic")
+        self.paginas = [p for p in (self.midnight, self.alucard) if p]
+        if self.midnight:
+            self.stack.add_titled_with_icon(self.midnight, "midnight", "Midnight",
+                                            "weather-clear-night-symbolic")
         self.stack.add_titled_with_icon(self.alucard, "alucard", "Alucard",
                                         "user-home-symbolic")
 
         header = Adw.HeaderBar()
-        header.set_title_widget(Adw.ViewSwitcher(stack=self.stack,
-                                                 policy=Adw.ViewSwitcherPolicy.WIDE))
+        header.set_title_widget(
+            Adw.ViewSwitcher(stack=self.stack, policy=Adw.ViewSwitcherPolicy.WIDE) if self.midnight
+            else Adw.WindowTitle(title="Caelestia Update", subtitle="Atualizações do Alucard"))
         atualizar = Gtk.Button(icon_name="view-refresh-symbolic",
                                tooltip_text="Buscar commits novos")
         atualizar.connect("clicked", lambda _b: self.recarregar())
@@ -437,7 +463,7 @@ class Janela(Adw.ApplicationWindow):
     def _vigiar_tema(self):
         if tema.version() != self._tema_v:
             self.aplicar_tema()
-            for p in (self.midnight, self.alucard):
+            for p in self.paginas:
                 p.cores_diff()
         return GLib.SOURCE_CONTINUE
 
@@ -470,7 +496,7 @@ class Janela(Adw.ApplicationWindow):
     def _ocupar(self, d):
         self.ocupado = max(0, self.ocupado + d)
         self.spinner.set_visible(self.ocupado > 0)
-        for p in (self.midnight, self.alucard):
+        for p in self.paginas:
             p.botoes()
 
     def avisar(self, texto, reiniciar=False):
@@ -482,23 +508,26 @@ class Janela(Adw.ApplicationWindow):
 
     def recarregar(self, buscar=True):
         def trabalho():
-            offline = []
+            erros = []
             if buscar:
-                for nome, fn in (("Midnight", fontes.buscar_midnight),
-                                 ("GitHub do Alucard", fontes.buscar_alucard)):
+                buscas = [("GitHub do Alucard", fontes.buscar_alucard)]
+                if self.midnight:
+                    buscas.insert(0, ("Midnight", fontes.buscar_midnight))
+                for nome, fn in buscas:
                     try:
                         fn()
-                    except fontes.ErroGit:
-                        offline.append(nome)
-            return (fontes.listar_midnight(), fontes.listar_alucard(),
-                    fontes.pendentes_envio(), offline)
+                    except fontes.ErroGit as e:
+                        erros.append(f"{nome}: {e}")
+            mid = fontes.listar_midnight() if self.midnight else None
+            return mid, fontes.listar_alucard(), fontes.pendentes_envio(), erros
 
         def feito(res):
-            mid, alu, envio, offline = res
-            self.midnight.carregar(mid)
+            mid, alu, envio, erros = res
+            if self.midnight:
+                self.midnight.carregar(mid)
             self.alucard.carregar(alu, envio)
-            if offline:
-                self.avisar("Sem conexão com " + " e ".join(offline) + ": mostrando o que já tinha")
+            for e in erros:
+                self.avisar(e)
 
         self.rodar(trabalho, feito)
 

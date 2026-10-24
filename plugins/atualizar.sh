@@ -44,7 +44,9 @@ SHELL_DIR="$HOME/.config/quickshell/caelestia"
 if [ -d "$SHELL_DIR/.git" ]; then
   cd "$SHELL_DIR"
   git add -A
-  git diff --cached --quiet || git commit -qm "Atualização $(date '+%Y-%m-%d %H:%M')"
+  # Título diz o que mudou (aparece pros amigos no Caelestia Update)
+  partes=$(git diff --cached --name-only | awk -F/ '{print ($1=="modules" && NF>2) ? $2 : $1}' | sort -u | head -8 | paste -sd, | sed 's/,/, /g')
+  git diff --cached --quiet || git commit -qm "Atualização $(date '+%Y-%m-%d %H:%M'): $partes"
   git push -q origin main upstream && echo "caelestia-shell enviado."
 fi
 
@@ -53,6 +55,7 @@ git add -A
 if git diff --cached --quiet; then
   echo "caelestia-alucard: nada mudou."
 else
-  git commit -qm "Atualização $(date '+%Y-%m-%d %H:%M')"
+  mods=$(git diff --cached --name-only | sed -n 's|^modulos/\([^/]*\)/.*|\1|p; t; s|^\([^/]*\).*|\1|p' | sort -u | paste -sd, | sed 's/,/, /g')
+  git commit -qm "Atualização $(date '+%Y-%m-%d %H:%M'): $mods"
   git push -q && echo "caelestia-alucard enviado pro GitHub."
 fi

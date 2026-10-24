@@ -329,6 +329,16 @@ for id in "${MODULOS[@]}"; do
   if ( set -e; instalar_modulo "$id" ); then RESULTADO[$id]=ok; else RESULTADO[$id]=erro; fi
 done
 
+# O Caelestia Update lê daqui onde está o repo e quais módulos copiar nas atualizações
+if [ "$SIMULAR" = 0 ]; then
+  estado="$HOME/.local/state/caelestia-alucard"
+  mkdir -p "$estado"
+  echo "$REPO" > "$estado/repo"
+  { cat "$estado/modulos" 2>/dev/null
+    for id in "${!RESULTADO[@]}"; do [ "${RESULTADO[$id]}" = ok ] && echo "$id"; done
+  } | sort -u > "$estado/modulos.tmp" && mv "$estado/modulos.tmp" "$estado/modulos"
+fi
+
 servicos=()
 for id in "${MODULOS[@]}"; do
   [ "${RESULTADO[$id]}" = ok ] && servicos+=(${MOD_SERVICOS[$id]})

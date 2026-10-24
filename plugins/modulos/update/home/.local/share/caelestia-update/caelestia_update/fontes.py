@@ -10,7 +10,24 @@ from dataclasses import dataclass, field
 
 HOME = os.path.expanduser("~")
 SHELL = os.path.join(HOME, ".config/quickshell/caelestia")
-ALUCARD = os.path.join(HOME, "Projetos/caelestia-alucard")
+ESTADO_ALUCARD = os.path.join(HOME, ".local/state/caelestia-alucard")
+
+
+def _repo_alucard():
+    """Onde o install.sh rodou (ele grava o caminho); padrão ~/Projetos/caelestia-alucard."""
+    try:
+        with open(os.path.join(ESTADO_ALUCARD, "repo")) as f:
+            caminho = f.read().strip()
+        if caminho and os.path.isdir(caminho):
+            return caminho
+    except OSError:
+        pass
+    return os.path.join(HOME, "Projetos/caelestia-alucard")
+
+
+ALUCARD = _repo_alucard()
+# Só no PC de quem mantém as mods (não vai pro repo): aba do Midnight + o que falta enviar
+DONO = os.path.exists(os.path.join(HOME, ".config/caelestia-update/dono"))
 CACHE = os.path.join(HOME, ".cache/caelestia-update")
 MIDNIGHT = os.path.join(CACHE, "midnight.git")
 MIDNIGHT_URL = "https://github.com/dim-ghub/midnight-shell.git"
@@ -216,16 +233,33 @@ def aplicar_midnight(commit):
 # -- Alucard (GitHub) --------------------------------------------------------
 
 REPOS_ALUCARD = {"shell": SHELL, "alucard": ALUCARD}
+# Repos privados: o login do gh (gh auth login) serve de senha pro git
+GH = ["-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential"] \
+    if shutil.which("gh") else []
+
+
+def repos_git():
+    return {f: c for f, c in REPOS_ALUCARD.items() if os.path.isdir(os.path.join(c, ".git"))}
 
 
 def buscar_alucard():
-    for cwd in REPOS_ALUCARD.values():
-        git("fetch", "-q", "origin", cwd=cwd)
+    faltando = [f for f in REPOS_ALUCARD if f not in repos_git()]
+    if faltando:
+        raise ErroGit("instalado sem git (" + ", ".join(faltando) + "): instale de novo com "
+                      "gh repo clone AlucardYT/caelestia-alucard + install.sh pra receber atualizações")
+    for cwd in repos_git().values():
+        try:
+            git(*GH, "fetch", "-q", "origin", cwd=cwd)
+        except ErroGit as e:
+            if re.search(r"Authentication|Username|not found|403|denied", str(e), re.I):
+                raise ErroGit("sem acesso ao GitHub do Alucard: rode gh auth login e aceite o "
+                              "convite dos repos caelestia-alucard e caelestia-shell") from e
+            raise
 
 
 def listar_alucard():
     commits = []
-    for fonte, cwd in REPOS_ALUCARD.items():
+    for fonte, cwd in repos_git().items():
         tipo = (lambda _c: "shell") if fonte == "shell" else _tipo_alucard
         commits += _log(cwd, "HEAD..origin/main", fonte, tipo)
     commits.sort(key=lambda c: c.data, reverse=True)
@@ -235,7 +269,7 @@ def listar_alucard():
 def pendentes_envio():
     """O que o caelestia-enviar ainda vai mandar: commits locais + arquivos mexidos."""
     res = {}
-    for fonte, cwd in REPOS_ALUCARD.items():
+    for fonte, cwd in repos_git().items():
         commits = int(git("rev-list", "--count", "origin/main..HEAD", cwd=cwd, check=False).strip() or 0)
         sujos = len(git("status", "--porcelain", cwd=cwd).splitlines())
         res[fonte] = (commits, sujos)
@@ -256,15 +290,44 @@ def aplicar_alucard(commit):
     avisos = []
     if commit.fonte == "alucard":
         base = git("merge-base", antes, commit.sha, cwd=cwd).strip()
-        for caminho in git("diff", "--name-only", base, commit.sha, cwd=cwd).split():
+        mudados = git("diff", "--name-only", base, commit.sha, cwd=cwd).split()
+        instalados = modulos_instalados()
+        etc, novos = set(), set()
+        for caminho in mudados:
             m = re.match(r"modulos/([^/]+)/(home|etc)/(.+)", caminho)
             if not m or not os.path.exists(os.path.join(cwd, caminho)):
                 continue
-            if m.group(2) == "etc":
-                avisos.append(f"/etc/{m.group(3)} precisa do install.sh --so {m.group(1)}")
-                continue
-            _instalar(os.path.join(cwd, caminho), os.path.join(HOME, m.group(3)))
+            mod = m.group(1)
+            if mod not in instalados:
+                novos.add(mod)
+            elif m.group(2) == "etc":
+                etc.add(mod)
+            else:
+                _instalar(os.path.join(cwd, caminho), os.path.join(HOME, m.group(3)))
+        if etc:
+            avisos.append("arquivos de sistema: rode install.sh --so " + ",".join(sorted(etc)))
+        if "modulos.sh" in mudados:
+            avisos.append("pode ter pacote ou serviço novo: rode o install.sh de novo")
+        if novos:
+            avisos.append("módulos que você não instalou foram pulados: " + ", ".join(sorted(novos)))
     return avisos
+
+
+def modulos_instalados():
+    """Os que o install.sh marcou + os que já têm algum arquivo na home."""
+    try:
+        with open(os.path.join(ESTADO_ALUCARD, "modulos")) as f:
+            marcados = set(f.read().split())
+    except OSError:
+        marcados = set()
+    out = subprocess.run(
+        ["bash", "-c", 'source modulos.sh; for id in "${MODULOS[@]}"; do echo "$id ${MOD_HOME[$id]}"; done'],
+        cwd=ALUCARD, capture_output=True, text=True).stdout
+    for linha in out.splitlines():
+        mod, *caminhos = linha.split()
+        if any(os.path.lexists(os.path.join(HOME, c)) for c in caminhos):
+            marcados.add(mod)
+    return marcados
 
 
 def _instalar(origem, destino):
@@ -310,3 +373,13 @@ def reiniciar_shell():
         if subprocess.run(["pgrep", "-f", "qs -c caelestia"], capture_output=True).returncode == 0:
             return True
     return False
+
+
+def atualizar_tudo(commits):
+    """Traz tudo que veio do GitHub: o commit mais novo de cada repo puxa os anteriores."""
+    avisos = []
+    for fonte in REPOS_ALUCARD:
+        do_repo = [c for c in commits if c.fonte == fonte and c.estado == "novo"]
+        if do_repo:
+            avisos += aplicar_alucard(max(do_repo, key=lambda c: c.data))
+    return avisos
