@@ -204,6 +204,11 @@ QtObject {
                 Component {
                     DockPanel {}
                 }
+
+                // Cheatsheet (Super + /), subpágina 16
+                Component {
+                    CheatsheetPanel {}
+                }
             }
         },
         Component {

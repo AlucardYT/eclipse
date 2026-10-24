@@ -20,8 +20,8 @@ Item {
     required property bool active
 
     readonly property real padding: Tokens.padding.large
-    readonly property real maxContentWidth: screen.width * 0.85 - padding * 2
-    readonly property real maxContentHeight: screen.height * 0.78 - header.implicitHeight - padding * 2 - Tokens.spacing.medium
+    readonly property real maxContentWidth: screen.width * 0.94 - padding * 2
+    readonly property real maxContentHeight: screen.height * 0.92 - header.implicitHeight - padding * 2 - Tokens.spacing.medium
 
     readonly property var tabs: [
         { icon: "keyboard", text: Tr.tr("Atalhos") },
@@ -32,8 +32,8 @@ Item {
         Cheatsheet.tab = (i + tabs.length) % tabs.length;
     }
 
-    // Largura fixa entre as abas (a maior das duas), pra gaveta não pular ao trocar
-    implicitWidth: Math.max(560, keybinds.implicitWidth, commands.implicitWidth) + padding * 2
+    // A largura vem dos atalhos; os comandos se arrumam dentro dela, pra gaveta não pular ao trocar
+    implicitWidth: Math.max(560, keybinds.shownWidth) + padding * 2
     implicitHeight: header.implicitHeight + Tokens.spacing.medium + pages.implicitHeight + padding * 2
 
     onActiveChanged: if (active) search.forceActiveFocus()
@@ -50,6 +50,7 @@ Item {
 
         // Abas como botão segmentado
         StyledRect {
+            visible: ShellExtras.cheatsheetCommands
             implicitWidth: tabRow.implicitWidth + Tokens.padding.extraSmall * 2
             implicitHeight: 40
             radius: Tokens.rounding.full
@@ -57,7 +58,7 @@ Item {
 
             StyledRect {
                 // itemAt não é reativo: count força reavaliar quando as abas são criadas
-                readonly property Item current: tabRepeater.count, tabRepeater.itemAt(Cheatsheet.tab)
+                readonly property Item current: tabRepeater.count, tabRepeater.itemAt(Cheatsheet.currentTab)
 
                 x: tabRow.x + (current?.x ?? 0)
                 y: tabRow.y
@@ -90,7 +91,7 @@ Item {
 
                         required property var modelData
                         required property int index
-                        readonly property bool current: Cheatsheet.tab === index
+                        readonly property bool current: Cheatsheet.currentTab === index
 
                         implicitWidth: tabContent.implicitWidth + Tokens.padding.large * 2
                         height: tabRow.height
@@ -174,14 +175,14 @@ Item {
                 Keys.onPressed: event => {
                     if (event.modifiers & Qt.ControlModifier) {
                         if (event.key === Qt.Key_PageDown || event.key === Qt.Key_Tab) {
-                            panel.setTab(Cheatsheet.tab + 1);
+                            panel.setTab(Cheatsheet.currentTab + 1);
                             event.accepted = true;
                         } else if (event.key === Qt.Key_PageUp || event.key === Qt.Key_Backtab) {
-                            panel.setTab(Cheatsheet.tab - 1);
+                            panel.setTab(Cheatsheet.currentTab - 1);
                             event.accepted = true;
                         }
                     } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
-                        panel.setTab(Cheatsheet.tab + 1);
+                        panel.setTab(Cheatsheet.currentTab + 1);
                         event.accepted = true;
                     }
                 }
@@ -189,7 +190,7 @@ Item {
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !search.text
-                    text: Cheatsheet.tab === 0 ? Tr.tr("Pesquisar atalhos") : Tr.tr("Pesquisar comandos")
+                    text: Cheatsheet.currentTab === 0 ? Tr.tr("Pesquisar atalhos") : Tr.tr("Pesquisar comandos")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.medium
                 }
@@ -219,7 +220,7 @@ Item {
         anchors.leftMargin: panel.padding
         anchors.rightMargin: panel.padding
 
-        implicitHeight: Math.max(120, Math.min(panel.maxContentHeight, Cheatsheet.tab === 0 ? keybinds.implicitHeight : commands.implicitHeight))
+        implicitHeight: Math.max(120, Math.min(panel.maxContentHeight, Cheatsheet.currentTab === 0 ? keybinds.shownHeight : commands.shownHeight))
 
         Behavior on implicitHeight {
             Anim {}
@@ -228,14 +229,15 @@ Item {
         Page {
             id: keybindsPage
 
-            shown: Cheatsheet.tab === 0
-            contentHeight: keybinds.implicitHeight
+            shown: Cheatsheet.currentTab === 0
+            contentHeight: keybinds.shownHeight
 
             Masonry {
                 id: keybinds
 
-                x: (keybindsPage.width - implicitWidth) / 2
+                x: (keybindsPage.width - shownWidth) / 2
                 maxWidth: panel.maxContentWidth
+                maxHeight: panel.maxContentHeight
 
                 Repeater {
                     model: Cheatsheet.shownCategories
@@ -248,14 +250,15 @@ Item {
         Page {
             id: commandsPage
 
-            shown: Cheatsheet.tab === 1
-            contentHeight: commands.implicitHeight
+            shown: Cheatsheet.currentTab === 1
+            contentHeight: commands.shownHeight
 
             Masonry {
                 id: commands
 
-                x: (commandsPage.width - implicitWidth) / 2
-                maxWidth: panel.maxContentWidth
+                x: (commandsPage.width - shownWidth) / 2
+                maxWidth: Math.max(560, keybinds.shownWidth)
+                maxHeight: panel.maxContentHeight
 
                 Repeater {
                     model: Cheatsheet.shownCommands
@@ -267,7 +270,7 @@ Item {
 
         StyledText {
             anchors.centerIn: parent
-            visible: Cheatsheet.tab === 0 ? Cheatsheet.shownCategories.length === 0 : Cheatsheet.shownCommands.length === 0
+            visible: Cheatsheet.currentTab === 0 ? Cheatsheet.shownCategories.length === 0 : Cheatsheet.shownCommands.length === 0
             text: Cheatsheet.query ? Tr.tr("Nada encontrado") : Tr.tr("Nenhum atalho com descrição")
             color: Colours.palette.m3outline
             font: Tokens.font.body.medium
@@ -290,13 +293,23 @@ Item {
         }
     }
 
-    // Cada cartão vai pra coluna mais curta. Usa o máximo de colunas que cabe em maxWidth;
-    // cada coluna fica da largura do seu cartão mais largo.
+    // Cada cartão vai pra coluna mais curta; cada coluna fica da largura do seu cartão mais largo.
+    // Normal: o máximo de colunas que cabe em maxWidth (o resto rola).
+    // "Ajustar à tela" (Nexus): escolhe as colunas que precisam encolher menos pra caber
+    // tudo em maxWidth × maxHeight, e encolhe com scale.
     component Masonry: Item {
         id: masonry
 
         property real maxWidth
+        property real maxHeight
+        readonly property bool fit: ShellExtras.cheatsheetFit
         readonly property real spacing: Tokens.spacing.medium
+        property real fitScale: 1
+        readonly property real shownWidth: implicitWidth * fitScale
+        readonly property real shownHeight: implicitHeight * fitScale
+
+        scale: fitScale
+        transformOrigin: Item.TopLeft
 
         function queueLayout(): void {
             Qt.callLater(relayout);
@@ -327,13 +340,22 @@ Item {
                 return;
             }
             let layout = place(items, 1);
-            for (let cols = items.length; cols > 1; cols--) {
+            let best = 0;
+            for (let cols = items.length; cols >= 1; cols--) {
                 const candidate = place(items, cols);
-                if (candidate.totalWidth <= maxWidth) {
+                const height = Math.max(...candidate.heights) - spacing;
+                if (fit) {
+                    const s = Math.min(1, maxWidth / candidate.totalWidth, maxHeight / height);
+                    if (s > best + 0.001) {
+                        best = s;
+                        layout = candidate;
+                    }
+                } else if (candidate.totalWidth <= maxWidth) {
                     layout = candidate;
                     break;
                 }
             }
+            fitScale = fit ? best : 1;
             const offsets = [0];
             for (let c = 1; c < layout.widths.length; c++)
                 offsets.push(offsets[c - 1] + layout.widths[c - 1] + spacing);
@@ -342,11 +364,13 @@ Item {
                 slot.item.y = slot.y;
                 slot.item.width = layout.widths[slot.col];
             }
-            implicitWidth = Math.min(layout.totalWidth, maxWidth);
+            implicitWidth = fit ? layout.totalWidth : Math.min(layout.totalWidth, maxWidth);
             implicitHeight = Math.max(...layout.heights.map(h => h - spacing));
         }
 
         onMaxWidthChanged: queueLayout()
+        onMaxHeightChanged: queueLayout()
+        onFitChanged: queueLayout()
         onChildrenChanged: queueLayout()
     }
 

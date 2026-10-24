@@ -53,6 +53,13 @@ PageBase {
         }
 
         NavRow {
+            icon: "keyboard"
+            text: Tr.tr("Cheatsheet de atalhos")
+            subtext: Tr.tr("Super + /")
+            onClicked: root.nState.openSubPage(16)
+        }
+
+        NavRow {
             last: true
             icon: "construction"
             text: Tr.tr("Utilitários")

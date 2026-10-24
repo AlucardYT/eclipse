@@ -19,6 +19,8 @@ Singleton {
     property bool open
     property string screenName
     property int tab
+    // Com a aba de comandos desligada no Nexus, fica sempre nos atalhos
+    readonly property int currentTab: ShellExtras.cheatsheetCommands ? tab : 0
     property string query
 
     // [{ name, binds: [{ mods: [], key, desc }] }]
@@ -73,10 +75,12 @@ Singleton {
 
     // Filtro da busca: categoria/grupo some se nada dentro dele bate
     readonly property var shownCategories: {
+        const hidden = ShellExtras.cheatsheetHidden ?? [];
+        const visible = categories.filter(c => !hidden.includes(c.name));
         const words = query.trim().toLowerCase().split(/\s+/).filter(w => w);
         if (!words.length)
-            return categories;
-        return categories.map(c => ({
+            return visible;
+        return visible.map(c => ({
                     name: c.name,
                     binds: c.binds.filter(b => words.every(w => `${c.name} ${b.desc} ${b.mods.join(" ")} ${b.key}`.toLowerCase().includes(w)))
                 })).filter(c => c.binds.length);

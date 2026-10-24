@@ -28,6 +28,11 @@ Singleton {
     property alias eloMirrorButton: adapter.eloMirrorButton
     property alias eloOpenButton: adapter.eloOpenButton
     property alias eloWallpaper: adapter.eloWallpaper
+    // Cheatsheet (Super+/): aba de comandos, categorias de atalhos escondidas e
+    // encolher pra caber tudo na tela sem rolar
+    property alias cheatsheetCommands: adapter.cheatsheetCommands
+    property alias cheatsheetHidden: adapter.cheatsheetHidden
+    property alias cheatsheetFit: adapter.cheatsheetFit
     // Clima: previsão por hora começa recolhida
     // Não salvo: segura o wallpaper escondido no começo da sessão até o Lock decidir
     // se é o primeiro boot, pra ele não aparecer antes da intro
@@ -65,6 +70,9 @@ Singleton {
             property bool eloMirrorButton: true
             property bool eloOpenButton: true
             property bool eloWallpaper: true
+            property bool cheatsheetCommands: true
+            property var cheatsheetHidden: []
+            property bool cheatsheetFit: true
         }
     }
 }
