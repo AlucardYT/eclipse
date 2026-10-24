@@ -15,9 +15,9 @@
         "islands": false,
         "pitchBlack": false,
         "transparency": {
-            "base": 0.6974752210399101,
+            "base": 0.8511461759868423,
             "enabled": true,
-            "layers": 0.5039899918671853
+            "layers": 0.49587273848684216
         }
     },
     "audio": {
@@ -27,18 +27,18 @@
             ],
             "notificationVolume": 0.9,
             "sfxVolume": 0.9,
-            "unlock": false
+            "unlock": true
         }
     },
     "background": {
         "desktopClock": {
             "background": {
-                "enabled": false,
-                "opacity": 0
+                "enabled": true,
+                "opacity": 0.7148129111842105
             },
             "enabled": false,
             "position": "middle-center",
-            "scale": 1.213147615131579,
+            "scale": 0.7835629111842106,
             "shadow": {
                 "blur": 0.32691200657894737,
                 "enabled": true,
@@ -46,15 +46,17 @@
             }
         },
         "desktopLyrics": {
+            "autoHideFullscreen": true,
             "background": {
                 "enabled": false
             },
             "enabled": true,
-            "invertColors": true,
+            "invertColors": false,
             "overlay": false,
-            "scale": 0.75,
+            "position": "bottom-center",
+            "scale": 0.8362844366776316,
             "shadow": {
-                "blur": 0.6695826480263158,
+                "blur": 0.37632606907894744,
                 "enabled": true,
                 "opacity": 1
             }
@@ -62,15 +64,15 @@
         "videoWallpaperPaused": false,
         "visualiser": {
             "autoHide": true,
-            "blur": false,
+            "blur": true,
             "enabled": true,
             "renderer": "cpu",
-            "rounding": 9.402035361842104,
-            "spacing": 1.5482627467105265
+            "rounding": 10,
+            "spacing": 4.183028371710526
         },
         "wallpaperEnabled": true,
         "wallpaperRecolor": true,
-        "wallpaperRecolorStrength": 0.9234113182429486
+        "wallpaperRecolorStrength": 1
     },
     "bar": {
         "activeWindow": {
@@ -255,7 +257,6 @@
             "com.saivert.pwvucontrol",
             "qvidcap",
             "org.cachyos.scx-manager",
-            "com.shellyorg.shelly",
             "qv4l2",
             "zen",
             "acegeek-cryodash",
@@ -269,9 +270,9 @@
             "org.vinegarhq.Vinegar",
             "consertar-rgb",
             "uuctl",
-            "thunar",
             "vim",
-            "org.pulseaudio.pavucontrol"
+            "org.pulseaudio.pavucontrol",
+            "Lossless Scaling"
         ],
         "maxShown": 4,
         "maxWallpapers": 5,
@@ -303,7 +304,7 @@
         "pipPaused": true,
         "pipPosition": "embaixo à direita",
         "smartScheme": true,
-        "visualiserBars": 66,
+        "visualiserBars": 24,
         "weatherLocation": ""
     },
     "sidebar": {
@@ -312,6 +313,9 @@
         "showNews": false
     },
     "utilities": {
+        "cards": {
+            "recorder": false
+        },
         "enabled": true,
         "gameMode": {
             "autoEnable": true,

@@ -129,6 +129,18 @@ pos_rgb_wallpaper() {
   run "$venv/bin/pip" install -q openrgb-python
 }
 
+pos_sddm() {
+  local tema="/usr/share/sddm/themes/caelestia-espaco" f
+  run sudo install -d "$tema"
+  for f in Main.qml metadata.desktop theme.conf; do
+    run sudo install -m644 "$REPO/modulos/sddm/tema/$f" "$tema/$f"
+  done
+  # cores, foto e fetch do tema
+  local scheme="$HOME/.local/state/caelestia/scheme.json"
+  [ -f "$scheme" ] && run "$HOME/.config/caelestia/hooks.d/sddm" "$scheme"
+  run "$HOME/.local/bin/ligar-sddm"
+}
+
 pos_gcal() {
   local f="$HOME/.config/caelestia/google-calendar.json"
   [ -e "$f" ] && return 0

@@ -1,0 +1,312 @@
+"""Commits que podem entrar no shell: Midnight (dim-ghub/midnight-shell) e os
+repos do Alucard (caelestia-shell + caelestia-alucard) vindos do GitHub."""
+
+import json
+import os
+import re
+import shutil
+import subprocess
+from dataclasses import dataclass, field
+
+HOME = os.path.expanduser("~")
+SHELL = os.path.join(HOME, ".config/quickshell/caelestia")
+ALUCARD = os.path.join(HOME, "Projetos/caelestia-alucard")
+CACHE = os.path.join(HOME, ".cache/caelestia-update")
+MIDNIGHT = os.path.join(CACHE, "midnight.git")
+MIDNIGHT_URL = "https://github.com/dim-ghub/midnight-shell.git"
+MIDNIGHT_WEB = "https://github.com/dim-ghub/midnight-shell/commit/"
+STATE = os.path.join(HOME, ".local/state/caelestia-update/state.json")
+TRAILER = "Midnight-Commit"
+
+# No repo do Midnight só isso é QML (vai pra ~/.config/quickshell/caelestia);
+# plugin/extras/CMake são C++ e chegam pelo pacote midnight-shell-git.
+QML = ("assets", "components", "daemons", "modules", "services", "utils", "shell.qml")
+PLUGIN = ("plugin", "extras", "CMakeLists.txt")
+
+DIFF_LIMITE = 400_000
+
+
+class ErroGit(Exception):
+    def __init__(self, msg, arquivos=()):
+        super().__init__(msg)
+        self.arquivos = list(arquivos)
+
+
+def git(*args, cwd, env=None, check=True):
+    p = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True,
+                       env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C", **(env or {})})
+    if check and p.returncode != 0:
+        raise ErroGit((p.stderr or p.stdout).strip() or f"git {args[0]} falhou")
+    return p.stdout
+
+
+@dataclass
+class Arquivo:
+    status: str     # A, M, D, R…
+    caminho: str
+    tipo: str       # shell | pacote | nada (Midnight) / modulo | etc | repo (Alucard)
+
+
+@dataclass
+class Commit:
+    fonte: str      # midnight | shell | alucard
+    sha: str
+    autor: str
+    data: int
+    titulo: str
+    corpo: str
+    arquivos: list = field(default_factory=list)
+    estado: str = "novo"        # novo | aplicado | ignorado
+    pacote_ok: bool = True      # parte em C++ já está no pacote instalado
+
+    @property
+    def curto(self):
+        return self.sha[:8]
+
+    @property
+    def tipo(self):
+        """shell | misto | pacote | nada"""
+        tipos = {a.tipo for a in self.arquivos}
+        if self.fonte != "midnight":
+            return "shell"
+        if "shell" in tipos:
+            return "misto" if "pacote" in tipos else "shell"
+        return "pacote" if "pacote" in tipos else "nada"
+
+    @property
+    def aplicavel(self):
+        return self.estado == "novo" and self.tipo in ("shell", "misto")
+
+
+# -- estado ------------------------------------------------------------------
+
+def _ler_estado():
+    try:
+        with open(STATE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def _salvar_estado(estado):
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    with open(STATE, "w") as f:
+        json.dump(estado, f, indent=1)
+
+
+def ignorar(commit, sim=True):
+    estado = _ler_estado()
+    ign = set(estado.get("ignorados", []))
+    (ign.add if sim else ign.discard)(commit.sha)
+    estado["ignorados"] = sorted(ign)
+    _salvar_estado(estado)
+    commit.estado = "ignorado" if sim else "novo"
+
+
+# -- leitura de log ----------------------------------------------------------
+
+def _log(cwd, intervalo, fonte, tipo_arquivo):
+    sep_c, sep_f = "\x1e", "\x1f"
+    out = git("log", "--no-merges", "--name-status", "--no-renames",
+              f"--format={sep_c}%H{sep_f}%an{sep_f}%at{sep_f}%s{sep_f}%b{sep_f}",
+              intervalo, cwd=cwd)
+    commits = []
+    for bloco in out.split(sep_c)[1:]:
+        sha, autor, data, titulo, corpo, resto = bloco.split(sep_f, 5)
+        arquivos = []
+        for linha in resto.strip().splitlines():
+            partes = linha.split("\t")
+            if len(partes) >= 2:
+                arquivos.append(Arquivo(partes[0][0], partes[-1], tipo_arquivo(partes[-1])))
+        commits.append(Commit(fonte, sha, autor, int(data), titulo, corpo.strip(), arquivos))
+    return commits
+
+
+def _tipo_midnight(caminho):
+    topo = caminho.split("/", 1)[0]
+    if topo in QML:
+        return "shell"
+    if topo in PLUGIN:
+        return "pacote"
+    return "nada"
+
+
+def _tipo_alucard(caminho):
+    if re.match(r"modulos/[^/]+/home/", caminho):
+        return "modulo"
+    if re.match(r"modulos/[^/]+/etc/", caminho):
+        return "etc"
+    return "repo"
+
+
+# -- Midnight ----------------------------------------------------------------
+
+def base_midnight():
+    """Commit do Midnight de onde o nosso shell saiu (branch upstream = snapshot
+    'upstream: midnight-shell-git r3277.4bf39b4-1')."""
+    estado = _ler_estado()
+    if estado.get("base_midnight"):
+        return estado["base_midnight"]
+    msg = git("log", "-1", "--format=%s", "upstream", cwd=SHELL)
+    m = re.search(r"r\d+\.([0-9a-f]{7,})", msg)
+    if not m:
+        raise ErroGit("não achei o commit base do Midnight na branch upstream do shell")
+    return m.group(1)
+
+
+def pacote_midnight():
+    try:
+        v = subprocess.run(["pacman", "-Q", "midnight-shell-git"], capture_output=True,
+                           text=True).stdout.split()[1]
+    except (IndexError, OSError):
+        return None
+    m = re.search(r"r\d+\.([0-9a-f]{7,})", v)
+    return m.group(1) if m else None
+
+
+def buscar_midnight():
+    os.makedirs(CACHE, exist_ok=True)
+    if not os.path.isdir(MIDNIGHT):
+        git("clone", "-q", "--bare", MIDNIGHT_URL, MIDNIGHT, cwd=CACHE)
+    else:
+        git("fetch", "-q", "--prune", "origin", "+refs/heads/*:refs/heads/*", cwd=MIDNIGHT)
+
+
+def listar_midnight():
+    base = git("rev-parse", base_midnight(), cwd=MIDNIGHT).strip()
+    commits = _log(MIDNIGHT, f"{base}..HEAD", "midnight", _tipo_midnight)
+    aplicados = set(git("log", f"--format=%(trailers:key={TRAILER},valueonly)",
+                        cwd=SHELL).split())
+    ignorados = set(_ler_estado().get("ignorados", []))
+    pacote = pacote_midnight()
+    for c in commits:
+        if c.sha in aplicados:
+            c.estado = "aplicado"
+        elif c.sha in ignorados:
+            c.estado = "ignorado"
+        if c.tipo in ("misto", "pacote") and pacote:
+            c.pacote_ok = subprocess.run(
+                ["git", "merge-base", "--is-ancestor", c.sha, pacote], cwd=MIDNIGHT).returncode == 0
+        elif c.tipo in ("misto", "pacote"):
+            c.pacote_ok = False
+    return commits
+
+
+def aplicar_midnight(commit):
+    """Aplica só a parte QML do commit no shell, com merge de 3 vias.
+    Os blobs do Midnight entram como objetos alternativos pra o 3-way achar a base."""
+    patch = git("format-patch", "-1", "--stdout", "--binary", commit.sha, "--", *QML, cwd=MIDNIGHT)
+    if not patch.strip():
+        raise ErroGit("esse commit não mexe em nada do shell")
+    env = {"GIT_ALTERNATE_OBJECT_DIRECTORIES": os.path.join(MIDNIGHT, "objects")}
+    p = subprocess.run(["git", "am", "-q", "-3"], input=patch, cwd=SHELL, capture_output=True,
+                       text=True, env={**os.environ, "LC_ALL": "C", **env})
+    if p.returncode != 0:
+        conflitos = git("diff", "--name-only", "--diff-filter=U", cwd=SHELL).split()
+        git("am", "--abort", cwd=SHELL, check=False)
+        if conflitos:
+            raise ErroGit("conflito com as suas mudanças", conflitos)
+        raise ErroGit((p.stderr or p.stdout).strip().splitlines()[-1] if (p.stderr or p.stdout).strip()
+                      else "git am falhou")
+    git("-c", "core.editor=true", "commit", "-q", "--amend", "--no-edit",
+        "--trailer", f"{TRAILER}: {commit.sha}", cwd=SHELL)
+    commit.estado = "aplicado"
+
+
+# -- Alucard (GitHub) --------------------------------------------------------
+
+REPOS_ALUCARD = {"shell": SHELL, "alucard": ALUCARD}
+
+
+def buscar_alucard():
+    for cwd in REPOS_ALUCARD.values():
+        git("fetch", "-q", "origin", cwd=cwd)
+
+
+def listar_alucard():
+    commits = []
+    for fonte, cwd in REPOS_ALUCARD.items():
+        tipo = (lambda _c: "shell") if fonte == "shell" else _tipo_alucard
+        commits += _log(cwd, "HEAD..origin/main", fonte, tipo)
+    commits.sort(key=lambda c: c.data, reverse=True)
+    return commits
+
+
+def pendentes_envio():
+    """O que o caelestia-enviar ainda vai mandar: commits locais + arquivos mexidos."""
+    res = {}
+    for fonte, cwd in REPOS_ALUCARD.items():
+        commits = int(git("rev-list", "--count", "origin/main..HEAD", cwd=cwd, check=False).strip() or 0)
+        sujos = len(git("status", "--porcelain", cwd=cwd).splitlines())
+        res[fonte] = (commits, sujos)
+    return res
+
+
+def aplicar_alucard(commit):
+    """Traz do GitHub até esse commit (e os anteriores), mantendo os commits locais
+    por cima. No caelestia-alucard também copia os arquivos das mods pra home."""
+    cwd = REPOS_ALUCARD[commit.fonte]
+    antes = git("rev-parse", "HEAD", cwd=cwd).strip()
+    p = subprocess.run(["git", "-c", "rebase.autoStash=true", "rebase", "-q", commit.sha],
+                       cwd=cwd, capture_output=True, text=True, env={**os.environ, "LC_ALL": "C"})
+    if p.returncode != 0:
+        conflitos = git("diff", "--name-only", "--diff-filter=U", cwd=cwd).split()
+        git("rebase", "--abort", cwd=cwd, check=False)
+        raise ErroGit("conflito com as suas mudanças locais", conflitos)
+    avisos = []
+    if commit.fonte == "alucard":
+        base = git("merge-base", antes, commit.sha, cwd=cwd).strip()
+        for caminho in git("diff", "--name-only", base, commit.sha, cwd=cwd).split():
+            m = re.match(r"modulos/([^/]+)/(home|etc)/(.+)", caminho)
+            if not m or not os.path.exists(os.path.join(cwd, caminho)):
+                continue
+            if m.group(2) == "etc":
+                avisos.append(f"/etc/{m.group(3)} precisa do install.sh --so {m.group(1)}")
+                continue
+            _instalar(os.path.join(cwd, caminho), os.path.join(HOME, m.group(3)))
+    return avisos
+
+
+def _instalar(origem, destino):
+    os.makedirs(os.path.dirname(destino), exist_ok=True)
+    try:
+        with open(origem, encoding="utf-8") as f:
+            texto = f.read()
+    except (UnicodeDecodeError, OSError):
+        shutil.copy2(origem, destino)
+        return
+    with open(destino, "w", encoding="utf-8") as f:
+        f.write(texto.replace("@HOME@", HOME))
+    shutil.copymode(origem, destino)
+
+
+# -- diff ---------------------------------------------------------------------
+
+def diff(commit):
+    cwd = MIDNIGHT if commit.fonte == "midnight" else REPOS_ALUCARD[commit.fonte]
+    out = git("show", "--format=", "--no-color", "--no-renames", commit.sha, cwd=cwd)
+    if len(out) > DIFF_LIMITE:
+        out = out[:DIFF_LIMITE] + "\n… (diff cortado, grande demais pra mostrar)\n"
+    return out
+
+
+def link(commit):
+    if commit.fonte == "midnight":
+        return MIDNIGHT_WEB + commit.sha
+    repo = "caelestia-shell" if commit.fonte == "shell" else "caelestia-alucard"
+    return f"https://github.com/AlucardYT/{repo}/commit/{commit.sha}"
+
+
+def reiniciar_shell():
+    subprocess.run(["qs", "-c", "caelestia", "kill"], capture_output=True)
+    for _ in range(20):
+        if subprocess.run(["pgrep", "-f", "qs -c caelestia"], capture_output=True).returncode:
+            break
+        subprocess.run(["sleep", "0.1"])
+    for _ in range(2):
+        subprocess.run(["hyprctl", "dispatch", 'hl.dsp.exec_cmd("caelestia shell -d")'],
+                       capture_output=True)
+        subprocess.run(["sleep", "5"])
+        if subprocess.run(["pgrep", "-f", "qs -c caelestia"], capture_output=True).returncode == 0:
+            return True
+    return False

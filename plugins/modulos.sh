@@ -10,7 +10,7 @@
 #   MOD_DEPS[id]     módulos puxados junto
 # Hooks opcionais no install.sh: pos_<id_com_underscore> roda depois de copiar.
 
-MODULOS=(shell end4 cores hooks terminal cmatrix-clock cursor rgb-openrgb rgb-wallpaper rgb-consertar gcal)
+MODULOS=(shell update painel end4 cores hooks terminal cmatrix-clock cursor rgb-openrgb rgb-wallpaper rgb-consertar sddm gcal)
 
 declare -A MOD_DESC MOD_PADRAO MOD_HOME MOD_ETC MOD_PACOTES MOD_SERVICOS MOD_EXTRA MOD_DEPS
 
@@ -20,9 +20,23 @@ MOD_HOME[shell]=".config/caelestia/shell.json .config/caelestia/i18n.json .confi
 MOD_PACOTES[shell]="wtype gamescope ffmpeg python-pillow"
 MOD_EXTRA[shell]="clona AlucardYT/caelestia-shell em ~/.config/quickshell/caelestia (branches main + upstream)"
 
+MOD_DESC[update]="Caelestia Update: app pra ver e adicionar commits novos do Midnight e do GitHub do Alucard no shell"
+MOD_PADRAO[update]=on
+MOD_HOME[update]=".local/share/caelestia-update .local/bin/caelestia-update .local/share/applications/caelestia-update.desktop"
+MOD_PACOTES[update]="python-gobject libadwaita git"
+MOD_DEPS[update]="shell"
+
+MOD_DESC[painel]="Painel de jogo (Super+G / Guide do controle): painel-daemon em Rust + config (a interface vem no shell, em modules/painel)"
+MOD_PADRAO[painel]=on
+MOD_HOME[painel]=".config/caelestia/painel.json .local/bin/painel-daemon .config/systemd/user/painel-daemon.service"
+MOD_PACOTES[painel]="inter-font"
+MOD_SERVICOS[painel]="painel-daemon.service"
+MOD_EXTRA[painel]="código do daemon em ~/Projetos/painel-daemon (instalar.sh compila com cargo); usuário precisa estar no grupo input para ler o controle"
+MOD_DEPS[painel]="shell"
+
 MOD_DESC[end4]="Config do relógio e do cheatsheet do end-4 (o código vem no shell, em modules/end4)"
 MOD_PADRAO[end4]=on
-MOD_HOME[end4]=".config/illogical-impulse"
+MOD_HOME[end4]=".config/illogical-impulse .local/bin/end4-start"
 MOD_PACOTES[end4]="python"
 MOD_EXTRA[end4]="venv ~/.local/state/quickshell/.venv com numpy + opencv-python-headless (posição automática do relógio)"
 MOD_DEPS[end4]="shell"
@@ -72,6 +86,14 @@ MOD_DESC[rgb-consertar]="RGB: atalho \"Consertar RGB\" (reinicia os serviços)"
 MOD_PADRAO[rgb-consertar]=on
 MOD_HOME[rgb-consertar]=".local/bin/consertar-rgb .local/share/applications/consertar-rgb.desktop"
 MOD_DEPS[rgb-consertar]="rgb-wallpaper"
+
+MOD_DESC[sddm]="Login pelo SDDM no visual do lock do boot (espaço 2D, cores do wallpaper) no lugar do autologin"
+MOD_PADRAO[sddm]=off
+MOD_HOME[sddm]=".local/bin/ligar-sddm .local/bin/voltar-autologin"
+MOD_ETC[sddm]="sddm.conf.d/caelestia.conf sddm/caelestia-xsetup"
+MOD_PACOTES[sddm]="sddm xorg-setxkbmap"
+MOD_EXTRA[sddm]="tema em /usr/share/sddm/themes/caelestia-espaco (cores via hooks.d/sddm); desliga o autologin do tty1 e ativa sddm.service (desfazer: voltar-autologin)"
+MOD_DEPS[sddm]="shell hooks"
 
 MOD_DESC[gcal]="Agenda do Google no painel (você coloca suas URLs iCal depois)"
 MOD_PADRAO[gcal]=off

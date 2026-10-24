@@ -11,7 +11,7 @@ return {
     blurEnabled                = true,
     blurSpecialWs              = true,
     blurPopups                 = true,
-    blurInputMethods           = true,
+    blurInputMethods           = false,
     blurSize                   = 10,
     blurPasses                 = 2,
     blurXray                   = false,
@@ -25,7 +25,7 @@ return {
     workspaceGaps              = 20,
 
     -- Window styling
-    windowOpacity              = 0.88,
+    windowOpacity              = 1,
     windowRounding             = 15,
     windowBorderSize           = 2,
 

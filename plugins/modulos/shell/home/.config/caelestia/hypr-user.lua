@@ -51,6 +51,7 @@ hl.bind("SUPER + Slash", hl.dsp.global("quickshell:cheatsheetToggle"), { descrip
 -- Visão das workspaces em tela cheia (portada do op-caelestia-shell)
 hl.bind("SUPER + TAB", hl.dsp.global("caelestia:overview"), { description = "Shell: Visão das workspaces" })
 
+
 hl.on("hyprland.start", function()
     -- graphical-session.target fica de pé enquanto o Hyprland roda (Hermes, Elo e outros
     -- serviços PartOf dele caíam ~10 s após o login)
@@ -113,6 +114,13 @@ hl.bind("CTRL + ALT + R", hl.dsp.exec_cmd("caelestia record -s"), { description 
 -- Teclado de emojis (grade com abas, igual celular/Win+.): abre e fecha no mesmo atalho
 hl.bind("SUPER + Period", hl.dsp.global("caelestia:emojiKeyboard"), { description = "Shell: Teclado de emojis" })
 
+-- Painel de jogo (estilo Win+G; modules/painel): Super+G abre/fecha, Guide do controle pelo painel-daemon.
+-- Vidro com blur só nos cartões (o escurecimento fica abaixo do ignore_alpha); vale também para as janelas fixadas.
+hl.bind("SUPER + G", hl.dsp.global("caelestia:painel"), { description = "Shell: Painel de jogo" })
+hl.layer_rule({ match = { namespace = "caelestia-painel" }, blur = true })
+hl.layer_rule({ match = { namespace = "caelestia-painel" }, ignore_alpha = 0.7 })
+hl.layer_rule({ match = { namespace = "caelestia-painel" }, animation = "fade" })
+
 -- Nossos apps GTK (Cryoscreen, AULA F75, Attack Shark): vidro fosco igual ao Dolphin;
 -- o blur em si é pedido pelo próprio app (backdrop-filter no CSS da janela).
 -- O Elo cuida da translucidez sozinho (fundo do WebKit transparente).
@@ -142,3 +150,6 @@ hl.config({
 -- assim o shell cobre a troca de wallpaper com a captura da cena enquanto o WE sobe.
 hl.layer_rule({ match = { namespace = "linux-wallpaperengine" }, order = 10 })
 hl.layer_rule({ match = { namespace = "linux-wallpaperengine" }, no_anim = true })
+
+-- Telas (Nexus › Telas): monitores e regras de workspace, gerado em hypr-telas.lua
+pcall(require, "hypr-telas")

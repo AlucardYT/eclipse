@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Caelestia Espaço
+Description=Tela de login 2D com céu estrelado, planeta e lua, nas cores do wallpaper (igual ao lock do boot do Caelestia)
+Author=AlucardYT
+Type=sddm-theme
+Version=1.0
+Website=https://github.com/AlucardYT/caelestia-alucard
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=caelestia-espaco
+Theme-API=2.0
+QtVersion=6
