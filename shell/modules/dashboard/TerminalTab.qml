@@ -390,7 +390,7 @@ Item {
 
                 StyledText {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Tr.tr("Digite um comando")
+                    text: Tr.tr("Diga as palavras mágicas…")
                     font: Tokens.font.body.small
                     color: Colours.palette.m3onSurfaceVariant
                 }
