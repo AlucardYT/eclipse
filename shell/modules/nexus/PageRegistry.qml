@@ -84,9 +84,22 @@ QtObject {
 
         // Sistema
         {
+            label: Tr.tr("Telas"),
+            icon: "desktop_windows",
+            description: Tr.tr("Posição, escala, resolução, workspaces"),
+            category: "appearance",
+            after: 1 // na lista aparece logo abaixo de "Área de trabalho" (o índice fica no fim)
+        },
+        {
             label: Tr.tr("Extras"),
             icon: "extension",
             description: Tr.tr("Fetch do terminal, RGB"),
+            category: "system"
+        },
+        {
+            label: Tr.tr("Painel de jogo"),
+            icon: "sports_esports",
+            description: Tr.tr("Super + G, controle, janelas fixadas"),
             category: "system"
         },
         {

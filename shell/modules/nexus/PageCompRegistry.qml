@@ -19,6 +19,7 @@ import qs.modules.nexus.pages.panels.taskbar
 import qs.modules.nexus.pages.background
 import qs.modules.nexus.pages.tokens
 import qs.modules.nexus.pages.hyprland
+import qs.modules.nexus.pages.telas
 import qs.i18n
 
 QtObject {
@@ -273,10 +274,32 @@ QtObject {
 
         // Sistema
         Component {
+            // Telas (pages/telas)
+            StackPage {
+                Component {
+                    TelasPage {}
+                }
+                Component {
+                    WorkspacesPage {}
+                }
+                Component {
+                    WorkspaceRulePage {}
+                }
+            }
+        },
+        Component {
             // Extras (fetch do terminal, RGB)
             StackPage {
                 Component {
                     PluginsPage {}
+                }
+            }
+        },
+        Component {
+            // Painel de jogo (modules/painel)
+            StackPage {
+                Component {
+                    PainelPage {}
                 }
             }
         },

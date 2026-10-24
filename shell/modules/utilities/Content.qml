@@ -17,7 +17,9 @@ Item {
     required property BarPopouts.Wrapper popouts
     required property matrix4x4 deformMatrix
 
-    readonly property bool mediaActive: Config.utilities.cards.recorder || QuickShare.isEnabled
+    // O card de gravação só aparece gravando ou com uma gravação recém-terminada
+    readonly property bool recordVisible: Recorder.running || Recorder.finishedPath !== ""
+    readonly property bool mediaActive: recordVisible || QuickShare.isEnabled
     readonly property int enabledCards: (idleInhibit.active ? 1 : 0) + (mediaActive ? 1 : 0) + (toggles.active ? 1 : 0)
     
     // Calculate nonAnimHeight
@@ -167,7 +169,7 @@ Item {
                             onItemAdded: dummy++
                             model: {
                                 const pages = [];
-                                if (Config.utilities.cards.recorder) pages.push("record");
+                                if (root.recordVisible) pages.push("record");
                                 if (QuickShare.isEnabled) pages.push("quickShare");
                                 return pages;
                             }

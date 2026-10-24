@@ -10,7 +10,7 @@ nexus = root / "modules/nexus"
 
 # subpáginas que dependem de estado (dispositivo/rede/app selecionado): o resultado abre a página raiz
 NEEDS_STATE = {"AppInfo", "BtDeviceInfo", "BluetoothPairing", "NetworkDetailPage", "EthernetDetailPage",
-               "AddVpnPage", "WallpaperCategory", "GameModeTargetsPage"}
+               "AddVpnPage", "WallpaperCategory", "GameModeTargetsPage", "WorkspaceRulePage"}
 
 files = {p.stem: p for p in (root / "modules").rglob("*.qml")}
 strings = re.compile(r'(?:qsTr|Tr\.tr)\(\s*"((?:[^"\\]|\\.)+)"')

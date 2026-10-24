@@ -114,6 +114,8 @@ Loader {
                         type: TextButton.Text
                         onClicked: {
                             CUtils.deleteFile(Qt.resolvedUrl(root.props.recordingConfirmDelete));
+                            if (root.props.recordingConfirmDelete === Recorder.finishedPath)
+                                Recorder.dismissFinished();
                             root.props.recordingConfirmDelete = "";
                         }
                     }

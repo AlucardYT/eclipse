@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Caelestia.Components
 import Caelestia.Config
 import Caelestia.I18n
@@ -73,70 +74,12 @@ StyledRect {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Recorder.paused ? Tr.trCtx("Pausado", "recorder state") : Recorder.running ? Tr.trCtx("Executando...", "recorder state") : Tr.trCtx("Pronto", "recorder state")
+                    text: Recorder.paused ? Tr.trCtx("Pausado", "recorder state") : Recorder.running ? Tr.trCtx("Gravando...", "recorder state") : Tr.trCtx("Gravação concluída", "recorder state")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     elide: Text.ElideRight
                     animate: true
                 }
-            }
-
-            SplitButton {
-                disabled: Recorder.running
-
-                active: menuItems.find(m => root.props.recordingMode === m.icon + m.text) ?? menuItems[0]
-                menu.onItemSelected: item => root.props.recordingMode = item.icon + item.text
-
-                menuItems: [
-                    MenuItem {
-                        icon: "fullscreen"
-                        text: Tr.tr("Gravar tela inteira sem som")
-                        activeText: Tr.trCtx("Tela cheia", "recording mode")
-                        onClicked: Recorder.start([])
-                    },
-                    MenuItem {
-                        icon: "volume_up"
-                        text: Tr.tr("Gravar tela inteira com som do PC")
-                        activeText: Tr.trCtx("Tela cheia", "recording mode")
-                        onClicked: Recorder.start(["-s"])
-                    },
-                    MenuItem {
-                        icon: "mic"
-                        text: Tr.tr("Gravar tela inteira com microfone")
-                        activeText: Tr.trCtx("Tela cheia", "recording mode")
-                        onClicked: Recorder.start(["-s"], "default_input")
-                    },
-                    MenuItem {
-                        icon: "settings_voice"
-                        text: Tr.tr("Gravar tela inteira com som do PC e microfone")
-                        activeText: Tr.trCtx("Tela cheia", "recording mode")
-                        onClicked: Recorder.start(["-s"], "default_output|default_input")
-                    },
-                    MenuItem {
-                        icon: "screenshot_region"
-                        text: Tr.tr("Gravar região sem som")
-                        activeText: Tr.trCtx("Região", "recording mode")
-                        onClicked: Recorder.start(["-r"])
-                    },
-                    MenuItem {
-                        icon: "volume_up"
-                        text: Tr.tr("Gravar região com som do PC")
-                        activeText: Tr.trCtx("Região", "recording mode")
-                        onClicked: Recorder.start(["-sr"])
-                    },
-                    MenuItem {
-                        icon: "mic"
-                        text: Tr.tr("Gravar região com microfone")
-                        activeText: Tr.trCtx("Região", "recording mode")
-                        onClicked: Recorder.start(["-sr"], "default_input")
-                    },
-                    MenuItem {
-                        icon: "settings_voice"
-                        text: Tr.tr("Gravar região com som do PC e microfone")
-                        activeText: Tr.trCtx("Região", "recording mode")
-                        onClicked: Recorder.start(["-sr"], "default_output|default_input")
-                    }
-                ]
             }
         }
 
@@ -148,7 +91,7 @@ StyledRect {
             asynchronous: true
             Layout.fillWidth: true
             Layout.preferredHeight: implicitHeight
-            sourceComponent: running ? recordingControls : recordingList
+            sourceComponent: running ? recordingControls : finishedControls
             clip: Layout.preferredHeight < implicitHeight
 
             Behavior on Layout.preferredHeight {
@@ -197,11 +140,50 @@ StyledRect {
     }
 
     Component {
-        id: recordingList
+        id: finishedControls
 
-        RecordingList {
-            props: root.props
-            screenState: root.screenState
+        RowLayout {
+            spacing: Tokens.spacing.extraSmall
+
+            StyledText {
+                Layout.fillWidth: true
+                text: {
+                    const name = Recorder.finishedPath.split("/").pop().replace(/\.mp4$/, "");
+                    const matches = name.match(/^recording_(\d{4})(\d{2})(\d{2})_(\d{2})-(\d{2})-(\d{2})/);
+                    if (!matches)
+                        return name;
+                    const date = new Date(...matches.slice(1));
+                    date.setMonth(date.getMonth() - 1);
+                    return Tr.tr("Gravado em %1").arg(date.toLocaleString(Tr.locale, Locale.ShortFormat));
+                }
+                color: Colours.palette.m3onSurfaceVariant
+                font: Tokens.font.body.medium
+                elide: Text.ElideRight
+            }
+
+            IconButton {
+                icon: "folder_open"
+                type: IconButton.Tonal
+                onClicked: {
+                    root.screenState.utilities = false;
+                    root.screenState.sidebar = false;
+                    Quickshell.execDetached([...GlobalConfig.general.apps.explorer, Recorder.finishedPath]);
+                }
+            }
+
+            IconButton {
+                icon: "delete_forever"
+                type: IconButton.Text
+                label.color: Colours.palette.m3error
+                stateLayer.color: Colours.palette.m3error
+                onClicked: root.props.recordingConfirmDelete = Recorder.finishedPath
+            }
+
+            IconButton {
+                icon: "close"
+                type: IconButton.Text
+                onClicked: Recorder.dismissFinished()
+            }
         }
     }
 

@@ -15,6 +15,7 @@ import qs.modules.bar.popouts as BarPopouts
 import qs.modules.utilities.toasts as Toasts
 import qs.modules.recordbar as RecordBar
 import qs.modules.emojikb as EmojiKb
+import qs.modules.musicisland as MusicIsland
 
 Item {
     id: root
@@ -39,6 +40,7 @@ Item {
     readonly property alias toasts: toasts
     readonly property alias recordBar: recordBar
     readonly property alias emojiKb: emojiKb
+    readonly property alias musicIsland: musicIsland
     readonly property alias sidebar: sidebar
     readonly property alias workspaceOverview: workspaceOverview
 
@@ -283,6 +285,17 @@ Item {
 
         anchors.bottom: parent.bottom
         anchors.right: parent.right
+    }
+
+    // aviso da música do painel de jogo (desce do topo ao trocar de faixa)
+    MusicIsland.Wrapper {
+        id: musicIsland
+
+        screen: root.screen
+        screenState: root.screenState
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
     }
 
     RecordBar.Wrapper {

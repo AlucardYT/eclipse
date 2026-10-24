@@ -42,12 +42,26 @@ Singleton {
         }
     }
 
+    // Por evento em vez de conferir a cada 500 ms: abrir/fechar janela no Hyprland reavalia
+    // (com um atraso curto, porque a classe da janela chega depois do evento)
     Timer {
-        interval: 500
-        repeat: true
-        running: true
+        id: evalSoon
+
+        interval: 300
         onTriggered: root.evaluateAutoEnable()
     }
+
+    Connections {
+        target: Hyprland
+
+        function onRawEvent(event: HyprlandEvent): void {
+            const n = event.name;
+            if (n === "openwindow" || n === "closewindow")
+                evalSoon.restart();
+        }
+    }
+
+    Component.onCompleted: evalSoon.restart()
 
     Connections {
         target: GlobalConfig.utilities.gameMode

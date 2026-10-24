@@ -298,6 +298,13 @@ StyledWindow {
         }
 
         PanelBg {
+            id: musicIslandBg
+
+            panel: panels.musicIsland
+            deformAmount: 0.15
+        }
+
+        PanelBg {
             id: recordBg
 
             panel: panels.recordBar
@@ -505,6 +512,9 @@ StyledWindow {
             }
             popouts.transform: Matrix4x4 {
                 matrix: popoutBg.deformMatrix
+            }
+            musicIsland.transform: Matrix4x4 {
+                matrix: musicIslandBg.deformMatrix
             }
             recordBar.transform: Matrix4x4 {
                 matrix: recordBg.deformMatrix

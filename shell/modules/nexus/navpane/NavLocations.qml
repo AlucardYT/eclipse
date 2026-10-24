@@ -198,6 +198,12 @@ VerticalFadeFlickable {
                         });
                     }
                 }
+                // páginas com "after" vão para logo depois da página indicada (sem mudar os índices)
+                for (const item of arr.filter(a => PageRegistry.pages[a.originalIndex].after !== undefined)) {
+                    arr.splice(arr.indexOf(item), 1);
+                    const at = arr.findIndex(a => a.originalIndex === PageRegistry.pages[item.originalIndex].after);
+                    arr.splice(at + 1, 0, item);
+                }
                 return arr;
             }
 

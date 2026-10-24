@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.services
+import qs.utils
 
 Singleton {
     id: root
@@ -11,6 +12,8 @@ Singleton {
     readonly property alias running: props.running
     readonly property alias paused: props.paused
     readonly property alias elapsed: props.elapsed
+    // Última gravação terminada (o card de utilitários mostra pasta/apagar/fechar até ser dispensada)
+    readonly property alias finishedPath: props.finishedPath
     property int refCount: 0
     property bool needsStart
     property list<string> startArgs
@@ -32,6 +35,10 @@ Singleton {
         checkProc.running = true;
     }
 
+    function dismissFinished(): void {
+        props.finishedPath = "";
+    }
+
     function togglePause(): void {
         needsPause = true;
         checkProc.running = true;
@@ -43,6 +50,7 @@ Singleton {
         property bool running: false
         property bool paused: false
         property real elapsed: 0 // Might get too large for int
+        property string finishedPath: ""
 
         reloadableId: "recorder"
     }
@@ -65,6 +73,7 @@ Singleton {
                 Quickshell.execDetached(["caelestia", "record"]);
                 props.running = false;
                 props.paused = false;
+                findFinished.restart();
                 Audio.playVideoStop();
             } else if (running && root.needsPause) {
                 Quickshell.execDetached(["caelestia", "record", "-p"]);
@@ -79,10 +88,15 @@ Singleton {
                 props.running = true;
                 props.paused = false;
                 props.elapsed = 0;
+                props.finishedPath = "";
                 Audio.playVideoRecord();
             } else if (running !== props.running) {
                 // The recording was started/stopped outside the shell (e.g. via
                 // keybind), or a region selection is pending/was cancelled
+                if (running)
+                    props.finishedPath = "";
+                else if (props.elapsed > 0)
+                    findFinished.restart();
                 props.running = running;
                 props.paused = false;
                 props.elapsed = 0;
@@ -94,6 +108,38 @@ Singleton {
         }
     }
 
+    // `caelestia record` ainda move o arquivo pra pasta de gravações depois de parar
+    Timer {
+        id: findFinished
+
+        interval: 1500
+        onTriggered: lastProc.running = true
+    }
+
+    Process {
+        id: lastProc
+
+        command: ["sh", "-c", "ls -1t \"$1\"/recording_*.mp4 2>/dev/null | head -n1", "_", Paths.recsdir]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const path = text.trim();
+                if (path)
+                    props.finishedPath = path;
+            }
+        }
+    }
+
+    // Se a gravação terminada for apagada/movida por fora, o card some
+    Process {
+        id: existsProc
+
+        command: ["test", "-e", props.finishedPath]
+        onExited: code => { // qmllint disable signal-handler-parameters
+            if (code !== 0)
+                props.finishedPath = "";
+        }
+    }
+
     // Only poll while something is showing the state, i.e. the utilities drawer is open
     Timer {
         interval: 1000
@@ -101,7 +147,11 @@ Singleton {
         repeat: true
         triggeredOnStart: true
 
-        onTriggered: checkProc.running = true
+        onTriggered: {
+            checkProc.running = true;
+            if (props.finishedPath && !props.running)
+                existsProc.running = true;
+        }
     }
 
     // Slow background poll so recordings started from a keybind still show the

@@ -1,0 +1,8 @@
+module qs.modules.nexus.pages.telas
+singleton Telas 1.0 Telas.qml
+TelasPage 1.0 TelasPage.qml
+WorkspacesPage 1.0 WorkspacesPage.qml
+WorkspaceRulePage 1.0 WorkspaceRulePage.qml
+ChipsRow 1.0 ChipsRow.qml
+MonitorCanvas 1.0 MonitorCanvas.qml
+ConfirmOverlay 1.0 ConfirmOverlay.qml
