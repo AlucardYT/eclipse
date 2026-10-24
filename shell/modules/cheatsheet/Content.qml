@@ -10,12 +10,18 @@ import qs.components.controls
 import qs.services
 import qs.i18n
 
-// Conteúdo da gaveta do cheatsheet (o fundo é o blob das drawers)
+// Conteúdo da gaveta do cheatsheet (o fundo é o blob das drawers).
+// O tamanho segue o conteúdo: as colunas do masonry decidem a largura, e a altura
+// para no limite da tela (aí rola).
 Item {
     id: panel
 
     required property ShellScreen screen
     required property bool active
+
+    readonly property real padding: Tokens.padding.large
+    readonly property real maxContentWidth: screen.width * 0.85 - padding * 2
+    readonly property real maxContentHeight: screen.height * 0.78 - header.implicitHeight - padding * 2 - Tokens.spacing.medium
 
     readonly property var tabs: [
         { icon: "keyboard", text: Tr.tr("Atalhos") },
@@ -26,112 +32,57 @@ Item {
         Cheatsheet.tab = (i + tabs.length) % tabs.length;
     }
 
-    implicitWidth: Math.round(screen.width * 0.68)
-    implicitHeight: Math.round(screen.height * 0.72)
+    // Largura fixa entre as abas (a maior das duas), pra gaveta não pular ao trocar
+    implicitWidth: Math.max(560, keybinds.implicitWidth, commands.implicitWidth) + padding * 2
+    implicitHeight: header.implicitHeight + Tokens.spacing.medium + pages.implicitHeight + padding * 2
 
     onActiveChanged: if (active) search.forceActiveFocus()
     Component.onCompleted: if (active) search.forceActiveFocus()
 
-    ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: Tokens.padding.large
-        anchors.bottomMargin: Tokens.padding.extraLarge
+    RowLayout {
+        id: header
+
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.margins: panel.padding
         spacing: Tokens.spacing.small
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Tokens.spacing.small
+        // Abas como botão segmentado
+        StyledRect {
+            implicitWidth: tabRow.implicitWidth + Tokens.padding.extraSmall * 2
+            implicitHeight: 40
+            radius: Tokens.rounding.full
+            color: Colours.tPalette.m3surfaceContainerHighest
 
             StyledRect {
-                Layout.fillWidth: true
-                implicitHeight: 40
+                // itemAt não é reativo: count força reavaliar quando as abas são criadas
+                readonly property Item current: tabRepeater.count, tabRepeater.itemAt(Cheatsheet.tab)
+
+                x: tabRow.x + (current?.x ?? 0)
+                y: tabRow.y
+                implicitWidth: current?.width ?? 0
+                implicitHeight: tabRow.height
                 radius: Tokens.rounding.full
-                color: Colours.tPalette.m3surfaceContainerHighest
+                color: Colours.palette.m3secondaryContainer
 
-                MaterialIcon {
-                    id: searchIcon
-
-                    anchors.left: parent.left
-                    anchors.leftMargin: Tokens.padding.medium
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "search"
-                    color: Colours.palette.m3onSurfaceVariant
-                    fontStyle: Tokens.font.icon.medium
+                Behavior on x {
+                    Anim {}
                 }
-
-                TextInput {
-                    id: search
-
-                    anchors.left: searchIcon.right
-                    anchors.right: parent.right
-                    anchors.leftMargin: Tokens.spacing.small
-                    anchors.rightMargin: Tokens.padding.medium
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Colours.palette.m3onSurface
-                    selectionColor: Colours.palette.m3primary
-                    font: Tokens.font.body.medium
-                    clip: true
-                    text: Cheatsheet.query
-                    onTextEdited: Cheatsheet.query = text
-
-                    Keys.onEscapePressed: {
-                        if (Cheatsheet.query)
-                            Cheatsheet.query = "";
-                        else
-                            Cheatsheet.open = false;
-                    }
-                    Keys.onPressed: event => {
-                        if (event.modifiers & Qt.ControlModifier) {
-                            if (event.key === Qt.Key_PageDown || event.key === Qt.Key_Tab) {
-                                panel.setTab(Cheatsheet.tab + 1);
-                                event.accepted = true;
-                            } else if (event.key === Qt.Key_PageUp || event.key === Qt.Key_Backtab) {
-                                panel.setTab(Cheatsheet.tab - 1);
-                                event.accepted = true;
-                            }
-                        } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
-                            panel.setTab(Cheatsheet.tab + 1);
-                            event.accepted = true;
-                        }
-                    }
-
-                    StyledText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: !search.text
-                        text: Cheatsheet.tab === 0 ? Tr.tr("Pesquisar atalhos") : Tr.tr("Pesquisar comandos")
-                        color: Colours.palette.m3onSurfaceVariant
-                        font: Tokens.font.body.medium
-                    }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.IBeamCursor
-                    onClicked: search.forceActiveFocus()
+                Behavior on implicitWidth {
+                    Anim {}
                 }
             }
 
-            IconButton {
-                icon: "close"
-                type: IconButton.Text
-                onClicked: Cheatsheet.open = false
-            }
-        }
-
-        // Abas no estilo das do dashboard
-        Item {
-            Layout.fillWidth: true
-            Layout.topMargin: Tokens.spacing.small
-            implicitHeight: tabRow.implicitHeight + indicator.implicitHeight + Tokens.spacing.small + separator.implicitHeight
-
-            RowLayout {
+            Row {
                 id: tabRow
 
-                anchors.left: parent.left
-                anchors.right: parent.right
-                spacing: 0
+                anchors.centerIn: parent
+                height: parent.height - Tokens.padding.extraSmall * 2
 
                 Repeater {
+                    id: tabRepeater
+
                     model: panel.tabs
 
                     Item {
@@ -141,326 +92,372 @@ Item {
                         required property int index
                         readonly property bool current: Cheatsheet.tab === index
 
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 1
-                        implicitHeight: tabIcon.implicitHeight + tabLabel.implicitHeight + Tokens.padding.small * 2
+                        implicitWidth: tabContent.implicitWidth + Tokens.padding.large * 2
+                        height: tabRow.height
 
                         StateLayer {
-                            radius: Tokens.rounding.medium
-                            color: tab.current ? Colours.palette.m3primary : Colours.palette.m3onSurface
+                            radius: Tokens.rounding.full
+                            color: tab.current ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
                             onClicked: panel.setTab(tab.index)
                         }
 
-                        MaterialIcon {
-                            id: tabIcon
+                        Row {
+                            id: tabContent
 
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            anchors.bottom: tabLabel.top
-                            text: tab.modelData.icon
-                            color: tab.current ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
-                            fill: tab.current ? 1 : 0
-                            fontStyle: Tokens.font.icon.medium
+                            anchors.centerIn: parent
+                            spacing: Tokens.spacing.small
 
-                            Behavior on fill {
-                                Anim {
-                                    type: Anim.DefaultEffects
+                            MaterialIcon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: tab.modelData.icon
+                                color: tab.current ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                                fill: tab.current ? 1 : 0
+                                fontStyle: Tokens.font.icon.small
+
+                                Behavior on fill {
+                                    Anim {
+                                        type: Anim.DefaultEffects
+                                    }
                                 }
                             }
-                        }
 
-                        StyledText {
-                            id: tabLabel
-
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            anchors.bottom: parent.bottom
-                            anchors.bottomMargin: Tokens.padding.small
-                            text: tab.modelData.text
-                            color: tab.current ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+                            StyledText {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: tab.modelData.text
+                                color: tab.current ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                                font: Tokens.font.label.large
+                            }
                         }
                     }
                 }
-            }
-
-            Item {
-                id: indicator
-
-                readonly property real tabWidth: tabRow.width / panel.tabs.length
-
-                anchors.top: tabRow.bottom
-                anchors.topMargin: Tokens.spacing.small
-                x: tabWidth * Cheatsheet.tab + (tabWidth - implicitWidth) / 2
-                implicitWidth: Math.min(tabWidth, 96)
-                implicitHeight: 3
-                clip: true
-
-                StyledRect {
-                    anchors.top: parent.top
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    implicitHeight: parent.implicitHeight * 2
-                    color: Colours.palette.m3primary
-                    radius: Tokens.rounding.full
-                }
-
-                Behavior on x {
-                    Anim {}
-                }
-            }
-
-            StyledRect {
-                id: separator
-
-                anchors.top: indicator.bottom
-                anchors.left: parent.left
-                anchors.right: parent.right
-                implicitHeight: 1
-                color: Colours.palette.m3outlineVariant
             }
         }
 
-        Item {
+        StyledRect {
             Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.topMargin: Tokens.spacing.small
+            implicitHeight: 40
+            radius: Tokens.rounding.full
+            color: Colours.tPalette.m3surfaceContainerHighest
 
-            KeybindsPage {
-                anchors.fill: parent
-                visible: opacity > 0
-                opacity: Cheatsheet.tab === 0 ? 1 : 0
+            MaterialIcon {
+                id: searchIcon
 
-                Behavior on opacity {
-                    Anim {
-                        type: Anim.DefaultEffects
-                    }
-                }
+                anchors.left: parent.left
+                anchors.leftMargin: Tokens.padding.medium
+                anchors.verticalCenter: parent.verticalCenter
+                text: "search"
+                color: Colours.palette.m3onSurfaceVariant
+                fontStyle: Tokens.font.icon.medium
             }
 
-            CommandsPage {
-                anchors.fill: parent
-                visible: opacity > 0
-                opacity: Cheatsheet.tab === 1 ? 1 : 0
+            TextInput {
+                id: search
 
-                Behavior on opacity {
-                    Anim {
-                        type: Anim.DefaultEffects
-                    }
-                }
-            }
-
-            StyledText {
-                anchors.centerIn: parent
-                visible: Cheatsheet.tab === 0 ? Cheatsheet.shownCategories.length === 0 : Cheatsheet.shownCommands.length === 0
-                text: Cheatsheet.query ? Tr.tr("Nada encontrado") : Tr.tr("Nenhum atalho com descrição")
-                color: Colours.palette.m3outline
+                anchors.left: searchIcon.right
+                anchors.right: parent.right
+                anchors.leftMargin: Tokens.spacing.small
+                anchors.rightMargin: Tokens.padding.medium
+                anchors.verticalCenter: parent.verticalCenter
+                color: Colours.palette.m3onSurface
+                selectionColor: Colours.palette.m3primary
                 font: Tokens.font.body.medium
+                clip: true
+                text: Cheatsheet.query
+                onTextEdited: Cheatsheet.query = text
+
+                Keys.onEscapePressed: {
+                    if (Cheatsheet.query)
+                        Cheatsheet.query = "";
+                    else
+                        Cheatsheet.open = false;
+                }
+                Keys.onPressed: event => {
+                    if (event.modifiers & Qt.ControlModifier) {
+                        if (event.key === Qt.Key_PageDown || event.key === Qt.Key_Tab) {
+                            panel.setTab(Cheatsheet.tab + 1);
+                            event.accepted = true;
+                        } else if (event.key === Qt.Key_PageUp || event.key === Qt.Key_Backtab) {
+                            panel.setTab(Cheatsheet.tab - 1);
+                            event.accepted = true;
+                        }
+                    } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
+                        panel.setTab(Cheatsheet.tab + 1);
+                        event.accepted = true;
+                    }
+                }
+
+                StyledText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: !search.text
+                    text: Cheatsheet.tab === 0 ? Tr.tr("Pesquisar atalhos") : Tr.tr("Pesquisar comandos")
+                    color: Colours.palette.m3onSurfaceVariant
+                    font: Tokens.font.body.medium
+                }
             }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.IBeamCursor
+                onClicked: search.forceActiveFocus()
+            }
+        }
+
+        IconButton {
+            icon: "close"
+            type: IconButton.Text
+            onClicked: Cheatsheet.open = false
         }
     }
 
-    // Masonry: cada categoria vai pra coluna mais curta; as colunas ficam centralizadas
-    component KeybindsPage: StyledFlickable {
-        id: flick
+    Item {
+        id: pages
 
+        anchors.top: header.bottom
+        anchors.topMargin: Tokens.spacing.medium
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: panel.padding
+        anchors.rightMargin: panel.padding
+
+        implicitHeight: Math.max(120, Math.min(panel.maxContentHeight, Cheatsheet.tab === 0 ? keybinds.implicitHeight : commands.implicitHeight))
+
+        Behavior on implicitHeight {
+            Anim {}
+        }
+
+        Page {
+            id: keybindsPage
+
+            shown: Cheatsheet.tab === 0
+            contentHeight: keybinds.implicitHeight
+
+            Masonry {
+                id: keybinds
+
+                x: (keybindsPage.width - implicitWidth) / 2
+                maxWidth: panel.maxContentWidth
+
+                Repeater {
+                    model: Cheatsheet.shownCategories
+
+                    CategoryCard {}
+                }
+            }
+        }
+
+        Page {
+            id: commandsPage
+
+            shown: Cheatsheet.tab === 1
+            contentHeight: commands.implicitHeight
+
+            Masonry {
+                id: commands
+
+                x: (commandsPage.width - implicitWidth) / 2
+                maxWidth: panel.maxContentWidth
+
+                Repeater {
+                    model: Cheatsheet.shownCommands
+
+                    CommandCard {}
+                }
+            }
+        }
+
+        StyledText {
+            anchors.centerIn: parent
+            visible: Cheatsheet.tab === 0 ? Cheatsheet.shownCategories.length === 0 : Cheatsheet.shownCommands.length === 0
+            text: Cheatsheet.query ? Tr.tr("Nada encontrado") : Tr.tr("Nenhum atalho com descrição")
+            color: Colours.palette.m3outline
+            font: Tokens.font.body.medium
+        }
+    }
+
+    component Page: StyledFlickable {
+        property bool shown
+
+        anchors.fill: parent
         clip: true
         contentWidth: width
-        contentHeight: masonry.implicitHeight
-        onWidthChanged: masonry.queueLayout()
+        visible: opacity > 0
+        opacity: shown ? 1 : 0
 
-        Item {
-            id: masonry
-
-            readonly property real spacing: Tokens.spacing.medium
-
-            function queueLayout(): void {
-                Qt.callLater(relayout);
-            }
-
-            function place(items: var, cols: int): var {
-                const heights = new Array(cols).fill(0);
-                const widths = new Array(cols).fill(0);
-                const slots = items.map(item => {
-                    const col = heights.indexOf(Math.min(...heights));
-                    const slot = { item: item, col: col, y: heights[col] };
-                    heights[col] += item.implicitHeight + spacing;
-                    widths[col] = Math.max(widths[col], item.implicitWidth);
-                    return slot;
-                });
-                const totalWidth = widths.reduce((sum, w) => sum + w, 0) + spacing * (cols - 1);
-                return { slots: slots, heights: heights, widths: widths, totalWidth: totalWidth };
-            }
-
-            function relayout(): void {
-                const items = [];
-                for (let i = 0; i < cards.count; i++) {
-                    const item = cards.itemAt(i);
-                    if (item)
-                        items.push(item);
-                }
-                if (!items.length) {
-                    implicitHeight = 0;
-                    return;
-                }
-                let layout = place(items, 1);
-                for (let cols = items.length; cols > 1; cols--) {
-                    const candidate = place(items, cols);
-                    if (candidate.totalWidth <= width) {
-                        layout = candidate;
-                        break;
-                    }
-                }
-                const offsets = [Math.max(0, (width - layout.totalWidth) / 2)];
-                for (let c = 1; c < layout.widths.length; c++)
-                    offsets.push(offsets[c - 1] + layout.widths[c - 1] + spacing);
-                for (const slot of layout.slots) {
-                    slot.item.x = offsets[slot.col];
-                    slot.item.y = slot.y;
-                    slot.item.width = layout.widths[slot.col];
-                }
-                implicitHeight = Math.max(...layout.heights.map(h => h - spacing));
-            }
-
-            width: flick.width
-
-            Repeater {
-                id: cards
-
-                model: Cheatsheet.shownCategories
-                onItemAdded: masonry.queueLayout()
-                onItemRemoved: masonry.queueLayout()
-
-                CategoryCard {
-                    onImplicitWidthChanged: masonry.queueLayout()
-                    onImplicitHeightChanged: masonry.queueLayout()
-                }
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
             }
         }
     }
 
-    component CategoryCard: StyledRect {
+    // Cada cartão vai pra coluna mais curta. Usa o máximo de colunas que cabe em maxWidth;
+    // cada coluna fica da largura do seu cartão mais largo.
+    component Masonry: Item {
+        id: masonry
+
+        property real maxWidth
+        readonly property real spacing: Tokens.spacing.medium
+
+        function queueLayout(): void {
+            Qt.callLater(relayout);
+        }
+
+        function place(items: var, cols: int): var {
+            const heights = new Array(cols).fill(0);
+            const widths = new Array(cols).fill(0);
+            const slots = items.map(item => {
+                const col = heights.indexOf(Math.min(...heights));
+                const slot = { item: item, col: col, y: heights[col] };
+                heights[col] += item.implicitHeight + spacing;
+                widths[col] = Math.max(widths[col], item.implicitWidth);
+                return slot;
+            });
+            const totalWidth = widths.reduce((sum, w) => sum + w, 0) + spacing * (cols - 1);
+            return { slots: slots, heights: heights, widths: widths, totalWidth: totalWidth };
+        }
+
+        function relayout(): void {
+            const items = [];
+            for (let i = 0; i < children.length; i++)
+                if (children[i].isCard)
+                    items.push(children[i]);
+            if (!items.length) {
+                implicitWidth = 0;
+                implicitHeight = 0;
+                return;
+            }
+            let layout = place(items, 1);
+            for (let cols = items.length; cols > 1; cols--) {
+                const candidate = place(items, cols);
+                if (candidate.totalWidth <= maxWidth) {
+                    layout = candidate;
+                    break;
+                }
+            }
+            const offsets = [0];
+            for (let c = 1; c < layout.widths.length; c++)
+                offsets.push(offsets[c - 1] + layout.widths[c - 1] + spacing);
+            for (const slot of layout.slots) {
+                slot.item.x = offsets[slot.col];
+                slot.item.y = slot.y;
+                slot.item.width = layout.widths[slot.col];
+            }
+            implicitWidth = Math.min(layout.totalWidth, maxWidth);
+            implicitHeight = Math.max(...layout.heights.map(h => h - spacing));
+        }
+
+        onMaxWidthChanged: queueLayout()
+        onChildrenChanged: queueLayout()
+    }
+
+    component Card: StyledRect {
         id: card
 
-        required property var modelData
-        property real keysWidth
+        default property alias content: cardColumn.data
+        property alias icon: title.icon
+        property alias title: title.text
+        readonly property bool isCard: true
+        property real contentWidth: cardColumn.implicitWidth
 
-        implicitWidth: cardColumn.implicitWidth + Tokens.padding.large * 2
-        implicitHeight: cardColumn.implicitHeight + Tokens.padding.large * 2
+        implicitWidth: Math.max(title.implicitWidth, contentWidth) + Tokens.padding.large * 2
+        implicitHeight: cardColumn.implicitHeight + Tokens.padding.medium + Tokens.padding.large
         radius: Tokens.rounding.large
         color: Colours.tPalette.m3surfaceContainer
+
+        onImplicitWidthChanged: parent?.queueLayout?.()
+        onImplicitHeightChanged: parent?.queueLayout?.()
 
         Column {
             id: cardColumn
 
             anchors.left: parent.left
+            anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: Tokens.padding.large
-            spacing: Tokens.spacing.small
+            anchors.leftMargin: Tokens.padding.large
+            anchors.rightMargin: Tokens.padding.large
+            anchors.topMargin: Tokens.padding.large
+            spacing: Tokens.spacing.extraSmall
 
             CardTitle {
-                icon: Cheatsheet.categoryIcons[card.modelData.name] ?? "keyboard"
-                text: card.modelData.name
-                bottomPadding: Tokens.spacing.extraSmall
+                id: title
+
+                bottomPadding: Tokens.spacing.small
             }
+        }
+    }
 
-            Repeater {
-                model: card.modelData.binds
+    component CategoryCard: Card {
+        id: card
 
-                Row {
-                    id: bindRow
+        required property var modelData
+        property real keysWidth
 
-                    required property var modelData
+        icon: Cheatsheet.categoryIcons[modelData.name] ?? "keyboard"
+        title: modelData.name
 
-                    spacing: Tokens.spacing.large
+        Repeater {
+            model: card.modelData.binds
 
-                    Item {
-                        implicitWidth: card.keysWidth
-                        implicitHeight: keys.implicitHeight
+            Row {
+                id: bindRow
 
-                        Row {
-                            id: keys
+                required property var modelData
 
-                            spacing: Tokens.spacing.extraSmall
-                            onImplicitWidthChanged: card.keysWidth = Math.max(card.keysWidth, implicitWidth)
+                spacing: Tokens.spacing.medium
 
-                            Repeater {
-                                model: bindRow.modelData.mods
+                Item {
+                    implicitWidth: card.keysWidth
+                    implicitHeight: keys.implicitHeight
 
-                                KeyCap {
-                                    required property string modelData
+                    Row {
+                        id: keys
 
-                                    text: modelData
-                                }
-                            }
+                        spacing: 3
+                        onImplicitWidthChanged: card.keysWidth = Math.max(card.keysWidth, implicitWidth)
+
+                        Repeater {
+                            model: bindRow.modelData.mods
 
                             KeyCap {
-                                text: bindRow.modelData.key
-                                main: true
+                                required property string modelData
+
+                                text: modelData
                             }
                         }
-                    }
 
-                    StyledText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: bindRow.modelData.desc
-                        color: Colours.palette.m3onSurface
-                        font: Tokens.font.body.small
+                        KeyCap {
+                            text: bindRow.modelData.key
+                            main: true
+                        }
                     }
+                }
+
+                StyledText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: bindRow.modelData.desc
+                    color: Colours.palette.m3onSurface
+                    font: Tokens.font.body.small
                 }
             }
         }
     }
 
-    component CommandsPage: StyledFlickable {
-        id: flick
+    component CommandCard: Card {
+        id: card
 
-        clip: true
-        contentWidth: width
-        contentHeight: flow.implicitHeight
+        required property var modelData
+        property real itemsWidth
 
-        Flow {
-            id: flow
+        icon: modelData.icon
+        title: modelData.title
+        contentWidth: itemsWidth
 
-            readonly property int cols: width > 900 ? 2 : 1
+        Repeater {
+            model: card.modelData.items
 
-            width: flick.width
-            spacing: Tokens.spacing.medium
-
-            Repeater {
-                model: Cheatsheet.shownCommands
-
-                StyledRect {
-                    id: group
-
-                    required property var modelData
-
-                    width: (flow.width - flow.spacing * (flow.cols - 1)) / flow.cols
-                    implicitHeight: groupColumn.implicitHeight + Tokens.padding.large * 2
-                    radius: Tokens.rounding.large
-                    color: Colours.tPalette.m3surfaceContainer
-
-                    Column {
-                        id: groupColumn
-
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.margins: Tokens.padding.large
-                        spacing: Tokens.spacing.extraSmall
-
-                        CardTitle {
-                            icon: group.modelData.icon
-                            text: group.modelData.title
-                            bottomPadding: Tokens.spacing.small
-                        }
-
-                        Repeater {
-                            model: group.modelData.items
-
-                            CommandItem {
-                                width: groupColumn.width
-                            }
-                        }
-                    }
-                }
+            CommandItem {
+                width: card.width - Tokens.padding.large * 2
+                onImplicitWidthChanged: card.itemsWidth = Math.max(card.itemsWidth, implicitWidth)
             }
         }
     }
@@ -471,9 +468,12 @@ Item {
         required property var modelData
         readonly property bool copied: copiedTimer.running
 
+        implicitWidth: Math.max(cmdPill.implicitWidth, descText.implicitWidth) + Tokens.padding.small * 2 + Tokens.spacing.medium + copyIcon.implicitWidth
         implicitHeight: itemColumn.implicitHeight + Tokens.padding.small * 2
 
         StateLayer {
+            anchors.leftMargin: -Tokens.padding.small
+            anchors.rightMargin: -Tokens.padding.small
             radius: Tokens.rounding.medium
             onClicked: {
                 Quickshell.execDetached(["wl-copy", "--", item.modelData.cmd]);
@@ -493,13 +493,14 @@ Item {
             anchors.left: parent.left
             anchors.right: copyIcon.left
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: Tokens.padding.small
-            anchors.rightMargin: Tokens.spacing.small
-            spacing: Tokens.spacing.extraSmall
+            anchors.rightMargin: Tokens.spacing.medium
+            spacing: 3
 
             StyledRect {
+                id: cmdPill
+
                 implicitWidth: cmdText.implicitWidth + Tokens.padding.small * 2
-                implicitHeight: cmdText.implicitHeight + Tokens.padding.extraSmall * 2
+                implicitHeight: cmdText.implicitHeight + 6
                 radius: Tokens.rounding.small
                 color: Colours.palette.m3surfaceContainerHighest
 
@@ -514,8 +515,9 @@ Item {
             }
 
             StyledText {
-                width: parent.width
-                wrapMode: Text.Wrap
+                id: descText
+
+                leftPadding: 2
                 text: item.modelData.desc
                 color: Colours.palette.m3outline
                 font: Tokens.font.body.small
@@ -526,7 +528,6 @@ Item {
             id: copyIcon
 
             anchors.right: parent.right
-            anchors.rightMargin: Tokens.padding.small
             anchors.verticalCenter: parent.verticalCenter
             text: item.copied ? "check" : "content_copy"
             color: item.copied ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
@@ -558,13 +559,13 @@ Item {
         }
     }
 
-    // Tecla: modificadores em cinza, a tecla principal em secondaryContainer
+    // Tecla: modificadores discretos, a tecla principal em secondaryContainer
     component KeyCap: StyledRect {
         property alias text: keyText.text
         property bool main
 
         implicitWidth: Math.max(implicitHeight, keyText.implicitWidth + Tokens.padding.small * 2)
-        implicitHeight: keyText.implicitHeight + Tokens.padding.extraSmall * 2
+        implicitHeight: keyText.implicitHeight + 4
         radius: Tokens.rounding.small
         color: main ? Colours.palette.m3secondaryContainer : Colours.palette.m3surfaceContainerHighest
 
