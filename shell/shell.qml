@@ -21,6 +21,7 @@ import "modules/lock"
 import QtQuick
 import "modules/polkit"
 import qs.modules.emojikb
+import qs.modules.cheatsheet
 import qs.modules.end4 as End4
 import qs.modules.painel as PainelMod
 import Quickshell.Services.SystemTray
@@ -41,7 +42,7 @@ ShellRoot {
 
     Background {}
     DesktopLyricsOverlay {}
-    End4.End4 {} // relógio do fundo + cheatsheet (Super + /)
+    End4.End4 {} // relógio do fundo
     PainelMod.PainelRoot {} // painel de jogo (Super + G); fechado = nada carregado
 
     Drawers {}
@@ -74,5 +75,6 @@ ShellRoot {
     property var _pipInit: PipManager
     property var _systemTrayInit: SystemTray
     property var _emojiKbInit: EmojiKb // registra o atalho Super+. e o IPC
+    property var _cheatsheetInit: Cheatsheet // registra o atalho Super+/ e o IPC
     property var _painelInit: PainelMod.Painel // registra o atalho Super+G e o IPC
 }

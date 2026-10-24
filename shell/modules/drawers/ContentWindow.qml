@@ -13,6 +13,7 @@ import qs.components.containers
 import qs.services
 import qs.modules.bar
 import qs.modules.emojikb
+import qs.modules.cheatsheet
 
 StyledWindow {
     id: root
@@ -72,7 +73,7 @@ StyledWindow {
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: (fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (hasSpecialWorkspace && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top
     // Teclado de emojis aberto não pega o teclado (o emoji é digitado no app focado), só a busca dele
-    WlrLayershell.keyboardFocus: EmojiKb.searchFocus && panels.emojiKb.shouldBeActive ? WlrKeyboardFocus.Exclusive : screenState.launcher || screenState.session || screenState.dashboard || screenState.sidebar || panels.popouts.hasCurrent ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: EmojiKb.searchFocus && panels.emojiKb.shouldBeActive ? WlrKeyboardFocus.Exclusive : panels.cheatsheet.shouldBeActive || screenState.launcher || screenState.session || screenState.dashboard || screenState.sidebar || panels.popouts.hasCurrent ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     mask: hasFullscreen ? emptyRegion : regions
 
@@ -120,6 +121,7 @@ StyledWindow {
             const s = root.screenState;
             const conf = root.contentItem.Config;
             if (s.workspaceDrawer) return true;
+            if (panels.cheatsheet.shouldBeActive) return true;
             if ((s.launcher && conf.launcher.enabled) || (s.session && conf.session.enabled) || (s.sidebar && conf.sidebar.enabled))
                 return true;
             if (!conf.dashboard.showOnHover && s.dashboard && conf.dashboard.enabled)
@@ -131,6 +133,8 @@ StyledWindow {
         windows: [root]
         onCleared: {
             root.screenState.workspaceDrawer = false;
+            if (panels.cheatsheet.shouldBeActive)
+                Cheatsheet.open = false;
             root.screenState.launcher = false;
             root.screenState.session = false;
             root.screenState.sidebar = false;
@@ -214,6 +218,13 @@ StyledWindow {
             id: emojiKbBg
 
             panel: panels.emojiKb
+            deformAmount: 0.1
+        }
+
+        PanelBg {
+            id: cheatsheetBg
+
+            panel: panels.cheatsheet
             deformAmount: 0.1
         }
 
@@ -491,6 +502,9 @@ StyledWindow {
             }
             emojiKb.transform: Matrix4x4 {
                 matrix: emojiKbBg.deformMatrix
+            }
+            cheatsheet.transform: Matrix4x4 {
+                matrix: cheatsheetBg.deformMatrix
             }
             session.transform: Matrix4x4 {
                 matrix: sessionBg.deformMatrix

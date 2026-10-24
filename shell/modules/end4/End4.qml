@@ -4,9 +4,8 @@ import qs.services as C
 import qs.modules.end4.common
 import qs.modules.end4.services
 import qs.modules.end4.ii.background
-import qs.modules.end4.ii.cheatsheet
 
-// Relógio do fundo e cheatsheet (Super + /) do end-4, portados de ~/.config/quickshell/end4.
+// Relógio do fundo do end-4, portados de ~/.config/quickshell/end4.
 // Config continua em ~/.config/illogical-impulse/config.json (página "Relógio end-4" do Nexus).
 // Cores vêm de ~/.local/state/caelestia/scheme.json (ver services/MaterialThemeLoader.qml)
 Scope {
@@ -25,9 +24,5 @@ Scope {
     LazyLoader {
         active: Config.ready && !C.ShellExtras.bootHold
         component: Background {}
-    }
-    LazyLoader {
-        active: Config.ready
-        component: Cheatsheet {}
     }
 }

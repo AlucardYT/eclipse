@@ -47,6 +47,12 @@ Region {
     }
 
     R {
+        panel: root.panels.cheatsheet
+        y: root.win.height - height
+        height: panel.height * (1 - root.panels.cheatsheet.offsetScale) + root.borderThickness
+    }
+
+    R {
         panel: root.panels.dock
         y: root.win.height - height
         height: {

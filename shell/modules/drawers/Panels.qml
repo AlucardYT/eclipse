@@ -15,6 +15,7 @@ import qs.modules.bar.popouts as BarPopouts
 import qs.modules.utilities.toasts as Toasts
 import qs.modules.recordbar as RecordBar
 import qs.modules.emojikb as EmojiKb
+import qs.modules.cheatsheet as Cheatsheet
 import qs.modules.musicisland as MusicIsland
 
 Item {
@@ -40,6 +41,7 @@ Item {
     readonly property alias toasts: toasts
     readonly property alias recordBar: recordBar
     readonly property alias emojiKb: emojiKb
+    readonly property alias cheatsheet: cheatsheet
     readonly property alias musicIsland: musicIsland
     readonly property alias sidebar: sidebar
     readonly property alias workspaceOverview: workspaceOverview
@@ -239,6 +241,16 @@ Item {
 
     EmojiKb.Wrapper {
         id: emojiKb
+
+        screen: root.screen
+        screenState: root.screenState
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+    }
+
+    Cheatsheet.Wrapper {
+        id: cheatsheet
 
         screen: root.screen
         screenState: root.screenState
