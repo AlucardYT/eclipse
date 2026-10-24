@@ -137,6 +137,14 @@ Item {
         }
 
         Popout {
+            name: "microphone"
+            sourceComponent: AudioPopout {
+                popouts: root.popouts
+                input: true
+            }
+        }
+
+        Popout {
             name: "kblayout"
             sourceComponent: KbLayout {
                 popouts: root.popouts

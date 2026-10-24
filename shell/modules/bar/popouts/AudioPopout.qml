@@ -15,6 +15,8 @@ ColumnLayout {
     id: root
 
     required property PopoutState popouts
+    // false = alto-falante (saída + volume), true = microfone (entrada + volume do mic)
+    property bool input: false
 
     property bool _isSidebarOpen: popouts.sidebarOpen && popouts.isHorizontal && popouts.currentSection === "end"
 
@@ -32,11 +34,12 @@ ColumnLayout {
     StyledText {
         Layout.topMargin: Tokens.padding.medium
         Layout.leftMargin: Tokens.padding.small
-        text: Tr.tr("Áudio")
+        text: root.input ? Tr.tr("Microfone") : Tr.tr("Áudio")
         font.weight: 500
     }
 
     StyledRect {
+        visible: !root.input
         Layout.fillWidth: true
         implicitWidth: outputLayout.implicitWidth + Tokens.padding.medium * 2
         implicitHeight: outputLayout.implicitHeight + Tokens.padding.medium * 2
@@ -76,6 +79,7 @@ ColumnLayout {
     }
 
     StyledRect {
+        visible: root.input
         Layout.fillWidth: true
         implicitWidth: inputLayout.implicitWidth + Tokens.padding.medium * 2
         implicitHeight: inputLayout.implicitHeight + Tokens.padding.medium * 2
@@ -116,7 +120,7 @@ ColumnLayout {
 
     StyledText {
         Layout.topMargin: Tokens.spacing.medium
-        text: Audio.muted ? Tr.tr("Volume (silenciado)") : Tr.tr("Volume (%1%)").arg(Math.round(Audio.volume * 100))
+        text: root.input ? (Audio.sourceMuted ? Tr.tr("Volume do microfone (silenciado)") : Tr.tr("Volume do microfone (%1%)").arg(Math.round(Audio.sourceVolume * 100))) : (Audio.muted ? Tr.tr("Volume (silenciado)") : Tr.tr("Volume (%1%)").arg(Math.round(Audio.volume * 100)))
         font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
     }
 
@@ -126,9 +130,9 @@ ColumnLayout {
 
         onWheel: event => {
             if (event.angleDelta.y > 0)
-                Audio.incrementVolume();
+                root.input ? Audio.incrementSourceVolume() : Audio.incrementVolume();
             else if (event.angleDelta.y < 0)
-                Audio.decrementVolume();
+                root.input ? Audio.decrementSourceVolume() : Audio.decrementVolume();
         }
 
         StyledSlider {
@@ -136,8 +140,8 @@ ColumnLayout {
             anchors.right: parent.right
             implicitHeight: parent.implicitHeight
 
-            value: Audio.volume
-            onInteraction: v => Audio.setVolume(v)
+            value: root.input ? Audio.sourceVolume : Audio.volume
+            onInteraction: v => root.input ? Audio.setSourceVolume(v) : Audio.setVolume(v)
             onReleased: v => Audio.playEffectTick()
         }
     }
