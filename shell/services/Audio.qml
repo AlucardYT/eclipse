@@ -84,7 +84,26 @@ Singleton {
         if (stream?.ready && stream?.audio) {
             stream.audio.muted = false;
             stream.audio.volume = Math.max(0, Math.min(GlobalConfig.services.maxVolume, newVolume));
+            // Spotify ignora volume mudado de fora e reaplica o dele a cada música:
+            // muda o volume interno do app (MPRIS) junto
+            const player = mprisPlayerFor(stream);
+            if (player)
+                player.volume = Math.max(0, Math.min(1, newVolume));
         }
+    }
+
+    function mprisPlayerFor(stream: PwNode): var {
+        const name = String(stream?.properties["application.name"] ?? "").toLowerCase();
+        const binary = String(stream?.properties["application.process.binary"] ?? "").toLowerCase();
+        if (!name && !binary)
+            return null;
+        return Players.list.find(p => {
+            if (!Players.supportsAppVolume(p) || !p.volumeSupported || !p.canControl)
+                return false;
+            const id = Players.getIdentity(p).toLowerCase();
+            const entry = String(p.desktopEntry ?? "").toLowerCase();
+            return id === name || (entry && (entry === name || entry === binary));
+        }) ?? null;
     }
 
     function setStreamMuted(stream: PwNode, muted: bool): void {
