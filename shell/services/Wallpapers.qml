@@ -378,10 +378,43 @@ Searcher {
     property alias weSilent: weAdapter.silent
     property alias weAutomute: weAdapter.automute
     property alias weFps: weAdapter.fps
+
+    // Ajustes por wallpaper do app Wallpaper Engine (per-wallpaper.json):
+    // { "<pasta do projeto WE ou arquivo local>": { fps, speed, video } }
+    //   fps   = --fps do linux-wallpaperengine (cenas)
+    //   speed = velocidade do vídeo (playbackRate)
+    //   video = versão reduzida (resolução/fps) que toca no lugar do original
+    property var perWall: ({})
+
+    function wallOpts(key: string): var {
+        return (key && root.perWall[key]) || ({});
+    }
+
+    // Vídeo que toca de fato: a versão reduzida, se existir
+    function optimizedVideo(key: string): string {
+        const v = root.wallOpts(key).video;
+        return v && CUtils.fileExists(v) ? v : "";
+    }
     onWeVolumeChanged: weStore.writeAdapter()
     onWeSilentChanged: weStore.writeAdapter()
     
     Component.onCompleted: CUtils.mkdirp(Paths.state + "/wallpaper")
+
+    FileView {
+        path: `${Paths.state}/wallpaper/per-wallpaper.json`
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                const data = JSON.parse(text() || "{}");
+                root.perWall = (data && typeof data === "object") ? data : {};
+            } catch (e) {
+                console.warn("Wallpapers: per-wallpaper.json inválido:", e);
+            }
+        }
+        onLoadFailed: root.perWall = {}
+    }
 
     FileView {
         id: weStore

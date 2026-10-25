@@ -206,6 +206,11 @@ Item {
         readonly property bool isGif: !isWeVideo && !coverPath && img.verifiedPath.toLowerCase().endsWith(".gif")
         readonly property bool isVideo: isWeVideo || Wallpapers.isVideo(path)
         readonly property string playbackPath: videoPath || verifiedPath
+        // chave do per-wallpaper.json: pasta do projeto WE ou o próprio arquivo
+        readonly property string optsKey: isVideo ? (root.weProject(path)?.dir ?? path) : ""
+        // versão reduzida no lugar do original; troca ao vivo sem esconder o vídeo
+        readonly property string playSource: Wallpapers.optimizedVideo(optsKey) || playbackPath
+        readonly property real playbackRate: Math.max(0.1, Number(Wallpapers.wallOpts(optsKey).speed) || 1)
         readonly property bool maskRunning: maskAnim.running
         // 0 → 1 quando a camada nova já tem conteúdo; a antiga fica embaixo até lá
         property real reveal: 1
@@ -533,9 +538,24 @@ Item {
                     value: Wallpapers.weVolume
                 }
 
+                Binding {
+                    when: videoChannelLoader.item !== null
+                    target: videoChannelLoader.item
+                    property: "playbackRate"
+                    value: img.playbackRate
+                }
+                Connections {
+                    target: img
+                    enabled: videoChannelLoader.item !== null
+                    function onPlaySourceChanged() {
+                        if (img.playSource !== "")
+                            videoChannelLoader.item.videoSource = root.toFileUrl(img.playSource);
+                    }
+                }
+
                 onLoaded: {
-                    if (item && img.playbackPath !== "") {
-                        item.videoSource = root.toFileUrl(img.playbackPath);
+                    if (item && img.playSource !== "") {
+                        item.videoSource = root.toFileUrl(img.playSource);
                         item.autoStart = !img.shouldPause;
                     }
                 }

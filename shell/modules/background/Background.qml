@@ -164,7 +164,7 @@ Variants {
                     // workspace (Roblox em tela cheia no ws 1 = wallpaper preto/parado no resto).
                     // Assim ele só pausa quando a janela em tela cheia é a que está em foco.
                     cmd.push("--fullscreen-pause-only-active");
-                    cmd.push("--fps", Math.max(1, Wallpapers.weFps).toString());
+                    cmd.push("--fps", Math.max(1, Wallpapers.wallOpts(weDir).fps || Wallpapers.weFps).toString());
                     cmd.push("--screenshot", readyFile, "--screenshot-delay", "3");
                     cmd.push(weDir);
                     // Apaga o print da execução anterior antes de subir (mesmo processo, sem corrida)

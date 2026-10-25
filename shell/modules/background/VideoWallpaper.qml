@@ -8,6 +8,7 @@ Item {
     property bool autoStart: true
     property bool audioMuted: true
     property real audioVolume: 1
+    property real playbackRate: 1
 
     // Expose active player state
     property alias playbackState: root._activePlaybackState
@@ -73,6 +74,7 @@ Item {
     MediaPlayer {
         id: playerA
 
+        playbackRate: root.playbackRate
         videoOutput: outputA
         audioOutput: root.audioMuted ? null : audioA
         loops: MediaPlayer.Infinite
@@ -123,6 +125,7 @@ Item {
     MediaPlayer {
         id: playerB
 
+        playbackRate: root.playbackRate
         videoOutput: outputB
         audioOutput: root.audioMuted ? null : audioB
         loops: MediaPlayer.Infinite
