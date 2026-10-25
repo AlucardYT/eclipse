@@ -28,10 +28,14 @@ Item {
         anchors.fill: parent
         active: ShellExtras.mediaVisualiser
 
-        sourceComponent: Shape {
-            asynchronous: true
-            preferredRendererType: Shape.CurveRenderer
-            data: bars.instances
+        // Variants fora do Shape: como filho, ele cairia no `data` que é sobrescrito abaixo
+        sourceComponent: Item {
+            Shape {
+                anchors.fill: parent
+                asynchronous: true
+                preferredRendererType: Shape.CurveRenderer
+                data: bars.instances
+            }
 
             Variants {
                 id: bars
