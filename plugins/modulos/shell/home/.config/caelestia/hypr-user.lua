@@ -40,13 +40,10 @@ hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 1.2, bezier
 -- Zoom
 hl.animation({ leaf = "zoomFactor", enabled = true, speed = 3, bezier = "standardDecel" })
 
--- Cheatsheet + relógio do end-4 (portados pro Caelestia: modules/end4)
-hl.layer_rule({ match = { namespace = "quickshell:cheatsheet" }, blur = true })
-hl.layer_rule({ match = { namespace = "quickshell:cheatsheet" }, ignore_alpha = 0.79 })
-hl.layer_rule({ match = { namespace = "quickshell:cheatsheet" }, animation = "popin 90%" }) -- abre/fecha do centro, como as outras camadas
+-- Relógio do end-4 (portado pro Caelestia: modules/end4)
 hl.layer_rule({ match = { namespace = "quickshell:background" }, no_anim = true })
 
-hl.bind("SUPER + Slash", hl.dsp.global("quickshell:cheatsheetToggle"), { description = "Shell: Mostrar atalhos e comandos" })
+hl.bind("SUPER + Slash", hl.dsp.global("caelestia:cheatsheet"), { description = "Shell: Mostrar atalhos e comandos" })
 
 -- Visão das workspaces em tela cheia (portada do op-caelestia-shell)
 hl.bind("SUPER + TAB", hl.dsp.global("caelestia:overview"), { description = "Shell: Visão das workspaces" })
@@ -57,20 +54,6 @@ hl.on("hyprland.start", function()
     -- serviços PartOf dele caíam ~10 s após o login)
     hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_TYPE && systemctl --user start hyprland-session.target")
 end)
-
--- Exporta o estilo das janelas para o cheatsheet (modules/end4) seguir (borda, opacidade, arredondamento)
-do
-    local vars = require("variables")
-    local border = tostring(vars.activeWindowBorderColour):match("%x%x%x%x%x%x%x%x") or "ffffffff"
-    local f = io.open(os.getenv("HOME") .. "/.config/illogical-impulse/window-style.json", "w")
-    if f then
-        f:write(string.format(
-            '{"opacity": %.3f, "borderSize": %d, "rounding": %d, "borderColor": "%s"}\n',
-            vars.windowOpacity, vars.windowBorderSize, vars.windowRounding, border
-        ))
-        f:close()
-    end
-end
 
 ------------------------------------------------------------
 -- Jogos

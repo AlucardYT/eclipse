@@ -83,7 +83,7 @@
         "wallpaperPath": "",
         "widgets": {
             "clock": {
-                "anchor": "center",
+                "anchor": "left",
                 "cookie": {
                     "aiStyling": false,
                     "constantlyRotate": true,
@@ -103,7 +103,7 @@
                 "digital": {
                     "adaptiveAlignment": true,
                     "animateChange": true,
-                    "colorMode": "split",
+                    "colorMode": "auto",
                     "font": {
                         "family": "Rubik",
                         "italic": false,
@@ -125,7 +125,7 @@
                     "shadowSize": 14,
                     "shadowSpread": 0,
                     "shadowStyle": "soft",
-                    "showDate": true,
+                    "showDate": false,
                     "solidColor": "#c5ae4f",
                     "split": {
                         "date": "primaryContainer@light",
@@ -148,7 +148,7 @@
                 "style": "digital",
                 "styleLocked": "cookie",
                 "x": 893.5,
-                "y": 358
+                "y": 379
             },
             "weather": {
                 "anchor": "topRight",

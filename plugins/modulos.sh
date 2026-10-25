@@ -34,7 +34,7 @@ MOD_SERVICOS[painel]="painel-daemon.service"
 MOD_EXTRA[painel]="código do daemon em ~/Projetos/painel-daemon (instalar.sh compila com cargo); usuário precisa estar no grupo input para ler o controle"
 MOD_DEPS[painel]="shell"
 
-MOD_DESC[end4]="Config do relógio e do cheatsheet do end-4 (o código vem no shell, em modules/end4)"
+MOD_DESC[end4]="Config do relógio do end-4 (o código vem no shell, em modules/end4)"
 MOD_PADRAO[end4]=on
 MOD_HOME[end4]=".config/illogical-impulse .local/bin/end4-start"
 MOD_PACOTES[end4]="python"

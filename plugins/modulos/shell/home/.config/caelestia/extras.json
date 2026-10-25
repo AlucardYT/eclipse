@@ -1,36 +1,40 @@
 {
-  "autostart": [
-    {
-      "command": "\"$HOME/Projetos/cryoscreen/cryoscreen-linux\" --background",
-      "enabled": true,
-      "name": "Cryoscreen"
-    },
-    {
-      "enabled": true,
-      "id": "vesktop",
-      "name": "Vesktop"
-    },
-    {
-      "enabled": true,
-      "id": "io.github.mroz59.Hermes",
-      "name": "Hermes"
-    },
-    {
-      "command": "tailscale up",
-      "enabled": true,
-      "name": "Tailscale"
-    }
-  ],
-  "dashElo": true,
-  "eloBattery": true,
-  "eloMaxNotifs": 4,
-  "eloMirrorButton": true,
-  "eloNotifs": true,
-  "eloOpenButton": true,
-  "eloShareButton": true,
-  "eloWallpaper": true,
-  "firstBootLock": true,
-  "introEnabled": true,
-  "introSound": true,
-  "modernSounds": true
+    "autostart": [
+        {
+            "command": "\"$HOME/Projetos/cryoscreen/cryoscreen-linux\" --background",
+            "enabled": true,
+            "name": "Cryoscreen"
+        },
+        {
+            "enabled": true,
+            "id": "vesktop",
+            "name": "Vesktop"
+        },
+        {
+            "enabled": true,
+            "id": "io.github.mroz59.Hermes",
+            "name": "Hermes"
+        },
+        {
+            "command": "tailscale up",
+            "enabled": true,
+            "name": "Tailscale"
+        }
+    ],
+    "cheatsheetCommands": true,
+    "cheatsheetFit": true,
+    "cheatsheetHidden": [
+    ],
+    "dashElo": true,
+    "eloBattery": true,
+    "eloMaxNotifs": 4,
+    "eloMirrorButton": true,
+    "eloNotifs": true,
+    "eloOpenButton": true,
+    "eloShareButton": true,
+    "eloWallpaper": true,
+    "firstBootLock": true,
+    "introEnabled": true,
+    "introSound": true,
+    "modernSounds": true
 }

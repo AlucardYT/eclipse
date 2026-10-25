@@ -17,7 +17,7 @@
         "\\.exe$",
         "^gamescope$"
     ],
-    "gifIndex": 0,
+    "gifIndex": 2,
     "gifScale": 0.83,
     "gifs": [
         "https://media.tenor.com/H5U5bJzj3oAAAAAi/kukuru.gif",
@@ -35,52 +35,52 @@
         "horizontal": true,
         "position": "top-center",
         "ram": true,
-        "show": true,
+        "show": false,
         "temps": true,
         "vram": true
     },
     "metricsInterval": 500,
     "mira": {
-        "color": "#ffffff",
-        "gap": 4,
+        "color": "#00e5ff",
+        "gap": 5,
         "outline": true,
-        "size": 20,
+        "size": 18,
         "style": "cruz",
-        "thickness": 4
+        "thickness": 2
     },
     "stopClipsOnExit": true,
     "windows": {
         "clipes": {
-            "open": false,
+            "open": true,
             "pinned": false,
-            "x": 79,
-            "y": 31
+            "x": 83,
+            "y": 464
         },
         "desempenho": {
             "open": true,
             "pinned": false,
-            "x": 1453,
-            "y": 30
+            "x": 1504,
+            "y": 23
         },
         "elo": {
             "open": false,
             "pinned": false,
-            "x": 82,
-            "y": 28
+            "x": 84,
+            "y": 102
         },
         "gif": {
-            "cx": 397,
+            "cx": 1515,
             "expanded": false,
             "open": false,
             "pinned": false,
             "x": 589,
-            "y": 662
+            "y": 766
         },
         "gravar": {
-            "open": false,
+            "open": true,
             "pinned": false,
-            "x": 1501,
-            "y": 405
+            "x": 1505,
+            "y": 361
         },
         "mangohud": {
             "open": false,
@@ -92,21 +92,21 @@
             "expanded": false,
             "open": false,
             "pinned": false,
-            "x": 85,
-            "y": 358
+            "x": 478,
+            "y": 397
         },
         "musica": {
-            "expanded": true,
+            "expanded": false,
             "open": true,
             "pinned": false,
-            "x": 57,
-            "y": 771
+            "x": 101,
+            "y": 37
         },
         "relogio": {
-            "open": false,
+            "open": true,
             "pinned": false,
-            "x": 98,
-            "y": 491
+            "x": 87,
+            "y": 274
         }
     }
 }
