@@ -93,12 +93,17 @@ Searcher {
         return cats.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
     }
 
+    // vídeos/imagens adicionados pelo app Wallpaper Engine (~/Projetos/wallpaper-engine-gui)
+    readonly property string localDir: Quickshell.env("HOME") + "/.local/share/wallpaper-engine-gui/local"
+
     readonly property var grouped: {
         let grp = { "Main": [], "Wallpaper Engine": [] };
         for (let i = 0; i < root.list.length; i++) {
             const w = root.list[i];
             if (w.parentDir.includes("steamapps/workshop/content/431960"))
                 grp["Wallpaper Engine"].push(w);
+            else if (w.parentDir === root.localDir && root.isVideo(w.path))
+                grp["Wallpaper Engine"].push(w);  // vídeo local vai pros Animados
             else
                 grp["Main"].push(w);
         }
@@ -121,6 +126,8 @@ Searcher {
         if (w.parentDir.includes("steamapps/workshop/content/431960")) {
             return "Wallpaper Engine";
         }
+        if (w.parentDir === root.localDir)
+            return "Locais";
         let category = w.parentDir.slice(Paths.wallsdir.length + 1);
         if (category.includes("/"))
             category = category.slice(0, category.indexOf("/"));
@@ -361,6 +368,9 @@ Searcher {
         for (let i = 0; i < weWallpapers.entries.length; i++) {
             arr.push(weWallpapers.entries[i]);
         }
+        for (let i = 0; i < localWallpapers.entries.length; i++) {
+            arr.push(localWallpapers.entries[i]);
+        }
         root.list = arr;
     }
 
@@ -409,6 +419,14 @@ Searcher {
         path: Quickshell.env("HOME") + "/.local/share/Steam/steamapps/workshop/content/431960"
         filter: FileSystemModel.Files
         nameFilters: ["project.json"]
+        onEntriesChanged: root.updateCombinedList()
+    }
+
+    FileSystemModel {
+        id: localWallpapers
+        path: root.localDir
+        filter: FileSystemModel.Files
+        nameFilters: Array.from(Images.validImageExtensions).concat(Array.from(Images.validVideoExtensions)).map(e => `*.${e}`)
         onEntriesChanged: root.updateCombinedList()
     }
 
