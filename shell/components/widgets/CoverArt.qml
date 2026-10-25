@@ -48,7 +48,7 @@ Item {
 
             Anim on rotation {
                 running: root.rotate
-                paused: !root.rotate || !Players.active?.isPlaying
+                paused: root.rotate && !(Players.active?.isPlaying ?? false)
                 from: 360
                 to: 0
                 duration: 23500

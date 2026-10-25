@@ -33,6 +33,14 @@ Singleton {
     property alias cheatsheetCommands: adapter.cheatsheetCommands
     property alias cheatsheetHidden: adapter.cheatsheetHidden
     property alias cheatsheetFit: adapter.cheatsheetFit
+    // Aba Mídia do painel: efeitos opcionais (desligados = mais leve)
+    property alias mediaBgShapes: adapter.mediaBgShapes
+    property alias mediaVisualiser: adapter.mediaVisualiser
+    property alias mediaVisualiserBars: adapter.mediaVisualiserBars
+    property alias mediaCoverRotate: adapter.mediaCoverRotate
+    property alias mediaWavyProgress: adapter.mediaWavyProgress
+    property alias mediaLyricGlow: adapter.mediaLyricGlow
+    property alias mediaShowLyrics: adapter.mediaShowLyrics
     // Clima: previsão por hora começa recolhida
     // Não salvo: segura o wallpaper escondido no começo da sessão até o Lock decidir
     // se é o primeiro boot, pra ele não aparecer antes da intro
@@ -73,6 +81,13 @@ Singleton {
             property bool cheatsheetCommands: true
             property var cheatsheetHidden: []
             property bool cheatsheetFit: true
+            property bool mediaBgShapes: false
+            property bool mediaVisualiser: true
+            property int mediaVisualiserBars: 16
+            property bool mediaCoverRotate: false
+            property bool mediaWavyProgress: false
+            property bool mediaLyricGlow: false
+            property bool mediaShowLyrics: true
         }
     }
 }

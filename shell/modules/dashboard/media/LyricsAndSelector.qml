@@ -14,6 +14,11 @@ import "../dash" as DashTab
 import qs.i18n
 
 Item {
+    id: root
+
+    // desligado: só o seletor de player, embaixo
+    property bool showLyrics: true
+
     ColumnLayout {
         id: layout
 
@@ -24,7 +29,7 @@ Item {
         RowLayout {
             Layout.bottomMargin: -Tokens.spacing.medium
             spacing: Tokens.spacing.medium
-            visible: !Config.dashboard.replaceMediaLyricsWithVisuals
+            visible: root.showLyrics && !Config.dashboard.replaceMediaLyricsWithVisuals
             z: 1
 
             MaterialIcon {
@@ -46,6 +51,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
+            active: root.showLyrics
             sourceComponent: Config.dashboard.replaceMediaLyricsWithVisuals ? visualComp : lyricComp
         }
 

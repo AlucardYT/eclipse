@@ -16,8 +16,12 @@ Item {
     implicitWidth: Tokens.sizes.dashboard.mediaTabWidth
     implicitHeight: Tokens.sizes.dashboard.mediaTabHeight
 
-    BackgroundShapes {
+    // formas flutuando: movidas em JS a cada frame, por isso só se ligadas no Nexus
+    Loader {
         anchors.fill: parent
+        active: ShellExtras.mediaBgShapes
+
+        sourceComponent: BackgroundShapes {}
     }
 
     RowLayout {
@@ -143,7 +147,8 @@ Item {
 
                     LyricsAndSelector {
                         Layout.fillHeight: true
-                        implicitWidth: Tokens.sizes.dashboard.mediaSectionWidth
+                        showLyrics: ShellExtras.mediaShowLyrics
+                        implicitWidth: showLyrics ? Tokens.sizes.dashboard.mediaSectionWidth : Math.round(Tokens.sizes.dashboard.mediaSectionWidth * 0.6)
                     }
                 }
             }

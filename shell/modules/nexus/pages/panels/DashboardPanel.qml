@@ -119,6 +119,21 @@ PageBase {
         }
     ]
 
+    readonly property list<MenuItem> mediaPresetItems: [
+        MenuItem {
+            property var preset: ({ mediaBgShapes: false, mediaVisualiser: true, mediaVisualiserBars: 16, mediaCoverRotate: false, mediaWavyProgress: false, mediaLyricGlow: false, mediaShowLyrics: true })
+            text: Tr.tr("Leve")
+        },
+        MenuItem {
+            property var preset: ({ mediaBgShapes: true, mediaVisualiser: true, mediaVisualiserBars: 24, mediaCoverRotate: true, mediaWavyProgress: true, mediaLyricGlow: true, mediaShowLyrics: true })
+            text: Tr.tr("Completo")
+        },
+        MenuItem {
+            property var preset: ({ mediaBgShapes: false, mediaVisualiser: false, mediaCoverRotate: false, mediaWavyProgress: false, mediaLyricGlow: false, mediaShowLyrics: true })
+            text: Tr.tr("Mínimo")
+        }
+    ]
+
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
@@ -376,6 +391,96 @@ PageBase {
                 root.targetConfig.dashboard.replaceMediaLyricsWithVisuals = checked;
                 root.targetConfig.save();
             }
+        }
+
+        // Media tab (efeitos opcionais)
+        SectionHeader {
+            text: Tr.tr("Aba de mídia")
+        }
+
+        SelectRow {
+            first: true
+            Layout.fillWidth: true
+            label: Tr.tr("Predefinição")
+            subtext: Tr.tr("Ajusta todos os efeitos de uma vez")
+            fallbackIcon: "tune"
+            fallbackText: Tr.tr("Personalizado")
+            active: {
+                const e = ShellExtras;
+                for (let i = 0; i < root.mediaPresetItems.length; i++) {
+                    const p = root.mediaPresetItems[i].preset;
+                    if (Object.keys(p).every(k => e[k] === p[k]))
+                        return root.mediaPresetItems[i];
+                }
+                return null;
+            }
+            menuItems: root.mediaPresetItems
+            onSelected: item => {
+                const p = item.preset;
+                for (const k of Object.keys(p))
+                    ShellExtras[k] = p[k];
+            }
+        }
+
+        ToggleRow {
+            Layout.fillWidth: true
+            text: Tr.tr("Letras")
+            subtext: Tr.tr("Coluna de letras ao lado dos controles")
+            checked: ShellExtras.mediaShowLyrics
+            onToggled: ShellExtras.mediaShowLyrics = checked
+        }
+
+        ToggleRow {
+            Layout.fillWidth: true
+            text: Tr.tr("Visualizador")
+            subtext: Tr.tr("Barras que reagem ao áudio em volta da capa")
+            checked: ShellExtras.mediaVisualiser
+            onToggled: ShellExtras.mediaVisualiser = checked
+        }
+
+        StepperRow {
+            Layout.fillWidth: true
+            label: Tr.tr("Barras do visualizador")
+            subtext: Tr.tr("Menos barras = mais leve")
+            enabled: ShellExtras.mediaVisualiser
+            value: ShellExtras.mediaVisualiserBars
+            from: 8
+            to: 48
+            stepSize: 4
+            onMoved: v => ShellExtras.mediaVisualiserBars = v
+        }
+
+        ToggleRow {
+            Layout.fillWidth: true
+            text: Tr.tr("Capa girando")
+            subtext: Tr.tr("Gira a capa do álbum enquanto toca")
+            checked: ShellExtras.mediaCoverRotate
+            onToggled: ShellExtras.mediaCoverRotate = checked
+        }
+
+        ToggleRow {
+            Layout.fillWidth: true
+            text: Tr.tr("Barra de progresso ondulada")
+            subtext: Tr.tr("Onda animada na barra de tempo")
+            checked: ShellExtras.mediaWavyProgress
+            onToggled: ShellExtras.mediaWavyProgress = checked
+        }
+
+        ToggleRow {
+            Layout.fillWidth: true
+            text: Tr.tr("Brilho na letra atual")
+            subtext: Tr.tr("Sombra e desfoque na linha que está tocando")
+            checked: ShellExtras.mediaLyricGlow
+            onToggled: ShellExtras.mediaLyricGlow = checked
+        }
+
+        ToggleRow {
+            last: true
+            Layout.fillWidth: true
+            text: Tr.tr("Formas no fundo")
+            subtext: Tr.tr("Formas flutuando atrás da aba (o mais pesado)")
+            checked: ShellExtras.mediaBgShapes
+            onToggled: ShellExtras.mediaBgShapes = checked
         }
 
         // Weather

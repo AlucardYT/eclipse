@@ -18,55 +18,61 @@ Item {
     readonly property real spacing: Tokens.spacing.medium
     readonly property real maxMagnitude: (implicitWidth - cover.implicitWidth) / 2 - spacing
 
+    readonly property int barCount: Math.max(4, ShellExtras.mediaVisualiserBars)
+
     ServiceRef {
-        service: root.visible ? Audio.cava : null // só com o painel aberto
+        service: root.visible && ShellExtras.mediaVisualiser ? Audio.cava : null // só com o painel aberto
     }
 
-    Shape {
+    Loader {
         anchors.fill: parent
-        asynchronous: true
-        preferredRendererType: Shape.CurveRenderer
-        data: bars.instances
-    }
+        active: ShellExtras.mediaVisualiser
 
-    Variants {
-        id: bars
-
-        model: Array.from({
-            length: GlobalConfig.services.visualiserBars
-        }, (_, i) => i)
-
-        ShapePath {
-            id: bar
-
-            required property int modelData
-            readonly property real value: Math.max(1e-2, Math.min(1, Audio.cava.values[modelData]))
-
-            readonly property real angle: modelData * 2 * Math.PI / GlobalConfig.services.visualiserBars
-            readonly property real dist: shapeEdgeDist + value * root.maxMagnitude
-            readonly property real shapeEdgeDist: {
-                cover.shape.rotation; // Update when shape rotation changes
-                const sDist = cover.shape.distanceAtAngle(modelData * 360 / GlobalConfig.services.visualiserBars + 90);
-                return sDist + root.spacing + strokeWidth / 2;
-            }
-            readonly property real cos: Math.cos(angle)
-            readonly property real sin: Math.sin(angle)
-
+        sourceComponent: Shape {
             asynchronous: true
-            capStyle: root.Tokens.rounding.scale === 0 ? ShapePath.SquareCap : ShapePath.RoundCap
-            strokeWidth: 360 / GlobalConfig.services.visualiserBars - root.Tokens.spacing.small / 4
-            strokeColor: Colours.palette.m3primary
+            preferredRendererType: Shape.CurveRenderer
+            data: bars.instances
 
-            startX: root.centerX + shapeEdgeDist * cos
-            startY: root.centerY + shapeEdgeDist * sin
+            Variants {
+                id: bars
 
-            PathLine {
-                x: root.centerX + bar.dist * bar.cos
-                y: root.centerY + bar.dist * bar.sin
-            }
+                model: Array.from({
+                    length: root.barCount
+                }, (_, i) => i)
 
-            Behavior on strokeColor {
-                CAnim {}
+                ShapePath {
+                    id: bar
+
+                    required property int modelData
+                    readonly property real value: Math.max(1e-2, Math.min(1, Audio.cava.values[Math.floor(modelData * Audio.cava.values.length / root.barCount)] ?? 0))
+
+                    readonly property real angle: modelData * 2 * Math.PI / root.barCount
+                    readonly property real dist: shapeEdgeDist + value * root.maxMagnitude
+                    readonly property real shapeEdgeDist: {
+                        cover.shape.rotation; // Update when shape rotation changes
+                        const sDist = cover.shape.distanceAtAngle(modelData * 360 / root.barCount + 90);
+                        return sDist + root.spacing + strokeWidth / 2;
+                    }
+                    readonly property real cos: Math.cos(angle)
+                    readonly property real sin: Math.sin(angle)
+
+                    asynchronous: true
+                    capStyle: root.Tokens.rounding.scale === 0 ? ShapePath.SquareCap : ShapePath.RoundCap
+                    strokeWidth: Math.min(360 / root.barCount - root.Tokens.spacing.small / 4, root.Tokens.spacing.medium)
+                    strokeColor: Colours.palette.m3primary
+
+                    startX: root.centerX + shapeEdgeDist * cos
+                    startY: root.centerY + shapeEdgeDist * sin
+
+                    PathLine {
+                        x: root.centerX + bar.dist * bar.cos
+                        y: root.centerY + bar.dist * bar.sin
+                    }
+
+                    Behavior on strokeColor {
+                        CAnim {}
+                    }
+                }
             }
         }
     }
@@ -76,6 +82,7 @@ Item {
 
         anchors.centerIn: parent
         shape.shape: MaterialShape.Cookie9Sided
+        rotate: ShellExtras.mediaCoverRotate
         implicitWidth: Tokens.sizes.dashboard.mediaCoverArtSize
         implicitHeight: Tokens.sizes.dashboard.mediaCoverArtSize
     }
