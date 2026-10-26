@@ -320,6 +320,9 @@ if ! tem_base || [ ! -f "$DOTS_STATE" ]; then
         "$(aur_helper)" -S --needed --noconfirm midnight-shell-git midnight-cli-git
       fi
       if tem_base && [ ! -f "$DOTS_STATE" ] && command -v caelestia >/dev/null; then
+        # O caelestia install pede pipewire-jack, que conflita com o jack2 do CachyOS;
+        # com --noconfirm o pacman responde "não" e tudo falha. Troca antes (--ask=4 = sim no conflito)
+        pacman -Q jack2 &>/dev/null && sudo pacman -S --needed --noconfirm --ask=4 pipewire-jack
         caelestia install --aur-helper "$(basename "$(aur_helper)")" --noconfirm
       fi
     fi
