@@ -52,10 +52,13 @@ fi
 
 cd "$REPO"
 git add -A
-if git diff --cached --quiet; then
-  echo "caelestia-alucard: nada mudou."
-else
+if ! git diff --cached --quiet; then
   mods=$(git diff --cached --name-only | sed -n 's|^modulos/\([^/]*\)/.*|\1|p; t; s|^\([^/]*\).*|\1|p' | sort -u | paste -sd, | sed 's/,/, /g')
   git commit -qm "Atualização $(date '+%Y-%m-%d %H:%M'): $mods"
+fi
+# Envia também commits feitos antes (ex.: correções no install.sh) mesmo sem mudança nova
+if [ -n "$(git log --oneline @{u}..HEAD 2>/dev/null)" ]; then
   git push -q && echo "caelestia-alucard enviado pro GitHub."
+else
+  echo "caelestia-alucard: nada mudou."
 fi
