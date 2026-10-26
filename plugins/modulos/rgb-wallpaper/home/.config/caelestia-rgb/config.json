@@ -1,8 +1,9 @@
 {
     "enabled": true,
-    "mode": "dynamic",
+    "mode": "swirl",
     "speed": 4,
     "color": "2C00FF",
     "brightness": 73,
-    "saturation": 90
+    "saturation": 90,
+    "effectColor": "wallpaper"
 }

@@ -7,15 +7,19 @@ então a troca é imediata e dá pra fazer transição suave entre as cores.
 Uso:
   caelestia-rgb                  aplica a cor atual uma vez
   caelestia-rgb --watch          daemon: segue o modo de ~/.config/caelestia-rgb/config.json
-                                 ({"enabled": bool, "mode": "dynamic"|"rainbow"|"custom",
+                                 ({"enabled": bool,
+                                  "mode": "dynamic"|"custom"|"rainbow"|"swirl"|"breathe"|"wave",
                                   "speed": 1-10, "color": "RRGGBB", "brightness": 0-100,
-                                  "saturation": 0-100})
+                                  "saturation": 0-100,
+                                  "effectColor": "wallpaper"|"custom"|"rainbow" (cor do
+                                  redemoinho/respirar/onda)})
   caelestia-rgb --color RRGGBB   aplica uma cor fixa
   --fade SEGUNDOS                duração da transição (padrão 1.0; 0 = instantâneo)
 """
 
 import colorsys
 import json
+import math
 import os
 import select
 import subprocess
@@ -30,8 +34,15 @@ SCHEME = os.path.join(STATE_DIR, "scheme.json")
 LAST = os.path.expanduser("~/.cache/caelestia-rgb-last")
 CONFIG_DIR = os.path.expanduser("~/.config/caelestia-rgb")
 CONFIG = os.path.join(CONFIG_DIR, "config.json")
-DEFAULT_CONFIG = {"enabled": True, "mode": "dynamic", "speed": 5, "color": "FF0000", "brightness": 100, "saturation": 100}
-RAINBOW_FPS = 20
+DEFAULT_CONFIG = {"enabled": True, "mode": "dynamic", "speed": 5, "color": "FF0000", "brightness": 100, "saturation": 100,
+                  "effectColor": "wallpaper"}
+EFFECT_FPS = 20
+# Modos animados (desenhados aqui, quadro a quadro) e quantas vezes mais rápidos que o rainbow
+EFFECTS = {"rainbow": 1, "swirl": 3, "breathe": 2, "wave": 2}
+EFFECT_COLOURS = ("wallpaper", "custom", "rainbow")
+# Redemoinho: tamanho do rastro (fração da volta) e brilho do resto da fita
+SWIRL_TAIL = 0.6
+SWIRL_BASE = 0.04
 
 # Os tons do Material You são pastel; no LED isso vira quase branco.
 # Mantém o matiz e força saturação e brilho altos.
@@ -82,7 +93,41 @@ def load_config() -> dict:
     cfg["speed"] = min(10.0, max(1.0, float(cfg.get("speed", 5))))
     colour = str(cfg.get("color", "")).lstrip("#").upper()
     cfg["color"] = colour if len(colour) == 6 and all(c in "0123456789ABCDEF" for c in colour) else "FF0000"
+    if cfg.get("effectColor") not in EFFECT_COLOURS:
+        cfg["effectColor"] = "wallpaper"
     return cfg
+
+
+def effect_base(cfg: dict) -> tuple[float, float] | None:
+    """Matiz e saturação dos efeitos animados, ou None pra arco-íris."""
+    if cfg["effectColor"] == "rainbow":
+        return None
+    colour = cfg["color"] if cfg["effectColor"] == "custom" else led_colour(scheme_colour() or "FF0000")
+    h, s, _ = colorsys.rgb_to_hsv(*(c / 255 for c in to_rgb(colour)))
+    return h, s
+
+
+def effect_frame(mode: str, phase: float, hue: float, base: tuple[float, float] | None):
+    """Devolve colour_at(i, n) -> (h, s, v) do LED i numa zona de n LEDs.
+    `phase` (0-1) anda na velocidade do efeito; `hue` (0-1) gira o arco-íris."""
+    def colour(i: int, n: int) -> tuple[float, float]:
+        return ((hue + i / n) % 1, 1.0) if base is None else base
+
+    if mode == "rainbow":
+        return lambda i, n: ((phase + i / n) % 1, 1.0, 1.0)
+    if mode == "swirl":
+        def swirl(i: int, n: int):
+            # Fita comprida (fan/ARGB) ganha dois braços, como um redemoinho
+            arms = 2 if n >= 12 else 1
+            behind = (phase * arms - i * arms / n) % 1  # 0 = cabeça do braço
+            v = SWIRL_BASE + (1 - SWIRL_BASE) * max(0.0, 1 - behind / SWIRL_TAIL) ** 2
+            return (*colour(i, n), v)
+        return swirl
+    if mode == "breathe":
+        v = 0.06 + 0.94 * (0.5 - 0.5 * math.cos(2 * math.pi * phase))
+        return lambda i, n: (*colour(i, n), v)
+    # wave
+    return lambda i, n: (*colour(i, n), 0.1 + 0.9 * (0.5 + 0.5 * math.sin(2 * math.pi * (i / n - phase))))
 
 
 def rainbow_period(speed: float) -> float:
@@ -199,15 +244,20 @@ class Leds:
                     dev.set_color(colour, fast=True)
         self.current = rgb
 
-    def rainbow(self, phase: float) -> None:
-        """Um arco-íris inteiro espalhado pelos LEDs de cada dispositivo, girando com `phase` (0-1)."""
+    def animate(self, colour_at) -> None:
+        """Desenha um quadro de efeito: `colour_at(i, n)` dá o (h, s, v) do LED i de cada zona com n LEDs."""
         def frame():
             for dev in self.client.devices:
                 if dev is None:
                     continue
-                n = max(1, len(dev.leds))
-                dev.set_colors([RGBColor(*(round(c * 255) for c in colorsys.hsv_to_rgb((phase + i / n) % 1, self.saturation, self.brightness ** 2)))
-                                for i in range(n)], fast=True)
+                colours = []
+                for zone in dev.zones:
+                    n = max(1, len(zone.leds))
+                    for i in range(len(zone.leds)):
+                        h, s, v = colour_at(i, n)
+                        colours.append(RGBColor(*(round(c * 255) for c in colorsys.hsv_to_rgb(h, s * self.saturation, v * self.brightness ** 2))))
+                if len(colours) == len(dev.leds):
+                    dev.set_colors(colours, fast=True)
         if self.client is None:
             self.connect()
         try:
@@ -216,7 +266,8 @@ class Leds:
             self.client = None
             self.connect()
             frame()
-        self.current = tuple(round(c * 255) for c in colorsys.hsv_to_rgb(phase % 1, 1, 1))
+        h, s, _ = colour_at(0, 1)
+        self.current = tuple(round(c * 255) for c in colorsys.hsv_to_rgb(h, s, 1))
 
     def fade_to(self, hex_colour: str, duration: float, interrupt=None) -> None:
         """Transição até a cor. `interrupt()` devolve True se chegou uma cor nova no meio."""
@@ -288,7 +339,9 @@ def watch(leds: Leds, duration: float) -> None:
     pending = True  # aplica o modo atual ao iniciar
     slept = sleep_offset()
     resume_at: list[float] = []
-    phase = 0.0
+    phase = hue = 0.0
+    anim_mode = None
+    base = None
     last_frame = last_resync = time.monotonic()
 
     def relevant(ev: set[str]) -> bool:
@@ -300,7 +353,8 @@ def watch(leds: Leds, duration: float) -> None:
                 leds.brightness = cfg["brightness"] / 100
                 leds.saturation = cfg["saturation"] / 100
                 return True
-        return "scheme" in ev and cfg["enabled"] and cfg["mode"] == "dynamic"
+        return "scheme" in ev and cfg["enabled"] and (
+            cfg["mode"] == "dynamic" or (cfg["mode"] in EFFECTS and cfg["effectColor"] == "wallpaper"))
 
     while True:
         if sleep_offset() - slept > 2:
@@ -315,20 +369,26 @@ def watch(leds: Leds, duration: float) -> None:
                 print(f"falha ao reaplicar depois de acordar: {e}", file=sys.stderr, flush=True)
             continue
 
-        rainbow = cfg["enabled"] and cfg["mode"] == "rainbow"
+        animated = cfg["enabled"] and cfg["mode"] in EFFECTS
         if pending:
             # Agrupa as várias escritas de uma troca de wallpaper / de config
             while (ev := wait_event(DEBOUNCE)):
                 relevant(ev)
             pending = False
-            rainbow = cfg["enabled"] and cfg["mode"] == "rainbow"
-            if rainbow:
-                # Começa o arco-íris do matiz em que os LEDs já estão
-                h, s, v = colorsys.rgb_to_hsv(*(c / 255 for c in leds.current))
-                phase = h if s > 0.1 and v > 0.1 else 0.0
+            animated = cfg["enabled"] and cfg["mode"] in EFFECTS
+            if animated:
+                if cfg["mode"] != anim_mode:
+                    # Começa o arco-íris do matiz em que os LEDs já estão
+                    h, s, v = colorsys.rgb_to_hsv(*(c / 255 for c in leds.current))
+                    phase = hue = h if s > 0.1 and v > 0.1 else 0.0
+                    if cfg["mode"] != "rainbow":
+                        phase = 0.0
+                    anim_mode = cfg["mode"]
+                base = effect_base(cfg)
                 last_frame = time.monotonic()
-                print(f"cor aplicada: rainbow (velocidade {cfg['speed']:g})", flush=True)
+                print(f"cor aplicada: {cfg['mode']} (velocidade {cfg['speed']:g}, cor {cfg['effectColor']})", flush=True)
                 continue
+            anim_mode = None
             if not cfg["enabled"]:
                 target = "000000"
             elif cfg["mode"] == "custom":
@@ -345,9 +405,11 @@ def watch(leds: Leds, duration: float) -> None:
             pending = bool(interrupted)
             continue
 
-        if rainbow:
+        if animated:
             now = time.monotonic()
-            phase = (phase + (now - last_frame) / rainbow_period(cfg["speed"])) % 1
+            period = rainbow_period(cfg["speed"])
+            phase = (phase + (now - last_frame) * EFFECTS[cfg["mode"]] / period) % 1
+            hue = (hue + (now - last_frame) / period) % 1
             last_frame = now
             try:
                 if now - last_resync >= RESYNC:
@@ -356,12 +418,12 @@ def watch(leds: Leds, duration: float) -> None:
                         leds.connect()
                     else:
                         leds.ensure_direct()
-                leds.rainbow(phase)
+                leds.animate(effect_frame(cfg["mode"], phase, hue, base))
             except Exception as e:
-                print(f"falha no rainbow: {e}", file=sys.stderr, flush=True)
+                print(f"falha no efeito {cfg['mode']}: {e}", file=sys.stderr, flush=True)
                 leds.client = None
                 time.sleep(1)
-            wait = 1 / RAINBOW_FPS - (time.monotonic() - now)
+            wait = 1 / EFFECT_FPS - (time.monotonic() - now)
             if resume_at:
                 wait = min(wait, resume_at[0] - time.monotonic())
             pending = relevant(wait_event(max(wait, 0)))
