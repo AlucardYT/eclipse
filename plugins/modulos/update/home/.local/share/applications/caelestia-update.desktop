@@ -2,7 +2,7 @@
 Type=Application
 Name=Caelestia Update
 Comment=Commits novos do Midnight e do Alucard pra adicionar no shell
-Exec=caelestia-update
+Exec=@HOME@/.local/bin/caelestia-update
 Icon=software-update-available
 Categories=System;Settings;
 StartupWMClass=io.github.alucky.CaelestiaUpdate
