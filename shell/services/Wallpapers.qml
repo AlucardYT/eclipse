@@ -376,6 +376,8 @@ Searcher {
 
     property alias weVolume: weAdapter.volume
     property alias weSilent: weAdapter.silent
+    // Slider é percentual; ganho real em curva cúbica (como o PulseAudio): 50% ≈ -18 dB, 1% ≈ mudo
+    readonly property real weGain: Math.pow(weVolume, 3)
     property alias weAutomute: weAdapter.automute
     property alias weFps: weAdapter.fps
 

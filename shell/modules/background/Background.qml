@@ -156,7 +156,7 @@ Variants {
                     if (Wallpapers.weSilent) {
                         cmd.push("--silent");
                     } else {
-                        cmd.push("--volume", Math.round(Wallpapers.weVolume * 100).toString());
+                        cmd.push("--volume", Math.round(Wallpapers.weGain * 100).toString());
                     }
                     if (!Wallpapers.weAutomute)
                         cmd.push("--noautomute");

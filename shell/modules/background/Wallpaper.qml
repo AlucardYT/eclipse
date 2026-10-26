@@ -535,7 +535,7 @@ Item {
                     when: videoChannelLoader.item !== null
                     target: videoChannelLoader.item
                     property: "audioVolume"
-                    value: Wallpapers.weVolume
+                    value: Wallpapers.weGain
                 }
 
                 Binding {
