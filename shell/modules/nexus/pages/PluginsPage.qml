@@ -12,7 +12,7 @@ import qs.i18n
 // Extras: coisas que rodam fora do Caelestia mas são controladas daqui.
 //  (o relógio do end-4 fica em Área de trabalho)
 //  - Fetch do terminal (~/.config/fastfetch/greeting-mode, lido pelo fish_greeting)
-//  - OpenRGB: liga/desliga, dinâmico (cor do wallpaper) ou rainbow (caelestia-rgb.service)
+//  - OpenRGB: liga/desliga, dinâmico (cor do wallpaper), rainbow, cor fixa ou efeitos (caelestia-rgb.service)
 PageBase {
     id: root
 
@@ -45,16 +45,29 @@ PageBase {
 
     // ---------- OpenRGB ----------
     // O caelestia-rgb.service fica sempre ligado e segue ~/.config/caelestia-rgb/config.json
-    readonly property list<string> rgbModes: ["dynamic", "rainbow", "custom"]
+    readonly property list<string> rgbModes: ["dynamic", "rainbow", "custom", "swirl", "breathe", "wave"]
     readonly property list<MenuItem> rgbModeItems: [
         MenuItem { text: Tr.tr("Dinâmico (cor do wallpaper)") },
         MenuItem { text: Tr.tr("Rainbow") },
-        MenuItem { text: Tr.tr("Cor fixa") }
+        MenuItem { text: Tr.tr("Cor fixa") },
+        MenuItem { text: Tr.tr("Redemoinho") },
+        MenuItem { text: Tr.tr("Respirar") },
+        MenuItem { text: Tr.tr("Onda") }
+    ]
+    // Efeitos animados que deixam escolher a cor (o rainbow já é arco-íris)
+    readonly property bool rgbColoredEffect: ["swirl", "breathe", "wave"].includes(rgbMode)
+    readonly property list<string> rgbEffectColors: ["wallpaper", "custom", "rainbow"]
+    readonly property list<MenuItem> rgbEffectColorItems: [
+        MenuItem { text: Tr.tr("Cor do wallpaper") },
+        MenuItem { text: Tr.tr("Cor fixa") },
+        MenuItem { text: Tr.tr("Arco-íris") }
     ]
     property bool rgbEnabled: true
     property string rgbMode: "dynamic"
     property real rgbSpeed: 5
     property string rgbColor: "FF0000"
+    property string rgbEffectColor: "wallpaper"
+    readonly property bool rgbShowsColor: rgbMode === "custom" || (rgbColoredEffect && rgbEffectColor === "custom")
     property real rgbBrightness: 100
     property real rgbSaturation: 100
 
@@ -70,6 +83,7 @@ PageBase {
                 root.rgbMode = c.mode ?? "dynamic";
                 root.rgbSpeed = c.speed ?? 5;
                 root.rgbColor = c.color ?? "FF0000";
+                root.rgbEffectColor = c.effectColor ?? "wallpaper";
                 root.rgbBrightness = c.brightness ?? 100;
                 root.rgbSaturation = c.saturation ?? 100;
             } catch (e) {}
@@ -82,6 +96,7 @@ PageBase {
             mode: root.rgbMode,
             speed: root.rgbSpeed,
             color: root.rgbColor,
+            effectColor: root.rgbEffectColor,
             brightness: root.rgbBrightness,
             saturation: root.rgbSaturation
         }, null, 4) + "\n");
@@ -154,7 +169,13 @@ PageBase {
             Layout.fillWidth: true
             enabled: root.rgbEnabled
             label: Tr.tr("Efeito")
-            subtext: root.rgbMode === "rainbow" ? Tr.tr("Arco-íris girando, sincronizado em tudo") : root.rgbMode === "custom" ? Tr.tr("Uma cor só, sem efeito") : Tr.tr("Os LEDs mudam junto com o esquema de cores")
+            subtext: ({
+                    rainbow: Tr.tr("Arco-íris girando, sincronizado em tudo"),
+                    custom: Tr.tr("Uma cor só, sem efeito"),
+                    swirl: Tr.tr("Luz girando com rastro, como um redemoinho"),
+                    breathe: Tr.tr("Acende e apaga devagar"),
+                    wave: Tr.tr("Ondas de luz passando pelos LEDs")
+                })[root.rgbMode] ?? Tr.tr("Os LEDs mudam junto com o esquema de cores")
             menuItems: root.rgbModeItems
             active: root.rgbModeItems[Math.max(0, root.rgbModes.indexOf(root.rgbMode))]
             onSelected: item => {
@@ -165,19 +186,32 @@ PageBase {
 
         SliderRow {
             Layout.fillWidth: true
-            visible: root.rgbMode === "rainbow"
+            visible: root.rgbMode === "rainbow" || root.rgbColoredEffect
             enabled: root.rgbEnabled
             icon: "speed"
-            label: Tr.tr("Velocidade do rainbow")
+            label: Tr.tr("Velocidade do efeito")
             value: (root.rgbSpeed - 1) / 9
             valueLabel: String(Math.round(root.rgbSpeed))
             onMoved: v => root.rgbSpeed = Math.round(1 + v * 9)
             onReleased: root.saveRgb()
         }
 
+        SelectRow {
+            Layout.fillWidth: true
+            visible: root.rgbColoredEffect
+            enabled: root.rgbEnabled
+            label: Tr.tr("Cor do efeito")
+            menuItems: root.rgbEffectColorItems
+            active: root.rgbEffectColorItems[Math.max(0, root.rgbEffectColors.indexOf(root.rgbEffectColor))]
+            onSelected: item => {
+                root.rgbEffectColor = root.rgbEffectColors[root.rgbEffectColorItems.indexOf(item)];
+                root.saveRgb();
+            }
+        }
+
         SliderRow {
             Layout.fillWidth: true
-            visible: root.rgbMode === "custom"
+            visible: root.rgbShowsColor
             enabled: root.rgbEnabled
             icon: "palette"
             label: Tr.tr("Matiz")
@@ -189,7 +223,7 @@ PageBase {
 
         TextFieldRow {
             Layout.fillWidth: true
-            visible: root.rgbMode === "custom"
+            visible: root.rgbShowsColor
             enabled: root.rgbEnabled
             label: Tr.tr("Código da cor")
             subtext: Tr.tr("Hex, ex.: #FF8800")
