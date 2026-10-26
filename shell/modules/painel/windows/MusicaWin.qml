@@ -94,7 +94,7 @@ ColumnLayout {
                 StyledSlider {
                     Layout.fillWidth: true
                     implicitHeight: 10
-                    value: root.player?.length > 0 ? root.pos / root.player.length : 0
+                    value: root.player?.lengthSupported && root.player.length > 0 ? root.pos / root.player.length : 0
                     interactionOnMove: false
                     onReleased: v => {
                         if (root.player?.canSeek) {

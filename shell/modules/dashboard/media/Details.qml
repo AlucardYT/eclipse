@@ -12,7 +12,8 @@ import qs.i18n
 ColumnLayout {
     id: root
 
-    readonly property bool hasUnknownLength: (Players.active?.length ?? 0) > 2147483647
+    // Firefox às vezes não manda mpris:length; aí o Quickshell devolve a posição como duração
+    readonly property bool hasUnknownLength: !(Players.active?.lengthSupported ?? false) || (Players.active?.length ?? 0) > 2147483647
 
     function lengthStr(length: int): string {
         if (length < 0)
@@ -89,7 +90,7 @@ ColumnLayout {
             id: positionSlider
 
             Layout.fillWidth: true
-            value: Players.active ? Players.active.position / (Players.active.length || 1) : 0
+            value: Players.active && !root.hasUnknownLength ? Players.active.position / (Players.active.length || 1) : 0
             enabled: (Players.active?.canSeek ?? false) && !root.hasUnknownLength
             wavy: ShellExtras.mediaWavyProgress
             animateWave: wavy && (Players.active?.isPlaying ?? false)

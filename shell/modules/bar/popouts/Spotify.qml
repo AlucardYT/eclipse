@@ -22,7 +22,7 @@ ColumnLayout {
     required property PopoutState popouts
 
     readonly property MprisPlayer player: Players.active
-    readonly property bool hasUnknownLength: (player?.length ?? 0) > 2147483647
+    readonly property bool hasUnknownLength: !(player?.lengthSupported ?? false) || (player?.length ?? 0) > 2147483647
 
     readonly property PwNode playerStream: Audio.streams.find(s => {
         const identity = root.player?.identity?.toLowerCase() ?? "";
@@ -276,7 +276,7 @@ ColumnLayout {
                 id: positionSlider
 
                 Layout.fillWidth: true
-                value: root.player ? root.player.position / (root.player.length || 1) : 0
+                value: root.player && !root.hasUnknownLength ? root.player.position / (root.player.length || 1) : 0
                 enabled: (root.player?.canSeek ?? false) && !root.hasUnknownLength
                 wavy: true
                 animateWave: root.player?.isPlaying ?? false
