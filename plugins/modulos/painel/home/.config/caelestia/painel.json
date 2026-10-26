@@ -63,18 +63,18 @@
             "y": 23
         },
         "elo": {
-            "open": false,
-            "pinned": false,
-            "x": 84,
-            "y": 102
-        },
-        "gif": {
-            "cx": 1301,
-            "expanded": true,
             "open": true,
             "pinned": false,
+            "x": 610,
+            "y": 430
+        },
+        "gif": {
+            "cx": 1167,
+            "expanded": false,
+            "open": false,
+            "pinned": false,
             "x": 589,
-            "y": 327
+            "y": 783
         },
         "gravar": {
             "open": true,
@@ -83,10 +83,10 @@
             "y": 361
         },
         "mangohud": {
-            "open": false,
+            "open": true,
             "pinned": false,
-            "x": 628,
-            "y": 161
+            "x": 1333,
+            "y": 732
         },
         "mira": {
             "expanded": false,

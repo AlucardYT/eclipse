@@ -61,7 +61,7 @@
                 "opacity": 1
             }
         },
-        "videoWallpaperPaused": true,
+        "videoWallpaperPaused": false,
         "visualiser": {
             "autoHide": true,
             "blur": true,

@@ -1,9 +1,9 @@
 {
     "enabled": true,
-    "mode": "wave",
-    "speed": 7,
+    "mode": "breathe",
+    "speed": 9,
     "color": "2C00FF",
     "effectColor": "wallpaper",
-    "brightness": 73,
-    "saturation": 90
+    "brightness": 100,
+    "saturation": 100
 }
