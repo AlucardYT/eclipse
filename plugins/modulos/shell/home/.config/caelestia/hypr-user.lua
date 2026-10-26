@@ -136,3 +136,16 @@ hl.layer_rule({ match = { namespace = "linux-wallpaperengine" }, no_anim = true 
 
 -- Telas (Nexus › Telas): monitores e regras de workspace, gerado em hypr-telas.lua
 pcall(require, "hypr-telas")
+
+-- Travar atalhos: Super+Alt+F1 desliga todos os atalhos do Hyprland/Caelestia (as teclas
+-- vão direto pro app em foco, ex.: VM ou jogo). Super+Alt+F1 de novo destrava.
+hl.define_submap("travado", function()
+    hl.bind("SUPER + ALT + F1", function()
+        hl.dispatch(hl.dsp.submap("reset"))
+        hl.exec_cmd("notify-send -a Atalhos -i input-keyboard 'Atalhos destravados' 'Os atalhos do Caelestia voltaram'")
+    end, { description = "Destravar atalhos" })
+end)
+hl.bind("SUPER + ALT + F1", function()
+    hl.dispatch(hl.dsp.submap("travado"))
+    hl.exec_cmd("notify-send -a Atalhos -i input-keyboard 'Atalhos travados' 'Super+Alt+F1 para destravar'")
+end, { description = "Utilitários: Travar/destravar atalhos (teclas vão pro app, ex.: VM)" })
