@@ -2,6 +2,7 @@
 Description=RGB do OpenRGB seguindo as cores do wallpaper (Caelestia)
 Requires=openrgb-server.service
 After=openrgb-server.service graphical-session.target
+PartOf=graphical-session.target
 
 [Service]
 ExecStart=%h/.local/bin/caelestia-rgb --watch
@@ -9,4 +10,4 @@ Restart=on-failure
 RestartSec=5
 
 [Install]
-WantedBy=default.target
+WantedBy=graphical-session.target
