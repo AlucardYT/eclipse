@@ -292,21 +292,36 @@ while [ $# -gt 0 ]; do
 done
 
 # ---------- Base ----------
-if ! pacman -Q midnight-shell-git &>/dev/null && ! pacman -Q caelestia-shell &>/dev/null &&
-   ! pacman -Q caelestia-shell-git &>/dev/null; then
-  echo "O Caelestia base (midnight-shell-git + midnight-cli-git) não está instalado."
+# Numa instalação limpa falta o Caelestia base (Midnight: shell + cli) e os dots dele
+# (config do Hyprland etc., aplicada pelo `caelestia install`). O CachyOS Hyprland ainda
+# vem com o Noctalia, cujo noctalia-qs conflita com o quickshell do Midnight.
+tem_base() { pacman -Q midnight-shell-git &>/dev/null || pacman -Q caelestia-shell &>/dev/null ||
+             pacman -Q caelestia-shell-git &>/dev/null; }
+DOTS_STATE="$HOME/.local/state/caelestia/dots-state.json"
+if ! tem_base || [ ! -f "$DOTS_STATE" ]; then
+  echo "Falta o Caelestia base: midnight-shell-git + midnight-cli-git e os dots dele (config do Hyprland)."
   echo "As mods ficam por cima dele: sem ele o shell não abre."
+  pacman -Q noctalia-qs &>/dev/null && echo "O Noctalia (shell que veio com o sistema) vai ser removido: ele conflita com o Caelestia."
   if [ "$SIMULAR" = 1 ]; then
-    echo "   [simular] instalaria o paru (se faltar) e midnight-shell-git midnight-cli-git"
+    echo "   [simular] removeria o Noctalia, instalaria o paru (se faltar), midnight-shell-git midnight-cli-git e rodaria caelestia install"
   else
     r=s
     [ "$MENU" = 1 ] && read -rp "Instalar agora (compila do AUR, demora)? [S/n] " r
-    if [[ ! "$r" =~ ^[nN] ]] && garantir_aur_helper; then
-      "$(aur_helper)" -S --needed midnight-shell-git midnight-cli-git
+    if [[ ! "$r" =~ ^[nN] ]]; then
+      noctalia=$(pacman -Qq noctalia-shell noctalia-qs 2>/dev/null)
+      if [ -n "$noctalia" ]; then
+        sudo pacman -R --noconfirm $noctalia || sudo pacman -Rdd --noconfirm $noctalia
+      fi
+      if ! tem_base && garantir_aur_helper; then
+        "$(aur_helper)" -S --needed --noconfirm midnight-shell-git midnight-cli-git
+      fi
+      if tem_base && [ ! -f "$DOTS_STATE" ] && command -v caelestia >/dev/null; then
+        caelestia install --aur-helper "$(basename "$(aur_helper)")" --noconfirm
+      fi
     fi
-    if ! pacman -Q midnight-shell-git &>/dev/null; then
+    if ! tem_base || [ ! -f "$DOTS_STATE" ]; then
       echo "Sem o Caelestia base não dá para continuar. Instale e rode o install.sh de novo:"
-      echo "   paru -S midnight-shell-git midnight-cli-git"
+      echo "   paru -S midnight-shell-git midnight-cli-git && caelestia install"
       exit 1
     fi
   fi
