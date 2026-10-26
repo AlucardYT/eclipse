@@ -109,7 +109,7 @@
                         "italic": false,
                         "roundness": 100,
                         "size": 139,
-                        "weight": 505,
+                        "weight": 425,
                         "width": 59
                     },
                     "gradient": {
@@ -117,15 +117,15 @@
                         "from": "primaryContainer@light",
                         "to": "secondary@light"
                     },
-                    "shadowAngle": 45,
+                    "shadowAngle": 270,
                     "shadowColor": "primaryContainer@dark",
                     "shadowColorMode": "custom",
-                    "shadowDistance": 2,
-                    "shadowOpacity": 0.35,
-                    "shadowSize": 14,
+                    "shadowDistance": 0,
+                    "shadowOpacity": 0.66,
+                    "shadowSize": 20,
                     "shadowSpread": 0,
                     "shadowStyle": "soft",
-                    "showDate": false,
+                    "showDate": true,
                     "solidColor": "#c5ae4f",
                     "split": {
                         "date": "primaryContainer@light",
@@ -139,10 +139,10 @@
                 "margin": 132,
                 "placementStrategy": "anchored",
                 "quote": {
-                    "background": false,
-                    "enable": false,
-                    "icon": "random",
-                    "text": "amo linux btw"
+                    "background": true,
+                    "enable": true,
+                    "icon": "favorite",
+                    "text": "Calista 14/02"
                 },
                 "showOnlyWhenLocked": false,
                 "style": "digital",
@@ -186,8 +186,7 @@
             "memoryWarningThreshold": 95,
             "swapWarningThreshold": 85
         },
-        "screenList": [
-        ],
+        "screenList": [],
         "showBackground": true,
         "tooltips": {
             "clickToShow": false
@@ -257,8 +256,7 @@
         "height": 60,
         "hoverRegionHeight": 2,
         "hoverToReveal": true,
-        "ignoredAppRegexes": [
-        ],
+        "ignoredAppRegexes": [],
         "monochromeIcons": true,
         "pinnedApps": [
             "org.kde.dolphin",

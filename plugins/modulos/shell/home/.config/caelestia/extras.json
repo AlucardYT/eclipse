@@ -36,5 +36,12 @@
     "firstBootLock": true,
     "introEnabled": true,
     "introSound": true,
+    "mediaBgShapes": false,
+    "mediaCoverRotate": true,
+    "mediaLyricGlow": true,
+    "mediaShowLyrics": true,
+    "mediaVisualiser": true,
+    "mediaVisualiserBars": 16,
+    "mediaWavyProgress": true,
     "modernSounds": true
 }

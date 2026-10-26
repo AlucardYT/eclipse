@@ -1,9 +1,9 @@
 {
     "enabled": true,
-    "mode": "swirl",
-    "speed": 4,
+    "mode": "wave",
+    "speed": 7,
     "color": "2C00FF",
+    "effectColor": "wallpaper",
     "brightness": 73,
-    "saturation": 90,
-    "effectColor": "wallpaper"
+    "saturation": 90
 }

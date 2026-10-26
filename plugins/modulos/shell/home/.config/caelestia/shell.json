@@ -61,7 +61,7 @@
                 "opacity": 1
             }
         },
-        "videoWallpaperPaused": false,
+        "videoWallpaperPaused": true,
         "visualiser": {
             "autoHide": true,
             "blur": true,
@@ -206,6 +206,7 @@
     "dashboard": {
         "colorizeMediaGif": true,
         "profilePicShape": 17,
+        "randomizeMediaShapeColors": false,
         "replaceMediaLyricsWithVisuals": false,
         "showClockSeconds": true,
         "showHyprlandSplash": true,

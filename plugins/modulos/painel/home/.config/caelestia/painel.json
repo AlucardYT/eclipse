@@ -8,7 +8,7 @@
         "mira": false,
         "musicaTopo": true
     },
-    "dim": 0.62,
+    "dim": 0.6,
     "enabled": true,
     "games": [
         "^org\\.vinegarhq\\.Sober$",
@@ -17,8 +17,8 @@
         "\\.exe$",
         "^gamescope$"
     ],
-    "gifIndex": 2,
-    "gifScale": 0.83,
+    "gifIndex": 0,
+    "gifScale": 0.79,
     "gifs": [
         "https://media.tenor.com/H5U5bJzj3oAAAAAi/kukuru.gif",
         "https://media.tenor.com/BTQrs8KFkz8AAAAi/sparxie-lonely-lonely-dance.gif",
@@ -69,12 +69,12 @@
             "y": 102
         },
         "gif": {
-            "cx": 1515,
-            "expanded": false,
-            "open": false,
+            "cx": 1301,
+            "expanded": true,
+            "open": true,
             "pinned": false,
             "x": 589,
-            "y": 766
+            "y": 327
         },
         "gravar": {
             "open": true,
