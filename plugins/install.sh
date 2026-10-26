@@ -55,6 +55,23 @@ instalar_etc() { # id caminho-relativo-a-etc
 
 aur_helper() { command -v paru || command -v yay || true; }
 
+# Instalação limpa do CachyOS/Arch pode vir sem paru/yay: instala o paru
+# (pelo repo do CachyOS se tiver, senão compila o paru-bin do AUR)
+garantir_aur_helper() {
+  [ -n "$(aur_helper)" ] && return 0
+  echo "   sem paru/yay: instalando o paru"
+  if pacman -Si paru &>/dev/null; then
+    run sudo pacman -S --needed --noconfirm paru
+  else
+    run sudo pacman -S --needed --noconfirm base-devel git || return 1
+    local tmp; tmp="$(mktemp -d)"
+    run git clone https://aur.archlinux.org/paru-bin.git "$tmp/paru-bin" &&
+      (cd "$tmp/paru-bin" && run makepkg -si --noconfirm)
+    rm -rf "$tmp"
+  fi
+  [ "$SIMULAR" = 1 ] || [ -n "$(aur_helper)" ]
+}
+
 instalar_pacotes() { # pacotes...
   local p oficiais=() aur=()
   for p in "$@"; do
@@ -63,8 +80,8 @@ instalar_pacotes() { # pacotes...
   done
   [ ${#oficiais[@]} -gt 0 ] && run sudo pacman -S --needed --noconfirm "${oficiais[@]}"
   if [ ${#aur[@]} -gt 0 ]; then
+    garantir_aur_helper || { echo "   sem paru/yay para: ${aur[*]}"; return 1; }
     local h; h="$(aur_helper)"
-    [ -n "$h" ] || { echo "   sem paru/yay para: ${aur[*]}"; return 1; }
     run "$h" -S --needed --noconfirm "${aur[@]}"
   fi
 }
@@ -277,12 +294,21 @@ done
 # ---------- Base ----------
 if ! pacman -Q midnight-shell-git &>/dev/null && ! pacman -Q caelestia-shell &>/dev/null &&
    ! pacman -Q caelestia-shell-git &>/dev/null; then
-  echo "Aviso: o Caelestia base (midnight-shell-git + midnight-cli-git) não está instalado."
-  echo "As mods são feitas para ficar por cima dele."
-  h="$(aur_helper)"
-  if [ -n "$h" ] && [ "$MENU" = 1 ] && [ "$SIMULAR" = 0 ]; then
-    read -rp "Instalar midnight-shell-git e midnight-cli-git com $(basename "$h")? [s/N] " r
-    [[ "$r" =~ ^[sS] ]] && "$h" -S --needed midnight-shell-git midnight-cli-git
+  echo "O Caelestia base (midnight-shell-git + midnight-cli-git) não está instalado."
+  echo "As mods ficam por cima dele: sem ele o shell não abre."
+  if [ "$SIMULAR" = 1 ]; then
+    echo "   [simular] instalaria o paru (se faltar) e midnight-shell-git midnight-cli-git"
+  else
+    r=s
+    [ "$MENU" = 1 ] && read -rp "Instalar agora (compila do AUR, demora)? [S/n] " r
+    if [[ ! "$r" =~ ^[nN] ]] && garantir_aur_helper; then
+      "$(aur_helper)" -S --needed midnight-shell-git midnight-cli-git
+    fi
+    if ! pacman -Q midnight-shell-git &>/dev/null; then
+      echo "Sem o Caelestia base não dá para continuar. Instale e rode o install.sh de novo:"
+      echo "   paru -S midnight-shell-git midnight-cli-git"
+      exit 1
+    fi
   fi
 fi
 
