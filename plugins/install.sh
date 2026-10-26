@@ -313,6 +313,10 @@ if ! tem_base || [ ! -f "$DOTS_STATE" ]; then
         sudo pacman -R --noconfirm $noctalia || sudo pacman -Rdd --noconfirm $noctalia
       fi
       if ! tem_base && garantir_aur_helper; then
+        # O repo do CachyOS tem o noctalia-qs "provendo" quickshell-git: sem pedir o do AUR
+        # explicitamente, o paru escolhe ele e trava no conflito com o midnight-shell-git
+        pacman -Q quickshell-git &>/dev/null ||
+          "$(aur_helper)" -S --needed --noconfirm aur/quickshell-git
         "$(aur_helper)" -S --needed --noconfirm midnight-shell-git midnight-cli-git
       fi
       if tem_base && [ ! -f "$DOTS_STATE" ] && command -v caelestia >/dev/null; then
