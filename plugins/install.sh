@@ -158,6 +158,17 @@ pos_sddm() {
   run "$HOME/.local/bin/ligar-sddm"
 }
 
+# O config.fish do CachyOS faz source do cachyos-config.fish, que define fish_greeting = fastfetch
+# depois do conf.d e esconde a saudação com o fetch animado; apaga a dele pra a nossa autocarregar
+pos_terminal() {
+  local cfg="$HOME/.config/fish/config.fish"
+  grep -q 'cachyos-config.fish' "$cfg" 2>/dev/null || return 0
+  grep -q 'functions -e fish_greeting' "$cfg" && return 0
+  [ "$SIMULAR" = 1 ] && { echo "   [simular] desligaria a saudação do CachyOS em $cfg"; return 0; }
+  guardar ".config/fish/config.fish"
+  printf '\n# caelestia-alucard: usa a saudação do Caelestia (fetch animado) no lugar do fastfetch do CachyOS\nfunctions -e fish_greeting\n' >> "$cfg"
+}
+
 pos_gcal() {
   local f="$HOME/.config/caelestia/google-calendar.json"
   [ -e "$f" ] && return 0
