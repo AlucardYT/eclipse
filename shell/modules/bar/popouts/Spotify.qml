@@ -22,7 +22,8 @@ ColumnLayout {
     required property PopoutState popouts
 
     readonly property MprisPlayer player: Players.active
-    readonly property bool hasUnknownLength: !(player?.lengthSupported ?? false) || (player?.length ?? 0) > 2147483647
+    readonly property real trackLength: Players.lengthOf(player)
+    readonly property bool hasUnknownLength: trackLength < 0
 
     readonly property PwNode playerStream: Audio.streams.find(s => {
         const identity = root.player?.identity?.toLowerCase() ?? "";
@@ -258,7 +259,7 @@ ColumnLayout {
             TextMetrics {
                 id: timeMetrics
 
-                text: root.player ? root.lengthStr(Math.max(root.player.position, root.hasUnknownLength ? 0 : root.player.length)).replace(/[1-9]/g, "0") : "00:00"
+                text: root.player ? root.lengthStr(Math.max(root.player.position, Math.max(0, root.trackLength))).replace(/[1-9]/g, "0") : "00:00"
                 font: Tokens.font.label.medium
             }
 
@@ -276,8 +277,8 @@ ColumnLayout {
                 id: positionSlider
 
                 Layout.fillWidth: true
-                value: root.player && !root.hasUnknownLength ? root.player.position / (root.player.length || 1) : 0
-                enabled: (root.player?.canSeek ?? false) && !root.hasUnknownLength
+                value: root.player && !root.hasUnknownLength ? Math.min(1, root.player.position / (root.trackLength || 1)) : 0
+                enabled: dragging || ((root.player?.canSeek ?? false) && !root.hasUnknownLength)
                 wavy: true
                 animateWave: root.player?.isPlaying ?? false
                 waveFrequency: 5
@@ -286,20 +287,20 @@ ColumnLayout {
                 onInteraction: value => {
                     const p = root.player;
                     if (p?.canSeek && p?.positionSupported)
-                        p.position = value * p.length;
+                        p.position = value * root.trackLength;
                 }
 
                 Binding {
                     target: positionLabel
                     property: "text"
-                    value: root.lengthStr(positionSlider.pos * (root.player?.length ?? 0))
+                    value: root.lengthStr(positionSlider.pos * Math.max(0, root.trackLength))
                     when: positionSlider.dragging
                 }
             }
 
             StyledText {
                 Layout.preferredWidth: timeMetrics.width
-                text: root.hasUnknownLength ? "--:--" : root.lengthStr(root.player?.length ?? -1)
+                text: root.hasUnknownLength ? "--:--" : root.lengthStr(root.trackLength)
                 color: Colours.palette.m3onSurfaceVariant
                 font: timeMetrics.font
                 horizontalAlignment: Text.AlignHCenter

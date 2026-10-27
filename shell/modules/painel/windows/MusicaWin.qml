@@ -94,12 +94,13 @@ ColumnLayout {
                 StyledSlider {
                     Layout.fillWidth: true
                     implicitHeight: 10
-                    value: root.player?.lengthSupported && root.player.length > 0 ? root.pos / root.player.length : 0
+                    value: Players.lengthOf(root.player) > 0 ? Math.min(1, root.pos / Players.lengthOf(root.player)) : 0
                     interactionOnMove: false
                     onReleased: v => {
-                        if (root.player?.canSeek) {
-                            root.player.position = v * root.player.length;
-                            root.pos = v * root.player.length;
+                        const len = Players.lengthOf(root.player);
+                        if (root.player?.canSeek && len > 0) {
+                            root.player.position = v * len;
+                            root.pos = v * len;
                         }
                     }
                 }

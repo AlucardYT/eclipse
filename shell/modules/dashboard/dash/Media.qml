@@ -18,7 +18,8 @@ Item {
 
     property real playerProgress: {
         const active = Players.active;
-        return active?.lengthSupported && active.length ? (active.position % active.length) / active.length : 0;
+        const len = Players.lengthOf(active);
+        return len > 0 ? (active.position % len) / len : 0;
     }
 
     readonly property real arcCoverGap: Tokens.spacing.extraSmall

@@ -12,8 +12,8 @@ import qs.i18n
 ColumnLayout {
     id: root
 
-    // Firefox às vezes não manda mpris:length; aí o Quickshell devolve a posição como duração
-    readonly property bool hasUnknownLength: !(Players.active?.lengthSupported ?? false) || (Players.active?.length ?? 0) > 2147483647
+    readonly property real trackLength: Players.lengthOf(Players.active)
+    readonly property bool hasUnknownLength: trackLength < 0
 
     function lengthStr(length: int): string {
         if (length < 0)
@@ -72,7 +72,7 @@ ColumnLayout {
         TextMetrics {
             id: timeMetrics
 
-            text: Players.active ? root.lengthStr(Math.max(Players.active.position, root.hasUnknownLength ? 0 : Players.active.length)).replace(/[1-9]/g, "0") : "00:00"
+            text: Players.active ? root.lengthStr(Math.max(Players.active.position, Math.max(0, root.trackLength))).replace(/[1-9]/g, "0") : "00:00"
             font: Tokens.font.label.medium
         }
 
@@ -90,8 +90,9 @@ ColumnLayout {
             id: positionSlider
 
             Layout.fillWidth: true
-            value: Players.active && !root.hasUnknownLength ? Players.active.position / (Players.active.length || 1) : 0
-            enabled: (Players.active?.canSeek ?? false) && !root.hasUnknownLength
+            value: Players.active && !root.hasUnknownLength ? Math.min(1, Players.active.position / (root.trackLength || 1)) : 0
+            // continua ativo durante o arrasto: desativar no meio deixa o MouseArea preso em "pressed"
+            enabled: dragging || ((Players.active?.canSeek ?? false) && !root.hasUnknownLength)
             wavy: ShellExtras.mediaWavyProgress
             animateWave: wavy && (Players.active?.isPlaying ?? false)
             waveFrequency: 5
@@ -100,20 +101,20 @@ ColumnLayout {
             onInteraction: value => {
                 const active = Players.active;
                 if (active?.canSeek && active?.positionSupported)
-                    active.position = value * active.length;
+                    active.position = value * root.trackLength;
             }
 
             Binding {
                 target: positionLabel
                 property: "text"
-                value: root.lengthStr(positionSlider.pos * (Players.active?.length ?? 0))
+                value: root.lengthStr(positionSlider.pos * Math.max(0, root.trackLength))
                 when: positionSlider.dragging
             }
         }
 
         StyledText {
             Layout.preferredWidth: timeMetrics.width
-            text: root.hasUnknownLength ? "--:--" : root.lengthStr(Players.active?.length ?? -1)
+            text: root.hasUnknownLength ? "--:--" : root.lengthStr(root.trackLength)
             color: Colours.palette.m3onSurfaceVariant
             font: timeMetrics.font
             horizontalAlignment: Text.AlignHCenter

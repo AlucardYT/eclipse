@@ -31,6 +31,50 @@ Singleton {
         return alias?.to ?? player.identity;
     }
 
+    // Firefox (YouTube) só manda mpris:length por um instante depois de um seek e some de novo;
+    // sem ela o Quickshell devolve a posição como duração. Guarda a última duração real por faixa.
+    property var knownLengths: ({})
+
+    function trackKey(player: MprisPlayer): string {
+        return `${player.identity}|${player.metadata["xesam:url"] ?? ""}|${player.trackTitle}`;
+    }
+
+    function rememberLength(player: MprisPlayer): void {
+        if (!player?.lengthSupported || !(player.length > 0) || player.length > 2147483647)
+            return;
+        const key = trackKey(player);
+        if (knownLengths[key] === player.length)
+            return;
+        const next = Object.assign({}, knownLengths);
+        next[key] = player.length;
+        knownLengths = next;
+    }
+
+    // Duração em segundos, ou -1 se desconhecida
+    function lengthOf(player: MprisPlayer): real {
+        if (!player)
+            return -1;
+        if (player.lengthSupported && player.length > 0 && player.length <= 2147483647)
+            return player.length;
+        return knownLengths[trackKey(player)] ?? -1;
+    }
+
+    Variants {
+        model: root.list
+
+        Connections {
+            required property MprisPlayer modelData
+
+            target: modelData
+            function onLengthSupportedChanged(): void {
+                root.rememberLength(modelData);
+            }
+            function onLengthChanged(): void {
+                root.rememberLength(modelData);
+            }
+        }
+    }
+
     function supportsAppVolume(player: MprisPlayer): bool {
         if (!player)
             return false;
