@@ -432,6 +432,14 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
+            text: Tr.tr("Nome inteiro da música")
+            subtext: Tr.tr("Quebrar o título em até duas linhas em vez de cortar com …")
+            checked: ShellExtras.mediaFullTitle
+            onToggled: ShellExtras.mediaFullTitle = checked
+        }
+
+        ToggleRow {
+            Layout.fillWidth: true
             text: Tr.tr("Visualizador")
             subtext: Tr.tr("Barras que reagem ao áudio em volta da capa")
             checked: ShellExtras.mediaVisualiser

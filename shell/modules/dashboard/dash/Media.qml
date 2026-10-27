@@ -88,6 +88,8 @@ Item {
         font: Tokens.font.title.small
 
         width: parent.implicitWidth - Tokens.padding.extraLargeIncreased
+        wrapMode: ShellExtras.mediaFullTitle ? Text.Wrap : Text.NoWrap
+        maximumLineCount: ShellExtras.mediaFullTitle ? 2 : 1
         elide: Text.ElideRight
     }
 

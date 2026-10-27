@@ -42,6 +42,8 @@ ColumnLayout {
         Layout.fillWidth: true
         text: Players.active?.trackTitle ?? ""
         font: Tokens.font.title.large
+        wrapMode: ShellExtras.mediaFullTitle ? Text.Wrap : Text.NoWrap
+        maximumLineCount: ShellExtras.mediaFullTitle ? 2 : 1
         elide: Text.ElideRight
         animate: true
     }

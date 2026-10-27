@@ -41,6 +41,7 @@ Singleton {
     property alias mediaWavyProgress: adapter.mediaWavyProgress
     property alias mediaLyricGlow: adapter.mediaLyricGlow
     property alias mediaShowLyrics: adapter.mediaShowLyrics
+    property alias mediaFullTitle: adapter.mediaFullTitle
     // Clima: previsão por hora começa recolhida
     // Não salvo: segura o wallpaper escondido no começo da sessão até o Lock decidir
     // se é o primeiro boot, pra ele não aparecer antes da intro
@@ -88,6 +89,7 @@ Singleton {
             property bool mediaWavyProgress: false
             property bool mediaLyricGlow: false
             property bool mediaShowLyrics: true
+            property bool mediaFullTitle: false
         }
     }
 }
