@@ -8,6 +8,7 @@ import M3Shapes
 import qs.components
 import qs.components.controls
 import qs.modules.nexus.common
+import qs.modules.painel
 import qs.services
 import qs.i18n
 
@@ -428,6 +429,14 @@ PageBase {
             subtext: Tr.tr("Coluna de letras ao lado dos controles")
             checked: ShellExtras.mediaShowLyrics
             onToggled: ShellExtras.mediaShowLyrics = checked
+        }
+
+        ToggleRow {
+            Layout.fillWidth: true
+            text: Tr.tr("Aviso da música")
+            subtext: Tr.tr("Mostrar o nome da música no topo da tela quando a faixa muda")
+            checked: PainelConfig.button("musicaTopo")
+            onToggled: PainelConfig.setButton("musicaTopo", checked)
         }
 
         ToggleRow {
