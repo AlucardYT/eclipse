@@ -48,6 +48,9 @@ hl.bind("SUPER + Slash", hl.dsp.global("caelestia:cheatsheet"), { description = 
 -- Visão das workspaces em tela cheia (portada do op-caelestia-shell)
 hl.bind("SUPER + TAB", hl.dsp.global("caelestia:overview"), { description = "Shell: Visão das workspaces" })
 
+-- Modo forçar encerramento (do end-4): clica na janela pra matar, Esc cancela
+hl.bind("SUPER + CTRL + Q", hl.dsp.exec_cmd("hyprctl kill"), { description = "Janelas: Forçar encerramento (clicar na janela)" })
+
 
 hl.on("hyprland.start", function()
     -- graphical-session.target fica de pé enquanto o Hyprland roda (Hermes, Elo e outros

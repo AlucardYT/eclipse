@@ -35,7 +35,7 @@
         "horizontal": true,
         "position": "top-center",
         "ram": true,
-        "show": false,
+        "show": true,
         "temps": true,
         "vram": true
     },
@@ -63,7 +63,7 @@
             "y": 23
         },
         "elo": {
-            "open": true,
+            "open": false,
             "pinned": false,
             "x": 610,
             "y": 430

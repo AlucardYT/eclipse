@@ -38,10 +38,11 @@
     "introSound": true,
     "mediaBgShapes": false,
     "mediaCoverRotate": true,
+    "mediaFullTitle": true,
     "mediaLyricGlow": true,
     "mediaShowLyrics": true,
     "mediaVisualiser": true,
-    "mediaVisualiserBars": 16,
+    "mediaVisualiserBars": 28,
     "mediaWavyProgress": true,
     "modernSounds": true
 }
