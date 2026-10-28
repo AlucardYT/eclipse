@@ -103,13 +103,13 @@
                 "digital": {
                     "adaptiveAlignment": true,
                     "animateChange": true,
-                    "colorMode": "split",
+                    "colorMode": "light",
                     "font": {
-                        "family": "Rubik",
+                        "family": "Nunito",
                         "italic": false,
-                        "roundness": 100,
-                        "size": 139,
-                        "weight": 425,
+                        "roundness": 6,
+                        "size": 118,
+                        "weight": 571,
                         "width": 59
                     },
                     "gradient": {
@@ -118,14 +118,14 @@
                         "to": "secondary@light"
                     },
                     "shadowAngle": 270,
-                    "shadowColor": "primaryContainer@dark",
+                    "shadowColor": "onSurface@dark",
                     "shadowColorMode": "custom",
                     "shadowDistance": 0,
-                    "shadowOpacity": 0.29,
-                    "shadowSize": 20,
+                    "shadowOpacity": 1,
+                    "shadowSize": 8,
                     "shadowSpread": 0,
                     "shadowStyle": "soft",
-                    "showDate": true,
+                    "showDate": false,
                     "solidColor": "#c5ae4f",
                     "split": {
                         "date": "primaryContainer@light",
@@ -133,15 +133,15 @@
                         "minutes": "primary@light",
                         "quote": "primaryContainer@light"
                     },
-                    "vertical": true
+                    "vertical": false
                 },
                 "enable": true,
-                "margin": 20,
+                "margin": 52,
                 "placementStrategy": "anchored",
                 "quote": {
-                    "background": true,
-                    "enable": true,
-                    "icon": "favorite",
+                    "background": false,
+                    "enable": false,
+                    "icon": "none",
                     "text": "Calista 14/02"
                 },
                 "showOnlyWhenLocked": false,
