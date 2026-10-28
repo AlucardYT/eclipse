@@ -874,103 +874,110 @@ PageBase {
             visible: root.opt(["style"], "cookie") === "caelestia"
         }
 
-        ColumnLayout {
+        // Só monta as opções do estilo escolhido, e aos poucos (fica abaixo da dobra): montar
+        // os três de uma vez travava o clique na página por ~250 ms
+        Loader {
             Layout.fillWidth: true
-            spacing: Tokens.spacing.extraSmall / 2
-            visible: root.opt(["style"], "cookie") === "caelestia"
+            asynchronous: true
+            active: root.opt(["style"], "cookie") === "caelestia"
+            visible: active
 
-            SliderRow {
-                first: true
-                Layout.fillWidth: true
-                label: Tr.tr("Escala")
-                configNode: root.targetConfig.background.desktopClock
-                propertyName: "scale"
-                value: (root.targetConfig.background.desktopClock.scale - 0.5) / 2.5
-                valueLabel: (0.5 + value * 2.5).toFixed(1) + "x"
-                onMoved: v => {
-                    root.targetConfig.background.desktopClock.scale = 0.5 + v * 2.5;
-                    root.targetConfig.save();
-                }
-            }
+            sourceComponent: ColumnLayout {
+                spacing: Tokens.spacing.extraSmall / 2
 
-            ToggleRow {
-                Layout.fillWidth: true
-                text: Tr.tr("Inverter cores")
-                subtext: Tr.tr("Inverter a cor do relógio com wallpaper claro")
-                configNode: root.targetConfig.background.desktopClock
-                propertyName: "invertColors"
-                checked: root.targetConfig.background.desktopClock.invertColors
-                onToggled: {
-                    root.targetConfig.background.desktopClock.invertColors = checked;
-                    root.targetConfig.save();
+                SliderRow {
+                    first: true
+                    Layout.fillWidth: true
+                    label: Tr.tr("Escala")
+                    configNode: root.targetConfig.background.desktopClock
+                    propertyName: "scale"
+                    value: (root.targetConfig.background.desktopClock.scale - 0.5) / 2.5
+                    valueLabel: (0.5 + value * 2.5).toFixed(1) + "x"
+                    onMoved: v => {
+                        root.targetConfig.background.desktopClock.scale = 0.5 + v * 2.5;
+                        root.targetConfig.save();
+                    }
                 }
-            }
 
-            ToggleRow {
-                Layout.fillWidth: true
-                text: Tr.tr("Ativar fundo")
-                configNode: root.targetConfig.background.desktopClock.background
-                propertyName: "enabled"
-                checked: root.targetConfig.background.desktopClock.background.enabled
-                onToggled: {
-                    root.targetConfig.background.desktopClock.background.enabled = checked;
-                    root.targetConfig.save();
+                ToggleRow {
+                    Layout.fillWidth: true
+                    text: Tr.tr("Inverter cores")
+                    subtext: Tr.tr("Inverter a cor do relógio com wallpaper claro")
+                    configNode: root.targetConfig.background.desktopClock
+                    propertyName: "invertColors"
+                    checked: root.targetConfig.background.desktopClock.invertColors
+                    onToggled: {
+                        root.targetConfig.background.desktopClock.invertColors = checked;
+                        root.targetConfig.save();
+                    }
                 }
-            }
 
-            SliderRow {
-                Layout.fillWidth: true
-                label: Tr.tr("Opacidade do fundo")
-                configNode: root.targetConfig.background.desktopClock.background
-                propertyName: "opacity"
-                value: root.targetConfig.background.desktopClock.background.opacity
-                valueLabel: Math.round(value * 100) + "%"
-                onMoved: v => {
-                    root.targetConfig.background.desktopClock.background.opacity = v;
-                    root.targetConfig.save();
+                ToggleRow {
+                    Layout.fillWidth: true
+                    text: Tr.tr("Ativar fundo")
+                    configNode: root.targetConfig.background.desktopClock.background
+                    propertyName: "enabled"
+                    checked: root.targetConfig.background.desktopClock.background.enabled
+                    onToggled: {
+                        root.targetConfig.background.desktopClock.background.enabled = checked;
+                        root.targetConfig.save();
+                    }
                 }
-                enabled: root.targetConfig.background.desktopClock.background.enabled
-            }
 
-            ToggleRow {
-                Layout.fillWidth: true
-                text: Tr.tr("Ativar sombra")
-                configNode: root.targetConfig.background.desktopClock.shadow
-                propertyName: "enabled"
-                checked: root.targetConfig.background.desktopClock.shadow.enabled
-                onToggled: {
-                    root.targetConfig.background.desktopClock.shadow.enabled = checked;
-                    root.targetConfig.save();
+                SliderRow {
+                    Layout.fillWidth: true
+                    label: Tr.tr("Opacidade do fundo")
+                    configNode: root.targetConfig.background.desktopClock.background
+                    propertyName: "opacity"
+                    value: root.targetConfig.background.desktopClock.background.opacity
+                    valueLabel: Math.round(value * 100) + "%"
+                    onMoved: v => {
+                        root.targetConfig.background.desktopClock.background.opacity = v;
+                        root.targetConfig.save();
+                    }
+                    enabled: root.targetConfig.background.desktopClock.background.enabled
                 }
-            }
 
-            SliderRow {
-                Layout.fillWidth: true
-                label: Tr.tr("Opacidade da sombra")
-                configNode: root.targetConfig.background.desktopClock.shadow
-                propertyName: "opacity"
-                value: root.targetConfig.background.desktopClock.shadow.opacity
-                valueLabel: Math.round(value * 100) + "%"
-                onMoved: v => {
-                    root.targetConfig.background.desktopClock.shadow.opacity = v;
-                    root.targetConfig.save();
+                ToggleRow {
+                    Layout.fillWidth: true
+                    text: Tr.tr("Ativar sombra")
+                    configNode: root.targetConfig.background.desktopClock.shadow
+                    propertyName: "enabled"
+                    checked: root.targetConfig.background.desktopClock.shadow.enabled
+                    onToggled: {
+                        root.targetConfig.background.desktopClock.shadow.enabled = checked;
+                        root.targetConfig.save();
+                    }
                 }
-                enabled: root.targetConfig.background.desktopClock.shadow.enabled
-            }
 
-            SliderRow {
-                last: true
-                Layout.fillWidth: true
-                label: Tr.tr("Desfoque da sombra")
-                configNode: root.targetConfig.background.desktopClock.shadow
-                propertyName: "blur"
-                value: root.targetConfig.background.desktopClock.shadow.blur / 2.0
-                valueLabel: (value * 2.0).toFixed(1)
-                onMoved: v => {
-                    root.targetConfig.background.desktopClock.shadow.blur = v * 2.0;
-                    root.targetConfig.save();
+                SliderRow {
+                    Layout.fillWidth: true
+                    label: Tr.tr("Opacidade da sombra")
+                    configNode: root.targetConfig.background.desktopClock.shadow
+                    propertyName: "opacity"
+                    value: root.targetConfig.background.desktopClock.shadow.opacity
+                    valueLabel: Math.round(value * 100) + "%"
+                    onMoved: v => {
+                        root.targetConfig.background.desktopClock.shadow.opacity = v;
+                        root.targetConfig.save();
+                    }
+                    enabled: root.targetConfig.background.desktopClock.shadow.enabled
                 }
-                enabled: root.targetConfig.background.desktopClock.shadow.enabled
+
+                SliderRow {
+                    last: true
+                    Layout.fillWidth: true
+                    label: Tr.tr("Desfoque da sombra")
+                    configNode: root.targetConfig.background.desktopClock.shadow
+                    propertyName: "blur"
+                    value: root.targetConfig.background.desktopClock.shadow.blur / 2.0
+                    valueLabel: (value * 2.0).toFixed(1)
+                    onMoved: v => {
+                        root.targetConfig.background.desktopClock.shadow.blur = v * 2.0;
+                        root.targetConfig.save();
+                    }
+                    enabled: root.targetConfig.background.desktopClock.shadow.enabled
+                }
             }
         }
 
@@ -979,98 +986,105 @@ PageBase {
             visible: root.opt(["style"], "cookie") === "cookie"
         }
 
-        ColumnLayout {
+        // Só monta as opções do estilo escolhido, e aos poucos (fica abaixo da dobra): montar
+        // os três de uma vez travava o clique na página por ~250 ms
+        Loader {
             Layout.fillWidth: true
-            spacing: Tokens.spacing.extraSmall / 2
-            visible: root.opt(["style"], "cookie") === "cookie"
+            asynchronous: true
+            active: root.opt(["style"], "cookie") === "cookie"
+            visible: active
 
-            StepperRow {
-                first: true
-                Layout.fillWidth: true
-                label: Tr.tr("Lados do cookie")
-                subtext: Tr.tr("0 deixa o relógio redondo")
-                from: 0
-                to: 36
-                value: root.opt(["cookie", "sides"], 14)
-                onMoved: v => root.setOption(["cookie", "sides"], Math.round(v))
-            }
+            sourceComponent: ColumnLayout {
+                spacing: Tokens.spacing.extraSmall / 2
 
-            OptionRow {
-                path: ["cookie", "dialNumberStyle"]
-                values: ["full", "numbers", "dots", "none"]
-                labels: [Tr.tr("Completo"), Tr.tr("Números"), Tr.tr("Pontos"), Tr.tr("Nenhum")]
-                label: Tr.tr("Mostrador")
-            }
+                StepperRow {
+                    first: true
+                    Layout.fillWidth: true
+                    label: Tr.tr("Lados do cookie")
+                    subtext: Tr.tr("0 deixa o relógio redondo")
+                    from: 0
+                    to: 36
+                    value: root.opt(["cookie", "sides"], 14)
+                    onMoved: v => root.setOption(["cookie", "sides"], Math.round(v))
+                }
 
-            OptionRow {
-                path: ["cookie", "hourHandStyle"]
-                values: ["fill", "classic", "hollow", "hide"]
-                labels: [Tr.tr("Preenchido"), Tr.tr("Clássico"), Tr.tr("Vazado"), Tr.tr("Esconder")]
-                label: Tr.tr("Ponteiro das horas")
-            }
+                OptionRow {
+                    path: ["cookie", "dialNumberStyle"]
+                    values: ["full", "numbers", "dots", "none"]
+                    labels: [Tr.tr("Completo"), Tr.tr("Números"), Tr.tr("Pontos"), Tr.tr("Nenhum")]
+                    label: Tr.tr("Mostrador")
+                }
 
-            OptionRow {
-                path: ["cookie", "minuteHandStyle"]
-                values: ["medium", "classic", "thin", "bold", "hide"]
-                labels: [Tr.tr("Médio"), Tr.tr("Clássico"), Tr.tr("Fino"), Tr.tr("Grosso"), Tr.tr("Esconder")]
-                label: Tr.tr("Ponteiro dos minutos")
-            }
+                OptionRow {
+                    path: ["cookie", "hourHandStyle"]
+                    values: ["fill", "classic", "hollow", "hide"]
+                    labels: [Tr.tr("Preenchido"), Tr.tr("Clássico"), Tr.tr("Vazado"), Tr.tr("Esconder")]
+                    label: Tr.tr("Ponteiro das horas")
+                }
 
-            OptionRow {
-                path: ["cookie", "secondHandStyle"]
-                values: ["dot", "line", "classic", "hide"]
-                labels: [Tr.tr("Ponto"), Tr.tr("Linha"), Tr.tr("Clássico"), Tr.tr("Esconder")]
-                label: Tr.tr("Ponteiro dos segundos")
-            }
+                OptionRow {
+                    path: ["cookie", "minuteHandStyle"]
+                    values: ["medium", "classic", "thin", "bold", "hide"]
+                    labels: [Tr.tr("Médio"), Tr.tr("Clássico"), Tr.tr("Fino"), Tr.tr("Grosso"), Tr.tr("Esconder")]
+                    label: Tr.tr("Ponteiro dos minutos")
+                }
 
-            OptionRow {
-                path: ["cookie", "dateStyle"]
-                values: ["bubble", "border", "rect", "hide"]
-                labels: [Tr.tr("Bolha"), Tr.tr("Borda"), Tr.tr("Retângulo"), Tr.tr("Esconder")]
-                label: Tr.tr("Dados")
-            }
+                OptionRow {
+                    path: ["cookie", "secondHandStyle"]
+                    values: ["dot", "line", "classic", "hide"]
+                    labels: [Tr.tr("Ponto"), Tr.tr("Linha"), Tr.tr("Clássico"), Tr.tr("Esconder")]
+                    label: Tr.tr("Ponteiro dos segundos")
+                }
 
-            OptionToggle {
-                path: ["cookie", "dateInClock"]
-                fallback: true
-                text: Tr.tr("Data dentro do relógio")
-            }
+                OptionRow {
+                    path: ["cookie", "dateStyle"]
+                    values: ["bubble", "border", "rect", "hide"]
+                    labels: [Tr.tr("Bolha"), Tr.tr("Borda"), Tr.tr("Retângulo"), Tr.tr("Esconder")]
+                    label: Tr.tr("Dados")
+                }
 
-            OptionToggle {
-                path: ["cookie", "timeIndicators"]
-                fallback: true
-                text: Tr.tr("Indicadores de hora")
-            }
+                OptionToggle {
+                    path: ["cookie", "dateInClock"]
+                    fallback: true
+                    text: Tr.tr("Data dentro do relógio")
+                }
 
-            OptionToggle {
-                path: ["cookie", "hourMarks"]
-                text: Tr.tr("Marcas das horas")
-            }
+                OptionToggle {
+                    path: ["cookie", "timeIndicators"]
+                    fallback: true
+                    text: Tr.tr("Indicadores de hora")
+                }
 
-            OptionToggle {
-                path: ["cookie", "useSineCookie"]
-                text: Tr.tr("Bordas onduladas (senoide)")
-            }
+                OptionToggle {
+                    path: ["cookie", "hourMarks"]
+                    text: Tr.tr("Marcas das horas")
+                }
 
-            OptionToggle {
-                path: ["cookie", "constantlyRotate"]
-                text: Tr.tr("Girar constantemente")
-            }
+                OptionToggle {
+                    path: ["cookie", "useSineCookie"]
+                    text: Tr.tr("Bordas onduladas (senoide)")
+                }
 
-            OptionToggle {
-                path: ["cookie", "shadow"]
-                fallback: true
-                text: Tr.tr("Sombra")
-            }
+                OptionToggle {
+                    path: ["cookie", "constantlyRotate"]
+                    text: Tr.tr("Girar constantemente")
+                }
 
-            SliderRow {
-                last: true
-                Layout.fillWidth: true
-                enabled: root.opt(["cookie", "shadow"], true)
-                label: Tr.tr("Tamanho da sombra")
-                value: root.opt(["cookie", "shadowSize"], 8) / 32
-                valueLabel: Math.round(value * 32) + "px"
-                onMoved: v => root.setOption(["cookie", "shadowSize"], Math.round(v * 32))
+                OptionToggle {
+                    path: ["cookie", "shadow"]
+                    fallback: true
+                    text: Tr.tr("Sombra")
+                }
+
+                SliderRow {
+                    last: true
+                    Layout.fillWidth: true
+                    enabled: root.opt(["cookie", "shadow"], true)
+                    label: Tr.tr("Tamanho da sombra")
+                    value: root.opt(["cookie", "shadowSize"], 8) / 32
+                    valueLabel: Math.round(value * 32) + "px"
+                    onMoved: v => root.setOption(["cookie", "shadowSize"], Math.round(v * 32))
+                }
             }
         }
 
@@ -1079,210 +1093,217 @@ PageBase {
             visible: root.opt(["style"], "cookie") === "digital"
         }
 
-        ColumnLayout {
+        // Só monta as opções do estilo escolhido, e aos poucos (fica abaixo da dobra): montar
+        // os três de uma vez travava o clique na página por ~250 ms
+        Loader {
             Layout.fillWidth: true
-            spacing: Tokens.spacing.extraSmall / 2
-            visible: root.opt(["style"], "cookie") === "digital"
+            asynchronous: true
+            active: root.opt(["style"], "cookie") === "digital"
+            visible: active
 
-            OptionToggle {
-                first: true
-                path: ["digital", "showDate"]
-                fallback: true
-                text: Tr.tr("Mostrar data")
-            }
-
-            OptionToggle {
-                path: ["digital", "vertical"]
-                text: Tr.tr("Vertical")
-            }
-
-            OptionToggle {
-                path: ["digital", "animateChange"]
-                fallback: true
-                text: Tr.tr("Animar troca de números")
-            }
-
-            ColorModeRow {}
-
-            ColorSpecRow {
-                visible: root.opt(["digital", "colorMode"], "auto") === "solid"
-                path: ["digital", "solidColor"]
-                fallback: "primary@light"
-                label: Tr.tr("Cor")
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
+            sourceComponent: ColumnLayout {
                 spacing: Tokens.spacing.extraSmall / 2
-                visible: root.opt(["digital", "colorMode"], "auto") === "split"
+
+                OptionToggle {
+                    first: true
+                    path: ["digital", "showDate"]
+                    fallback: true
+                    text: Tr.tr("Mostrar data")
+                }
+
+                OptionToggle {
+                    path: ["digital", "vertical"]
+                    text: Tr.tr("Vertical")
+                }
+
+                OptionToggle {
+                    path: ["digital", "animateChange"]
+                    fallback: true
+                    text: Tr.tr("Animar troca de números")
+                }
+
+                ColorModeRow {}
 
                 ColorSpecRow {
-                    path: ["digital", "split", "hours"]
+                    visible: root.opt(["digital", "colorMode"], "auto") === "solid"
+                    path: ["digital", "solidColor"]
                     fallback: "primary@light"
-                    label: Tr.tr("Cor das horas")
-                }
-
-                ColorSpecRow {
-                    path: ["digital", "split", "minutes"]
-                    fallback: "tertiary@light"
-                    label: Tr.tr("Cor dos minutos")
-                }
-
-                ColorSpecRow {
-                    path: ["digital", "split", "date"]
-                    label: Tr.tr("Cor da data")
-                }
-
-                ColorSpecRow {
-                    path: ["digital", "split", "quote"]
-                    label: Tr.tr("Cor da frase")
-                }
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: Tokens.spacing.extraSmall / 2
-                visible: root.opt(["digital", "colorMode"], "auto") === "gradient"
-
-                ColorSpecRow {
-                    path: ["digital", "gradient", "from"]
-                    fallback: "primary@light"
-                    label: Tr.tr("Degradê: cor inicial")
-                }
-
-                ColorSpecRow {
-                    path: ["digital", "gradient", "to"]
-                    fallback: "tertiary@light"
-                    label: Tr.tr("Degradê: cor final")
-                }
-
-                OptionRow {
-                    path: ["digital", "gradient", "direction"]
-                    values: ["horizontal", "vertical", "diagonal"]
-                    labels: [Tr.tr("Horizontal"), Tr.tr("Vertical"), Tr.tr("Diagonal")]
-                    label: Tr.tr("Direção do degradê")
-                }
-            }
-
-            OptionRow {
-                path: ["digital", "font", "family"]
-                values: ["Google Sans Flex", "Nunito", "Rubik", "Space Grotesk", "JetBrainsMono Nerd Font", "Digital dream Fat"]
-                labels: [Tr.tr("Google Sans Flex"), Tr.tr("Nunito (arredondada)"), Tr.tr("Rubik"), Tr.tr("Space Grotesk"), Tr.tr("JetBrains Mono"), Tr.tr("Digital (LCD)")]
-                label: Tr.tr("Fonte")
-            }
-
-            OptionToggle {
-                path: ["digital", "font", "italic"]
-                text: Tr.tr("Itálico")
-            }
-
-            SliderRow {
-                Layout.fillWidth: true
-                label: Tr.tr("Tamanho da fonte")
-                value: (root.opt(["digital", "font", "size"], 90) - 40) / 160
-                valueLabel: Math.round(40 + value * 160) + "px"
-                onMoved: v => root.setOption(["digital", "font", "size"], Math.round(40 + v * 160))
-            }
-
-            SliderRow {
-                Layout.fillWidth: true
-                label: Tr.tr("Peso da fonte")
-                value: (root.opt(["digital", "font", "weight"], 350) - 100) / 800
-                valueLabel: Math.round(100 + value * 800)
-                onMoved: v => root.setOption(["digital", "font", "weight"], Math.round(100 + v * 800))
-            }
-
-            SliderRow {
-                Layout.fillWidth: true
-                visible: root.opt(["digital", "font", "family"], "Google Sans Flex").includes("Flex")
-                label: Tr.tr("Arredondamento")
-                value: root.opt(["digital", "font", "roundness"], 0) / 100
-                valueLabel: Math.round(value * 100) + "%"
-                onMoved: v => root.setOption(["digital", "font", "roundness"], Math.round(v * 100))
-            }
-
-            SliderRow {
-                Layout.fillWidth: true
-                visible: root.opt(["digital", "font", "family"], "Google Sans Flex").includes("Flex")
-                label: Tr.tr("Largura")
-                value: (root.opt(["digital", "font", "width"], 100) - 25) / 100
-                valueLabel: Math.round(25 + value * 100) + "%"
-                onMoved: v => root.setOption(["digital", "font", "width"], Math.round(25 + v * 100))
-            }
-
-            OptionRow {
-                last: root.opt(["digital", "shadowStyle"], "raised") === "none"
-                path: ["digital", "shadowStyle"]
-                values: ["raised", "soft", "outline", "none"]
-                labels: [Tr.tr("Dura"), Tr.tr("Suave (desfocada)"), Tr.tr("Contorno"), Tr.tr("Nenhuma")]
-                label: Tr.tr("Sombra")
-            }
-
-            ColumnLayout {
-                id: shadowOptions
-
-                readonly property string style: root.opt(["digital", "shadowStyle"], "raised")
-                readonly property bool hasOffset: style === "raised" || style === "soft"
-
-                Layout.fillWidth: true
-                spacing: Tokens.spacing.extraSmall / 2
-                visible: style !== "none"
-
-                ColorModeRow {
-                    path: ["digital", "shadowColorMode"]
-                    label: Tr.tr("Cor da sombra")
-                    customModes: ["custom"]
-                    customLabels: [Tr.tr("Personalizada")]
-                    customIcons: ["palette"]
-                }
-
-                ColorSpecRow {
-                    visible: root.opt(["digital", "shadowColorMode"], "auto") === "custom"
-                    path: ["digital", "shadowColor"]
-                    fallback: "#000000"
                     label: Tr.tr("Cor")
                 }
 
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: Tokens.spacing.extraSmall / 2
+                    visible: root.opt(["digital", "colorMode"], "auto") === "split"
+
+                    ColorSpecRow {
+                        path: ["digital", "split", "hours"]
+                        fallback: "primary@light"
+                        label: Tr.tr("Cor das horas")
+                    }
+
+                    ColorSpecRow {
+                        path: ["digital", "split", "minutes"]
+                        fallback: "tertiary@light"
+                        label: Tr.tr("Cor dos minutos")
+                    }
+
+                    ColorSpecRow {
+                        path: ["digital", "split", "date"]
+                        label: Tr.tr("Cor da data")
+                    }
+
+                    ColorSpecRow {
+                        path: ["digital", "split", "quote"]
+                        label: Tr.tr("Cor da frase")
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: Tokens.spacing.extraSmall / 2
+                    visible: root.opt(["digital", "colorMode"], "auto") === "gradient"
+
+                    ColorSpecRow {
+                        path: ["digital", "gradient", "from"]
+                        fallback: "primary@light"
+                        label: Tr.tr("Degradê: cor inicial")
+                    }
+
+                    ColorSpecRow {
+                        path: ["digital", "gradient", "to"]
+                        fallback: "tertiary@light"
+                        label: Tr.tr("Degradê: cor final")
+                    }
+
+                    OptionRow {
+                        path: ["digital", "gradient", "direction"]
+                        values: ["horizontal", "vertical", "diagonal"]
+                        labels: [Tr.tr("Horizontal"), Tr.tr("Vertical"), Tr.tr("Diagonal")]
+                        label: Tr.tr("Direção do degradê")
+                    }
+                }
+
+                OptionRow {
+                    path: ["digital", "font", "family"]
+                    values: ["Google Sans Flex", "Nunito", "Rubik", "Space Grotesk", "JetBrainsMono Nerd Font", "Digital dream Fat"]
+                    labels: [Tr.tr("Google Sans Flex"), Tr.tr("Nunito (arredondada)"), Tr.tr("Rubik"), Tr.tr("Space Grotesk"), Tr.tr("JetBrains Mono"), Tr.tr("Digital (LCD)")]
+                    label: Tr.tr("Fonte")
+                }
+
+                OptionToggle {
+                    path: ["digital", "font", "italic"]
+                    text: Tr.tr("Itálico")
+                }
+
                 SliderRow {
                     Layout.fillWidth: true
-                    label: Tr.tr("Intensidade")
-                    value: root.opt(["digital", "shadowOpacity"], 0.7)
+                    label: Tr.tr("Tamanho da fonte")
+                    value: (root.opt(["digital", "font", "size"], 90) - 40) / 160
+                    valueLabel: Math.round(40 + value * 160) + "px"
+                    onMoved: v => root.setOption(["digital", "font", "size"], Math.round(40 + v * 160))
+                }
+
+                SliderRow {
+                    Layout.fillWidth: true
+                    label: Tr.tr("Peso da fonte")
+                    value: (root.opt(["digital", "font", "weight"], 350) - 100) / 800
+                    valueLabel: Math.round(100 + value * 800)
+                    onMoved: v => root.setOption(["digital", "font", "weight"], Math.round(100 + v * 800))
+                }
+
+                SliderRow {
+                    Layout.fillWidth: true
+                    visible: root.opt(["digital", "font", "family"], "Google Sans Flex").includes("Flex")
+                    label: Tr.tr("Arredondamento")
+                    value: root.opt(["digital", "font", "roundness"], 0) / 100
                     valueLabel: Math.round(value * 100) + "%"
-                    onMoved: v => root.setOption(["digital", "shadowOpacity"], Math.round(v * 100) / 100)
+                    onMoved: v => root.setOption(["digital", "font", "roundness"], Math.round(v * 100))
                 }
 
                 SliderRow {
                     Layout.fillWidth: true
-                    visible: shadowOptions.hasOffset
-                    label: Tr.tr("Distância")
-                    value: root.opt(["digital", "shadowDistance"], 3) / 24
-                    valueLabel: Math.round(value * 24) + "px"
-                    onMoved: v => root.setOption(["digital", "shadowDistance"], Math.round(v * 24))
+                    visible: root.opt(["digital", "font", "family"], "Google Sans Flex").includes("Flex")
+                    label: Tr.tr("Largura")
+                    value: (root.opt(["digital", "font", "width"], 100) - 25) / 100
+                    valueLabel: Math.round(25 + value * 100) + "%"
+                    onMoved: v => root.setOption(["digital", "font", "width"], Math.round(25 + v * 100))
                 }
 
-                DirectionRow {
-                    visible: shadowOptions.hasOffset
-                    path: ["digital", "shadowAngle"]
-                    label: Tr.tr("Direção da sombra")
+                OptionRow {
+                    last: root.opt(["digital", "shadowStyle"], "raised") === "none"
+                    path: ["digital", "shadowStyle"]
+                    values: ["raised", "soft", "outline", "none"]
+                    labels: [Tr.tr("Dura"), Tr.tr("Suave (desfocada)"), Tr.tr("Contorno"), Tr.tr("Nenhuma")]
+                    label: Tr.tr("Sombra")
                 }
 
-                SliderRow {
+                ColumnLayout {
+                    id: shadowOptions
+
+                    readonly property string style: root.opt(["digital", "shadowStyle"], "raised")
+                    readonly property bool hasOffset: style === "raised" || style === "soft"
+
                     Layout.fillWidth: true
-                    visible: shadowOptions.style === "soft"
-                    label: Tr.tr("Desfoque")
-                    value: root.opt(["digital", "shadowSize"], 12) / 32
-                    valueLabel: Math.round(value * 32) + "px"
-                    onMoved: v => root.setOption(["digital", "shadowSize"], Math.round(v * 32))
-                }
+                    spacing: Tokens.spacing.extraSmall / 2
+                    visible: style !== "none"
 
-                SliderRow {
-                    last: true
-                    Layout.fillWidth: true
-                    visible: shadowOptions.style === "soft"
-                    label: Tr.tr("Espalhamento")
-                    value: root.opt(["digital", "shadowSpread"], 0)
-                    valueLabel: Math.round(value * 100) + "%"
-                    onMoved: v => root.setOption(["digital", "shadowSpread"], Math.round(v * 100) / 100)
+                    ColorModeRow {
+                        path: ["digital", "shadowColorMode"]
+                        label: Tr.tr("Cor da sombra")
+                        customModes: ["custom"]
+                        customLabels: [Tr.tr("Personalizada")]
+                        customIcons: ["palette"]
+                    }
+
+                    ColorSpecRow {
+                        visible: root.opt(["digital", "shadowColorMode"], "auto") === "custom"
+                        path: ["digital", "shadowColor"]
+                        fallback: "#000000"
+                        label: Tr.tr("Cor")
+                    }
+
+                    SliderRow {
+                        Layout.fillWidth: true
+                        label: Tr.tr("Intensidade")
+                        value: root.opt(["digital", "shadowOpacity"], 0.7)
+                        valueLabel: Math.round(value * 100) + "%"
+                        onMoved: v => root.setOption(["digital", "shadowOpacity"], Math.round(v * 100) / 100)
+                    }
+
+                    SliderRow {
+                        Layout.fillWidth: true
+                        visible: shadowOptions.hasOffset
+                        label: Tr.tr("Distância")
+                        value: root.opt(["digital", "shadowDistance"], 3) / 24
+                        valueLabel: Math.round(value * 24) + "px"
+                        onMoved: v => root.setOption(["digital", "shadowDistance"], Math.round(v * 24))
+                    }
+
+                    DirectionRow {
+                        visible: shadowOptions.hasOffset
+                        path: ["digital", "shadowAngle"]
+                        label: Tr.tr("Direção da sombra")
+                    }
+
+                    SliderRow {
+                        Layout.fillWidth: true
+                        visible: shadowOptions.style === "soft"
+                        label: Tr.tr("Desfoque")
+                        value: root.opt(["digital", "shadowSize"], 12) / 32
+                        valueLabel: Math.round(value * 32) + "px"
+                        onMoved: v => root.setOption(["digital", "shadowSize"], Math.round(v * 32))
+                    }
+
+                    SliderRow {
+                        last: true
+                        Layout.fillWidth: true
+                        visible: shadowOptions.style === "soft"
+                        label: Tr.tr("Espalhamento")
+                        value: root.opt(["digital", "shadowSpread"], 0)
+                        valueLabel: Math.round(value * 100) + "%"
+                        onMoved: v => root.setOption(["digital", "shadowSpread"], Math.round(v * 100) / 100)
+                    }
                 }
             }
         }

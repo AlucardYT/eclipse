@@ -56,25 +56,40 @@ ConnectedRect {
                     elide: Text.ElideRight
                 }
 
-                IconButton {
-                    icon: "delete"
-                    type: IconButton.Text
-                    font: Tokens.font.icon.small
-                    visible: root.showDelete
-                    onClicked: root.deleted()
+                Loader {
+                    active: root.showDelete
+                    visible: active
+                    Layout.alignment: Qt.AlignVCenter
+                    sourceComponent: IconButton {
+                        icon: "delete"
+                        type: IconButton.Text
+                        font: Tokens.font.icon.small
+                        onClicked: root.deleted()
+                    }
                 }
 
-                IconButton {
-                    icon: "restart_alt"
-                    type: IconButton.Text
-                    font: Tokens.font.icon.small
-                    visible: root.showReset
-                    onClicked: root.reset()
+                Loader {
+                    active: root.showReset
+                    visible: active
+                    Layout.alignment: Qt.AlignVCenter
+                    sourceComponent: IconButton {
+                        icon: "restart_alt"
+                        type: IconButton.Text
+                        font: Tokens.font.icon.small
+                        onClicked: root.reset()
+                    }
                 }
 
-                PerMonitorStatusChip {
-                    configNode: root.configNode
-                    propertyName: root.propertyName
+                // Botões raros só são criados quando precisam (cada IconButton custa ~0.6 ms,
+                // e páginas com dezenas de linhas travavam o clique)
+                Loader {
+                    active: !!root.configNode && root.propertyName !== ""
+                    visible: active && !!item && item.visible
+                    Layout.alignment: Qt.AlignVCenter
+                    sourceComponent: PerMonitorStatusChip {
+                        configNode: root.configNode
+                        propertyName: root.propertyName
+                    }
                 }
 
                 Item {

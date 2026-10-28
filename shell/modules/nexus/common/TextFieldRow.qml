@@ -64,9 +64,16 @@ ConnectedRect {
                     elide: Text.ElideRight
                 }
 
-                PerMonitorStatusChip {
-                    configNode: root.configNode
-                    propertyName: root.propertyName
+                // Botões raros só são criados quando precisam (cada IconButton custa ~0.6 ms,
+                // e páginas com dezenas de linhas travavam o clique)
+                Loader {
+                    active: !!root.configNode && root.propertyName !== ""
+                    visible: active && !!item && item.visible
+                    Layout.alignment: Qt.AlignVCenter
+                    sourceComponent: PerMonitorStatusChip {
+                        configNode: root.configNode
+                        propertyName: root.propertyName
+                    }
                 }
 
                 Item {

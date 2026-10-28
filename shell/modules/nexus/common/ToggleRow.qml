@@ -52,7 +52,9 @@ StyledSwitch {
         anchors.leftMargin: root.horizontalPadding
         anchors.rightMargin: Tokens.spacing.medium
 
-        implicitWidth: column.implicitWidth
+        // Largura natural dos textos, não a da Column: a Column depende da largura dada
+        // (maximumWidth do rótulo) e isso fazia loop de polish com a página montando aos poucos
+        implicitWidth: Math.max(label.implicitWidth, subtextLabel.implicitWidth)
         implicitHeight: column.implicitHeight
 
         Column {
@@ -75,18 +77,29 @@ StyledSwitch {
                     Layout.maximumWidth: parent.width - (delBtn.visible ? delBtn.implicitWidth + parent.spacing : 0)
                 }
 
-                IconButton {
+                Loader {
                     id: delBtn
-                    icon: "delete"
-                    type: IconButton.Text
-                    font: Tokens.font.icon.small
-                    visible: root.showDelete
-                    onClicked: root.deleted()
+                    active: root.showDelete
+                    visible: active
+                    Layout.alignment: Qt.AlignVCenter
+                    sourceComponent: IconButton {
+                        icon: "delete"
+                        type: IconButton.Text
+                        font: Tokens.font.icon.small
+                        onClicked: root.deleted()
+                    }
                 }
 
-                PerMonitorStatusChip {
-                    configNode: root.configNode
-                    propertyName: root.propertyName
+                // Botões raros só são criados quando precisam (cada IconButton custa ~0.6 ms,
+                // e páginas com dezenas de linhas travavam o clique)
+                Loader {
+                    active: !!root.configNode && root.propertyName !== ""
+                    visible: active && !!item && item.visible
+                    Layout.alignment: Qt.AlignVCenter
+                    sourceComponent: PerMonitorStatusChip {
+                        configNode: root.configNode
+                        propertyName: root.propertyName
+                    }
                 }
 
                 Item {
@@ -95,6 +108,8 @@ StyledSwitch {
             }
 
             StyledText {
+                id: subtextLabel
+
                 anchors.left: parent.left
                 anchors.right: parent.right
 
