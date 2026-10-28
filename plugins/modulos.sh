@@ -17,7 +17,7 @@ declare -A MOD_DESC MOD_PADRAO MOD_HOME MOD_ETC MOD_PACOTES MOD_SERVICOS MOD_EXT
 MOD_DESC[shell]="Shell Caelestia modificado (lock 2D, Nexus, dock, gravação, OSD por app, teclado de emojis)"
 MOD_PADRAO[shell]=on
 MOD_HOME[shell]=".config/caelestia/shell.json .config/caelestia/i18n.json .config/caelestia/extras.json .config/caelestia/dock.json .config/caelestia/cli.json .config/caelestia/hypr-user.lua .config/caelestia/hypr-vars.lua .config/caelestia/end4-binddesc.lua .local/bin/caelestia-sync .local/bin/caelestia-we-capas .local/share/applications/caelestia-nexus.desktop"
-MOD_PACOTES[shell]="wtype gamescope ffmpeg python-pillow"
+MOD_PACOTES[shell]="wtype gamescope ffmpeg python-pillow python-numpy"
 MOD_EXTRA[shell]="clona AlucardYT/caelestia-shell em ~/.config/quickshell/caelestia (branches main + upstream)"
 
 MOD_DESC[update]="Caelestia Update: app pra ver e adicionar commits novos do Midnight e do GitHub do Alucard no shell"

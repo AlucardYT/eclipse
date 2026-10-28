@@ -23,8 +23,7 @@
     ],
     "cheatsheetCommands": true,
     "cheatsheetFit": true,
-    "cheatsheetHidden": [
-    ],
+    "cheatsheetHidden": [],
     "dashElo": true,
     "eloBattery": true,
     "eloMaxNotifs": 4,
@@ -44,5 +43,7 @@
     "mediaVisualiser": true,
     "mediaVisualiserBars": 28,
     "mediaWavyProgress": true,
-    "modernSounds": true
+    "modernSounds": true,
+    "wallBeat": true,
+    "wallBeatApps": []
 }
