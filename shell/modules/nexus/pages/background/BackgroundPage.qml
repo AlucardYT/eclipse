@@ -1,5 +1,6 @@
 import QtQuick.Layouts
 import Caelestia.Config
+import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
@@ -32,11 +33,18 @@ PageBase {
         }
 
         NavRow {
-            last: true
             icon: "equalizer"
             text: Tr.tr("Visualizador no plano de fundo")
             subtext: root.targetConfig.background.visualiser.enabled ? Tr.tr("Ativado") : Tr.tr("Desativado")
             onClicked: root.nState.openSubPage(3)
+        }
+
+        NavRow {
+            last: true
+            icon: "graphic_eq"
+            text: Tr.tr("Wallpaper no ritmo")
+            subtext: ShellExtras.wallBeat ? Tr.tr("Ativado") : Tr.tr("Desativado")
+            onClicked: root.nState.openSubPage(5)
         }
 
     }

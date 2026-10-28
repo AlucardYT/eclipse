@@ -68,6 +68,9 @@ QtObject {
                 Component {
                     End4ClockPage {}
                 }
+                Component {
+                    WallpaperBeatPage {}
+                }
             }
         },
         Component {

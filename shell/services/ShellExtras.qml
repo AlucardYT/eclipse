@@ -42,6 +42,13 @@ Singleton {
     property alias mediaLyricGlow: adapter.mediaLyricGlow
     property alias mediaShowLyrics: adapter.mediaShowLyrics
     property alias mediaFullTitle: adapter.mediaFullTitle
+    // Wallpaper no ritmo (services/WallBeat.qml): modo pulsar | balancar | ambos;
+    // wallBeatApps vazio = som de todos os apps
+    property alias wallBeat: adapter.wallBeat
+    property alias wallBeatMode: adapter.wallBeatMode
+    property alias wallBeatIntensity: adapter.wallBeatIntensity
+    property alias wallBeatOnlyPlaying: adapter.wallBeatOnlyPlaying
+    property alias wallBeatApps: adapter.wallBeatApps
     // Clima: previsão por hora começa recolhida
     // Não salvo: segura o wallpaper escondido no começo da sessão até o Lock decidir
     // se é o primeiro boot, pra ele não aparecer antes da intro
@@ -90,6 +97,11 @@ Singleton {
             property bool mediaLyricGlow: false
             property bool mediaShowLyrics: true
             property bool mediaFullTitle: false
+            property bool wallBeat: false
+            property string wallBeatMode: "ambos"
+            property real wallBeatIntensity: 1.0
+            property bool wallBeatOnlyPlaying: true
+            property var wallBeatApps: []
         }
     }
 }

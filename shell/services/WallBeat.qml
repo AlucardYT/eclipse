@@ -1,0 +1,132 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Services.Pipewire
+import qs.services
+
+// Wallpaper no ritmo: assets/scripts/wallbeat.py lê o grave (da saída inteira ou só
+// dos apps escolhidos) e aqui vira zoom/balanço, aplicado no Loader do wallpaper em
+// modules/background/Background.qml. Cenas do WE ficam de fora (outro processo).
+Singleton {
+    id: root
+
+    readonly property bool pulseOn: ShellExtras.wallBeatMode !== "balancar"
+    readonly property bool shakeOn: ShellExtras.wallBeatMode !== "pulsar"
+    readonly property real intensity: ShellExtras.wallBeatIntensity
+
+    // Um alvo (object.serial) por stream dos apps escolhidos
+    readonly property var targets: {
+        const apps = ShellExtras.wallBeatApps ?? [];
+        if (!apps.length)
+            return [];
+        const out = [];
+        for (const node of Audio.streams) {
+            const props = node?.properties ?? {};
+            if (!node?.audio || props["media.class"] !== "Stream/Output/Audio")
+                continue;
+            if (apps.includes(props["application.name"] || node.name || ""))
+                out.push(String(props["object.serial"] ?? node.id));
+        }
+        return out;
+    }
+    // Audio.streams muda toda hora (array novo, mesmo conteúdo): só reinicia se a lista mudar de fato
+    readonly property string targetKey: targets.join(" ")
+    readonly property bool filtered: (ShellExtras.wallBeatApps ?? []).length > 0
+
+    readonly property bool active: ShellExtras.wallBeat && !GameMode.enabled && (filtered ? targets.length > 0 : (!ShellExtras.wallBeatOnlyPlaying || (Players.active?.isPlaying ?? false)))
+
+    // Saída (identidade quando parado)
+    property real zoom: 1
+    property real dx: 0
+    property real dy: 0
+    property real rot: 0
+
+    // Estado interno
+    property real target: 0
+    property real env: 0
+    property real kick: 0
+    property real amount: 0 // 0..1, liga/desliga suave
+    property real px: 0
+    property real py: 0
+    property real pr: 0
+    property real vx: 0
+    property real vy: 0
+    property real vr: 0
+    readonly property bool settled: !active && amount < 0.001
+
+    function beat(): void {
+        kick = 1;
+        const a = Math.random() * Math.PI * 2;
+        vx += Math.cos(a) * 12;
+        vy += Math.sin(a) * 12;
+        vr += (Math.random() < 0.5 ? -1 : 1) * 12;
+    }
+
+    function restart(): void {
+        proc.running = false;
+        if (active)
+            restartTimer.restart();
+    }
+
+    onTargetKeyChanged: restart()
+    onActiveChanged: {
+        if (!active)
+            target = 0;
+        restart();
+    }
+
+    Timer {
+        id: restartTimer
+
+        interval: 200
+        onTriggered: proc.running = root.active
+    }
+
+    Process {
+        id: proc
+
+        command: ["python3", Quickshell.shellDir + "/assets/scripts/wallbeat.py", ...root.targets]
+        stdout: SplitParser {
+            onRead: data => {
+                const parts = data.split(" ");
+                root.target = parseFloat(parts[0]) || 0;
+                if (parts[1] === "1")
+                    root.beat();
+            }
+        }
+    }
+
+    FrameAnimation {
+        running: !root.settled
+        onTriggered: {
+            const dt = Math.min(frameTime, 0.05);
+            const k = root.intensity;
+
+            root.amount += ((root.active ? 1 : 0) - root.amount) * (1 - Math.exp(-dt * 4));
+            const t = root.active ? root.target : 0;
+            root.env += (t - root.env) * (1 - Math.exp(-dt * (t > root.env ? 30 : 7)));
+            root.kick *= Math.exp(-dt * 7);
+
+            // Mola amortecida pro balanço (volta ao centro sozinha)
+            const stiff = 160, damp = 11;
+            root.vx += (-stiff * root.px - damp * root.vx) * dt;
+            root.vy += (-stiff * root.py - damp * root.vy) * dt;
+            root.vr += (-stiff * root.pr - damp * root.vr) * dt;
+            root.px = Math.max(-1, Math.min(1, root.px + root.vx * dt));
+            root.py = Math.max(-1, Math.min(1, root.py + root.vy * dt));
+            root.pr = Math.max(-1, Math.min(1, root.pr + root.vr * dt));
+
+            const a = root.amount;
+            const shake = root.shakeOn ? a * k : 0;
+            // Folga pra tremida e rotação não mostrarem a borda
+            const overscan = shake * 0.04;
+            const pulse = root.pulseOn ? a * k * (0.012 * root.env + 0.035 * root.kick) : 0;
+            root.zoom = 1 + overscan + pulse;
+            root.dx = root.px * 10 * shake;
+            root.dy = root.py * 10 * shake;
+            root.rot = root.pr * 0.4 * shake;
+        }
+    }
+}

@@ -63,6 +63,26 @@ Variants {
                 // aparece por transparência por cima do WE
                 layer.enabled: opacity > 0 && opacity < 1
 
+                // Wallpaper no ritmo (services/WallBeat.qml); cena do WE não mexe
+                readonly property bool beatOn: !(item && item.weActive)
+                transform: [
+                    Scale {
+                        origin.x: wallpaper.width / 2
+                        origin.y: wallpaper.height / 2
+                        xScale: wallpaper.beatOn ? WallBeat.zoom : 1
+                        yScale: wallpaper.beatOn ? WallBeat.zoom : 1
+                    },
+                    Rotation {
+                        origin.x: wallpaper.width / 2
+                        origin.y: wallpaper.height / 2
+                        angle: wallpaper.beatOn ? WallBeat.rot : 0
+                    },
+                    Translate {
+                        x: wallpaper.beatOn ? WallBeat.dx : 0
+                        y: wallpaper.beatOn ? WallBeat.dy : 0
+                    }
+                ]
+
                 Behavior on opacity {
                     NumberAnimation {
                         duration: wallpaper.uncover ? 700 : 220
