@@ -43,7 +43,8 @@ QtObject {
                     result.push({
                         id: parseInt(match[1]),
                         preview: match[2],
-                        isImage: /^\[\[ binary data \d+ KiB png \d+x\d+ \]\]/.test(match[2])
+                        // imagens de 1 MiB+ vêm como "MiB" e não eram reconhecidas (aparecia o texto)
+                        isImage: /^\[\[ binary data [\d.]+ (?:B|KiB|MiB|GiB) (?:png|jpe?g|webp|bmp|gif) \d+x\d+ \]\]/.test(match[2])
                     });
                 }
 

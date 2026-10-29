@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import Caelestia
 import Caelestia.Config
+import qs.utils
 
 QtObject {
     id: root
@@ -15,7 +16,8 @@ QtObject {
 
     property Process reader: Process {
         running: false
-        command: ["cat", "/usr/lib/python3.14/site-packages/caelestia/data/emojis.txt"]
+        // qualquer versão do Python (o caminho fixo em python3.14 quebrava na próxima atualização)
+        command: ["sh", "-c", "cat /usr/lib/python3*/site-packages/caelestia/data/emojis.txt 2>/dev/null"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const result = [];
@@ -42,23 +44,9 @@ QtObject {
         }
     }
 
-    property Process freqReader: Process {
-        running: false
-        command: ["test", "-f", Paths.config + "emoji-frequencies.json", "&&", "cat", Paths.config + "emoji-frequencies.json", "||", "echo", "{}"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    root.frequencies = JSON.parse(text) || {};
-                } catch (e) {
-                    root.frequencies = {};
-                }
-            }
-        }
-    }
-
-    property Process freqWriter: Process {
-        running: false
-    }
+    // Frequência de uso em ~/.local/state/caelestia/emoji-frequencies.json. Antes era um
+    // Process com "&&"/">" como argumentos (sem shell) e Paths sem import: nunca funcionou.
+    readonly property string freqPath: `${Paths.state}/emoji-frequencies.json`
 
     function reload(): void {
         if (_loaded)
@@ -68,12 +56,16 @@ QtObject {
     }
 
     function loadFrequencies(): void {
-        freqReader.running = true;
+        try {
+            frequencies = CUtils.fileExists(freqPath) ? (JSON.parse(CUtils.readFile(freqPath)) || {}) : {};
+        } catch (e) {
+            frequencies = {};
+        }
     }
 
     function saveFrequencies(): void {
-        freqWriter.arguments = ["-echo", JSON.stringify(frequencies), ">", Paths.config + "emoji-frequencies.json"];
-        freqWriter.running = true;
+        CUtils.mkdirp(Paths.state);
+        CUtils.writeFile(freqPath, JSON.stringify(frequencies));
     }
 
     function recordUsage(char: string): void {
