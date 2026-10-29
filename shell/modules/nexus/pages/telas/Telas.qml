@@ -130,7 +130,8 @@ Singleton {
             y: m.y,
             scale: Math.round(m.scale * 1000) / 1000,
             transform: m.transform % 4,
-            vrr: saved.vrr ?? -1,
+            // durante o "Manter/Reverter" o Hyprland não informa o modo de VRR: vale o que foi aplicado
+            vrr: (root.pending ? root.draft[m.name]?.vrr : undefined) ?? saved.vrr ?? -1,
             disabled: m.disabled,
             mirror: m.mirrorOf && m.mirrorOf !== "none" ? m.mirrorOf : ""
         };
