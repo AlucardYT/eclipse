@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Caelestia
 import qs.services
 import qs.utils
 
@@ -154,15 +155,31 @@ Singleton {
         }
     }
 
-    // Slow background poll so recordings started from a keybind still show the
-    // edge record bar while nothing else holds a ref
+    // Gravação iniciada por atalho (fora da shell) ainda precisa mostrar a barra de
+    // gravação. O `caelestia record` grava sempre em record/recording.mp4 e move o
+    // arquivo ao parar, então basta ver se ele existe (um stat, sem processo) e só
+    // confirmar com o pgrep quando isso muda. Antes era um pgrep a cada 2 s, sempre.
+    readonly property string recordingFile: `${Paths.state}/record/recording.mp4`
+    property bool fileSeen: false
+
     Timer {
         interval: 2000
         running: root.refCount === 0
         repeat: true
 
-        onTriggered: checkProc.running = true
+        onTriggered: {
+            const seen = CUtils.fileExists(root.recordingFile);
+            if (seen !== root.fileSeen) {
+                root.fileSeen = seen;
+                checkProc.running = true;
+            }
+        }
     }
+
+    // Contagem do tempo gravado precisa do relógio em segundos (Time.refCount)
+    readonly property bool countingTime: props.running && !props.paused
+    onCountingTimeChanged: Time.refCount += countingTime ? 1 : -1
+    Component.onCompleted: if (countingTime) Time.refCount++
 
     Connections {
         enabled: props.running && !props.paused
