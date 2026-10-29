@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import Caelestia
-import Caelestia.Config
+import Eclipse
+import Eclipse.Config
 import qs.components
 import qs.components.containers
 import qs.components.controls
@@ -11,7 +11,7 @@ import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
-// Editor do ~/.config/caelestia/hypr-user.lua. Antes de salvar confere a sintaxe com luac
+// Editor do ~/.config/eclipse/hypr-user.lua. Antes de salvar confere a sintaxe com luac
 // (o Hyprland ignora o arquivo inteiro em silêncio se o Lua quebrar); depois recarrega
 // o Hyprland e, se ele reclamar, deixa voltar pra versão anterior.
 PageBase {
@@ -21,7 +21,7 @@ PageBase {
     isSubPage: true
     scrollable: false
 
-    readonly property string configPath: Quickshell.env("HOME") + "/.config/caelestia/hypr-user.lua"
+    readonly property string configPath: Quickshell.env("HOME") + "/.config/eclipse/hypr-user.lua"
     readonly property string backupPath: configPath + ".bak-nexus"
     readonly property string checkPath: Quickshell.env("XDG_RUNTIME_DIR") + "/nexus-hypr-user-check.lua"
     property string pending: ""
@@ -131,7 +131,7 @@ PageBase {
 
                 StyledText {
                     width: parent.width
-                    text: "~/.config/caelestia/hypr-user.lua"
+                    text: "~/.config/eclipse/hypr-user.lua"
                     color: Colours.palette.m3outline
                     font: Tokens.font.label.small
                     elide: Text.ElideRight

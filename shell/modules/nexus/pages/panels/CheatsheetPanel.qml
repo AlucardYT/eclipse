@@ -2,14 +2,14 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Caelestia.Config
+import Eclipse.Config
 import qs.services
 import qs.modules.nexus.common
 import qs.modules.cheatsheet
 import qs.i18n
 
-// Cheatsheet de atalhos (Super + /). As opções ficam em ~/.config/caelestia/extras.json
-// (ver services/ShellExtras.qml); as descrições dos atalhos, em ~/.config/caelestia/end4-binddesc.lua.
+// Cheatsheet de atalhos (Super + /). As opções ficam em ~/.config/eclipse/extras.json
+// (ver services/ShellExtras.qml); as descrições dos atalhos, em ~/.config/eclipse/end4-binddesc.lua.
 PageBase {
     id: root
 

@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.modules.nexus.common
@@ -19,15 +19,15 @@ PageBase {
 
     function saveToken(token) {
         if (!token) {
-            Quickshell.execDetached(["secret-tool", "clear", "service", "caelestia-shell", "account", "github"]);
+            Quickshell.execDetached(["secret-tool", "clear", "service", "eclipse-shell", "account", "github"]);
         } else {
-            Quickshell.execDetached(["bash", "-c", "secret-tool store --label=\"Caelestia GitHub Token\" service caelestia-shell account github <<< \"$1\"", "--", token]);
+            Quickshell.execDetached(["bash", "-c", "secret-tool store --label=\"Eclipse GitHub Token\" service eclipse-shell account github <<< \"$1\"", "--", token]);
         }
     }
 
     property Process readTokenProc: Process {
         id: readTokenProc
-        command: ["secret-tool", "lookup", "service", "caelestia-shell", "account", "github"]
+        command: ["secret-tool", "lookup", "service", "eclipse-shell", "account", "github"]
         stdout: StdioCollector {
             onStreamFinished: {
                 tokenInput.text = text.trim();

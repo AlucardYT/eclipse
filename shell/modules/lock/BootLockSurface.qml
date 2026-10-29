@@ -8,8 +8,8 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import M3Shapes
-import Caelestia.Config
-import Caelestia.Services
+import Eclipse.Config
+import Eclipse.Services
 import qs.components
 import qs.components.effects
 import qs.components.images
@@ -695,7 +695,7 @@ WlSessionLockSurface {
                     Loader {
                         Layout.preferredWidth: 26 * root.sc
                         Layout.preferredHeight: 26 * root.sc
-                        sourceComponent: SysInfo.isDefaultLogo ? caelestiaLogo : distroLogo
+                        sourceComponent: SysInfo.isDefaultLogo ? eclipseLogo : distroLogo
                     }
 
                     StyledText {
@@ -1129,7 +1129,7 @@ WlSessionLockSurface {
     }
 
     Component {
-        id: caelestiaLogo
+        id: eclipseLogo
 
         Logo {
             topColour: root.cAccent

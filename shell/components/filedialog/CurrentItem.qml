@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
-import Caelestia.Config
-import Caelestia.I18n
+import Eclipse.Config
+import Eclipse.I18n
 import qs.components
 import qs.services
 import qs.i18n

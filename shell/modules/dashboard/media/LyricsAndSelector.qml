@@ -2,12 +2,12 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Mpris
-import Caelestia.Config
-import Caelestia.I18n
+import Eclipse.Config
+import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
-import Caelestia.Services
+import Eclipse.Services
 import QtQuick.Effects
 import qs.utils
 import "../dash" as DashTab

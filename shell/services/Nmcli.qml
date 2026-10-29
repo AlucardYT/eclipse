@@ -4,7 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Caelestia.I18n
+import Eclipse.I18n
 import qs.i18n
 
 Singleton {
@@ -1726,7 +1726,7 @@ Singleton {
     LoggingCategory {
         id: lc
 
-        name: "caelestia.qml.services.nmcli"
+        name: "eclipse.qml.services.nmcli"
         defaultLogLevel: LoggingCategory.Info
     }
 

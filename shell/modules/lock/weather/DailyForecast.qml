@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
-import Caelestia
-import Caelestia.Config
+import Eclipse
+import Eclipse.Config
 import qs.components
 import qs.services
 import qs.i18n

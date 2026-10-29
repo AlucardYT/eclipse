@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import "./tailscale"
 import QtQuick
 import QtQuick.Layouts
-import Caelestia.Config
-import Caelestia.I18n
+import Eclipse.Config
+import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.components.effects

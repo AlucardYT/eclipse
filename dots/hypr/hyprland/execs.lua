@@ -26,11 +26,11 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("mpris-proxy")
 
     -- Start shell
-    hl.exec_cmd("caelestia shell -d")
+    hl.exec_cmd("eclipse shell -d")
 
     -- Autologin: lock the session right away (password required).
     -- Login pelo SDDM já pediu a senha: não bloqueia de novo.
-    hl.exec_cmd("sleep 2 && [ \"$(loginctl show-session \"$XDG_SESSION_ID\" -p Service --value)\" != sddm ] && caelestia shell lock lock")
+    hl.exec_cmd("sleep 2 && [ \"$(loginctl show-session \"$XDG_SESSION_ID\" -p Service --value)\" != sddm ] && eclipse shell lock lock")
 end)
 
 -- Resizer listeners

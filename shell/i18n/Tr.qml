@@ -4,11 +4,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Tradutor do shell. Substitui o Tr do plugin (Caelestia.I18n), que só lê catálogos .mo embutidos
+// Tradutor do shell. Substitui o Tr do plugin (Eclipse.I18n), que só lê catálogos .mo embutidos
 // no .so do pacote. Os textos do código já são em português (idioma-fonte); os outros idiomas vêm de
 // i18n/<idioma>.json, gerado por utils/scripts/i18n-extrair.py. Mesma API do plugin, então basta
-// `import qs.i18n` depois do `import Caelestia.I18n` (o último import ganha).
-// Idioma e região ficam em ~/.config/caelestia/i18n.json (vazio = automático pelo sistema).
+// `import qs.i18n` depois do `import Eclipse.I18n` (o último import ganha).
+// Idioma e região ficam em ~/.config/eclipse/i18n.json (vazio = automático pelo sistema).
 Singleton {
     id: root
 
@@ -154,7 +154,7 @@ Singleton {
     }
 
     FileView {
-        path: `${Quickshell.env("HOME")}/.config/caelestia/i18n.json`
+        path: `${Quickshell.env("HOME")}/.config/eclipse/i18n.json`
         blockLoading: true
         watchChanges: true
         printErrors: false

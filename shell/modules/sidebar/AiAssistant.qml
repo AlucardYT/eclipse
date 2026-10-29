@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import QtQuick.Controls
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.components.containers
 import qs.components.controls
@@ -14,7 +14,7 @@ import qs.utils
 import Quickshell
 import Quickshell.Io
 import M3Shapes
-import Caelestia.Blobs
+import Eclipse.Blobs
 import qs.i18n
 
 Item {
@@ -1115,7 +1115,7 @@ Item {
 
     function startClaudeCli(onEvent, refresh, stopReason, contentText, appendNote) {
         var useWeb = GlobalConfig.ai.enableCelestialMode === true;
-        var sys = "You are a helpful AI assistant integrated into the user's Linux desktop (Caelestia shell sidebar). " +
+        var sys = "You are a helpful AI assistant integrated into the user's Linux desktop (Eclipse shell sidebar). " +
                   "Answer in the user's language. Earlier turns of this chat, if any, are inside <conversation_history>; " +
                   "the text after it is the user's latest message.";
         if (useWeb)
@@ -1555,7 +1555,7 @@ Item {
                                     var toolName = calls[t].name;
                                     var args = calls[t].args;
                                     
-                                    if (toolName === "web_search" || toolName === "read_webpage" || toolName === "open_app" || toolName === "get_weather" || toolName === "caelestia_command") {
+                                    if (toolName === "web_search" || toolName === "read_webpage" || toolName === "open_app" || toolName === "get_weather" || toolName === "eclipse_command") {
                                         runningToolsCount++;
                                     }
                                     
@@ -1584,11 +1584,11 @@ Item {
                                         currentActionText = "Checking weather...";
                                         var loc = args.location;
                                         runAgentCommand('curl -s "wttr.in/' + loc.replace(new RegExp("\"", "g"), '\"') + '?0T"', "exec_" + toolName);
-                                    } else if (toolName === "caelestia_command") {
-                                        currentActionText = "Running caelestia...";
+                                    } else if (toolName === "eclipse_command") {
+                                        currentActionText = "Running eclipse...";
                                         var subcmd = args.subcommand || "";
                                         var subargs = args.args || "";
-                                        var cmd = "caelestia " + subcmd;
+                                        var cmd = "eclipse " + subcmd;
                                         if (subargs) cmd += " " + subargs;
                                         runAgentCommand(cmd, "exec_" + toolName);
                                     }
@@ -1817,8 +1817,8 @@ Item {
                 {
                     "type": "function",
                     "function": {
-                        "name": "caelestia_command",
-                        "description": "Execute a caelestia CLI command to manage the system. Valid subcommands: shell, toggle, scheme, search, screenshot, record, clipboard, emoji, wallpaper, resizer, install, update.",
+                        "name": "eclipse_command",
+                        "description": "Execute a eclipse CLI command to manage the system. Valid subcommands: shell, toggle, scheme, search, screenshot, record, clipboard, emoji, wallpaper, resizer, install, update.",
                         "parameters": {
                             "type": "object",
                             "properties": {

@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
-import Caelestia
-import Caelestia.Blobs
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.Services
+import Eclipse
+import Eclipse.Blobs
+import Eclipse.Config
+import Eclipse.I18n
+import Eclipse.Services
 import qs.components
 import qs.services
 import "../../../components/controls"

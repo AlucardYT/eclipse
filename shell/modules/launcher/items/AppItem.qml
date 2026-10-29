@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Widgets
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.components.containers
 import qs.components.effects

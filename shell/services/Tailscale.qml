@@ -3,8 +3,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Caelestia
-import Caelestia.I18n
+import Eclipse
+import Eclipse.I18n
 import qs.services
 import qs.i18n
 
@@ -346,7 +346,7 @@ Singleton {
     }
 
     FileView {
-        path: `${Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"}/caelestia/tailscale.json`
+        path: `${Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"}/eclipse/tailscale.json`
         watchChanges: true
         printErrors: false
         onFileChanged: reload()

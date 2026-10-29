@@ -4,9 +4,9 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import M3Shapes
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.Services
+import Eclipse.Config
+import Eclipse.I18n
+import Eclipse.Services
 import qs.components
 import qs.components.controls
 import qs.components.effects

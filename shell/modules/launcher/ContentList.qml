@@ -3,9 +3,9 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import Quickshell
-import Caelestia
-import Caelestia.Config
-import Caelestia.I18n
+import Eclipse
+import Eclipse.Config
+import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
@@ -632,7 +632,7 @@ Item {
                     if (root.state === "keybinds")
                         return Tr.tr("Nenhum atalho corresponde à busca");
                     if (root.state === "animations")
-                        return Tr.tr("Tente adicionar arquivos .lua em\n~/.config/caelestia/animations/");
+                        return Tr.tr("Tente adicionar arquivos .lua em\n~/.config/eclipse/animations/");
                     return Tr.tr("Tente buscar outra coisa");
                 }
                 color: Colours.palette.m3onSurfaceVariant

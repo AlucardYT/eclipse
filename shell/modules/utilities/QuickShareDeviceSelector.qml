@@ -5,8 +5,8 @@ import QtQuick.Layouts
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Widgets
-import Caelestia
-import Caelestia.Config
+import Eclipse
+import Eclipse.Config
 import qs.components
 import qs.components.containers
 import qs.components.controls

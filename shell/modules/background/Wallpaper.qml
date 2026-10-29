@@ -2,8 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Caelestia
-import Caelestia.Config
+import Eclipse
+import Eclipse.Config
 import QtQuick.Effects
 import M3Shapes
 import qs.components

@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.Polkit 0.1
-import Caelestia.Config
+import Eclipse.Config
 import QtQuick.Effects
 import qs.components
 import qs.components.containers

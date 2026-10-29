@@ -2,7 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell.Hyprland
-import Caelestia.Config
+import Eclipse.Config
 
 QtObject {
     id: root

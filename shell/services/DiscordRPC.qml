@@ -1,12 +1,12 @@
 pragma Singleton
 
 import QtQuick
-import Caelestia.Config
+import Eclipse.Config
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
-import Caelestia
-import Caelestia.Services
+import Eclipse
+import Eclipse.Services
 import qs.utils
 import qs.services
 
@@ -25,7 +25,7 @@ Item {
     }
 
     property Process readTokenProc: Process {
-        command: ["secret-tool", "lookup", "service", "caelestia-shell", "account", "steamgriddb"]
+        command: ["secret-tool", "lookup", "service", "eclipse-shell", "account", "steamgriddb"]
         stdout: StdioCollector {
             onStreamFinished: {
                 root.steamGridDbKey = text.trim();
@@ -79,7 +79,7 @@ Item {
         target: GlobalConfig.services
         function onArpcSteamAutoDetectChanged() { root.updatePresence(); }
         function onArpcTargetWindowsChanged() { root.updatePresence(); }
-        function onArpcCaelestiaInfoChanged() { root.updatePresence(); }
+        function onArpcEclipseInfoChanged() { root.updatePresence(); }
         function onArpcSteamBlacklistChanged() { root.updatePresence(); }
         function onArpcAppNameChanged() { root.updatePresence(); }
         function onArpcDetailsChanged() { root.updatePresence(); }
@@ -176,8 +176,8 @@ Item {
             return;
         }
 
-        // Priority 3: Caelestia Info
-        if (GlobalConfig.services.arpcCaelestiaInfo) {
+        // Priority 3: Eclipse Info
+        if (GlobalConfig.services.arpcEclipseInfo) {
             let os = SysInfo.osPrettyName || SysInfo.osName || "Linux";
             let kernel = SysInfo.kernel ? SysInfo.kernel : "";
             let qsVersion = CUtils.version ? " (v" + CUtils.version + ")" : "";
@@ -190,7 +190,7 @@ Item {
             if (Colours.variant) stateStr += " | Variant: " + Colours.variant;
 
             root.sendActivity({
-                name: "MiDnight Shell" + qsVersion,
+                name: "Eclipse Shell" + qsVersion,
                 details: detailsStr,
                 state: stateStr,
                 large_image: "https://raw.githubusercontent.com/dim-ghub/midnight-shell/main/assets/logo.png",

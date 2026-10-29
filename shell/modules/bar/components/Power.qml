@@ -1,5 +1,5 @@
 import QtQuick
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.services
 
@@ -24,7 +24,7 @@ Item {
         pressAndHoldInterval: 600
         onPressAndHold: {
             // recarregar o Hyprland por último: antes, o comando morria no reload e o shell não voltava
-            const cmd = "qs -c caelestia kill; sleep .2; caelestia shell -d; hyprctl reload";
+            const cmd = "qs -c eclipse kill; sleep .2; eclipse shell -d; hyprctl reload";
             Hypr.dispatch(Hypr.usingLua ? `hl.dsp.exec_cmd(${JSON.stringify(cmd)})` : `exec ${cmd}`);
         }
     }

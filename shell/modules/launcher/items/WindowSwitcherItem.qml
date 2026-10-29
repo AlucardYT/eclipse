@@ -2,9 +2,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
-import Caelestia
-import Caelestia.Config
-import Caelestia.Models
+import Eclipse
+import Eclipse.Config
+import Eclipse.Models
 import qs.components
 import qs.components.images
 import qs.components.controls

@@ -3,8 +3,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Caelestia
-import Caelestia.Config
+import Eclipse
+import Eclipse.Config
 import qs.utils
 
 QtObject {
@@ -17,7 +17,7 @@ QtObject {
     property Process reader: Process {
         running: false
         // qualquer versão do Python (o caminho fixo em python3.14 quebrava na próxima atualização)
-        command: ["sh", "-c", "cat /usr/lib/python3*/site-packages/caelestia/data/emojis.txt 2>/dev/null"]
+        command: ["sh", "-c", "cat /usr/lib/python3*/site-packages/eclipse/data/emojis.txt 2>/dev/null"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const result = [];
@@ -44,7 +44,7 @@ QtObject {
         }
     }
 
-    // Frequência de uso em ~/.local/state/caelestia/emoji-frequencies.json. Antes era um
+    // Frequência de uso em ~/.local/state/eclipse/emoji-frequencies.json. Antes era um
     // Process com "&&"/">" como argumentos (sem shell) e Paths sem import: nunca funcionou.
     readonly property string freqPath: `${Paths.state}/emoji-frequencies.json`
 

@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Caelestia
-import Caelestia.Config
+import Eclipse
+import Eclipse.Config
 import qs.components
 
 Item {

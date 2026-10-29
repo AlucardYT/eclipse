@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "caelestia"
+name = "eclipse"
 requires-python = ">=3.13"
 version = "1.0.0"
 dependencies = [
@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.scripts]
-caelestia = "caelestia:main"
+eclipse = "eclipse:main"
 
 [tool.hatch.build.targets.sdist]
 only-include = [

@@ -4,13 +4,13 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import Caelestia.Config
+import Eclipse.Config
 import qs.components.controls
 import qs.modules.nexus.common
 import qs.services
 import qs.i18n
 
-// Plugins: extras que não vêm no Caelestia.
+// Plugins: extras que não vêm no Eclipse.
 //  (o relógio do end-4 fica em Área de trabalho)
 //  - Tailscale: ícone + popout na barra (services/Tailscale.qml, ShellExtras.pluginTailscale)
 //  - Fetch do terminal (~/.config/fastfetch/greeting-mode, lido pelo fish_greeting)

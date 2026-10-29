@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Caelestia
-import Caelestia.Config
-import Caelestia.I18n
+import Eclipse
+import Eclipse.Config
+import Eclipse.I18n
 import qs.components
 import qs.components.filedialog
 import qs.utils
@@ -21,10 +21,10 @@ Item {
         onAccepted: path => {
             if (CUtils.copyFile(Qt.resolvedUrl(path), Qt.resolvedUrl(`${Paths.home}/.face`)))
                 // TRANSLATORS: %1 = a file path
-                Quickshell.execDetached(["notify-send", "-a", "caelestia-shell", "-u", "low", "-h", `STRING:image-path:${path}`, Tr.tr("Foto de perfil alterada"), Tr.tr("Foto de perfil alterada para %1").arg(Paths.shortenHome(path))]);
+                Quickshell.execDetached(["notify-send", "-a", "eclipse-shell", "-u", "low", "-h", `STRING:image-path:${path}`, Tr.tr("Foto de perfil alterada"), Tr.tr("Foto de perfil alterada para %1").arg(Paths.shortenHome(path))]);
             else
                 // TRANSLATORS: %1 = a file path
-                Quickshell.execDetached(["notify-send", "-a", "caelestia-shell", "-u", "critical", Tr.tr("Não foi possível trocar a foto de perfil"), Tr.tr("Não foi possível trocar a foto de perfil para %1").arg(Paths.shortenHome(path))]);
+                Quickshell.execDetached(["notify-send", "-a", "eclipse-shell", "-u", "critical", Tr.tr("Não foi possível trocar a foto de perfil"), Tr.tr("Não foi possível trocar a foto de perfil para %1").arg(Paths.shortenHome(path))]);
         }
     }
 

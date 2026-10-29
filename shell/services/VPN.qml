@@ -3,9 +3,9 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Caelestia
-import Caelestia.Config
-import Caelestia.I18n
+import Eclipse
+import Eclipse.Config
+import Eclipse.I18n
 import qs.i18n
 
 Singleton {
@@ -813,7 +813,7 @@ Singleton {
     LoggingCategory {
         id: lc
 
-        name: "caelestia.qml.services.vpn"
+        name: "eclipse.qml.services.vpn"
         defaultLogLevel: LoggingCategory.Info
     }
 

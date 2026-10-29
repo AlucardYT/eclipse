@@ -1,5 +1,5 @@
 import QtQuick
-import Caelestia.Config
+import Eclipse.Config
 
 AnchorAnimation {
     enum Type {

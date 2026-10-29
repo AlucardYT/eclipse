@@ -4,8 +4,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
-import Caelestia
-import Caelestia.Config
+import Eclipse
+import Eclipse.Config
 import qs.components
 import qs.components.containers
 import qs.services
@@ -208,7 +208,7 @@ Variants {
             readonly property int clockBaseMargin: Tokens.padding.extraLargeIncreased
 
             asynchronous: true
-            // O relógio do Caelestia agora é um estilo do relógio do end-4 (modules/end4), que cuida da posição
+            // O relógio do Eclipse agora é um estilo do relógio do end-4 (modules/end4), que cuida da posição
             active: false
 
             anchors.margins: clockBaseMargin

@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
-import Caelestia
-import Caelestia.Config
+import Eclipse
+import Eclipse.Config
 import qs.services
 
 MouseArea {

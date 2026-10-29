@@ -4,8 +4,8 @@ import ".."
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Caelestia.Config
-import Caelestia.I18n
+import Eclipse.Config
+import Eclipse.I18n
 import qs.services
 import qs.utils
 import qs.i18n
@@ -18,7 +18,7 @@ Searcher {
     }
 
     function previewVariant(variant: string): void {
-        const cmd = `import json\nfrom caelestia import tweaks\ntweaks.install()\nfrom caelestia.utils.scheme import get_scheme\nscheme = get_scheme()\nscheme.variant = "${variant}"\nscheme.update_colours()\nprint(json.dumps({"name": scheme.name, "flavour": scheme.flavour, "mode": scheme.mode, "variant": scheme.variant, "colours": scheme.colours}))`;
+        const cmd = `import json\nfrom eclipse import tweaks\ntweaks.install()\nfrom eclipse.utils.scheme import get_scheme\nscheme = get_scheme()\nscheme.variant = "${variant}"\nscheme.update_colours()\nprint(json.dumps({"name": scheme.name, "flavour": scheme.flavour, "mode": scheme.mode, "variant": scheme.variant, "colours": scheme.colours}))`;
         getPreviewColoursProc.command = ["python3", "-c", cmd];
         getPreviewColoursProc.running = true;
     }
@@ -99,7 +99,7 @@ Searcher {
 
         function onClicked(list: AppList): void {
             list.screenState.launcher = false;
-            Quickshell.execDetached(["caelestia", "scheme", "set", "-v", variant]);
+            Quickshell.execDetached(["eclipse", "scheme", "set", "-v", variant]);
         }
     }
 }

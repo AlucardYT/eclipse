@@ -2,7 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Caelestia.I18n
+import Eclipse.I18n
 import qs.i18n
 
 Singleton {

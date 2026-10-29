@@ -7,13 +7,13 @@ import Quickshell.Hyprland
 import qs.i18n
 
 // Layouts do teclado (Nexus › Idioma e região › Teclado): vários padrões e o atalho pra trocar.
-// Estado em ~/.config/caelestia/teclado.json; o Hyprland lê ~/.config/caelestia/hypr-teclado.lua
+// Estado em ~/.config/eclipse/teclado.json; o Hyprland lê ~/.config/eclipse/hypr-teclado.lua
 // (gerado aqui, carregado no hypr-user.lua com pcall(require, "hypr-teclado")) e aplica na hora via `hyprctl eval`.
 Singleton {
     id: root
 
     readonly property string home: Quickshell.env("HOME")
-    readonly property string luaPath: `${home}/.config/caelestia/hypr-teclado.lua`
+    readonly property string luaPath: `${home}/.config/eclipse/hypr-teclado.lua`
 
     // padrões oferecidos (layout + variante do xkb)
     readonly property var presets: [
@@ -136,7 +136,7 @@ Singleton {
     }
 
     FileView {
-        path: `${root.home}/.config/caelestia/teclado.json`
+        path: `${root.home}/.config/eclipse/teclado.json`
         watchChanges: true
         onFileChanged: reload()
         onAdapterUpdated: writeAdapter()

@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.components.containers
 import qs.components.misc

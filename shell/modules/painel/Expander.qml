@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 
 // Área de configurações que abre/fecha com a setinha da janela (altura e opacidade animadas)

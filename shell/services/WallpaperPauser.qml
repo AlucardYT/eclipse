@@ -6,8 +6,8 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Services.UPower
 import Quickshell.Io
-import Caelestia
-import Caelestia.Config
+import Eclipse
+import Eclipse.Config
 
 import qs.services
 import qs.utils
@@ -74,7 +74,7 @@ Singleton {
         pauserAdapter.hwDecoder = v;
         root.persist();
         hwDecoderStore.setText(v);
-        restartShellProc.command = ["sh", "-c", "nohup sh -c 'sleep 1 && caelestia shell -d' >/dev/null 2>&1 & sleep 0.5 && caelestia shell -k"];
+        restartShellProc.command = ["sh", "-c", "nohup sh -c 'sleep 1 && eclipse shell -d' >/dev/null 2>&1 & sleep 0.5 && eclipse shell -k"];
         restartShellProc.running = true;
     }
 

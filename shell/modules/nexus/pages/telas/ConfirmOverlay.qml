@@ -36,7 +36,7 @@ Scope {
 
             screen: modelData
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "caelestia-telas-confirm"
+            WlrLayershell.namespace: "eclipse-telas-confirm"
             WlrLayershell.exclusionMode: ExclusionMode.Ignore
             WlrLayershell.keyboardFocus: focused ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
             anchors.top: true

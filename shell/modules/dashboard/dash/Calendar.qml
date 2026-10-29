@@ -6,7 +6,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Shapes
 import M3Shapes
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.components.effects

@@ -76,7 +76,7 @@ Singleton {
         function onActiveToplevelChanged(): void {
             const t = Hyprland.activeToplevel;
             const c = t?.lastIpcObject?.class || t?.wayland?.appId || "";
-            if (c && !/quickshell|caelestia/i.test(c))
+            if (c && !/quickshell|eclipse/i.test(c))
                 root.lastClass = c;
         }
     }
@@ -90,7 +90,7 @@ Singleton {
     property bool wantClips: false
 
     FileView {
-        path: `${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/caelestia-painel-auto.json`
+        path: `${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/eclipse-painel-auto.json`
         printErrors: false
         onAdapterUpdated: writeAdapter()
 
@@ -272,7 +272,7 @@ Singleton {
         hide();
     }
 
-    // Super+G: hl.dsp.global("caelestia:painel") — mais rápido que `qs ipc`
+    // Super+G: hl.dsp.global("eclipse:painel") — mais rápido que `qs ipc`
     // qmllint disable unresolved-type
     CustomShortcut {
         // qmllint enable unresolved-type
@@ -281,7 +281,7 @@ Singleton {
         onPressed: root.toggle()
     }
 
-    // qs -c caelestia ipc call painel <função> ...
+    // qs -c eclipse ipc call painel <função> ...
     IpcHandler {
         target: "painel"
 

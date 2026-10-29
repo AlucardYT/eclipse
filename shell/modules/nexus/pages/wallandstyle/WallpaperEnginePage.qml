@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Caelestia
-import Caelestia.Config
-import Caelestia.Models
+import Eclipse
+import Eclipse.Config
+import Eclipse.Models
 import qs.services
 import qs.utils
 import qs.components.controls

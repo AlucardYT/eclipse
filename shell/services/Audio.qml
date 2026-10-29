@@ -5,10 +5,10 @@ import QtMultimedia
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
-import Caelestia
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.Services
+import Eclipse
+import Eclipse.Config
+import Eclipse.I18n
+import Eclipse.Services
 import qs.i18n
 
 Singleton {
@@ -159,7 +159,7 @@ Singleton {
         playSound(sfxUnlock, GlobalConfig.audio.sounds.unlock);
     }
 
-    // Sons do primeiro boot (independem dos toggles de som do caelestia)
+    // Sons do primeiro boot (independem dos toggles de som do eclipse)
     function playStartup(): void {
         if (ShellExtras.introSound)
             sfxStartup.play();

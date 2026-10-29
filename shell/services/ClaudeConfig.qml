@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 // Configurações do provedor Claude (Anthropic) do AI Assistant.
-// Ficam em ~/.config/caelestia/claude.json porque o schema de GlobalConfig.ai
+// Ficam em ~/.config/eclipse/claude.json porque o schema de GlobalConfig.ai
 // é compilado no plugin C++ e não aceita campos novos.
 Singleton {
     id: root
@@ -33,7 +33,7 @@ Singleton {
     FileView {
         id: fileView
 
-        path: `${Quickshell.env("HOME")}/.config/caelestia/claude.json`
+        path: `${Quickshell.env("HOME")}/.config/eclipse/claude.json`
         watchChanges: true
         onFileChanged: reload()
         onLoadFailed: error => {

@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 // Eventos das agendas do Google (endereço secreto iCal), no lugar do PastafarianCalendar.
-// Agendas em ~/.config/caelestia/google-calendar.json; o script fica em ~/.config/caelestia/gcal/
+// Agendas em ~/.config/eclipse/google-calendar.json; o script fica em ~/.config/eclipse/gcal/
 Singleton {
     id: root
 
@@ -22,7 +22,7 @@ Singleton {
     Process {
         id: proc
 
-        command: [`${root.home}/.local/state/caelestia/gcal-venv/bin/python`, `${root.home}/.config/caelestia/gcal/gcal-events.py`]
+        command: [`${root.home}/.local/state/eclipse/gcal-venv/bin/python`, `${root.home}/.config/eclipse/gcal/gcal-events.py`]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (!text.trim())
@@ -45,7 +45,7 @@ Singleton {
 
     // Recarrega quando muda a lista de agendas
     FileView {
-        path: `${root.home}/.config/caelestia/google-calendar.json`
+        path: `${root.home}/.config/eclipse/google-calendar.json`
         watchChanges: true
         onFileChanged: root.reload()
     }

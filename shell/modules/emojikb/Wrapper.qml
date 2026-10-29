@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 
 // Gaveta do teclado de emojis: sai do meio da borda de baixo, igual ao launcher

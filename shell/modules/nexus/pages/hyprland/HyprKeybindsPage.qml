@@ -2,9 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
-import Caelestia
-import Caelestia.Blobs
-import Caelestia.Config
+import Eclipse
+import Eclipse.Blobs
+import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.components.containers
@@ -36,7 +36,7 @@ PageBase {
     
     property var defaults: ({})
     
-    readonly property string configPath: Quickshell.env("HOME") + "/.config/caelestia/hypr-vars.lua"
+    readonly property string configPath: Quickshell.env("HOME") + "/.config/eclipse/hypr-vars.lua"
     readonly property string defaultsPath: Quickshell.env("HOME") + "/.config/hypr/variables.lua"
 
     function saveVar(key, val) {

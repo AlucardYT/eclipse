@@ -1,5 +1,5 @@
 import QtQuick
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.components.effects
 import qs.services
@@ -23,11 +23,11 @@ Item {
     Loader {
         asynchronous: true
         anchors.centerIn: parent
-        sourceComponent: SysInfo.isDefaultLogo ? caelestiaLogo : distroIcon
+        sourceComponent: SysInfo.isDefaultLogo ? eclipseLogo : distroIcon
     }
 
     Component {
-        id: caelestiaLogo
+        id: eclipseLogo
 
         Logo {
             implicitWidth: Math.round(Tokens.font.body.large.pointSize * 1.6)

@@ -4,9 +4,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Caelestia
-import Caelestia.Config
-import Caelestia.I18n
+import Eclipse
+import Eclipse.Config
+import Eclipse.I18n
 import qs.components
 import qs.components.effects
 import qs.services
@@ -142,23 +142,23 @@ MouseArea {
         const isSearch = root.loader.searchMode;
         const circle = mode === "circle" && !isSearch;
         const tmpfile = isSearch
-            ? Qt.resolvedUrl("/tmp/caelestia-search.png")
+            ? Qt.resolvedUrl("/tmp/eclipse-search.png")
             // Em $XDG_RUNTIME_DIR (só o usuário lê) e apagado depois que o CLI copia
-            : Qt.resolvedUrl(`${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/caelestia-picker-${Quickshell.processId}-${Date.now()}.png`);
+            : Qt.resolvedUrl(`${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/eclipse-picker-${Quickshell.processId}-${Date.now()}.png`);
         // valores finais (rsx/sw podem estar no meio da animação)
         const w = Math.floor(Math.abs(sx - ex));
         const h = Math.floor(Math.abs(sy - ey));
         CUtils.saveItem(screencopy, tmpfile, Qt.rect(Math.ceil(Math.min(sx, ex)), Math.ceil(Math.min(sy, ey)), w, h), path => {
             if (isSearch) {
-                Quickshell.execDetached(["touch", "/tmp/caelestia-search.done"]);
+                Quickshell.execDetached(["touch", "/tmp/eclipse-search.done"]);
             } else {
                 const action = root.editMode ? "--edit" : "--save";
                 if (circle) {
                     // recorte redondo: fundo transparente fora do círculo
                     const r = Math.min(w, h) / 2;
-                    Quickshell.execDetached(["sh", "-c", 'magick "$1" \\( +clone -alpha off -fill black -colorize 100 -fill white -draw "circle $2,$3 $2,$4" \\) -alpha off -compose CopyOpacity -composite "$1"; caelestia screenshot "$5" --file "$1"; rm -f "$1"', "sh", path, String(w / 2), String(h / 2), String(h / 2 - r), action]);
+                    Quickshell.execDetached(["sh", "-c", 'magick "$1" \\( +clone -alpha off -fill black -colorize 100 -fill white -draw "circle $2,$3 $2,$4" \\) -alpha off -compose CopyOpacity -composite "$1"; eclipse screenshot "$5" --file "$1"; rm -f "$1"', "sh", path, String(w / 2), String(h / 2), String(h / 2 - r), action]);
                 } else {
-                    Quickshell.execDetached(["sh", "-c", 'caelestia screenshot "$2" --file "$1"; rm -f "$1"', "sh", path, action]);
+                    Quickshell.execDetached(["sh", "-c", 'eclipse screenshot "$2" --file "$1"; rm -f "$1"', "sh", path, action]);
                 }
             }
             Audio.playCameraClick();

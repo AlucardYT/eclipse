@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Config do painel de jogo: ~/.config/caelestia/painel.json (o Nexus e o `qs ipc` mexem aqui).
+// Config do painel de jogo: ~/.config/eclipse/painel.json (o Nexus e o `qs ipc` mexem aqui).
 // Objetos (buttons/windows) são trocados inteiros para o JsonAdapter perceber e salvar.
 Singleton {
     id: root
@@ -80,7 +80,7 @@ Singleton {
     FileView {
         id: file
 
-        path: `${Quickshell.env("HOME")}/.config/caelestia/painel.json`
+        path: `${Quickshell.env("HOME")}/.config/eclipse/painel.json`
         watchChanges: true
         onFileChanged: reload()
         // junta mudanças seguidas (sliders) numa escrita só

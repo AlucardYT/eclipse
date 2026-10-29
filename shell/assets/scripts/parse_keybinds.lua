@@ -2,10 +2,10 @@
 
 local home = os.getenv("HOME") or ""
 local hypr = home .. "/.config/hypr"
-local caelestia_dir = home .. "/.config/caelestia"
+local eclipse_dir = home .. "/.config/eclipse"
 
 package.path = hypr .. "/?.lua;" .. hypr .. "/?/init.lua;" ..
-               caelestia_dir .. "/?.lua;" .. caelestia_dir .. "/?/init.lua;" ..
+               eclipse_dir .. "/?.lua;" .. eclipse_dir .. "/?/init.lua;" ..
                package.path
 
 local binds = {}
@@ -525,28 +525,28 @@ end
 
 -- Friendly description mappings
 local description_mappings = {
-    ["global caelestia:launcher"] = "Toggle Launcher",
-    ["global caelestia:session"] = "Session Menu",
-    ["global caelestia:sidebar"] = "Toggle Sidebar",
-    ["global caelestia:clearNotifs"] = "Clear Notifications",
-    ["global caelestia:showall"] = "Toggle All Panels",
-    ["global caelestia:lock"] = "Lock Screen",
-    ["global caelestia:screenshotFreeze"] = "Screenshot Freeze",
-    ["global caelestia:screenshot"] = "Screenshot Region",
-    ["global caelestia:mediaToggle"] = "Media: Play / Pause",
-    ["global caelestia:mediaNext"] = "Media: Next Track",
-    ["global caelestia:mediaPrev"] = "Media: Previous Track",
-    ["global caelestia:mediaStop"] = "Media: Stop",
-    ["global caelestia:brightnessUp"] = "Brightness Up",
-    ["global caelestia:brightnessDown"] = "Brightness Down",
-    ["exec caelestia screenshot"] = "Screenshot",
-    ["exec caelestia record"] = "Record Screen",
-    ["exec caelestia record -s"] = "Record Screen (Sound)",
-    ["exec caelestia record -r"] = "Record Region",
+    ["global eclipse:launcher"] = "Toggle Launcher",
+    ["global eclipse:session"] = "Session Menu",
+    ["global eclipse:sidebar"] = "Toggle Sidebar",
+    ["global eclipse:clearNotifs"] = "Clear Notifications",
+    ["global eclipse:showall"] = "Toggle All Panels",
+    ["global eclipse:lock"] = "Lock Screen",
+    ["global eclipse:screenshotFreeze"] = "Screenshot Freeze",
+    ["global eclipse:screenshot"] = "Screenshot Region",
+    ["global eclipse:mediaToggle"] = "Media: Play / Pause",
+    ["global eclipse:mediaNext"] = "Media: Next Track",
+    ["global eclipse:mediaPrev"] = "Media: Previous Track",
+    ["global eclipse:mediaStop"] = "Media: Stop",
+    ["global eclipse:brightnessUp"] = "Brightness Up",
+    ["global eclipse:brightnessDown"] = "Brightness Down",
+    ["exec eclipse screenshot"] = "Screenshot",
+    ["exec eclipse record"] = "Record Screen",
+    ["exec eclipse record -s"] = "Record Screen (Sound)",
+    ["exec eclipse record -r"] = "Record Region",
     ["exec hyprpicker -a"] = "Color Picker",
-    ["exec pkill fuzzel || caelestia clipboard"] = "Clipboard History",
-    ["exec pkill fuzzel || caelestia clipboard -d"] = "Delete Clipboard History",
-    ["exec pkill fuzzel || caelestia emoji -p"] = "Emoji Picker",
+    ["exec pkill fuzzel || eclipse clipboard"] = "Clipboard History",
+    ["exec pkill fuzzel || eclipse clipboard -d"] = "Delete Clipboard History",
+    ["exec pkill fuzzel || eclipse emoji -p"] = "Emoji Picker",
     ["killactive"] = "Close Window",
     ["togglefloating"] = "Toggle Floating",
     ["fullscreen 0"] = "Fullscreen",

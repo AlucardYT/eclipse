@@ -1,10 +1,10 @@
 import QtQuick
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.components.effects
 import qs.services
 
-// Cartão do painel no estilo das gavetas do Caelestia (superfície translúcida + sombra leve)
+// Cartão do painel no estilo das gavetas do Eclipse (superfície translúcida + sombra leve)
 StyledRect {
     id: root
 

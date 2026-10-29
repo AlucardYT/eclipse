@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.components.containers
 import qs.components.controls
@@ -27,7 +27,7 @@ Item {
 
     readonly property string prompt: {
         const user = Quickshell.env("USER") || "user";
-        return user + "@" + (root.hostname !== "" ? root.hostname : "caelestia");
+        return user + "@" + (root.hostname !== "" ? root.hostname : "eclipse");
     }
 
     function ansiToHtml(ansiStr) {

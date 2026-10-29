@@ -1,13 +1,13 @@
 import QtQuick
 import QtQuick.Layouts
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
 import qs.modules.painel
 import qs.i18n
 
-// Gravação pelo serviço Recorder do Caelestia (gpu-screen-recorder via caelestia record)
+// Gravação pelo serviço Recorder do Eclipse (gpu-screen-recorder via eclipse record)
 ColumnLayout {
     id: root
 

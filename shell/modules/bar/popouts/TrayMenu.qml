@@ -5,8 +5,8 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
-import Caelestia.Config
-import Caelestia.I18n
+import Eclipse.Config
+import Eclipse.I18n
 import qs.components
 import qs.services
 import qs.i18n

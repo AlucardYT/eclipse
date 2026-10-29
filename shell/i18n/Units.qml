@@ -1,9 +1,9 @@
 pragma Singleton
 
 import QtQuick
-import Caelestia.Config
+import Eclipse.Config
 
-// Cópia do Units do plugin (Caelestia.I18n) usando a região escolhida no Nexus (Tr.regionLocale)
+// Cópia do Units do plugin (Eclipse.I18n) usando a região escolhida no Nexus (Tr.regionLocale)
 // no lugar do locale do sistema no modo "Automático" do relógio e das temperaturas.
 QtObject {
     // Whether to show a 12-hour clock, guessing from the locale when Auto

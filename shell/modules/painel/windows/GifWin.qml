@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
@@ -12,7 +12,7 @@ import qs.modules.painel
 import qs.i18n
 
 // GIF solto em cima do jogo (como a imagem flutuante do end-4; padrão = kuru kuru).
-// URLs são baixadas uma vez para ~/.cache/caelestia/painel/gifs. Scroll muda o tamanho.
+// URLs são baixadas uma vez para ~/.cache/eclipse/painel/gifs. Scroll muda o tamanho.
 // Com o painel aberto aparecem as miniaturas, + (colar URL ou caminho) e remover.
 ColumnLayout {
     id: root
@@ -20,7 +20,7 @@ ColumnLayout {
     readonly property var gifs: PainelConfig.gifs ?? []
     readonly property int index: Math.max(0, Math.min(PainelConfig.gifIndex, gifs.length - 1))
     readonly property string src: gifs[index] ?? ""
-    readonly property string cacheDir: `${Quickshell.env("HOME")}/.cache/caelestia/painel/gifs`
+    readonly property string cacheDir: `${Quickshell.env("HOME")}/.cache/eclipse/painel/gifs`
     property string shown: ""
     property bool failed: false
     // escala ao vivo durante o scroll; salva no JSON depois de parar

@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
@@ -12,7 +12,7 @@ import qs.modules.nexus.common
 import qs.i18n
 
 // Dock flutuante (portado do op-caelestia-shell).
-// As opções ficam em ~/.config/caelestia/dock.json (ver services/DockSettings.qml).
+// As opções ficam em ~/.config/eclipse/dock.json (ver services/DockSettings.qml).
 PageBase {
     id: root
 

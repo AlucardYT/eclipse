@@ -4,15 +4,15 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
-// Relógio da área de trabalho: estilos Caelestia, cookie e digital, posicionados pelo esquema do end-4
-// (código em modules/end4; o estilo Caelestia usa modules/background/DesktopClock.qml).
+// Relógio da área de trabalho: estilos Eclipse, cookie e digital, posicionados pelo esquema do end-4
+// (código em modules/end4; o estilo Eclipse usa modules/background/DesktopClock.qml).
 // Edita ~/.config/illogical-impulse/config.json, que o end4 observa e recarrega sozinho.
 PageBase {
     id: root
@@ -66,7 +66,7 @@ PageBase {
         onLoaded: root.readConfig()
     }
 
-    // Seletor de opções em chips (sem menu suspenso: os Menus do Caelestia ficavam invisíveis
+    // Seletor de opções em chips (sem menu suspenso: os Menus do Eclipse ficavam invisíveis
     // mas ativos por cima das linhas de baixo e engoliam os cliques)
     component OptionRow: ConnectedRect {
         id: optionRow
@@ -849,8 +849,8 @@ PageBase {
 
         OptionRow {
             path: ["style"]
-            values: ["caelestia", "cookie", "digital"]
-            labels: [Tr.tr("Caelestia"), Tr.tr("Cookie (analógico)"), Tr.tr("Digital")]
+            values: ["eclipse", "cookie", "digital"]
+            labels: [Tr.tr("Eclipse"), Tr.tr("Cookie (analógico)"), Tr.tr("Digital")]
             label: Tr.tr("Estilo")
         }
 
@@ -868,10 +868,10 @@ PageBase {
             }
         }
 
-        // Opções do estilo Caelestia (ficam no shell.json, em background.desktopClock)
+        // Opções do estilo Eclipse (ficam no shell.json, em background.desktopClock)
         SectionHeader {
-            text: Tr.tr("Caelestia")
-            visible: root.opt(["style"], "cookie") === "caelestia"
+            text: Tr.tr("Eclipse")
+            visible: root.opt(["style"], "cookie") === "eclipse"
         }
 
         // Só monta as opções do estilo escolhido, e aos poucos (fica abaixo da dobra): montar
@@ -879,7 +879,7 @@ PageBase {
         Loader {
             Layout.fillWidth: true
             asynchronous: true
-            active: root.opt(["style"], "cookie") === "caelestia"
+            active: root.opt(["style"], "cookie") === "eclipse"
             visible: active
 
             sourceComponent: ColumnLayout {
@@ -1324,7 +1324,7 @@ PageBase {
             text: Tr.tr("Fundo arredondado (igual ao cookie)")
         }
 
-        // O ícone só aparece na caixa (sempre no cookie e no Caelestia; no digital com o fundo ligado)
+        // O ícone só aparece na caixa (sempre no cookie e no Eclipse; no digital com o fundo ligado)
         QuoteIconRow {
             visible: root.opt(["style"], "cookie") !== "digital" || root.opt(["quote", "background"], false)
         }

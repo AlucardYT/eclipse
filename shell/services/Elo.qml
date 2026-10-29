@@ -138,7 +138,7 @@ Singleton {
         }
     }
 
-    // qs -c caelestia ipc call elo open
+    // qs -c eclipse ipc call elo open
     IpcHandler {
         target: "elo"
 

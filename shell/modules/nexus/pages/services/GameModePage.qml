@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.components.containers
 import qs.components.controls
@@ -11,7 +11,7 @@ import qs.modules.nexus.common
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Widgets
-import Caelestia
+import Eclipse
 import qs.i18n
 
 PageBase {
@@ -111,7 +111,7 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Ajustes de recursos do MiDnight")
+            text: Tr.tr("Ajustes de recursos do Eclipse")
         }
 
         ToggleRow {

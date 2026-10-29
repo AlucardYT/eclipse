@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.services
 import qs.modules.nexus.common
@@ -12,7 +12,7 @@ import qs.modules.painel
 import qs.i18n
 
 // Painel de jogo (Super+G / Guide): liga, aparência, métricas e janelas.
-// Edita ~/.config/caelestia/painel.json pelo singleton PainelConfig (o mesmo do `qs ipc call painel`).
+// Edita ~/.config/eclipse/painel.json pelo singleton PainelConfig (o mesmo do `qs ipc call painel`).
 PageBase {
     id: root
 

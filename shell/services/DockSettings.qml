@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 // Configurações do Dock (portado do op-caelestia-shell).
-// Ficam em ~/.config/caelestia/dock.json porque o schema do GlobalConfig
+// Ficam em ~/.config/eclipse/dock.json porque o schema do GlobalConfig
 // é compilado no plugin C++ e não tem a seção "dock".
 Singleton {
     id: root
@@ -19,7 +19,7 @@ Singleton {
     FileView {
         id: fileView
 
-        path: `${Quickshell.env("HOME")}/.config/caelestia/dock.json`
+        path: `${Quickshell.env("HOME")}/.config/eclipse/dock.json`
         watchChanges: true
         onFileChanged: reload()
         onAdapterUpdated: writeAdapter()

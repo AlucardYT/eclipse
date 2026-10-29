@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 // Opções extras do shell que não cabem no schema compilado do GlobalConfig.
-// Ficam em ~/.config/caelestia/extras.json (mesmo esquema do DockSettings).
+// Ficam em ~/.config/eclipse/extras.json (mesmo esquema do DockSettings).
 Singleton {
     id: root
 
@@ -63,7 +63,7 @@ Singleton {
     }
 
     FileView {
-        path: `${Quickshell.env("HOME")}/.config/caelestia/extras.json`
+        path: `${Quickshell.env("HOME")}/.config/eclipse/extras.json`
         watchChanges: true
         onFileChanged: reload()
         onAdapterUpdated: writeAdapter()

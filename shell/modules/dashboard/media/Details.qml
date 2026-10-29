@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
-import Caelestia.Components
-import Caelestia.Config
-import Caelestia.I18n
+import Eclipse.Components
+import Eclipse.Config
+import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services

@@ -2,12 +2,12 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.services
 import qs.modules.painel
 
-// Ilha da música: desce da borda de cima (como as outras gavetas do Caelestia) quando a faixa
+// Ilha da música: desce da borda de cima (como as outras gavetas do Eclipse) quando a faixa
 // troca, mostra "música · cantor" e sobe sozinha depois de alguns segundos, como um aviso push.
 // Ligada pelo "Aviso da música" do mini player do painel de jogo.
 Item {

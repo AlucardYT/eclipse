@@ -3,9 +3,9 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Caelestia
-import Caelestia.Config
-import Caelestia.Images
+import Eclipse
+import Eclipse.Config
+import Eclipse.Images
 
 QtObject {
     id: root
@@ -13,7 +13,7 @@ QtObject {
     property var items: []
 
     // Em $XDG_RUNTIME_DIR (0700): em /tmp outros usuários liam as imagens copiadas
-    readonly property string imageCacheDir: `${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/caelestia-clipboard`
+    readonly property string imageCacheDir: `${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/eclipse-clipboard`
     // Muda quando o lote de imagens termina de decodificar (os itens recarregam a prévia)
     property int imagesRev: 0
 

@@ -3,7 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Caelestia
+import Eclipse
 import qs.services
 import qs.utils
 
@@ -23,7 +23,7 @@ Singleton {
     property bool needsPause
 
     // audio: fonte do som com -s ("" = só o som do PC; "default_input" = microfone;
-    // "default_output|default_input" = os dois), via caelestia_tweaks (CAELESTIA_RECORD_AUDIO)
+    // "default_output|default_input" = os dois), via caelestia_tweaks (ECLIPSE_RECORD_AUDIO)
     function start(extraArgs = [], audio = ""): void {
         needsStart = true;
         startArgs = extraArgs;
@@ -60,30 +60,30 @@ Singleton {
         id: checkProc
 
         running: true
-        // Só o gravador do `caelestia record` (que sempre grava em
-        // caelestia/record/recording.mp4); outros, como o replay do Vice, ficam de fora
-        command: ["pgrep", "-f", "^gpu-screen-recorder .*caelestia/record/recording"]
+        // Só o gravador do `eclipse record` (que sempre grava em
+        // eclipse/record/recording.mp4); outros, como o replay do Vice, ficam de fora
+        command: ["pgrep", "-f", "^gpu-screen-recorder .*eclipse/record/recording"]
         onExited: code => { // qmllint disable signal-handler-parameters
             const running = code === 0;
 
             // All CLI invocations are detached: an attached child inherits the
             // shell's stdin pipe (which made slurp hang invisibly forever) and
-            // `caelestia record` blocks on its toasts / region selection, which
+            // `eclipse record` blocks on its toasts / region selection, which
             // would serialize every later command behind it.
             if (running && root.needsStop) {
-                Quickshell.execDetached(["caelestia", "record"]);
+                Quickshell.execDetached(["eclipse", "record"]);
                 props.running = false;
                 props.paused = false;
                 findFinished.restart();
                 Audio.playVideoStop();
             } else if (running && root.needsPause) {
-                Quickshell.execDetached(["caelestia", "record", "-p"]);
+                Quickshell.execDetached(["eclipse", "record", "-p"]);
                 props.paused = !props.paused;
             } else if (!running && root.needsStart) {
                 Quickshell.execDetached({
-                    command: ["caelestia", "record", ...root.startArgs],
+                    command: ["eclipse", "record", ...root.startArgs],
                     environment: {
-                        CAELESTIA_RECORD_AUDIO: root.startAudio
+                        ECLIPSE_RECORD_AUDIO: root.startAudio
                     }
                 });
                 props.running = true;
@@ -109,7 +109,7 @@ Singleton {
         }
     }
 
-    // `caelestia record` ainda move o arquivo pra pasta de gravações depois de parar
+    // `eclipse record` ainda move o arquivo pra pasta de gravações depois de parar
     Timer {
         id: findFinished
 
@@ -156,7 +156,7 @@ Singleton {
     }
 
     // Gravação iniciada por atalho (fora da shell) ainda precisa mostrar a barra de
-    // gravação. O `caelestia record` grava sempre em record/recording.mp4 e move o
+    // gravação. O `eclipse record` grava sempre em record/recording.mp4 e move o
     // arquivo ao parar, então basta ver se ele existe (um stat, sem processo) e só
     // confirmar com o pgrep quando isso muda. Antes era um pgrep a cada 2 s, sempre.
     readonly property string recordingFile: `${Paths.state}/record/recording.mp4`

@@ -1,11 +1,11 @@
 import QtQuick
-import Caelestia.Config
-import Caelestia.Services
+import Eclipse.Config
+import Eclipse.Services
 import qs.components
 import qs.services
 
 // Letra sincronizada dentro do painel: uma frase por vez, em cima do dock
-// (serviço Lyrics do Caelestia: LRCLIB com cache). Só existe com o painel aberto e "Letras" ligado.
+// (serviço Lyrics do Eclipse: LRCLIB com cache). Só existe com o painel aberto e "Letras" ligado.
 Item {
     id: root
 

@@ -1,8 +1,8 @@
 import QtQuick
 import Quickshell
-import Caelestia
-import Caelestia.Config
-import Caelestia.Models
+import Eclipse
+import Eclipse.Config
+import Eclipse.Models
 import qs.components
 import qs.components.effects
 import qs.components.images

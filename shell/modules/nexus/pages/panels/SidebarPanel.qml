@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Caelestia.Config
-import Caelestia.I18n
+import Eclipse.Config
+import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.modules.nexus.common
@@ -193,7 +193,7 @@ PageBase {
             }
         }
 
-        // Claude (Anthropic) — configurações em ~/.config/caelestia/claude.json
+        // Claude (Anthropic) — configurações em ~/.config/eclipse/claude.json
         SectionHeader {
             text: Tr.tr("Claude (Anthropic)")
         }
@@ -228,7 +228,7 @@ PageBase {
             Layout.fillWidth: true
             visible: !ClaudeConfig.useSubscription
             label: Tr.tr("Chave de API da Anthropic")
-            subtext: ClaudeConfig.apiKey ? Tr.tr("Salvo em ~/.config/caelestia/claude.json")
+            subtext: ClaudeConfig.apiKey ? Tr.tr("Salvo em ~/.config/eclipse/claude.json")
                 : Quickshell.env("ANTHROPIC_API_KEY") ? Tr.tr("Usando a ANTHROPIC_API_KEY do ambiente")
                 : Tr.tr("Crie uma em console.anthropic.com")
             value: ClaudeConfig.apiKey

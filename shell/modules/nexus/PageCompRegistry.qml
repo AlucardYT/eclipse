@@ -2,8 +2,8 @@ pragma Singleton
 
 import QtQuick
 import QtQuick.Layouts
-import Caelestia.Config
-import Caelestia.I18n
+import Eclipse.Config
+import Eclipse.I18n
 import qs.components
 import qs.services
 import qs.modules.nexus.common
@@ -203,7 +203,7 @@ QtObject {
                     BarSpotify {}
                 }
 
-                // Dock flutuante (op-caelestia), subpágina 15
+                // Dock flutuante (op-eclipse), subpágina 15
                 Component {
                     DockPanel {}
                 }

@@ -4,8 +4,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Caelestia.Config
-import Caelestia.Images
+import Eclipse.Config
+import Eclipse.Images
 import qs.services
 import qs.utils
 
@@ -87,7 +87,7 @@ Singleton {
     }
 
     function setMode(mode: string): void {
-        Quickshell.execDetached(["caelestia", "scheme", "set", "--notify", "-m", mode]);
+        Quickshell.execDetached(["eclipse", "scheme", "set", "--notify", "-m", mode]);
     }
 
     function reloadHyprRules(): void {
@@ -97,21 +97,21 @@ Singleton {
         if (Hypr.usingLua) {
             rule = `eval hl.layer_rule({ match = { namespace = "%1" }, %2 = %3 })`;
             trEnabled = transparency.enabled;
-            messages.push(rule.arg("caelestia-drawers").arg("blur").arg(trEnabled));
-            messages.push(rule.arg("caelestia-drawers").arg("ignore_alpha").arg(ignoreAlpha));
-            messages.push(rule.arg("caelestia-polkit").arg("blur").arg(trEnabled));
-            messages.push(rule.arg("caelestia-polkit").arg("ignore_alpha").arg(ignoreAlpha));
-            messages.push(rule.arg("caelestia-desktopLyricsOverlay").arg("blur").arg(trEnabled));
-            messages.push(rule.arg("caelestia-desktopLyricsOverlay").arg("ignore_alpha").arg(ignoreAlpha));
+            messages.push(rule.arg("eclipse-drawers").arg("blur").arg(trEnabled));
+            messages.push(rule.arg("eclipse-drawers").arg("ignore_alpha").arg(ignoreAlpha));
+            messages.push(rule.arg("eclipse-polkit").arg("blur").arg(trEnabled));
+            messages.push(rule.arg("eclipse-polkit").arg("ignore_alpha").arg(ignoreAlpha));
+            messages.push(rule.arg("eclipse-desktopLyricsOverlay").arg("blur").arg(trEnabled));
+            messages.push(rule.arg("eclipse-desktopLyricsOverlay").arg("ignore_alpha").arg(ignoreAlpha));
         } else {
             rule = "keyword layerrule %2 %3, match:namespace %1";
             trEnabled = transparency.enabled ? 1 : 0;
-            messages.push(rule.arg("caelestia-drawers").arg("blur").arg(trEnabled));
-            messages.push(rule.arg("caelestia-drawers").arg("ignore_alpha").arg(ignoreAlpha));
-            messages.push(rule.arg("caelestia-polkit").arg("blur").arg(trEnabled));
-            messages.push(rule.arg("caelestia-polkit").arg("ignore_alpha").arg(ignoreAlpha));
-            messages.push(rule.arg("caelestia-desktopLyricsOverlay").arg("blur").arg(trEnabled));
-            messages.push(rule.arg("caelestia-desktopLyricsOverlay").arg("ignore_alpha").arg(ignoreAlpha));
+            messages.push(rule.arg("eclipse-drawers").arg("blur").arg(trEnabled));
+            messages.push(rule.arg("eclipse-drawers").arg("ignore_alpha").arg(ignoreAlpha));
+            messages.push(rule.arg("eclipse-polkit").arg("blur").arg(trEnabled));
+            messages.push(rule.arg("eclipse-polkit").arg("ignore_alpha").arg(ignoreAlpha));
+            messages.push(rule.arg("eclipse-desktopLyricsOverlay").arg("blur").arg(trEnabled));
+            messages.push(rule.arg("eclipse-desktopLyricsOverlay").arg("ignore_alpha").arg(ignoreAlpha));
         }
         Hypr.extras.batchMessage(messages);
     }

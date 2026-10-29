@@ -3,9 +3,9 @@ pragma Singleton
 import ".."
 import QtQuick
 import Quickshell
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.Services
+import Eclipse.Config
+import Eclipse.I18n
+import Eclipse.Services
 import qs.services
 import qs.utils
 import qs.i18n

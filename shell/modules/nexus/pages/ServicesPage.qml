@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.Services
+import Eclipse.Config
+import Eclipse.I18n
+import Eclipse.Services
 import qs.components.controls
 import qs.services
 import qs.modules.nexus.common
@@ -192,7 +192,7 @@ PageBase {
             first: true
             icon: "sports_esports"
             text: Tr.tr("Modo jogo")
-            subtext: Tr.tr("Defina como o MiDnight se comporta durante jogos")
+            subtext: Tr.tr("Defina como o Eclipse se comporta durante jogos")
             onClicked: root.nState.openSubPage(2)
         }
 

@@ -6,7 +6,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.components.misc
 import qs.services
-import Caelestia.Config
+import Eclipse.Config
 
 Scope {
     id: scope
@@ -189,7 +189,7 @@ Scope {
             if (code === 0) {
                 scope.introPending = true;
                 // Primeiro boot: bloqueia na hora, antes do wallpaper/barra aparecerem
-                // (o "sleep 2 && caelestia shell lock lock" do execs.lua vira no-op)
+                // (o "sleep 2 && eclipse shell lock lock" do execs.lua vira no-op)
                 if (ShellExtras.firstBootLock)
                     scope.lockQueued = true;
                 else if (GlobalConfig.lock.lockOnStartup)

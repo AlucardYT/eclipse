@@ -8,7 +8,7 @@ import qs.modules.end4.ii.background
 
 // Relógio do fundo do end-4, portados de ~/.config/quickshell/end4.
 // Config continua em ~/.config/illogical-impulse/config.json (página "Relógio end-4" do Nexus).
-// Cores vêm de ~/.local/state/caelestia/scheme.json (ver services/MaterialThemeLoader.qml)
+// Cores vêm de ~/.local/state/eclipse/scheme.json (ver services/MaterialThemeLoader.qml)
 Scope {
     Component.onCompleted: MaterialThemeLoader.reapplyTheme()
 
@@ -19,7 +19,7 @@ Scope {
         command: ["sh", "-c", "qs -c end4 kill >/dev/null 2>&1; pkill -f '^qs -c end4( |$)' 2>/dev/null; true"]
     }
 
-    // A Google Sans Flex já vem do GSFLoader do Caelestia; carregar outra cópia embaralha o texto
+    // A Google Sans Flex já vem do GSFLoader do Eclipse; carregar outra cópia embaralha o texto
     Instantiator {
         model: ["Nunito.ttf", "Nunito-Italic.ttf", "SpaceGrotesk.ttf"]
         delegate: FontLoader {

@@ -1,8 +1,8 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Caelestia
-import Caelestia.Config
+import Eclipse
+import Eclipse.Config
 import qs.components.misc
 import qs.services
 import qs.modules.nexus
@@ -339,7 +339,7 @@ Scope {
     LoggingCategory {
         id: lc
 
-        name: "caelestia.qml.shortcuts"
+        name: "eclipse.qml.shortcuts"
         defaultLogLevel: LoggingCategory.Info
     }
 }

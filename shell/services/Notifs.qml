@@ -5,9 +5,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Notifications
-import Caelestia
-import Caelestia.Config
-import Caelestia.I18n
+import Eclipse
+import Eclipse.Config
+import Eclipse.I18n
 import qs.components.misc
 import qs.services
 import qs.utils
@@ -125,7 +125,7 @@ Singleton {
             });
             root.list = [comp, ...root.list];
 
-            if (!props.dnd && notif.appName !== "caelestia-cli" && !GlobalConfig.audio.sounds.disabledNotifApps.includes(notif.appName))
+            if (!props.dnd && notif.appName !== "eclipse-cli" && !GlobalConfig.audio.sounds.disabledNotifApps.includes(notif.appName))
                 Audio.playNotification();
         }
     }

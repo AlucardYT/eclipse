@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import qs.components.controls
 import qs.modules.nexus.common
 import qs.services
-import Caelestia.Config
+import Eclipse.Config
 import qs.i18n
 
 PageBase {

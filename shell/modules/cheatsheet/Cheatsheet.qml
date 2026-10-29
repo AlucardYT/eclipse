@@ -12,7 +12,7 @@ import qs.i18n
 // Estado do cheatsheet (Super+/ abre e fecha). O painel é uma gaveta das drawers
 // (Wrapper/Content) que sai do meio da borda de baixo, no lugar do launcher.
 // Os atalhos vêm de `hyprctl binds -j`: só entram binds com descrição "Categoria: texto"
-// (descrições em ~/.config/caelestia/end4-binddesc.lua).
+// (descrições em ~/.config/eclipse/end4-binddesc.lua).
 Singleton {
     id: root
 
@@ -58,8 +58,8 @@ Singleton {
             icon: "deployed_code",
             items: [
                 { cmd: "hyprctl reload", desc: Tr.tr("Recarrega a config do Hyprland") },
-                { cmd: "qs -c caelestia ipc call nexus open", desc: Tr.tr("Abre o Nexus (ou Super + I)") },
-                { cmd: "qs log -c caelestia", desc: Tr.tr("Log do Caelestia, para achar erros") }
+                { cmd: "qs -c eclipse ipc call nexus open", desc: Tr.tr("Abre o Nexus (ou Super + I)") },
+                { cmd: "qs log -c eclipse", desc: Tr.tr("Log do Eclipse, para achar erros") }
             ]
         }
     ]

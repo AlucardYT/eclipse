@@ -1,7 +1,7 @@
 pragma Singleton
 
 import Quickshell
-import Caelestia.Config
+import Eclipse.Config
 
 Singleton {
     id: root

@@ -24,7 +24,7 @@ Scope {
 
     Process {
         running: true
-        command: ["sh", "-c", 'm="${XDG_RUNTIME_DIR:-/tmp}/caelestia-autostart-${HYPRLAND_INSTANCE_SIGNATURE:-x}"; [ -e "$m" ] && exit 1; touch "$m"']
+        command: ["sh", "-c", 'm="${XDG_RUNTIME_DIR:-/tmp}/eclipse-autostart-${HYPRLAND_INSTANCE_SIGNATURE:-x}"; [ -e "$m" ] && exit 1; touch "$m"']
         onExited: code => {
             if (code === 0)
                 launchTimer.start();

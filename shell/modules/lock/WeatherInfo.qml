@@ -1,6 +1,6 @@
 import "weather"
 import QtQuick
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.services
 

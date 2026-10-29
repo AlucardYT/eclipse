@@ -55,7 +55,7 @@ def reader(key, proc):
 
 
 def start(target):
-    props = "node.name = caelestia-wallbeat"
+    props = "node.name = eclipse-wallbeat"
     cmd = ["pw-record", "--format", "f32", "--rate", str(RATE), "--channels", "1"]
     if target is None:
         props += " stream.capture.sink = true"

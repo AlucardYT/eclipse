@@ -97,7 +97,7 @@ Variants {
             // Clock position gets updated after zoom scale is updated
         }
 
-        // O wallpaper é do Caelestia; o tamanho dele só importa pro paralaxe
+        // O wallpaper é do Eclipse; o tamanho dele só importa pro paralaxe
         readonly property bool parallaxActive: Config.options.background.parallax.enableWorkspace || Config.options.background.parallax.enableSidebar || Config.options.background.parallax.widgetsFactor !== 0
         onParallaxActiveChanged: updateZoomScale()
 
@@ -140,7 +140,7 @@ Variants {
             // Wallpaper
             StyledImage {
                 id: wallpaper
-                // Wallpaper é desenhado pelo Caelestia; aqui só o relógio
+                // Wallpaper é desenhado pelo Eclipse; aqui só o relógio
                 visible: false
                 opacity: 0
                 cache: false

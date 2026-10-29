@@ -6,20 +6,20 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Wayland
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.services
 import qs.i18n
 
 // Nexus › Telas: disposição, modo, escala e rotação das telas + regras de workspace.
-// Estado salvo em ~/.config/caelestia/telas.json; o Hyprland lê ~/.config/caelestia/hypr-telas.lua
+// Estado salvo em ~/.config/eclipse/telas.json; o Hyprland lê ~/.config/eclipse/hypr-telas.lua
 // (gerado aqui, carregado no fim do hypr-user.lua com pcall(require, "hypr-telas")).
 // Mudanças de tela aplicam na hora via `hyprctl eval` e voltam sozinhas se não forem confirmadas.
 Singleton {
     id: root
 
     readonly property string home: Quickshell.env("HOME")
-    readonly property string luaPath: `${home}/.config/caelestia/hypr-telas.lua`
+    readonly property string luaPath: `${home}/.config/eclipse/hypr-telas.lua`
     readonly property int confirmSeconds: 15
 
     // `hyprctl monitors all -j` (inclui as desligadas)
@@ -527,7 +527,7 @@ Singleton {
     }
 
     FileView {
-        path: `${root.home}/.config/caelestia/telas.json`
+        path: `${root.home}/.config/eclipse/telas.json`
         watchChanges: true
         onFileChanged: reload()
         onAdapterUpdated: writeAdapter()
@@ -559,7 +559,7 @@ Singleton {
 
             screen: modelData
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "caelestia-telas-id"
+            WlrLayershell.namespace: "eclipse-telas-id"
             WlrLayershell.exclusionMode: ExclusionMode.Ignore
             anchors.top: true
             anchors.left: true

@@ -5,8 +5,8 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
-import Caelestia.Config
-import Caelestia.Services
+import Eclipse.Config
+import Eclipse.Services
 import qs.components
 import qs.components.controls
 import qs.components.effects

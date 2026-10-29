@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.components.containers
@@ -12,7 +12,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Widgets
 import Quickshell.Io
-import Caelestia
+import Eclipse
 import qs.i18n
 
 PageBase {
@@ -23,15 +23,15 @@ PageBase {
 
     function saveToken(token) {
         if (!token) {
-            Quickshell.execDetached(["secret-tool", "clear", "service", "caelestia-shell", "account", "steamgriddb"]);
+            Quickshell.execDetached(["secret-tool", "clear", "service", "eclipse-shell", "account", "steamgriddb"]);
         } else {
-            Quickshell.execDetached(["bash", "-c", "secret-tool store --label=\"Caelestia SteamGridDB Key\" service caelestia-shell account steamgriddb <<< \"$1\"", "--", token]);
+            Quickshell.execDetached(["bash", "-c", "secret-tool store --label=\"Eclipse SteamGridDB Key\" service eclipse-shell account steamgriddb <<< \"$1\"", "--", token]);
         }
     }
 
     property Process readTokenProc: Process {
         id: readTokenProc
-        command: ["secret-tool", "lookup", "service", "caelestia-shell", "account", "steamgriddb"]
+        command: ["secret-tool", "lookup", "service", "eclipse-shell", "account", "steamgriddb"]
         stdout: StdioCollector {
             onStreamFinished: {
                 tokenInput.text = text.trim();
@@ -75,10 +75,10 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             last: true
-            text: Tr.tr("Divulgar informações do MiDnight")
+            text: Tr.tr("Divulgar informações do Eclipse")
             subtext: Tr.tr("Divulgar tempo ligado do shell e informações do sistema")
-            checked: GlobalConfig.services.arpcCaelestiaInfo
-            onToggled: GlobalConfig.services.arpcCaelestiaInfo = checked
+            checked: GlobalConfig.services.arpcEclipseInfo
+            onToggled: GlobalConfig.services.arpcEclipseInfo = checked
         }
 
         SectionHeader {

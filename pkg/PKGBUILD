@@ -2,9 +2,9 @@
 # Compila a partir deste repositório (não baixa nada): cd pkg && makepkg -si
 
 pkgname='eclipse-git'
-pkgver=r102.0aa1e03
+pkgver=r0
 pkgrel=1
-pkgdesc="Eclipse: shell do Hyprland (fork do Caelestia/Midnight) — plugin QML + CLI"
+pkgdesc="Eclipse: shell do Hyprland (fork do Caelestia/MiDnight) — plugin QML + CLI"
 arch=('x86_64' 'aarch64')
 url='https://github.com/AlucardYT/eclipse'
 license=('GPL-3.0-only')
@@ -55,6 +55,11 @@ build() {
 package() {
     DESTDIR="$pkgdir" cmake --install build
     python -m installer --destdir="$pkgdir" cli/dist/*.whl
-    install -Dm644 cli/completions/caelestia.fish "$pkgdir/usr/share/fish/vendor_completions.d/caelestia.fish"
+    install -Dm644 cli/completions/eclipse.fish "$pkgdir/usr/share/fish/vendor_completions.d/eclipse.fish"
+    # Compatibilidade: scripts e apps antigos ainda chamam `caelestia ...`
+    install -Dm755 /dev/stdin "$pkgdir/usr/bin/caelestia" <<'EOF'
+#!/bin/sh
+exec eclipse "$@"
+EOF
     install -Dm644 "$_raiz/shell/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

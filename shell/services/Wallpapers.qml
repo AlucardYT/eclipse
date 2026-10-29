@@ -4,9 +4,9 @@ import QtQuick
 import QtCore
 import Quickshell
 import Quickshell.Io
-import Caelestia
-import Caelestia.Config
-import Caelestia.Models
+import Eclipse
+import Eclipse.Config
+import Eclipse.Models
 import qs.services
 import qs.utils
 
@@ -161,7 +161,7 @@ Searcher {
                     }
                 }
             } else {
-                Quickshell.execDetached(["caelestia", "wallpaper", "-f", target, ...smartArg]);
+                Quickshell.execDetached(["eclipse", "wallpaper", "-f", target, ...smartArg]);
             }
         }
     }
@@ -176,7 +176,7 @@ Searcher {
     onEnableAnimationChanged: writeState("enable_animation.txt", enableAnimation ? "1" : "0")
 
     function setRandom(): void {
-        Quickshell.execDetached(["caelestia", "wallpaper", "-r", ...smartArg]);
+        Quickshell.execDetached(["eclipse", "wallpaper", "-r", ...smartArg]);
     }
 
     function setWallpaper(path: string): void {
@@ -215,7 +215,7 @@ Searcher {
 
         stopPreview();
 
-        Quickshell.execDetached(["caelestia", "wallpaper", "-f", targetPath, ...smartArg]);
+        Quickshell.execDetached(["eclipse", "wallpaper", "-f", targetPath, ...smartArg]);
     }
 
     function preview(path: string): void {
@@ -249,7 +249,7 @@ Searcher {
             actualCurrent = rollbackPath;
             isTrackingRollback = false;
             
-            Quickshell.execDetached(["caelestia", "wallpaper", "-f", rollbackPath, ...smartArg]);
+            Quickshell.execDetached(["eclipse", "wallpaper", "-f", rollbackPath, ...smartArg]);
         }
 
         if (previewColourLock) {
@@ -327,7 +327,7 @@ Searcher {
             let wall = text().trim();
             if (!wall) {
                 wall = root.fallback;
-                Quickshell.execDetached(["caelestia", "wallpaper", "-f", root.fallback, ...root.smartArg]);
+                Quickshell.execDetached(["eclipse", "wallpaper", "-f", root.fallback, ...root.smartArg]);
             }
             root.actualCurrent = wall;
             root.previewColourLock = false;
@@ -343,7 +343,7 @@ Searcher {
         onLoadFailed: {
             root.actualCurrent = root.fallback;
             root.previewColourLock = false;
-            Quickshell.execDetached(["caelestia", "wallpaper", "-f", root.fallback, ...root.smartArg]);
+            Quickshell.execDetached(["eclipse", "wallpaper", "-f", root.fallback, ...root.smartArg]);
         }
     }
 
@@ -475,7 +475,7 @@ Searcher {
 
         property string currentProcessingPath: ""
 
-        command: ["caelestia", "wallpaper", "-p", currentProcessingPath, ...root.smartArg]
+        command: ["eclipse", "wallpaper", "-p", currentProcessingPath, ...root.smartArg]
 
         function startFor(path) {
             if (!path) return;
@@ -510,7 +510,7 @@ Searcher {
     property var itemBusters: ({})
 
     FileView {
-        path: "/tmp/caelestia_thumb_ready.txt"
+        path: "/tmp/eclipse_thumb_ready.txt"
         watchChanges: true
         printErrors: false
         onLoaded: {
@@ -547,7 +547,7 @@ Searcher {
     Process {
         id: _extractThumbsProc
 
-        command: ["caelestia", "wallpaper", "--extract-thumbs"]
+        command: ["eclipse", "wallpaper", "--extract-thumbs"]
         onExited: (exitCode, exitStatus) => {
             root._refreshing = false;
             root.cacheBuster = Date.now().toString();

@@ -98,11 +98,11 @@ AbstractBackgroundWidget {
             }
         }
 
-        // Relógio do próprio Caelestia, posicionado pelo esquema do end-4 (o loader nativo dele fica desligado)
+        // Relógio do próprio Eclipse, posicionado pelo esquema do end-4 (o loader nativo dele fica desligado)
         FadeLoader {
-            id: caelestiaClockLoader
+            id: eclipseClockLoader
             anchors.horizontalCenter: parent.horizontalCenter
-            shown: root.clockStyle === "caelestia" && (root.shouldShow)
+            shown: root.clockStyle === "eclipse" && (root.shouldShow)
             fade: false
             sourceComponent: Column {
                 spacing: 10

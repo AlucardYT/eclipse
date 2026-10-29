@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
@@ -12,7 +12,7 @@ import qs.modules.nexus.common
 import qs.i18n
 
 // Inicialização: apps que abrem ao entrar na sessão, intro e tela de bloqueio.
-// Tudo fica em ~/.config/caelestia/extras.json (ver services/ShellExtras.qml).
+// Tudo fica em ~/.config/eclipse/extras.json (ver services/ShellExtras.qml).
 PageBase {
     id: root
 
@@ -230,7 +230,7 @@ PageBase {
             icon: "play_circle"
             text: Tr.tr("Ver a intro agora")
             subtext: Tr.tr("Bloqueia a tela e toca a intro (desbloqueie com a senha)")
-            onClicked: Quickshell.execDetached(["qs", "-c", "caelestia", "ipc", "call", "lock", "intro"])
+            onClicked: Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "lock", "intro"])
         }
     }
 }

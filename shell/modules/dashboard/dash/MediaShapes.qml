@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import M3Shapes
-import Caelestia.Config
-import Caelestia.Services
+import Eclipse.Config
+import Eclipse.Services
 import qs.services
 
 Item {

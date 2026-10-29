@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Caelestia.Config
-import Caelestia.I18n
+import Eclipse.Config
+import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
@@ -41,7 +41,7 @@ PageBase {
                 required property var modelData
                 text: `${modelData.name} ${modelData.flavour}`
                 onClicked: {
-                    Quickshell.execDetached(["caelestia", "scheme", "set", "-n", modelData.name, "-f", modelData.flavour]);
+                    Quickshell.execDetached(["eclipse", "scheme", "set", "-n", modelData.name, "-f", modelData.flavour]);
                 }
             }
         }
@@ -53,7 +53,7 @@ PageBase {
                 required property var modelData
                 text: modelData.label
                 onClicked: {
-                    Quickshell.execDetached(["caelestia", "scheme", "set", "-v", modelData.name]);
+                    Quickshell.execDetached(["eclipse", "scheme", "set", "-v", modelData.name]);
                 }
             }
         }

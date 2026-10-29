@@ -1,8 +1,8 @@
 pragma Singleton
 import QtQuick
-import Caelestia
-import Caelestia.Config
-import Caelestia.Services
+import Eclipse
+import Eclipse.Config
+import Eclipse.Services
 import qs.i18n
 
 QtObject {

@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Io
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
@@ -121,7 +121,7 @@ StyledRect {
         command: ["bash", "-c", `
         set -Eeuo pipefail
         # Token do keyring; sem ele, o do GitHub CLI (gh auth login)
-        GITHUB_TOKEN="$(secret-tool lookup service caelestia-shell account github 2>/dev/null || true)"
+        GITHUB_TOKEN="$(secret-tool lookup service eclipse-shell account github 2>/dev/null || true)"
         [ -n "$GITHUB_TOKEN" ] || GITHUB_TOKEN="$(gh auth token 2>/dev/null || true)"
         : "\${GITHUB_TOKEN:?Missing GITHUB_TOKEN}"
         # O cabeçalho vai por arquivo (-H @...), não na linha de comando: argumentos

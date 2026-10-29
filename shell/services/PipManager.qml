@@ -5,7 +5,7 @@ import QtQml
 import Quickshell
 import Quickshell.Hyprland
 import qs.services
-import Caelestia.Config
+import Eclipse.Config
 
 Singleton {
     id: root

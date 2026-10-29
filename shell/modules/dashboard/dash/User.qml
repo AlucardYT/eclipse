@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Io
 import M3Shapes
-import Caelestia.Config
-import Caelestia.I18n
+import Eclipse.Config
+import Eclipse.I18n
 import qs.components
 import qs.components.effects
 import qs.components.filedialog
@@ -148,7 +148,7 @@ Item {
 
         Loader {
             anchors.centerIn: parent
-            sourceComponent: SysInfo.isDefaultLogo ? caelestiaLogo : osLogo
+            sourceComponent: SysInfo.isDefaultLogo ? eclipseLogo : osLogo
         }
     }
 
@@ -165,7 +165,7 @@ Item {
     }
 
     Component {
-        id: caelestiaLogo
+        id: eclipseLogo
 
         Logo {
             implicitWidth: Tokens.sizes.dashboard.logoSize

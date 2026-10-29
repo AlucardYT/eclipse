@@ -22,7 +22,7 @@ AbstractWidget {
     property real targetX: Math.max(0, Math.min(configEntry.x, scaledScreenWidth - width))
     property real targetY : Math.max(0, Math.min(configEntry.y, scaledScreenHeight - height))
     // "anchored": preso numa das 9 posições da tela (configEntry.anchor), a configEntry.margin px da borda.
-    // A margem conta a partir da área livre (reservedArea = [esq, cima, dir, baixo] do Hyprland, ex.: barra do Caelestia)
+    // A margem conta a partir da área livre (reservedArea = [esq, cima, dir, baixo] do Hyprland, ex.: barra do Eclipse)
     property var reservedArea: [0, 0, 0, 0]
     readonly property string anchor: configEntry.anchor ?? "topRight"
     readonly property real anchorMargin: configEntry.margin ?? 48
@@ -64,15 +64,15 @@ AbstractWidget {
         return onNormalBackground ? Appearance.colors.colOnLayer0 : adaptiveColor;
     }
 
-    // Quando o wallpaper é gerenciado pelo Caelestia, o wallpaperPath do end4 fica vazio: usa o do Caelestia.
+    // Quando o wallpaper é gerenciado pelo Eclipse, o wallpaperPath do end4 fica vazio: usa o do Eclipse.
     // Wallpapers.current já segue a prévia do seletor, sem esperar confirmar
-    readonly property string caelestiaWallpaperDir: `${Quickshell.env("HOME")}/.local/state/caelestia/wallpaper`
+    readonly property string eclipseWallpaperDir: `${Quickshell.env("HOME")}/.local/state/eclipse/wallpaper`
     property string sourceWallpaperPath: Config.options.background.wallpaperPath || C.Wallpapers.current
-    property bool usingCaelestiaWallpaper: Config.options.background.wallpaperPath === ""
+    property bool usingEclipseWallpaper: Config.options.background.wallpaperPath === ""
 
     property bool wallpaperIsVideo: /\.(mp4|webm|mkv|avi|mov)$/i.test(sourceWallpaperPath)
     property string wallpaperPath: !wallpaperIsVideo ? sourceWallpaperPath
-        : usingCaelestiaWallpaper ? `${caelestiaWallpaperDir}/thumbnail.jpg` : Config.options.background.thumbnailPath
+        : usingEclipseWallpaper ? `${eclipseWallpaperDir}/thumbnail.jpg` : Config.options.background.thumbnailPath
 
     onWallpaperPathChanged: refreshPlacementIfNeeded()
     // Fixo/arrastável: a cor é medida embaixo do widget, então mede de novo quando ele muda de lugar ou tamanho

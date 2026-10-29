@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import Caelestia.Config
+import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
@@ -46,7 +46,7 @@ ColumnLayout {
     Process {
         id: hook
 
-        command: [`${Quickshell.env("HOME")}/.config/caelestia/hooks.d/mangohud`, `${Quickshell.env("HOME")}/.local/state/caelestia/scheme.json`]
+        command: [`${Quickshell.env("HOME")}/.config/eclipse/hooks.d/mangohud`, `${Quickshell.env("HOME")}/.local/state/eclipse/scheme.json`]
     }
 
     RowLayout {

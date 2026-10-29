@@ -1,5 +1,5 @@
 import QtQuick.Layouts
-import Caelestia.Config
+import Eclipse.Config
 import qs.services
 import qs.modules.nexus.common
 import qs.i18n
@@ -15,13 +15,13 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // Relógio único: estilos Caelestia, cookie e digital (página do end-4, índice 4).
-        // A página antiga do relógio do Caelestia (índice 1) fica sem atalho
+        // Relógio único: estilos Eclipse, cookie e digital (página do end-4, índice 4).
+        // A página antiga do relógio do Eclipse (índice 1) fica sem atalho
         NavRow {
             first: true
             icon: "schedule"
             text: Tr.tr("Relógio na área de trabalho")
-            subtext: Tr.tr("Caelestia, cookie ou digital")
+            subtext: Tr.tr("Eclipse, cookie ou digital")
             onClicked: root.nState.openSubPage(4)
         }
 
