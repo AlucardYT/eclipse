@@ -1,9 +1,11 @@
+from caelestia import tweaks
 from caelestia.parser import parse_args
 from caelestia.utils.io import log
 from caelestia.utils.version import print_version
 
 
 def main() -> None:
+    tweaks.install()
     try:
         parser, args = parse_args()
         if args.version:
