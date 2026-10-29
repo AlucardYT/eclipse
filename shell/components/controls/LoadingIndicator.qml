@@ -19,6 +19,8 @@ MaterialShape {
     property bool containsIcon
 
     property bool animated: true
+    // Escondido (aba fechada, Loader em fade) não anima: cada quadro redesenharia a janela inteira
+    readonly property bool animating: animated && visible
     property int morphAnimRotation: 60
     property real morphScale: 0.14
     property alias rotateAnimDuration: rotateAnim.duration
@@ -61,7 +63,7 @@ MaterialShape {
     }
 
     FrameAnimation {
-        running: root.animated && !root.springSettled
+        running: root.animating && !root.springSettled
         onTriggered: {
             const t = timer.elapsed();
 
@@ -80,7 +82,7 @@ MaterialShape {
         interval: 650
         repeat: true
         triggeredOnStart: true
-        running: root.animated
+        running: root.animating
         onTriggered: {
             root.beginBatchUpdate();
             root.fromShape = root.toShape;
@@ -102,7 +104,7 @@ MaterialShape {
     RotationAnimation on cRotation {
         id: rotateAnim
 
-        running: root.animated
+        running: root.animating
         from: 0
         to: 360
         easing.type: Easing.Linear

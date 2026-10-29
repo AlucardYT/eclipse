@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
 import qs.components
+import qs.components.misc
 import qs.services
 import qs.i18n
 
@@ -98,12 +99,20 @@ StyledRect {
             color: root.colour
         }
 
-        StyledText {
+        Loader {
             Layout.alignment: Qt.AlignVCenter
-            visible: Config.bar.clock.showSeconds
-            text: ":" + Time.format("ss")
-            font: root.font.build()
-            color: root.colour
+            active: Config.bar.clock.showSeconds && root.isHorizontal
+            visible: active
+
+            sourceComponent: StyledText {
+                text: ":" + Time.format("ss")
+                font: root.font.build()
+                color: root.colour
+
+                Ref {
+                    service: Time
+                }
+            }
         }
 
         Loader {
@@ -207,20 +216,24 @@ StyledRect {
             id: secMetrics
 
             font: root.font.build()
-            text: Time.format("ss")
+            text: "00"
         }
 
         Loader {
             Layout.topMargin: -parent.spacing - 4
             Layout.alignment: Qt.AlignHCenter
             asynchronous: true
-            active: Config.bar.clock.showSeconds
+            active: Config.bar.clock.showSeconds && !root.isHorizontal
             visible: active
 
             sourceComponent: StyledText {
                 text: Time.format("ss")
                 font: root.fontFor(text, secMetrics.width)
                 color: root.colour
+
+                Ref {
+                    service: Time
+                }
             }
         }
 

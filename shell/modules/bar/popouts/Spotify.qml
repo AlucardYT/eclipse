@@ -68,7 +68,7 @@ ColumnLayout {
     spacing: Tokens.spacing.small
 
     Timer {
-        running: root.player?.isPlaying ?? false
+        running: root.visible && (root.player?.isPlaying ?? false)
         interval: GlobalConfig.dashboard.mediaUpdateInterval
         triggeredOnStart: true
         repeat: true

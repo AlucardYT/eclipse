@@ -34,8 +34,10 @@ Item {
         }
     }
 
+    // O dashboard fica pré-carregado: com ele fechado nada aqui pode animar (cada
+    // atualização redesenharia a janela das gavetas, que cobre a tela inteira)
     Timer {
-        running: Players.active?.isPlaying ?? false
+        running: root.visible && (Players.active?.isPlaying ?? false)
         interval: GlobalConfig.dashboard.mediaUpdateInterval
         triggeredOnStart: true
         repeat: true
@@ -182,7 +184,7 @@ Item {
 
             anchors.fill: parent
 
-            playing: Players.active?.isPlaying ?? false
+            playing: root.visible && (Players.active?.isPlaying ?? false)
             speed: Audio.beatTracker.bpm / Config.general.mediaGifSpeedAdjustment // qmllint disable unresolved-type
             source: Paths.absolutePath(Config.paths.mediaGif)
             asynchronous: true
