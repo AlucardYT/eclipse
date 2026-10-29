@@ -46,7 +46,9 @@ def reader(key, proc):
         n = len(buf) // 4 * 4
         if not n:
             continue
-        samples = np.frombuffer(buf[:n], dtype=np.float32)
+        # O pw-record manda NaN quando o stream pausa: um NaN no anel deixava tudo NaN
+        # pra sempre e o laço nunca via silêncio
+        samples = np.nan_to_num(np.frombuffer(buf[:n], dtype=np.float32), nan=0.0, posinf=0.0, neginf=0.0)
         buf = buf[n:]
         with lock:
             pending.setdefault(key, []).append(samples)
@@ -109,6 +111,11 @@ def main():
         with lock:
             chunks = {k: np.concatenate(v) for k, v in pending.items() if v}
             pending.clear()
+        # Stream pausado às vezes continua mandando zeros: conta como "sem áudio"
+        if chunks and max(float(np.abs(c).max()) for c in chunks.values()) < 1e-5:
+            chunks = {}
+            if quiet:
+                continue
         if chunks:
             idle_since = time.monotonic()
             n = max(len(c) for c in chunks.values())
