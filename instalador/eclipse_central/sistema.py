@@ -141,7 +141,8 @@ def trazer_eclipse():
 
 def script_pacote():
     """Compila e instala o pacote eclipse-git (plugin em C++ + CLI)."""
-    return f"cd {shlex.quote(os.path.join(REPO, 'pkg'))} && makepkg -si --noconfirm --needed"
+    return (f"cd {shlex.quote(os.path.join(REPO, 'pkg'))} && makepkg -sf --noconfirm --needed && "
+            "sudo pacman -U --noconfirm --ask 4 $(makepkg --packagelist)")
 
 
 # -- outros projetos do Alucard ------------------------------------------------

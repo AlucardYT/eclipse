@@ -24,6 +24,10 @@ SHELL_LINK = os.path.join(HOME, ".config/quickshell/eclipse")
 BACKUP = os.path.join(HOME, ".cache/eclipse")
 MANIFESTO_DOTS = os.path.join(REPO, "dots/manifest.toml")
 MIGRAR = os.path.join(REPO, "ferramentas/migrar-de-caelestia.sh")
+# Compila e instala numa transação só. O eclipse-git conflita com os midnight-*/caelestia-*:
+# com --noconfirm o pacman responde "não" para remover o conflitante, então --ask 4 diz sim.
+INSTALAR_PACOTE = ("(cd pkg && makepkg -sf --noconfirm --needed && "
+                   "sudo pacman -U --noconfirm --ask 4 $(makepkg --packagelist))")
 
 
 class ErroPlugin(Exception):
@@ -299,7 +303,7 @@ def script(pl):
     if pl.pacote_eclipse:
         passo("Pacote eclipse-git (plugin do shell + CLI)")
         linhas.append(f"bash {q(PACOTES_SH)} base-devel {' '.join(map(q, deps_pacote()))}")
-        linhas.append(f"(cd pkg && makepkg -si --noconfirm --needed)")
+        linhas.append(INSTALAR_PACOTE)
     if pl.migrar:
         passo("Trazendo a instalação antiga do Caelestia")
         linhas.append(f"bash {q(MIGRAR)}")
