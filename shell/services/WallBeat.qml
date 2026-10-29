@@ -55,6 +55,9 @@ Singleton {
     property real vy: 0
     property real vr: 0
     readonly property bool settled: !active && amount < 0.001
+    // Ligado mas sem som: o FrameAnimation para (nada muda na tela) até chegar dado novo
+    property bool resting: false
+    property int failures: 0
 
     function beat(): void {
         kick = 1;
@@ -66,6 +69,8 @@ Singleton {
 
     function restart(): void {
         proc.running = false;
+        failures = 0;
+        restartTimer.interval = 200;
         if (active)
             restartTimer.restart();
     }
@@ -74,6 +79,7 @@ Singleton {
     onActiveChanged: {
         if (!active)
             target = 0;
+        resting = false;
         restart();
     }
 
@@ -84,22 +90,43 @@ Singleton {
         onTriggered: proc.running = root.active
     }
 
+    // O script sai sozinho quando os streams somem; se sair com o efeito ainda ligado,
+    // tenta de novo com espera crescente (e desiste se ele falhar logo de cara várias vezes)
+    Timer {
+        id: aliveTimer
+
+        interval: 10000
+        onTriggered: root.failures = 0
+    }
+
     Process {
         id: proc
 
         command: ["python3", Quickshell.shellDir + "/assets/scripts/wallbeat.py", ...root.targets]
+        onStarted: aliveTimer.restart()
+        onExited: {
+            aliveTimer.stop();
+            root.target = 0;
+            if (!root.active || restartTimer.running || root.failures >= 5)
+                return;
+            root.failures++;
+            restartTimer.interval = Math.min(30000, 1000 * Math.pow(2, root.failures));
+            restartTimer.restart();
+        }
         stdout: SplitParser {
             onRead: data => {
                 const parts = data.split(" ");
                 root.target = parseFloat(parts[0]) || 0;
                 if (parts[1] === "1")
                     root.beat();
+                if (root.target > 0.002 || parts[1] === "1")
+                    root.resting = false;
             }
         }
     }
 
     FrameAnimation {
-        running: !root.settled
+        running: !root.settled && !root.resting
         onTriggered: {
             const dt = Math.min(frameTime, 0.05);
             const k = root.intensity;
@@ -127,6 +154,12 @@ Singleton {
             root.dx = root.px * 10 * shake;
             root.dy = root.py * 10 * shake;
             root.rot = root.pr * 0.4 * shake;
+
+            // Tudo parado (sem som, mola em repouso): dorme até o próximo dado
+            if (root.active && root.amount > 0.999 && root.target < 0.002 && root.env < 0.002 && root.kick < 0.002
+                    && Math.abs(root.px) + Math.abs(root.py) + Math.abs(root.pr) < 0.002
+                    && Math.abs(root.vx) + Math.abs(root.vy) + Math.abs(root.vr) < 0.02)
+                root.resting = true;
         }
     }
 }
