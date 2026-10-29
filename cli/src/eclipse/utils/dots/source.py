@@ -6,6 +6,9 @@ from eclipse.utils.dots.manifest import Manifest
 from eclipse.utils.paths import dots_dir, get_config
 
 
+ECLIPSE_URL = "https://github.com/AlucardYT/eclipse.git"
+
+
 class SourceError(Exception):
     """Raised when a git operation against the dots clone fails."""
 
@@ -15,8 +18,12 @@ class DotsSource:
 
     def __init__(self) -> None:
         cfg = get_config().get("dots", {})
-        self.url = cfg.get("url", "https://github.com/caelestia-dots/caelestia.git")
-        self.branch = cfg.get("branch", "main")
+        # Os dots ficam na pasta dots/ do repo do Eclipse e são publicados na branch
+        # "eclipse-dots" (git subtree split, ferramentas/publicar-dots.sh). Usa o clone local
+        # do repo quando existe, senão o GitHub.
+        local = Path.home() / "Projetos/eclipse"
+        self.url = cfg.get("url") or (str(local) if (local / ".git").exists() else ECLIPSE_URL)
+        self.branch = cfg.get("branch", "eclipse-dots")
         # Cache git blobs by (ref, relpath); objects are immutable for a given rev
         self._blob_cache: dict[tuple[str, str], bytes] = {}
 
@@ -49,7 +56,7 @@ class DotsSource:
             shutil.rmtree(dots_dir)
 
         dots_dir.parent.mkdir(parents=True, exist_ok=True)
-        self._run("git", "clone", "--branch", self.branch, self.url, str(dots_dir))
+        self._run("git", "clone", "--single-branch", "--branch", self.branch, self.url, str(dots_dir))
         DotsSource._fetched_source = True
 
     def current_url(self) -> str:
