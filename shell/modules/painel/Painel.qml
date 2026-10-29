@@ -81,10 +81,26 @@ Singleton {
         }
     }
     readonly property bool gameRunning: !!gameTop || gamemodeGames > 0
-    // o que o painel ligou sozinho (para desligar só isso quando o jogo fechar)
-    property bool dndByGame: false
-    property bool clipsByGame: false
+    // o que o painel ligou sozinho (para desligar só isso quando o jogo fechar). Fica num
+    // arquivo da sessão: antes vivia só na memória, então reiniciar o shell com o jogo
+    // aberto fazia o Vice (≈13% de CPU, gravando a tela) e o Não perturbe ficarem ligados
+    // pra sempre depois que o jogo fechava.
+    property alias dndByGame: autoState.dnd
+    property alias clipsByGame: autoState.clips
     property bool wantClips: false
+
+    FileView {
+        path: `${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/caelestia-painel-auto.json`
+        printErrors: false
+        onAdapterUpdated: writeAdapter()
+
+        JsonAdapter {
+            id: autoState
+
+            property bool dnd: false
+            property bool clips: false
+        }
+    }
 
     Connections {
         target: Vice
@@ -100,8 +116,19 @@ Singleton {
         }
     }
 
-    // depois de reiniciar o shell a classe das janelas (lastIpcObject) vem vazia até um refresh
-    Component.onCompleted: Hyprland.refreshToplevels()
+    // depois de reiniciar o shell a classe das janelas (lastIpcObject) vem vazia até um refresh.
+    // Depois disso, reconcilia o que ficou ligado de antes (jogo fechou com o shell reiniciando).
+    Component.onCompleted: {
+        Hyprland.refreshToplevels();
+        startupSettle.start();
+    }
+
+    Timer {
+        id: startupSettle
+
+        interval: 4000
+        onTriggered: root.applyGameState(root.gameRunning)
+    }
 
     function isGame(t: var): bool {
         const cls = t?.lastIpcObject?.class || t?.wayland?.appId || "";
