@@ -12,8 +12,23 @@ import qs.i18n
 Singleton {
     id: root
 
+    // última janela aberta (para o IPC abrir página / fechar)
+    property var current: null
+
     function create(parent: Item, props: var): void {
-        nexusComp.createObject(parent ?? dummy, props);
+        current = nexusComp.createObject(parent ?? dummy, props);
+    }
+
+    // página p, subpágina s (0 = raiz), na janela já aberta ou numa nova
+    function openPage(p: int, s: int): void {
+        if (!current)
+            create();
+        current.nState.openSearchResult(p, s);
+    }
+
+    function close(): void {
+        current?.destroy();
+        current = null;
     }
 
     QtObject {
@@ -25,6 +40,10 @@ Singleton {
 
         FloatingWindow {
             id: win
+
+            readonly property alias nState: nexus.nState
+
+            Component.onDestruction: if (root.current === win) root.current = null
 
             color: Colours.tPalette.m3surface
             surfaceFormat.opaque: false

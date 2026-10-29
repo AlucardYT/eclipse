@@ -243,6 +243,12 @@ Scope {
                     return;
                 }
                 const visibilities = Visibilities.getForActive();
+                // dashboard + número da aba: abre direto nessa aba
+                if (drawer === "dashboard" && tab !== "" && !isNaN(parseInt(tab))) {
+                    ShellState.forActive().dashboardTab = parseInt(tab);
+                    visibilities.dashboard = true;
+                    return;
+                }
                 visibilities[drawer] = !visibilities[drawer];
             } else {
                 console.warn(lc, `Drawer "${drawer}" does not exist`);
@@ -267,6 +273,15 @@ Scope {
     IpcHandler {
         function open(): void {
             WindowFactory.create();
+        }
+
+        // abre a página p (índice do PageRegistry) e a subpágina s (0 = raiz)
+        function openPage(p: int, s: int): void {
+            WindowFactory.openPage(p, s);
+        }
+
+        function close(): void {
+            WindowFactory.close();
         }
 
         target: "nexus"
