@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.services as C
 import qs.modules.end4.common
 import qs.modules.end4.services
@@ -10,6 +11,13 @@ import qs.modules.end4.ii.background
 // Cores vêm de ~/.local/state/caelestia/scheme.json (ver services/MaterialThemeLoader.qml)
 Scope {
     Component.onCompleted: MaterialThemeLoader.reapplyTheme()
+
+    // Instalações antigas rodavam o end-4 separado (end4-start / qs -c end4): com ele vivo,
+    // aparecem dois relógios em cada tela. Encerra essa instância velha se ainda existir.
+    Process {
+        running: true
+        command: ["sh", "-c", "qs -c end4 kill >/dev/null 2>&1; pkill -f '^qs -c end4( |$)' 2>/dev/null; true"]
+    }
 
     // A Google Sans Flex já vem do GSFLoader do Caelestia; carregar outra cópia embaralha o texto
     Instantiator {
