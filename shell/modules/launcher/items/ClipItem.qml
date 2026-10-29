@@ -20,14 +20,8 @@ Item {
             return;
         root.list.screenState.launcher = false;
         const preview = root.modelData.preview.length > 30 ? root.modelData.preview.slice(0, 30) + "..." : root.modelData.preview;
-        Quickshell.execDetached(["sh", "-c", "cliphist decode " + root.modelData.id + " | wl-copy"]);
+        Quickshell.execDetached(["sh", "-c", 'cliphist decode "$1" | wl-copy', "sh", String(root.modelData.id)]);
         Toaster.toast(Tr.tr("Copiado para a área de transferência"), preview, "content_paste");
-    }
-
-    Component.onCompleted: {
-        if (root.modelData?.isImage) {
-            Clipboard.ensureImageCached(root.modelData.id);
-        }
     }
 
     implicitHeight: (root.modelData?.isImage ?? false) ? Tokens.sizes.launcher.itemHeight * 2 : Tokens.sizes.launcher.itemHeight
@@ -59,7 +53,7 @@ Item {
         Item {
             id: imagePreview
 
-            property string imagePath: (root.modelData?.isImage ?? false) ? "/tmp/caelestia-clipboard/" + (root.modelData?.id ?? "") + ".png" : ""
+            property string imagePath: (root.modelData?.isImage ?? false) ? Clipboard.getImagePath(root.modelData?.id ?? 0) : ""
 
             width: (root.modelData?.isImage ?? false) ? 120 : 0
             height: (root.modelData?.isImage ?? false) ? 80 : 0
@@ -72,7 +66,9 @@ Item {
                 anchors.fill: parent
                 asynchronous: true
                 fillMode: Image.PreserveAspectCrop
-                source: imagePreview.imagePath.length > 0 ? "file://" + imagePreview.imagePath : ""
+                // ?v= recarrega quando o lote de decodificação termina (a imagem pode ainda não existir)
+                source: imagePreview.imagePath.length > 0 ? `file://${imagePreview.imagePath}?v=${Clipboard.imagesRev}` : ""
+                sourceSize: Qt.size(240, 160)
             }
         }
 

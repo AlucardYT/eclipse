@@ -111,12 +111,8 @@ PageBase {
         
         newContent = newContent.replace(/\s+$/, "") + "\n}\n";
         
-        try {
-            CUtils.writeFile(configPath, newContent);
-        } catch (e) {
-            console.log("Could not write file natively yet: " + e);
-            Quickshell.execDetached(["bash", "-c", "cat << 'EOF' > " + configPath + "\n" + newContent + "\nEOF"]);
-        }
+        if (!CUtils.writeFile(configPath, newContent))
+            console.warn("Não consegui gravar", configPath);
         loadVars();
     }
 
@@ -196,12 +192,8 @@ PageBase {
         
         newContent = newContent.replace(/\s+$/, "") + "\n}\n";
         
-        try {
-            CUtils.writeFile(configPath, newContent);
-        } catch (e) {
-            console.log("Could not write file natively yet: " + e);
-            Quickshell.execDetached(["bash", "-c", "cat << 'EOF' > " + configPath + "\n" + newContent + "\nEOF"]);
-        }
+        if (!CUtils.writeFile(configPath, newContent))
+            console.warn("Não consegui gravar", configPath);
         loadVars();
     }
     

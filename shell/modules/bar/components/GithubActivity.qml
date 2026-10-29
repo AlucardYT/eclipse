@@ -120,8 +120,13 @@ StyledRect {
 
         command: ["bash", "-c", `
         set -Eeuo pipefail
-        export GITHUB_TOKEN="$(secret-tool lookup service caelestia-shell account github 2>/dev/null || echo '')"
+        # Token do keyring; sem ele, o do GitHub CLI (gh auth login)
+        GITHUB_TOKEN="$(secret-tool lookup service caelestia-shell account github 2>/dev/null || true)"
+        [ -n "$GITHUB_TOKEN" ] || GITHUB_TOKEN="$(gh auth token 2>/dev/null || true)"
         : "\${GITHUB_TOKEN:?Missing GITHUB_TOKEN}"
+        # O cabeçalho vai por arquivo (-H @...), não na linha de comando: argumentos
+        # do curl aparecem no ps para qualquer usuário
+        auth() { printf 'Authorization: bearer %s\n' "$GITHUB_TOKEN"; }
 
         # Resolve login via token if GITHUB_USERNAME is unset
         login="\${GITHUB_USERNAME-}"
@@ -132,7 +137,7 @@ PY
           )"
           tmpv="$(mktemp)"
           vcode="$(curl -sS -o "$tmpv" -w "%{http_code}" \
-                     -H "Authorization: bearer $GITHUB_TOKEN" \
+                     -H @<(auth) \
                      -H "Content-Type: application/json" \
                      -X POST https://api.github.com/graphql \
                      --data "$vpayload")"
@@ -170,7 +175,7 @@ PY
 
         tmp="$(mktemp)"
         code="$(curl -sS -o "$tmp" -w "%{http_code}" \
-                 -H "Authorization: bearer $GITHUB_TOKEN" \
+                 -H @<(auth) \
                  -H "Content-Type: application/json" \
                  -X POST https://api.github.com/graphql \
                  --data "$payload")"

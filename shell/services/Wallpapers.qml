@@ -166,9 +166,14 @@ Searcher {
         }
     }
 
-    onEnableAnimationChanged: {
-        Quickshell.execDetached(["sh", "-c", "mkdir -p '" + Paths.state + "/wallpaper' && echo '" + (enableAnimation ? "1" : "0") + "' > '" + Paths.state + "/wallpaper/enable_animation.txt'"]);
+    // Gravação direta (antes era `sh -c "echo '<caminho>'"`: um nome de arquivo com aspas,
+    // como o "preview" de um project.json do Workshop, executava comandos)
+    function writeState(name: string, value: string): void {
+        CUtils.mkdirp(`${Paths.state}/wallpaper`);
+        CUtils.writeFile(`${Paths.state}/wallpaper/${name}`, value + "\n");
     }
+
+    onEnableAnimationChanged: writeState("enable_animation.txt", enableAnimation ? "1" : "0")
 
     function setRandom(): void {
         Quickshell.execDetached(["caelestia", "wallpaper", "-r", ...smartArg]);
@@ -201,11 +206,11 @@ Searcher {
         if (isVideo(targetPath)) {
             lastAnimated = targetPath;
             wallpaperMode = "animated";
-            Quickshell.execDetached(["sh", "-c", "mkdir -p '" + Paths.state + "/wallpaper' && echo '" + targetPath + "' > '" + Paths.state + "/wallpaper/last_animated.txt'"]);
+            writeState("last_animated.txt", targetPath);
         } else {
             lastStatic = targetPath;
             wallpaperMode = "static";
-            Quickshell.execDetached(["sh", "-c", "mkdir -p '" + Paths.state + "/wallpaper' && echo '" + targetPath + "' > '" + Paths.state + "/wallpaper/last_static.txt'"]);
+            writeState("last_static.txt", targetPath);
         }
 
         stopPreview();

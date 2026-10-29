@@ -12,18 +12,15 @@ QtObject {
 
     property var items: []
 
-    readonly property string imageCacheDir: "/tmp/caelestia-clipboard"
+    // Em $XDG_RUNTIME_DIR (0700): em /tmp outros usuários liam as imagens copiadas
+    readonly property string imageCacheDir: `${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/caelestia-clipboard`
+    // Muda quando o lote de imagens termina de decodificar (os itens recarregam a prévia)
+    property int imagesRev: 0
 
-    property Component waitTimer: Component {
-        Timer {
-            property string imgPath
-            property var callback
-
-            interval: 1000
-            repeat: false
-
-            onTriggered: callback(imgPath)
-        }
+    // Um processo só por abertura: decodifica o que falta e apaga o que saiu do histórico
+    // (o diretório é tmpfs, então imagem esquecida ali ocupa RAM até reiniciar)
+    property Process decoder: Process {
+        onExited: root.imagesRev++
     }
 
     property Process fetcher: Process {
@@ -61,12 +58,16 @@ QtObject {
     }
 
     function preloadImages(): void {
-        for (const item of items) {
-            if (item.isImage && item.id) {
-                const imgPath = getImagePath(item.id);
-                Quickshell.execDetached(["sh", "-c", "mkdir -p " + imageCacheDir + " && cliphist decode " + item.id + " > " + imgPath + " 2>&1"]);
-            }
-        }
+        const ids = items.filter(i => i.isImage && i.id).map(i => String(i.id));
+        decoder.exec(["sh", "-c", 'd=$1; shift; mkdir -p "$d" && chmod 700 "$d" || exit 1
+for f in "$d"/*.png; do
+    [ -e "$f" ] || continue
+    id=${f##*/}; id=${id%.png}
+    case " $* " in *" $id "*) ;; *) rm -f -- "$f" ;; esac
+done
+for id; do
+    [ -s "$d/$id.png" ] || cliphist decode "$id" > "$d/$id.png" 2>/dev/null
+done', "sh", imageCacheDir, ...ids]);
     }
 
     function getSortedItems(): var {
@@ -87,14 +88,5 @@ QtObject {
 
     function getImagePath(clipId: int): string {
         return imageCacheDir + "/" + clipId + ".png";
-    }
-
-    function ensureImageCached(id: int, onReady: var): void {
-        const imgPath = getImagePath(id);
-        Quickshell.execDetached(["sh", "-c", "mkdir -p " + imageCacheDir + " && cliphist decode " + id + " > " + imgPath + " 2>&1"]);
-        const timer = waitTimer.createObject(root, {
-            imgPath: imgPath,
-            callback: onReady
-        });
     }
 }

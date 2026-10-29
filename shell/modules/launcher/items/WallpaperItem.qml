@@ -63,7 +63,9 @@ Item {
 
     Process {
         id: thumbGenerator
-        command: ["bash", "-c", `mkdir -p "$(dirname "${thumbImg.path.toString().replace("file://", "")}")" && ffmpeg -i "${root.modelData.path}" -vframes 1 -q:v 2 "${thumbImg.path.toString().replace("file://", "")}" -y`]
+        // Caminhos como argumentos ($1/$2), nunca colados no script: nome de arquivo com
+        // aspas ou $(...) executava comandos
+        command: ["sh", "-c", 'mkdir -p "$(dirname "$2")" && ffmpeg -nostdin -loglevel error -i "$1" -vframes 1 -q:v 2 "$2" -y', "sh", root.modelData.path, thumbImg.path.toString().replace("file://", "")]
         onExited: {
             let oldSource = thumbImg.path;
             thumbImg.path = "";
