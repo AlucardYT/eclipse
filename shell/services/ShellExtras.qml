@@ -48,6 +48,8 @@ Singleton {
     property alias wallBeatMode: adapter.wallBeatMode
     property alias wallBeatIntensity: adapter.wallBeatIntensity
     property alias wallBeatOnlyPlaying: adapter.wallBeatOnlyPlaying
+    // Plugins (Nexus › Plugins)
+    property alias pluginTailscale: adapter.pluginTailscale
     property alias wallBeatApps: adapter.wallBeatApps
     // Clima: previsão por hora começa recolhida
     // Não salvo: segura o wallpaper escondido no começo da sessão até o Lock decidir
@@ -101,6 +103,7 @@ Singleton {
             property string wallBeatMode: "ambos"
             property real wallBeatIntensity: 1.0
             property bool wallBeatOnlyPlaying: true
+            property bool pluginTailscale: true
             property var wallBeatApps: []
         }
     }

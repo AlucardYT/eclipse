@@ -167,6 +167,21 @@ StyledRect {
                 }
             }
         }
+
+        // Plugin Tailscale (Nexus › Plugins): no fim dos ícones de status, com popout próprio
+        Loader {
+            readonly property string name: "tailscale"
+
+            Layout.topMargin: root.isHorizontal ? 0 : root.spacing / 2
+            Layout.leftMargin: root.isHorizontal ? root.spacing / 2 : 0
+            Layout.alignment: root.isHorizontal ? Qt.AlignVCenter : Qt.AlignHCenter
+            active: ShellExtras.pluginTailscale
+            visible: active
+
+            sourceComponent: TailscaleStatus {
+                colour: root.colour
+            }
+        }
     }
 
     component EntryWrapper: Item {

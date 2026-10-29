@@ -7,16 +7,18 @@ import Quickshell.Io
 import Caelestia.Config
 import qs.components.controls
 import qs.modules.nexus.common
+import qs.services
 import qs.i18n
 
-// Extras: coisas que rodam fora do Caelestia mas são controladas daqui.
+// Plugins: extras que não vêm no Caelestia.
 //  (o relógio do end-4 fica em Área de trabalho)
+//  - Tailscale: ícone + popout na barra (services/Tailscale.qml, ShellExtras.pluginTailscale)
 //  - Fetch do terminal (~/.config/fastfetch/greeting-mode, lido pelo fish_greeting)
 //  - OpenRGB: liga/desliga, dinâmico (cor do wallpaper), rainbow, cor fixa ou efeitos (caelestia-rgb.service)
 PageBase {
     id: root
 
-    title: Tr.tr("Extras")
+    title: Tr.tr("Plugins")
 
     readonly property string home: Quickshell.env("HOME")
 
@@ -110,9 +112,32 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // Fetch
+        // Tailscale
         SectionHeader {
             first: true
+            text: Tr.tr("Tailscale")
+        }
+
+        ToggleRow {
+            first: true
+            Layout.fillWidth: true
+            text: Tr.tr("Ícone na barra")
+            subtext: Tr.tr("Status, dispositivos, nó de saída e contas num popout")
+            checked: ShellExtras.pluginTailscale
+            onToggled: ShellExtras.pluginTailscale = checked
+        }
+
+        RowButton {
+            last: true
+            Layout.fillWidth: true
+            icon: "open_in_new"
+            text: Tr.tr("Painel de admin")
+            subtext: Tr.tr("login.tailscale.com")
+            onClicked: Qt.openUrlExternally("https://login.tailscale.com/admin/machines")
+        }
+
+        // Fetch
+        SectionHeader {
             text: Tr.tr("Fetch do terminal")
         }
 

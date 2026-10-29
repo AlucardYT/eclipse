@@ -91,9 +91,9 @@ QtObject {
             after: 1 // na lista aparece logo abaixo de "Área de trabalho" (o índice fica no fim)
         },
         {
-            label: Tr.tr("Extras"),
+            label: Tr.tr("Plugins"),
             icon: "extension",
-            description: Tr.tr("Fetch do terminal, RGB"),
+            description: Tr.tr("Tailscale, fetch do terminal, RGB"),
             category: "system"
         },
         {

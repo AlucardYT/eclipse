@@ -116,6 +116,13 @@ Item {
         }
 
         Popout {
+            name: "tailscale"
+            sourceComponent: TailscalePopout {
+                popouts: root.popouts
+            }
+        }
+
+        Popout {
             name: "github"
             sourceComponent: Github {
                 popouts: root.popouts
