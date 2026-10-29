@@ -1,0 +1,5 @@
+#!/bin/sh
+# Cursor W11-Dynamic com as cores do wallpaper — gerador em ~/.local/bin/w11-cursors
+# Só roda com o W11-Dynamic ativo (senão trocaria de volta um tema escolhido, ex.: skin do Mouse X)
+[ "$(gsettings get org.gnome.desktop.interface cursor-theme)" = "'W11-Dynamic'" ] || exit 0
+exec "$HOME/.local/bin/w11-cursors" "$1"

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Consertar RGB
+Comment=Reinicia o OpenRGB e reaplica a cor do wallpaper
+Exec=@HOME@/.local/bin/consertar-rgb
+Icon=preferences-color
+Terminal=false
+Categories=Utility;
+Keywords=rgb;openrgb;led;cor;

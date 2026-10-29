@@ -1,0 +1,7 @@
+#!/bin/sh
+# O Caelestia já reescreve o color.ini do tema; isto injeta no Spotify.
+# Só funciona depois que o Spotify foi preparado uma vez (ver ~/LEIA-ME-claude.md).
+command -v spicetify >/dev/null || exit 0
+grep -q '^version *= *[0-9]' "$HOME/.config/spicetify/config-xpui.ini" 2>/dev/null || exit 0
+# Atualiza as cores do tema dentro do Spotify (vale a partir da próxima vez que ele abrir)
+spicetify -q refresh -s >/dev/null 2>&1

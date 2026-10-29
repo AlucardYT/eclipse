@@ -1,0 +1,3 @@
+#!/bin/sh
+# Regenera a config estática do fastfetch (planeta parado + painel) com as cores novas.
+exec python3 "$HOME/.config/fastfetch/static.py"

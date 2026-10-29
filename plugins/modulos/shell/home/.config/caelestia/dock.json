@@ -1,0 +1,16 @@
+{
+    "dragThreshold": 50,
+    "enabled": true,
+    "maxSlots": 9,
+    "pinnedApps": [
+        "parsecd",
+        "firefox",
+        "vesktop",
+        "org.vinegarhq.Sober",
+        "steam",
+        "spotify",
+        "io.github.alucky.Elo",
+        "foot"
+    ],
+    "showOnHover": true
+}

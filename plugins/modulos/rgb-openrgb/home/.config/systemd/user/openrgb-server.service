@@ -1,0 +1,14 @@
+[Unit]
+Description=Servidor SDK do OpenRGB (sem janela)
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+# Espera o logind dar a permissão (uaccess) dos /dev/i2c-* pra sessão
+ExecStartPre=/bin/sh -c 'for i in $(seq 20); do [ -w /dev/i2c-0 ] && exit 0; sleep 0.5; done; exit 0'
+ExecStart=/usr/bin/openrgb --server --noautoconnect
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

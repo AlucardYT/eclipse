@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Tema do SDDM (caelestia-espaco) com as cores do wallpaper: grava theme.conf.user
+com as cores "Fixed" do esquema (sempre escuras, como no lock do boot), a frase do
+hyprctl splash e os dados do mini fetch, e copia ~/.face para a pasta de rostos
+do SDDM (o usuário sddm não lê a home). Escreve via `sudo -n install`."""
+import json, os, platform, pwd, subprocess, sys, tempfile
+from pathlib import Path
+
+THEME = Path("/usr/share/sddm/themes/caelestia-espaco")
+if not THEME.is_dir():
+    sys.exit(0)
+
+c = json.loads(Path(sys.argv[1]).read_text())["colours"]
+
+
+def sh(cmd):
+    try:
+        return subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=5).stdout.strip()
+    except Exception:
+        return ""
+
+
+def osname():
+    for line in Path("/etc/os-release").read_text().splitlines():
+        if line.startswith("PRETTY_NAME="):
+            return line.split("=", 1)[1].strip('"')
+    return "Linux"
+
+
+cpu = sh("grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | sed 's/^ *//; s/ [0-9]*-Core Processor//'")
+gpu = sh("lspci 2>/dev/null | grep -iE 'vga|3d' | head -1 | sed -E 's/.*\\[([^]]*)\\][^[]*$/\\1/; s#/.*##'")
+ram = sh("awk '/MemTotal/{printf \"%.0f GB\", $2/1000000}' /proc/meminfo")
+pkgs = sh("pacman -Qq 2>/dev/null | wc -l")
+shell = Path(pwd.getpwuid(os.getuid()).pw_shell).name
+
+vals = {
+    "accent": c["primaryFixedDim"],
+    "accent2": c["secondaryFixedDim"],
+    "accent3": c["tertiaryFixedDim"],
+    "accentFixed": c["primaryFixed"],
+    "accent2Fixed": c["secondaryFixed"],
+    "accent3Fixed": c["tertiaryFixed"],
+    "onAccent": c["onPrimaryFixed"],
+}
+vals = {k: "#" + v.lstrip("#") for k, v in vals.items()}
+try:
+    shape = json.loads((Path.home() / ".config/caelestia/shell.json").read_text())["lock"]["profilePicShape"]
+    vals["pfpShape"] = str(shape)
+except Exception:
+    pass
+vals |= {
+    "splash": sh("hyprctl splash"),
+    "host": platform.node(),
+    "os": osname(),
+    "kernel": platform.release(),
+    "wm": "Hyprland",
+    "shell": shell,
+    "cpu": cpu,
+    "gpu": gpu,
+    "ram": ram,
+    "pkgs": f"{pkgs} (pacman)" if pkgs and pkgs != "0" else "",
+}
+
+
+def esc(v):
+    # QSettings: aspas protegem vírgulas, ; e #
+    return '"' + str(v).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+text = "[General]\n" + "".join(f"{k}={esc(v)}\n" for k, v in vals.items())
+
+dest = THEME / "theme.conf.user"
+if dest.exists() and dest.read_text() == text:
+    text = None
+
+if text is not None:
+    with tempfile.NamedTemporaryFile("w", delete=False, suffix=".conf") as f:
+        f.write(text)
+    subprocess.run(["sudo", "-n", "install", "-m644", f.name, str(dest)], check=False)
+    os.unlink(f.name)
+
+face = Path.home() / ".face"
+user = os.environ.get("USER") or Path.home().name
+fdest = Path(f"/usr/share/sddm/faces/{user}.face.icon")
+if face.is_file() and (not fdest.exists() or fdest.read_bytes() != face.read_bytes()):
+    subprocess.run(["sudo", "-n", "install", "-m644", str(face), str(fdest)], check=False)

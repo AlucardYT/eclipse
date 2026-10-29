@@ -1,0 +1,75 @@
+// Fetch compacto (~40 colunas): terminal do Elo no celular e janelas estreitas.
+{
+  "logo": {
+    "type": "none"
+  },
+  "display": {
+    "separator": "  ",
+    "color": {
+      "keys": "cyan",
+      "title": "blue"
+    },
+    "size": {
+      "binaryPrefix": "iec",
+      "ndigits": 1
+    },
+    "bar": {
+      "char": {
+        "elapsed": "▰",
+        "total": "▱"
+      },
+      "width": 8,
+      "border": {
+        "left": "",
+        "right": ""
+      }
+    }
+  },
+  "modules": [
+    {
+      "type": "title",
+      "format": "{user-name-colored}{at-symbol-colored}{host-name-colored}"
+    },
+    {
+      "type": "os",
+      "key": "󰣇",
+      "format": "{pretty-name}"
+    },
+    {
+      "type": "kernel",
+      "key": "",
+      "format": "{release}"
+    },
+    {
+      "type": "uptime",
+      "key": "󰔟",
+      "format": "{days}d {hours}h {minutes}m"
+    },
+    {
+      "type": "wm",
+      "key": "",
+      "format": "{pretty-name}"
+    },
+    {
+      "type": "memory",
+      "key": "󰍛",
+      "format": "{used} / {total} · {percentage}"
+    },
+    {
+      "type": "disk",
+      "key": "󰋊",
+      "folders": "/",
+      "format": "{size-used} / {size-total} · {size-percentage}"
+    },
+    {
+      "type": "battery",
+      "key": "󰁹"
+    },
+    "break",
+    {
+      "type": "colors",
+      "symbol": "circle",
+      "paddingLeft": 0
+    }
+  ]
+}

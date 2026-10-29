@@ -1,0 +1,56 @@
+{
+    "autostart": [
+        {
+            "command": "\"$HOME/Projetos/cryoscreen/cryoscreen-linux\" --background",
+            "enabled": true,
+            "name": "Cryoscreen"
+        },
+        {
+            "enabled": true,
+            "id": "vesktop",
+            "name": "Vesktop"
+        },
+        {
+            "enabled": true,
+            "id": "io.github.mroz59.Hermes",
+            "name": "Hermes"
+        },
+        {
+            "command": "tailscale up",
+            "enabled": true,
+            "name": "Tailscale"
+        }
+    ],
+    "cheatsheetCommands": true,
+    "cheatsheetFit": true,
+    "cheatsheetHidden": [
+    ],
+    "dashElo": true,
+    "eloBattery": true,
+    "eloMaxNotifs": 4,
+    "eloMirrorButton": true,
+    "eloNotifs": true,
+    "eloOpenButton": true,
+    "eloShareButton": true,
+    "eloWallpaper": true,
+    "firstBootLock": true,
+    "introEnabled": true,
+    "introSound": true,
+    "mediaBgShapes": false,
+    "mediaCoverRotate": true,
+    "mediaFullTitle": true,
+    "mediaLyricGlow": true,
+    "mediaShowLyrics": true,
+    "mediaVisualiser": true,
+    "mediaVisualiserBars": 28,
+    "mediaWavyProgress": true,
+    "modernSounds": true,
+    "wallBeat": true,
+    "wallBeatApps": [
+        "Spotify",
+        "Firefox"
+    ],
+    "wallBeatIntensity": 0.2,
+    "wallBeatMode": "ambos",
+    "wallBeatOnlyPlaying": true
+}

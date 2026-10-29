@@ -1,0 +1,42 @@
+#!/bin/sh
+# Conserta o RGB: fecha a janela do OpenRGB (se aberta), reinicia o servidor
+# e o caelestia-rgb, e avisa por notificação se a cor voltou.
+
+notify() { notify-send -a "Consertar RGB" -i preferences-color "$@"; }
+
+# Fecha a interface do OpenRGB, que briga com o serviço pelos LEDs
+# (o servidor, "openrgb --server", não é afetado)
+for pid in $(pgrep -x openrgb); do
+    tr '\0' ' ' < /proc/$pid/cmdline | grep -q -- --server || kill "$pid"
+done
+
+# "Seguir a cor do wallpaper" desligado no Nexus: reinicia só o servidor e
+# reaplica a última cor, sem religar o modo automático
+if ! systemctl --user -q is-enabled caelestia-rgb.service; then
+    systemctl --user restart openrgb-server.service
+    sleep 3
+    cor=$(cat ~/.cache/caelestia-rgb-last 2>/dev/null)
+    if ~/.local/bin/caelestia-rgb ${cor:+--color "$cor"} >/dev/null 2>&1; then
+        notify "RGB consertado" "#${cor:-cor do wallpaper}"
+        exit 0
+    fi
+    notify -u critical "RGB não voltou" "Veja: journalctl --user -u openrgb-server"
+    exit 1
+fi
+
+since=$(date '+%Y-%m-%d %H:%M:%S')
+systemctl --user restart openrgb-server.service caelestia-rgb.service
+
+# Espera até 40 s o caelestia-rgb confirmar que aplicou a cor
+for _ in $(seq 40); do
+    sleep 1
+    cor=$(journalctl --user -u caelestia-rgb --since "$since" -o cat --no-pager \
+          | grep -o 'cor aplicada: [^ ]*' | tail -1)
+    if [ -n "$cor" ]; then
+        notify "RGB consertado" "${cor#cor aplicada: }"
+        exit 0
+    fi
+done
+
+notify -u critical "RGB não voltou" "Veja: journalctl --user -u caelestia-rgb -u openrgb-server"
+exit 1
