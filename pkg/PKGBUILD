@@ -1,0 +1,60 @@
+# Maintainer: AlucardYT
+# Compila a partir deste repositório (não baixa nada): cd pkg && makepkg -si
+
+pkgname='eclipse-git'
+pkgver=r102.0aa1e03
+pkgrel=1
+pkgdesc="Eclipse: shell do Hyprland (fork do Caelestia/Midnight) — plugin QML + CLI"
+arch=('x86_64' 'aarch64')
+url='https://github.com/AlucardYT/eclipse'
+license=('GPL-3.0-only')
+
+depends=(
+    'bash' 'fish' 'glibc' 'gcc-libs'
+    'qt6-base' 'qt6-declarative' 'qt6-imageformats' 'qt6-multimedia' 'qt6-m3shapes'
+    'protobuf' 'quickshell-git' 'ddcutil' 'brightnessctl' 'libcava' 'networkmanager'
+    'lm_sensors' 'aubio' 'libpipewire' 'libqalculate' 'power-profiles-daemon'
+    'ttf-material-symbols-variable' 'ttf-rubik-vf' 'ttf-cascadia-code-nerd'
+    # CLI
+    'python' 'python-pillow' 'python-materialyoucolor' 'libnotify' 'swappy' 'grim'
+    'dart-sass' 'wl-clipboard' 'slurp' 'gpu-screen-recorder' 'dconf' 'cliphist' 'fuzzel'
+)
+makedepends=('git' 'cmake' 'ninja' 'qt6-shadertools' 'python-build' 'python-installer' 'python-hatchling')
+
+provides=(
+    'caelestia-shell' 'caelestia-shell-git' 'caelestia-cli' 'caelestia-cli-git'
+    'midnight-shell' 'midnight-cli'
+)
+conflicts=(
+    'caelestia-shell' 'caelestia-shell-git' 'caelestia-cli' 'caelestia-cli-git'
+    'midnight-shell' 'midnight-shell-git' 'midnight-cli' 'midnight-cli-git'
+    'dim-caelestia-shell-git' 'dim-caelestia-cli-git' 'polkit-gnome'
+)
+replaces=('midnight-shell-git' 'midnight-cli-git')
+
+_raiz="$(realpath "$startdir/..")"
+
+pkgver() {
+    printf "r%s.%s" "$(git -C "$_raiz" rev-list --count HEAD)" "$(git -C "$_raiz" rev-parse --short=7 HEAD)"
+}
+
+build() {
+    cmake -S "$_raiz" -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+        -DCMAKE_INSTALL_PREFIX=/ \
+        -DENABLE_MODULES="extras;plugin" \
+        -DGIT_REVISION="$(git -C "$_raiz" rev-parse --short HEAD)" \
+        -DDISTRIBUTOR="Eclipse (makepkg)"
+    cmake --build build
+
+    rm -rf cli
+    cp -r "$_raiz/cli" cli
+    (cd cli && python -m build --wheel --no-isolation)
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+    python -m installer --destdir="$pkgdir" cli/dist/*.whl
+    install -Dm644 cli/completions/caelestia.fish "$pkgdir/usr/share/fish/vendor_completions.d/caelestia.fish"
+    install -Dm644 "$_raiz/shell/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

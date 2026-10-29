@@ -1,0 +1,10 @@
+build/
+.cache/
+/.qmlls.ini
+__pycache__/
+*.bak*
+/pkg/src/
+/pkg/pkg/
+/pkg/*.pkg.tar.*
+/pkg/eclipse*/
+dist/
