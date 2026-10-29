@@ -36,9 +36,6 @@ Singleton {
     // [{ layout, variant }]: o primeiro é o padrão ao iniciar
     readonly property alias layouts: adapter.layouts
     readonly property alias switchKey: adapter.switchKey
-    // ABNT2: a tecla do ; (onde fica o / no teclado americano) digita / e ?, e a tecla /? digita ; e :
-    readonly property alias abntSlash: adapter.abntSlash
-    readonly property bool hasAbnt2: layouts.some(l => l.layout === "br" && l.variant === "abnt2")
     property string active: ""
 
     function nameFor(l: var): string {
@@ -74,58 +71,23 @@ Singleton {
         apply();
     }
 
-    function setAbntSlash(on: bool): void {
-        adapter.abntSlash = on;
-        apply();
-    }
-
-    // layout de verdade pro xkb: o ABNT2 trocado vem do ~/.config/xkb/symbols/caelestia
-    function xkb(l: var): var {
-        if (abntSlash && l.layout === "br" && l.variant === "abnt2")
-            return { layout: "caelestia", variant: "abnt2_barra" };
-        return { layout: l.layout, variant: l.variant ?? "" };
-    }
-
     function next(): void {
         Quickshell.execDetached(["hyprctl", "switchxkblayout", "all", "next"]);
     }
 
     function configLua(): string {
         const q = s => JSON.stringify(s);
-        const xs = layouts.map(l => xkb(l));
-        return `hl.config({ input = { kb_layout = ${q(xs.map(l => l.layout).join(","))}, `
-            + `kb_variant = ${q(xs.map(l => l.variant).join(","))}, kb_options = ${q(switchKey)} } })`;
+        return `hl.config({ input = { kb_layout = ${q(layouts.map(l => l.layout).join(","))}, `
+            + `kb_variant = ${q(layouts.map(l => l.variant ?? "").join(","))}, kb_options = ${q(switchKey)} } })`;
     }
 
     function apply(): void {
-        // o arquivo do layout precisa existir antes do Hyprland carregar o keymap
-        symbolsProc.running = true;
-    }
-
-    function applyConfig(): void {
         const lua = configLua();
         Quickshell.execDetached(["hyprctl", "eval", lua]);
         writeProc.content = "-- Gerado pelo Nexus › Idioma e região › Teclado. Não edite à mão: é sobrescrito ao salvar.\n" + lua + "\n";
         writeProc.running = true;
         readProc.running = true;
     }
-
-    Process {
-        id: symbolsProc
-
-        command: ["sh", "-c", "mkdir -p \"$1\" && printf '%s' \"$2\" > \"$1/caelestia\"", "sh", `${root.home}/.config/xkb/symbols`, root.symbols]
-        onExited: root.applyConfig()
-    }
-
-    readonly property string symbols: `// Gerado pelo Nexus › Teclado (Caelestia). Não edite à mão.
-partial alphanumeric_keys
-xkb_symbols "abnt2_barra" {
-    include "br(abnt2)"
-    name[Group1]="Português (Brasil, ABNT2, ; vira /)";
-    key <AB10> { [ slash, question, degree, questiondown ] };
-    key <AB11> { [ semicolon, colon, dead_belowdot, dead_abovedot ] };
-};
-`
 
     Process {
         id: writeProc
@@ -156,7 +118,7 @@ xkb_symbols "abnt2_barra" {
                     root.active = kb.active_keymap;
                     if (adapter.layouts.length === 0) {
                         const ls = kb.layout.split(","), vs = kb.variant.split(",");
-                        adapter.layouts = ls.map((l, i) => l === "caelestia" ? { layout: "br", variant: "abnt2" } : { layout: l, variant: vs[i] ?? "" });
+                        adapter.layouts = ls.map((l, i) => ({ layout: l, variant: vs[i] ?? "" }));
                     }
                 } catch (e) {}
             }
@@ -184,7 +146,6 @@ xkb_symbols "abnt2_barra" {
 
             property var layouts: []
             property string switchKey: "grp:alt_shift_toggle"
-            property bool abntSlash: false
         }
     }
 }

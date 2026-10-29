@@ -285,14 +285,6 @@ PageBase {
             onSelected: item => Teclado.setSwitchKey(item.value)
         }
 
-        ToggleRow {
-            visible: Teclado.hasAbnt2
-            text: Tr.tr("ABNT2: tecla ; digita / e ?")
-            subtext: Tr.tr("Troca as teclas ;: e /? de lugar (o / fica onde ele está no teclado americano)")
-            checked: Teclado.abntSlash
-            onToggled: Teclado.setAbntSlash(checked)
-        }
-
         RowButton {
             last: true
             icon: "keyboard"
