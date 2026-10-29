@@ -119,6 +119,8 @@ pos_end4() {
   local venv="$HOME/.local/state/quickshell/.venv"
   [ -x "$venv/bin/python" ] || run python3 -m venv "$venv"
   run "$venv/bin/pip" install -q numpy opencv-python-headless
+  # o end-4 separado das instalações antigas duplica o relógio (o código agora vem no shell)
+  run qs -c end4 kill >/dev/null 2>&1 || true
 }
 
 pos_cores() {
