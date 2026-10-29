@@ -23,7 +23,7 @@ MOD_EXTRA[shell]="clona AlucardYT/caelestia-shell em ~/.config/quickshell/caeles
 MOD_DESC[update]="Caelestia Update: app pra ver e adicionar commits novos do Midnight e do GitHub do Alucard no shell"
 MOD_PADRAO[update]=on
 MOD_HOME[update]=".local/share/caelestia-update .local/bin/caelestia-update .local/share/applications/caelestia-update.desktop"
-MOD_PACOTES[update]="python-gobject libadwaita git"
+MOD_PACOTES[update]="python-gobject libadwaita git github-cli"
 MOD_DEPS[update]="shell"
 
 MOD_DESC[painel]="Painel de jogo (Super+G / Guide do controle): painel-daemon em Rust + config (a interface vem no shell, em modules/painel)"

@@ -8,7 +8,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, GLib, Gtk, Pango  # noqa: E402
+from gi.repository import Adw, Gio, GLib, Gtk, Pango  # noqa: E402
 
 from . import fontes, tema  # noqa: E402
 
@@ -76,6 +76,10 @@ class Pagina(Gtk.Paned):
         rol = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
         rol.set_child(self.lista)
         esq.append(rol)
+        self.deps = []
+        self.btn_deps = Gtk.Button(css_classes=["pill"], visible=False)
+        self.btn_deps.connect("clicked", lambda _b: self.win.instalar_deps())
+        esq.append(self.btn_deps)
         self.envio = None
         if fonte == "alucard" and fontes.DONO:
             self.envio = Gtk.Label(xalign=0, wrap=True, css_classes=["aviso"])
@@ -150,8 +154,13 @@ class Pagina(Gtk.Paned):
 
     # -- lista ---------------------------------------------------------------
 
-    def carregar(self, commits, extra=None):
+    def carregar(self, commits, extra=None, deps=None):
         self.commits = commits
+        if deps is not None:
+            self.deps = deps
+            self.btn_deps.set_label(f"Instalar dependências que faltam ({len(deps)})")
+            self.btn_deps.set_tooltip_text(" ".join(deps))
+            self.btn_deps.set_visible(bool(deps))
         if self.envio is not None and extra is not None:
             linhas = []
             for f, (n, sujos) in extra.items():
@@ -266,6 +275,7 @@ class Pagina(Gtk.Paned):
 
     def botoes(self):
         livre = not self.win.ocupado
+        self.btn_deps.set_sensitive(livre)
         c = self.atual
         if c:
             self.btn_add.set_sensitive(livre and (
@@ -377,13 +387,21 @@ class Pagina(Gtk.Paned):
 
     def adicionar_todos(self):
         if self.fonte == "alucard":
+            def tudo_alucard():
+                avisos = fontes.atualizar_tudo(self.commits)
+                # atualização que pede pacote novo já instala (o terminal pede a senha)
+                deps = fontes.pacotes_modulos()
+                if deps and fontes.instalar_pacotes(deps) != 0:
+                    avisos.append("faltam pacotes: " + " ".join(deps))
+                return avisos
+
             def feito_alucard(avisos):
                 msg = "Tudo atualizado"
                 if avisos:
                     msg += " · " + "; ".join(avisos)
                 self.win.avisar(msg, reiniciar=True)
                 self.win.recarregar(buscar=False)
-            self.win.rodar(lambda: fontes.atualizar_tudo(self.commits), feito_alucard)
+            self.win.rodar(tudo_alucard, feito_alucard)
             return
         fila = sorted((c for c in self.commits if c.aplicavel and c.tipo == "shell"),
                       key=lambda c: c.data)
@@ -409,6 +427,95 @@ class Pagina(Gtk.Paned):
         self.win.rodar(tudo, feito)
 
 
+class PaginaProjetos(Gtk.ScrolledWindow):
+    """Os outros projetos do Alucard: baixar, instalar e atualizar cada um."""
+
+    def __init__(self, win):
+        super().__init__(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        self.win = win
+        self.projetos = []
+        self.botoes_acao = []
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
+                      margin_top=18, margin_bottom=18, margin_start=18, margin_end=18)
+        self.resumo = Gtk.Label(xalign=0, wrap=True, css_classes=["dim-label"])
+        box.append(self.resumo)
+        self.lista = Gtk.ListBox(css_classes=["boxed-list"], selection_mode=Gtk.SelectionMode.NONE)
+        box.append(self.lista)
+        clamp = Adw.Clamp(maximum_size=820)
+        clamp.set_child(box)
+        self.set_child(clamp)
+
+    def carregar(self, projetos):
+        self.projetos = projetos
+        self.lista.remove_all()
+        self.botoes_acao = []
+        novos = [p for p in projetos if p.atras]
+        fora = [p for p in projetos if not p.baixado]
+        partes = [f"{len(projetos)} projeto(s)"]
+        if novos:
+            partes.append(f"{len(novos)} com atualização")
+        if fora:
+            partes.append(f"{len(fora)} ainda não instalado(s)")
+        self.resumo.set_label(" · ".join(partes) + ". Ficam em ~/Projetos.")
+        for p in projetos:
+            self.lista.append(self._linha(p))
+        self.botoes()
+
+    def _linha(self, p):
+        row = Adw.ActionRow(title=GLib.markup_escape_text(p.nome),
+                            subtitle=GLib.markup_escape_text(p.descricao or "Sem descrição"),
+                            subtitle_lines=2)
+        if p.atras:
+            row.add_suffix(chip(f"{p.atras} novo(s)"))
+        elif p.baixado:
+            row.add_suffix(chip("Em dia", "fraco"))
+        if p.baixado:
+            pasta = Gtk.Button(icon_name="folder-open-symbolic", valign=Gtk.Align.CENTER,
+                               tooltip_text="Abrir a pasta", css_classes=["flat"])
+            pasta.connect("clicked", lambda _b: Gtk.FileLauncher(
+                file=Gio.File.new_for_path(p.pasta)).launch(self.win, None, None))
+            row.add_suffix(pasta)
+        web = Gtk.Button(icon_name="web-browser-symbolic", valign=Gtk.Align.CENTER,
+                         tooltip_text="Ver no GitHub", css_classes=["flat"])
+        web.connect("clicked", lambda _b: Gtk.UriLauncher(uri=p.url).launch(self.win, None, None))
+        row.add_suffix(web)
+        if not p.baixado:
+            rotulo, dica = "Instalar", "Baixa em ~/Projetos, instala os pacotes e roda o instalador"
+        elif p.atras:
+            rotulo, dica = "Atualizar", "Traz o que é novo e roda o instalador de novo"
+        else:
+            rotulo, dica = "Reinstalar", "Roda o instalador de novo (pacotes que faltarem também)"
+        if p.baixado and not p.instalador:
+            if not p.atras:
+                return row  # sem instalador e em dia: não tem o que fazer
+            dica = "Sem instalador: só traz os arquivos novos (veja o README)"
+        acao = Gtk.Button(label=rotulo, valign=Gtk.Align.CENTER, tooltip_text=dica,
+                          css_classes=["suggested-action"] if rotulo != "Reinstalar" else [])
+        acao.connect("clicked", lambda _b: self.instalar(p))
+        row.add_suffix(acao)
+        self.botoes_acao.append(acao)
+        return row
+
+    def botoes(self):
+        for b in self.botoes_acao:
+            b.set_sensitive(not self.win.ocupado)
+
+    def instalar(self, p):
+        def feito(st):
+            if st is None and not p.instalador:
+                msg = f"{p.nome} baixado em ~/Projetos (sem instalador, veja o README)"
+            elif st is None:
+                msg = f"{p.nome}: o terminal fechou antes de terminar"
+            elif st == 0:
+                msg = f"{p.nome} instalado"
+            else:
+                msg = f"{p.nome}: a instalação deu erro (código {st})"
+            self.win.avisar(msg)
+            self.win.recarregar_projetos(buscar=False)
+
+        self.win.rodar(lambda: fontes.instalar_projeto(p), feito)
+
+
 class Janela(Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title="Caelestia Update",
@@ -424,17 +531,18 @@ class Janela(Adw.ApplicationWindow):
         # A aba do Midnight é só pra quem mantém as mods; os amigos veem só as atualizações
         self.midnight = Pagina(self, "midnight") if fontes.DONO else None
         self.alucard = Pagina(self, "alucard")
-        self.paginas = [p for p in (self.midnight, self.alucard) if p]
+        self.projetos = PaginaProjetos(self)
+        self.paginas = [p for p in (self.midnight, self.alucard, self.projetos) if p]
         if self.midnight:
             self.stack.add_titled_with_icon(self.midnight, "midnight", "Midnight",
                                             "weather-clear-night-symbolic")
         self.stack.add_titled_with_icon(self.alucard, "alucard", "Alucard",
                                         "user-home-symbolic")
+        self.stack.add_titled_with_icon(self.projetos, "projetos", "Projetos",
+                                        "folder-symbolic")
 
         header = Adw.HeaderBar()
-        header.set_title_widget(
-            Adw.ViewSwitcher(stack=self.stack, policy=Adw.ViewSwitcherPolicy.WIDE) if self.midnight
-            else Adw.WindowTitle(title="Caelestia Update", subtitle="Atualizações do Alucard"))
+        header.set_title_widget(Adw.ViewSwitcher(stack=self.stack, policy=Adw.ViewSwitcherPolicy.WIDE))
         atualizar = Gtk.Button(icon_name="view-refresh-symbolic",
                                tooltip_text="Buscar commits novos")
         atualizar.connect("clicked", lambda _b: self.recarregar())
@@ -463,8 +571,9 @@ class Janela(Adw.ApplicationWindow):
     def _vigiar_tema(self):
         if tema.version() != self._tema_v:
             self.aplicar_tema()
-            for p in self.paginas:
-                p.cores_diff()
+            for p in (self.midnight, self.alucard):
+                if p:
+                    p.cores_diff()
         return GLib.SOURCE_CONTINUE
 
     # -- trabalho em segundo plano --------------------------------------------
@@ -519,17 +628,33 @@ class Janela(Adw.ApplicationWindow):
                     except fontes.ErroGit as e:
                         erros.append(f"{nome}: {e}")
             mid = fontes.listar_midnight() if self.midnight else None
-            return mid, fontes.listar_alucard(), fontes.pendentes_envio(), erros
+            return mid, fontes.listar_alucard(), fontes.pendentes_envio(), fontes.pacotes_modulos(), erros
 
         def feito(res):
-            mid, alu, envio, erros = res
+            mid, alu, envio, deps, erros = res
             if self.midnight:
                 self.midnight.carregar(mid)
-            self.alucard.carregar(alu, envio)
+            self.alucard.carregar(alu, envio, deps)
             for e in erros:
                 self.avisar(e)
 
         self.rodar(trabalho, feito)
+        self.recarregar_projetos(buscar)
+
+    def recarregar_projetos(self, buscar=True):
+        self.rodar(lambda: fontes.listar_projetos(buscar), self.projetos.carregar,
+                   lambda e: self.avisar(f"Projetos: {e}"))
+
+    def instalar_deps(self):
+        deps = self.alucard.deps
+
+        def feito(st):
+            self.avisar("Dependências instaladas" if st == 0 else
+                        "As dependências não foram instaladas" if st is None else
+                        f"Erro ao instalar as dependências (código {st})", reiniciar=st == 0)
+            self.recarregar(buscar=False)
+
+        self.rodar(lambda: fontes.instalar_pacotes(deps), feito)
 
     def reiniciar(self):
         self.avisar("Reiniciando o shell…")

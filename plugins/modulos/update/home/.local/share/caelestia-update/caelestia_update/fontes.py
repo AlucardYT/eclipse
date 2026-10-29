@@ -1,11 +1,14 @@
 """Commits que podem entrar no shell: Midnight (dim-ghub/midnight-shell) e os
-repos do Alucard (caelestia-shell + caelestia-alucard) vindos do GitHub."""
+repos do Alucard (caelestia-shell + caelestia-alucard) vindos do GitHub.
+Também os outros projetos do Alucard (aba Projetos) e os pacotes que faltam."""
 
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
+import tempfile
 from dataclasses import dataclass, field
 
 HOME = os.path.expanduser("~")
@@ -307,7 +310,7 @@ def aplicar_alucard(commit):
         if etc:
             avisos.append("arquivos de sistema: rode install.sh --so " + ",".join(sorted(etc)))
         if "modulos.sh" in mudados:
-            avisos.append("pode ter pacote ou serviço novo: rode o install.sh de novo")
+            avisos.append("se tiver serviço novo, rode o install.sh de novo")
         if novos:
             avisos.append("módulos que você não instalou foram pulados: " + ", ".join(sorted(novos)))
     return avisos
@@ -383,3 +386,167 @@ def atualizar_tudo(commits):
         if do_repo:
             avisos += aplicar_alucard(max(do_repo, key=lambda c: c.data))
     return avisos
+
+
+# -- pacotes e terminal ---------------------------------------------------------
+
+PACOTES_SH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pacotes.sh")
+
+
+def faltando(pacotes):
+    """Os que não estão instalados (pacman -T)."""
+    if not pacotes or not shutil.which("pacman"):
+        return []
+    return subprocess.run(["pacman", "-T", *pacotes], capture_output=True, text=True).stdout.split()
+
+
+def pacotes_modulos():
+    """Pacotes que faltam dos módulos instalados (MOD_PACOTES do modulos.sh)."""
+    if not os.path.isfile(os.path.join(ALUCARD, "modulos.sh")):
+        return []
+    out = subprocess.run(
+        ["bash", "-c", 'source modulos.sh; for id in "${MODULOS[@]}"; do echo "$id ${MOD_PACOTES[$id]}"; done'],
+        cwd=ALUCARD, capture_output=True, text=True).stdout
+    instalados = modulos_instalados()
+    pacotes = set()
+    for linha in out.splitlines():
+        mod, *ps = linha.split()
+        if mod in instalados:
+            pacotes.update(ps)
+    return faltando(sorted(pacotes))
+
+
+def _terminal():
+    for nome, args in (("foot", ["foot", "-T"]), ("kitty", ["kitty", "-T"]),
+                       ("alacritty", ["alacritty", "-e", "-T"])):
+        if shutil.which(nome):
+            return args
+    return None
+
+
+def no_terminal(titulo, script):
+    """Roda o script num terminal (o sudo precisa de um pra pedir a senha) e espera fechar.
+    Devolve o código de saída, ou None se fecharam o terminal antes do fim."""
+    term = _terminal()
+    if term is None:
+        raise ErroGit("nenhum terminal (foot, kitty ou alacritty) pra rodar a instalação")
+    fd, status = tempfile.mkstemp(prefix="caelestia-update-")
+    os.close(fd)
+    corpo = (f"{script}\nst=$?\necho $st > {shlex.quote(status)}\necho\n"
+             "if [ $st = 0 ]; then echo 'Pronto.'; else echo \"Deu erro (código $st).\"; fi\n"
+             "read -rp 'Enter pra fechar ' _\n")
+    if term[0] == "alacritty":
+        cmd = ["alacritty", "-T", titulo, "-e", "bash", "-c", corpo]
+    else:
+        cmd = [*term, titulo, "bash", "-c", corpo]
+    subprocess.run(cmd)
+    try:
+        with open(status) as f:
+            return int(f.read().strip())
+    except (OSError, ValueError):
+        return None
+    finally:
+        os.unlink(status)
+
+
+def instalar_pacotes(pacotes, titulo="Instalando dependências"):
+    if not pacotes:
+        return 0
+    return no_terminal(titulo, " ".join(["bash", shlex.quote(PACOTES_SH), *map(shlex.quote, pacotes)]))
+
+
+# -- outros projetos do Alucard ------------------------------------------------
+
+DONO_GH = "AlucardYT"
+PROJETOS = os.path.join(HOME, "Projetos")
+# já têm aba própria (ou não são pra instalar)
+FORA_PROJETOS = {"caelestia-alucard", "caelestia-shell", "dotfiles", DONO_GH}
+INSTALADORES = ("instalar.sh", "install.sh", "linux/install.sh")
+
+
+@dataclass
+class Projeto:
+    nome: str
+    descricao: str
+    url: str
+    atualizado: str
+    pasta: str = ""
+    baixado: bool = False
+    atras: int = 0
+
+    @property
+    def instalador(self):
+        for rel in INSTALADORES:
+            caminho = os.path.join(self.pasta, rel)
+            if os.path.isfile(caminho):
+                return caminho
+        return None
+
+    @property
+    def pacotes(self):
+        """pacotes.txt na raiz do projeto: pacotes do pacman/AUR, # comenta."""
+        try:
+            with open(os.path.join(self.pasta, "pacotes.txt")) as f:
+                return [p for linha in f for p in linha.split("#", 1)[0].split()]
+        except OSError:
+            return []
+
+
+def listar_projetos(buscar=True):
+    """Repos do Alucard que este login do gh enxerga (dono ou colaborador)."""
+    if not shutil.which("gh"):
+        raise ErroGit("precisa do gh (pacote github-cli) com gh auth login")
+    p = subprocess.run(
+        ["gh", "api", "--paginate", "user/repos?affiliation=owner,collaborator&per_page=100",
+         "--jq", f'.[] | select(.owner.login == "{DONO_GH}") '
+                 '| {name, description, html_url, pushed_at}'],
+        capture_output=True, text=True)
+    if p.returncode != 0:
+        raise ErroGit("não deu pra listar os projetos: " + (p.stderr.strip() or "gh api falhou")
+                      + " (rode gh auth login e aceite os convites do Alucard)")
+    projetos = []
+    for linha in p.stdout.splitlines():
+        r = json.loads(linha)
+        if r["name"] in FORA_PROJETOS:
+            continue
+        pr = Projeto(r["name"], r.get("description") or "", r["html_url"], r.get("pushed_at") or "",
+                     os.path.join(PROJETOS, r["name"]))
+        pr.baixado = os.path.isdir(os.path.join(pr.pasta, ".git"))
+        if pr.baixado:
+            if buscar:
+                git(*GH, "fetch", "-q", "origin", cwd=pr.pasta, check=False)
+            n = git("rev-list", "--count", "HEAD..@{u}", cwd=pr.pasta, check=False).strip()
+            pr.atras = int(n) if n.isdigit() else 0
+        projetos.append(pr)
+    projetos.sort(key=lambda x: x.atualizado, reverse=True)
+    return projetos
+
+
+def baixar_projeto(pr):
+    """Clona em ~/Projetos ou traz o que é novo (só avança, nunca mistura)."""
+    if not pr.baixado:
+        os.makedirs(PROJETOS, exist_ok=True)
+        git(*GH, "clone", "-q", pr.url + ".git", pr.pasta, cwd=PROJETOS)
+        pr.baixado = True
+    elif pr.atras:
+        try:
+            git(*GH, "pull", "-q", "--ff-only", cwd=pr.pasta)
+        except ErroGit as e:
+            raise ErroGit(f"{pr.nome} tem mudanças locais que não batem com o GitHub ({e})") from e
+    pr.atras = 0
+
+
+def instalar_projeto(pr):
+    """Baixa/atualiza, instala os pacotes do pacotes.txt e roda o instalador do projeto
+    num terminal. Devolve o código de saída (None = sem nada pra rodar ou terminal fechado)."""
+    baixar_projeto(pr)
+    passos = []
+    pacs = faltando(pr.pacotes)
+    if pacs:
+        passos.append(" ".join(["bash", shlex.quote(PACOTES_SH), *map(shlex.quote, pacs)]))
+    inst = pr.instalador
+    if inst:
+        passos.append(f"cd {shlex.quote(os.path.dirname(inst))} && bash {shlex.quote(inst)}")
+    if not passos:
+        return None
+    return no_terminal(f"Instalando {pr.nome}", " && ".join(passos))

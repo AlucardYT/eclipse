@@ -2,7 +2,13 @@
 # Copia as mods do sistema para este repo (modulos/<id>/), faz commit e push.
 # Também faz commit + push do shell (~/.config/quickshell/caelestia).
 # --sem-git = só copia.
+# Depois envia os outros projetos do ~/Projetos e garante o acesso dos colaboradores.
 set -e
+# Só no PC do Alucard: em quem instalou, isto misturaria a home da pessoa no repo
+if [ ! -f "$HOME/.config/caelestia-update/dono" ]; then
+  echo "Isto só roda no PC do Alucard (manda as mods dele pro GitHub). Pra atualizar, use o Caelestia Update."
+  exit 1
+fi
 REPO="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 source "$REPO/modulos.sh"
 cd "$HOME"
@@ -61,4 +67,29 @@ if [ -n "$(git log --oneline @{u}..HEAD 2>/dev/null)" ]; then
   git push -q && echo "caelestia-alucard enviado pro GitHub."
 else
   echo "caelestia-alucard: nada mudou."
+fi
+
+# Outros projetos (aba Projetos do Caelestia Update): envia commits já feitos
+for d in "$HOME"/Projetos/*/; do
+  nome=$(basename "$d")
+  case "$nome" in caelestia-alucard|dotfiles) continue ;; esac
+  url=$(git -C "$d" remote get-url origin 2>/dev/null) || continue
+  [[ $url == *github.com[:/]AlucardYT/* ]] || continue
+  if [ -n "$(git -C "$d" log --oneline @{u}..HEAD 2>/dev/null)" ]; then
+    git -C "$d" push -q && echo "$nome enviado." || echo "$nome: não deu pra enviar."
+  fi
+done
+
+# Quem tem acesso a todos os repos privados (menos o dotfiles); repo novo entra sozinho
+COLABORADORES=(Calil1)
+if command -v gh >/dev/null; then
+  for r in $(gh repo list AlucardYT --visibility private --limit 200 --json name --jq '.[].name'); do
+    [ "$r" = dotfiles ] && continue
+    for c in "${COLABORADORES[@]}"; do
+      gh api "repos/AlucardYT/$r/collaborators/$c" --silent 2>/dev/null && continue
+      gh api "repos/AlucardYT/$r/invitations" --jq '.[].invitee.login' 2>/dev/null | grep -qx "$c" && continue
+      gh api -X PUT "repos/AlucardYT/$r/collaborators/$c" -f permission=push --silent &&
+        echo "$c convidada para $r."
+    done
+  done
 fi
