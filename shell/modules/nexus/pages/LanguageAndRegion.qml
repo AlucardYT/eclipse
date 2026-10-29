@@ -79,6 +79,30 @@ PageBase {
         }
     ]
 
+    // Atalho pra trocar de layout do teclado (opção grp: do xkb)
+    readonly property list<MenuItem> switchKeyItems: [
+        MenuItem {
+            text: Tr.tr("Alt + Shift")
+            value: "grp:alt_shift_toggle"
+        },
+        MenuItem {
+            text: Tr.tr("Super + Espaço")
+            value: "grp:win_space_toggle"
+        },
+        MenuItem {
+            text: Tr.tr("Ctrl + Shift")
+            value: "grp:ctrl_shift_toggle"
+        },
+        MenuItem {
+            text: Tr.tr("Caps Lock")
+            value: "grp:caps_toggle"
+        },
+        MenuItem {
+            text: Tr.tr("Nenhum")
+            value: ""
+        }
+    ]
+
     // Regiões: o locale define formato de hora e unidades automáticas (e a ordem das datas)
     readonly property list<MenuItem> regionItems: [
         MenuItem {
@@ -215,6 +239,68 @@ PageBase {
             menuItems: root.regionItems
             active: root.regionItems.find(i => i.value === Tr.regionSetting) ?? root.regionItems[0]
             onSelected: item => Tr.regionSetting = item.value
+        }
+
+        // Keyboard
+        SectionHeader {
+            text: Tr.tr("Teclado")
+        }
+
+        ListEditor {
+            function labelFor(item: var): string {
+                return Teclado.nameFor(item);
+            }
+
+            z: 1
+            first: true
+            showToggle: false
+            values: Teclado.layouts
+            onItemMoved: (from, to) => Teclado.move(from, to)
+            onItemRemoved: index => Teclado.remove(index)
+        }
+
+        DialogSelectButton {
+            rootParent: root.flickable
+            icon: "add"
+            label: Tr.tr("Adicionar layout")
+            header: Tr.tr("Adicionar layout do teclado")
+            acceptLabel: Tr.trCtx("Adicionar", "button")
+            model: Teclado.presets.filter(p => !Teclado.layouts.some(l => l.layout === p.layout && (l.variant ?? "") === p.variant)).map(p => ({
+                        id: `${p.layout}|${p.variant}`,
+                        label: p.name
+                    }))
+            onAccepted: {
+                if (!selectedItem)
+                    return;
+                const [layout, variant] = selectedItem.split("|");
+                Teclado.add(layout, variant);
+            }
+        }
+
+        SelectRow {
+            label: Tr.tr("Atalho para trocar")
+            subtext: Tr.tr("Alterna entre os layouts da lista (o primeiro é o padrão)")
+            menuItems: root.switchKeyItems
+            active: root.switchKeyItems.find(i => i.value === Teclado.switchKey) ?? root.switchKeyItems[0]
+            onSelected: item => Teclado.setSwitchKey(item.value)
+        }
+
+        ToggleRow {
+            visible: Teclado.hasAbnt2
+            text: Tr.tr("ABNT2: tecla ; digita / e ?")
+            subtext: Tr.tr("Troca as teclas ;: e /? de lugar (o / fica onde ele está no teclado americano)")
+            checked: Teclado.abntSlash
+            onToggled: Teclado.setAbntSlash(checked)
+        }
+
+        RowButton {
+            last: true
+            icon: "keyboard"
+            text: Tr.tr("Layout em uso")
+            subtext: Teclado.active || Tr.tr("Carregando...")
+            trailingIcon: Teclado.layouts.length > 1 ? "swap_horiz" : ""
+            disabled: Teclado.layouts.length < 2
+            onClicked: Teclado.next()
         }
 
         // Weather

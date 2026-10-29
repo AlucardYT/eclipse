@@ -14,6 +14,7 @@ ListView {
 
     property alias values: valuesModel.values
     property bool first
+    property bool showToggle: true
 
     signal itemMoved(from: int, to: int)
     signal itemRemoved(index: int)
@@ -306,7 +307,8 @@ ListView {
                 StyledSwitch {
                     id: enabledSwitch
 
-                    checked: root.toggledFor(item.modelData)
+                    visible: root.showToggle
+                    checked: !root.showToggle || root.toggledFor(item.modelData)
                     font: Tokens.font.icon.medium
                     onToggled: root.itemToggled(item.DelegateModel.itemsIndex, checked)
                 }
