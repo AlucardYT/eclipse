@@ -1,0 +1,26 @@
+{
+  "nome": "Login SDDM",
+  "descricao": "Login pelo SDDM no visual do lock do boot (espaço 2D, cores do wallpaper) no lugar do autologin",
+  "tipo": "sistema",
+  "padrao": false,
+  "obrigatorio": false,
+  "deps": [
+    "base",
+    "hooks"
+  ],
+  "pacotes": [
+    "sddm",
+    "xorg-setxkbmap"
+  ],
+  "servicos": [],
+  "home": [
+    ".local/bin/ligar-sddm",
+    ".local/bin/voltar-autologin"
+  ],
+  "etc": [
+    "sddm.conf.d/eclipse.conf",
+    "sddm/eclipse-xsetup"
+  ],
+  "shell": [],
+  "extra": "tema em /usr/share/sddm/themes/caelestia-espaco (cores via hooks.d/sddm); desliga o autologin do tty1 e ativa sddm.service (desfazer: voltar-autologin)"
+}

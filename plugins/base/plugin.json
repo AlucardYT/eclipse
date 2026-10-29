@@ -1,0 +1,32 @@
+{
+  "nome": "Base do Eclipse",
+  "descricao": "Shell Eclipse modificado (lock 2D, Nexus, dock, gravação, OSD por app, teclado de emojis)",
+  "tipo": "sistema",
+  "padrao": true,
+  "obrigatorio": true,
+  "deps": [],
+  "pacotes": [
+    "wtype",
+    "gamescope",
+    "ffmpeg",
+    "python-pillow",
+    "python-numpy"
+  ],
+  "servicos": [],
+  "home": [
+    ".config/eclipse/shell.json",
+    ".config/eclipse/i18n.json",
+    ".config/eclipse/extras.json",
+    ".config/eclipse/dock.json",
+    ".config/eclipse/cli.json",
+    ".config/eclipse/hypr-user.lua",
+    ".config/eclipse/hypr-vars.lua",
+    ".config/eclipse/end4-binddesc.lua",
+    ".local/bin/eclipse-sync",
+    ".local/bin/eclipse-we-capas",
+    ".local/share/applications/eclipse-nexus.desktop"
+  ],
+  "etc": [],
+  "shell": [],
+  "extra": "clona AlucardYT/eclipse em ~/.config/quickshell/eclipse (branches main + upstream)"
+}

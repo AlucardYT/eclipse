@@ -83,7 +83,7 @@ Item {
 
     Process {
         id: refreshProc
-        command: ["caelestia-we-capas"]
+        command: ["eclipse-we-capas"]
     }
 
     // Nomes que a busca entende como cor (pasta em minúsculas → apelidos sem acento)

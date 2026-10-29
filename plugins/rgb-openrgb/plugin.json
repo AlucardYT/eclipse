@@ -1,0 +1,23 @@
+{
+  "nome": "RGB: OpenRGB",
+  "descricao": "RGB: OpenRGB + i2c-dev + servidor em segundo plano",
+  "tipo": "sistema",
+  "padrao": true,
+  "obrigatorio": false,
+  "deps": [],
+  "pacotes": [
+    "openrgb"
+  ],
+  "servicos": [
+    "openrgb-server.service"
+  ],
+  "home": [
+    ".config/OpenRGB",
+    ".config/systemd/user/openrgb-server.service"
+  ],
+  "etc": [
+    "modules-load.d/i2c-dev.conf"
+  ],
+  "shell": [],
+  "extra": "carrega o módulo i2c-dev agora (sudo modprobe i2c-dev)"
+}

@@ -61,7 +61,7 @@ Item {
         return info ? info.video : "";
     }
 
-    // Capa = quadro do wallpaper já renderizado no tamanho da tela (caelestia-we-capas).
+    // Capa = quadro do wallpaper já renderizado no tamanho da tela (eclipse-we-capas).
     // Cobre a troca no lugar da preview do projeto, que é pequena/quadrada e dá zoom.
     function weCoverFor(path: string): string {
         const info = weProject(path);
@@ -72,7 +72,7 @@ Item {
             return cover;
         if (!_coverRequested[info.dir]) {
             _coverRequested[info.dir] = true;
-            Quickshell.execDetached(["caelestia-we-capas", info.dir]);
+            Quickshell.execDetached(["eclipse-we-capas", info.dir]);
         }
         return "";
     }

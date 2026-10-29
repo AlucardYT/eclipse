@@ -1,0 +1,6 @@
+#!/bin/sh
+# Obsoleto: o relógio do end-4 roda dentro do Eclipse (modules/end4).
+# Instalações antigas ainda chamam este script no início da sessão; rodar o end-4
+# separado deixava dois relógios em cada tela, então só encerra o que sobrou.
+qs -c end4 kill >/dev/null 2>&1
+exit 0

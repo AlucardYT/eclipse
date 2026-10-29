@@ -3,7 +3,7 @@ from pathlib import Path
 
 from eclipse.utils.paths import config_dir, data_dir
 
-LEGACY_META_PKG = "caelestia-meta"
+LEGACY_META_PKG = "eclipse-meta"
 
 _confs = [
     "hypr",
@@ -62,7 +62,7 @@ def detect_legacy_repo() -> Path | None:
         if legacy_dir:
             return legacy_dir
 
-    return _find_legacy_repo(data_dir / "caelestia")
+    return _find_legacy_repo(data_dir / "eclipse")
 
 
 def legacy_config_symlinks(base: Path, legacy_dir: Path | None) -> list[Path]:
@@ -83,7 +83,7 @@ def legacy_symlinks(legacy_dir: Path | None) -> list[Path]:
 
     extras = [
         *(Path.home() / ".zen").glob("*/chrome/userChrome.css"),
-        Path.home() / ".local/lib/caelestia/caelestiafox",
+        Path.home() / ".local/lib/eclipse/caelestiafox",
     ]
 
     return [*legacy_config_symlinks(config_dir, legacy_dir), *_filter_candidates(extras, legacy_dir)]

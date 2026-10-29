@@ -1,0 +1,26 @@
+{
+  "nome": "Terminal",
+  "descricao": "Terminal: fish (saudação, repaint), starship estilo end-4, foot, fastfetch planeta",
+  "tipo": "sistema",
+  "padrao": true,
+  "obrigatorio": false,
+  "deps": [],
+  "pacotes": [
+    "fish",
+    "starship",
+    "foot",
+    "fastfetch"
+  ],
+  "servicos": [],
+  "home": [
+    ".config/fish/conf.d/eclipse-repaint.fish",
+    ".config/fish/conf.d/planet.fish",
+    ".config/fish/functions/fish_greeting.fish",
+    ".config/starship.template.toml",
+    ".config/foot",
+    ".config/fastfetch"
+  ],
+  "etc": [],
+  "shell": [],
+  "extra": ""
+}

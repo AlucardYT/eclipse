@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""Cursor estilo "W11 Cursors Concept (tailless)" com as cores do wallpaper.
+
+Desenhos próprios em SVG (inspirados no pack do Jepri Creations, não são os
+arquivos dele). Gera ~/.local/share/icons/W11-Dynamic com:
+  - hyprcursors/  (SVG, usado pelo Hyprland e pelos apps Wayland)
+  - cursors/      (XCursor PNG, para XWayland/jogos/GTK3)
+e recarrega com `hyprctl setcursor`.
+
+Uso: w11-cursors [scheme.json]   (rodado pelo hook ~/.config/eclipse/hooks.d/cursor)
+Cores: ajuste FILL_TINT / ACCENT_* abaixo."""
+import colorsys, json, math, os, shutil, struct, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
+from io import BytesIO
+from pathlib import Path
+from PIL import Image, ImageChops
+
+NAME = "W11-Dynamic"
+HOME = Path.home()
+DEST = HOME / ".local/share/icons" / NAME
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+SCHEME = Path(ARGS[0]) if ARGS else HOME / ".local/state/eclipse/scheme.json"
+XSIZES = (24, 32, 48, 64, 96)
+FRAMES, FRAME_MS = 24, 35
+
+FILL_TINT = 0.30      # quanto o branco da seta puxa pra cor do wallpaper (0 = branco puro)
+LINE_TINT = 0.45      # contorno: preto puxado pra cor do wallpaper
+ACCENT_LIGHT = 0.58   # luminosidade do anel de carregamento/destaques
+
+
+# ---------- cores ----------
+def rgb(h): return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+def hexc(t): return "#" + "".join(f"{round(max(0, min(1, v)) * 255):02x}" for v in t)
+def mix(a, b, t): return tuple(x + (y - x) * t for x, y in zip(a, b))
+
+
+def palette():
+    c = json.loads(SCHEME.read_text())["colours"]
+    key = rgb(c.get("primaryPaletteKeyColor", c["primary"]))
+    h, l, s = colorsys.rgb_to_hls(*key)
+    # wallpaper cinza -> s baixo -> destaque fica cinza; colorido -> vivo
+    acc = colorsys.hls_to_rgb(h, ACCENT_LIGHT, min(1, s * 1.9) if s > 0.12 else s)
+    return {
+        "FILL": hexc(mix((1, 1, 1), rgb(c["primaryFixed"]), FILL_TINT)),
+        "LINE": hexc(mix((0.04, 0.04, 0.05), rgb(c["onPrimaryFixed"]), LINE_TINT)),
+        "ACC": hexc(acc),
+        "ACC2": hexc(mix(acc, (1, 1, 1), 0.45)),
+        "ERR": hexc(rgb(c.get("errorPaletteKeyColor", "e5484d"))),
+    }
+
+
+# ---------- desenhos (viewBox 32x32) ----------
+def outlined(d, w=1.6, extra=""):
+    """Forma com contorno por fora (o traço fica atrás do preenchimento)."""
+    return (f'<path d="{d}" fill="{{FILL}}" stroke="{{LINE}}" stroke-width="{w * 2}" '
+            f'stroke-linejoin="round" stroke-linecap="round" paint-order="stroke" {extra}/>')
+
+
+def stroked(d, inner=1.8, outer=1.5, color="{FILL}"):
+    """Linha clara com contorno escuro (ex.: I-beam, ?)."""
+    return (f'<path d="{d}" fill="none" stroke="{{LINE}}" stroke-width="{inner + outer * 2}" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{inner}" stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+def union(*ds, w=1.5):
+    """Várias formas com um contorno único em volta de todas."""
+    s = "".join(f'<path d="{d}" fill="{{LINE}}" stroke="{{LINE}}" stroke-width="{w * 2}" stroke-linejoin="round"/>' for d in ds)
+    f = "".join(f'<path d="{d}" fill="{{FILL}}"/>' for d in ds)
+    return s + f
+
+
+def rrect(x, y, w, h, r):
+    return (f"M{x + r} {y}h{w - 2 * r}a{r} {r} 0 0 1 {r} {r}v{h - 2 * r}a{r} {r} 0 0 1 {-r} {r}"
+            f"h{-(w - 2 * r)}a{r} {r} 0 0 1 {-r} {-r}v{-(h - 2 * r)}a{r} {r} 0 0 1 {r} {-r}z")
+
+
+def arrows(n, ext=11.5, shaft=1.15, head=4.2, hlen=4.6):
+    """Seta dupla (n=2, eixo x) ou de 4 pontas (n=4) centrada em 0,0."""
+    pts = []
+    for k in range(n if n == 4 else 2):
+        a = math.pi / 2 * k if n == 4 else math.pi * k
+        ca, sa = math.cos(a), math.sin(a)
+        R = lambda x, y: (x * ca - y * sa, x * sa + y * ca)
+        part = [(shaft if n == 4 else 0, -shaft), (ext - hlen, -shaft), (ext - hlen, -head), (ext, 0),
+                (ext - hlen, head), (ext - hlen, shaft)]
+        if n == 2:
+            part = part[1:]
+        pts += [R(*p) for p in part]
+    return "M" + "L".join(f"{x:.2f} {y:.2f}" for x, y in pts) + "Z"
+
+
+ARROW = "M5 3.2L5 23.2L10.6 18.1L18.6 18Z"
+HAND = [rrect(11.2, 2.6, 4.6, 16, 2.3),            # indicador
+        rrect(15.4, 9.6, 4.2, 9, 2.1),             # médio
+        rrect(19.2, 11, 4.0, 8.4, 2.0),            # anelar
+        rrect(22.8, 12.6, 3.8, 7.6, 1.9),          # mindinho
+        "M11.2 15.5L11.2 18.5L8.6 15.9C7.3 14.6 5.3 15.8 6.2 17.6L9.6 24.4C10.8 26.9 12.6 29 16.4 29"
+        "L20.6 29C24.2 29 26.6 26.4 26.6 22.6L26.6 17.5L11.2 17.5Z"]
+HAND_SEAMS = '<path d="M15.6 18v-4.8M19.4 18.6v-4M23 19v-3" stroke="{LINE}" stroke-width="0.9" stroke-linecap="round" fill="none"/>'
+
+
+def ring(cx, cy, r, w, frame=0, outline=1.4):
+    """Anel de carregamento: trilho claro + arco colorido que gira."""
+    rot = 360 * frame / FRAMES
+    circ = 2 * math.pi * r
+    return (f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{{LINE}}" stroke-width="{w + outline * 2}"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{{FILL}}" stroke-width="{w}"/>'
+            f'<g transform="rotate({rot - 90} {cx} {cy})">'
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{{ACC2}}" stroke-width="{w}" stroke-linecap="round" '
+            f'stroke-dasharray="{circ * 0.6:.2f} {circ:.2f}"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{{ACC}}" stroke-width="{w}" stroke-linecap="round" '
+            f'stroke-dasharray="{circ * 0.32:.2f} {circ:.2f}" transform="rotate({0.28 * 360} {cx} {cy})"/></g>')
+
+
+def badge(inner):
+    """Selinho no canto inferior direito (copiar, atalho, menu)."""
+    return (f'<circle cx="23.5" cy="23.5" r="6.2" fill="{{ACC}}" stroke="{{LINE}}" stroke-width="1.4"/>' + inner)
+
+
+def mag(sign):
+    plus = '<path d="M11 13h6M14 10v6" stroke="{LINE}" stroke-width="1.8" stroke-linecap="round"/>' if sign == "+" else \
+           '<path d="M11 13h6" stroke="{LINE}" stroke-width="1.8" stroke-linecap="round"/>'
+    return (stroked("M19.2 18.2L26.5 25.5", inner=3, outer=1.4)
+            + '<circle cx="14" cy="13" r="7.2" fill="{FILL}" stroke="{LINE}" stroke-width="3" paint-order="stroke"/>'
+            + '<circle cx="14" cy="13" r="7.2" fill="none" stroke="{ACC}" stroke-width="1.3"/>' + plus)
+
+
+Q = "M20.6 13.4a3.4 3.4 0 1 1 4.6 3.2c-.9.4-1.4 1-1.4 2v.6"
+QDOT = '<circle cx="23.8" cy="23" r="1.6" fill="{FILL}" stroke="{LINE}" stroke-width="1.3"/>'
+
+# nome: (svg ou função(frame), hotspot x, y em unidades do viewBox, apelidos)
+CURSORS = {
+    "default": (outlined(ARROW), 5, 3.2,
+                ["left_ptr", "arrow", "top_left_arrow", "x-cursor", "X_cursor", "dnd-move", "dnd-none", "move-arrow"]),
+    "help": (outlined(ARROW) + stroked(Q) + QDOT, 5, 3.2,
+             ["question_arrow", "whats_this", "left_ptr_help", "dnd-ask", "5c6cd98b3f3ebcb1f9c7f1c204630408", "d9ce0ab605698f320427677b8c75ff04"]),
+    "progress": (lambda f: outlined(ARROW) + ring(22.5, 22.5, 4.6, 2.6, f), 5, 3.2,
+                 ["left_ptr_watch", "half-busy", "00000000000000020006000e7e9ffc3f", "08e8e1c95fe2fc01f976f1e063a24ccd", "3ecb610c1bf2410f44200f48c40d3599"]),
+    "wait": (lambda f: ring(16, 16, 9.5, 4.2, f, 1.6), 16, 16, ["watch", "busy"]),
+    "not-allowed": ('<circle cx="16" cy="16" r="10" fill="{FILL}" stroke="{LINE}" stroke-width="1.4"/>'
+                    '<circle cx="16" cy="16" r="7.6" fill="none" stroke="{ERR}" stroke-width="3"/>'
+                    '<path d="M10.8 10.8L21.2 21.2" stroke="{ERR}" stroke-width="3"/>', 16, 16,
+                    ["crossed_circle", "forbidden", "no-drop", "circle", "dnd_no_drop", "03b6e0fcb3499374a867c041f52298f0"]),
+    "pointer": (union(*HAND) + HAND_SEAMS, 13.5, 2.6,
+                ["hand", "hand1", "hand2", "pointing_hand", "e29285e634086352946a0e7090d73106", "9d800788f1b08800ae810202380a0822"]),
+    "grab": (union(rrect(8.4, 8, 4, 11, 2), rrect(12, 5.2, 4.2, 13, 2.1), rrect(15.8, 5.6, 4.2, 13, 2.1),
+                   rrect(19.6, 7.6, 4, 11, 2), *HAND[4:]) , 15, 14,
+             ["openhand", "fleur-open", "5aca4d189052212118709018842178c0", "208530c400c041818281048008011002"]),
+    "grabbing": (union(rrect(8.6, 13, 4, 7, 2), rrect(12.2, 12, 4.2, 7.5, 2.1), rrect(16, 12, 4.2, 7.5, 2.1),
+                       rrect(19.8, 12.6, 4, 7, 2), *HAND[4:]), 16, 18,
+                 ["closedhand", "dnd-none-grab", "fcf21c00b30f7e3f83fe0dfd12e71cff", "9116a3ea924ed2162ecab71ba103b17f"]),
+    "text": (stroked("M12.5 6.5c2 0 3.5.6 3.5 2v15c0 1.4-1.5 2-3.5 2M19.5 6.5c-2 0-3.5.6-3.5 2v15c0 1.4 1.5 2 3.5 2M13.6 16h4.8", 1.6, 1.4),
+             16, 16, ["xterm", "ibeam", "text"]),
+    "vertical-text": ('<g transform="rotate(90 16 16)">' + stroked("M12.5 6.5c2 0 3.5.6 3.5 2v15c0 1.4-1.5 2-3.5 2M19.5 6.5c-2 0-3.5.6-3.5 2v15c0 1.4 1.5 2 3.5 2", 1.6, 1.4) + "</g>",
+                      16, 16, ["vertical_text"]),
+    "crosshair": (stroked("M16 3.5v7.5M16 21v7.5M3.5 16h7.5M21 16h7.5", 1.6, 1.3)
+                  + '<circle cx="16" cy="16" r="7.4" fill="none" stroke="{LINE}" stroke-width="4.2"/>'
+                  + '<circle cx="16" cy="16" r="7.4" fill="none" stroke="{FILL}" stroke-width="1.6"/>'
+                  + '<circle cx="16" cy="16" r="2.4" fill="{ACC}" stroke="{LINE}" stroke-width="1.2"/>', 16, 16,
+                  ["cross", "tcross", "cross_reverse", "diamond_cross", "cell", "plus", "color-picker"]),
+    "move": (f'<g transform="translate(16 16)">{outlined(arrows(4, 12.5), 1.3)}</g>', 16, 16,
+             ["fleur", "all-scroll", "size_all", "4498f0e0c1937ffe01fd06f973665830", "9081237383d90e509aa00f00170e968f"]),
+    "ew-resize": (f'<g transform="translate(16 16)">{outlined(arrows(2, 12.5), 1.3)}</g>', 16, 16,
+                  ["sb_h_double_arrow", "h_double_arrow", "size_hor", "e-resize", "w-resize", "left_side", "right_side",
+                   "col-resize", "split_h", "14fef782d02440884392942c11205230", "028006030e0e7ebffc7f7070c0600140", "ew-resize"]),
+    "ns-resize": (f'<g transform="translate(16 16) rotate(90)">{outlined(arrows(2, 12.5), 1.3)}</g>', 16, 16,
+                  ["sb_v_double_arrow", "v_double_arrow", "size_ver", "n-resize", "s-resize", "top_side", "bottom_side",
+                   "row-resize", "split_v", "2870a09082c103050810ffdffffe0204", "00008160000006810000408080010102", "double_arrow"]),
+    "nwse-resize": (f'<g transform="translate(16 16) rotate(45)">{outlined(arrows(2, 12.5), 1.3)}</g>', 16, 16,
+                    ["fd_double_arrow", "size_fdiag", "nw-resize", "se-resize", "top_left_corner", "bottom_right_corner",
+                     "c7088f0f3e6c8088236ef8e1e3e70000", "38c5dff7c7b8962045400281044508d2"]),
+    "nesw-resize": (f'<g transform="translate(16 16) rotate(-45)">{outlined(arrows(2, 12.5), 1.3)}</g>', 16, 16,
+                    ["bd_double_arrow", "size_bdiag", "ne-resize", "sw-resize", "top_right_corner", "bottom_left_corner",
+                     "fcf1c3c7cd4491d801f1e1c78f100000", "50585d75b494802d0151028115016902"]),
+    "up-arrow": (outlined("M16 3L23 11.5L18.2 11.5L18.2 28.5L13.8 28.5L13.8 11.5L9 11.5Z", 1.3), 16, 3,
+                 ["up_arrow", "sb_up_arrow", "center_ptr"]),
+    "pencil": (outlined("M7 25L9 19L22 6C23.2 4.8 25 4.8 26.2 6C27.4 7.2 27.4 9 26.2 10.2L13.2 23.2Z", 1.4)
+               + '<path d="M19.6 8.4l4 4" stroke="{LINE}" stroke-width="1.2"/><path d="M7 25l1.3-3.9l2.6 2.6z" fill="{ACC}"/>',
+               7, 25, ["draft", "draw", "pen"]),
+    "copy": (outlined(ARROW) + badge('<path d="M20.5 23.5h6M23.5 20.5v6" stroke="{FILL}" stroke-width="1.8" stroke-linecap="round"/>'),
+             5, 3.2, ["dnd-copy", "1081e37283d90000800003c07f3ef6bf", "6407b0e94181790501fd1e167b474872", "b66166c04f8c3109214a4fbd64a50fc8"]),
+    "alias": (outlined(ARROW) + badge('<path d="M21 26c0-3 1.4-4.8 4.6-4.8M23.6 19.4l2.2 1.8l-2.2 1.9" fill="none" stroke="{FILL}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'),
+              5, 3.2, ["link", "dnd-link", "3085a0e285430894940527032f8b26df", "640fb0e74195791501fd1ed57b41487f", "a2a266d0498c3104214a47bd64ab0fc8"]),
+    "context-menu": (outlined(ARROW) + '<rect x="17.5" y="18.5" width="11" height="10" rx="2" fill="{FILL}" stroke="{LINE}" stroke-width="1.4"/>'
+                     '<path d="M20 21.8h6M20 25.2h6" stroke="{ACC}" stroke-width="1.5" stroke-linecap="round"/>', 5, 3.2, []),
+    "zoom-in": (mag("+"), 14, 13, ["zoom_in"]),
+    "zoom-out": (mag("-"), 14, 13, ["zoom_out"]),
+}
+
+
+def svg_doc(body, pal):
+    for k, v in pal.items():
+        body = body.replace("{" + k + "}", v)
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">'
+            '<defs><filter id="s" x="-20%" y="-20%" width="140%" height="140%">'
+            '<feDropShadow dx="0" dy="0.7" stdDeviation="0.7" flood-opacity="0.35"/></filter></defs>'
+            f'<g filter="url(#s)">{body}</g></svg>')
+
+
+def frames_of(spec):
+    art = spec[0]
+    return [art(i) for i in range(FRAMES)] if callable(art) else [art]
+
+
+# ---------- XCursor ----------
+def render(svg, size):
+    png = subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size)], input=svg.encode(),
+                         capture_output=True, check=True).stdout
+    return Image.open(BytesIO(png)).convert("RGBA")
+
+
+def xcursor(svgs, hx, hy):
+    chunks = []
+    for size in XSIZES:
+        for svg in svgs:
+            im = render(svg, size)
+            r, g, b, a = im.split()  # ARGB pré-multiplicado, little-endian = bytes B G R A
+            px = Image.merge("RGBA", [ImageChops.multiply(ch, a) for ch in (b, g, r)] + [a]).tobytes()
+            hdr = struct.pack("<IIIIIIIII", 36, 0xFFFD0002, size, 1, size, size,
+                              min(size - 1, round(hx / 32 * size)), min(size - 1, round(hy / 32 * size)),
+                              FRAME_MS if len(svgs) > 1 else 0)
+            chunks.append((size, hdr + bytes(px)))
+    pos = 16 + 12 * len(chunks)
+    toc, body = b"", b""
+    for size, data in chunks:
+        toc += struct.pack("<III", 0xFFFD0002, size, pos + len(body))
+        body += data
+    return b"Xcur" + struct.pack("<III", 16, 0x10000, len(chunks)) + toc + body
+
+
+# ---------- montagem ----------
+def build():
+    pal = palette()
+    tmp = Path(tempfile.mkdtemp(prefix="w11c-", dir=DEST.parent))
+    src = tmp / "src"
+    (src / "hyprcursors").mkdir(parents=True)
+    (src / "manifest.hl").write_text(f"name = {NAME}\ndescription = W11 tailless, cores do wallpaper\n"
+                                     "version = 1\ncursors_directory = hyprcursors\n")
+    out = tmp / "theme"
+    (out / "cursors").mkdir(parents=True)
+
+    def one(item):
+        name, spec = item
+        art, hx, hy, aliases = spec
+        svgs = [svg_doc(b, pal) for b in frames_of(spec)]
+        d = src / "hyprcursors" / name
+        d.mkdir()
+        meta = [f"resize_algorithm = bilinear", f"hotspot_x = {hx / 32:.4f}", f"hotspot_y = {hy / 32:.4f}"]
+        meta += [f"define_override = {a}" for a in aliases if a != name]
+        for i, s in enumerate(svgs):
+            (d / f"{i:02}.svg").write_text(s)
+            meta.append(f"define_size = 0, {i:02}.svg" + (f", {FRAME_MS}" if len(svgs) > 1 else ""))
+        (d / "meta.hl").write_text("\n".join(meta) + "\n")
+        (out / "cursors" / name).write_bytes(xcursor(svgs, hx, hy))
+        for a in aliases:
+            if a != name:
+                (out / "cursors" / a).symlink_to(name)
+
+    with ThreadPoolExecutor(os.cpu_count()) as ex:
+        list(ex.map(one, CURSORS.items()))
+
+    subprocess.run(["hyprcursor-util", "--create", str(src), "--output", str(tmp)], check=True,
+                   stdout=subprocess.DEVNULL)
+    built = next(p for p in tmp.iterdir() if p.name.startswith("theme_"))
+    shutil.move(built / "hyprcursors", out / "hyprcursors")
+    shutil.move(built / "manifest.hl", out / "manifest.hl")
+    (out / "index.theme").write_text(f"[Icon Theme]\nName={NAME}\nComment=W11 tailless, cores do wallpaper\n")
+
+    old = DEST.with_name(NAME + ".old")
+    shutil.rmtree(old, ignore_errors=True)
+    if DEST.exists():
+        DEST.rename(old)
+    out.rename(DEST)
+    shutil.rmtree(old, ignore_errors=True)
+    shutil.rmtree(tmp, ignore_errors=True)
+
+
+def reload():
+    size = os.environ.get("XCURSOR_SIZE") or subprocess.run(
+        ["gsettings", "get", "org.gnome.desktop.interface", "cursor-size"], capture_output=True, text=True).stdout.strip() or "24"
+    subprocess.run(["hyprctl", "setcursor", NAME, size], capture_output=True)
+
+
+if __name__ == "__main__":
+    DEST.parent.mkdir(parents=True, exist_ok=True)
+    build()
+    if "--no-reload" not in sys.argv:
+        reload()

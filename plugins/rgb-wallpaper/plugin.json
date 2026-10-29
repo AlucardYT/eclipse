@@ -1,0 +1,24 @@
+{
+  "nome": "RGB: cor do wallpaper",
+  "descricao": "RGB: eclipse-rgb (cor do wallpaper, modos/brilho pelo Nexus)",
+  "tipo": "sistema",
+  "padrao": true,
+  "obrigatorio": false,
+  "deps": [
+    "rgb-openrgb"
+  ],
+  "pacotes": [
+    "python"
+  ],
+  "servicos": [
+    "eclipse-rgb.service"
+  ],
+  "home": [
+    ".local/bin/eclipse-rgb",
+    ".config/eclipse-rgb",
+    ".config/systemd/user/eclipse-rgb.service"
+  ],
+  "etc": [],
+  "shell": [],
+  "extra": "venv ~/.local/share/eclipse-rgb/venv com openrgb-python"
+}

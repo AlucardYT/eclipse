@@ -1,0 +1,18 @@
+{
+  "nome": "Teclado de emojis",
+  "descricao": "Teclado de emojis na tela (Super + .)",
+  "tipo": "shell",
+  "padrao": true,
+  "obrigatorio": false,
+  "deps": [
+    "base"
+  ],
+  "pacotes": [],
+  "servicos": [],
+  "home": [],
+  "etc": [],
+  "shell": [
+    "emojikb"
+  ],
+  "extra": ""
+}

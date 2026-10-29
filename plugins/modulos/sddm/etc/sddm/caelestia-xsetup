@@ -1,3 +1,0 @@
-#!/bin/sh
-# Xsetup do SDDM (tema caelestia-espaco): teclado igual ao do Hyprland
-setxkbmap us

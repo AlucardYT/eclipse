@@ -1,0 +1,23 @@
+{
+  "nome": "Sistema de cores",
+  "descricao": "Sistema de cores: executor de hooks + host do CaelestiaFox",
+  "tipo": "sistema",
+  "padrao": true,
+  "obrigatorio": false,
+  "deps": [],
+  "pacotes": [],
+  "servicos": [
+    "eclipse-hooks.path"
+  ],
+  "home": [
+    ".local/bin/eclipse-hooks",
+    ".config/systemd/user/eclipse-hooks.path",
+    ".config/systemd/user/eclipse-hooks.service",
+    ".local/share/eclipse/caelestiafox",
+    ".mozilla/native-messaging-hosts/caelestiafox.json",
+    ".config/mozilla/native-messaging-hosts/caelestiafox.json"
+  ],
+  "etc": [],
+  "shell": [],
+  "extra": ""
+}

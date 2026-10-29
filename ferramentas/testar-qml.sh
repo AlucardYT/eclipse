@@ -10,6 +10,8 @@ tmp=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/eclipse-qmltest.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 
 cp -r "$raiz/shell" "$tmp/shell"
+# o shell.qml de verdade também é compilado (só compilado, não criado)
+cp "$tmp/shell/shell.qml" "$tmp/shell/ShellOriginal.qml"
 cat > "$tmp/shell/components/misc/CustomShortcut.qml" <<'EOF'
 import QtQuick
 

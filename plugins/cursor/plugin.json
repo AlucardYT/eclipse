@@ -1,0 +1,17 @@
+{
+  "nome": "Cursor W11 dinâmico",
+  "descricao": "Cursor W11-Dynamic que muda de cor com o wallpaper",
+  "tipo": "sistema",
+  "padrao": true,
+  "obrigatorio": false,
+  "deps": [],
+  "pacotes": [],
+  "servicos": [],
+  "home": [
+    ".local/share/icons/W11-Dynamic",
+    ".local/bin/w11-cursors"
+  ],
+  "etc": [],
+  "shell": [],
+  "extra": "define o tema de cursor W11-Dynamic (gsettings + hyprctl setcursor)"
+}

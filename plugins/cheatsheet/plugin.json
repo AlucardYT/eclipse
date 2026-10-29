@@ -1,0 +1,18 @@
+{
+  "nome": "Guia de atalhos",
+  "descricao": "Gaveta com os atalhos do teclado (Super + /)",
+  "tipo": "shell",
+  "padrao": true,
+  "obrigatorio": false,
+  "deps": [
+    "base"
+  ],
+  "pacotes": [],
+  "servicos": [],
+  "home": [],
+  "etc": [],
+  "shell": [
+    "cheatsheet"
+  ],
+  "extra": ""
+}

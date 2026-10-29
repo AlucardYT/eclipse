@@ -41,9 +41,19 @@ ShellRoot {
     ServiceLoader {}
 
     Background {}
-    DesktopLyricsOverlay {}
-    End4.End4 {} // relógio do fundo
-    PainelMod.PainelRoot {} // painel de jogo (Super + G); fechado = nada carregado
+    // Plugins do shell (services/Plugins.qml): desligado = nada carregado
+    LazyLoader {
+        active: Plugins.ativo("letras")
+        DesktopLyricsOverlay {}
+    }
+    LazyLoader {
+        active: Plugins.ativo("end4")
+        End4.End4 {} // relógio do fundo
+    }
+    LazyLoader {
+        active: Plugins.ativo("painel")
+        PainelMod.PainelRoot {} // painel de jogo (Super + G); fechado = nada carregado
+    }
 
     Drawers {}
     Overview {}
@@ -74,7 +84,9 @@ ShellRoot {
     property var _gameModeInit: GameMode
     property var _pipInit: PipManager
     property var _systemTrayInit: SystemTray
-    property var _emojiKbInit: EmojiKb // registra o atalho Super+. e o IPC
-    property var _cheatsheetInit: Cheatsheet // registra o atalho Super+/ e o IPC
-    property var _painelInit: PainelMod.Painel // registra o atalho Super+G e o IPC
+    // Os singletons dos plugins só são criados se o plugin estiver ligado; desligar
+    // depois de criado só vale ao reiniciar o shell
+    property var _emojiKbInit: Plugins.ativo("emojikb") ? EmojiKb : null // atalho Super+. e o IPC
+    property var _cheatsheetInit: Plugins.ativo("cheatsheet") ? Cheatsheet : null // atalho Super+/ e o IPC
+    property var _painelInit: Plugins.ativo("painel") ? PainelMod.Painel : null // atalho Super+G e o IPC
 }

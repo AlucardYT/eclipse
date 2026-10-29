@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Nexus
+GenericName=Configurações
+Comment=Configurações do Eclipse (wallpaper, painéis, plugins, Hyprland...)
+Exec=qs -c eclipse ipc call nexus open
+Icon=preferences-system
+Terminal=false
+Categories=Settings;System;
+Keywords=eclipse;nexus;configurações;settings;config;ajustes;

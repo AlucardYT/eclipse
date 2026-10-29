@@ -128,7 +128,7 @@ Variants {
                 // WE já está desenhando (a capa pode sumir)
                 property bool showing: false
                 property real startedAt: 0
-                readonly property string readyFile: `${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/caelestia-we-pronto-${win.modelData.name}.bmp`
+                readonly property string readyFile: `${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/eclipse-we-pronto-${win.modelData.name}.bmp`
                 readonly property bool current: running && JSON.stringify(command) === runningCommand
 
                 onRunningChanged: {

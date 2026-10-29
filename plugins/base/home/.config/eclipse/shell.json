@@ -1,0 +1,375 @@
+{
+    "ai": {
+        "activeProvider": "anthropic",
+        "enableCelestialMode": true,
+        "enableOllama": true,
+        "enableOpenRouter": false,
+        "recentModels": [
+            "anthropic|claude-opus-5-5",
+            "anthropic|claude-haiku-5-5",
+            "anthropic|claude-fable-5-1",
+            "anthropic|claude-sonnet-5-5"
+        ]
+    },
+    "appearance": {
+        "islands": false,
+        "pitchBlack": false,
+        "transparency": {
+            "base": 0.8511461759868423,
+            "enabled": true,
+            "layers": 0.49587273848684216
+        }
+    },
+    "audio": {
+        "sounds": {
+            "disabledNotifApps": [
+                "Consertar RGB"
+            ],
+            "notificationVolume": 0.9,
+            "sfxVolume": 0.9,
+            "unlock": true
+        }
+    },
+    "background": {
+        "desktopClock": {
+            "background": {
+                "enabled": true,
+                "opacity": 0.7148129111842105
+            },
+            "enabled": false,
+            "position": "middle-center",
+            "scale": 0.7835629111842106,
+            "shadow": {
+                "blur": 0.32691200657894737,
+                "enabled": true,
+                "opacity": 0.2418379934210526
+            }
+        },
+        "desktopLyrics": {
+            "autoHideFullscreen": true,
+            "background": {
+                "enabled": false
+            },
+            "enabled": true,
+            "invertColors": false,
+            "overlay": false,
+            "position": "bottom-center",
+            "scale": 0.8362844366776316,
+            "shadow": {
+                "blur": 0.37632606907894744,
+                "enabled": true,
+                "opacity": 1
+            }
+        },
+        "videoWallpaperPaused": false,
+        "visualiser": {
+            "autoHide": true,
+            "blur": true,
+            "enabled": true,
+            "renderer": "cpu",
+            "rounding": 10,
+            "spacing": 4.183028371710526
+        },
+        "wallpaperEnabled": true,
+        "wallpaperRecolor": true,
+        "wallpaperRecolorStrength": 1
+    },
+    "bar": {
+        "activeWindow": {
+            "compact": true,
+            "inverted": false
+        },
+        "clock": {
+            "showDate": false
+        },
+        "dock": {
+            "monitorCenter": true,
+            "recolourIcons": true
+        },
+        "dragThreshold": 45,
+        "entries": {
+            "center": [
+                {
+                    "enabled": true,
+                    "id": "activeWindow"
+                }
+            ],
+            "end": [
+                {
+                    "enabled": true,
+                    "id": "github"
+                },
+                {
+                    "enabled": false,
+                    "id": "spotify"
+                },
+                {
+                    "enabled": true,
+                    "id": "tray"
+                },
+                {
+                    "enabled": true,
+                    "id": "clock"
+                },
+                {
+                    "enabled": true,
+                    "id": "statusIcons"
+                },
+                {
+                    "enabled": true,
+                    "id": "power"
+                }
+            ],
+            "start": [
+                {
+                    "enabled": true,
+                    "id": "logo"
+                },
+                {
+                    "enabled": true,
+                    "id": "workspaces"
+                },
+                {
+                    "enabled": false,
+                    "id": "dock"
+                }
+            ]
+        },
+        "persistent": true,
+        "popouts": {
+            "statusIcons": true
+        },
+        "position": "left",
+        "scrollActions": {
+            "volume": true,
+            "workspaces": true
+        },
+        "showOnHover": false,
+        "spotify": {
+            "background": true
+        },
+        "statusIcons": [
+            {
+                "enabled": true,
+                "id": "lockStatus"
+            },
+            {
+                "enabled": true,
+                "id": "audio"
+            },
+            {
+                "enabled": true,
+                "id": "microphone"
+            },
+            {
+                "enabled": false,
+                "id": "kbLayout"
+            },
+            {
+                "enabled": false,
+                "id": "network"
+            },
+            {
+                "enabled": true,
+                "id": "bluetooth"
+            },
+            {
+                "enabled": false,
+                "id": "battery"
+            },
+            {
+                "enabled": false,
+                "id": "peripheralBattery"
+            },
+            {
+                "enabled": true,
+                "id": "notifications"
+            }
+        ],
+        "tray": {
+            "background": true,
+            "compact": true,
+            "recolour": true
+        },
+        "workspaces": {
+            "activeIndicator": true,
+            "activeTrail": true,
+            "maxWindowIcons": 1,
+            "occupiedBg": false,
+            "showUnoccupied": false,
+            "showWindows": true,
+            "showWindowsOnSpecialWorkspaces": true,
+            "shown": 5,
+            "useIcon": false
+        }
+    },
+    "dashboard": {
+        "colorizeMediaGif": true,
+        "profilePicShape": 17,
+        "randomizeMediaShapeColors": false,
+        "replaceMediaLyricsWithVisuals": false,
+        "showClockSeconds": true,
+        "showHyprlandSplash": true,
+        "showOnHover": true,
+        "showTerminal": true,
+        "syncMediaShapesToBeat": true,
+        "useMediaShapes": false
+    },
+    "general": {
+        "apps": {
+            "explorer": [
+                "dolphin"
+            ],
+            "terminal": [
+                "foot"
+            ]
+        }
+    },
+    "launcher": {
+        "enabled": true,
+        "favouriteApps": [
+            "vesktop",
+            "org.kde.dolphin",
+            "org.vinegarhq.Sober",
+            "steam",
+            "firefox",
+            "parsecd",
+            "wine-Programs-AULA-F75-AULA F75",
+            "io.github.alucky.Elo",
+            "aula-f75-linux"
+        ],
+        "hiddenApps": [
+            "dev.zed.Zed",
+            "Alacritty",
+            "appimagelaunchersettings",
+            "btrfs-assistant",
+            "cachyos-hello",
+            "org.cachyos.KernelManager",
+            "cmake-gui",
+            "footclient",
+            "foot-server",
+            "lstopo",
+            "org.gnome.Meld",
+            "micro",
+            "bssh",
+            "bvnc",
+            "avahi-discover",
+            "nvim",
+            "com.saivert.pwvucontrol",
+            "qvidcap",
+            "org.cachyos.scx-manager",
+            "qv4l2",
+            "zen",
+            "acegeek-cryodash",
+            "winetricks",
+            "org.openrgb.OpenRGB",
+            "wine-Programs-7-Zip-7-Zip File Manager",
+            "wine-Programs-7-Zip-7-Zip Help",
+            "protontricks",
+            "org.kde.ark",
+            "Wallpaper Engine",
+            "org.vinegarhq.Vinegar",
+            "consertar-rgb",
+            "uuctl",
+            "vim",
+            "org.pulseaudio.pavucontrol",
+            "Lossless Scaling"
+        ],
+        "maxShown": 4,
+        "maxWallpapers": 5,
+        "showOnHover": false,
+        "useFuzzy": {
+            "apps": true,
+            "schemes": true,
+            "wallpapers": true
+        }
+    },
+    "services": {
+        "arpcAppName": "Eclipse Shell",
+        "arpcEclipseInfo": true,
+        "arpcDetails": "ss",
+        "arpcEnabled": true,
+        "arpcLargeImage": "s",
+        "arpcManualOverride": false,
+        "arpcSmallImage": "s",
+        "arpcState": "ss",
+        "arpcSteamAutoDetect": true,
+        "arpcTargetWindows": [
+            "vesktop",
+            "foot"
+        ],
+        "clockFormat": "TwentyFourHour",
+        "dataUnits": "Decimal",
+        "maxVolume": 1.15,
+        "pipFollowFocus": true,
+        "pipPaused": true,
+        "pipPosition": "embaixo à direita",
+        "smartScheme": true,
+        "visualiserBars": 24,
+        "weatherLocation": "-23.5475,-46.6361"
+    },
+    "sidebar": {
+        "dragThreshold": 200,
+        "enabled": true,
+        "showNews": false
+    },
+    "utilities": {
+        "cards": {
+            "recorder": false
+        },
+        "enabled": true,
+        "gameMode": {
+            "autoEnable": true,
+            "disableHyprlandGaps": true
+        },
+        "quickToggles": [
+            {
+                "enabled": true,
+                "id": "wifi"
+            },
+            {
+                "enabled": true,
+                "id": "bluetooth"
+            },
+            {
+                "enabled": true,
+                "id": "quickshare"
+            },
+            {
+                "enabled": true,
+                "id": "mic"
+            },
+            {
+                "enabled": true,
+                "id": "settings"
+            },
+            {
+                "enabled": true,
+                "id": "gameMode"
+            },
+            {
+                "enabled": true,
+                "id": "dnd"
+            },
+            {
+                "enabled": false,
+                "id": "vpn"
+            },
+            {
+                "enabled": true,
+                "id": "wallpaper"
+            },
+            {
+                "enabled": true,
+                "id": "pauseWallpaper"
+            },
+            {
+                "enabled": true,
+                "id": "pipPause"
+            }
+        ],
+        "toasts": {
+            "transparency": true
+        }
+    }
+}

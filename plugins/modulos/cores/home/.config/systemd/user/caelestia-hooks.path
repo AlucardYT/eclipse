@@ -1,9 +1,0 @@
-[Unit]
-Description=Ganchos do Caelestia quando as cores do wallpaper mudam
-
-[Path]
-PathChanged=%h/.local/state/caelestia/scheme.json
-TriggerLimitIntervalSec=0
-
-[Install]
-WantedBy=default.target

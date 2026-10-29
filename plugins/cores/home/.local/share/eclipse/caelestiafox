@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Host nativo do CaelestiaFox (extensão do Firefox): manda o scheme.json a cada troca
+# de cores. Cópia do usuário do /usr/lib/eclipse/caelestiafox, apontada pelos
+# manifestos em ~/.mozilla e ~/.config/mozilla (têm prioridade sobre /usr/lib/mozilla).
+# A original deixava o inotifywait órfão para sempre toda vez que o Firefox fechava:
+# aqui ele morre quando o Firefox fecha o stdin ou mata o host.
+export LC_ALL=C
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/eclipse"
+scheme="$state_dir/scheme.json"
+
+message() {
+    local msg len
+    msg=$(jq -c . "$scheme" 2>/dev/null) || return 0
+    len=${#msg}
+    # Tamanho em 4 bytes little-endian, depois a mensagem
+    printf "\\x$(printf %02x $((len & 255)))\\x$(printf %02x $(((len >> 8) & 255)))\\x$(printf %02x $(((len >> 16) & 255)))\\x$(printf %02x $(((len >> 24) & 255)))"
+    printf '%s' "$msg"
+}
+
+iw= reader=
+cleanup() {
+    trap - EXIT
+    kill $iw $reader 2>/dev/null
+    exit 0
+}
+trap cleanup EXIT TERM INT HUP PIPE
+
+[ -f "$scheme" ] && message
+
+inotifywait -q -m -e close_write,moved_to,create --format '%w%f' "$state_dir" > >(
+    while IFS= read -r path; do
+        [ "$path" = "$scheme" ] && message
+    done
+) &
+iw=$!
+
+# O Firefox fecha o stdin quando desconecta a extensão ou fecha. Em segundo plano +
+# wait, pra um SIGTERM do Firefox cair no trap na hora (o bash espera um filho em
+# primeiro plano terminar antes de tratar o sinal)
+cat <&0 > /dev/null &
+reader=$!
+wait "$reader"

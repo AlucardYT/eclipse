@@ -81,7 +81,7 @@ PageBase {
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: Tokens.spacing.small
-                    text: Tr.tr("por Alucard • baseado no Caelestia e no MiDnight")
+                    text: Tr.tr("por Alucard • baseado no Eclipse e no MiDnight")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.label.medium
                     opacity: 0.8

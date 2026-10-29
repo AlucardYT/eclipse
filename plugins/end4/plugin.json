@@ -1,0 +1,23 @@
+{
+  "nome": "Relógio do end-4",
+  "descricao": "Config do relógio do end-4 (o código vem no shell, em modules/end4)",
+  "tipo": "shell",
+  "padrao": true,
+  "obrigatorio": false,
+  "deps": [
+    "base"
+  ],
+  "pacotes": [
+    "python"
+  ],
+  "servicos": [],
+  "home": [
+    ".config/illogical-impulse",
+    ".local/bin/end4-start"
+  ],
+  "etc": [],
+  "shell": [
+    "end4"
+  ],
+  "extra": "venv ~/.local/state/quickshell/.venv com numpy + opencv-python-headless (posição automática do relógio)"
+}

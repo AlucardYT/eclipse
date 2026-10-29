@@ -1,3 +1,0 @@
-#!/bin/sh
-# Caelestia Update: commits novos do Midnight e do GitHub do Alucard pra adicionar no shell
-cd "$HOME/.local/share/caelestia-update" && exec python3 -m caelestia_update "$@"

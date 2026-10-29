@@ -1,0 +1,17 @@
+{
+  "nome": "cmatrix e clock-rs",
+  "descricao": "cmatrix e clock-rs com o gradiente do wallpaper (binários prontos)",
+  "tipo": "sistema",
+  "padrao": true,
+  "obrigatorio": false,
+  "deps": [],
+  "pacotes": [],
+  "servicos": [],
+  "home": [
+    ".local/bin/cmatrix",
+    ".local/bin/clock-rs"
+  ],
+  "etc": [],
+  "shell": [],
+  "extra": ""
+}

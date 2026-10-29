@@ -1,0 +1,9 @@
+[Unit]
+Description=Ganchos do Eclipse quando as cores do wallpaper mudam
+
+[Path]
+PathChanged=%h/.local/state/eclipse/scheme.json
+TriggerLimitIntervalSec=0
+
+[Install]
+WantedBy=default.target

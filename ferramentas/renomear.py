@@ -3,8 +3,8 @@
 
 Mantém o que é de fora ou precisa continuar com o nome antigo para funcionar:
 URLs dos projetos originais, a extensão CaelestiaFox, temas de apps de terceiros
-(nvim, btop, spicetify, zed, vscode, discord…), e arquivos que ainda pertencem aos
-plugins (caelestia-rgb, caelestia-hooks…), que mudam junto com eles.
+(nvim, btop, spicetify, zed, vscode, discord…) e nomes que a migração ainda precisa
+achar (caelestia_tweaks, caelestia-update).
 
     ferramentas/renomear.py --simular   # só lista o que mudaria
     ferramentas/renomear.py             # aplica (use git diff para revisar)
@@ -17,7 +17,7 @@ import sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-ESCOPO = ["shell", "cli", "plugin", "extras", "CMakeLists.txt", "dots"]
+ESCOPO = ["shell", "cli", "plugin", "extras", "CMakeLists.txt", "dots", "plugins"]
 FORA = (
     "dots/firefox/",
     "dots/packages/",
@@ -35,8 +35,7 @@ ANTES = [
 PROTEGER = re.compile("|".join([
     r"https?://[^\s\"'`)<>\]]*",
     r"[Cc]aelestia[Ff]ox[\w@.]*",
-    r"caelestia-(?:firefox-theme|firefox-integration|vscode-integration|tailscale|chromium|espaco|xsetup"
-    r"|rgb|hooks|sync|we-capas|we-pronto|update|enviar|alucard|repaint|nexus)",
+    r"caelestia-(?:firefox-theme|firefox-integration|vscode-integration|tailscale|chromium|update|enviar|alucard)",
     r"caelestia_(?:tweaks|update)",
     r"Caelestia-Live-Wallpapers-Integration",
     r"caelestia-dots",
@@ -47,7 +46,6 @@ PROTEGER = re.compile("|".join([
     r"(?:color_theme|current_theme|color_scheme)\s*=?\s*\"?caelestia",
     r"\"workbench\.colorTheme\":\s*\"Caelestia\"",
     r"policy_dir / \"caelestia\.json\"",
-    r"sddm\.conf\.d/caelestia\.conf",
     r"caelestia\.org",
     r"system24-caelestia",
     r"io\.github\.alucky\.Caelestia\w*",

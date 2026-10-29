@@ -42,8 +42,8 @@ Singleton {
             icon: "light_mode",
             items: [
                 { cmd: "consertar-rgb", desc: Tr.tr("Reinicia o OpenRGB e reaplica a cor") },
-                { cmd: "caelestia-rgb", desc: Tr.tr("Pinta os LEDs com a cor do wallpaper agora") },
-                { cmd: "caelestia-rgb --color RRGGBB", desc: Tr.tr("Pinta os LEDs com uma cor fixa") }
+                { cmd: "eclipse-rgb", desc: Tr.tr("Pinta os LEDs com a cor do wallpaper agora") },
+                { cmd: "eclipse-rgb --color RRGGBB", desc: Tr.tr("Pinta os LEDs com uma cor fixa") }
             ]
         },
         {

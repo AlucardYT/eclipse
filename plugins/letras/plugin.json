@@ -1,0 +1,18 @@
+{
+  "nome": "Letras na área de trabalho",
+  "descricao": "Letra da música tocando, sincronizada, por cima do wallpaper",
+  "tipo": "shell",
+  "padrao": true,
+  "obrigatorio": false,
+  "deps": [
+    "base"
+  ],
+  "pacotes": [],
+  "servicos": [],
+  "home": [],
+  "etc": [],
+  "shell": [
+    "letras"
+  ],
+  "extra": ""
+}

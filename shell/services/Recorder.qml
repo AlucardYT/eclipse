@@ -23,7 +23,7 @@ Singleton {
     property bool needsPause
 
     // audio: fonte do som com -s ("" = só o som do PC; "default_input" = microfone;
-    // "default_output|default_input" = os dois), via caelestia_tweaks (ECLIPSE_RECORD_AUDIO)
+    // "default_output|default_input" = os dois), via tweaks da CLI (ECLIPSE_RECORD_AUDIO)
     function start(extraArgs = [], audio = ""): void {
         needsStart = true;
         startArgs = extraArgs;

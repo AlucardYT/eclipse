@@ -1,0 +1,16 @@
+{
+  "nome": "Agenda do Google",
+  "descricao": "Agenda do Google no painel (você coloca suas URLs iCal depois)",
+  "tipo": "sistema",
+  "padrao": false,
+  "obrigatorio": false,
+  "deps": [],
+  "pacotes": [],
+  "servicos": [],
+  "home": [
+    ".config/eclipse/gcal"
+  ],
+  "etc": [],
+  "shell": [],
+  "extra": "cria ~/.config/eclipse/google-calendar.json vazio (as URLs iCal são secretas e não vão pro repo)"
+}

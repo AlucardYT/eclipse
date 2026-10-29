@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Eclipse Espaço
+Description=Tela de login 2D com céu estrelado, planeta e lua, nas cores do wallpaper (igual ao lock do boot do Eclipse)
+Author=AlucardYT
+Type=sddm-theme
+Version=1.0
+Website=https://github.com/AlucardYT/eclipse
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=eclipse-espaco
+Theme-API=2.0
+QtVersion=6

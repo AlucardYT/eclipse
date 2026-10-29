@@ -1,0 +1,19 @@
+{
+  "nome": "Hooks de cor",
+  "descricao": "Hooks de cor: foot, MangoHud, Spotify, Prism, starship, fastfetch, cursor, Discord (system24)",
+  "tipo": "sistema",
+  "padrao": true,
+  "obrigatorio": false,
+  "deps": [
+    "cores"
+  ],
+  "pacotes": [],
+  "servicos": [],
+  "home": [
+    ".config/eclipse/hooks.d",
+    ".config/eclipse/system24.template.css"
+  ],
+  "etc": [],
+  "shell": [],
+  "extra": ""
+}

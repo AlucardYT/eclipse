@@ -1,0 +1,7 @@
+{
+    "name": "caelestiafox",
+    "description": "Native app for CaelestiaFox extension (cópia do usuário, sem inotifywait órfão).",
+    "path": "@HOME@/.local/share/eclipse/caelestiafox",
+    "type": "stdio",
+    "allowed_extensions": ["caelestiafox@caelestia.org"]
+}

@@ -1,0 +1,26 @@
+{
+  "nome": "Painel de jogo",
+  "descricao": "Painel de jogo (Super+G / Guide do controle): painel-daemon em Rust + config (a interface vem no shell, em modules/painel)",
+  "tipo": "shell",
+  "padrao": true,
+  "obrigatorio": false,
+  "deps": [
+    "base"
+  ],
+  "pacotes": [
+    "inter-font"
+  ],
+  "servicos": [
+    "painel-daemon.service"
+  ],
+  "home": [
+    ".config/eclipse/painel.json",
+    ".local/bin/painel-daemon",
+    ".config/systemd/user/painel-daemon.service"
+  ],
+  "etc": [],
+  "shell": [
+    "painel"
+  ],
+  "extra": "código do daemon em ~/Projetos/painel-daemon (instalar.sh compila com cargo); usuário precisa estar no grupo input para ler o controle"
+}

@@ -1,0 +1,19 @@
+{
+  "nome": "RGB: consertar",
+  "descricao": "RGB: atalho \"Consertar RGB\" (reinicia os serviços)",
+  "tipo": "sistema",
+  "padrao": true,
+  "obrigatorio": false,
+  "deps": [
+    "rgb-wallpaper"
+  ],
+  "pacotes": [],
+  "servicos": [],
+  "home": [
+    ".local/bin/consertar-rgb",
+    ".local/share/applications/consertar-rgb.desktop"
+  ],
+  "etc": [],
+  "shell": [],
+  "extra": ""
+}

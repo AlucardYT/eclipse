@@ -14,7 +14,7 @@ import qs.i18n
 //  (o relógio do end-4 fica em Área de trabalho)
 //  - Tailscale: ícone + popout na barra (services/Tailscale.qml, ShellExtras.pluginTailscale)
 //  - Fetch do terminal (~/.config/fastfetch/greeting-mode, lido pelo fish_greeting)
-//  - OpenRGB: liga/desliga, dinâmico (cor do wallpaper), rainbow, cor fixa ou efeitos (caelestia-rgb.service)
+//  - OpenRGB: liga/desliga, dinâmico (cor do wallpaper), rainbow, cor fixa ou efeitos (eclipse-rgb.service)
 PageBase {
     id: root
 
@@ -46,7 +46,7 @@ PageBase {
     }
 
     // ---------- OpenRGB ----------
-    // O caelestia-rgb.service fica sempre ligado e segue ~/.config/caelestia-rgb/config.json
+    // O eclipse-rgb.service fica sempre ligado e segue ~/.config/eclipse-rgb/config.json
     readonly property list<string> rgbModes: ["dynamic", "rainbow", "custom", "swirl", "breathe", "wave"]
     readonly property list<MenuItem> rgbModeItems: [
         MenuItem { text: Tr.tr("Dinâmico (cor do wallpaper)") },
@@ -74,7 +74,7 @@ PageBase {
     property real rgbSaturation: 100
 
     readonly property FileView rgbConfig: FileView {
-        path: `${root.home}/.config/caelestia-rgb/config.json`
+        path: `${root.home}/.config/eclipse-rgb/config.json`
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
@@ -103,7 +103,7 @@ PageBase {
             saturation: root.rgbSaturation
         }, null, 4) + "\n");
         // Garante o serviço ligado (antes o "seguir wallpaper" desligava ele)
-        Quickshell.execDetached(["systemctl", "--user", "enable", "--now", "caelestia-rgb.service"]);
+        Quickshell.execDetached(["systemctl", "--user", "enable", "--now", "eclipse-rgb.service"]);
     }
 
     ColumnLayout {
