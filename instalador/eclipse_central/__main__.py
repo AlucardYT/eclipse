@@ -1,5 +1,5 @@
 import sys
 
-from .ui import main
+from .cli import main
 
 sys.exit(main(sys.argv))

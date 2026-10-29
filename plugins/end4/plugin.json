@@ -19,5 +19,8 @@
   "shell": [
     "end4"
   ],
-  "extra": "venv ~/.local/state/quickshell/.venv com numpy + opencv-python-headless (posição automática do relógio)"
+  "extra": "venv ~/.local/state/quickshell/.venv com numpy + opencv-python-headless (posição automática do relógio)",
+  "preservar": [
+    ".config/illogical-impulse"
+  ]
 }

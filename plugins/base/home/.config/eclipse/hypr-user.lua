@@ -49,7 +49,7 @@ hl.bind("SUPER + Slash", hl.dsp.global("eclipse:cheatsheet"), { description = "S
 -- No ABNT2 a tecla onde fica o / do teclado americano é o ;  (sem descrição pra não repetir no cheatsheet)
 hl.bind("SUPER + semicolon", hl.dsp.global("eclipse:cheatsheet"))
 
--- Visão das workspaces em tela cheia (portada do op-eclipse-shell)
+-- Visão das workspaces em tela cheia (portada do op-caelestia-shell)
 hl.bind("SUPER + TAB", hl.dsp.global("eclipse:overview"), { description = "Shell: Visão das workspaces" })
 
 -- Modo forçar encerramento (do end-4): clica na janela pra matar, Esc cancela

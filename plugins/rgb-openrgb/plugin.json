@@ -19,5 +19,8 @@
     "modules-load.d/i2c-dev.conf"
   ],
   "shell": [],
-  "extra": "carrega o módulo i2c-dev agora (sudo modprobe i2c-dev)"
+  "extra": "carrega o módulo i2c-dev agora (sudo modprobe i2c-dev)",
+  "preservar": [
+    ".config/OpenRGB"
+  ]
 }

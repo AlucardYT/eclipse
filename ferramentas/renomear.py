@@ -39,6 +39,7 @@ PROTEGER = re.compile("|".join([
     r"caelestia_(?:tweaks|update)",
     r"Caelestia-Live-Wallpapers-Integration",
     r"caelestia-dots",
+    r"op-caelestia-shell",
     r"[Tt]hemes/caelestia",
     r"caelestia\.(?:theme|colors|yaml)\b",
     r"colors/caelestia",

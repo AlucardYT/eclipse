@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Configurações do Dock (portado do op-eclipse-shell).
+// Configurações do Dock (portado do op-caelestia-shell).
 // Ficam em ~/.config/eclipse/dock.json porque o schema do GlobalConfig
 // é compilado no plugin C++ e não tem a seção "dock".
 Singleton {

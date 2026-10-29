@@ -1,9 +1,9 @@
-"""Cores do papel de parede (caelestia scheme.json), igual aos outros apps (Attack Shark, AULA)."""
+"""Cores do papel de parede (scheme.json do Eclipse), igual aos outros apps (Attack Shark, AULA)."""
 
 import json
 import os
 
-SCHEME_FILE = os.path.expanduser("~/.local/state/caelestia/scheme.json")
+SCHEME_FILE = os.path.expanduser("~/.local/state/eclipse/scheme.json")
 SCHEME_FALLBACK = {
     "surface": "141218", "surfaceContainer": "211f26", "surfaceContainerLow": "1d1b20",
     "surfaceContainerHigh": "2b2930", "onSurface": "e6e0e9", "onSurfaceVariant": "cac4d0",
@@ -30,7 +30,7 @@ THEME_VARS = {
 _cache = (None, SCHEME_FALLBACK)
 
 
-# gtk.css gerado pelo caelestia: o GTK só lê no início, então recarregamos
+# gtk.css gerado pela CLI do Eclipse: o GTK só lê no início, então recarregamos
 GTK_CSS = os.path.expanduser("~/.config/gtk-4.0/gtk.css")
 
 

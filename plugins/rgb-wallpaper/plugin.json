@@ -20,5 +20,8 @@
   ],
   "etc": [],
   "shell": [],
-  "extra": "venv ~/.local/share/eclipse-rgb/venv com openrgb-python"
+  "extra": "venv ~/.local/share/eclipse-rgb/venv com openrgb-python",
+  "preservar": [
+    ".config/eclipse-rgb"
+  ]
 }

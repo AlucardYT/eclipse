@@ -22,5 +22,8 @@
   ],
   "etc": [],
   "shell": [],
-  "extra": ""
+  "extra": "",
+  "preservar": [
+    ".config/fastfetch/greeting-mode"
+  ]
 }

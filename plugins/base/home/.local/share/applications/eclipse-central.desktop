@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Eclipse Central
+Comment=Plugins, atualizações e projetos do Eclipse
+Exec=eclipse-central
+Icon=weather-clear-night-symbolic
+Categories=Settings;System;

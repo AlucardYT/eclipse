@@ -11,7 +11,7 @@ import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
-// Dock flutuante (portado do op-eclipse-shell).
+// Dock flutuante (portado do op-caelestia-shell).
 // As opções ficam em ~/.config/eclipse/dock.json (ver services/DockSettings.qml).
 PageBase {
     id: root

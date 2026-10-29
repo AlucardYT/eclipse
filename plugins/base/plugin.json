@@ -1,16 +1,20 @@
 {
   "nome": "Base do Eclipse",
-  "descricao": "Shell Eclipse modificado (lock 2D, Nexus, dock, gravação, OSD por app, teclado de emojis)",
+  "descricao": "Configuração do shell (barra, painel, dock, Nexus), atalhos extras do Hyprland, sincronizar e capas de wallpaper. Sempre instalada.",
   "tipo": "sistema",
   "padrao": true,
   "obrigatorio": true,
   "deps": [],
   "pacotes": [
-    "wtype",
-    "gamescope",
     "ffmpeg",
+    "gamescope",
+    "git",
+    "github-cli",
+    "libadwaita",
+    "python-gobject",
+    "python-numpy",
     "python-pillow",
-    "python-numpy"
+    "wtype"
   ],
   "servicos": [],
   "home": [
@@ -24,9 +28,21 @@
     ".config/eclipse/end4-binddesc.lua",
     ".local/bin/eclipse-sync",
     ".local/bin/eclipse-we-capas",
-    ".local/share/applications/eclipse-nexus.desktop"
+    ".local/share/applications/eclipse-nexus.desktop",
+    ".local/bin/eclipse-central",
+    ".local/share/applications/eclipse-central.desktop"
   ],
   "etc": [],
   "shell": [],
-  "extra": "clona AlucardYT/eclipse em ~/.config/quickshell/eclipse (branches main + upstream)"
+  "extra": "clona AlucardYT/eclipse em ~/.config/quickshell/eclipse (branches main + upstream)",
+  "preservar": [
+    ".config/eclipse/shell.json",
+    ".config/eclipse/i18n.json",
+    ".config/eclipse/extras.json",
+    ".config/eclipse/dock.json",
+    ".config/eclipse/cli.json",
+    ".config/eclipse/hypr-user.lua",
+    ".config/eclipse/hypr-vars.lua",
+    ".config/eclipse/end4-binddesc.lua"
+  ]
 }
