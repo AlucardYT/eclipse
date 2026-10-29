@@ -5,6 +5,8 @@ hl.config({
         kb_variant = "intl",
     },
 })
+-- Layouts escolhidos no Nexus › Idioma e região › Teclado (substituem o de cima)
+pcall(require, "hypr-teclado")
 
 ------------------------------------------------------------
 -- Coisas trazidas do end-4/dots-hyprland
