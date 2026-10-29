@@ -111,6 +111,7 @@ ConnectedRect {
                     property point start
 
                     anchors.fill: parent
+                    preventStealing: true // a página não rouba o arraste vertical
                     cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
                     enabled: !Telas.pending
 
@@ -125,7 +126,7 @@ ConnectedRect {
                     onPositionChanged: e => {
                         const p = mapToItem(area, e.x, e.y);
                         mon.dx = p.x - start.x;
-                        mon.dy = Telas.lockRow ? 0 : p.y - start.y;
+                        mon.dy = p.y - start.y;
                     }
                     onReleased: {
                         const moved = Math.abs(mon.dx) + Math.abs(mon.dy) > 3;
@@ -133,9 +134,7 @@ ConnectedRect {
                         const ly = (mon.y - root.oy) / root.factor;
                         mon.dx = 0;
                         mon.dy = 0;
-                        if (moved && Telas.lockRow)
-                            Telas.reorderRow(mon.modelData, lx);
-                        else if (moved)
+                        if (moved)
                             Telas.moveTo(mon.modelData, lx, ly);
                         root.dragging = false;
                     }
@@ -147,7 +146,7 @@ ConnectedRect {
             anchors.left: parent.left
             anchors.bottom: parent.bottom
             visible: root.names.length > 1
-            text: Telas.lockRow ? Tr.tr("Arraste para mudar a ordem (cadeado: só na horizontal)") : Tr.tr("Arraste as telas para mudar a posição")
+            text: Tr.tr("Arraste as telas para mudar a posição")
             color: Colours.palette.m3outline
             font: Tokens.font.label.small
         }
@@ -156,11 +155,11 @@ ConnectedRect {
             anchors.right: parent.right
             anchors.top: parent.top
             visible: root.names.length > 1
-            icon: Telas.lockRow ? "lock" : "lock_open"
+            icon: Telas.lockPage ? "lock" : "lock_open"
             type: IconButton.Tonal
             isToggle: true
-            checked: Telas.lockRow
-            onClicked: Telas.lockRow = !Telas.lockRow
+            checked: Telas.lockPage
+            onClicked: Telas.lockPage = !Telas.lockPage
         }
     }
 }

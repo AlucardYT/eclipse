@@ -17,6 +17,7 @@ ColumnLayout {
     readonly property var targetConfig: nState.targetScreen === "" ? GlobalConfig : GlobalConfig.forScreen(nState.targetScreen)
     property bool isSubPage
     property bool scrollable: true
+    property bool scrollLocked // trava só o arraste/rolagem, sem mudar o tamanho do conteúdo
     readonly property int cappedWidth: Math.min(Tokens.sizes.nexus.maxContentWidth, width)
     readonly property alias flickable: flickable
 
@@ -63,7 +64,7 @@ ColumnLayout {
     VerticalFadeFlickable {
         id: flickable
 
-        interactive: root.scrollable
+        interactive: root.scrollable && !root.scrollLocked
         Layout.fillWidth: true
         Layout.fillHeight: true
 

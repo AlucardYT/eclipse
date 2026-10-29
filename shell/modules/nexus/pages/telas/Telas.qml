@@ -36,8 +36,8 @@ Singleton {
 
     property int editingRule: -1
     property bool identifying: false
-    // cadeado da miniatura: arrastar só troca a ordem na horizontal
-    property bool lockRow: true
+    // cadeado da miniatura: trava a rolagem da página para arrastar as telas em qualquer direção
+    property bool lockPage: false
 
     readonly property alias monitorsSaved: adapter.monitors
     readonly property alias rules: adapter.workspaces
@@ -239,20 +239,6 @@ Singleton {
         const p = snapPosition(d, name, x, y);
         d[name].x = p.x;
         d[name].y = p.y;
-        normalize(d);
-        draft = d;
-    }
-
-    // cadeado fechado: reordena lado a lado pelo centro em X, cada tela mantém o seu y
-    function reorderRow(name: string, x: real): void {
-        const d = JSON.parse(JSON.stringify(draft));
-        const center = n => n === name ? x + rect(d, n).w / 2 : d[n].x + rect(d, n).w / 2;
-        const names = placed(d).sort((a, b) => center(a) - center(b));
-        let cursor = 0;
-        for (const n of names) {
-            d[n].x = cursor;
-            cursor += rect(d, n).w;
-        }
         normalize(d);
         draft = d;
     }

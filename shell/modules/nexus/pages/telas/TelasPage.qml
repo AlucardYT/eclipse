@@ -16,6 +16,7 @@ PageBase {
     id: root
 
     title: Tr.tr("Telas")
+    scrollLocked: Telas.lockPage
 
     readonly property string sel: Telas.selected
     readonly property var cfg: Telas.draft[sel] ?? null
