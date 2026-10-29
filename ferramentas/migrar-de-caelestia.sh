@@ -42,6 +42,7 @@ preparar() {
         return 0
     fi
     mkdir -p "$destino"
+    echo "   compilando (leva alguns minutos, sem mostrar nada; acompanhe com: tail -f $GUARDA/pacote.log)"
     local arvore
     arvore="$(mktemp -d "$GUARDA/arvore.XXXXXX")"
     git -C "$REPO" archive "$PACOTE_VOLTA_COMMIT" | tar -x -C "$arvore"
