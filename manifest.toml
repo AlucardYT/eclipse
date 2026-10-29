@@ -1,9 +1,9 @@
-packages = ["caelestia-shell", "caelestia-cli"]
+packages = ["eclipse-git"]
 post_install = [
-    "test -f ${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/scheme.json || caelestia scheme set -n caelestia",
-    "caelestia shell -d >/dev/null",
+    "test -f ${XDG_STATE_HOME:-$HOME/.local/state}/eclipse/scheme.json || eclipse scheme set -n eclipse",
+    "eclipse shell -d >/dev/null",
 ]
-post_update = ["caelestia shell -k; sleep 1; caelestia shell -d >/dev/null"]
+post_update = ["eclipse shell -k; sleep 1; eclipse shell -d >/dev/null"]
 
 # --- Core components ---
 
@@ -27,8 +27,8 @@ name = "fish"
 default = true
 packages = ["fish", "eza", "zoxide", "direnv"]
 post_install = [
-    "mkdir -p ${XDG_CONFIG_HOME:-$HOME/.config}/caelestia",
-    "touch ${XDG_CONFIG_HOME:-$HOME/.config}/caelestia/user-config.fish",
+    "mkdir -p ${XDG_CONFIG_HOME:-$HOME/.config}/eclipse",
+    "touch ${XDG_CONFIG_HOME:-$HOME/.config}/eclipse/user-config.fish",
 ]
 [[components.entries]]
 src = "fish"
@@ -88,7 +88,7 @@ dest = "$XDG_CONFIG_HOME/starship.toml"
 name = "firefox"
 default = true
 packages = ["firefox", "local:packages/caelestia-firefox-theme"]
-post_package = ["bash $CAELESTIA_DOTS/firefox/init_firefox.sh"]
+post_package = ["bash $ECLIPSE_DOTS/firefox/init_firefox.sh"]
 [[components.entries]]
 src = "firefox/userChrome.css"
 dest = "$HOME/.mozilla/firefox/*.default*/chrome/userChrome.css"
@@ -185,7 +185,7 @@ dest = "$XDG_CONFIG_HOME/spicetify"
 name = "vscodium"
 packages = ["vscodium-bin", "vscodium-bin-marketplace"]
 post_install = [
-    "codium --install-extension $CAELESTIA_DOTS/vscode/caelestia-vscode-integration/caelestia-vscode-integration-*.vsix",
+    "codium --install-extension $ECLIPSE_DOTS/vscode/caelestia-vscode-integration/caelestia-vscode-integration-*.vsix",
 ]
 [[components.entries]]
 src = "vscode/settings.json"
@@ -201,7 +201,7 @@ dest = "$XDG_CONFIG_HOME/codium-flags.conf"
 name = "vscode"
 packages = ["code"]
 post_install = [
-    "code --install-extension $CAELESTIA_DOTS/vscode/caelestia-vscode-integration/caelestia-vscode-integration-*.vsix",
+    "code --install-extension $ECLIPSE_DOTS/vscode/caelestia-vscode-integration/caelestia-vscode-integration-*.vsix",
 ]
 [[components.entries]]
 src = "vscode/settings.json"

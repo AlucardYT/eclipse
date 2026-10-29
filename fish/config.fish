@@ -33,7 +33,7 @@ if status is-interactive
     abbr lla 'ls -la'
 
     # Custom colours
-    cat ~/.local/state/caelestia/sequences.txt 2> /dev/null
+    cat ~/.local/state/eclipse/sequences.txt 2> /dev/null
 
     # For jumping between prompts in foot terminal
     function mark_prompt_start --on-event fish_prompt
@@ -41,6 +41,6 @@ if status is-interactive
     end
 
     # Custom fish config
-    set -q XDG_CONFIG_HOME && set -l cConf $XDG_CONFIG_HOME/caelestia || set -l cConf $HOME/.config/caelestia
+    set -q XDG_CONFIG_HOME && set -l cConf $XDG_CONFIG_HOME/eclipse || set -l cConf $HOME/.config/eclipse
     source $cConf/user-config.fish 2> /dev/null
 end
