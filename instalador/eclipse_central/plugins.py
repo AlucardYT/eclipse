@@ -295,7 +295,7 @@ def script(pl):
     linhas = ["set -e", f"cd {q(REPO)}"]
 
     def passo(titulo):
-        linhas.append(f"echo; echo {q(':: ' + titulo)}")
+        linhas.append(("passo", titulo))
 
     if pl.migrar:
         passo("Guardando um pacote de volta para o Caelestia (voltar-para-caelestia.sh)")
@@ -335,7 +335,17 @@ def script(pl):
         passo("Iniciando o Eclipse")
         linhas.append("hyprctl reload >/dev/null 2>&1 || true")
         linhas.append("setsid -f eclipse shell -d >/dev/null 2>&1 || true")
-    return "\n".join(linhas) + "\n"
+    # Passos numerados e coloridos: "[2/6] Pacote eclipse-git…"
+    total = sum(1 for x in linhas if isinstance(x, tuple))
+    saida, n = [], 0
+    for x in linhas:
+        if isinstance(x, tuple):
+            n += 1
+            saida.append(f"printf '\\n\\033[1;35m[%s/%s]\\033[0;1m %s\\033[0m\\n' {n} {total} {q(x[1])}")
+        else:
+            saida.append(x)
+    saida.append("printf '\\n\\033[1;32mTudo pronto.\\033[0m\\n'")
+    return "\n".join(saida) + "\n"
 
 
 # -- execução (sem sudo) -----------------------------------------------------------

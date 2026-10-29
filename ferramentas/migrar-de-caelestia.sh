@@ -42,14 +42,14 @@ preparar() {
         return 0
     fi
     mkdir -p "$destino"
-    echo "   compilando (leva alguns minutos, sem mostrar nada; acompanhe com: tail -f $GUARDA/pacote.log)"
+    echo "   compilando (leva alguns minutos)"
     local arvore
     arvore="$(mktemp -d "$GUARDA/arvore.XXXXXX")"
     git -C "$REPO" archive "$PACOTE_VOLTA_COMMIT" | tar -x -C "$arvore"
     git -C "$REPO" rev-parse --short "$PACOTE_VOLTA_COMMIT" > "$arvore/.revisao"
     # o PKGBUILD da fase 1 lê a revisão do git: sem .git, troca pela gravada
     sed -i "s|git -C \"\$_raiz\" rev-list --count HEAD|echo 102|; s|git -C \"\$_raiz\" rev-parse --short=7 HEAD|cat \"\$_raiz/.revisao\"|; s|git -C \"\$_raiz\" rev-parse --short HEAD|cat \"\$_raiz/.revisao\"|" "$arvore/pkg/PKGBUILD"
-    (cd "$arvore/pkg" && PKGDEST="$destino" makepkg -f --noconfirm > "$GUARDA/pacote.log" 2>&1) || { echo "   falhou: veja $GUARDA/pacote.log"; rm -rf "${arvore:?}"; return 1; }
+    (cd "$arvore/pkg" && PKGDEST="$destino" makepkg -f --noconfirm 2>&1 | tee "$GUARDA/pacote.log"; exit "${PIPESTATUS[0]}") || { echo "   falhou: veja $GUARDA/pacote.log"; rm -rf "${arvore:?}"; return 1; }
     rm -rf "$arvore"
     echo "   pacote de volta em $destino"
 }
