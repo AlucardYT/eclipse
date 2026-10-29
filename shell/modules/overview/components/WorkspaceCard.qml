@@ -166,6 +166,8 @@ Item {
                     fillMode: Image.PreserveAspectCrop
                     opacity: 0.35
                     asynchronous: true
+                    // Sem isso cada card decodifica o wallpaper inteiro (6000×2456 ≈ 60 MB)
+                    sourceSize.width: 960
                 }
 
                 // Miniature windows viewport

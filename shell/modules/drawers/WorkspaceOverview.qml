@@ -204,6 +204,8 @@ Item {
                             source: Wallpapers.current ? (Wallpapers.getThumbnailPath(Wallpapers.current) || "") : ""
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
+                            // Tamanho fixo (a largura anima com a gaveta e cada mudança decodificaria de novo)
+                            sourceSize.width: 960
                             cache: true
                             smooth: true
                             mipmap: true

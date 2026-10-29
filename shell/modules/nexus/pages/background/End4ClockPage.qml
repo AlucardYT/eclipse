@@ -771,8 +771,8 @@ PageBase {
                             required property string modelData
                             readonly property bool selected: modelData === anchorRow.current
 
-                            width: (parent.width - parent.spacing * 2) / 3
-                            height: (parent.height - parent.spacing * 2) / 3
+                            width: parent ? (parent.width - parent.spacing * 2) / 3 : 0
+                            height: parent ? (parent.height - parent.spacing * 2) / 3 : 0
                             radius: selected ? Tokens.rounding.small : Tokens.rounding.extraSmall
                             color: selected ? Colours.palette.m3secondary : Colours.palette.m3secondaryContainer
 
