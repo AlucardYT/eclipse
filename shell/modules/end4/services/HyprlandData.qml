@@ -4,162 +4,99 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import Quickshell.Hyprland
+import qs.modules.end4.common
 
 /**
- * Provides access to some Hyprland data not available in Quickshell.Hyprland.
+ * Dados do Hyprland que o relógio do fundo usa: `monitors` (área reservada pela barra)
+ * e, só com o paralaxe por workspace ligado, `windowList`.
+ *
+ * O original do end-4 rodava 5 hyprctl a cada evento do Hyprland (inclusive troca de
+ * título de janela), o que dava dezenas de processos por minuto com o PC em uso.
+ * Aqui cada lista só é relida nos eventos que mudam ela, com debounce.
  */
 Singleton {
     id: root
+
     property var windowList: []
-    property var addresses: []
-    property var windowByAddress: ({})
-    property var workspaces: []
-    property var workspaceIds: []
-    property var workspaceById: ({})
-    property var activeWorkspace: null
     property var monitors: []
-    property var layers: ({})
 
-    // Convenient stuff
+    // Só o paralaxe por workspace usa a lista de janelas
+    readonly property bool clientsWanted: Config.options?.background?.parallax?.enableWorkspace ?? false
 
-    function toplevelsForWorkspace(workspace) {
-        return ToplevelManager.toplevels.values.filter(toplevel => {
-            const address = `0x${toplevel.HyprlandToplevel?.address}`;
-            var win = HyprlandData.windowByAddress[address];
-            return win?.workspace?.id === workspace;
-        })
+    function updateMonitors(): void {
+        monitorsDebounce.restart();
     }
 
-    function hyprlandClientsForWorkspace(workspace) {
-        return root.windowList.filter(win => win.workspace.id === workspace);
+    function updateWindowList(): void {
+        if (root.clientsWanted)
+            clientsDebounce.restart();
     }
 
-    function clientForToplevel(toplevel) {
-        if (!toplevel || !toplevel.HyprlandToplevel) {
-            return null;
-        }
-        const address = `0x${toplevel?.HyprlandToplevel?.address}`;
-        return root.windowByAddress[address];
-    }
-
-    // Internals
-
-    function updateWindowList() {
-        getClients.running = true;
-    }
-
-    function updateLayers() {
-        getLayers.running = true;
-    }
-
-    function updateMonitors() {
-        getMonitors.running = true;
-    }
-
-    function updateWorkspaces() {
-        getWorkspaces.running = true;
-        getActiveWorkspace.running = true;
-    }
-
-    function updateAll() {
-        updateWindowList();
-        updateMonitors();
-        updateLayers();
-        updateWorkspaces();
-    }
-
-    function biggestWindowForWorkspace(workspaceId) {
-        const windowsInThisWorkspace = HyprlandData.windowList.filter(w => w.workspace.id == workspaceId);
-        return windowsInThisWorkspace.reduce((maxWin, win) => {
-            const maxArea = (maxWin?.size?.[0] ?? 0) * (maxWin?.size?.[1] ?? 0);
-            const winArea = (win?.size?.[0] ?? 0) * (win?.size?.[1] ?? 0);
-            return winArea > maxArea ? win : maxWin;
-        }, null);
-    }
+    onClientsWantedChanged: clientsWanted ? updateWindowList() : (windowList = [])
 
     Component.onCompleted: {
-        updateAll();
+        getMonitors.running = true;
+        if (root.clientsWanted)
+            getClients.running = true;
     }
 
     Connections {
         target: Hyprland
 
-        function onRawEvent(event) {
-            // console.log("Hyprland raw event:", event.name);
-            if (["openlayer", "closelayer", "screencast"].includes(event.name)) return;
-            updateAll()
+        function onRawEvent(event: HyprlandEvent): void {
+            const n = event.name;
+            // Área reservada muda quando monitores ou camadas (barra) aparecem/somem
+            if (n === "monitoradded" || n === "monitorremoved" || n === "configreloaded" || n === "openlayer" || n === "closelayer")
+                root.updateMonitors();
+            if (n === "openwindow" || n === "closewindow" || n === "movewindow" || n === "moveworkspace")
+                root.updateWindowList();
         }
+    }
+
+    Timer {
+        id: monitorsDebounce
+
+        interval: 300
+        onTriggered: getMonitors.running = true
+    }
+
+    Timer {
+        id: clientsDebounce
+
+        interval: 300
+        onTriggered: getClients.running = true
     }
 
     Process {
         id: getClients
+
         command: ["hyprctl", "clients", "-j"]
         stdout: StdioCollector {
-            id: clientsCollector
             onStreamFinished: {
-                root.windowList = JSON.parse(clientsCollector.text)
-                let tempWinByAddress = {};
-                for (var i = 0; i < root.windowList.length; ++i) {
-                    var win = root.windowList[i];
-                    tempWinByAddress[win.address] = win;
+                try {
+                    root.windowList = JSON.parse(text);
+                } catch (e) {
+                    console.warn("end4 HyprlandData: clients inválido:", e);
                 }
-                root.windowByAddress = tempWinByAddress;
-                root.addresses = root.windowList.map(win => win.address);
             }
         }
     }
 
     Process {
         id: getMonitors
+
         command: ["hyprctl", "monitors", "-j"]
         stdout: StdioCollector {
-            id: monitorsCollector
             onStreamFinished: {
-                root.monitors = JSON.parse(monitorsCollector.text);
-            }
-        }
-    }
-
-    Process {
-        id: getLayers
-        command: ["hyprctl", "layers", "-j"]
-        stdout: StdioCollector {
-            id: layersCollector
-            onStreamFinished: {
-                root.layers = JSON.parse(layersCollector.text);
-            }
-        }
-    }
-
-    Process {
-        id: getWorkspaces
-        command: ["hyprctl", "workspaces", "-j"]
-        stdout: StdioCollector {
-            id: workspacesCollector
-            onStreamFinished: {
-                var rawWorkspaces = JSON.parse(workspacesCollector.text);
-                // Filter out invalid workspace ids (e.g. lock-screen temp workspace 2147483647 - N)
-                root.workspaces = rawWorkspaces.filter(ws => ws.id >= 1 && ws.id <= 100);
-                let tempWorkspaceById = {};
-                for (var i = 0; i < root.workspaces.length; ++i) {
-                    var ws = root.workspaces[i];
-                    tempWorkspaceById[ws.id] = ws;
+                try {
+                    const parsed = JSON.parse(text);
+                    // Evita reavaliar os bindings (e reposicionar o relógio) sem mudança
+                    if (JSON.stringify(parsed.map(m => [m.name, m.reserved])) !== JSON.stringify(root.monitors.map(m => [m.name, m.reserved])))
+                        root.monitors = parsed;
+                } catch (e) {
+                    console.warn("end4 HyprlandData: monitors inválido:", e);
                 }
-                root.workspaceById = tempWorkspaceById;
-                root.workspaceIds = root.workspaces.map(ws => ws.id);
-            }
-        }
-    }
-
-    Process {
-        id: getActiveWorkspace
-        command: ["hyprctl", "activeworkspace", "-j"]
-        stdout: StdioCollector {
-            id: activeWorkspaceCollector
-            onStreamFinished: {
-                root.activeWorkspace = JSON.parse(activeWorkspaceCollector.text);
             }
         }
     }
