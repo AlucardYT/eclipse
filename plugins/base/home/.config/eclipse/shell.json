@@ -80,6 +80,7 @@
             "inverted": false
         },
         "clock": {
+            "background": true,
             "showDate": false
         },
         "dock": {
@@ -96,7 +97,7 @@
             ],
             "end": [
                 {
-                    "enabled": true,
+                    "enabled": false,
                     "id": "github"
                 },
                 {
@@ -134,6 +135,10 @@
                     "id": "dock"
                 }
             ]
+        },
+        "github": {
+            "background": false,
+            "recolourIcons": false
         },
         "persistent": true,
         "popouts": {
@@ -285,8 +290,8 @@
         }
     },
     "services": {
-        "arpcAppName": "Eclipse Shell",
-        "arpcEclipseInfo": true,
+        "arpcAppName": "Caelestia Shell",
+        "arpcCaelestiaInfo": true,
         "arpcDetails": "ss",
         "arpcEnabled": true,
         "arpcLargeImage": "s",

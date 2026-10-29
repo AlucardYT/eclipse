@@ -1,6 +1,6 @@
 -- Descrições dos atalhos para o cheatsheet do end-4 (Super + /).
 -- O cheatsheet lê `hyprctl binds -j` e só mostra binds com descrição "Categoria: texto".
--- Como ~/.config/hypr é gerenciado pelo Eclipse, em vez de editar keybinds.lua
+-- Como ~/.config/hypr é gerenciado pelo Caelestia, em vez de editar keybinds.lua
 -- este módulo envolve hl.bind (carregado via hypr-vars.lua, antes dos keybinds)
 -- e anexa a descrição de acordo com a tecla.
 

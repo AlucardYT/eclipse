@@ -12,7 +12,7 @@ pcall(require, "hypr-teclado")
 -- Coisas trazidas do end-4/dots-hyprland
 ------------------------------------------------------------
 
--- Animações (substituem as do Eclipse; carregam depois de hyprland/animations.lua)
+-- Animações (substituem as do Caelestia; carregam depois de hyprland/animations.lua)
 hl.curve("expressiveFastSpatial", { type = "bezier", points = { { 0.42, 1.67 }, { 0.21, 0.90 } } })
 hl.curve("expressiveSlowSpatial", { type = "bezier", points = { { 0.39, 1.29 }, { 0.35, 0.98 } } })
 hl.curve("expressiveDefaultSpatial", { type = "bezier", points = { { 0.38, 1.21 }, { 0.22, 1.00 } } })
@@ -42,7 +42,7 @@ hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 1.2, bezier
 -- Zoom
 hl.animation({ leaf = "zoomFactor", enabled = true, speed = 3, bezier = "standardDecel" })
 
--- Relógio do end-4 (portado pro Eclipse: modules/end4)
+-- Relógio do end-4 (portado pro Caelestia: modules/end4)
 hl.layer_rule({ match = { namespace = "quickshell:background" }, no_anim = true })
 
 hl.bind("SUPER + Slash", hl.dsp.global("eclipse:cheatsheet"), { description = "Shell: Mostrar atalhos e comandos" })
@@ -90,7 +90,7 @@ hl.window_rule({ match = { class = "foot-fetch" }, float = true, center = true }
 hl.bind("CTRL + SUPER + T", hl.dsp.exec_cmd("foot --app-id=foot-fetch --window-size-pixels=925x530"),
     { description = "Apps: Terminal flutuante (tamanho do fetch)" })
 
--- Nexus (configurações do Eclipse)
+-- Nexus (configurações do Caelestia)
 hl.bind("SUPER + I", hl.dsp.global("eclipse:nexus"), { description = "Shell: Abrir Nexus (configurações)" })
 
 -- Print abre a captura com a barra de modos (região, janela, círculo, tela inteira);
@@ -136,7 +136,7 @@ hl.config({
     },
 })
 
--- Wallpaper Engine sempre abaixo da janela de fundo do Eclipse (mesma camada; order MAIOR = mais embaixo):
+-- Wallpaper Engine sempre abaixo da janela de fundo do Caelestia (mesma camada; order MAIOR = mais embaixo):
 -- assim o shell cobre a troca de wallpaper com a captura da cena enquanto o WE sobe.
 hl.layer_rule({ match = { namespace = "linux-wallpaperengine" }, order = 10 })
 hl.layer_rule({ match = { namespace = "linux-wallpaperengine" }, no_anim = true })
@@ -144,12 +144,12 @@ hl.layer_rule({ match = { namespace = "linux-wallpaperengine" }, no_anim = true 
 -- Telas (Nexus › Telas): monitores e regras de workspace, gerado em hypr-telas.lua
 pcall(require, "hypr-telas")
 
--- Travar atalhos: Super+Alt+F1 desliga todos os atalhos do Hyprland/Eclipse (as teclas
+-- Travar atalhos: Super+Alt+F1 desliga todos os atalhos do Hyprland/Caelestia (as teclas
 -- vão direto pro app em foco, ex.: VM ou jogo). Super+Alt+F1 de novo destrava.
 hl.define_submap("travado", function()
     hl.bind("SUPER + ALT + F1", function()
         hl.dispatch(hl.dsp.submap("reset"))
-        hl.exec_cmd("notify-send -a Atalhos -i input-keyboard 'Atalhos destravados' 'Os atalhos do Eclipse voltaram'")
+        hl.exec_cmd("notify-send -a Atalhos -i input-keyboard 'Atalhos destravados' 'Os atalhos do Caelestia voltaram'")
     end, { description = "Destravar atalhos" })
 end)
 hl.bind("SUPER + ALT + F1", function()

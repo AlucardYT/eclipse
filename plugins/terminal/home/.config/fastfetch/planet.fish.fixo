@@ -1,0 +1,83 @@
+# Fetch animado (~/.config/fastfetch/planet.py): fica preso no topo do
+# terminal e os comandos rolam só embaixo dele (scroll region). A animação
+# pausa enquanto um comando roda (senão desenharia por cima de nvim, less...)
+# e volta a girar no prompt seguinte.
+status is-interactive; or return
+
+function __planet_start
+    # fastfetch rodando direto do fish detecta shell/terminal certo
+    set -l info (fastfetch -c ~/.config/fastfetch/planet-info.jsonc --format json 2>/dev/null | string collect)
+    PLANET_INFO=$info python3 ~/.config/fastfetch/planet.py
+end
+
+# "pid altura" do daemon deste shell (altura 0 = não está fixo no topo)
+function __planet_state
+    set -l f $XDG_RUNTIME_DIR/planet-fetch/$fish_pid
+    test -r $f; or return 1
+    string split ' ' -- (cat $f)
+end
+
+function __planet_stop
+    set -l st (__planet_state); or return
+    set -l pid $st[1]
+    rm -f $XDG_RUNTIME_DIR/planet-fetch/$fish_pid $XDG_RUNTIME_DIR/planet-fetch/$fish_pid.pausado
+    kill $pid 2>/dev/null; or return
+    # espera morrer, para não pintar um último quadro por cima do comando
+    for i in (seq 100)
+        kill -0 $pid 2>/dev/null; or break
+        sleep 0.005
+    end
+end
+
+function __planet_on_preexec --on-event fish_preexec
+    set -l st (__planet_state); or return
+    set -l ack $XDG_RUNTIME_DIR/planet-fetch/$fish_pid.pausado
+    rm -f $ack
+    kill -USR1 $st[1] 2>/dev/null; or return
+    # espera o daemon confirmar que não há quadro pela metade
+    for i in (seq 40)
+        test -e $ack; and break
+        sleep 0.005
+    end
+end
+
+function __planet_on_prompt --on-event fish_prompt
+    set -l st (__planet_state); or return
+    if test "$st[2]" = 0
+        # modo antigo (terminal baixo): a tela rola junto, então para
+        __planet_stop
+        return
+    end
+    kill -USR2 $st[1] 2>/dev/null
+end
+
+function __planet_on_exit --on-event fish_exit
+    __planet_stop
+end
+
+# limpa só a área embaixo do fetch quando ele está fixo
+function __planet_clear
+    set -l st (__planet_state)
+    if test -n "$st[2]"; and test "$st[2]" != 0
+        printf '\e[%d;1H\e[J' (math $st[2] + 1)
+        return 0
+    end
+    return 1
+end
+
+function fish_user_key_bindings
+    bind ctrl-l '__planet_clear; and commandline -f repaint; or commandline -f clear-screen'
+end
+
+function clear --description 'Limpa a tela (sem apagar o fetch fixo)'
+    __planet_clear; or command clear $argv
+end
+
+function planeta --description 'Mostra o fetch animado de novo (planeta off: solta o topo)'
+    __planet_stop
+    if test "$argv[1]" = off
+        printf '\e7\e[r\e8'
+        return
+    end
+    __planet_start
+end
