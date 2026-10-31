@@ -188,7 +188,9 @@ Variants {
                     cmd.push("--screenshot", readyFile, "--screenshot-delay", "3");
                     cmd.push(weDir);
                     // Apaga o print da execução anterior antes de subir (mesmo processo, sem corrida)
-                    return ["sh", "-c", 'rm -f "$1"; shift; exec "$@"', "sh", readyFile, ...cmd];
+                    // pdeathsig: se o shell reiniciar/cair, o WE morre junto (antes ficava órfão
+                    // desenhando a cena antiga por cima do wallpaper novo)
+                    return ["setpriv", "--pdeathsig", "TERM", "--", "sh", "-c", 'rm -f "$1"; shift; exec "$@"', "sh", readyFile, ...cmd];
                 }
             }
 

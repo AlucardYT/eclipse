@@ -29,40 +29,90 @@ PageBase {
     readonly property string configPath: Quickshell.env("HOME") + "/.config/eclipse/hypr-vars.lua"
     readonly property string defaultsPath: Quickshell.env("HOME") + "/.config/hypr/variables.lua"
 
-    function saveVar(key, val) {
-        if (typeof val === "boolean") val = val ? "true" : "false";
-        else if (typeof val === "string" && !val.startsWith("rgba")) val = '"' + val + '"';
-        
-        let content = "";
-        if (CUtils.fileExists(configPath)) {
-            content = CUtils.readFile(configPath);
-        }
-        if (!content) {
-            content = "return {\n}";
-        }
-        
-                let currentVars = {};
-        let lines = content.split("\n");
-        for (let i = 0; i < lines.length; i++) {
-            let match = lines[i].match(/^\s*([a-zA-Z0-9_]+)\s*=\s*(.+?)\s*,?$/);
-            if (match && match[1] !== "return" && match[1] !== "local") {
-                currentVars[match[1]] = match[2];
+    // Uma linha "chave = valor, -- comentário" de um .lua. Separa o comentário fora de
+    // aspas (antes ele virava parte do valor e, ao salvar, ia parar dentro da string,
+    // quebrando o hypr-vars.lua).
+    function parseVarLine(line) {
+        const m = line.match(/^\s*([a-zA-Z0-9_]+)\s*=\s*(.*)$/);
+        if (!m || m[1] === "return" || m[1] === "local") return null;
+        const rest = m[2];
+        let quote = "", i = 0;
+        for (; i < rest.length; i++) {
+            const ch = rest[i];
+            if (quote) {
+                if (ch === "\\") i++;
+                else if (ch === quote) quote = "";
+            } else if (ch === '"' || ch === "'") {
+                quote = ch;
+            } else if (ch === "-" && rest[i + 1] === "-") {
+                break;
             }
         }
-        
-        currentVars[key] = val;
-        
+        const raw = rest.substring(0, i).trim().replace(/,$/, "").trim();
+        if (raw === "") return null;
+        const comment = rest.substring(i).replace(/^--\s*/, "").replace(/,\s*$/, "").trim();
+        return { key: m[1], raw: raw, comment: comment };
+    }
+
+    // Valor cru do Lua → valor mostrado na UI
+    function decodeRaw(raw) {
+        if (raw === "true") return true;
+        if (raw === "false") return false;
+        const sm = raw.match(/^"((?:[^"\\]|\\.)*)"$/);
+        if (sm) return sm[1].replace(/\\(.)/g, "$1");
+        if (raw !== "" && !isNaN(Number(raw))) return Number(raw);
+        return raw;
+    }
+
+    function luaString(s) {
+        return '"' + String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+    }
+
+    function readVarFile(path) {
+        const content = CUtils.fileExists(path) ? CUtils.readFile(path) : "";
+        const lines = (content || "").split("\n");
+        let raws = {}, comments = {};
+        for (let i = 0; i < lines.length; i++) {
+            const p = parseVarLine(lines[i]);
+            if (!p) continue;
+            raws[p.key] = p.raw;
+            if (p.comment) comments[p.key] = p.comment;
+        }
+        return { lines: lines, raws: raws, comments: comments };
+    }
+
+    function saveVar(key, val) {
+        if (typeof val === "boolean") val = val ? "true" : "false";
+        else if (typeof val === "string" && !val.startsWith("rgba")) val = luaString(val);
+        else val = String(val);
+        const f = readVarFile(configPath);
+        f.raws[key] = val;
+        writeVarFile(f);
+    }
+
+    function deleteVar(key) {
+        if (!CUtils.fileExists(configPath)) return;
+        const f = readVarFile(configPath);
+        if (f.raws[key] === undefined) return;
+        delete f.raws[key];
+        delete f.comments[key];
+        writeVarFile(f);
+    }
+
+    function writeVarFile(f) {
+        const currentVars = f.raws;
         let needsScheme = false;
         for (let k in currentVars) {
             if (String(currentVars[k]).includes("scheme.")) needsScheme = true;
         }
-        
+
         let newContent = needsScheme ? 'local scheme = require("scheme.current")\n\nreturn {\n' : 'return {\n';
         // Keep bare require() lines (e.g. end4-binddesc, which wraps hl.bind before the keybinds load)
-        const preamble = lines.filter(l => /^\s*require\(/.test(l)).join("\n");
+        const preamble = f.lines.filter(l => /^\s*require\(/.test(l)).join("\n");
         if (preamble) newContent = preamble + "\n\n" + newContent;
         let written = {};
-        
+        const line = k => "    " + k.padEnd(26) + " = " + currentVars[k] + "," + (f.comments[k] ? " -- " + f.comments[k] : "") + "\n";
+
         let schema = [
             { cat: "Apps", keys: ["terminal", "browser", "editor", "fileExplorer", "audioSettings"] },
             { cat: "Touchpad", keys: ["touchpadDisableTyping", "touchScrollFactor", "gestureFingers", "workspaceSwipeFingers", "gestureFingersMore"] },
@@ -71,7 +121,7 @@ PageBase {
             { cat: "Gaps", keys: ["workspaceGaps", "windowGapsIn", "windowGapsOut", "singleWindowGapsOut"] },
             { cat: "Window styling", keys: ["windowOpacity", "windowRounding", "windowBorderSize", "activeWindowBorderColour", "inactiveWindowBorderColour"] },
             { cat: "Misc", keys: ["volumeStep", "cursorTheme", "cursorSize", "sleepGestureCmd"] },
-            
+
             { cat: "Workspaces", keys: ["kbMoveWinToWs", "kbMoveWinToWsGroup", "kbGoToWs", "kbGoToWsGroup", "kbNextWs", "kbPrevWs"] },
             { cat: "Window Group", keys: ["kbWindowGroupCycleNext", "kbWindowGroupCyclePrev", "kbUngroup", "kbToggleGroup"] },
             { cat: "Window Action", keys: ["kbMoveWindow", "kbResizeWindow", "kbWindowPip", "kbPinWindow", "kbWindowFullscreen", "kbWindowBorderedFullscreen", "kbToggleWindowFloating", "kbCloseWindow"] },
@@ -79,11 +129,10 @@ PageBase {
             { cat: "Apps (Keybinds)", keys: ["kbTerminal", "kbBrowser", "kbEditor", "kbFileExplorer"] },
             { cat: "Misc (Keybinds)", keys: ["kbSession", "kbShowSidebar", "kbClearNotifs", "kbShowPanels", "kbLock", "kbRestoreLock"] }
         ];
-        
+
         for (let c = 0; c < schema.length; c++) {
             let cat = schema[c];
             let catHasVars = false;
-            
             for (let k = 0; k < cat.keys.length; k++) {
                 let kName = cat.keys[k];
                 if (currentVars[kName] !== undefined) {
@@ -91,13 +140,13 @@ PageBase {
                         newContent += "    -- " + cat.cat + "\n";
                         catHasVars = true;
                     }
-                    newContent += "    " + kName.padEnd(26) + " = " + currentVars[kName] + ",\n";
+                    newContent += line(kName);
                     written[kName] = true;
                 }
             }
             if (catHasVars) newContent += "\n";
         }
-        
+
         let customHasVars = false;
         for (let kName in currentVars) {
             if (!written[kName]) {
@@ -105,141 +154,28 @@ PageBase {
                     newContent += "    -- Custom\n";
                     customHasVars = true;
                 }
-                newContent += "    " + kName.padEnd(26) + " = " + currentVars[kName] + ",\n";
+                newContent += line(kName);
             }
         }
-        
+
         newContent = newContent.replace(/\s+$/, "") + "\n}\n";
-        
+
         if (!CUtils.writeFile(configPath, newContent))
             console.warn("Não consegui gravar", configPath);
         loadVars();
     }
 
-    function deleteVar(key) {
-        if (!CUtils.fileExists(configPath)) return;
-        let content = CUtils.readFile(configPath);
-        if (!content) return;
-        
-        let currentVars = {};
-        let lines = content.split("\n");
-        for (let i = 0; i < lines.length; i++) {
-            let match = lines[i].match(/^\s*([a-zA-Z0-9_]+)\s*=\s*(.+?)\s*,?$/);
-            if (match && match[1] !== "return" && match[1] !== "local") {
-                currentVars[match[1]] = match[2];
-            }
-        }
-        
-        if (currentVars[key] === undefined) return;
-        delete currentVars[key];
-        
-        let needsScheme = false;
-        for (let k in currentVars) {
-            if (String(currentVars[k]).includes("scheme.")) needsScheme = true;
-        }
-        
-        let newContent = needsScheme ? 'local scheme = require("scheme.current")\n\nreturn {\n' : 'return {\n';
-        // Keep bare require() lines (e.g. end4-binddesc, which wraps hl.bind before the keybinds load)
-        const preamble = lines.filter(l => /^\s*require\(/.test(l)).join("\n");
-        if (preamble) newContent = preamble + "\n\n" + newContent;
-        let written = {};
-        
-        let schema = [
-            { cat: "Apps", keys: ["terminal", "browser", "editor", "fileExplorer", "audioSettings"] },
-            { cat: "Touchpad", keys: ["touchpadDisableTyping", "touchScrollFactor", "gestureFingers", "workspaceSwipeFingers", "gestureFingersMore"] },
-            { cat: "Blur", keys: ["blurEnabled", "blurSpecialWs", "blurPopups", "blurInputMethods", "blurSize", "blurPasses", "blurXray"] },
-            { cat: "Shadow", keys: ["shadowEnabled", "shadowRange", "shadowRenderPower", "shadowColour"] },
-            { cat: "Gaps", keys: ["workspaceGaps", "windowGapsIn", "windowGapsOut", "singleWindowGapsOut"] },
-            { cat: "Window styling", keys: ["windowOpacity", "windowRounding", "windowBorderSize", "activeWindowBorderColour", "inactiveWindowBorderColour"] },
-            { cat: "Misc", keys: ["volumeStep", "cursorTheme", "cursorSize", "sleepGestureCmd"] },
-            
-            { cat: "Workspaces", keys: ["kbMoveWinToWs", "kbMoveWinToWsGroup", "kbGoToWs", "kbGoToWsGroup", "kbNextWs", "kbPrevWs"] },
-            { cat: "Window Group", keys: ["kbWindowGroupCycleNext", "kbWindowGroupCyclePrev", "kbUngroup", "kbToggleGroup"] },
-            { cat: "Window Action", keys: ["kbMoveWindow", "kbResizeWindow", "kbWindowPip", "kbPinWindow", "kbWindowFullscreen", "kbWindowBorderedFullscreen", "kbToggleWindowFloating", "kbCloseWindow"] },
-            { cat: "Special workspaces toggles", keys: ["kbSpecialWs", "kbSystemMonitorWs", "kbMusicWs", "kbCommunicationWs", "kbTodoWs"] },
-            { cat: "Apps (Keybinds)", keys: ["kbTerminal", "kbBrowser", "kbEditor", "kbFileExplorer"] },
-            { cat: "Misc (Keybinds)", keys: ["kbSession", "kbShowSidebar", "kbClearNotifs", "kbShowPanels", "kbLock", "kbRestoreLock"] }
-        ];
-        
-        for (let c = 0; c < schema.length; c++) {
-            let cat = schema[c];
-            let catHasVars = false;
-            
-            for (let k = 0; k < cat.keys.length; k++) {
-                let kName = cat.keys[k];
-                if (currentVars[kName] !== undefined) {
-                    if (!catHasVars) {
-                        newContent += "    -- " + cat.cat + "\n";
-                        catHasVars = true;
-                    }
-                    newContent += "    " + kName.padEnd(26) + " = " + currentVars[kName] + ",\n";
-                    written[kName] = true;
-                }
-            }
-            if (catHasVars) newContent += "\n";
-        }
-        
-        let customHasVars = false;
-        for (let kName in currentVars) {
-            if (!written[kName]) {
-                if (!customHasVars) {
-                    newContent += "    -- Custom\n";
-                    customHasVars = true;
-                }
-                newContent += "    " + kName.padEnd(26) + " = " + currentVars[kName] + ",\n";
-            }
-        }
-        
-        newContent = newContent.replace(/\s+$/, "") + "\n}\n";
-        
-        if (!CUtils.writeFile(configPath, newContent))
-            console.warn("Não consegui gravar", configPath);
-        loadVars();
-    }
-    
     function loadVars() {
-        let defContent = CUtils.readFile(defaultsPath);
         let dVars = {};
-        if (defContent) {
-            let dLines = defContent.split("\n");
-            for (let i = 0; i < dLines.length; i++) {
-                let line = dLines[i].trim();
-                let match = line.match(/^([a-zA-Z0-9_]+)\s*=\s*(.+?)\s*,?$/);
-                if (match) {
-                    let key = match[1], val = match[2];
-                    if (val === "true") val = true;
-                    else if (val === "false") val = false;
-                    else if (val.startsWith("\"") && val.endsWith("\"")) val = val.substring(1, val.length - 1);
-                    else if (!isNaN(parseFloat(val))) val = parseFloat(val);
-                    dVars[key] = val;
-                }
-            }
-        }
+        const d = readVarFile(defaultsPath);
+        for (let k in d.raws) dVars[k] = decodeRaw(d.raws[k]);
         root.defaults = dVars;
-        
-        let content = "";
-        if (CUtils.fileExists(configPath)) {
-            content = CUtils.readFile(configPath);
-        }
+
         let newVars = {};
-        if (content) {
-            let textLines = content.split("\n");
-            for (let i = 0; i < textLines.length; i++) {
-                let line = textLines[i].trim();
-                let match = line.match(/^([a-zA-Z0-9_]+)\s*=\s*(.+?)\s*,?$/);
-                if (match) {
-                    let key = match[1], val = match[2];
-                    if (val === "true") val = true;
-                    else if (val === "false") val = false;
-                    else if (val.startsWith("\"") && val.endsWith("\"")) val = val.substring(1, val.length - 1);
-                    else if (!isNaN(parseFloat(val))) val = parseFloat(val);
-                    newVars[key] = val;
-                }
-            }
-        }
+        const f = readVarFile(configPath);
+        for (let k in f.raws) newVars[k] = decodeRaw(f.raws[k]);
         root.vars = newVars;
     }
-    
 
     component StringRow : ConnectedRect {
         id: sroot
@@ -301,6 +237,8 @@ PageBase {
                 text: root.vars[sroot.varKey] !== undefined ? String(root.vars[sroot.varKey]) : ""
                 placeholderText: root.defaults[sroot.varKey] !== undefined ? String(root.defaults[sroot.varKey]) : ""
                 onEditingFinished: {
+                    const cur = root.vars[sroot.varKey] !== undefined ? String(root.vars[sroot.varKey]) : "";
+                    if (text === cur) return;
                     if (text === "") root.deleteVar(sroot.varKey);
                     else root.saveVar(sroot.varKey, text);
                 }
@@ -398,6 +336,8 @@ PageBase {
                 text: root.vars[nroot.varKey] !== undefined ? String(root.vars[nroot.varKey]) : ""
                 placeholderText: root.defaults[nroot.varKey] !== undefined ? String(root.defaults[nroot.varKey]) : ""
                 onEditingFinished: {
+                    const cur = root.vars[nroot.varKey] !== undefined ? String(root.vars[nroot.varKey]) : "";
+                    if (text === cur) return;
                     if (text === "") root.deleteVar(nroot.varKey);
                     else if (!isNaN(parseFloat(text))) root.saveVar(nroot.varKey, parseFloat(text));
                 }

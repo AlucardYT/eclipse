@@ -232,11 +232,12 @@ Item {
                 revealAnim.restart();
         }
         onHasReadyContentChanged: startReveal()
-        // Vídeo do WE segue a regra do WE: só pausa com tela cheia em foco (ou pausa manual)
+        // Vídeo pausa com tela cheia em foco (ou pausa manual). Vídeo local também segue a
+        // regra de janelas do pauser (bateria / "pausar com janelas", se ligado no Nexus).
         readonly property bool shouldPause: {
-            if (!isWeVideo)
-                return WallpaperPauser.paused;
             if (WallpaperPauser.manualPause || WallpaperPauser.cfgVideoPaused)
+                return true;
+            if (!isWeVideo && WallpaperPauser.paused)
                 return true;
             const t = Hypr.activeToplevel;
             return !!(t && t.lastIpcObject && t.lastIpcObject.fullscreen && t.monitor && root.screen && t.monitor.name === root.screen.name);
