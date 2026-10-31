@@ -292,9 +292,16 @@ Searcher {
             forward: false
         })
 
+    // cena nativa reconvertida (ajustes no editor): o fundo recarrega se for a atual
+    signal nativoMudou(string dir)
+
     IpcHandler {
         function get(): string {
             return root.actualCurrent;
+        }
+
+        function nativoRecarregar(dir: string): void {
+            root.nativoMudou(dir);
         }
 
         function set(path: string): void {

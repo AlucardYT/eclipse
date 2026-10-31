@@ -86,7 +86,7 @@ Item {
     property var _nativoFalhou: ({})
     property int nativoGeracao: 0
     // sobe junto com VERSAO do we_nativo/converter.py
-    readonly property int nativoVersao: 3
+    readonly property int nativoVersao: 4
 
     function nativoQuer(info): bool {
         return !!info && info.cena && Wallpapers.weNativo && Wallpapers.wallOpts(info.dir).motor !== "we" && !_nativoFalhou[info.dir];
@@ -148,6 +148,18 @@ Item {
                 root.settledSource = "";
                 root.applySourceChange();
             }
+        }
+    }
+
+    Connections {
+        target: Wallpapers
+        function onNativoMudou(dir: string): void {
+            const d = dir.replace(/\/+$/, "");
+            if (root.weDir !== d && !root.weDir.endsWith("/" + d))
+                return;
+            root.nativoGeracao++;
+            root.settledSource = "";
+            root.applySourceChange();
         }
     }
 
@@ -570,6 +582,7 @@ Item {
                 }
                 sourceComponent: CenaNativa {
                     pasta: img.cenaPath
+                    versao: root.nativoGeracao
                     pausado: img.shouldPause || img.state !== "active"
                     onFalhouChanged: if (falhou) root.nativoErro(root.weProject(img.path)?.dir ?? "")
                 }

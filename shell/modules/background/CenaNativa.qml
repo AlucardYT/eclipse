@@ -15,6 +15,8 @@ Item {
     property string pasta: ""
     property bool pausado: false
     property bool ativo: true
+    // muda quando a cena é reconvertida: URL nova evita o cache de componentes do QML
+    property int versao: 0
     readonly property bool pronta: loader.status === Loader.Ready && loader.item !== null
     readonly property bool falhou: loader.status === Loader.Error
     readonly property var cena: loader.item
@@ -26,7 +28,7 @@ Item {
 
         asynchronous: true
         active: root.pasta !== "" && root.ativo
-        source: root.pasta !== "" ? "file://" + root.pasta + "/cena.qml" : ""
+        source: root.pasta !== "" ? "file://" + root.pasta + "/cena.qml?v=" + root.versao : ""
 
         // "cover": preenche a tela cortando o que sobra, como o WE
         readonly property real escala: item ? Math.max(root.width / item.width, root.height / item.height) : 1

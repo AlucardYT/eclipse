@@ -15,23 +15,31 @@ def ler_malha(b):
     if i < 0:
         raise ValueError("sem material")
     i += 6
-    # o tamanho do bloco de vértices vem algumas palavras depois; procura um que feche
+    # o tamanho do bloco de vértices vem algumas palavras depois; o passo do vértice varia
+    # (84 ou 80 bytes): uv nas 2 últimas palavras, pesos nas 4 antes, ossos nas 4 antes disso
     for off in range(i, i + 64):
         n = struct.unpack_from("<I", b, off)[0]
-        if n == 0 or n % 84 or off + 4 + n + 4 > len(b):
+        if n == 0 or off + 4 + n + 4 > len(b):
             continue
         ni = struct.unpack_from("<I", b, off + 4 + n)[0]
         if ni == 0 or ni % 6 or off + 8 + n + ni > len(b):
             continue
-        nv = n // 84
-        v = np.frombuffer(b, dtype="<f4", count=n // 4, offset=off + 4).reshape(nv, 21)
         idx = np.frombuffer(b, dtype="<u2", count=ni // 2, offset=off + 8 + n).reshape(-1, 3)
-        if idx.max() >= nv:
-            continue
-        bi = np.frombuffer(b, dtype="<u4", count=n // 4, offset=off + 4).reshape(nv, 21)[:, 11:15]
-        pesos = v[:, 15:19]
-        dom = bi[np.arange(nv), np.argmax(pesos, axis=1)].astype(np.int64)
-        return v[:, 0:2].astype(np.float64), v[:, 19:21].astype(np.float64), idx, dom
+        for passo in (84, 80, 88, 76, 72, 68, 64, 60, 56, 52):
+            if n % passo:
+                continue
+            nv = n // passo
+            if idx.max() >= nv:
+                continue
+            k = passo // 4
+            v = np.frombuffer(b, dtype="<f4", count=n // 4, offset=off + 4).reshape(nv, k)
+            uv = v[:, k - 2:k].astype(np.float64)
+            if uv.min() < -0.2 or uv.max() > 1.2:
+                continue
+            bi = np.frombuffer(b, dtype="<u4", count=n // 4, offset=off + 4).reshape(nv, k)[:, k - 10:k - 6]
+            pesos = v[:, k - 6:k - 2]
+            dom = bi[np.arange(nv), np.argmax(pesos, axis=1)].astype(np.int64)
+            return v[:, 0:2].astype(np.float64), uv, idx, dom
     raise ValueError("bloco de vértices não encontrado")
 
 
@@ -50,11 +58,11 @@ def ler_ossos(b):
     n = struct.unpack_from("<I", b, p)[0]; p += 4
     ossos = []
     for _ in range(n):
-        _, p = _cstr(b, p)
+        nome, p = _cstr(b, p)
         _, pai, tam = struct.unpack_from("<iii", b, p); p += 12
         m = np.array(struct.unpack_from("<16f", b, p), dtype=np.float64).reshape(4, 4); p += 64
         _, p = _cstr(b, p)
-        ossos.append((pai, m))
+        ossos.append((pai, m, nome))
     return ossos
 
 
@@ -113,7 +121,7 @@ def pose(mdl, pos, ossos_v):
         return pos
     pais = [o[0] for o in ossos]
     bind_local = []
-    for _, m in ossos:
+    for _, m, _n in ossos:
         mm = m.T.copy()  # gravado em colunas (translação em m[3][0..2])
         bind_local.append(mm)
     anim_local = [_local(f) for f in q0] + bind_local[len(q0):]
@@ -184,3 +192,34 @@ def desenhar(mdl, atlas):
     cx = (x0 + x1) / 2 - 0.5 + 1
     cy = (y0 + y1) / 2
     return Image.fromarray(out, "RGBA"), cx, cy
+
+
+def ossos_mundo(mdl):
+    """{nome do osso: (x, y, ângulo, sx, sy)} no 1º quadro, no espaço do modelo."""
+    ossos = ler_ossos(mdl)
+    if not ossos:
+        return {}
+    q0 = ler_quadro0(mdl, len(ossos)) or []
+    pais = [o[0] for o in ossos]
+    bind_local = [m.T.copy() for _, m, _n in ossos]
+    anim_local = [_local(f) for f in q0] + bind_local[len(q0):]
+    wa = _mundo(anim_local, pais)
+    # MDAT: pontos de encaixe (nome → osso + matriz local) usados por "attachment" dos filhos
+    pontos = []
+    i = mdl.find(b"MDAT")
+    if i >= 0:
+        _, p = _cstr(mdl, i)
+        p += 4
+        n = struct.unpack_from("<H", mdl, p)[0]; p += 2
+        for _ in range(n):
+            osso = struct.unpack_from("<H", mdl, p)[0]; p += 2
+            nome, p = _cstr(mdl, p)
+            m = np.array(struct.unpack_from("<16f", mdl, p), dtype=np.float64).reshape(4, 4).T; p += 64
+            if osso < len(wa):
+                pontos.append((nome, wa[osso] @ m))
+    r = {}
+    for nome, w in pontos:
+        sx = float(np.hypot(w[0, 0], w[1, 0])) or 1.0
+        sy = float(np.hypot(w[0, 1], w[1, 1])) or 1.0
+        r[nome] = (float(w[0, 3]), float(w[1, 3]), float(np.arctan2(w[1, 0], w[0, 0])), sx, sy)
+    return r

@@ -15,14 +15,50 @@ ASSETS = Path.home() / ".local/share/Steam/steamapps/common/wallpaper_engine/ass
 WORKSHOP = Path.home() / ".local/share/Steam/steamapps/workshop/content/431960"
 CACHE = Path.home() / ".cache/eclipse/wenativo"
 RUNTIME = Path(__file__).with_name("runtime")
-VERSAO = 3
+VERSAO = 4
+
+
+# propriedades do usuário da cena atual (project.json general.properties + ajustes do usuário)
+PROPS = {}
+AJUSTES = Path.home() / ".config/eclipse/wenativo"
+
+
+def _prop(nome):
+    if nome in PROPS:
+        return PROPS[nome]
+    return None
 
 
 def val(x, padrao=None):
-    """Propriedades podem vir como {"user":..., "value":...} ou {"script":..., "value":...}."""
+    """Propriedades podem vir como {"user":..., "value":...} ou {"script":..., "value":...}.
+    "user" liga à propriedade do usuário: nome (usa o valor dela) ou {"name", "condition"}
+    (verdadeiro quando a propriedade tem aquele valor, ex.: combo de fonte do relógio)."""
     if isinstance(x, dict):
+        u = x.get("user")
+        if isinstance(u, dict) and u.get("name"):
+            v = _prop(u["name"])
+            if v is not None:
+                return str(v).lower() == str(u.get("condition")).lower()
+        elif isinstance(u, str) and u:
+            v = _prop(u)
+            if v is not None:
+                return v
         return x.get("value", padrao)
     return padrao if x is None else x
+
+
+def carregar_props(proj):
+    PROPS.clear()
+    props = ((proj.projeto.get("general") or {}).get("properties") or {})
+    for nome, d in props.items():
+        if isinstance(d, dict) and "value" in d:
+            PROPS[nome] = d["value"]
+    f = AJUSTES / f"{proj.id}.json"
+    if f.exists():
+        try:
+            PROPS.update((json.loads(f.read_text("utf-8")).get("propriedades") or {}))
+        except Exception:
+            pass
 
 
 def vec(x, n=3, padrao=0.0):
@@ -330,6 +366,8 @@ Item {{
         ang = vec(o.get("angles"), 3)
         par = vec(o.get("parallaxDepth"), 2, 1.0) if o.get("parallaxDepth") is not None else [1.0, 1.0]
         pai = self.ids_objeto.get(o.get("parent"))
+        if o.get("parent") in getattr(self, "no_modelo", {}):
+            pai = self.ossos_no.get((o.get("parent"), o.get("attachment"))) or self.no_modelo[o.get("parent")]
         vis = val(o.get("visible"), True)
         alpha = val(o.get("alpha"), 1.0)
         dx, dy = 0.0, 0.0
@@ -451,6 +489,7 @@ Item {{
                     # a imagem montada não fica centrada na origem do modelo
                     org = vec(o.get("origin"), 3)
                     esc = vec(o.get("scale"), 3, 1.0)
+                    corpo.append(self.nos_marionete(o, modelo["puppet"]))
                     o = dict(o)
                     o["origin"] = f"{org[0] + cx * esc[0]} {org[1] + cy * esc[1]} {org[2]}"
                     self.aviso(f"camada {o.get('name')!r}: marionete montada parada (sem animação)")
@@ -488,6 +527,37 @@ Item {{
                   f"readonly property real ay: 0; readonly property bool avis: {qid}.avis }}\n")
             self.ids_objeto[o.get("id")] = zid
         return q
+
+    def nos_marionete(self, o, rel):
+        """Nó na origem do modelo (para os filhos) + um nó por osso (filhos com "attachment")."""
+        from . import puppet
+        mid = self.novo_id("m")
+        q = self.no_vazio_id(o, mid)
+        try:
+            ossos = puppet.ossos_mundo(self.p.ler(rel))
+        except Exception:
+            ossos = {}
+        self.ossos_no = getattr(self, "ossos_no", {})
+        for nome, (x, y, a, sx, sy) in ossos.items():
+            oid = self.novo_id("b")
+            q += (f"    Item {{ id: {oid}; readonly property var pai: {mid}; readonly property real ar: pai.ar + {num(a)}; "
+                  f"readonly property real asx: pai.asx * {num(sx)}; readonly property real asy: pai.asy * {num(sy)}; "
+                  f"readonly property real ax: pai.ax + ({num(x)} * Math.cos(pai.ar) - {num(y)} * Math.sin(pai.ar)) * pai.asx; "
+                  f"readonly property real ay: pai.ay + ({num(x)} * Math.sin(pai.ar) + {num(y)} * Math.cos(pai.ar)) * pai.asy; "
+                  f"readonly property bool avis: pai.avis }}\n")
+            self.ossos_no[(o.get("id"), nome)] = oid
+        self.no_modelo = getattr(self, "no_modelo", {})
+        self.no_modelo[o.get("id")] = mid
+        return q
+
+    def no_vazio_id(self, o, qid):
+        o2 = dict(o)
+        for k in ("text", "image", "particle", "sound"):
+            o2.pop(k, None)
+        salvo = (dict(self.ids_objeto), dict(self.nomes), getattr(self, "nome_obj", {}).copy())
+        t = self.transformacao(o2, qid, 0, 0)
+        self.ids_objeto, self.nomes, self.nome_obj = salvo
+        return f"    Item {{\n        id: {qid}{t}\n    }}\n"
 
     def marionete(self, rel, tex):
         """Monta a malha do puppet na pose de repouso → (tex, cx, cy) ou None."""
@@ -848,7 +918,9 @@ Item {{
             v = o.get(prop)
             if not (isinstance(v, dict) and isinstance(v.get("script"), str)):
                 continue
-            mid = self.modulo_script(v["script"], v.get("scriptproperties") or {})
+            sp = {k: (val(x) if isinstance(x, dict) else x) for k, x in (v.get("scriptproperties") or {}).items()}
+            mid = self.modulo_script(v["script"], sp)
+            props_js = json.dumps(sp, ensure_ascii=False)
             if not mid:
                 continue
             ini = v.get("value")
@@ -861,7 +933,7 @@ Item {{
             else:
                 ini_js = qstr(val(ini, "") or "")
             var = f"{qid}_{prop}"
-            self.inits.append(f"WE.ligar({qstr(mid)}, {mid}.criar, WE.camadaDe({qid}), {qstr(prop)}, {ini_js});")
+            self.inits.append(f"WE.ligar({qstr(mid)}, (c) => {mid}.criar(c, {props_js}), WE.camadaDe({qid}), {qstr(prop)}, {ini_js});")
             self.ticks.append(f"WE.atualizar({qstr(mid)});")
 
     def modulo_script(self, codigo, props_cena):
@@ -879,12 +951,12 @@ Item {{
         corpo = re.sub(r"^(\s*)export\s+default\s+", r"\1const __padrao = ", codigo, flags=re.M)
         corpo = re.sub(r"^(\s*)export\s+(function|var|let|const|class|async)\b", r"\1\2", corpo, flags=re.M)
         cab = ('import * as RT from "../rt/we.mjs";\n'
-               "export function criar(thisLayer) {\n"
+               "export function criar(thisLayer, __props) {\n"
                "const thisObject = thisLayer;\n"
                "const engine = RT.engine, thisScene = RT.thisScene, shared = RT.shared, input = RT.input, "
                "localStorage = RT.localStorage, console = RT.cons, Vec2 = RT.Vec2, Vec3 = RT.Vec3, Mat4 = RT.Mat4, "
                "WEMath = RT.WEMath, WEColor = RT.WEColor, WEVector = RT.WEVector, MediaPlaybackEvent = RT.MediaPlaybackEvent;\n"
-               f"const createScriptProperties = () => RT.createScriptProperties({json.dumps(props_cena, ensure_ascii=False)});\n")
+               "const createScriptProperties = () => RT.createScriptProperties(__props || {});\n")
         fim = ("\nreturn { init: typeof init === 'function' ? init : null, "
                "update: typeof update === 'function' ? update : null };\n}\n")
         texto = cab + corpo + fim
@@ -951,6 +1023,9 @@ def converter_projeto(pasta, forcar=False):
     out = CACHE / pasta.name
     marca = out / "info.json"
     fonte_mtime = max((p.stat().st_mtime for p in pasta.iterdir() if p.is_file()), default=0)
+    aj = AJUSTES / f"{pasta.name}.json"
+    if aj.exists():
+        fonte_mtime = max(fonte_mtime, aj.stat().st_mtime)
     if marca.exists() and not forcar:
         try:
             i = json.loads(marca.read_text())
@@ -962,6 +1037,7 @@ def converter_projeto(pasta, forcar=False):
     shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir(parents=True)
     shutil.copytree(RUNTIME, tmp / "rt")
+    carregar_props(proj)
     c = Conversor(proj, tmp)
     info = c.converter()
     # fontes vão no topo do arquivo
