@@ -137,6 +137,19 @@ def trazer_eclipse():
         git(*GH, "pull", "-q", "--ff-only", cwd=REPO)
     except Erro as e:
         raise Erro(f"o repo do Eclipse tem mudanças locais que não batem com o GitHub ({e})") from e
+    atualizar_branch_dots()
+
+
+def atualizar_branch_dots():
+    """A CLI pega os dots da branch local eclipse-dots: anda com ela junto da origin (só fast-forward)."""
+    remoto = "refs/remotes/origin/eclipse-dots"
+    if not git("rev-parse", "--verify", "-q", remoto, cwd=REPO, check=False).strip():
+        return
+    local = git("rev-parse", "--verify", "-q", "refs/heads/eclipse-dots", cwd=REPO, check=False).strip()
+    if local and subprocess.run(["git", "merge-base", "--is-ancestor", local, remoto],
+                                cwd=REPO, capture_output=True).returncode != 0:
+        return  # a local tem commits que a origin não tem: não mexe
+    git("branch", "-f", "eclipse-dots", remoto, cwd=REPO, check=False)
 
 
 def script_pacote():
