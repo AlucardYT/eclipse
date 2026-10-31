@@ -185,7 +185,7 @@ Item {
             PropertyChanges {
                 target: root
                 implicitWidth: root.Tokens.sizes.launcher.itemWidth
-                implicitHeight: Math.min(root.maxHeight, appTabs.height + Tokens.spacing.small + (appList.implicitHeight > 0 ? appList.implicitHeight : empty.implicitHeight))
+                implicitHeight: Math.min(root.maxHeight, (appTabs.visible ? appTabs.height + Tokens.spacing.small : 0) + (appList.implicitHeight > 0 ? appList.implicitHeight : empty.implicitHeight))
             }
             PropertyChanges {
                 target: appList
@@ -265,11 +265,11 @@ Item {
     StyledFlickable {
         id: appTabs
 
-        visible: root.state === "apps"
+        visible: root.state === "apps" && Apps.tabs.length > 0
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: tabsRow.implicitHeight
+        height: visible ? tabsRow.implicitHeight : 0
         contentWidth: tabsRow.implicitWidth
         flickableDirection: Flickable.HorizontalFlick
         boundsBehavior: Flickable.StopAtBounds
@@ -299,7 +299,9 @@ Item {
                     inactiveColour: Colours.tPalette.m3surfaceContainerHigh
                     inactiveOnColour: Colours.palette.m3onSurface
                     icon: modelData.icon
-                    text: modelData.text
+                    // Sem nome: só o ícone (Nexus › Launcher › Mostrar nomes)
+                    text: ShellExtras.launcherTabNames ? modelData.text : ""
+                    spacing: ShellExtras.launcherTabNames ? Tokens.spacing.small : 0
                     onClicked: Apps.tab = modelData.id
                 }
             }
@@ -313,7 +315,7 @@ Item {
         visible: active
 
         anchors.top: appTabs.bottom
-        anchors.topMargin: Tokens.spacing.small
+        anchors.topMargin: appTabs.visible ? Tokens.spacing.small : 0
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom

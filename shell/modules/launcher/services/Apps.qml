@@ -4,6 +4,7 @@ import Quickshell
 import Eclipse.Config
 import Eclipse.Models
 import qs.utils
+import qs.services
 import qs.i18n
 
 Searcher {
@@ -12,31 +13,62 @@ Searcher {
     // Aba da lista de apps: "recentes" (ordem de uso), "az" ou uma categoria freedesktop
     property string tab: "recentes"
 
-    readonly property var categoryDefs: [
-        { id: "Game", text: Tr.tr("Jogos"), icon: "sports_esports" },
-        { id: "Network", text: Tr.tr("Internet"), icon: "language" },
-        { id: "AudioVideo", text: Tr.tr("Multimídia"), icon: "movie" },
-        { id: "Graphics", text: Tr.tr("Gráficos"), icon: "palette" },
-        { id: "Development", text: Tr.tr("Desenvolvimento"), icon: "code" },
-        { id: "Office", text: Tr.tr("Escritório"), icon: "description" },
-        { id: "Education", text: Tr.tr("Educação"), icon: "school" },
-        { id: "System", text: Tr.tr("Sistema"), icon: "settings" },
-        { id: "Utility", text: Tr.tr("Utilitários"), icon: "build" }
+    // Todas as abas na ordem padrão. "alias" = o que dá para digitar depois do prefixo (>jogos, >games…)
+    readonly property var tabDefs: [
+        { id: "recentes", text: Tr.tr("Recentes"), icon: "schedule", alias: ["recentes", "recente", "recent"] },
+        { id: "az", text: Tr.tr("A–Z"), icon: "sort_by_alpha", alias: ["az", "a-z", "alfabeto", "alphabet"] },
+        { id: "Game", text: Tr.tr("Jogos"), icon: "sports_esports", alias: ["jogos", "jogo", "games", "game"] },
+        { id: "Network", text: Tr.tr("Internet"), icon: "language", alias: ["internet", "rede", "network"] },
+        { id: "AudioVideo", text: Tr.tr("Multimídia"), icon: "movie", alias: ["multimidia", "multimedia", "midia", "media"] },
+        { id: "Graphics", text: Tr.tr("Gráficos"), icon: "palette", alias: ["graficos", "grafico", "graphics"] },
+        { id: "Development", text: Tr.tr("Desenvolvimento"), icon: "code", alias: ["desenvolvimento", "dev", "development"] },
+        { id: "Office", text: Tr.tr("Escritório"), icon: "description", alias: ["escritorio", "office"] },
+        { id: "Education", text: Tr.tr("Educação"), icon: "school", alias: ["educacao", "education"] },
+        { id: "System", text: Tr.tr("Sistema"), icon: "settings", alias: ["sistema", "system"] },
+        { id: "Utility", text: Tr.tr("Utilitários"), icon: "build", alias: ["utilitarios", "utilitario", "utilities", "utility"] },
+        { id: "ocultos", text: Tr.tr("Ocultos"), icon: "visibility_off", alias: ["ocultos", "oculto", "hidden"] }
     ]
 
-    // Abas mostradas: Recentes, A–Z e só as categorias que têm algum app
+    // Todas as abas na ordem escolhida no Nexus (as que não estão na lista salva vão no fim)
+    readonly property var orderedTabDefs: {
+        const order = ShellExtras.launcherTabOrder ?? [];
+        const byId = {};
+        for (const d of tabDefs)
+            byId[d.id] = d;
+        const res = order.filter(id => byId[id]).map(id => byId[id]);
+        for (const d of tabDefs)
+            if (!res.includes(d))
+                res.push(d);
+        return res;
+    }
+
+    // Abas mostradas: na ordem do Nexus, sem as ocultas e sem categoria vazia
     readonly property var tabs: {
+        if (!ShellExtras.launcherTabs)
+            return [];
         const cats = new Set();
         for (const a of appDb.apps)
             for (const c of (a.entry?.categories ?? []))
                 cats.add(c);
-        const res = [
-            { id: "recentes", text: Tr.tr("Recentes"), icon: "schedule" },
-            { id: "az", text: Tr.tr("A–Z"), icon: "sort_by_alpha" }
-        ].concat(categoryDefs.filter(c => cats.has(c.id)));
-        if (hiddenEntries.length > 0)
-            res.push({ id: "ocultos", text: Tr.tr("Ocultos"), icon: "visibility_off" });
-        return res;
+        const hidden = ShellExtras.launcherTabsHidden ?? [];
+        return orderedTabDefs.filter(d => {
+            if (hidden.includes(d.id))
+                return false;
+            if (d.id === "recentes" || d.id === "az")
+                return true;
+            if (d.id === "ocultos")
+                return hiddenEntries.length > 0;
+            return cats.has(d.id);
+        });
+    }
+
+    // ">games" → id da aba ("" se não bater com nenhuma aba visível)
+    function tabFromAlias(text: string): string {
+        const q = text.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace("–", "-").toLowerCase();
+        if (!q)
+            return "";
+        const t = tabs.find(d => d.alias.includes(q) || d.id.toLowerCase() === q);
+        return t ? t.id : "";
     }
 
     function isFavourite(id: string): bool {
@@ -51,7 +83,7 @@ Searcher {
 
     onTabsChanged: {
         if (!tabs.some(t => t.id === tab))
-            tab = "recentes";
+            tab = tabs.length > 0 ? tabs[0].id : "recentes";
     }
 
     // Busca + aba: categoria filtra; A–Z ordena por nome quando não há texto digitado

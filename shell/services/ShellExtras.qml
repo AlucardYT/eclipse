@@ -51,6 +51,11 @@ Singleton {
     // Plugins (Nexus › Plugins)
     property alias pluginTailscale: adapter.pluginTailscale
     property alias wallBeatApps: adapter.wallBeatApps
+    // Launcher: abas Recentes / A–Z / categorias (Nexus › Painéis › Launcher)
+    property alias launcherTabs: adapter.launcherTabs
+    property alias launcherTabNames: adapter.launcherTabNames
+    property alias launcherTabOrder: adapter.launcherTabOrder
+    property alias launcherTabsHidden: adapter.launcherTabsHidden
     // Clima: previsão por hora começa recolhida
     // Não salvo: segura o wallpaper escondido no começo da sessão até o Lock decidir
     // se é o primeiro boot, pra ele não aparecer antes da intro
@@ -105,6 +110,10 @@ Singleton {
             property bool wallBeatOnlyPlaying: true
             property bool pluginTailscale: true
             property var wallBeatApps: []
+            property bool launcherTabs: true
+            property bool launcherTabNames: true
+            property var launcherTabOrder: []
+            property var launcherTabsHidden: []
         }
     }
 }

@@ -480,6 +480,17 @@ StyledListView {
 
     Connections {
         function onTextChanged() {
+            // ">games", ">jogos", ">az"… pula para a aba e limpa a busca
+            const prefix = GlobalConfig.launcher.actionPrefix;
+            const t = root.search.text;
+            if (t.length > prefix.length && t.startsWith(prefix)) {
+                const id = Apps.tabFromAlias(t.slice(prefix.length));
+                if (id) {
+                    Apps.tab = id;
+                    root.search.text = "";
+                    return;
+                }
+            }
             root.syncDisplayText();
         }
 
