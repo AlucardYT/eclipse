@@ -55,9 +55,6 @@ Region {
     R {
         panel: root.panels.dock
         y: root.win.height - height
-        // O popup de pasta pode ser mais largo que o dock (fica centralizado nele)
-        width: root.panels.dock.contextMenuOpen ? Math.max(panel.width, root.panels.dock.contextMenuWidth) : panel.width
-        x: panel.x + root.panels.leftMargin - (width - panel.width) / 2
         height: {
             const base = panel.height * (1 - root.panels.dock.offsetScale) + root.borderThickness;
             return root.panels.dock.contextMenuOpen ? base + root.panels.dock.contextMenuHeight : base;

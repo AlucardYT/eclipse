@@ -23,7 +23,7 @@ Item {
     readonly property int rounding: Tokens.rounding.extraLarge
     readonly property int baseItemSize: Tokens.sizes.launcher.itemHeight * 1.2
     // Quantos ícones o dock mostra agora (fixados + abertos + botão de editar)
-    readonly property int itemCount: activeFolders.length + DockSettings.pinnedApps.length + runningOnlyApps.length + ((!hasContent || editMode) ? 1 : 0)
+    readonly property int itemCount: DockSettings.pinnedApps.length + runningOnlyApps.length + ((!hasContent || editMode) ? 1 : 0)
     // O dock encolhe quando passa de DockSettings.maxSlots ícones, sem passar de 85% da tela
     readonly property real shrinkFactor: {
         const n = Math.max(1, itemCount);
@@ -41,45 +41,8 @@ Item {
     }
 
     property bool editMode: false
-    readonly property bool contextMenuOpen: contextMenu.expanded || folderPopup.expanded
-    readonly property real contextMenuHeight: Math.max(contextMenu.expanded ? contextMenu.menuHeight + padding * 2 : 0, folderPopup.expanded ? folderPopup.popupHeight + padding * 2 : 0)
-    // Largura extra da região de input quando o popup de pasta é mais largo que o dock
-    readonly property real contextMenuWidth: folderPopup.expanded ? folderPopup.popupWidth + padding * 2 : 0
-
-    // Pastas ligadas (categorias com pelo menos um app + "Todos")
-    readonly property var activeFolders: {
-        const cats = new Set();
-        for (const a of Apps.list)
-            for (const c of (a.entry?.categories ?? []))
-                cats.add(c);
-        const res = DockSettings.folderDefs.filter(d => DockSettings.folders.includes(d.id) && cats.has(d.id));
-        if (DockSettings.allAppsFolder)
-            res.push({ id: "*", name: Tr.tr("Todos os apps"), icon: "apps" });
-        return res;
-    }
-
-    function openFolder(sourceItem: Item, folder: var): void {
-        if (!folderPopup.parent) return;
-        contextMenu.close();
-        if (folderPopup.expanded && folderPopup.folder?.id === folder.id) {
-            folderPopup.close();
-            return;
-        }
-        const p = folderPopup.parent;
-        const w = folderPopup.popupWidth;
-        const dockLeft = root.mapToItem(p, 0, 0).x;
-        const dockRight = root.mapToItem(p, root.width, 0).x;
-        const top = root.mapToItem(p, 0, 0).y;
-        let x;
-        if (w >= dockRight - dockLeft) {
-            // Mais largo que o dock: centraliza no dock (a região de input cresce igual)
-            x = (dockLeft + dockRight - w) / 2;
-        } else {
-            const iconCenter = sourceItem.mapToItem(p, sourceItem.width / 2, 0).x;
-            x = Math.max(dockLeft, Math.min(iconCenter - w / 2, dockRight - w));
-        }
-        folderPopup.open(x, top, folder);
-    }
+    readonly property bool contextMenuOpen: contextMenu.expanded
+    readonly property real contextMenuHeight: contextMenu.expanded ? contextMenu.menuHeight + padding * 2 : 0
 
     property var updateMenuContext: null
 
@@ -385,7 +348,6 @@ Item {
             if (!root.screenState.dock) {
                 root.editMode = false;
                 contextMenu.close();
-                folderPopup.close();
             }
         }
     }
@@ -415,58 +377,6 @@ Item {
 
         anchors.centerIn: parent
         spacing: root.itemSpacing
-
-        // ── Pastas por categoria ────────────────────────────────────
-
-        Repeater {
-            model: root.activeFolders
-
-            delegate: Item {
-                id: folderItem
-
-                required property var modelData
-
-                readonly property bool open: folderPopup.expanded && folderPopup.folder?.id === modelData.id
-
-                width: root.itemSize
-                height: root.itemSize
-
-                StyledRect {
-                    anchors.fill: parent
-                    radius: folderItem.open ? Tokens.rounding.full : Tokens.rounding.large
-                    color: folderItem.open ? Colours.palette.m3primaryContainer : Colours.tPalette.m3surfaceContainerHigh
-
-                    Behavior on radius {
-                        Anim {}
-                    }
-                }
-
-                StateLayer {
-                    anchors.fill: parent
-                    radius: Tokens.rounding.large
-                    disabled: root.editMode
-                    onClicked: root.openFolder(folderItem, folderItem.modelData)
-                }
-
-                MaterialIcon {
-                    anchors.centerIn: parent
-                    text: folderItem.modelData.icon
-                    color: folderItem.open ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3primary
-                    fill: folderItem.open ? 1 : 0
-                    fontStyle: Tokens.font.icon.large
-                }
-            }
-        }
-
-        Rectangle {
-            visible: root.activeFolders.length > 0 && root.hasContent
-            width: 2
-            height: root.itemSize * 0.5
-            y: (root.itemSize - height) / 2
-            radius: 1
-            color: Colours.palette.m3outlineVariant
-            opacity: 0.6
-        }
 
         // ── Pinned apps ─────────────────────────────────────────────
 
@@ -805,18 +715,5 @@ Item {
 
     DockContextMenu {
         id: contextMenu
-    }
-
-    DockFolderPopup {
-        id: folderPopup
-
-        onLaunched: root.screenState.dock = false
-        onPinRequested: appId => {
-            const arr = [...DockSettings.pinnedApps];
-            if (!arr.includes(appId)) {
-                arr.push(appId);
-                DockSettings.pinnedApps = arr;
-            }
-        }
     }
 }

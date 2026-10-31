@@ -19,7 +19,6 @@ Item {
     property bool editMode: false
     property bool contextMenuOpen: false
     property real contextMenuHeight: 0
-    property real contextMenuWidth: 0
 
     onShouldBeActiveChanged: {
         if (shouldBeActive)
@@ -54,7 +53,6 @@ Item {
             onEditModeChanged: root.editMode = editMode
             onContextMenuOpenChanged: root.contextMenuOpen = contextMenuOpen
             onContextMenuHeightChanged: root.contextMenuHeight = contextMenuHeight
-            onContextMenuWidthChanged: root.contextMenuWidth = contextMenuWidth
         }
     }
 }
