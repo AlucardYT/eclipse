@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Widgets
 import Eclipse.Config
 import qs.components
 import qs.components.containers
@@ -80,16 +81,102 @@ StyledListView {
             Apps.tab; // reavalia ao trocar de aba
             return root.resultsForText(root.displayText);
         }
-        onValuesChanged: root.currentIndex = 0
+        onValuesChanged: {
+            root.currentIndex = 0;
+            if (root.favGridShown)
+                Qt.callLater(root.positionViewAtBeginning);
+        }
     }
 
     spacing: Tokens.spacing.small
     orientation: Qt.Vertical
-    implicitHeight: Math.max(0, (Tokens.sizes.launcher.itemHeight + spacing) * Math.min(Config.launcher.maxShown, count) - spacing)
+    // Grade dos favoritos: só na aba Recentes, sem texto digitado
+    readonly property bool favGridShown: state === "apps" && Apps.tab === "recentes" && !displayText.trim() && Apps.favourites.length > 0
+    readonly property real favGridHeight: favGridShown && headerItem ? headerItem.implicitHeight : 0
+
+    implicitHeight: favGridHeight + Math.max(0, (Tokens.sizes.launcher.itemHeight + spacing) * Math.min(Config.launcher.maxShown, count) - spacing)
+
+    header: Component {
+        Item {
+            width: root.width
+            implicitHeight: root.favGridShown ? favRow.height + (root.count > 0 ? Tokens.spacing.small : 0) : 0
+            height: implicitHeight
+            visible: root.favGridShown
+
+            // Carrossel de favoritos: uma linha só de ícones, roda do mouse rola para o lado
+            StyledListView {
+                id: favRow
+
+                width: parent.width
+                height: 56
+                orientation: ListView.Horizontal
+                spacing: Tokens.spacing.small
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                model: root.favGridShown ? Apps.favourites : []
+
+                WheelHandler {
+                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                    onWheel: e => {
+                        const d = e.angleDelta.y !== 0 ? e.angleDelta.y : e.angleDelta.x;
+                        favRow.contentX = Math.max(favRow.originX, Math.min(favRow.originX + favRow.contentWidth - favRow.width, favRow.contentX - d));
+                    }
+                }
+
+                delegate: Item {
+                    id: tile
+
+                    required property var modelData
+
+                    width: 56
+                    height: 56
+
+                    StateLayer {
+                        anchors.fill: parent
+                        radius: Tokens.rounding.large
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: mouse => {
+                            // Botão direito tira dos favoritos
+                            if (mouse.button === Qt.RightButton) {
+                                const id = tile.modelData?.id;
+                                GlobalConfig.launcher.favouriteApps = (GlobalConfig.launcher.favouriteApps ?? []).filter(f => f !== id);
+                                return;
+                            }
+                            if (root.screenState.launcherPickCallback) {
+                                root.screenState.launcherPickCallback(tile.modelData);
+                                root.screenState.launcherPickCallback = undefined;
+                            } else {
+                                Apps.launch(tile.modelData);
+                            }
+                            root.screenState.launcher = false;
+                        }
+                    }
+
+                    IconImage {
+                        source: Quickshell.iconPath(tile.modelData?.icon, "image-missing")
+                        implicitSize: 40
+                        anchors.centerIn: parent
+                    }
+                }
+            }
+        }
+    }
 
     preferredHighlightBegin: 0
     preferredHighlightEnd: height
-    highlightRangeMode: ListView.ApplyRange
+    // Com a grade de favoritos o ApplyRange rolaria o item 0 para o topo e esconderia a grade
+    highlightRangeMode: favGridShown ? ListView.NoHighlightRange : ListView.ApplyRange
+
+    onCurrentIndexChanged: {
+        if (favGridShown) {
+            if (currentIndex <= 0)
+                positionViewAtBeginning();
+            else
+                positionViewAtIndex(currentIndex, ListView.Contain);
+        }
+    }
+
+    onFavGridShownChanged: if (favGridShown) Qt.callLater(positionViewAtBeginning)
 
     highlightFollowsCurrentItem: false
     highlight: StyledRect {

@@ -30,11 +30,24 @@ Searcher {
         for (const a of appDb.apps)
             for (const c of (a.entry?.categories ?? []))
                 cats.add(c);
-        return [
+        const res = [
             { id: "recentes", text: Tr.tr("Recentes"), icon: "schedule" },
             { id: "az", text: Tr.tr("A–Z"), icon: "sort_by_alpha" }
         ].concat(categoryDefs.filter(c => cats.has(c.id)));
+        if (hiddenEntries.length > 0)
+            res.push({ id: "ocultos", text: Tr.tr("Ocultos"), icon: "visibility_off" });
+        return res;
     }
+
+    function isFavourite(id: string): bool {
+        return !!id && Strings.testRegexList(GlobalConfig.launcher.favouriteApps, id);
+    }
+
+    // Favoritos (coração), em A–Z: viram a grade no topo da aba Recentes
+    readonly property var favourites: appDb.apps.map(a => a.entry).filter(e => e && isFavourite(e.id)).sort((a, b) => a.name.localeCompare(b.name))
+
+    // Apps ocultos (olho), para a aba Ocultos
+    readonly property var hiddenEntries: DesktopEntries.applications.values.filter(a => Strings.testRegexList(GlobalConfig.launcher.hiddenApps, a.id)).sort((a, b) => a.name.localeCompare(b.name))
 
     onTabsChanged: {
         if (!tabs.some(t => t.id === tab))
@@ -43,7 +56,14 @@ Searcher {
 
     // Busca + aba: categoria filtra; A–Z ordena por nome quando não há texto digitado
     function searchTab(text: string): var {
+        if (tab === "ocultos") {
+            const q = text.trim().toLowerCase();
+            return hiddenEntries.filter(e => !q || e.name.toLowerCase().includes(q));
+        }
         let res = root.search(text);
+        // Na Recentes sem busca os favoritos ficam só na grade de cima
+        if (tab === "recentes" && !text.trim())
+            res = res.filter(e => !isFavourite(e.id));
         if (tab !== "recentes" && tab !== "az")
             res = res.filter(e => (e.categories ?? []).includes(tab));
         if (tab !== "recentes" && !text.trim())

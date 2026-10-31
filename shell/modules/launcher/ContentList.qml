@@ -636,8 +636,8 @@ Item {
     Row {
         id: empty
 
-        opacity: root.currentList?.count === 0 ? 1 : 0
-        scale: root.currentList?.count === 0 ? 1 : 0.5
+        opacity: root.currentList?.count === 0 && !root.currentList?.favGridShown ? 1 : 0
+        scale: root.currentList?.count === 0 && !root.currentList?.favGridShown ? 1 : 0.5
 
         spacing: Tokens.spacing.medium
         padding: Tokens.padding.large

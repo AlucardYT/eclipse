@@ -86,6 +86,8 @@ Item {
         MouseArea {
             id: hideIcon
 
+            // Olho só na Recentes (ocultar) e na Ocultos (mostrar de novo)
+            visible: Apps.tab === "recentes" || Apps.tab === "ocultos"
             width: 32
             height: 32
             anchors.verticalCenter: parent.verticalCenter
@@ -116,6 +118,7 @@ Item {
         MouseArea {
             id: favIcon
 
+            visible: Apps.tab === "recentes"
             width: 32
             height: 32
             anchors.verticalCenter: parent.verticalCenter
