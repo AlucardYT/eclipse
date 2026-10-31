@@ -60,8 +60,8 @@ Searcher {
             const q = text.trim().toLowerCase();
             return hiddenEntries.filter(e => !q || e.name.toLowerCase().includes(q));
         }
-        let res = root.search(text);
-        // Na Recentes sem busca os favoritos ficam só na grade de cima
+        let res = root.search(text).filter(e => e);
+        // Na Recentes sem busca os favoritos ficam só no carrossel de cima
         if (tab === "recentes" && !text.trim())
             res = res.filter(e => !isFavourite(e.id));
         if (tab !== "recentes" && tab !== "az")
