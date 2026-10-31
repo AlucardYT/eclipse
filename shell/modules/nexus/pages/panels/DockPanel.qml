@@ -127,6 +127,35 @@ PageBase {
         }
 
         SectionHeader {
+            text: Tr.tr("Pastas")
+        }
+
+        ToggleRow {
+            first: true
+            Layout.fillWidth: true
+            text: Tr.tr("Todos os apps")
+            subtext: Tr.tr("Pasta com todos os apps em ordem alfabética, separados por letra")
+            checked: DockSettings.allAppsFolder
+            onToggled: DockSettings.allAppsFolder = checked
+        }
+
+        Repeater {
+            model: DockSettings.folderDefs
+
+            ToggleRow {
+                required property var modelData
+                required property int index
+
+                last: index === DockSettings.folderDefs.length - 1
+                Layout.fillWidth: true
+                text: modelData.name
+                subtext: Tr.tr("Apps da categoria %1, em ordem alfabética").arg(modelData.id)
+                checked: DockSettings.folders.includes(modelData.id)
+                onToggled: DockSettings.setFolder(modelData.id, checked)
+            }
+        }
+
+        SectionHeader {
             text: Tr.tr("Apps fixados — arraste ⠿ para reordenar")
         }
 
