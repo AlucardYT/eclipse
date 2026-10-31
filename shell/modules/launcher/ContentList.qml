@@ -8,6 +8,8 @@ import Eclipse.Config
 import Eclipse.I18n
 import qs.components
 import qs.components.controls
+import qs.components.containers
+import qs.modules.launcher.services
 import qs.services
 import qs.utils
 import Quickshell.Io
@@ -183,7 +185,7 @@ Item {
             PropertyChanges {
                 target: root
                 implicitWidth: root.Tokens.sizes.launcher.itemWidth
-                implicitHeight: Math.min(root.maxHeight, appList.implicitHeight > 0 ? appList.implicitHeight : empty.implicitHeight)
+                implicitHeight: Math.min(root.maxHeight, appTabs.height + Tokens.spacing.small + (appList.implicitHeight > 0 ? appList.implicitHeight : empty.implicitHeight))
             }
             PropertyChanges {
                 target: appList
@@ -259,13 +261,62 @@ Item {
         }
     }
 
+    // Abas da lista de apps: Recentes | A–Z | categorias
+    StyledFlickable {
+        id: appTabs
+
+        visible: root.state === "apps"
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: tabsRow.implicitHeight
+        contentWidth: tabsRow.implicitWidth
+        flickableDirection: Flickable.HorizontalFlick
+        boundsBehavior: Flickable.StopAtBounds
+        clip: true
+
+        // Roda do mouse rola as abas para o lado
+        WheelHandler {
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            onWheel: e => {
+                const d = e.angleDelta.y !== 0 ? e.angleDelta.y : e.angleDelta.x;
+                appTabs.contentX = Math.max(0, Math.min(appTabs.contentWidth - appTabs.width, appTabs.contentX - d));
+            }
+        }
+
+        Row {
+            id: tabsRow
+
+            spacing: Tokens.spacing.small
+
+            Repeater {
+                model: root.state === "apps" ? Apps.tabs : []
+
+                delegate: IconTextButton {
+                    required property var modelData
+
+                    internalChecked: Apps.tab === modelData.id
+                    inactiveColour: Colours.tPalette.m3surfaceContainerHigh
+                    inactiveOnColour: Colours.palette.m3onSurface
+                    icon: modelData.icon
+                    text: modelData.text
+                    onClicked: Apps.tab = modelData.id
+                }
+            }
+        }
+    }
+
     Loader {
         id: appList
 
         active: false
         visible: active
 
-        anchors.fill: parent
+        anchors.top: appTabs.bottom
+        anchors.topMargin: Tokens.spacing.small
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
 
         sourceComponent: AppList {
             objectName: "launcherAppList"

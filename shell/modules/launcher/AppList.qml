@@ -71,12 +71,15 @@ StyledListView {
         case "windows":
             return Windows.items;
         default:
-            return Apps.search(text);
+            return Apps.searchTab(text);
         }
     }
 
     model: ScriptModel {
-        values: root.resultsForText(root.displayText)
+        values: {
+            Apps.tab; // reavalia ao trocar de aba
+            return root.resultsForText(root.displayText);
+        }
         onValuesChanged: root.currentIndex = 0
     }
 
