@@ -317,6 +317,8 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
+        // A lista rola por baixo das abas sem isso
+        clip: true
 
         sourceComponent: AppList {
             objectName: "launcherAppList"
