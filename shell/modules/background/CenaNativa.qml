@@ -42,7 +42,7 @@ Item {
     property real tempo: 0
     FrameAnimation {
         id: relogio
-        running: root.pronta && root.visible && !root.pausado && root.cena.usaTempo
+        running: root.pronta && !!root.cena && root.visible && !root.pausado && root.cena.usaTempo
         onTriggered: {
             const dt = Math.min(frameTime, 0.1);
             root.tempo += dt;
@@ -54,7 +54,7 @@ Item {
     }
     // cenas só com scripts de relógio/texto: 4x por segundo basta
     Timer {
-        running: root.pronta && root.visible && !root.pausado && !root.cena.usaTempo && root.cena.usaScripts
+        running: root.pronta && !!root.cena && root.visible && !root.pausado && !root.cena.usaTempo && root.cena.usaScripts
         interval: 250
         repeat: true
         onTriggered: {
@@ -71,6 +71,13 @@ Item {
         property: "rodando"
         value: !root.pausado && root.visible
     }
+    // texturas intermediárias no tamanho da tela, não da cena (cena 4K numa tela 1080p)
+    Binding {
+        when: root.pronta && !!root.cena
+        target: root.cena
+        property: "resolucao"
+        value: Math.min(1, loader.escala * (root.Window.window ? root.Window.window.devicePixelRatio : 1))
+    }
     Binding {
         when: root.pronta
         target: root.cena
@@ -85,7 +92,7 @@ Item {
     }
 
     // espectro de áudio só para cenas que usam (barras, pulsar com a música)
-    readonly property bool querAudio: root.pronta && !!root.cena.usaAudio && !root.pausado
+    readonly property bool querAudio: root.pronta && !!root.cena && !!root.cena.usaAudio && !root.pausado
     ServiceRef {
         service: root.querAudio ? Audio.cava : null
     }

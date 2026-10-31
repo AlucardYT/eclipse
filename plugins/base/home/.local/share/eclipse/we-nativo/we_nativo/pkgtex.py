@@ -71,6 +71,19 @@ def decodificar_raw(fmt, w, h, dados):
     raise ValueError(f"formato tex {fmt} desconhecido")
 
 
+def _para_la(im, fmt, fif):
+    if fif != -1:
+        return im
+    if fmt == FMT_RG88:
+        r_, g_, _ = im.convert("RGB").split()
+        return Image.merge("RGBA", (r_, r_, r_, g_))
+    if fmt == FMT_R8:
+        l_ = im.convert("L")
+        w = Image.new("L", im.size, 255)
+        return Image.merge("RGBA", (w, w, w, l_))
+    return im
+
+
 def converter_tex(dados):
     """Devolve lista de (sufixo_ext, bytes) para salvar."""
     r = Leitor(dados)
@@ -128,11 +141,15 @@ def converter_tex(dados):
         if gif:
             saidas.append(("gif", gif))
             if ULTIMA_FOLHA:
-                buf = io.BytesIO(); quadros[0].save(buf, "PNG")
+                buf = io.BytesIO(); _para_la(quadros[0], fmt, fif).save(buf, "PNG")
                 saidas.append(("folha", (json.dumps(ULTIMA_FOLHA).encode(), buf.getvalue())))
     for i, im in enumerate(quadros):
         buf = io.BytesIO(); im.save(buf, "PNG")
         saidas.append(("png" if len(quadros) == 1 else f"{i}.png", buf.getvalue()))
+    # RG88/R8 em imagem/partícula: o WE amostra como luminância+alfa / alfa; efeitos usam o cru
+    if fmt in (FMT_RG88, FMT_R8) and fif == -1 and quadros:
+        buf = io.BytesIO(); _para_la(quadros[0], fmt, fif).save(buf, "PNG")
+        saidas.append(("la", buf.getvalue()))
     return saidas
 
 
@@ -202,7 +219,7 @@ def extrair_projeto(proj_dir, saida_raiz, tex=True):
             if tex and nome.endswith(".tex"):
                 try:
                     for ext, b in converter_tex(dados):
-                        if ext == "folha":
+                        if ext in ("folha", "la"):
                             continue
                         alvo.with_suffix("." + ext).write_bytes(b)
                     stats["tex"] += 1

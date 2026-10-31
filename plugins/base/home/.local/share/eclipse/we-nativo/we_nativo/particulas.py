@@ -40,8 +40,6 @@ def gerar(conv, o):
         d = conv.p.json(filho.get("name", ""))
         if d is not None:
             corpo += gerar_sistema(conv, qid, d, {}, vec(filho.get("scale"), 3, 1.0), vec(filho.get("origin"), 3))
-    if not corpo:
-        return ""
     return f"    Item {{\n        id: {qid}{t}\n{corpo}    }}\n"
 
 
@@ -62,6 +60,10 @@ def gerar_sistema(conv, qid, d, io, ef, of):
         conv.aviso(f"partícula sem textura: {d.get('material')}")
         return ""
     aditivo = passe.get("blending") == "additive"
+    if int(val((passe.get("combos") or {}).get("REFRACT"), 0) or 0):
+        # gotas que refratam o fundo (textura branca + normal map): sem isso viram quadrados
+        conv.aviso("partículas com refração ficam de fora")
+        return ""
 
     ini = {r.get("name"): r for r in d.get("initializer") or []}
     ops = {r.get("name"): r for r in d.get("operator") or []}
@@ -133,7 +135,7 @@ def gerar_sistema(conv, qid, d, io, ef, of):
                 max(0.05, _f(tb.get("timescale"), 1) * 2), 0]
 
     folha = tex.get("folha")
-    url = qstr((folha or tex)["url"])
+    url = qstr(folha["url"] if folha else tex.get("la", tex["url"]))
     quadros = [1, 1, 1, 0]
     if folha:
         quadros = [folha["cols"], folha["rows"], folha["count"], 0 if d.get("animationmode") == "sequence" else folha["fps"] * _f(d.get("sequencemultiplier"), 1.0)]

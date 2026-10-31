@@ -15,7 +15,7 @@ ASSETS = Path.home() / ".local/share/Steam/steamapps/common/wallpaper_engine/ass
 WORKSHOP = Path.home() / ".local/share/Steam/steamapps/workshop/content/431960"
 CACHE = Path.home() / ".cache/eclipse/wenativo"
 RUNTIME = Path(__file__).with_name("runtime")
-VERSAO = 1
+VERSAO = 2
 
 
 def val(x, padrao=None):
@@ -178,7 +178,12 @@ class Conversor:
                     buf = io.BytesIO(); im.save(buf, "PNG"); b = buf.getvalue(); ext = "png"
                 arq = self._arq_tex(nome, ext)
                 (self.out / arq).write_bytes(b)
-                return {"url": arq, "w": im.width, "h": im.height, "tipo": "img"}
+                info = {"url": arq, "w": im.width, "h": im.height, "tipo": "img"}
+                if "la" in por_ext:
+                    arq_la = self._arq_tex(nome + "_la", "png")
+                    (self.out / arq_la).write_bytes(por_ext["la"][0])
+                    info["la"] = arq_la
+                return info
         raise ValueError("sem imagem")
 
     # ------------------------------------------------------------ cena
@@ -208,6 +213,12 @@ class Conversor:
                     corpo.append(q)
             except Exception as e:
                 self.aviso(f"objeto {o.get('name')!r}: {e}")
+                # mantém o id (filhos e scripts podem apontar pra ele)
+                try:
+                    self.scripts_de = lambda *a: None
+                    corpo.append(self.no_vazio(o))
+                finally:
+                    del self.scripts_de
                 if os.environ.get("WENATIVO_DEBUG"):
                     traceback.print_exc()
 
@@ -248,6 +259,8 @@ Item {{
     property real volume: 1
     property bool mudo: false
     property bool rodando: true
+    // escala tela/cena (o Eclipse preenche); texturas intermediárias usam isso
+    property real resolucao: 1
     readonly property real diaHora: {{ const d = new Date(); return (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400; }}
     readonly property bool paralaxe: {"true" if val(g.get("cameraparallax")) else "false"}
     readonly property real paralaxeQtd: {num(val(g.get("cameraparallaxamount"), 0.5))}
@@ -362,8 +375,10 @@ Item {{
     def registrar(self, o, qid):
         self.ids_objeto[o.get("id")] = qid
         nome = o.get("name")
-        if nome and nome not in self.nomes:
+        self.nome_obj = getattr(self, "nome_obj", {})
+        if nome and (nome not in self.nomes or self.nome_obj.get(nome) == o.get("id")):
             self.nomes[nome] = qid
+            self.nome_obj[nome] = o.get("id")
 
     def no_vazio(self, o):
         qid = self.novo_id("o")
@@ -384,21 +399,34 @@ Item {{
         captura = modelo.get("fullscreen") or modelo.get("passthrough") or shader in ("composelayer", "passthrough")
         solido = modelo.get("solidlayer") or shader == "flat"
 
+        tela_cheia = False
         if captura:
-            w, h = self.cw, self.ch
-            # embrulha tudo que já foi desenhado num grupo e captura
+            vis = o.get("visible")
+            tem_efeito = any(val(e.get("visible"), True) for e in (o.get("effects") or []) if isinstance(e, dict))
+            if (vis is False or (isinstance(vis, dict) and not isinstance(vis.get("script"), str) and not val(vis, True))) or not tem_efeito:
+                # camada de composição escondida ou sem efeito: não muda nada na imagem
+                return self.no_vazio(o)
+            # embrulha tudo que já foi desenhado num grupo; a camada copia a região dela
             gid = self.novo_id("g")
             antes = "\n".join(corpo)
             corpo.clear()
             corpo.append(f"    Item {{\n        id: {gid}\n        width: {self.cw}; height: {self.ch}\n{antes}\n    }}\n")
-            base_item = f"ShaderEffectSource {{ id: {qid}_b; anchors.fill: parent; sourceItem: {gid}; hideSource: true; live: true }}"
-            o = dict(o)
-            o.setdefault("origin", f"{self.cw / 2} {self.ch / 2} 0")
-            o["parent"] = None
-            o["scale"] = "1 1 1"
-            o["angles"] = "0 0 0"
-            o["parallaxDepth"] = "0 0"
-            o["alignment"] = "center"
+            tela_cheia = bool(modelo.get("fullscreen")) or tamanho is None
+            if tela_cheia:
+                w, h = self.cw, self.ch
+                base_item = f"ShaderEffectSource {{ id: {qid}_b; anchors.fill: parent; sourceItem: {gid}; hideSource: true; live: true; textureSize: Qt.size(Math.ceil(width * cena.resolucao), Math.ceil(height * cena.resolucao)) }}"
+                o = dict(o)
+                o["origin"] = f"{self.cw / 2} {self.ch / 2} 0"
+                o["parent"] = None
+                o["scale"] = "1 1 1"
+                o["angles"] = "0 0 0"
+                o["parallaxDepth"] = "0 0"
+                o["alignment"] = "center"
+            else:
+                w, h = tamanho
+                base_item = (f"ShaderEffectSource {{ id: {qid}_b; anchors.fill: parent; sourceItem: {gid}; hideSource: false; live: true; "
+                             f"sourceRect: Qt.rect({qid}.ax - {num(w / 2)} * {qid}.asx, cena.height - {qid}.ay - {num(h / 2)} * {qid}.asy, "
+                             f"{num(w)} * {qid}.asx, {num(h)} * {qid}.asy); textureSize: Qt.size(Math.ceil(width * cena.resolucao), Math.ceil(height * cena.resolucao)) }}")
         elif solido:
             w, h = (tamanho or [self.cw, self.ch])
             cor = vec(o.get("color"), 3, 1.0)
@@ -413,9 +441,21 @@ Item {{
                 h = modelo.get("height") or tex["h"]
             else:
                 w, h = tamanho
-            base_item = self.item_textura(qid + "_b", tex, "anchors.fill: parent")
+            base_item = self.item_textura(qid + "_b", dict(tex, url=tex.get("la", tex["url"])), "anchors.fill: parent")
             if modelo.get("puppet"):
-                self.aviso(f"camada {o.get('name')!r}: animação de marionete (puppet) fica parada")
+                mont = self.marionete(modelo["puppet"], tex)
+                if mont:
+                    tex, cx, cy = mont
+                    w, h = tex["w"], tex["h"]
+                    base_item = self.item_textura(qid + "_b", tex, "anchors.fill: parent")
+                    # a imagem montada não fica centrada na origem do modelo
+                    org = vec(o.get("origin"), 3)
+                    esc = vec(o.get("scale"), 3, 1.0)
+                    o = dict(o)
+                    o["origin"] = f"{org[0] + cx * esc[0]} {org[1] + cy * esc[1]} {org[2]}"
+                    self.aviso(f"camada {o.get('name')!r}: marionete montada parada (sem animação)")
+                else:
+                    self.aviso(f"camada {o.get('name')!r}: marionete (puppet) não montou; atlas cru")
 
         t = self.transformacao(o, qid, w, h)
         efeitos, saida = self.efeitos(o, qid, f"{qid}_b", w, h)
@@ -432,22 +472,58 @@ Item {{
         visivel_base = "false" if (efeitos or final) else "true"
         if not efeitos and final:
             # base direto na composição
-            efeitos = f"        ShaderEffectSource {{ id: {qid}_s; anchors.fill: parent; sourceItem: {qid}_b; hideSource: true }}\n"
+            efeitos = f"        ShaderEffectSource {{ id: {qid}_s; anchors.fill: parent; sourceItem: {qid}_b; hideSource: true; textureSize: Qt.size(Math.ceil(width * cena.resolucao), Math.ceil(height * cena.resolucao)) }}\n"
             final = final.replace(f"source: {saida}", f"source: {qid}_s")
         if final:
             efeitos += final
         base = "        " + base_item + "\n"
         if captura:
             base = "        " + base_item.replace("live: true }", "live: true; visible: false }") + "\n"
-        return f"    Item {{\n        id: {qid}{t}\n{base}{efeitos}    }}\n"
+        q = f"    Item {{\n        id: {qid}{t}\n{base}{efeitos}    }}\n"
+        if tela_cheia:
+            # filhos de uma camada de tela cheia usam o espaço da cena (origem 0,0)
+            zid = self.novo_id("z")
+            q += (f"    Item {{ id: {zid}; readonly property var pai: null; readonly property real ar: 0; "
+                  f"readonly property real asx: 1; readonly property real asy: 1; readonly property real ax: 0; "
+                  f"readonly property real ay: 0; readonly property bool avis: {qid}.avis }}\n")
+            self.ids_objeto[o.get("id")] = zid
+        return q
+
+    def marionete(self, rel, tex):
+        """Monta a malha do puppet na pose de repouso → (tex, cx, cy) ou None."""
+        from . import puppet
+        b = self.p.ler(rel)
+        if b is None:
+            return None
+        chave = ("puppet", rel)
+        if chave in self.tex_cache:
+            return self.tex_cache[chave]
+        try:
+            atlas = Image.open(self.out / tex.get("la", tex["url"]))
+            im, cx, cy = puppet.desenhar(b, atlas)
+            arq = self._arq_tex(rel, "png")
+            im.save(self.out / arq)
+            r = ({"url": arq, "w": im.width, "h": im.height, "tipo": "img"}, cx, cy)
+        except Exception as e:
+            self.aviso(f"marionete {rel}: {e}")
+            r = None
+        self.tex_cache[chave] = r
+        return r
 
     def item_textura(self, iid, tex, extra=""):
         url = qstr(tex["url"])
         if tex["tipo"] == "gif":
             return f"AnimatedImage {{ id: {iid}; {extra}; source: {url}; playing: cena.rodando; smooth: true; cache: false }}"
         if tex["tipo"] == "video":
-            return (f"Video {{ id: {iid}; {extra}; source: {url}; loops: MediaPlayer.Infinite; muted: true; autoPlay: true; "
-                    f"fillMode: VideoOutput.Stretch }}")
+            # o VideoOutput para de receber quadros se ficar escondido (hideSource):
+            # a base de vídeo continua visível embaixo dos efeitos
+            self.bases_video = getattr(self, "bases_video", set())
+            self.bases_video.add(iid)
+            return (f"Item {{ id: {iid}; {extra}; "
+                    f"VideoOutput {{ id: {iid}_o; anchors.fill: parent; fillMode: VideoOutput.Stretch }} "
+                    f"MediaPlayer {{ id: {iid}_p; source: {url}; loops: MediaPlayer.Infinite; videoOutput: {iid}_o; "
+                    f"Component.onCompleted: play() }} "
+                    f"Connections {{ target: cena; function onRodandoChanged() {{ cena.rodando ? {iid}_p.play() : {iid}_p.pause(); }} }} }}")
         return f"Image {{ id: {iid}; {extra}; source: {url}; smooth: true; asynchronous: false; mipmap: false }}"
 
     def compor(self, qid, fonte, cor, brilho, aditivo):
@@ -507,7 +583,8 @@ Item {{
                 if cadeia_src is None:
                     cadeia_src = f"{qid}_s{self.n + 1}"
                     self.n += 1
-                    gerado += f"        ShaderEffectSource {{ id: {cadeia_src}; anchors.fill: parent; sourceItem: {cadeia_item}; hideSource: true; visible: false }}\n"
+                    esconder = "false" if cadeia_item in getattr(self, "bases_video", set()) else "true"
+                    gerado += f"        ShaderEffectSource {{ id: {cadeia_src}; anchors.fill: parent; sourceItem: {cadeia_item}; hideSource: {esconder}; visible: false; textureSize: Qt.size(Math.ceil(width * cena.resolucao), Math.ceil(height * cena.resolucao)) }}\n"
                 binds = {}
                 for b in passe.get("bind") or []:
                     nome = b.get("name")
@@ -516,7 +593,8 @@ Item {{
                     elif nome in buffers:
                         binds[int(b["index"])] = buffers[nome]
                     else:
-                        binds[int(b["index"])] = "vazio"
+                        # buffer de realimentação (quadro anterior, ex.: motion blur): usa a entrada atual
+                        binds[int(b["index"])] = cadeia_src
                 if not passe.get("bind"):
                     binds[0] = cadeia_src
                 alvo = passe.get("target")
@@ -531,8 +609,8 @@ Item {{
                     break
                 if alvo:
                     sid = pid + "_t"
-                    tam = f"; textureSize: Qt.size({max(1, int(w / escala))}, {max(1, int(h / escala))})" if escala != 1 else ""
-                    gerado += f"        ShaderEffectSource {{ id: {sid}; anchors.fill: parent; sourceItem: {pid}; hideSource: true; visible: false{tam} }}\n"
+                    tam_rt = f"Qt.size(Math.ceil({num(w / escala)} * cena.resolucao), Math.ceil({num(h / escala)} * cena.resolucao))"
+                    gerado += f"        ShaderEffectSource {{ id: {sid}; anchors.fill: parent; sourceItem: {pid}; hideSource: true; visible: false; textureSize: {tam_rt} }}\n"
                     buffers[alvo] = sid
                 else:
                     cadeia_item, cadeia_src = pid, None
