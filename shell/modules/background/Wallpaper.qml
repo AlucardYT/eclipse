@@ -85,6 +85,8 @@ Item {
     readonly property string nativoCache: Paths.cache + "/wenativo"
     property var _nativoFalhou: ({})
     property int nativoGeracao: 0
+    // sobe junto com VERSAO do we_nativo/converter.py
+    readonly property int nativoVersao: 3
 
     function nativoQuer(info): bool {
         return !!info && info.cena && Wallpapers.weNativo && Wallpapers.wallOpts(info.dir).motor !== "we" && !_nativoFalhou[info.dir];
@@ -96,7 +98,16 @@ Item {
         if (!nativoQuer(info))
             return "";
         const pasta = nativoCache + "/" + info.dir.substring(info.dir.lastIndexOf('/') + 1);
-        return CUtils.fileExists(pasta + "/cena.qml") ? pasta : "";
+        if (!CUtils.fileExists(pasta + "/cena.qml"))
+            return "";
+        // conversão de uma versão antiga do conversor: refaz
+        try {
+            if ((JSON.parse(CUtils.readFile(pasta + "/info.json")).versao || 0) < root.nativoVersao)
+                return "";
+        } catch (e) {
+            return "";
+        }
+        return pasta;
     }
 
     function checkWE(path: string): void {

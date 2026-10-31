@@ -15,7 +15,7 @@ ASSETS = Path.home() / ".local/share/Steam/steamapps/common/wallpaper_engine/ass
 WORKSHOP = Path.home() / ".local/share/Steam/steamapps/workshop/content/431960"
 CACHE = Path.home() / ".cache/eclipse/wenativo"
 RUNTIME = Path(__file__).with_name("runtime")
-VERSAO = 2
+VERSAO = 3
 
 
 def val(x, padrao=None):

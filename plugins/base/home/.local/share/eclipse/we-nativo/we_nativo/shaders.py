@@ -236,10 +236,15 @@ def traduzir(vert_src, frag_src, defines):
 
     attrs = ""
     init_attr = ""
+    clip = not re.search(r"\bg_ModelViewProjectionMatrix\b", cv)
     for n, (t, _) in dv["attribute"].items():
         attrs += f"{t} {n};\n"
         if n == "a_Position":
-            init_attr += f"    {n} = {t}(qt_Vertex.xyz);\n" if t == "vec3" else f"    {n} = qt_Vertex;\n"
+            if clip:
+                # o shader escreve a_Position direto em gl_Position (quad em espaço de recorte)
+                init_attr += f"    {n} = {t}(vec3(qt_MultiTexCoord0.x * 2.0 - 1.0, 1.0 - qt_MultiTexCoord0.y * 2.0, 0.0){', 1.0' if t == 'vec4' else ''});\n"
+            else:
+                init_attr += f"    {n} = {t}(qt_Vertex.xyz);\n" if t == "vec3" else f"    {n} = qt_Vertex;\n"
         elif n == "a_TexCoord":
             init_attr += f"    {n} = {t}(qt_MultiTexCoord0{', 0.0, 0.0' if t == 'vec4' else ', 0.0' if t == 'vec3' else ''});\n"
         else:
@@ -249,7 +254,8 @@ def traduzir(vert_src, frag_src, defines):
             "layout(location = 0) in vec4 qt_Vertex;\nlayout(location = 1) in vec2 qt_MultiTexCoord0;\n" +
             decl_io["out"] + glob_var + bloco + samp + globais_arr + attrs +
             "out gl_PerVertex { vec4 gl_Position; };\n" + cv +
-            "\nvoid main() {\n" + init_arr + init_attr + "    we_main();\n" + sai_v + "}\n")
+            "\nvoid main() {\n" + init_arr + init_attr + "    we_main();\n" +
+            ("    gl_Position = qt_Matrix * qt_Vertex;\n" if clip else "") + sai_v + "}\n")
 
     cf = re.sub(r"\bvoid\s+main\s*\(\s*(void)?\s*\)", "void we_main()", cf)
     cf = re.sub(r"\bgl_FragColor\b", "we_FragColor", cf)
