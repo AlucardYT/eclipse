@@ -385,6 +385,8 @@ Searcher {
     readonly property real weGain: Math.pow(weVolume, 3)
     property alias weAutomute: weAdapter.automute
     property alias weFps: weAdapter.fps
+    // cenas do WE convertidas para QML (eclipse-we-nativo) em vez do linux-wallpaperengine
+    property alias weNativo: weAdapter.nativo
 
     // Ajustes por wallpaper do app Wallpaper Engine (per-wallpaper.json):
     // { "<pasta do projeto WE ou arquivo local>": { fps, speed, video } }
@@ -441,6 +443,7 @@ Searcher {
             property bool automute: false
             // limite de FPS do linux-wallpaperengine (o padrão dele é 30)
             property int fps: 90
+            property bool nativo: true
         }
     }
 

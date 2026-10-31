@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Eclipse
 import Eclipse.Config
 import QtQuick.Effects
@@ -42,12 +43,13 @@ Item {
         let info = null;
         const projJson = dir + "/project.json";
         if (CUtils.fileExists(projJson)) {
-            info = { dir: dir, video: "" };
+            info = { dir: dir, video: "", cena: false };
             try {
                 const json = JSON.parse(CUtils.readFile(projJson));
                 const file = json.file ? dir + "/" + json.file : "";
                 if (String(json.type || "").toLowerCase() === "video" && file && CUtils.fileExists(file))
                     info.video = file;
+                info.cena = String(json.type || "").toLowerCase() === "scene";
             } catch (e) {
                 console.warn("Wallpaper: project.json inválido:", projJson, e);
             }
@@ -77,14 +79,75 @@ Item {
         return "";
     }
 
+    // Cena nativa: a cena do WE convertida em QML (eclipse-we-nativo) roda dentro do shell.
+    // Sem conversão ainda → converte em segundo plano (a capa cobre); se a conversão falhar
+    // ou o wallpaper estiver marcado com motor "we", cai no linux-wallpaperengine.
+    readonly property string nativoCache: Paths.cache + "/wenativo"
+    property var _nativoFalhou: ({})
+    property int nativoGeracao: 0
+
+    function nativoQuer(info): bool {
+        return !!info && info.cena && Wallpapers.weNativo && Wallpapers.wallOpts(info.dir).motor !== "we" && !_nativoFalhou[info.dir];
+    }
+
+    function nativoPasta(path: string): string {
+        nativoGeracao; // reavalia depois de converter
+        const info = weProject(path);
+        if (!nativoQuer(info))
+            return "";
+        const pasta = nativoCache + "/" + info.dir.substring(info.dir.lastIndexOf('/') + 1);
+        return CUtils.fileExists(pasta + "/cena.qml") ? pasta : "";
+    }
+
     function checkWE(path: string): void {
         const info = weProject(path);
         if (info && !info.video) {
             weDir = info.dir;
-            weActive = true;
+            if (nativoQuer(info)) {
+                weActive = false;
+                if (nativoPasta(path) === "" && !conversor.running) {
+                    conversor.dir = info.dir;
+                    conversor.running = true;
+                }
+            } else {
+                weActive = true;
+            }
         } else {
             weActive = false;
         }
+    }
+
+    Process {
+        id: conversor
+        property string dir: ""
+        command: ["eclipse-we-nativo", dir]
+        stdout: StdioCollector {}
+        stderr: StdioCollector {}
+        onExited: code => {
+            const pasta = root.nativoCache + "/" + dir.substring(dir.lastIndexOf('/') + 1);
+            if (code !== 0 || !CUtils.fileExists(pasta + "/cena.qml")) {
+                console.warn("Wallpaper: conversão nativa falhou, usando linux-wallpaperengine:", dir, stderr.text);
+                const f = root._nativoFalhou;
+                f[dir] = true;
+                root._nativoFalhou = f;
+            }
+            root.nativoGeracao++;
+            if (root.weDir === dir) {
+                root.checkWE(root.source);
+                root.settledSource = "";
+                root.applySourceChange();
+            }
+        }
+    }
+
+    // A cena nativa não conseguiu carregar (QML/shader): marca e volta pro WE
+    function nativoErro(dir: string): void {
+        const f = _nativoFalhou;
+        f[dir] = true;
+        _nativoFalhou = f;
+        nativoGeracao++;
+        if (weDir === dir)
+            checkWE(source);
     }
 
     readonly property string currentSchemeName: (Colours.showPreview ? Colours["previewScheme"] : Colours.scheme) || ""
@@ -156,6 +219,7 @@ Item {
         }
 
         nextLayer.videoPath = weVideoFor(settledSource);
+        nextLayer.cenaPath = nativoPasta(settledSource);
         nextLayer.coverPath = weCoverFor(settledSource);
         nextLayer.path = settledSource;
         nextLayer.state = "active";
@@ -167,6 +231,7 @@ Item {
             checkWE(source);
             settledSource = source;
             one.videoPath = weVideoFor(settledSource);
+            one.cenaPath = nativoPasta(settledSource);
             one.coverPath = weCoverFor(settledSource);
             one.path = settledSource;
             one.state = "active";
@@ -200,6 +265,8 @@ Item {
         // Vídeo de um projeto do Wallpaper Engine; `path` continua sendo a preview dele
         property string videoPath: ""
         property string coverPath: ""
+        // cena do WE convertida (CenaNativa)
+        property string cenaPath: ""
         state: "inactive"
 
         readonly property bool isWeVideo: videoPath !== ""
@@ -389,7 +456,7 @@ Item {
             }
         }
         
-        readonly property bool hasReadyContent: thumbImg.status === Image.Ready || isPlayerPlaying || gifImg.status === Image.Ready
+        readonly property bool hasReadyContent: thumbImg.status === Image.Ready || isPlayerPlaying || gifImg.status === Image.Ready || (cenaLoader.item !== null && cenaLoader.item.pronta)
         readonly property bool needsMask: useMask && img.z === 1 && hasReadyContent && img.maskRadius < (img.maxRadius - 1.5) && !!maskLoader.item
 
         Component.onCompleted: maskRadius = maxRadius
@@ -476,6 +543,24 @@ Item {
                 onStatusChanged: {
                     if (status === Image.Ready && !img.isGif && img.verifiedPath === root.settledSource && (!img.isVideo || img.isWeVideo))
                         root.current = img;
+                }
+            }
+
+            Loader {
+                id: cenaLoader
+                anchors.fill: parent
+                active: img.cenaPath !== "" && img.renderActive
+                opacity: item && item.pronta ? 1 : 0
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 450
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                sourceComponent: CenaNativa {
+                    pasta: img.cenaPath
+                    pausado: img.shouldPause || img.state !== "active"
+                    onFalhouChanged: if (falhou) root.nativoErro(root.weProject(img.path)?.dir ?? "")
                 }
             }
 

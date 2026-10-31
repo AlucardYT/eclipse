@@ -1,0 +1,5 @@
+#!/bin/sh
+# Converte cenas do Wallpaper Engine para QML nativo do Eclipse (~/.cache/eclipse/wenativo/<id>).
+# Uso: eclipse-we-nativo <pasta-do-projeto|id> [...] [--forcar]   (sem argumentos: todas)
+D="${XDG_DATA_HOME:-$HOME/.local/share}/eclipse/we-nativo"
+PYTHONPATH="$D${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m we_nativo.converter "$@"

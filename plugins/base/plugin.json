@@ -12,6 +12,7 @@
     "github-cli",
     "libadwaita",
     "python-gobject",
+    "python-lz4",
     "python-numpy",
     "python-pillow",
     "wtype"
@@ -30,7 +31,9 @@
     ".local/bin/eclipse-we-capas",
     ".local/share/applications/eclipse-nexus.desktop",
     ".local/bin/eclipse-central",
-    ".local/share/applications/eclipse-central.desktop"
+    ".local/share/applications/eclipse-central.desktop",
+    ".local/bin/eclipse-we-nativo",
+    ".local/share/eclipse/we-nativo"
   ],
   "etc": [],
   "shell": [],
