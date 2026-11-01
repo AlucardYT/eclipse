@@ -24,7 +24,7 @@ Singleton {
     property bool hovered
 
     // preferências (guardadas em osk.json)
-    property string mode: "sempre" // sempre | controle | nunca
+    property string mode: "nunca" // sempre | controle | nunca
     property bool pinned
     property string lang: "pt" // dicionário das sugestões: pt | en (independe do idioma do shell)
     property var userWords: ({})
@@ -391,6 +391,9 @@ Singleton {
         case "View":
             layer = layer ? 0 : 1;
             break;
+        case "LS":
+            hide();
+            break;
         case "RS":
             offsetX = 0;
             offsetY = 0;
@@ -583,7 +586,7 @@ Singleton {
         onLoaded: {
             try {
                 const s = JSON.parse(text());
-                root.mode = s.mode ?? "sempre";
+                root.mode = s.mode ?? "nunca";
                 root.pinned = s.pinned ?? false;
                 root.lang = s.lang === "en" ? "en" : "pt";
                 root.offsetX = s.x ?? 0;
