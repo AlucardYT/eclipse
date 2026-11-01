@@ -18,6 +18,8 @@ depends=(
     # CLI
     'python' 'python-pillow' 'python-materialyoucolor' 'libnotify' 'swappy' 'grim'
     'dart-sass' 'wl-clipboard' 'slurp' 'gpu-screen-recorder' 'dconf' 'cliphist' 'fuzzel'
+    # teclado virtual (eclipse-osk)
+    'wayland' 'libxkbcommon' 'wtype'
 )
 makedepends=('git' 'cmake' 'ninja' 'qt6-shadertools' 'python-build' 'python-installer' 'python-hatchling')
 

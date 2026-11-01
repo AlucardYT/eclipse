@@ -48,6 +48,8 @@ hl.layer_rule({ match = { namespace = "quickshell:background" }, no_anim = true 
 hl.bind("SUPER + Slash", hl.dsp.global("eclipse:cheatsheet"), { description = "Shell: Mostrar atalhos e comandos" })
 -- No ABNT2 a tecla onde fica o / do teclado americano é o ;  (sem descrição pra não repetir no cheatsheet)
 hl.bind("SUPER + semicolon", hl.dsp.global("eclipse:cheatsheet"))
+hl.bind("SUPER + CTRL + Slash", hl.dsp.global("eclipse:tecladoVirtual"), { description = "Shell: Teclado virtual" })
+hl.bind("SUPER + CTRL + semicolon", hl.dsp.global("eclipse:tecladoVirtual"))
 
 -- Visão das workspaces em tela cheia (portada do op-caelestia-shell)
 hl.bind("SUPER + TAB", hl.dsp.global("eclipse:overview"), { description = "Shell: Visão das workspaces" })

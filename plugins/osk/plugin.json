@@ -1,0 +1,20 @@
+{
+  "nome": "Teclado virtual",
+  "descricao": "Teclado na tela estilo end-4 (Super + Ctrl + /): abre sozinho em campos de texto, funciona com o controle e sugere palavras",
+  "tipo": "shell",
+  "padrao": true,
+  "obrigatorio": false,
+  "deps": [
+    "base"
+  ],
+  "pacotes": [
+    "wtype"
+  ],
+  "servicos": [],
+  "home": [],
+  "etc": [],
+  "shell": [
+    "osk"
+  ],
+  "extra": "eclipse-osk (C, em osk/) vem no pacote eclipse-git; para testar sem o pacote: make -C osk install (vai pra ~/.local/bin). Controle: controle-xbox manda os botões pro $XDG_RUNTIME_DIR/eclipse-osk.sock"
+}

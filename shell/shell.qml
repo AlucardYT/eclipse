@@ -24,6 +24,7 @@ import qs.modules.emojikb
 import qs.modules.cheatsheet
 import qs.modules.end4 as End4
 import qs.modules.painel as PainelMod
+import qs.modules.osk as OskMod
 import Quickshell.Services.SystemTray
 
 ShellRoot {
@@ -53,6 +54,10 @@ ShellRoot {
     LazyLoader {
         active: Plugins.ativo("painel")
         PainelMod.PainelRoot {} // painel de jogo (Super + G); fechado = nada carregado
+    }
+    LazyLoader {
+        active: Plugins.ativo("osk")
+        OskMod.OskWindow {} // teclado virtual (Super + Ctrl + /); fechado = nada carregado
     }
 
     Drawers {}
@@ -88,5 +93,6 @@ ShellRoot {
     // depois de criado só vale ao reiniciar o shell
     property var _emojiKbInit: Plugins.ativo("emojikb") ? EmojiKb : null // atalho Super+. e o IPC
     property var _cheatsheetInit: Plugins.ativo("cheatsheet") ? Cheatsheet : null // atalho Super+/ e o IPC
+    property var _oskInit: Plugins.ativo("osk") ? OskMod.Osk : null // atalho Super+Ctrl+/, IPC e o eclipse-osk
     property var _painelInit: Plugins.ativo("painel") ? PainelMod.Painel : null // atalho Super+G e o IPC
 }
