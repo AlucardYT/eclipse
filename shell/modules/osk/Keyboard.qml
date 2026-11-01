@@ -62,7 +62,7 @@ Item {
                 SideButton {
                     icon: Osk.mode === "sempre" ? "text_select_start" : Osk.mode === "controle" ? "sports_esports" : "do_not_touch"
                     active: Osk.mode !== "nunca"
-                    tip: Osk.mode === "sempre" ? Tr.tr("Abre sozinho em campos de texto") : Osk.mode === "controle" ? Tr.tr("Abre sozinho só se o controle foi usado") : Tr.tr("Só abre pelo atalho (Super+Ctrl+/ ou LS no controle)")
+                    tip: Osk.mode === "sempre" ? Tr.tr("Abre sozinho em campos de texto") : Osk.mode === "controle" ? Tr.tr("Abre sozinho só se o controle foi usado") : Tr.tr("Só abre pelo atalho (Super+Ctrl+/ ou RS 2× no controle)")
                     onClicked: Osk.mode = Osk.mode === "sempre" ? "controle" : Osk.mode === "controle" ? "nunca" : "sempre"
                 }
 
@@ -154,7 +154,7 @@ Item {
                     spacing: Tokens.spacing.medium
 
                     Repeater {
-                        model: [["A", Tr.tr("tecla")], ["B", "⌫"], ["X", Tr.tr("espaço")], ["Y", "⇧"], ["LB RB", Tr.tr("cursor")], ["Menu", "↵"], ["View", "?123"], ["RS", Tr.tr("mover")], ["LS", Tr.tr("fechar")]]
+                        model: [["A", Tr.tr("tecla")], ["B", "⌫"], ["X", Tr.tr("espaço")], ["Y", "⇧"], ["LB RB", Tr.tr("cursor")], ["Menu", "↵"], ["View", "?123"], ["RS", Tr.tr("mover")], ["RS 2×", Tr.tr("fechar")]]
 
                         Row {
                             id: hintItem
