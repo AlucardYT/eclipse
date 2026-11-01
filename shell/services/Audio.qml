@@ -140,7 +140,10 @@ Singleton {
             themeSounds = {};
             return;
         }
+        // comando montado aqui: a binding do command pode ainda ter o tema antigo
+        // quando este handler roda
         themeResolver.running = false;
+        themeResolver.command = ["python3", soundsScript, "resolver", soundTheme];
         themeResolver.running = true;
     }
 
@@ -290,7 +293,6 @@ Singleton {
     Process {
         id: themeResolver
 
-        command: ["python3", root.soundsScript, "resolver", root.soundTheme]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
@@ -315,6 +317,15 @@ Singleton {
     IpcHandler {
         function cycleOutput(): void {
             root.cycleNextAudioOutput();
+        }
+
+        // tema de sons: "tema N" (N = eventos encontrados) e prévia de um evento
+        function soundTheme(): string {
+            return `${root.soundTheme || "-"} ${Object.keys(root.themeSounds).length}`;
+        }
+
+        function preview(event: string): void {
+            root.previewSound(event);
         }
 
         target: "audio"
