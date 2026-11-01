@@ -560,7 +560,10 @@ Singleton {
             lang: lang,
             x: Math.round(offsetX),
             y: Math.round(offsetY),
-            words: Object.fromEntries(entries)
+            words: entries.reduce((o, e) => {
+                o[e[0]] = e[1];
+                return o;
+            }, {})
         }));
     }
 
