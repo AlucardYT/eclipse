@@ -167,7 +167,7 @@ Singleton {
     }
 
     function playNotification(): void {
-        if (!GlobalConfig.audio.sounds.enabled)
+        if (!GlobalConfig.audio.sounds.enabled || !ShellExtras.notifSound)
             return;
         const p = themeSounds["message-new-instant"];
         if (p)

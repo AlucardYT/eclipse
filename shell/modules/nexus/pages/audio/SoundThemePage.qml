@@ -165,6 +165,52 @@ PageBase {
         }
 
         SectionHeader {
+            text: Tr.tr("Sons ligados")
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            Layout.leftMargin: Tokens.padding.small
+            Layout.bottomMargin: Tokens.spacing.medium
+            text: Tr.tr("Desligue os sons que você não quer ouvir")
+            color: Colours.palette.m3outline
+            font: Tokens.font.body.small
+            wrapMode: Text.WordWrap
+        }
+
+        ToggleRow {
+            first: true
+            text: Tr.tr("Notificações")
+            checked: ShellExtras.notifSound
+            onToggled: ShellExtras.notifSound = checked
+        }
+
+        Repeater {
+            model: [
+                { key: "effectTick", label: Tr.tr("Volume e botões") },
+                { key: "cameraClick", label: Tr.tr("Print") },
+                { key: "screenRecord", label: Tr.tr("Gravação de tela") },
+                { key: "lock", label: Tr.tr("Bloquear") },
+                { key: "unlock", label: Tr.tr("Desbloquear") },
+                { key: "chargingStarted", label: Tr.tr("Tomada") },
+                { key: "lowBattery", label: Tr.tr("Bateria fraca") }
+            ]
+
+            ToggleRow {
+                required property var modelData
+                required property int index
+
+                last: index === 6
+                text: modelData.label
+                checked: GlobalConfig.audio.sounds[modelData.key]
+                onToggled: {
+                    GlobalConfig.audio.sounds[modelData.key] = checked;
+                    GlobalConfig.save();
+                }
+            }
+        }
+
+        SectionHeader {
             text: Tr.tr("Editar tema calmo")
         }
 

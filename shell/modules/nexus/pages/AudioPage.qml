@@ -151,6 +151,14 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
+            text: Tr.tr("Notificações")
+            checked: ShellExtras.notifSound
+            enabled: GlobalConfig.audio.sounds.enabled
+            onToggled: ShellExtras.notifSound = checked
+        }
+
+        ToggleRow {
+            Layout.fillWidth: true
             text: Tr.tr("Clique de câmera")
             checked: GlobalConfig.audio.sounds.cameraClick
             enabled: GlobalConfig.audio.sounds.enabled

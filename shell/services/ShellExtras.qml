@@ -60,6 +60,8 @@ Singleton {
     // /usr/share/sounds; vazio = sons padrão do Eclipse. soundGen = parâmetros do gerador
     property alias soundTheme: adapter.soundTheme
     property alias soundGen: adapter.soundGen
+    // Som das notificações (os outros sons têm toggle no GlobalConfig.audio.sounds)
+    property alias notifSound: adapter.notifSound
     // Clima: previsão por hora começa recolhida
     // Não salvo: segura o wallpaper escondido no começo da sessão até o Lock decidir
     // se é o primeiro boot, pra ele não aparecer antes da intro
@@ -119,6 +121,7 @@ Singleton {
             property var launcherTabOrder: []
             property var launcherTabsHidden: []
             property string soundTheme: ""
+            property bool notifSound: true
             property var soundGen: ({ estilo: "gota", tom: -7, eco: 0.4, cauda: 0.6, volume: 1.0, ritmo: 1.0 })
         }
     }
