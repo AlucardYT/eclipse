@@ -366,11 +366,15 @@ Singleton {
             flashType("shift");
             pressShift();
             break;
+        // LB/RB andam com o cursor no texto (uma letra pra trás/pra frente)
         case "LB":
+        case "RB":
+            flashType(b === "LB" ? "left" : "right");
+            press({ t: b === "LB" ? "left" : "right" });
+            break;
         case "Esquerda":
             moveSel(-1, 0);
             break;
-        case "RB":
         case "Direita":
             moveSel(1, 0);
             break;

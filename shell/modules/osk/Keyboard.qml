@@ -154,7 +154,7 @@ Item {
                     spacing: Tokens.spacing.medium
 
                     Repeater {
-                        model: [["A", Tr.tr("tecla")], ["B", "⌫"], ["X", Tr.tr("espaço")], ["Y", "⇧"], ["LB RB", Tr.tr("letra")], ["Menu", "↵"], ["View", "?123"], ["RS", Tr.tr("mover (clique: centro)")]]
+                        model: [["A", Tr.tr("tecla")], ["B", "⌫"], ["X", Tr.tr("espaço")], ["Y", "⇧"], ["LB RB", Tr.tr("cursor")], ["Menu", "↵"], ["View", "?123"], ["RS", Tr.tr("mover (clique: centro)")]]
 
                         Row {
                             id: hintItem
