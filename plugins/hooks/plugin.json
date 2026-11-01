@@ -1,6 +1,6 @@
 {
   "nome": "Hooks de cor",
-  "descricao": "Hooks de cor: foot, MangoHud, Spotify, Prism, starship, fastfetch, cursor, Discord (system24)",
+  "descricao": "Hooks de cor: foot, MangoHud, Spotify, Prism, starship, fastfetch, cursor, Discord (system24), tema do Claude Code",
   "tipo": "sistema",
   "padrao": true,
   "obrigatorio": false,
