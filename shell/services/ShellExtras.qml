@@ -56,6 +56,10 @@ Singleton {
     property alias launcherTabNames: adapter.launcherTabNames
     property alias launcherTabOrder: adapter.launcherTabOrder
     property alias launcherTabsHidden: adapter.launcherTabsHidden
+    // Tema de sons (Nexus › Áudio › Tema de sons): pasta em ~/.local/share/sounds ou
+    // /usr/share/sounds; vazio = sons padrão do Eclipse. soundGen = parâmetros do gerador
+    property alias soundTheme: adapter.soundTheme
+    property alias soundGen: adapter.soundGen
     // Clima: previsão por hora começa recolhida
     // Não salvo: segura o wallpaper escondido no começo da sessão até o Lock decidir
     // se é o primeiro boot, pra ele não aparecer antes da intro
@@ -114,6 +118,8 @@ Singleton {
             property bool launcherTabNames: true
             property var launcherTabOrder: []
             property var launcherTabsHidden: []
+            property string soundTheme: ""
+            property var soundGen: ({ estilo: "gota", tom: -7, eco: 0.4, cauda: 0.6, volume: 1.0, ritmo: 1.0 })
         }
     }
 }

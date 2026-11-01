@@ -127,36 +127,73 @@ Singleton {
         return stream.properties["application.name"] || stream.description || stream.name || Tr.trCtx("App desconhecido", "unknown application audio stream");
     }
 
-    function playSound(sfx: SoundEffect, setting: bool): void {
+    // ---- Tema de sons (ShellExtras.soundTheme) ----
+    // Evento do tema -> arquivo; vazio = usa os sons embutidos (SoundEffect)
+    readonly property string soundsScript: `${Quickshell.shellDir}/assets/scripts/sons.py`
+    readonly property string soundTheme: ShellExtras.soundTheme
+    property var themeSounds: ({})
+
+    onSoundThemeChanged: reloadSoundTheme()
+
+    function reloadSoundTheme(): void {
+        if (!soundTheme) {
+            themeSounds = {};
+            return;
+        }
+        themeResolver.running = false;
+        themeResolver.running = true;
+    }
+
+    // Toca o arquivo do tema com o pw-play (o SoundEffect só abre WAV)
+    function playFile(path: string, vol: real): void {
+        Quickshell.execDetached(["pw-play", "--volume", String(Math.max(0, vol)), path]);
+    }
+
+    // Prévia de um evento de um tema qualquer (Nexus), sem olhar os toggles
+    function previewSound(event: string): void {
+        const p = themeSounds[event];
+        if (p)
+            playFile(p, GlobalConfig.audio.sounds.sfxVolume);
+    }
+
+    function playSound(sfx: SoundEffect, setting: bool, event: string): void {
         if (!GlobalConfig.audio.sounds.enabled || !setting)
             return;
-        sfx.play();
+        const p = event ? themeSounds[event] : "";
+        if (p)
+            playFile(p, GlobalConfig.audio.sounds.sfxVolume);
+        else
+            sfx.play();
     }
 
     function playNotification(): void {
-        if (GlobalConfig.audio.sounds.enabled) {
+        if (!GlobalConfig.audio.sounds.enabled)
+            return;
+        const p = themeSounds["message-new-instant"];
+        if (p)
+            playFile(p, GlobalConfig.audio.sounds.notificationVolume);
+        else
             notificationSound.play();
-        }
     }
 
     function playCameraClick(): void {
-        playSound(sfxCameraClick, GlobalConfig.audio.sounds.cameraClick);
+        playSound(sfxCameraClick, GlobalConfig.audio.sounds.cameraClick, "screen-capture");
     }
 
     function playChargingStarted(): void {
-        playSound(sfxChargingStarted, GlobalConfig.audio.sounds.chargingStarted);
+        playSound(sfxChargingStarted, GlobalConfig.audio.sounds.chargingStarted, "power-plug");
     }
 
     function playEffectTick(): void {
-        playSound(sfxEffectTick, GlobalConfig.audio.sounds.effectTick);
+        playSound(sfxEffectTick, GlobalConfig.audio.sounds.effectTick, "audio-volume-change");
     }
 
     function playLock(): void {
-        playSound(sfxLock, GlobalConfig.audio.sounds.lock);
+        playSound(sfxLock, GlobalConfig.audio.sounds.lock, "desktop-screen-lock");
     }
 
     function playUnlock(): void {
-        playSound(sfxUnlock, GlobalConfig.audio.sounds.unlock);
+        playSound(sfxUnlock, GlobalConfig.audio.sounds.unlock, "desktop-login");
     }
 
     // Sons do primeiro boot (independem dos toggles de som do eclipse)
@@ -171,15 +208,15 @@ Singleton {
     }
 
     function playLowBattery(): void {
-        playSound(sfxLowBattery, GlobalConfig.audio.sounds.lowBattery);
+        playSound(sfxLowBattery, GlobalConfig.audio.sounds.lowBattery, "battery-low");
     }
 
     function playVideoRecord(): void {
-        playSound(sfxVideoRecord, GlobalConfig.audio.sounds.screenRecord);
+        playSound(sfxVideoRecord, GlobalConfig.audio.sounds.screenRecord, "screen-record-start");
     }
 
     function playVideoStop(): void {
-        playSound(sfxVideoStop, GlobalConfig.audio.sounds.screenRecord);
+        playSound(sfxVideoStop, GlobalConfig.audio.sounds.screenRecord, "screen-record-stop");
     }
 
     function refreshNodes(): void {
@@ -231,6 +268,7 @@ Singleton {
     // lazily-loaded singleton is created, so onValuesChanged would never fire.
     Component.onCompleted: {
         refreshNodes();
+        reloadSoundTheme();
         previousSinkName = sink?.description || sink?.name || Tr.trCtx("Dispositivo desconhecido", "unknown audio device");
         previousSourceName = source?.description || source?.name || Tr.trCtx("Dispositivo desconhecido", "unknown audio device");
     }
@@ -247,6 +285,21 @@ Singleton {
     // momentarily lag behind the default node.
     PwObjectTracker {
         objects: [root.sink, root.source, ...root.sinks, ...root.sources, ...root.streams].filter(n => n)
+    }
+
+    Process {
+        id: themeResolver
+
+        command: ["python3", root.soundsScript, "resolver", root.soundTheme]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.themeSounds = root.soundTheme ? JSON.parse(text) : {};
+                } catch (e) {
+                    root.themeSounds = {};
+                }
+            }
+        }
     }
 
     CavaProvider {

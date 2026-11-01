@@ -119,6 +119,14 @@ PageBase {
             onToggled: GlobalConfig.audio.sounds.enabled = checked
         }
 
+        NavRow {
+            Layout.fillWidth: true
+            icon: "library_music"
+            text: Tr.tr("Tema de sons")
+            subtext: ShellExtras.soundTheme || Tr.tr("Padrão do Eclipse")
+            onClicked: root.nState.openSubPage(2)
+        }
+
         SliderRow {
             Layout.fillWidth: true
             icon: "volume_up"

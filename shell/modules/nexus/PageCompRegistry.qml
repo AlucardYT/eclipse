@@ -147,6 +147,9 @@ QtObject {
                 Component {
                     AppVolumes {}
                 }
+                Component {
+                    SoundThemePage {}
+                }
             }
         },
 
