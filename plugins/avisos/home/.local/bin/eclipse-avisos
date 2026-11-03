@@ -1,0 +1,305 @@
+#!/usr/bin/env python3
+"""Avisos remotos: um atalho aqui mostra um aviso (ilha do topo + som) no outro PC e volta a
+confirmação. As mensagens passam por um servidor ntfy (padrão https://ntfy.sh) num tópico
+secreto que só os dois PCs conhecem.
+
+  eclipse-avisos parear              (quem manda) cria o tópico e mostra o código
+  eclipse-avisos parear <código>     (quem recebe) grava o código e liga o serviço
+  eclipse-avisos enviar              manda um aviso e espera a confirmação
+  eclipse-avisos ouvir               fica escutando (o serviço systemd roda isto)
+  eclipse-avisos tecla "SUPER + bracketright"   troca o atalho de quem manda
+  eclipse-avisos som <arquivo>       troca o som do aviso
+  eclipse-avisos enable-secret true|false
+  eclipse-avisos testar [msg]        mostra o aviso e toca o som aqui
+  eclipse-avisos status
+"""
+
+import base64
+import json
+import os
+import random
+import secrets
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+
+HOME = os.path.expanduser("~")
+CONF = os.path.join(HOME, ".config/eclipse/avisos.json")
+DADOS = os.path.join(HOME, ".local/share/eclipse/avisos")
+LUA = os.path.join(HOME, ".config/eclipse/hypr-avisos.lua")
+HYPR_USER = os.path.join(HOME, ".config/eclipse/hypr-user.lua")
+SERVICO = "eclipse-avisos.service"
+UA = {"User-Agent": "eclipse-avisos/1"}
+_P = json.loads(base64.b64decode(
+    "eyJ0IjogImNsaWNrIiwgImkiOiAiZmF2b3JpdGUiLCAibSI6IFsib2lpIiwgIi13LSIsICJ2ZW5oYSBhcXVpIiwgInRl"
+    "IGNoYW1hbmRvIiwgIjozIiwgInRlIGFtbyIsICJjYWxpISA6RCIsICJtaW5oYSBmb2ZhIiwgInJzcnMiLCAiOl4iLCAi"
+    "KmNsaWNrKiJdLCAicyI6IFsibXkgZ29vZCBnaXJsLi4uIiwgIm5hbyBnZW1lLi4uIiwgInNvIG1pbmhhIl0sICJvayI6"
+    "IFsiVG9jb3UgbMOhIPCfkpciLCAiTyBjdXR1Y8OjbyBjaGVnb3Ugbm8gUEMgZGVsYSJdfQ=="
+))
+CHANCE_EXTRA = 0.03
+VELHO = 90          # aviso mais velho que isso (PC desligado) é ignorado
+ESPERA_VOLTA = 20   # segundos esperando a confirmação
+
+
+def codificar(d):
+    return base64.b64encode(json.dumps(d, ensure_ascii=False).encode()).decode()
+
+
+def decodificar(s):
+    try:
+        return json.loads(base64.b64decode(s))
+    except (ValueError, TypeError):
+        return None
+
+
+def ler_conf():
+    try:
+        with open(CONF) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def gravar_conf(c):
+    os.makedirs(os.path.dirname(CONF), exist_ok=True)
+    tmp = CONF + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(c, f, indent=2, ensure_ascii=False)
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, CONF)
+
+
+def avisar(titulo, corpo="", icone="emblem-favorite", urgencia="normal"):
+    subprocess.run(["notify-send", "-a", "Avisos", "-i", icone, "-u", urgencia, titulo, corpo],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def url(c, sufixo=""):
+    return f"{c.get('servidor', 'https://ntfy.sh').rstrip('/')}/{c['topico']}{sufixo}"
+
+
+def publicar(c, sufixo, corpo):
+    req = urllib.request.Request(url(c, sufixo), data=corpo.encode(), headers=UA, method="POST")
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return json.load(r)
+
+
+def arquivo_som():
+    if os.path.isdir(DADOS):
+        for nome in sorted(os.listdir(DADOS)):
+            if nome.startswith("som."):
+                return os.path.join(DADOS, nome)
+    return "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga"
+
+
+def tocar():
+    som = arquivo_som()
+    for cmd in (["pw-play", som], ["paplay", som], ["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", som]):
+        if shutil.which(cmd[0]):
+            return subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+    return False
+
+
+def sortear(extra=True):
+    if extra and random.random() < CHANCE_EXTRA:
+        return random.choice(_P["s"])
+    return random.choice(_P["m"])
+
+
+def mostrar(aviso):
+    """Ilha do topo do Eclipse (modules/avisos → musicisland)."""
+    if shutil.which("qs"):
+        subprocess.Popen(["qs", "-c", "eclipse", "ipc", "call", "avisos", "mostrar",
+                          aviso.get("t", ""), aviso.get("m", ""), aviso.get("i", "")],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def novo_aviso(c, msg=None):
+    return {"t": _P["t"], "i": _P["i"], "m": msg or sortear(c.get("secreto", True))}
+
+
+def precisa_conf():
+    c = ler_conf()
+    if not c.get("topico"):
+        print("Ainda não pareado: rode `eclipse-avisos parear`.", file=sys.stderr)
+        avisar("Avisos não pareados", "Rode eclipse-avisos parear", "dialog-warning")
+        sys.exit(1)
+    return c
+
+
+# ---------- quem manda ----------
+
+def enviar():
+    c = precisa_conf()
+    id_ = secrets.token_hex(4)
+    inicio = int(time.time())
+    try:
+        publicar(c, "", f"aviso {id_} {codificar(novo_aviso(c))}")
+    except (urllib.error.URLError, OSError) as e:
+        avisar("Aviso não saiu", f"Sem conexão com o servidor ({e})", "dialog-error")
+        return 1
+    threading.Thread(target=tocar, daemon=True).start()   # toca aqui também
+    avisar("Enviado", "Esperando confirmação…", "mail-send")
+    fim = time.time() + ESPERA_VOLTA
+    while time.time() < fim:
+        try:
+            req = urllib.request.Request(url(c, f"-volta/json?poll=1&since={inicio - 1}"), headers=UA)
+            with urllib.request.urlopen(req, timeout=10) as r:
+                for linha in r:
+                    m = json.loads(linha)
+                    if m.get("event") == "message" and m.get("message", "").split()[:2] == ["ok", id_]:
+                        avisar(*_P["ok"])
+                        return 0
+        except (urllib.error.URLError, OSError, ValueError):
+            pass
+        time.sleep(1.5)
+    avisar("Sem resposta", "O outro PC pode estar desligado ou sem internet", "dialog-warning")
+    return 2
+
+
+# ---------- quem recebe ----------
+
+def ouvir():
+    c = ler_conf()
+    if c.get("papel") != "recebe" or not c.get("topico"):
+        print("Este PC não está como 'recebe'; nada a escutar.")
+        return 0
+    desde = str(int(time.time()))
+    espera = 2
+    while True:
+        try:
+            req = urllib.request.Request(url(c, f"/json?since={desde}"), headers=UA)
+            with urllib.request.urlopen(req, timeout=90) as r:   # ntfy manda keepalive a cada ~45 s
+                espera = 2
+                for linha in r:
+                    m = json.loads(linha)
+                    if m.get("event") != "message":
+                        continue
+                    desde = m["id"]
+                    partes = m.get("message", "").split()
+                    if len(partes) < 3 or partes[0] != "aviso" or time.time() - m.get("time", 0) > VELHO:
+                        continue
+                    aviso = decodificar(partes[2])
+                    if not isinstance(aviso, dict):
+                        continue
+                    mostrar(aviso)
+                    ok = tocar()
+                    try:
+                        publicar(c, "-volta", f"ok {partes[1]}" if ok else "falhou")
+                    except (urllib.error.URLError, OSError):
+                        pass
+        except (urllib.error.URLError, OSError, ValueError) as e:
+            print(f"conexão caiu: {e}; tentando de novo em {espera}s", flush=True)
+            time.sleep(espera)
+            espera = min(espera * 2, 60)
+
+
+# ---------- configuração ----------
+
+def escrever_atalho(tecla):
+    texto = (
+        "-- Gerado por eclipse-avisos. Troque com: eclipse-avisos tecla \"SUPER + bracketright\"\n"
+        f'hl.bind("{tecla}", function() hl.exec_cmd("eclipse-avisos enviar") end,'
+        ' { description = "Utilitários: Enviar aviso remoto" })\n'
+    )
+    with open(LUA, "w") as f:
+        f.write(texto)
+    if shutil.which("luac") and subprocess.run(["luac", "-p", LUA]).returncode != 0:
+        sys.exit("atalho inválido")
+    try:
+        with open(HYPR_USER) as f:
+            user = f.read()
+    except OSError:
+        user = ""
+    if "hypr-avisos" not in user:
+        with open(HYPR_USER, "a") as f:
+            f.write('\n-- Avisos remotos (eclipse-avisos)\npcall(require, "hypr-avisos")\n')
+    subprocess.run(["hyprctl", "reload"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def systemctl(*args):
+    subprocess.run(["systemctl", "--user", *args], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def parear(codigo=None):
+    c = ler_conf()
+    if codigo is None:   # quem manda
+        if not c.get("topico") or c.get("papel") != "envia":
+            c["topico"] = secrets.token_urlsafe(24)
+        c.setdefault("servidor", "https://ntfy.sh")
+        c["papel"] = "envia"
+        c.setdefault("tecla", "SUPER + bracketright")
+        gravar_conf(c)
+        escrever_atalho(c["tecla"])
+        systemctl("disable", "--now", SERVICO)
+        print("Pareado como QUEM MANDA. Atalho:", c["tecla"])
+        print("\nNo outro PC, rode:\n")
+        print(f"  eclipse-avisos parear {c['topico']}\n")
+        return 0
+    c.update(topico=codigo.strip(), papel="recebe")
+    c.setdefault("servidor", "https://ntfy.sh")
+    gravar_conf(c)
+    systemctl("daemon-reload")
+    systemctl("enable", SERVICO)
+    systemctl("restart", SERVICO)
+    print("Pareado como QUEM RECEBE. O serviço está escutando.")
+    avisar("Avisos pareados", "Este PC vai receber os avisos")
+    return 0
+
+
+def status():
+    c = ler_conf()
+    ativo = subprocess.run(["systemctl", "--user", "is-active", SERVICO], capture_output=True, text=True).stdout.strip()
+    print("papel:   ", c.get("papel", "(não pareado)"))
+    print("servidor:", c.get("servidor", "-"))
+    print("tecla:   ", c.get("tecla", "-") if c.get("papel") == "envia" else "-")
+    print("som:     ", arquivo_som())
+    print("secret:  ", "on" if c.get("secreto", True) else "off")
+    print("serviço: ", ativo)
+    return 0
+
+
+def main(a):
+    cmd = a[0] if a else "status"
+    if cmd == "enviar":
+        return enviar()
+    if cmd == "ouvir":
+        return ouvir()
+    if cmd == "parear":
+        return parear(a[1] if len(a) > 1 else None)
+    if cmd == "testar":
+        mostrar(novo_aviso(ler_conf(), a[1] if len(a) > 1 else None))
+        return 0 if tocar() else 1
+    if cmd == "status":
+        return status()
+    if cmd == "enable-secret" and len(a) > 1 and a[1].lower() in ("true", "false"):
+        c = ler_conf()
+        c["secreto"] = a[1].lower() == "true"
+        gravar_conf(c)
+        print("secret:", "on" if c["secreto"] else "off")
+        return 0
+    if cmd == "tecla" and len(a) > 1:
+        c = precisa_conf()
+        c["tecla"] = a[1]
+        gravar_conf(c)
+        escrever_atalho(a[1])
+        print("Atalho:", a[1])
+        return 0
+    if cmd == "som" and len(a) > 1:
+        os.makedirs(DADOS, exist_ok=True)
+        for nome in os.listdir(DADOS):
+            if nome.startswith("som."):
+                os.remove(os.path.join(DADOS, nome))
+        ext = os.path.splitext(a[1])[1] or ".oga"
+        shutil.copy(a[1], os.path.join(DADOS, "som" + ext))
+        return 0 if tocar() else 1
+    print(__doc__)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

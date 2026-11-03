@@ -1,0 +1,24 @@
+{
+  "nome": "Avisos remotos",
+  "descricao": "Recebe avisos de outro PC pela internet (ntfy) e mostra na ilha do topo. Parear com: eclipse-avisos parear <código>",
+  "tipo": "sistema",
+  "padrao": false,
+  "obrigatorio": false,
+  "deps": [
+    "base"
+  ],
+  "pacotes": [
+    "libnotify"
+  ],
+  "servicos": [],
+  "home": [
+    ".local/bin/eclipse-avisos",
+    ".config/systemd/user/eclipse-avisos.service",
+    ".local/share/eclipse/avisos/som.ogg"
+  ],
+  "etc": [],
+  "shell": [
+    "avisos"
+  ],
+  "extra": "eclipse-avisos parear <código> liga o serviço"
+}

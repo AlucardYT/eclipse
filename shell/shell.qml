@@ -25,6 +25,7 @@ import qs.modules.cheatsheet
 import qs.modules.end4 as End4
 import qs.modules.painel as PainelMod
 import qs.modules.osk as OskMod
+import qs.modules.avisos as AvisosMod
 import Quickshell.Services.SystemTray
 
 ShellRoot {
@@ -94,5 +95,6 @@ ShellRoot {
     property var _emojiKbInit: Plugins.ativo("emojikb") ? EmojiKb : null // atalho Super+. e o IPC
     property var _cheatsheetInit: Plugins.ativo("cheatsheet") ? Cheatsheet : null // atalho Super+/ e o IPC
     property var _oskInit: Plugins.ativo("osk") ? OskMod.Osk : null // atalho Super+Ctrl+/, IPC e o eclipse-osk
+    property var _avisosInit: Plugins.ativo("avisos") ? AvisosMod.Avisos : null // IPC do eclipse-avisos (ilha do topo)
     property var _painelInit: Plugins.ativo("painel") ? PainelMod.Painel : null // atalho Super+G e o IPC
 }

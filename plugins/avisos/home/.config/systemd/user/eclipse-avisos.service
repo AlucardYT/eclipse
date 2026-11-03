@@ -1,0 +1,11 @@
+[Unit]
+Description=Avisos remotos do Eclipse (recebe e mostra)
+After=network-online.target pipewire.service
+
+[Service]
+ExecStart=%h/.local/bin/eclipse-avisos ouvir
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

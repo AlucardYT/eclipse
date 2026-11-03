@@ -38,7 +38,8 @@ Item {
             MaterialIcon {
                 anchors.centerIn: parent
                 visible: art.status !== Image.Ready
-                text: "music_note"
+                text: root.track.icon || "music_note"
+                fill: root.track.icon ? 1 : 0
                 color: Colours.palette.m3primary
                 fontStyle: Tokens.font.icon.small
             }
