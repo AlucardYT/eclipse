@@ -20,6 +20,9 @@ def ignorar(nome):
 
 def trazer(origem, destino):
     if os.path.islink(origem):
+        # link da home apontando pro próprio repo (pasta de desenvolvimento): já está aqui
+        if os.path.realpath(origem) == os.path.realpath(destino):
+            return
         if os.path.lexists(destino):
             os.remove(destino)
         os.makedirs(os.path.dirname(destino), exist_ok=True)
