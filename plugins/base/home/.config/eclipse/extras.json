@@ -36,6 +36,16 @@
     "firstBootLock": true,
     "introEnabled": true,
     "introSound": true,
+    "launcherTabNames": true,
+    "launcherTabOrder": [
+    ],
+    "launcherTabs": true,
+    "launcherTabsHidden": [
+        "Education",
+        "Network",
+        "Office",
+        "Utility"
+    ],
     "mediaBgShapes": false,
     "mediaCoverRotate": true,
     "mediaFullTitle": true,
@@ -45,6 +55,17 @@
     "mediaVisualiserBars": 28,
     "mediaWavyProgress": true,
     "modernSounds": true,
+    "notifSound": true,
+    "pluginTailscale": true,
+    "soundGen": {
+        "cauda": 0.6,
+        "eco": 0.3,
+        "estilo": "gota",
+        "ritmo": 1,
+        "tom": -7,
+        "volume": 1
+    },
+    "soundTheme": "",
     "wallBeat": true,
     "wallBeatApps": [
         "Spotify",

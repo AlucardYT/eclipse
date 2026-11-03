@@ -158,3 +158,6 @@ hl.bind("SUPER + ALT + F1", function()
     hl.dispatch(hl.dsp.submap("travado"))
     hl.exec_cmd("notify-send -a Atalhos -i input-keyboard 'Atalhos travados' 'Super+Alt+F1 para destravar'")
 end, { description = "Utilitários: Travar/destravar atalhos (teclas vão pro app, ex.: VM)" })
+
+-- Avisos remotos (eclipse-avisos)
+pcall(require, "hypr-avisos")

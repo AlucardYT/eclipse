@@ -1,6 +1,7 @@
 {
     "ai": {
         "activeProvider": "anthropic",
+        "defaultOllamaModel": "llama3",
         "enableCelestialMode": true,
         "enableOllama": true,
         "enableOpenRouter": false,
@@ -15,7 +16,7 @@
         "islands": false,
         "pitchBlack": false,
         "transparency": {
-            "base": 0.8511461759868423,
+            "base": 0.8,
             "enabled": true,
             "layers": 0.49587273848684216
         }
@@ -25,9 +26,10 @@
             "disabledNotifApps": [
                 "Consertar RGB"
             ],
-            "notificationVolume": 0.9,
-            "sfxVolume": 0.9,
-            "unlock": true
+            "lock": false,
+            "notificationVolume": 0.9213678349447514,
+            "sfxVolume": 0.9641207700276243,
+            "unlock": false
         }
     },
     "background": {
@@ -71,7 +73,7 @@
             "spacing": 4.183028371710526
         },
         "wallpaperEnabled": true,
-        "wallpaperRecolor": true,
+        "wallpaperRecolor": false,
         "wallpaperRecolorStrength": 1
     },
     "bar": {
@@ -210,6 +212,7 @@
     },
     "dashboard": {
         "colorizeMediaGif": true,
+        "enabled": true,
         "profilePicShape": 17,
         "randomizeMediaShapeColors": false,
         "replaceMediaLyricsWithVisuals": false,
@@ -235,16 +238,17 @@
         "favouriteApps": [
             "vesktop",
             "org.kde.dolphin",
-            "org.vinegarhq.Sober",
-            "steam",
-            "firefox",
-            "parsecd",
             "wine-Programs-AULA-F75-AULA F75",
+            "aula-f75-linux",
+            "appimagekit_d2f5bfeaa2e7b76a4cf94101bc85e284-Go_Live",
+            "vice",
+            "attackshark-x11",
+            "eclipse-nexus",
+            "io.github.alucky.WallpaperEngine",
             "io.github.alucky.Elo",
-            "aula-f75-linux"
+            "org.vinegarhq.Sober"
         ],
         "hiddenApps": [
-            "dev.zed.Zed",
             "Alacritty",
             "appimagelaunchersettings",
             "btrfs-assistant",
@@ -264,7 +268,6 @@
             "qvidcap",
             "org.cachyos.scx-manager",
             "qv4l2",
-            "zen",
             "acegeek-cryodash",
             "winetricks",
             "org.openrgb.OpenRGB",
@@ -273,12 +276,12 @@
             "protontricks",
             "org.kde.ark",
             "Wallpaper Engine",
-            "org.vinegarhq.Vinegar",
             "consertar-rgb",
             "uuctl",
             "vim",
             "org.pulseaudio.pavucontrol",
-            "Lossless Scaling"
+            "Lossless Scaling",
+            "dev.zed.Zed"
         ],
         "maxShown": 4,
         "maxWallpapers": 5,
@@ -287,7 +290,11 @@
             "apps": true,
             "schemes": true,
             "wallpapers": true
-        }
+        },
+        "vimKeybinds": true
+    },
+    "lock": {
+        "profilePicShape": 13
     },
     "services": {
         "arpcAppName": "Caelestia Shell",

@@ -1,9 +1,8 @@
 {
     "dragThreshold": 50,
     "enabled": true,
-    "maxSlots": 9,
+    "maxSlots": 8,
     "pinnedApps": [
-        "parsecd",
         "firefox",
         "vesktop",
         "org.vinegarhq.Sober",
