@@ -133,6 +133,8 @@ def precisa_recompilar(commits):
 
 
 def trazer_eclipse():
+    # o makepkg reescreve o pkgver= do PKGBUILD a cada compilação: descarta antes de puxar
+    git("checkout", "--", "pkg/PKGBUILD", cwd=REPO, check=False)
     try:
         git(*GH, "pull", "-q", "--ff-only", cwd=REPO)
     except Erro as e:
