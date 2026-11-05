@@ -26,6 +26,20 @@ Item {
 
     readonly property list<EntrySection> sections: [startSection, centerSection, endSection]
 
+    // Espaço livre entre as seções do início e do fim (o tray expandido
+    // cresce o fim). O centro fica no meio da barra quando cabe; quando não,
+    // desliza para dentro desse espaço em vez de espremer o título.
+    readonly property real freeStart: isHorizontal ? startSection.x + startSection.width + spacing : startSection.y + startSection.height + spacing
+    readonly property real freeEnd: isHorizontal ? endSection.x - spacing : endSection.y - spacing
+    readonly property real centerOffset: {
+        const size = isHorizontal ? centerSection.implicitWidth : centerSection.implicitHeight;
+        const mid = (isHorizontal ? width : height) / 2;
+        const lo = freeStart + size / 2;
+        const hi = freeEnd - size / 2;
+        const c = lo > hi ? (freeStart + freeEnd) / 2 : Math.max(lo, Math.min(hi, mid));
+        return Math.round(c - mid);
+    }
+
     function entryAt(pos: real): EntryWrapper {
         const x = isHorizontal ? pos : width / 2;
         const y = isHorizontal ? height / 2 : pos;
@@ -205,6 +219,9 @@ Item {
         id: centerSection
 
         values: root.Config.bar.entries.center.values
+
+        anchors.horizontalCenterOffset: root.isHorizontal ? root.centerOffset : 0
+        anchors.verticalCenterOffset: root.isHorizontal ? 0 : root.centerOffset
     }
 
     EntrySection {

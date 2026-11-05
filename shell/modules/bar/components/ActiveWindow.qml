@@ -28,21 +28,10 @@ Item {
         return title;
     }
 
-    readonly property int maxSize: {
-        const start = bar.sections[0];
-        const end = bar.sections[2];
-        if (bar.isHorizontal) {
-            const availLeft = bar.width / 2 - (start.x + start.width);
-            const availRight = end.x - bar.width / 2;
-            const availCenter = 2 * Math.min(availLeft, availRight);
-            return Math.max(0, availCenter - bar.spacing * 2);
-        } else {
-            const availTop = bar.height / 2 - (start.y + start.height);
-            const availBottom = end.y - bar.height / 2;
-            const availCenter = 2 * Math.min(availTop, availBottom);
-            return Math.max(0, availCenter - bar.spacing * 2);
-        }
-    }
+    // Usa todo o espaço livre entre o início e o fim da barra (o Bar desloca
+    // o centro para caber), não só 2× o lado mais apertado — antes, com o
+    // tray aberto, o título sumia e ficava só o ícone.
+    readonly property int maxSize: Math.max(0, bar.freeEnd - bar.freeStart)
     property Title current: text1
 
     clip: true
@@ -99,7 +88,7 @@ Item {
         text: root.windowTitle
         font: root.Tokens.font.body.builders.small.letterSpacing(1.4).build()
         elide: Qt.ElideRight
-        elideWidth: root.maxSize - icon.width
+        elideWidth: root.maxSize - (bar.isHorizontal ? icon.implicitWidth : icon.implicitHeight) - Tokens.spacing.small
 
         onTextChanged: {
             const next = root.current === text1 ? text2 : text1;
