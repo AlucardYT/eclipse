@@ -63,7 +63,13 @@ class Score:
             if primary:
                 break
 
-        return DislikeAnalyzer.fix_if_disliked(primary) if primary else Score.score(colors_to_population, False)
+        if primary:
+            return DislikeAnalyzer.fix_if_disliked(primary)
+        # Nada passou (imagem toda preta/cinza): antes recursava para sempre
+        # (RecursionError) e o esquema não era gerado. Usa a cor mais comum.
+        if colors_to_population:
+            return Hct.from_int(max(colors_to_population, key=colors_to_population.get))
+        return Hct.from_int(0xFF808080)
 
 
 def score(image: str) -> Hct:

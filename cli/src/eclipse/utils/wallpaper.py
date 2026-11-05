@@ -172,6 +172,32 @@ def get_colours_for_wall(wall: Path | str, no_smart: bool) -> None:
     }
 
 
+def pick_gif_frame(img: Image.Image) -> Image.Image:
+    """Escolhe um quadro representativo do GIF.
+
+    O primeiro quadro muitas vezes é preto (fade-in), o que gerava um esquema
+    vazio. Amostra até 12 quadros e fica com o de maior contraste+cor.
+    """
+    from PIL import ImageStat
+
+    n = getattr(img, "n_frames", 1)
+    best, best_score = None, -1.0
+    for i in sorted({round(k * (n - 1) / 11) for k in range(12)} if n > 1 else {0}):
+        try:
+            img.seek(i)
+        except EOFError:
+            break
+        frame = img.convert("RGB")
+        small = frame.copy()
+        small.thumbnail((64, 64))
+        stat = ImageStat.Stat(small)
+        hsv = ImageStat.Stat(small.convert("HSV"))
+        score = sum(stat.stddev) / 3 + hsv.mean[1] * 0.5 + min(sum(stat.mean) / 3, 60)
+        if score > best_score:
+            best, best_score = frame, score
+    return best if best is not None else img.convert("RGB")
+
+
 def convert_gif(wall: Path) -> Path:
     cache = wallpapers_cache_dir / compute_hash(wall)
     output_path = cache / "first_frame.jpg"
@@ -179,12 +205,7 @@ def convert_gif(wall: Path) -> Path:
     if not output_path.exists():
         output_path.parent.mkdir(parents=True, exist_ok=True)
         with Image.open(wall) as img:
-            try:
-                img.seek(0)
-            except EOFError:
-                pass
-
-            img = img.convert("RGB")
+            img = pick_gif_frame(img)
             img.save(output_path, "JPEG", quality=90)
 
     return output_path
