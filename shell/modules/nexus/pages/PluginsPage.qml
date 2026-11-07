@@ -73,9 +73,17 @@ PageBase {
     readonly property bool rgbShowsColor: rgbMode === "custom" || (rgbColoredEffect && rgbEffectColor === "custom")
     property real rgbBrightness: 100
     property real rgbSaturation: 100
-    // Duas cores: uma em cada metade de cada zona; a divisão vale para as fitas/ventoinhas ARGB
+    // Duas cores: uma em cada faixa de canto das ventoinhas (RAM e placa-mãe meio a meio)
     property list<string> rgbDualColors: ["00FFD5", "FF1A8C"]
-    property real rgbDualSplit: 50
+    property string rgbDualRing: "split"
+    readonly property list<string> rgbDualRings: ["split", "a", "b"]
+    readonly property list<MenuItem> rgbDualRingItems: [
+        MenuItem { text: Tr.tr("Metade de cada") },
+        MenuItem { text: Tr.tr("Cor do 1º lado") },
+        MenuItem { text: Tr.tr("Cor do 2º lado") }
+    ]
+    // Chaves do config.json que a página não edita (layout das ventoinhas etc.): preservadas ao salvar
+    property var rgbRaw: ({})
     // Predefinições do modo duas cores (cores já pensadas pro LED, saturadas)
     readonly property var rgbDualPresets: [
         { name: "Miku", colors: ["00FFD5", "FF1A8C"] },
@@ -111,6 +119,7 @@ PageBase {
         onLoaded: {
             try {
                 const c = JSON.parse(text());
+                root.rgbRaw = c;
                 root.rgbEnabled = c.enabled ?? true;
                 root.rgbMode = c.mode ?? "dynamic";
                 root.rgbSpeed = c.speed ?? 5;
@@ -120,13 +129,15 @@ PageBase {
                 root.rgbSaturation = c.saturation ?? 100;
                 if (Array.isArray(c.dualColors) && c.dualColors.length === 2)
                     root.rgbDualColors = c.dualColors.map(x => String(x).replace(/^#/, "").toUpperCase());
-                root.rgbDualSplit = c.dualSplit ?? 50;
+                root.rgbDualRing = c.dualRing ?? "split";
             } catch (e) {}
         }
     }
 
     function saveRgb(): void {
-        rgbConfig.setText(JSON.stringify({
+        const raw = Object.assign({}, root.rgbRaw);
+        delete raw.dualSplit;
+        rgbConfig.setText(JSON.stringify(Object.assign(raw, {
             enabled: root.rgbEnabled,
             mode: root.rgbMode,
             speed: root.rgbSpeed,
@@ -135,8 +146,8 @@ PageBase {
             brightness: root.rgbBrightness,
             saturation: root.rgbSaturation,
             dualColors: [root.rgbDualColors[0], root.rgbDualColors[1]],
-            dualSplit: root.rgbDualSplit
-        }, null, 4) + "\n");
+            dualRing: root.rgbDualRing
+        }), null, 4) + "\n");
         // Garante o serviço ligado (antes o "seguir wallpaper" desligava ele)
         Quickshell.execDetached(["systemctl", "--user", "enable", "--now", "eclipse-rgb.service"]);
     }
@@ -232,7 +243,7 @@ PageBase {
             subtext: ({
                     rainbow: Tr.tr("Arco-íris girando, sincronizado em tudo"),
                     custom: Tr.tr("Uma cor só, sem efeito"),
-                    dual: Tr.tr("Uma cor fixa em cada lado dos LEDs"),
+                    dual: Tr.tr("Uma cor fixa em cada faixa das ventoinhas"),
                     swirl: Tr.tr("Luz girando com rastro, como um redemoinho"),
                     breathe: Tr.tr("Acende e apaga devagar"),
                     wave: Tr.tr("Ondas de luz passando pelos LEDs")
@@ -351,16 +362,18 @@ PageBase {
             }
         }
 
-        SliderRow {
+        SelectRow {
             Layout.fillWidth: true
             visible: root.rgbMode === "dual"
             enabled: root.rgbEnabled
-            icon: "splitscreen_left"
-            label: Tr.tr("Divisão nas ventoinhas")
-            value: (root.rgbDualSplit - 5) / 90
-            valueLabel: Math.round(root.rgbDualSplit) + "%"
-            onMoved: v => root.rgbDualSplit = Math.round(5 + v * 90)
-            onReleased: root.saveRgb()
+            label: Tr.tr("Anel do meio")
+            subtext: Tr.tr("Luz em volta do centro das ventoinhas")
+            menuItems: root.rgbDualRingItems
+            active: root.rgbDualRingItems[Math.max(0, root.rgbDualRings.indexOf(root.rgbDualRing))]
+            onSelected: item => {
+                root.rgbDualRing = root.rgbDualRings[root.rgbDualRingItems.indexOf(item)];
+                root.saveRgb();
+            }
         }
 
         RowButton {

@@ -13,9 +13,12 @@ Uso:
                                   "saturation": 0-100,
                                   "effectColor": "wallpaper"|"custom"|"rainbow" (cor do
                                   redemoinho/respirar/onda),
-                                  "dualColors": ["RRGGBB", "RRGGBB"] (modo dual: uma cor em
-                                  cada metade de cada zona), "dualSplit": 5-95 (% da zona ARGB
-                                  que fica com a 1ª cor; ventoinha com menos LEDs que a zona)})
+                                  "dualColors": ["RRGGBB", "RRGGBB"] (modo dual: 1ª cor numa
+                                  faixa de cada ventoinha, 2ª na outra; RAM/placa meio a meio),
+                                  "dualRing": "split"|"a"|"b" (anel do meio no modo dual),
+                                  "fanLeds": LEDs por ventoinha nos headers ARGB (0 = zona inteira),
+                                  "fanRing": quantos desses são do anel (vêm primeiro),
+                                  "argbSize": LEDs mandados por header ARGB})
   eclipse-rgb --color RRGGBB   aplica uma cor fixa
   --fade SEGUNDOS                duração da transição (padrão 1.0; 0 = instantâneo)
 """
@@ -38,14 +41,18 @@ LAST = os.path.expanduser("~/.cache/eclipse-rgb-last")
 CONFIG_DIR = os.path.expanduser("~/.config/eclipse-rgb")
 CONFIG = os.path.join(CONFIG_DIR, "config.json")
 DEFAULT_CONFIG = {"enabled": True, "mode": "dynamic", "speed": 5, "color": "FF0000", "brightness": 100, "saturation": 100,
-                  "effectColor": "wallpaper", "dualColors": ["00FFD5", "FF1A8C"], "dualSplit": 50}
+                  "effectColor": "wallpaper", "dualColors": ["00FFD5", "FF1A8C"], "dualRing": "split",
+                  "fanLeds": 16, "fanRing": 4, "argbSize": 120}
 EFFECT_FPS = 20
 # Modos animados (desenhados aqui, quadro a quadro) e quantas vezes mais rápidos que o rainbow
 EFFECTS = {"rainbow": 1, "swirl": 3, "breathe": 2, "wave": 2}
 EFFECT_COLOURS = ("wallpaper", "custom", "rainbow")
-# Zonas com pelo menos isso de LEDs são fitas/ventoinhas ARGB: usam o dualSplit.
-# As pequenas (RAM, placa-mãe) dividem sempre no meio.
-ARGB_MIN_LEDS = 12
+# Ventoinhas nos headers ARGB (mapeado com foto em 2026-11-06): 16 LEDs cada, em série.
+# Ordem dentro de cada uma: anel do meio (4), faixa do canto que sobe pela esquerda (6),
+# faixa que desce pela direita (6). Os efeitos rodam por ventoinha, não pela fita inteira.
+# O servidor do OpenRGB começa com 32 LEDs por header (só 2 ventoinhas); o eclipse-rgb
+# aumenta pra argbSize ao conectar.
+DUAL_RINGS = ("split", "a", "b")
 # Redemoinho: tamanho do rastro (fração da volta) e brilho do resto da fita
 SWIRL_TAIL = 0.6
 SWIRL_BASE = 0.04
@@ -106,18 +113,27 @@ def load_config() -> dict:
         dual = DEFAULT_CONFIG["dualColors"]
     cfg["dualColors"] = [c if len(c) == 6 and all(x in "0123456789ABCDEF" for x in c) else d
                          for c, d in zip((str(c).lstrip("#").upper() for c in dual), DEFAULT_CONFIG["dualColors"])]
-    cfg["dualSplit"] = min(95.0, max(5.0, float(cfg.get("dualSplit", 50))))
+    if cfg.get("dualRing") not in DUAL_RINGS:
+        cfg["dualRing"] = "split"
+    cfg["fanLeds"] = max(0, int(cfg.get("fanLeds", 16)))
+    cfg["fanRing"] = min(cfg["fanLeds"], max(0, int(cfg.get("fanRing", 4))))
+    cfg["argbSize"] = min(240, max(0, int(cfg.get("argbSize", 120))))
     return cfg
 
 
 def dual_pattern(cfg: dict):
     """rgb_at(i, n) do modo dual: 1ª cor numa metade da zona, 2ª na outra (RGB 0-1)."""
     a, b = (tuple(c / 255 for c in to_rgb(x)) for x in cfg["dualColors"])
-    split = cfg["dualSplit"] / 100
+    fan, ring = cfg["fanLeds"], cfg["fanRing"]
 
     def rgb_at(i: int, n: int):
-        cut = round(n * (split if n >= ARGB_MIN_LEDS else 0.5))
-        return a if i < max(1, cut) else b
+        if fan and n == fan:
+            if i < ring:
+                if cfg["dualRing"] != "split":
+                    return a if cfg["dualRing"] == "a" else b
+                return a if i < ring // 2 else b
+            return a if i < ring + (fan - ring) // 2 else b
+        return a if i < max(1, round(n / 2)) else b
     return rgb_at
 
 
@@ -178,6 +194,36 @@ class Leds:
         self.no_direct: set[str] = set()
         # Padrão por LED (modo dual): rgb_at(i, n) -> (r, g, b) 0-1; None = cor única em self.current
         self.pattern = None
+        self.fan_leds = DEFAULT_CONFIG["fanLeds"]
+        self.argb_size = DEFAULT_CONFIG["argbSize"]
+
+    def configure(self, cfg: dict) -> None:
+        self.brightness = cfg["brightness"] / 100
+        self.saturation = cfg["saturation"] / 100
+        self.fan_leds = cfg["fanLeds"]
+        self.argb_size = cfg["argbSize"]
+
+    def zone_leds(self, zone):
+        """(i, n) de cada LED da zona: nos headers ARGB, a posição dentro da ventoinha."""
+        total = len(zone.leds)
+        if self.fan_leds and zone.name.startswith("Addressable") and total >= self.fan_leds:
+            return [(i % self.fan_leds, self.fan_leds) for i in range(total)]
+        return [(i, max(1, total)) for i in range(total)]
+
+    def resize_argb(self) -> bool:
+        """Põe os headers ARGB com argbSize LEDs. Devolve True se mudou algo."""
+        changed = False
+        for dev in self.client.devices:
+            for zone in (dev.zones if dev is not None else []):
+                if zone.name.startswith("Addressable") and self.argb_size and len(zone.leds) != self.argb_size:
+                    try:
+                        zone.resize(self.argb_size)
+                        changed = True
+                    except Exception as e:
+                        print(f"{dev.name} / {zone.name}: não deu pra mudar o tamanho ({e})", file=sys.stderr, flush=True)
+        if changed:
+            self.client.update()
+        return changed
 
     def connect(self) -> None:
         # O servidor pode ainda estar detectando os dispositivos no boot
@@ -208,8 +254,9 @@ class Leds:
         (dispositivo novo, ou resetado pela interface do OpenRGB).
         Devolve True se algo mudou e a cor precisa ser reenviada."""
         self.client.update()
+        resized = self.resize_argb()
         devices = [d for d in self.client.devices if d is not None]
-        changed = len(devices) != self.known
+        changed = resized or len(devices) != self.known
         self.known = len(devices)
         for dev in devices:
             if dev.modes[dev.active_mode].name.lower() == "direct" or dev.name in self.no_direct:
@@ -284,8 +331,7 @@ class Leds:
                     continue
                 colours = []
                 for zone in dev.zones:
-                    n = max(1, len(zone.leds))
-                    for i in range(len(zone.leds)):
+                    for i, n in self.zone_leds(zone):
                         h, s, v = colour_at(i, n)
                         colours.append(RGBColor(*(round(c * 255) for c in colorsys.hsv_to_rgb(h, s * self.saturation, v * self.brightness ** 2))))
                 if len(colours) == len(dev.leds):
@@ -310,8 +356,7 @@ class Leds:
                     continue
                 colours = []
                 for zone in dev.zones:
-                    n = max(1, len(zone.leds))
-                    for i in range(len(zone.leds)):
+                    for i, n in self.zone_leds(zone):
                         h, s, v = colorsys.rgb_to_hsv(*rgb_at(i, n))
                         colours.append(RGBColor(*(round(c * 255) for c in colorsys.hsv_to_rgb(h, s * self.saturation, v * self.brightness ** 2))))
                 if len(colours) == len(dev.leds):
@@ -425,8 +470,7 @@ def watch(leds: Leds, duration: float) -> None:
             lines.extend(l.decode(errors="replace").strip() for l in done)
 
     cfg = load_config()
-    leds.brightness = cfg["brightness"] / 100
-    leds.saturation = cfg["saturation"] / 100
+    leds.configure(cfg)
     pending = True  # aplica o modo atual ao iniciar
     slept = sleep_offset()
     resume_at: list[float] = []
@@ -441,8 +485,7 @@ def watch(leds: Leds, duration: float) -> None:
             new = load_config()
             if new != cfg:
                 cfg = new
-                leds.brightness = cfg["brightness"] / 100
-                leds.saturation = cfg["saturation"] / 100
+                leds.configure(cfg)
                 return True
         return "scheme" in ev and cfg["enabled"] and (
             cfg["mode"] == "dynamic" or (cfg["mode"] in EFFECTS and cfg["effectColor"] == "wallpaper"))
@@ -491,7 +534,7 @@ def watch(leds: Leds, duration: float) -> None:
                 pending = bool(interrupted)
                 if not pending:
                     print(f"cor aplicada: dual #{cfg['dualColors'][0]} / #{cfg['dualColors'][1]} "
-                          f"(divisão {cfg['dualSplit']:g}%)", flush=True)
+                          f"(anel {cfg['dualRing']})", flush=True)
                 continue
             else:
                 primary = scheme_colour()
@@ -545,6 +588,7 @@ def main() -> None:
         del args[i:i + 2]
 
     leds = Leds()
+    leds.configure(load_config())
     leds.connect()
     if args[:1] == ["--watch"]:
         os.makedirs(CONFIG_DIR, exist_ok=True)
