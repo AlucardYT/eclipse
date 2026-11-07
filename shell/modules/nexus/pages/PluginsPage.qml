@@ -47,12 +47,13 @@ PageBase {
 
     // ---------- OpenRGB ----------
     // O eclipse-rgb.service fica sempre ligado e segue ~/.config/eclipse-rgb/config.json
-    readonly property list<string> rgbModes: ["dynamic", "rainbow", "custom", "dual", "swirl", "breathe", "wave"]
+    readonly property list<string> rgbModes: ["dynamic", "rainbow", "custom", "dual", "pattern", "swirl", "breathe", "wave"]
     readonly property list<MenuItem> rgbModeItems: [
         MenuItem { text: Tr.tr("Dinâmico (cor do wallpaper)") },
         MenuItem { text: Tr.tr("Rainbow") },
         MenuItem { text: Tr.tr("Cor fixa") },
         MenuItem { text: Tr.tr("Duas cores") },
+        MenuItem { text: Tr.tr("Desenho do Editor de LED") },
         MenuItem { text: Tr.tr("Redemoinho") },
         MenuItem { text: Tr.tr("Respirar") },
         MenuItem { text: Tr.tr("Onda") }
@@ -244,6 +245,7 @@ PageBase {
                     rainbow: Tr.tr("Arco-íris girando, sincronizado em tudo"),
                     custom: Tr.tr("Uma cor só, sem efeito"),
                     dual: Tr.tr("Uma cor fixa em cada faixa das ventoinhas"),
+                    pattern: Tr.tr("Cada LED com a cor pintada no Editor de LED"),
                     swirl: Tr.tr("Luz girando com rastro, como um redemoinho"),
                     breathe: Tr.tr("Acende e apaga devagar"),
                     wave: Tr.tr("Ondas de luz passando pelos LEDs")
@@ -387,6 +389,14 @@ PageBase {
                 root.rgbDualColors = [root.rgbDualColors[1], root.rgbDualColors[0]];
                 root.saveRgb();
             }
+        }
+
+        RowButton {
+            Layout.fillWidth: true
+            icon: "brush"
+            text: Tr.tr("Editor de LED")
+            subtext: Tr.tr("Pinte cada LED das ventoinhas, da memória e da placa-mãe")
+            onClicked: Quickshell.execDetached([`${root.home}/.local/bin/eclipse-led`])
         }
 
         RowButton {

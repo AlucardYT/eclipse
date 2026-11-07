@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Editor de LED
+Comment=Pinta cada LED das ventoinhas, da memória e da placa-mãe (OpenRGB)
+Exec=@HOME@/.local/bin/eclipse-led
+Icon=openrgb
+Terminal=false
+Categories=Utility;Settings;HardwareSettings;
+Keywords=rgb;openrgb;led;cor;ventoinha;fan;
+StartupNotify=true
+StartupWMClass=dev.eclipse.LedEditor

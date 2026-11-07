@@ -18,7 +18,11 @@ Uso:
                                   "dualRing": "split"|"a"|"b" (anel do meio no modo dual),
                                   "fanLeds": LEDs por ventoinha nos headers ARGB (0 = zona inteira),
                                   "fanRing": quantos desses são do anel (vêm primeiro),
-                                  "argbSize": LEDs mandados por header ARGB})
+                                  "argbSize": LEDs mandados por header ARGB,
+                                  "pattern": {"<dispositivo>/<zona>": ["RRGGBB", ...] ou, nos
+                                  headers ARGB, [[16 cores da ventoinha 1], [ventoinha 2], ...]
+                                  (as ventoinhas a mais repetem a lista)} → modo "pattern",
+                                  feito pelo eclipse-led (Editor de LED)})
   eclipse-rgb --color RRGGBB   aplica uma cor fixa
   --fade SEGUNDOS                duração da transição (padrão 1.0; 0 = instantâneo)
 """
@@ -38,6 +42,8 @@ from openrgb.utils import RGBColor
 STATE_DIR = os.path.expanduser("~/.local/state/eclipse")
 SCHEME = os.path.join(STATE_DIR, "scheme.json")
 LAST = os.path.expanduser("~/.cache/eclipse-rgb-last")
+# Dispositivos/zonas que o servidor mostra, pro Editor de LED desenhar
+LAYOUT = os.path.expanduser("~/.cache/eclipse-rgb-layout.json")
 CONFIG_DIR = os.path.expanduser("~/.config/eclipse-rgb")
 CONFIG = os.path.join(CONFIG_DIR, "config.json")
 DEFAULT_CONFIG = {"enabled": True, "mode": "dynamic", "speed": 5, "color": "FF0000", "brightness": 100, "saturation": 100,
@@ -118,7 +124,45 @@ def load_config() -> dict:
     cfg["fanLeds"] = max(0, int(cfg.get("fanLeds", 16)))
     cfg["fanRing"] = min(cfg["fanLeds"], max(0, int(cfg.get("fanRing", 4))))
     cfg["argbSize"] = min(240, max(0, int(cfg.get("argbSize", 120))))
+    cfg["pattern"] = clean_pattern(cfg.get("pattern"))
     return cfg
+
+
+def is_hex(c) -> bool:
+    return isinstance(c, str) and len(c) == 6 and all(x in "0123456789ABCDEFabcdef" for x in c)
+
+
+def clean_pattern(pat) -> dict:
+    """{"dev/zona": [hex...] | [[hex...], ...]} com cores inválidas virando preto."""
+    out = {}
+    if not isinstance(pat, dict):
+        return out
+    for key, val in pat.items():
+        if not isinstance(val, list) or not val:
+            continue
+        if all(isinstance(v, list) for v in val):
+            out[str(key)] = [[c.upper() if is_hex(c) else "000000" for c in fan] for fan in val]
+        else:
+            out[str(key)] = [c.upper() if is_hex(c) else "000000" for c in val]
+    return out
+
+
+def custom_pattern(cfg: dict):
+    """rgb_at do modo pattern (Editor de LED): cor salva de cada LED, preto onde não tem."""
+    def floats(lst):
+        return [tuple(c / 255 for c in to_rgb(x)) for x in lst]
+    pat = {k: ([floats(f) for f in v] if v and isinstance(v[0], list) else floats(v))
+           for k, v in cfg["pattern"].items()}
+    black = (0.0, 0.0, 0.0)
+
+    def rgb_at(i: int, n: int, key: str = "", fan: int = 0):
+        p = pat.get(key)
+        if not p:
+            return black
+        if isinstance(p[0], list):
+            p = p[fan % len(p)]
+        return p[i] if i < len(p) else black
+    return rgb_at
 
 
 def dual_pattern(cfg: dict):
@@ -126,7 +170,7 @@ def dual_pattern(cfg: dict):
     a, b = (tuple(c / 255 for c in to_rgb(x)) for x in cfg["dualColors"])
     fan, ring = cfg["fanLeds"], cfg["fanRing"]
 
-    def rgb_at(i: int, n: int):
+    def rgb_at(i: int, n: int, *_):
         if fan and n == fan:
             if i < ring:
                 if cfg["dualRing"] != "split":
@@ -195,20 +239,37 @@ class Leds:
         # Padrão por LED (modo dual): rgb_at(i, n) -> (r, g, b) 0-1; None = cor única em self.current
         self.pattern = None
         self.fan_leds = DEFAULT_CONFIG["fanLeds"]
+        self.fan_ring = DEFAULT_CONFIG["fanRing"]
         self.argb_size = DEFAULT_CONFIG["argbSize"]
 
     def configure(self, cfg: dict) -> None:
         self.brightness = cfg["brightness"] / 100
         self.saturation = cfg["saturation"] / 100
         self.fan_leds = cfg["fanLeds"]
+        self.fan_ring = cfg["fanRing"]
         self.argb_size = cfg["argbSize"]
 
+    def is_fan_zone(self, zone) -> bool:
+        return bool(self.fan_leds) and zone.name.startswith("Addressable") and len(zone.leds) >= self.fan_leds
+
     def zone_leds(self, zone):
-        """(i, n) de cada LED da zona: nos headers ARGB, a posição dentro da ventoinha."""
+        """(i, n, ventoinha) de cada LED da zona: nos headers ARGB, a posição dentro da ventoinha."""
         total = len(zone.leds)
-        if self.fan_leds and zone.name.startswith("Addressable") and total >= self.fan_leds:
-            return [(i % self.fan_leds, self.fan_leds) for i in range(total)]
-        return [(i, max(1, total)) for i in range(total)]
+        if self.is_fan_zone(zone):
+            return [(i % self.fan_leds, self.fan_leds, i // self.fan_leds) for i in range(total)]
+        return [(i, max(1, total), 0) for i in range(total)]
+
+    def write_layout(self) -> None:
+        zones = [{"key": f"{dev.name}/{zone.name}", "device": dev.name, "zone": zone.name,
+                  "leds": len(zone.leds), "fans": self.is_fan_zone(zone)}
+                 for dev in self.client.devices if dev is not None for zone in dev.zones]
+        try:
+            os.makedirs(os.path.dirname(LAYOUT), exist_ok=True)
+            with open(LAYOUT + ".tmp", "w") as f:
+                json.dump({"fanLeds": self.fan_leds, "fanRing": self.fan_ring, "zones": zones}, f, indent=1)
+            os.replace(LAYOUT + ".tmp", LAYOUT)
+        except OSError:
+            pass
 
     def resize_argb(self) -> bool:
         """Põe os headers ARGB com argbSize LEDs. Devolve True se mudou algo."""
@@ -257,6 +318,8 @@ class Leds:
         resized = self.resize_argb()
         devices = [d for d in self.client.devices if d is not None]
         changed = resized or len(devices) != self.known
+        if changed:
+            self.write_layout()
         self.known = len(devices)
         for dev in devices:
             if dev.modes[dev.active_mode].name.lower() == "direct" or dev.name in self.no_direct:
@@ -331,7 +394,7 @@ class Leds:
                     continue
                 colours = []
                 for zone in dev.zones:
-                    for i, n in self.zone_leds(zone):
+                    for i, n, _ in self.zone_leds(zone):
                         h, s, v = colour_at(i, n)
                         colours.append(RGBColor(*(round(c * 255) for c in colorsys.hsv_to_rgb(h, s * self.saturation, v * self.brightness ** 2))))
                 if len(colours) == len(dev.leds):
@@ -349,15 +412,17 @@ class Leds:
         self.pattern = None
 
     def draw(self, rgb_at) -> None:
-        """Pinta LED a LED: `rgb_at(i, n)` dá o (r, g, b) 0-1 do LED i de cada zona com n LEDs."""
+        """Pinta LED a LED: `rgb_at(i, n, chave, ventoinha)` dá o (r, g, b) 0-1 do LED i
+        (zona com n LEDs; nos headers ARGB, i/n são dentro da ventoinha)."""
         def frame():
             for dev in self.client.devices:
                 if dev is None:
                     continue
                 colours = []
                 for zone in dev.zones:
-                    for i, n in self.zone_leds(zone):
-                        h, s, v = colorsys.rgb_to_hsv(*rgb_at(i, n))
+                    key = f"{dev.name}/{zone.name}"
+                    for i, n, fan in self.zone_leds(zone):
+                        h, s, v = colorsys.rgb_to_hsv(*rgb_at(i, n, key, fan))
                         colours.append(RGBColor(*(round(c * 255) for c in colorsys.hsv_to_rgb(h, s * self.saturation, v * self.brightness ** 2))))
                 if len(colours) == len(dev.leds):
                     dev.set_colors(colours, fast=True)
@@ -380,18 +445,18 @@ class Leds:
         except (ConnectionError, OSError, BrokenPipeError):
             self.client = None
             self.connect()
-        start_at = self.pattern or (lambda i, n, c=tuple(x / 255 for x in self.current): c)
+        start_at = self.pattern or (lambda i, n, *_, c=tuple(x / 255 for x in self.current): c)
         frames = max(1, int(duration * FPS))
         t0 = time.monotonic()
         for f in range(1, frames + 1):
             k = ease(f / frames)
-            self.draw(lambda i, n: tuple(a + (b - a) * k for a, b in zip(start_at(i, n), target_at(i, n))))
+            self.draw(lambda i, n, *z: tuple(a + (b - a) * k for a, b in zip(start_at(i, n, *z), target_at(i, n, *z))))
             if f == frames:
                 break
             wait = t0 + f / FPS - time.monotonic()
             if interrupt and interrupt(max(wait, 0)):
                 # Para no meio: o próximo modo começa do padrão até aqui
-                self.pattern = lambda i, n, k=k: tuple(a + (b - a) * k for a, b in zip(start_at(i, n), target_at(i, n)))
+                self.pattern = lambda i, n, *z, k=k: tuple(a + (b - a) * k for a, b in zip(start_at(i, n, *z), target_at(i, n, *z)))
                 return
             elif not interrupt and wait > 0:
                 time.sleep(wait)
@@ -404,7 +469,7 @@ class Leds:
         if self.pattern is not None:
             # Saindo do modo dual: funde o padrão na cor nova e segue daí
             rgb = tuple(c / 255 for c in target)
-            self.fade_pattern(lambda i, n: rgb, duration, interrupt)
+            self.fade_pattern(lambda i, n, *_: rgb, duration, interrupt)
             if self.pattern is not None and self.pattern(0, 1) == rgb:
                 self._send(target)
             return
@@ -477,6 +542,7 @@ def watch(leds: Leds, duration: float) -> None:
     phase = hue = 0.0
     anim_mode = None
     base = None
+    shown = None  # modo estático aceso agora (pra saber se é edição do padrão)
     last_frame = last_resync = time.monotonic()
 
     def relevant(ev: set[str]) -> bool:
@@ -511,6 +577,7 @@ def watch(leds: Leds, duration: float) -> None:
             pending = False
             animated = cfg["enabled"] and cfg["mode"] in EFFECTS
             if animated:
+                shown = None
                 if cfg["mode"] != anim_mode:
                     # Começa o arco-íris do matiz em que os LEDs já estão
                     h, s, v = colorsys.rgb_to_hsv(*(c / 255 for c in leds.current))
@@ -523,18 +590,26 @@ def watch(leds: Leds, duration: float) -> None:
                 print(f"cor aplicada: {cfg['mode']} (velocidade {cfg['speed']:g}, cor {cfg['effectColor']})", flush=True)
                 continue
             anim_mode = None
+            if not cfg["enabled"] or cfg["mode"] not in ("dual", "pattern"):
+                shown = None
             if not cfg["enabled"]:
                 target = "000000"
             elif cfg["mode"] == "custom":
                 target = cfg["color"]
-            elif cfg["mode"] == "dual":
+            elif cfg["mode"] in ("dual", "pattern"):
                 interrupted = []
-                leds.fade_pattern(dual_pattern(cfg), duration,
+                # Editando no Editor de LED: cada pincelada aparece quase na hora
+                editing = cfg["mode"] == "pattern" and shown == "pattern"
+                shown = cfg["mode"]
+                leds.fade_pattern(dual_pattern(cfg) if cfg["mode"] == "dual" else custom_pattern(cfg),
+                                  0.12 if editing else duration,
                                   interrupt=lambda wait: bool(relevant(wait_event(wait)) and not interrupted.append(1)))
                 pending = bool(interrupted)
-                if not pending:
+                if not pending and cfg["mode"] == "dual":
                     print(f"cor aplicada: dual #{cfg['dualColors'][0]} / #{cfg['dualColors'][1]} "
                           f"(anel {cfg['dualRing']})", flush=True)
+                elif not pending and not editing:
+                    print("cor aplicada: padrão do Editor de LED", flush=True)
                 continue
             else:
                 primary = scheme_colour()

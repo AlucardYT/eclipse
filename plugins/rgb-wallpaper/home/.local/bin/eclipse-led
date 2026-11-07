@@ -1,0 +1,1111 @@
+#!/usr/bin/python3
+"""Editor de LED do Eclipse: pinta cada LED das ventoinhas, da RAM e da placa-mãe.
+
+Não fala com o OpenRGB direto: grava o desenho em ~/.config/eclipse-rgb/config.json
+(modo "pattern") e o eclipse-rgb.service aplica na hora. O layout das zonas vem de
+~/.cache/eclipse-rgb-layout.json, escrito pelo eclipse-rgb ao conectar.
+
+Ventoinhas (16 LEDs, mapeadas em 2026-11-06): anel do meio 0-3, faixa da esquerda
+4-9 (de baixo pra cima), faixa da direita 10-15 (de cima pra baixo). Nos headers ARGB
+as ventoinhas ficam em série; as que não têm desenho próprio repetem as desenhadas.
+"""
+
+import colorsys
+import copy
+import json
+import math
+import os
+import sys
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk  # noqa: E402
+
+APP_ID = "dev.eclipse.LedEditor"
+HOME = os.path.expanduser("~")
+CONFIG = os.path.join(HOME, ".config/eclipse-rgb/config.json")
+LAYOUT = os.path.join(HOME, ".cache/eclipse-rgb-layout.json")
+PRESETS_DIR = os.path.join(HOME, ".config/eclipse-rgb/padroes")
+EDITOR_STATE = os.path.join(HOME, ".config/eclipse-rgb/editor.json")
+SCHEME = os.path.join(HOME, ".local/state/eclipse/scheme.json")
+GTK_CSS = os.path.join(HOME, ".config/gtk-4.0/gtk.css")
+
+FALLBACK_LAYOUT = {
+    "fanLeds": 16, "fanRing": 4,
+    "zones": [
+        {"key": "ENE DRAM/DRAM", "device": "ENE DRAM", "zone": "DRAM", "leds": 8, "fans": False},
+        {"key": "ASUS TUF GAMING A520M-PLUS II/Aura Mainboard", "device": "ASUS TUF GAMING A520M-PLUS II",
+         "zone": "Aura Mainboard", "leds": 4, "fans": False},
+        {"key": "ASUS TUF GAMING A520M-PLUS II/Addressable RGB Header 1", "device": "ASUS TUF GAMING A520M-PLUS II",
+         "zone": "Addressable RGB Header 1", "leds": 120, "fans": True},
+        {"key": "ASUS TUF GAMING A520M-PLUS II/Addressable RGB Header 2", "device": "ASUS TUF GAMING A520M-PLUS II",
+         "zone": "Addressable RGB Header 2", "leds": 120, "fans": True},
+    ],
+}
+SCHEME_FALLBACK = {
+    "surface": "141218", "surfaceContainer": "211f26", "surfaceContainerLow": "1d1b20",
+    "surfaceContainerHigh": "2b2930", "surfaceContainerHighest": "36343b", "onSurface": "e6e0e9",
+    "onSurfaceVariant": "cac4d0", "primary": "d0bcff", "onPrimary": "381e72", "secondary": "ccc2dc",
+    "tertiary": "efb8c8", "error": "f2b8b5", "onError": "601410", "outline": "938f99",
+    "outlineVariant": "49454f",
+}
+THEME_VARS = {
+    "accent-bg-color": "primary", "accent-fg-color": "onPrimary", "accent-color": "primary",
+    "destructive-bg-color": "error", "destructive-fg-color": "onError", "destructive-color": "error",
+    "window-bg-color": "surface", "window-fg-color": "onSurface",
+    "view-bg-color": "surfaceContainerLow", "view-fg-color": "onSurface",
+    "headerbar-bg-color": "surfaceContainer", "headerbar-fg-color": "onSurface",
+    "headerbar-backdrop-color": "surface",
+    "card-bg-color": "surfaceContainerHigh", "card-fg-color": "onSurface",
+    "popover-bg-color": "surfaceContainerHigh", "popover-fg-color": "onSurface",
+    "dialog-bg-color": "surfaceContainer", "dialog-fg-color": "onSurface",
+    "sidebar-bg-color": "surfaceContainer", "sidebar-fg-color": "onSurface",
+    "banner-bg-color": "surfaceContainerHighest",
+}
+BASIC_COLOURS = ["FF0000", "FF5A00", "FFC800", "00FF20", "00FFD5", "00A0FF", "0020FF",
+                 "8000FF", "FF00C8", "FF1A8C", "FFFFFF", "000000"]
+UNDO_MAX = 100
+WRITE_EVERY_MS = 180
+
+
+# ---------------------------------------------------------------- cores
+
+def to_rgb(hex_colour: str) -> tuple[float, float, float]:
+    return tuple(int(hex_colour[i:i + 2], 16) / 255 for i in (0, 2, 4))
+
+
+def to_hex(r: float, g: float, b: float) -> str:
+    return "".join(f"{round(max(0, min(1, c)) * 255):02X}" for c in (r, g, b))
+
+
+def led_colour(hex_colour: str) -> str:
+    """Tom pastel do Material You → cor de LED (mesmo matiz, saturada e no máximo)."""
+    h, s, _ = colorsys.rgb_to_hsv(*to_rgb(hex_colour))
+    if s < 0.08:
+        return "FFFFFF"
+    return to_hex(*colorsys.hsv_to_rgb(h, max(s, 0.85), 1.0))
+
+
+def is_hex(c) -> bool:
+    return isinstance(c, str) and len(c) == 6 and all(x in "0123456789ABCDEFabcdef" for x in c)
+
+
+def read_json(path, default):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def write_json(path, data) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(json.dumps(data, indent=4, ensure_ascii=False) + "\n")
+    os.replace(tmp, path)
+
+
+# ---------------------------------------------------------------- tema
+
+class Theme:
+    def __init__(self) -> None:
+        self.version = None
+        self.colours = dict(SCHEME_FALLBACK)
+        self.providers = []
+
+    @staticmethod
+    def _mtime(path):
+        try:
+            return os.stat(path).st_mtime_ns
+        except OSError:
+            return None
+
+    def reload(self) -> bool:
+        v = (self._mtime(SCHEME), self._mtime(GTK_CSS))
+        if v == self.version:
+            return False
+        self.version = v
+        data = read_json(SCHEME, {})
+        self.colours = {**SCHEME_FALLBACK, **(data.get("colours") or {})}
+        display = Gdk.Display.get_default()
+        for p in self.providers:
+            Gtk.StyleContext.remove_provider_for_display(display, p)
+        self.providers = []
+        if os.path.exists(GTK_CSS):
+            user = Gtk.CssProvider()
+            user.load_from_file(Gio.File.new_for_path(GTK_CSS))
+            Gtk.StyleContext.add_provider_for_display(display, user, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+            self.providers.append(user)
+        own = Gtk.CssProvider()
+        own.load_from_string(self.css())
+        Gtk.StyleContext.add_provider_for_display(display, own, Gtk.STYLE_PROVIDER_PRIORITY_USER + 2)
+        self.providers.append(own)
+        return True
+
+    def css(self) -> str:
+        c = self.colours
+        lines = [f"  --{var}: #{c[key]};" for var, key in THEME_VARS.items() if key in c]
+        return (":root {\n" + "\n".join(lines) + "\n}\n"
+                ".zone-card { border-radius: 20px; padding: 16px; background: var(--card-bg-color); }\n"
+                ".fan-card { border-radius: 16px; padding: 10px; background: alpha(var(--window-bg-color), 0.55); }\n"
+                ".add-fan { border-radius: 16px; min-width: 150px; }\n"
+                "button.swatch { padding: 3px; min-width: 0; min-height: 0; border-radius: 99px; }\n"
+                "button.swatch.current { box-shadow: inset 0 0 0 2px var(--accent-color); }\n"
+                "scale.hue trough { min-height: 12px; border-radius: 6px; background-image:"
+                " linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }\n"
+                "scale.sat trough, scale.val trough { min-height: 12px; border-radius: 6px; }\n"
+                "scale.hue highlight, scale.sat highlight, scale.val highlight { background: none; }\n"
+                ".preview { border-radius: 16px; min-height: 56px; }\n"
+                ".hint { font-size: 0.9em; }\n")
+
+    def get(self, name: str) -> tuple[float, float, float]:
+        return to_rgb(self.colours.get(name, "FFFFFF"))
+
+
+THEME = Theme()
+
+
+# ---------------------------------------------------------------- modelo
+
+class Model:
+    """Desenho por zona: lista de cores, ou (headers ARGB) lista de ventoinhas."""
+
+    def __init__(self, layout: dict, cfg: dict) -> None:
+        self.layout = layout
+        self.fan_leds = int(layout.get("fanLeds", 16)) or 16
+        self.fan_ring = int(layout.get("fanRing", 4))
+        self.zones = layout["zones"]
+        saved = cfg.get("pattern") if isinstance(cfg.get("pattern"), dict) else {}
+        if saved:
+            self.data = self.normalise(saved)
+        else:
+            a, b = (cfg.get("dualColors") or ["00FFD5", "FF1A8C"])[:2]
+            self.data = preset_dual(self, a, b, cfg.get("dualRing", "split"))
+
+    def max_fans(self, zone: dict) -> int:
+        return max(1, zone["leds"] // self.fan_leds)
+
+    def normalise(self, pat: dict) -> dict:
+        out = {}
+        for z in self.zones:
+            val = pat.get(z["key"])
+            if z["fans"]:
+                fans = val if isinstance(val, list) and val and all(isinstance(f, list) for f in val) else [[]]
+                out[z["key"]] = [[(f[i].upper() if i < len(f) and is_hex(f[i]) else "000000")
+                                  for i in range(self.fan_leds)] for f in fans[:self.max_fans(z)]]
+            else:
+                lst = val if isinstance(val, list) else []
+                out[z["key"]] = [(lst[i].upper() if i < len(lst) and is_hex(lst[i]) else "000000")
+                                 for i in range(z["leds"])]
+        return out
+
+    def leds(self, key: str, fan: int) -> list[str]:
+        val = self.data[key]
+        return val[fan] if val and isinstance(val[0], list) else val
+
+    def set(self, key: str, fan: int, i: int, colour: str) -> bool:
+        lst = self.leds(key, fan)
+        if lst[i] == colour:
+            return False
+        lst[i] = colour
+        return True
+
+    def snapshot(self) -> dict:
+        return copy.deepcopy(self.data)
+
+
+def fan_groups(model: Model) -> list[list[int]]:
+    """Anel, faixa da esquerda, faixa da direita."""
+    ring = model.fan_ring
+    half = ring + (model.fan_leds - ring) // 2
+    return [list(range(0, ring)), list(range(ring, half)), list(range(half, model.fan_leds))]
+
+
+def build(model: Model, fan_fn, flat_fn) -> dict:
+    out = {}
+    for z in model.zones:
+        if z["fans"]:
+            out[z["key"]] = [[fan_fn(i) for i in range(model.fan_leds)]]
+        else:
+            out[z["key"]] = [flat_fn(i, z["leds"]) for i in range(z["leds"])]
+    return out
+
+
+def preset_dual(model: Model, a: str, b: str, ring: str = "split") -> dict:
+    ring_g, left, _ = fan_groups(model)
+
+    def fan(i):
+        if i in ring_g:
+            if ring != "split":
+                return a if ring == "a" else b
+            return a if i < len(ring_g) // 2 else b
+        return a if i in left else b
+    return build(model, fan, lambda i, n: a if i < max(1, round(n / 2)) else b)
+
+
+def preset_rainbow(model: Model) -> dict:
+    ring_g, left, right = fan_groups(model)
+    order = list(reversed(left)) + right  # contorno da ventoinha: de cima/esquerda pra baixo/direita
+
+    def fan(i):
+        if i in ring_g:
+            h = ring_g.index(i) / max(1, len(ring_g))
+        else:
+            h = order.index(i) / max(1, len(order))
+        return to_hex(*colorsys.hsv_to_rgb(h, 1, 1))
+    return build(model, fan, lambda i, n: to_hex(*colorsys.hsv_to_rgb(i / max(1, n), 1, 1)))
+
+
+def preset_fill(model: Model, colour: str) -> dict:
+    return build(model, lambda i: colour, lambda i, n: colour)
+
+
+def preset_wallpaper(model: Model) -> dict:
+    c = THEME.colours
+    a, b = led_colour(c.get("primary", "FF0000")), led_colour(c.get("tertiary", "0000FF"))
+    return preset_dual(model, a, b)
+
+
+BUILTIN_PRESETS = [
+    ("Miku", lambda m: preset_dual(m, "00FFD5", "FF1A8C")),
+    ("Sakura Miku", lambda m: preset_dual(m, "FF3C9A", "FFFFFF")),
+    ("Vaporwave", lambda m: preset_dual(m, "FF00C8", "00C8FF")),
+    ("Fogo e gelo", lambda m: preset_dual(m, "FF4000", "0080FF")),
+    ("Arco-íris", preset_rainbow),
+    ("Cores do wallpaper", preset_wallpaper),
+    ("Tudo apagado", lambda m: preset_fill(m, "000000")),
+]
+
+
+# ---------------------------------------------------------------- desenho dos LEDs
+
+def polyline_points(pts, count):
+    """`count` pontos igualmente espaçados (no meio de cada trecho) ao longo da linha."""
+    segs = [(pts[k], pts[k + 1]) for k in range(len(pts) - 1)]
+    lens = [math.dist(a, b) for a, b in segs]
+    total = sum(lens)
+
+    def at(d):
+        for (a, b), ln in zip(segs, lens):
+            if d <= ln or (a, b) == segs[-1]:
+                t = d / ln if ln else 0
+                return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+            d -= ln
+        return pts[-1]
+    centres = [at(total * (k + 0.5) / count) for k in range(count)]
+    # pedaços da linha de cada LED (pra pintar a faixa contínua)
+    pieces = []
+    for k in range(count):
+        d0, d1 = total * k / count, total * (k + 1) / count
+        piece = [at(d0)]
+        acc = 0
+        for (a, b), ln in zip(segs, lens):
+            if d0 < acc + ln - 1e-9 and acc + ln < d1 - 1e-9:
+                piece.append(b)
+            acc += ln
+        piece.append(at(d1))
+        pieces.append(piece)
+    return centres, pieces
+
+
+class LedCanvas(Gtk.DrawingArea):
+    """Uma ventoinha (shape="fan") ou uma barra de LEDs (shape="bar")."""
+
+    def __init__(self, win, zone: dict, fan: int, shape: str) -> None:
+        super().__init__()
+        self.win = win
+        self.zone = zone
+        self.key = zone["key"]
+        self.fan = fan
+        self.shape = shape
+        self.hover = -1
+        self.geom = None
+        if shape == "fan":
+            self.set_content_width(210)
+            self.set_content_height(210)
+        else:
+            self.set_content_width(min(520, 60 * zone["leds"] + 24))
+            self.set_content_height(64)
+        self.set_draw_func(self.on_draw)
+        self.set_cursor(Gdk.Cursor.new_from_name("crosshair"))
+
+        drag = Gtk.GestureDrag(button=Gdk.BUTTON_PRIMARY)
+        drag.connect("drag-begin", self.on_drag_begin)
+        drag.connect("drag-update", self.on_drag_update)
+        self.add_controller(drag)
+        pick = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
+        pick.connect("pressed", lambda g, n, x, y: self.pick(x, y))
+        self.add_controller(pick)
+        motion = Gtk.EventControllerMotion()
+        motion.connect("motion", lambda c, x, y: self.set_hover(self.hit(x, y)))
+        motion.connect("leave", lambda c: self.set_hover(-1))
+        self.add_controller(motion)
+
+    # geometria em pixels
+    def layout_geom(self, w, h):
+        n = self.zone["leds"] if self.shape == "bar" else self.win.model.fan_leds
+        if self.shape == "bar":
+            pad = 12
+            cell = (w - 2 * pad) / n
+            centres = [(pad + cell * (i + 0.5), h / 2) for i in range(n)]
+            self.geom = {"centres": centres, "cell": cell, "pad": pad, "radius": max(14, cell / 2)}
+            return
+        s = min(w, h)
+        ox, oy = (w - s) / 2, (h - s) / 2
+
+        def P(x, y):
+            return (ox + x * s, oy + y * s)
+        groups = fan_groups(self.win.model)
+        ring, left, right = groups
+        centres = [None] * n
+        pieces = [None] * n
+        lc, lp = polyline_points([P(.31, .945), P(.065, .72), P(.065, .28), P(.31, .055)], len(left))
+        rc, rp = polyline_points([P(.69, .055), P(.935, .28), P(.935, .72), P(.69, .945)], len(right))
+        for k, i in enumerate(left):
+            centres[i], pieces[i] = lc[k], lp[k]
+        for k, i in enumerate(right):
+            centres[i], pieces[i] = rc[k], rp[k]
+        # anel: 0 embaixo/esquerda, 1 em cima/esquerda, 2 em cima/direita, 3 embaixo/direita
+        cx, cy, r = ox + .5 * s, oy + .5 * s, .19 * s
+        arcs = {}
+        for k, i in enumerate(ring):
+            mid = math.radians(135 + 90 * k) if len(ring) == 4 else 2 * math.pi * (k + .5) / len(ring)
+            span = 2 * math.pi / max(1, len(ring))
+            arcs[i] = (mid - span / 2, mid + span / 2)
+            centres[i] = (cx + r * math.cos(mid), cy + r * math.sin(mid))
+        self.geom = {"centres": centres, "pieces": pieces, "arcs": arcs, "ring": (cx, cy, r),
+                     "s": s, "ox": ox, "oy": oy, "radius": .085 * s}
+
+    def hit(self, x, y) -> int:
+        if not self.geom:
+            return -1
+        best, dist = -1, self.geom["radius"]
+        for i, (cx, cy) in enumerate(self.geom["centres"]):
+            d = math.hypot(x - cx, y - cy)
+            if d < dist:
+                best, dist = i, d
+        return best
+
+    def set_hover(self, i):
+        if i != self.hover:
+            self.hover = i
+            self.queue_draw()
+
+    def on_drag_begin(self, gesture, x, y):
+        i = self.hit(x, y)
+        if i < 0:
+            return
+        tool = self.win.tool
+        if tool == "pick":
+            self.pick(x, y)
+            return
+        self.win.push_undo()
+        if tool == "group":
+            self.win.paint_group(self, i)
+        else:
+            self.win.paint(self, [i])
+
+    def on_drag_update(self, gesture, dx, dy):
+        if self.win.tool != "brush":
+            return
+        ok, sx, sy = gesture.get_start_point()
+        if ok:
+            i = self.hit(sx + dx, sy + dy)
+            self.set_hover(i)
+            if i >= 0:
+                self.win.paint(self, [i])
+
+    def pick(self, x, y):
+        i = self.hit(x, y)
+        if i >= 0:
+            self.win.set_colour(self.win.model.leds(self.key, self.fan)[i])
+
+    def group_of(self, i) -> list[int]:
+        if self.shape == "bar":
+            return list(range(self.zone["leds"]))
+        return next(g for g in fan_groups(self.win.model) if i in g)
+
+    def on_draw(self, area, cr, w, h):
+        self.layout_geom(w, h)
+        colours = self.win.model.leds(self.key, self.fan)
+        fg = THEME.get("onSurface")
+        if self.shape == "bar":
+            self.draw_bar(cr, w, h, colours, fg)
+        else:
+            self.draw_fan(cr, colours, fg)
+
+    @staticmethod
+    def led_rgb(hexc):
+        r, g, b = to_rgb(hexc)
+        return (r, g, b), max(r, g, b) < 0.02
+
+    def rounded(self, cr, x, y, w, h, r):
+        cr.new_sub_path()
+        cr.arc(x + w - r, y + r, r, -math.pi / 2, 0)
+        cr.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+        cr.arc(x + r, y + h - r, r, math.pi / 2, math.pi)
+        cr.arc(x + r, y + r, r, math.pi, 3 * math.pi / 2)
+        cr.close_path()
+
+    def draw_bar(self, cr, w, h, colours, fg):
+        g = self.geom
+        pad, cell = g["pad"], g["cell"]
+        base = THEME.get("surfaceContainerHighest")
+        self.rounded(cr, pad / 2, h * .18, w - pad, h * .64, 14)
+        cr.set_source_rgb(*base)
+        cr.fill()
+        for i, (cx, cy) in enumerate(g["centres"]):
+            (r, gg, b), off = self.led_rgb(colours[i])
+            x0, y0, cw, ch = cx - cell / 2 + 3, h * .28, cell - 6, h * .44
+            if not off:
+                cr.set_source_rgba(r, gg, b, .28)
+                self.rounded(cr, x0 - 4, y0 - 4, cw + 8, ch + 8, 12)
+                cr.fill()
+            self.rounded(cr, x0, y0, cw, ch, 8)
+            if off:
+                cr.set_source_rgba(*fg, .08)
+                cr.fill_preserve()
+                cr.set_source_rgba(*fg, .25)
+                cr.set_line_width(1)
+                cr.stroke()
+            else:
+                cr.set_source_rgb(r, gg, b)
+                cr.fill()
+            if i == self.hover:
+                self.rounded(cr, x0 - 3, y0 - 3, cw + 6, ch + 6, 10)
+                cr.set_source_rgba(*fg, .9)
+                cr.set_line_width(2)
+                cr.stroke()
+
+    def draw_fan(self, cr, colours, fg):
+        g = self.geom
+        s, ox, oy = g["s"], g["ox"], g["oy"]
+        frame = THEME.get("surfaceContainerHighest")
+        inner = THEME.get("surfaceContainerLow")
+        # moldura com os cantos dos parafusos
+        self.rounded(cr, ox + .02 * s, oy + .02 * s, .96 * s, .96 * s, .07 * s)
+        cr.set_source_rgb(*frame)
+        cr.fill()
+        cr.set_source_rgba(*fg, .06)
+        for px, py in ((.1, .1), (.9, .1), (.1, .9), (.9, .9)):
+            cr.arc(ox + px * s, oy + py * s, .035 * s, 0, 2 * math.pi)
+            cr.fill()
+        cx, cy, rr = g["ring"]
+        cr.arc(cx, cy, .4 * s, 0, 2 * math.pi)
+        cr.set_source_rgb(*inner)
+        cr.fill()
+        # pás
+        cr.set_source_rgba(*fg, .05)
+        cr.set_line_width(.05 * s)
+        for k in range(7):
+            a = 2 * math.pi * k / 7
+            cr.arc(cx, cy, .29 * s, a, a + .7)
+            cr.stroke()
+        # faixas
+        width = .034 * s
+        cr.set_line_cap(1)  # ROUND
+        cr.set_line_join(1)
+        for i, piece in enumerate(g["pieces"]):
+            if piece is None:
+                continue
+            (r, gg, b), off = self.led_rgb(colours[i])
+            passes = [((*fg, .12), width)] if off else [((r, gg, b, .16), width * 3.2),
+                                                        ((r, gg, b, .3), width * 1.9), ((r, gg, b, 1), width)]
+            for rgba, lw in passes:
+                cr.move_to(*piece[0])
+                for p in piece[1:]:
+                    cr.line_to(*p)
+                cr.set_source_rgba(*rgba)
+                cr.set_line_width(lw)
+                cr.stroke()
+        # anel
+        for i, (a0, a1) in g["arcs"].items():
+            (r, gg, b), off = self.led_rgb(colours[i])
+            passes = [((*fg, .12), width)] if off else [((r, gg, b, .16), width * 3.2),
+                                                        ((r, gg, b, .3), width * 1.9), ((r, gg, b, 1), width)]
+            for rgba, lw in passes:
+                cr.new_sub_path()
+                cr.arc(cx, cy, rr, a0 + .06, a1 - .06)
+                cr.set_source_rgba(*rgba)
+                cr.set_line_width(lw)
+                cr.stroke()
+        cr.arc(cx, cy, .12 * s, 0, 2 * math.pi)
+        cr.set_source_rgb(*frame)
+        cr.fill()
+        # marcadores dos LEDs
+        for i, (px, py) in enumerate(g["centres"]):
+            hovered = i == self.hover
+            cr.arc(px, py, (.03 if hovered else .016) * s, 0, 2 * math.pi)
+            cr.set_source_rgba(*fg, .95 if hovered else .35)
+            cr.set_line_width(2 if hovered else 1)
+            cr.stroke()
+        if self.hover >= 0 and self.win.tool == "group":
+            for i in self.group_of(self.hover):
+                px, py = g["centres"][i]
+                cr.arc(px, py, .026 * s, 0, 2 * math.pi)
+                cr.set_source_rgba(*fg, .7)
+                cr.set_line_width(1.5)
+                cr.stroke()
+
+
+# ---------------------------------------------------------------- janela
+
+class Swatch(Gtk.Button):
+    def __init__(self, win, colour: str, tooltip: str | None = None) -> None:
+        super().__init__()
+        self.colour = colour
+        self.add_css_class("swatch")
+        self.add_css_class("flat")
+        self.set_tooltip_text(tooltip or f"#{colour}")
+        area = Gtk.DrawingArea(content_width=26, content_height=26)
+        area.set_draw_func(self.draw)
+        self.set_child(area)
+        self.connect("clicked", lambda b: win.set_colour(self.colour))
+
+    def draw(self, area, cr, w, h):
+        r, g, b = to_rgb(self.colour)
+        cr.arc(w / 2, h / 2, min(w, h) / 2 - 1, 0, 2 * math.pi)
+        cr.set_source_rgb(r, g, b)
+        cr.fill_preserve()
+        cr.set_source_rgba(*THEME.get("onSurface"), .3)
+        cr.set_line_width(1)
+        cr.stroke()
+
+
+class Window(Adw.ApplicationWindow):
+    def __init__(self, app) -> None:
+        super().__init__(application=app, title="Editor de LED")
+        self.set_default_size(1180, 760)
+        self.cfg = read_json(CONFIG, {})
+        layout = read_json(LAYOUT, None)
+        if not isinstance(layout, dict) or not layout.get("zones"):
+            layout = FALLBACK_LAYOUT
+        self.model = Model(layout, self.cfg)
+        state = read_json(EDITOR_STATE, {})
+        self.recent = [c for c in state.get("recent", []) if is_hex(c)][:10]
+        self.colour = state.get("colour") if is_hex(state.get("colour")) else "00FFD5"
+        self.tool = "brush"
+        self.undo_stack: list[dict] = []
+        self.redo_stack: list[dict] = []
+        self.write_pending = False
+        self.dirty = False
+        self.canvases: list[LedCanvas] = []
+        self.updating = False
+
+        view = Adw.ToolbarView()
+        header = Adw.HeaderBar()
+        self.undo_btn = Gtk.Button(icon_name="edit-undo-symbolic", tooltip_text="Desfazer (Ctrl+Z)",
+                                   action_name="win.undo")
+        self.redo_btn = Gtk.Button(icon_name="edit-redo-symbolic", tooltip_text="Refazer (Ctrl+Shift+Z)",
+                                   action_name="win.redo")
+        header.pack_start(self.undo_btn)
+        header.pack_start(self.redo_btn)
+        self.presets_btn = Gtk.MenuButton(label="Padrões", tooltip_text="Padrões prontos e salvos")
+        self.presets_btn.set_popover(self.build_presets_popover())
+        header.pack_end(self.presets_btn)
+        self.sidebar_btn = Gtk.ToggleButton(icon_name="sidebar-show-right-symbolic", tooltip_text="Cores",
+                                            visible=False)
+        header.pack_end(self.sidebar_btn)
+        view.add_top_bar(header)
+
+        self.banner = Adw.Banner(button_label="Usar este desenho")
+        self.banner.connect("button-clicked", lambda b: self.apply_now())
+        view.add_top_bar(self.banner)
+        self.update_banner()
+
+        self.split = Adw.OverlaySplitView(sidebar_position=Gtk.PackType.END, min_sidebar_width=300,
+                                          max_sidebar_width=340)
+        self.split.bind_property("show-sidebar", self.sidebar_btn, "active",
+                                 GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE)
+        self.split.set_content(self.build_content())
+        self.split.set_sidebar(self.build_sidebar())
+        view.set_content(self.split)
+        self.set_content(view)
+
+        bp = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 860sp"))
+        bp.add_setter(self.split, "collapsed", True)
+        bp.add_setter(self.sidebar_btn, "visible", True)
+        self.add_breakpoint(bp)
+
+        for name, cb in (("undo", self.undo), ("redo", self.redo)):
+            act = Gio.SimpleAction.new(name, None)
+            act.connect("activate", lambda a, p, cb=cb: cb())
+            self.add_action(act)
+        self.update_history_buttons()
+        self.set_colour(self.colour, remember=False)
+        self.connect("close-request", self.on_close)
+        GLib.timeout_add_seconds(1, self.poll_external)
+
+    # ----- montagem
+    def zone_title(self, z: dict) -> tuple[str, str]:
+        name = z["zone"]
+        if name == "DRAM" or "DRAM" in z["device"]:
+            return "Memória RAM", f"{z['leds']} LEDs"
+        if name == "Aura Mainboard":
+            return "Placa-mãe", f"{z['leds']} LEDs"
+        if name.startswith("Addressable RGB Header"):
+            n = name.rsplit(" ", 1)[-1]
+            return (f"Saída ARGB {n}",
+                    "Ventoinhas em série. As que não têm desenho próprio repetem as daqui, na ordem.")
+        return name, z["device"]
+
+    def build_content(self) -> Gtk.Widget:
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18, margin_top=18, margin_bottom=24,
+                      margin_start=18, margin_end=18)
+        hint = Gtk.Label(label="Clique ou arraste para pintar · botão direito pega a cor do LED · "
+                               "as mudanças vão pro PC na hora",
+                         xalign=0, wrap=True, css_classes=["dim-label", "hint"])
+        box.append(hint)
+        zones = sorted(self.model.zones, key=lambda z: (not z["fans"], z["key"]))
+        self.zone_boxes = {}
+        for z in zones:
+            card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, css_classes=["zone-card"])
+            title, sub = self.zone_title(z)
+            card.append(Gtk.Label(label=title, xalign=0, css_classes=["title-3"]))
+            card.append(Gtk.Label(label=sub, xalign=0, wrap=True, css_classes=["dim-label", "hint"]))
+            body = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=False,
+                               column_spacing=12, row_spacing=12, max_children_per_line=8)
+            card.append(body)
+            self.zone_boxes[z["key"]] = (z, body)
+            self.fill_zone(z["key"])
+            box.append(card)
+        scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        scroll.set_child(Adw.Clamp(maximum_size=1100, child=box))
+        return scroll
+
+    def fill_zone(self, key: str) -> None:
+        z, body = self.zone_boxes[key]
+        self.canvases = [c for c in self.canvases if c.key != key]
+        body.remove_all()
+        if not z["fans"]:
+            canvas = LedCanvas(self, z, 0, "bar")
+            canvas.set_halign(Gtk.Align.START)
+            self.canvases.append(canvas)
+            body.append(canvas)
+            return
+        fans = self.model.data[key]
+        for f in range(len(fans)):
+            card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, css_classes=["fan-card"],
+                           halign=Gtk.Align.START, valign=Gtk.Align.START)
+            top = Gtk.Box(spacing=6)
+            top.append(Gtk.Label(label=f"Ventoinha {f + 1}", xalign=0, hexpand=True, css_classes=["heading"]))
+            if len(fans) > 1:
+                rm = Gtk.Button(icon_name="user-trash-symbolic", tooltip_text="Remover este desenho",
+                                css_classes=["flat", "circular"])
+                rm.connect("clicked", lambda b, f=f: self.remove_fan(key, f))
+                top.append(rm)
+            card.append(top)
+            canvas = LedCanvas(self, z, f, "fan")
+            self.canvases.append(canvas)
+            card.append(canvas)
+            body.append(card)
+        if len(fans) < self.model.max_fans(z):
+            add = Gtk.Button(css_classes=["add-fan"], tooltip_text="Desenho próprio pra próxima ventoinha da fila",
+                             halign=Gtk.Align.START, valign=Gtk.Align.START)
+            inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, valign=Gtk.Align.CENTER)
+            inner.append(Gtk.Image(icon_name="list-add-symbolic", pixel_size=32))
+            inner.append(Gtk.Label(label="Outra ventoinha", css_classes=["heading"]))
+            inner.append(Gtk.Label(label="começa igual à última", css_classes=["dim-label", "hint"]))
+            add.set_child(inner)
+            add.set_size_request(150, 236)
+            add.connect("clicked", lambda b: self.add_fan(key))
+            body.append(add)
+
+    def build_sidebar(self) -> Gtk.Widget:
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, margin_top=18, margin_bottom=18,
+                      margin_start=16, margin_end=16)
+        box.append(Gtk.Label(label="Ferramenta", xalign=0, css_classes=["heading"]))
+        tools = Adw.ToggleGroup(homogeneous=True)
+        for name, icon, label, tip in (
+                ("brush", "draw-brush-symbolic", "Pincel", "Pinta o LED clicado (arraste pra pintar vários)"),
+                ("group", "view-continuous-symbolic", "Faixa", "Pinta a faixa ou o anel inteiro de uma vez"),
+                ("pick", "color-select-symbolic", "Pegar", "Conta-gotas: pega a cor de um LED (ou botão direito)")):
+            tools.add(Adw.Toggle(name=name, icon_name=icon, label=label, tooltip=tip))
+        tools.set_active_name("brush")
+        tools.connect("notify::active-name", lambda g, p: self.set_tool(g.get_active_name()))
+        box.append(tools)
+
+        box.append(Gtk.Label(label="Cor", xalign=0, css_classes=["heading"], margin_top=6))
+        self.preview = Gtk.DrawingArea(content_height=56, css_classes=["preview"])
+        self.preview.set_draw_func(self.draw_preview)
+        box.append(self.preview)
+
+        row = Gtk.Box(spacing=8)
+        self.hex_entry = Gtk.Entry(max_length=7, width_chars=9, hexpand=True, placeholder_text="#RRGGBB")
+        self.hex_entry.connect("activate", self.on_hex)
+        focus = Gtk.EventControllerFocus()
+        focus.connect("leave", lambda c: self.on_hex(self.hex_entry))
+        self.hex_entry.add_controller(focus)
+        row.append(self.hex_entry)
+        self.dialog_btn = Gtk.ColorDialogButton(dialog=Gtk.ColorDialog(with_alpha=False, title="Cor do LED"),
+                                                tooltip_text="Escolher cor")
+        self.dialog_btn.connect("notify::rgba", self.on_dialog_rgba)
+        row.append(self.dialog_btn)
+        box.append(row)
+
+        self.scales = {}
+        for name, label, top in (("hue", "Matiz", 360), ("sat", "Saturação", 100), ("val", "Brilho", 100)):
+            box.append(Gtk.Label(label=label, xalign=0, css_classes=["dim-label", "hint"]))
+            sc = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, top, 1)
+            sc.set_draw_value(False)
+            sc.add_css_class(name)
+            sc.connect("value-changed", self.on_scale)
+            self.scales[name] = sc
+            box.append(sc)
+        self.scale_css = Gtk.CssProvider()
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), self.scale_css,
+                                                  Gtk.STYLE_PROVIDER_PRIORITY_USER + 3)
+
+        box.append(Gtk.Label(label="Do wallpaper", xalign=0, css_classes=["heading"], margin_top=6))
+        self.wall_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=8,
+                                    min_children_per_line=6)
+        box.append(self.wall_box)
+        self.fill_wall_swatches()
+        box.append(Gtk.Label(label="Básicas", xalign=0, css_classes=["heading"]))
+        basic = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=8, min_children_per_line=6)
+        for c in BASIC_COLOURS:
+            basic.append(Swatch(self, c, "Apagado" if c == "000000" else None))
+        box.append(basic)
+        box.append(Gtk.Label(label="Recentes", xalign=0, css_classes=["heading"]))
+        self.recent_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=8,
+                                      min_children_per_line=6)
+        box.append(self.recent_box)
+        self.fill_recent()
+
+        fill = Gtk.Button(label="Pintar tudo com esta cor", margin_top=8)
+        fill.connect("clicked", lambda b: self.fill_all())
+        box.append(fill)
+        off = Gtk.Button(label="Apagar tudo", css_classes=["destructive-action"])
+        off.connect("clicked", lambda b: self.fill_all("000000"))
+        box.append(off)
+        scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+        scroll.set_child(box)
+        return scroll
+
+    def fill_wall_swatches(self):
+        self.wall_box.remove_all()
+        seen = []
+        for name in ("primary", "secondary", "tertiary", "primaryContainer", "tertiaryContainer", "error"):
+            v = THEME.colours.get(name)
+            if is_hex(v):
+                c = led_colour(v)
+                if c not in seen:
+                    seen.append(c)
+                    self.wall_box.append(Swatch(self, c))
+
+    def fill_recent(self):
+        self.recent_box.remove_all()
+        for c in self.recent:
+            self.recent_box.append(Swatch(self, c))
+        if not self.recent:
+            self.recent_box.append(Gtk.Label(label="nenhuma ainda", css_classes=["dim-label", "hint"]))
+
+    def build_presets_popover(self) -> Gtk.Popover:
+        pop = Gtk.Popover()
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=10, margin_bottom=10,
+                      margin_start=10, margin_end=10, width_request=280)
+        box.append(Gtk.Label(label="Prontos", xalign=0, css_classes=["heading"]))
+        for name, fn in BUILTIN_PRESETS:
+            b = Gtk.Button(label=name, css_classes=["flat"])
+            b.get_child().set_xalign(0)
+            b.connect("clicked", lambda b, fn=fn: (pop.popdown(), self.load_data(fn(self.model))))
+            box.append(b)
+        box.append(Gtk.Separator(margin_top=4, margin_bottom=4))
+        box.append(Gtk.Label(label="Salvos", xalign=0, css_classes=["heading"]))
+        self.saved_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        box.append(self.saved_box)
+        row = Gtk.Box(spacing=6, margin_top=4)
+        self.save_entry = Gtk.Entry(placeholder_text="Nome do desenho", hexpand=True)
+        save = Gtk.Button(label="Salvar", css_classes=["suggested-action"])
+        save.connect("clicked", lambda b: self.save_preset())
+        self.save_entry.connect("activate", lambda e: self.save_preset())
+        row.append(self.save_entry)
+        row.append(save)
+        box.append(row)
+        pop.set_child(box)
+        pop.connect("show", lambda p: self.fill_saved(pop))
+        return pop
+
+    def fill_saved(self, pop):
+        child = self.saved_box.get_first_child()
+        while child:
+            nxt = child.get_next_sibling()
+            self.saved_box.remove(child)
+            child = nxt
+        files = sorted(f for f in os.listdir(PRESETS_DIR) if f.endswith(".json")) if os.path.isdir(PRESETS_DIR) else []
+        if not files:
+            self.saved_box.append(Gtk.Label(label="Salve o desenho atual com um nome aqui embaixo",
+                                            wrap=True, xalign=0, css_classes=["dim-label", "hint"]))
+        for f in files:
+            path = os.path.join(PRESETS_DIR, f)
+            data = read_json(path, {})
+            name = data.get("name") or f[:-5]
+            row = Gtk.Box(spacing=4)
+            b = Gtk.Button(label=name, css_classes=["flat"], hexpand=True)
+            b.get_child().set_xalign(0)
+            b.connect("clicked", lambda b, d=data: (pop.popdown(),
+                                                    self.load_data(self.model.normalise(d.get("pattern", {})))))
+            rm = Gtk.Button(icon_name="user-trash-symbolic", css_classes=["flat", "circular"],
+                            tooltip_text="Apagar este desenho salvo")
+            rm.connect("clicked", lambda b, p=path: (os.remove(p), self.fill_saved(pop)))
+            row.append(b)
+            row.append(rm)
+            self.saved_box.append(row)
+
+    def save_preset(self):
+        name = self.save_entry.get_text().strip()
+        if not name:
+            return
+        safe = "".join(c if c.isalnum() or c in " -_" else "_" for c in name).strip() or "desenho"
+        write_json(os.path.join(PRESETS_DIR, safe + ".json"), {"name": name, "pattern": self.model.data})
+        self.save_entry.set_text("")
+        self.fill_saved(self.presets_btn.get_popover())
+        self.toast(f"“{name}” salvo")
+
+    def toast(self, text):
+        # sem ToastOverlay na árvore: usa o subtítulo do banner rapidinho
+        self.set_title(f"Editor de LED — {text}")
+        GLib.timeout_add_seconds(3, lambda: (self.set_title("Editor de LED"), False)[1])
+
+    # ----- cor
+    def set_colour(self, colour: str, remember=True):
+        colour = colour.upper()
+        self.colour = colour
+        self.updating = True
+        h, s, v = colorsys.rgb_to_hsv(*to_rgb(colour))
+        if s > 0 and v > 0:
+            self.scales["hue"].set_value(h * 360)
+        self.scales["sat"].set_value(s * 100)
+        self.scales["val"].set_value(v * 100)
+        self.hex_entry.set_text("#" + colour)
+        rgba = Gdk.RGBA()
+        rgba.parse("#" + colour)
+        self.dialog_btn.set_rgba(rgba)
+        self.updating = False
+        self.update_scale_css()
+        self.preview.queue_draw()
+
+    def remember(self, colour):
+        if colour in self.recent:
+            self.recent.remove(colour)
+        self.recent.insert(0, colour)
+        self.recent = self.recent[:10]
+        self.fill_recent()
+
+    def update_scale_css(self):
+        h = self.scales["hue"].get_value() / 360
+        v = self.scales["val"].get_value() / 100
+        s = self.scales["sat"].get_value() / 100
+        grey = to_hex(v, v, v)
+        full = to_hex(*colorsys.hsv_to_rgb(h, 1, v))
+        top = to_hex(*colorsys.hsv_to_rgb(h, s, 1))
+        self.scale_css.load_from_string(
+            f"scale.sat trough {{ background-image: linear-gradient(to right, #{grey}, #{full}); }}\n"
+            f"scale.val trough {{ background-image: linear-gradient(to right, #000000, #{top}); }}\n")
+
+    def on_scale(self, scale):
+        if self.updating:
+            return
+        h = self.scales["hue"].get_value() / 360
+        s = self.scales["sat"].get_value() / 100
+        v = self.scales["val"].get_value() / 100
+        self.colour = to_hex(*colorsys.hsv_to_rgb(min(h, 0.9999), s, v))
+        self.updating = True
+        self.hex_entry.set_text("#" + self.colour)
+        rgba = Gdk.RGBA()
+        rgba.parse("#" + self.colour)
+        self.dialog_btn.set_rgba(rgba)
+        self.updating = False
+        self.update_scale_css()
+        self.preview.queue_draw()
+
+    def on_hex(self, entry):
+        text = entry.get_text().strip().lstrip("#")
+        if is_hex(text) and text.upper() != self.colour:
+            self.set_colour(text)
+        elif not is_hex(text):
+            entry.set_text("#" + self.colour)
+
+    def on_dialog_rgba(self, btn, pspec):
+        if self.updating:
+            return
+        c = btn.get_rgba()
+        colour = to_hex(c.red, c.green, c.blue)
+        if colour != self.colour:
+            self.set_colour(colour)
+
+    def draw_preview(self, area, cr, w, h):
+        r, g, b = to_rgb(self.colour)
+        cr.new_sub_path()
+        rad = 14
+        cr.arc(w - rad, rad, rad, -math.pi / 2, 0)
+        cr.arc(w - rad, h - rad, rad, 0, math.pi / 2)
+        cr.arc(rad, h - rad, rad, math.pi / 2, math.pi)
+        cr.arc(rad, rad, rad, math.pi, 3 * math.pi / 2)
+        cr.close_path()
+        cr.set_source_rgb(r, g, b)
+        cr.fill_preserve()
+        cr.set_source_rgba(*THEME.get("onSurface"), .25)
+        cr.set_line_width(1)
+        cr.stroke()
+
+    # ----- edição
+    def set_tool(self, name):
+        self.tool = name or "brush"
+        for c in self.canvases:
+            c.queue_draw()
+
+    def push_undo(self):
+        self.undo_stack.append(self.model.snapshot())
+        del self.undo_stack[:-UNDO_MAX]
+        self.redo_stack.clear()
+        self.update_history_buttons()
+
+    def update_history_buttons(self):
+        self.lookup_action("undo").set_enabled(bool(self.undo_stack))
+        self.lookup_action("redo").set_enabled(bool(self.redo_stack))
+
+    def undo(self):
+        if self.undo_stack:
+            self.redo_stack.append(self.model.snapshot())
+            self.model.data = self.undo_stack.pop()
+            self.after_bulk_change()
+
+    def redo(self):
+        if self.redo_stack:
+            self.undo_stack.append(self.model.snapshot())
+            self.model.data = self.redo_stack.pop()
+            self.after_bulk_change()
+
+    def after_bulk_change(self):
+        for key in self.zone_boxes:
+            self.fill_zone(key)
+        self.update_history_buttons()
+        self.changed()
+
+    def paint(self, canvas: LedCanvas, indices):
+        hit = False
+        for i in indices:
+            hit |= self.model.set(canvas.key, canvas.fan, i, self.colour)
+        if hit:
+            canvas.queue_draw()
+            self.changed(remember=True)
+
+    def paint_group(self, canvas: LedCanvas, i):
+        self.paint(canvas, canvas.group_of(i))
+
+    def fill_all(self, colour=None):
+        self.push_undo()
+        self.load_data(preset_fill(self.model, colour or self.colour), undo=False,
+                       keep_fans=True, remember=colour is None)
+
+    def load_data(self, data: dict, undo=True, keep_fans=False, remember=False):
+        if undo:
+            self.push_undo()
+        data = self.model.normalise(data)
+        if keep_fans:
+            # "pintar tudo" vale pra todas as ventoinhas desenhadas
+            for z in self.model.zones:
+                if z["fans"]:
+                    data[z["key"]] = [list(data[z["key"]][0]) for _ in self.model.data[z["key"]]]
+        self.model.data = data
+        self.after_bulk_change()
+        if remember:
+            self.remember(self.colour)
+
+    def add_fan(self, key):
+        self.push_undo()
+        fans = self.model.data[key]
+        fans.append(list(fans[-1]))
+        self.after_bulk_change()
+
+    def remove_fan(self, key, f):
+        self.push_undo()
+        del self.model.data[key][f]
+        self.after_bulk_change()
+
+    def changed(self, remember=False):
+        if remember and (not self.recent or self.recent[0] != self.colour):
+            self.remember(self.colour)
+        self.dirty = True
+        if not self.write_pending:
+            self.write_pending = True
+            GLib.timeout_add(WRITE_EVERY_MS, self.flush)
+
+    def flush(self):
+        self.write_pending = False
+        if self.dirty:
+            self.apply_now()
+        return False
+
+    def apply_now(self):
+        self.dirty = False
+        cfg = read_json(CONFIG, {})
+        cfg.update(enabled=True, mode="pattern", pattern=self.model.data)
+        try:
+            write_json(CONFIG, cfg)
+        except OSError as e:
+            print(f"não consegui salvar {CONFIG}: {e}", file=sys.stderr)
+            return
+        self.cfg = cfg
+        self.cfg_mtime = os.stat(CONFIG).st_mtime_ns
+        self.update_banner()
+
+    def update_banner(self):
+        mode = self.cfg.get("mode")
+        names = {"dynamic": "Dinâmico", "rainbow": "Rainbow", "custom": "Cor fixa", "dual": "Duas cores",
+                 "swirl": "Redemoinho", "breathe": "Respirar", "wave": "Onda"}
+        show = mode != "pattern" or not self.cfg.get("enabled", True)
+        if show:
+            self.banner.set_title(f"O RGB está em “{names.get(mode, mode or '?')}”. "
+                                  "Ao pintar, ele passa a usar este desenho.")
+        self.banner.set_revealed(show)
+
+    def poll_external(self):
+        if THEME.reload():
+            self.fill_wall_swatches()
+            for c in self.canvases:
+                c.queue_draw()
+            self.preview.queue_draw()
+        try:
+            m = os.stat(CONFIG).st_mtime_ns
+        except OSError:
+            m = None
+        if m != getattr(self, "cfg_mtime", None):
+            self.cfg_mtime = m
+            self.cfg = read_json(CONFIG, {})
+            self.update_banner()
+        return True
+
+    def on_close(self, *a):
+        if self.dirty:
+            self.apply_now()
+        try:
+            write_json(EDITOR_STATE, {"colour": self.colour, "recent": self.recent})
+        except OSError:
+            pass
+        return False
+
+
+class App(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+        self.set_accels_for_action("win.undo", ["<Ctrl>z"])
+        self.set_accels_for_action("win.redo", ["<Ctrl><Shift>z", "<Ctrl>y"])
+
+    def do_activate(self):
+        win = self.props.active_window
+        if not win:
+            Adw.StyleManager.get_default().set_color_scheme(
+                Adw.ColorScheme.FORCE_LIGHT if read_json(SCHEME, {}).get("mode") == "light"
+                else Adw.ColorScheme.FORCE_DARK)
+            THEME.reload()
+            win = Window(self)
+        win.present()
+
+
+if __name__ == "__main__":
+    sys.exit(App().run(sys.argv))

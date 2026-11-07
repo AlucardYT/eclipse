@@ -1,6 +1,6 @@
 {
   "nome": "RGB: cor do wallpaper",
-  "descricao": "RGB: eclipse-rgb (cor do wallpaper, modos/brilho pelo Nexus)",
+  "descricao": "RGB: eclipse-rgb (cor do wallpaper, modos/brilho pelo Nexus) + Editor de LED",
   "tipo": "sistema",
   "padrao": true,
   "obrigatorio": false,
@@ -8,13 +8,17 @@
     "rgb-openrgb"
   ],
   "pacotes": [
-    "python"
+    "python",
+    "python-gobject",
+    "libadwaita"
   ],
   "servicos": [
     "eclipse-rgb.service"
   ],
   "home": [
     ".local/bin/eclipse-rgb",
+    ".local/bin/eclipse-led",
+    ".local/share/applications/eclipse-led.desktop",
     ".config/eclipse-rgb",
     ".config/systemd/user/eclipse-rgb.service"
   ],
