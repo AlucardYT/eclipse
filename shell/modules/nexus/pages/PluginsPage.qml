@@ -77,6 +77,15 @@ PageBase {
     // Duas cores: uma em cada faixa de canto das ventoinhas (RAM e placa-mãe meio a meio)
     property list<string> rgbDualColors: ["00FFD5", "FF1A8C"]
     property string rgbDualRing: "split"
+    // Cores das duas faixas: do wallpaper (primary + tertiary/secondary) ou escolhidas
+    property string rgbDualSource: "custom"
+    property bool rgbDualSwap: false
+    readonly property bool rgbDualCustom: rgbMode === "dual" && rgbDualSource !== "wallpaper"
+    readonly property list<string> rgbDualSources: ["wallpaper", "custom"]
+    readonly property list<MenuItem> rgbDualSourceItems: [
+        MenuItem { text: Tr.tr("Do wallpaper") },
+        MenuItem { text: Tr.tr("Escolhidas") }
+    ]
     readonly property list<string> rgbDualRings: ["split", "a", "b"]
     readonly property list<MenuItem> rgbDualRingItems: [
         MenuItem { text: Tr.tr("Metade de cada") },
@@ -131,6 +140,8 @@ PageBase {
                 if (Array.isArray(c.dualColors) && c.dualColors.length === 2)
                     root.rgbDualColors = c.dualColors.map(x => String(x).replace(/^#/, "").toUpperCase());
                 root.rgbDualRing = c.dualRing ?? "split";
+                root.rgbDualSource = c.dualSource ?? "custom";
+                root.rgbDualSwap = c.dualSwap ?? false;
             } catch (e) {}
         }
     }
@@ -147,7 +158,9 @@ PageBase {
             brightness: root.rgbBrightness,
             saturation: root.rgbSaturation,
             dualColors: [root.rgbDualColors[0], root.rgbDualColors[1]],
-            dualRing: root.rgbDualRing
+            dualRing: root.rgbDualRing,
+            dualSource: root.rgbDualSource,
+            dualSwap: root.rgbDualSwap
         }), null, 4) + "\n");
         // Garante o serviço ligado (antes o "seguir wallpaper" desligava ele)
         Quickshell.execDetached(["systemctl", "--user", "enable", "--now", "eclipse-rgb.service"]);
@@ -317,6 +330,20 @@ PageBase {
             Layout.fillWidth: true
             visible: root.rgbMode === "dual"
             enabled: root.rgbEnabled
+            label: Tr.tr("Cores das faixas")
+            subtext: root.rgbDualSource === "wallpaper" ? Tr.tr("Duas cores do esquema, mudam junto com o wallpaper") : Tr.tr("As duas cores escolhidas aqui embaixo")
+            menuItems: root.rgbDualSourceItems
+            active: root.rgbDualSourceItems[Math.max(0, root.rgbDualSources.indexOf(root.rgbDualSource))]
+            onSelected: item => {
+                root.rgbDualSource = root.rgbDualSources[root.rgbDualSourceItems.indexOf(item)];
+                root.saveRgb();
+            }
+        }
+
+        SelectRow {
+            Layout.fillWidth: true
+            visible: root.rgbDualCustom
+            enabled: root.rgbEnabled
             label: Tr.tr("Predefinição")
             menuItems: root.rgbDualPresetItems
             active: root.rgbDualPresetItems[root.rgbDualPreset]
@@ -336,7 +363,7 @@ PageBase {
                 required property int index
 
                 Layout.fillWidth: true
-                visible: root.rgbMode === "dual"
+                visible: root.rgbDualCustom
                 enabled: root.rgbEnabled
                 icon: index === 0 ? "looks_one" : "looks_two"
                 label: index === 0 ? Tr.tr("Cor do 1º lado") : Tr.tr("Cor do 2º lado")
@@ -349,7 +376,7 @@ PageBase {
 
         TextFieldRow {
             Layout.fillWidth: true
-            visible: root.rgbMode === "dual"
+            visible: root.rgbDualCustom
             enabled: root.rgbEnabled
             label: Tr.tr("Códigos das cores")
             subtext: Tr.tr("Os dois em hex, ex.: #00FFD5 #FF1A8C")
@@ -386,7 +413,10 @@ PageBase {
             text: Tr.tr("Trocar os lados")
             subtext: Tr.tr("A cor de um lado vai para o outro")
             onClicked: {
-                root.rgbDualColors = [root.rgbDualColors[1], root.rgbDualColors[0]];
+                if (root.rgbDualSource === "wallpaper")
+                    root.rgbDualSwap = !root.rgbDualSwap;
+                else
+                    root.rgbDualColors = [root.rgbDualColors[1], root.rgbDualColors[0]];
                 root.saveRgb();
             }
         }

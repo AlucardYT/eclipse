@@ -16,6 +16,11 @@ Uso:
                                   "dualColors": ["RRGGBB", "RRGGBB"] (modo dual: 1ª cor numa
                                   faixa de cada ventoinha, 2ª na outra; RAM/placa meio a meio),
                                   "dualRing": "split"|"a"|"b" (anel do meio no modo dual),
+                                  "dualSource": "custom"|"wallpaper" (wallpaper: 1ª = key color da
+                                  primary, 2ª = da tertiary/secondary, a mais distante no matiz),
+                                  "dualSwap": bool (inverte as cores do wallpaper),
+                                  "dualMap": {"<dispositivo>/<zona>": {"a": [índices]}} (zonas
+                                  que não são ventoinha: LEDs da 1ª cor; o resto fica com a 2ª),
                                   "fanLeds": LEDs por ventoinha nos headers ARGB (0 = zona inteira),
                                   "fanRing": quantos desses são do anel (vêm primeiro),
                                   "argbSize": LEDs mandados por header ARGB,
@@ -48,6 +53,7 @@ CONFIG_DIR = os.path.expanduser("~/.config/eclipse-rgb")
 CONFIG = os.path.join(CONFIG_DIR, "config.json")
 DEFAULT_CONFIG = {"enabled": True, "mode": "dynamic", "speed": 5, "color": "FF0000", "brightness": 100, "saturation": 100,
                   "effectColor": "wallpaper", "dualColors": ["00FFD5", "FF1A8C"], "dualRing": "split",
+                  "dualSource": "custom", "dualSwap": False, "dualMap": {},
                   "fanLeds": 16, "fanRing": 4, "argbSize": 120}
 EFFECT_FPS = 20
 # Modos animados (desenhados aqui, quadro a quadro) e quantas vezes mais rápidos que o rainbow
@@ -121,6 +127,12 @@ def load_config() -> dict:
                          for c, d in zip((str(c).lstrip("#").upper() for c in dual), DEFAULT_CONFIG["dualColors"])]
     if cfg.get("dualRing") not in DUAL_RINGS:
         cfg["dualRing"] = "split"
+    if cfg.get("dualSource") not in ("custom", "wallpaper"):
+        cfg["dualSource"] = "custom"
+    cfg["dualSwap"] = bool(cfg.get("dualSwap", False))
+    dmap = cfg.get("dualMap")
+    cfg["dualMap"] = {str(k): sorted({int(i) for i in v.get("a", []) if isinstance(i, int)})
+                      for k, v in (dmap.items() if isinstance(dmap, dict) else []) if isinstance(v, dict)}
     cfg["fanLeds"] = max(0, int(cfg.get("fanLeds", 16)))
     cfg["fanRing"] = min(cfg["fanLeds"], max(0, int(cfg.get("fanRing", 4))))
     cfg["argbSize"] = min(240, max(0, int(cfg.get("argbSize", 120))))
@@ -165,12 +177,53 @@ def custom_pattern(cfg: dict):
     return rgb_at
 
 
-def dual_pattern(cfg: dict):
-    """rgb_at(i, n) do modo dual: 1ª cor numa metade da zona, 2ª na outra (RGB 0-1)."""
-    a, b = (tuple(c / 255 for c in to_rgb(x)) for x in cfg["dualColors"])
-    fan, ring = cfg["fanLeds"], cfg["fanRing"]
+def hue_gap(a: str, b: str) -> float:
+    ha = colorsys.rgb_to_hsv(*(c / 255 for c in to_rgb(a)))[0]
+    hb = colorsys.rgb_to_hsv(*(c / 255 for c in to_rgb(b)))[0]
+    d = abs(ha - hb) % 1
+    return min(d, 1 - d) * 360
 
-    def rgb_at(i: int, n: int, *_):
+
+def wallpaper_pair() -> tuple[str, str] | None:
+    """Duas cores de LED do wallpaper: primary e a tertiary/secondary mais diferente dela."""
+    try:
+        with open(SCHEME) as f:
+            colours = json.load(f)["colours"]
+    except (OSError, ValueError, KeyError):
+        return None
+    def key(role):
+        # A "key color" da paleta é o tom mais vivo dela (os primary/tertiary do tema são pastel)
+        return colours.get(f"{role}_paletteKeyColor") or colours.get(f"{role}PaletteKeyColor") or colours.get(role)
+    if not key("primary"):
+        return None
+    a = led_colour(key("primary"))
+    # Cinza vira branco no LED: não serve de segunda cor
+    cands = [c for c in (led_colour(key(r)) for r in ("tertiary", "secondary") if key(r)) if c != "FFFFFF"]
+    b = max(cands, key=lambda c: hue_gap(a, c)) if cands else a
+    if hue_gap(a, b) < 25:
+        # Wallpaper de uma cor só: a 2ª vira o mesmo tom girado 60°
+        h, s, v = colorsys.rgb_to_hsv(*(c / 255 for c in to_rgb(a)))
+        r, g, bb = colorsys.hsv_to_rgb((h + 1 / 6) % 1, s, v)
+        b = "".join(f"{round(c * 255):02X}" for c in (r, g, bb))
+    return a, b
+
+
+def dual_colours(cfg: dict) -> tuple[str, str]:
+    if cfg["dualSource"] == "wallpaper":
+        pair = wallpaper_pair() or tuple(cfg["dualColors"])
+        return (pair[1], pair[0]) if cfg["dualSwap"] else pair
+    return tuple(cfg["dualColors"])
+
+
+def dual_pattern(cfg: dict):
+    """rgb_at(i, n) do modo dual: 1ª cor numa faixa de cada ventoinha, 2ª na outra (RGB 0-1)."""
+    a, b = (tuple(c / 255 for c in to_rgb(x)) for x in dual_colours(cfg))
+    fan, ring = cfg["fanLeds"], cfg["fanRing"]
+    dmap = cfg["dualMap"]
+
+    def rgb_at(i: int, n: int, key: str = "", _fan: int = 0):
+        if key in dmap:
+            return a if i in dmap[key] else b
         if fan and n == fan:
             if i < ring:
                 if cfg["dualRing"] != "split":
@@ -554,7 +607,8 @@ def watch(leds: Leds, duration: float) -> None:
                 leds.configure(cfg)
                 return True
         return "scheme" in ev and cfg["enabled"] and (
-            cfg["mode"] == "dynamic" or (cfg["mode"] in EFFECTS and cfg["effectColor"] == "wallpaper"))
+            cfg["mode"] == "dynamic" or (cfg["mode"] in EFFECTS and cfg["effectColor"] == "wallpaper")
+            or (cfg["mode"] == "dual" and cfg["dualSource"] == "wallpaper"))
 
     while True:
         if sleep_offset() - slept > 2:
@@ -606,8 +660,9 @@ def watch(leds: Leds, duration: float) -> None:
                                   interrupt=lambda wait: bool(relevant(wait_event(wait)) and not interrupted.append(1)))
                 pending = bool(interrupted)
                 if not pending and cfg["mode"] == "dual":
-                    print(f"cor aplicada: dual #{cfg['dualColors'][0]} / #{cfg['dualColors'][1]} "
-                          f"(anel {cfg['dualRing']})", flush=True)
+                    a, b = dual_colours(cfg)
+                    print(f"cor aplicada: dual #{a} / #{b} ({'wallpaper' if cfg['dualSource'] == 'wallpaper' else 'fixas'}, "
+                          f"anel {cfg['dualRing']})", flush=True)
                 elif not pending and not editing:
                     print("cor aplicada: padrão do Editor de LED", flush=True)
                 continue
