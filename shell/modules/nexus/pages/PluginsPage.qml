@@ -14,7 +14,7 @@ import qs.i18n
 //  (o relógio do end-4 fica em Área de trabalho)
 //  - Tailscale: ícone + popout na barra (services/Tailscale.qml, ShellExtras.pluginTailscale)
 //  - Fetch do terminal (~/.config/fastfetch/greeting-mode, lido pelo fish_greeting)
-//  - OpenRGB: liga/desliga, dinâmico (cor do wallpaper), rainbow, cor fixa ou efeitos (eclipse-rgb.service)
+//  - OpenRGB: liga/desliga, dinâmico (cor do wallpaper), rainbow, cor fixa, duas cores ou efeitos (eclipse-rgb.service)
 PageBase {
     id: root
 
@@ -47,11 +47,12 @@ PageBase {
 
     // ---------- OpenRGB ----------
     // O eclipse-rgb.service fica sempre ligado e segue ~/.config/eclipse-rgb/config.json
-    readonly property list<string> rgbModes: ["dynamic", "rainbow", "custom", "swirl", "breathe", "wave"]
+    readonly property list<string> rgbModes: ["dynamic", "rainbow", "custom", "dual", "swirl", "breathe", "wave"]
     readonly property list<MenuItem> rgbModeItems: [
         MenuItem { text: Tr.tr("Dinâmico (cor do wallpaper)") },
         MenuItem { text: Tr.tr("Rainbow") },
         MenuItem { text: Tr.tr("Cor fixa") },
+        MenuItem { text: Tr.tr("Duas cores") },
         MenuItem { text: Tr.tr("Redemoinho") },
         MenuItem { text: Tr.tr("Respirar") },
         MenuItem { text: Tr.tr("Onda") }
@@ -72,6 +73,35 @@ PageBase {
     readonly property bool rgbShowsColor: rgbMode === "custom" || (rgbColoredEffect && rgbEffectColor === "custom")
     property real rgbBrightness: 100
     property real rgbSaturation: 100
+    // Duas cores: uma em cada metade de cada zona; a divisão vale para as fitas/ventoinhas ARGB
+    property list<string> rgbDualColors: ["00FFD5", "FF1A8C"]
+    property real rgbDualSplit: 50
+    // Predefinições do modo duas cores (cores já pensadas pro LED, saturadas)
+    readonly property var rgbDualPresets: [
+        { name: "Miku", colors: ["00FFD5", "FF1A8C"] },
+        { name: "Sakura Miku", colors: ["FF3C9A", "FFFFFF"] },
+        { name: "Vaporwave", colors: ["FF00C8", "00C8FF"] },
+        { name: Tr.tr("Fogo e gelo"), colors: ["FF4000", "0080FF"] }
+    ]
+    readonly property list<MenuItem> rgbDualPresetItems: [
+        MenuItem { text: root.rgbDualPresets[0].name },
+        MenuItem { text: root.rgbDualPresets[1].name },
+        MenuItem { text: root.rgbDualPresets[2].name },
+        MenuItem { text: root.rgbDualPresets[3].name },
+        MenuItem { text: Tr.tr("Personalizado") }
+    ]
+    readonly property int rgbDualPreset: {
+        for (let i = 0; i < rgbDualPresets.length; i++)
+            if (rgbDualPresets[i].colors[0] === rgbDualColors[0] && rgbDualPresets[i].colors[1] === rgbDualColors[1])
+                return i;
+        return rgbDualPresets.length;
+    }
+
+    function setDualColor(index: int, hex: string): void {
+        const c = [root.rgbDualColors[0], root.rgbDualColors[1]];
+        c[index] = hex;
+        root.rgbDualColors = c;
+    }
 
     readonly property FileView rgbConfig: FileView {
         path: `${root.home}/.config/eclipse-rgb/config.json`
@@ -88,6 +118,9 @@ PageBase {
                 root.rgbEffectColor = c.effectColor ?? "wallpaper";
                 root.rgbBrightness = c.brightness ?? 100;
                 root.rgbSaturation = c.saturation ?? 100;
+                if (Array.isArray(c.dualColors) && c.dualColors.length === 2)
+                    root.rgbDualColors = c.dualColors.map(x => String(x).replace(/^#/, "").toUpperCase());
+                root.rgbDualSplit = c.dualSplit ?? 50;
             } catch (e) {}
         }
     }
@@ -100,7 +133,9 @@ PageBase {
             color: root.rgbColor,
             effectColor: root.rgbEffectColor,
             brightness: root.rgbBrightness,
-            saturation: root.rgbSaturation
+            saturation: root.rgbSaturation,
+            dualColors: [root.rgbDualColors[0], root.rgbDualColors[1]],
+            dualSplit: root.rgbDualSplit
         }, null, 4) + "\n");
         // Garante o serviço ligado (antes o "seguir wallpaper" desligava ele)
         Quickshell.execDetached(["systemctl", "--user", "enable", "--now", "eclipse-rgb.service"]);
@@ -197,6 +232,7 @@ PageBase {
             subtext: ({
                     rainbow: Tr.tr("Arco-íris girando, sincronizado em tudo"),
                     custom: Tr.tr("Uma cor só, sem efeito"),
+                    dual: Tr.tr("Uma cor fixa em cada lado dos LEDs"),
                     swirl: Tr.tr("Luz girando com rastro, como um redemoinho"),
                     breathe: Tr.tr("Acende e apaga devagar"),
                     wave: Tr.tr("Ondas de luz passando pelos LEDs")
@@ -260,6 +296,82 @@ PageBase {
                 if (!/^[0-9A-F]{6}$/.test(hex) || hex === root.rgbColor)
                     return;
                 root.rgbColor = hex;
+                root.saveRgb();
+            }
+        }
+
+        SelectRow {
+            Layout.fillWidth: true
+            visible: root.rgbMode === "dual"
+            enabled: root.rgbEnabled
+            label: Tr.tr("Predefinição")
+            menuItems: root.rgbDualPresetItems
+            active: root.rgbDualPresetItems[root.rgbDualPreset]
+            onSelected: item => {
+                const i = root.rgbDualPresetItems.indexOf(item);
+                if (i >= root.rgbDualPresets.length)
+                    return;
+                root.rgbDualColors = [...root.rgbDualPresets[i].colors];
+                root.saveRgb();
+            }
+        }
+
+        Repeater {
+            model: 2
+
+            SliderRow {
+                required property int index
+
+                Layout.fillWidth: true
+                visible: root.rgbMode === "dual"
+                enabled: root.rgbEnabled
+                icon: index === 0 ? "looks_one" : "looks_two"
+                label: index === 0 ? Tr.tr("Cor do 1º lado") : Tr.tr("Cor do 2º lado")
+                value: Math.max(0, Qt.color("#" + root.rgbDualColors[index]).hsvHue)
+                valueLabel: "#" + root.rgbDualColors[index]
+                onMoved: v => root.setDualColor(index, Qt.hsva(Math.min(v, 0.999), 1, 1, 1).toString().slice(1).toUpperCase())
+                onReleased: root.saveRgb()
+            }
+        }
+
+        TextFieldRow {
+            Layout.fillWidth: true
+            visible: root.rgbMode === "dual"
+            enabled: root.rgbEnabled
+            label: Tr.tr("Códigos das cores")
+            subtext: Tr.tr("Os dois em hex, ex.: #00FFD5 #FF1A8C")
+            value: "#" + root.rgbDualColors[0] + " #" + root.rgbDualColors[1]
+            placeholderText: "#RRGGBB #RRGGBB"
+            onEditingFinished: value => {
+                const hex = (value.toUpperCase().match(/[0-9A-F]{6}/g) ?? []).slice(0, 2);
+                if (hex.length !== 2 || (hex[0] === root.rgbDualColors[0] && hex[1] === root.rgbDualColors[1]))
+                    return;
+                root.rgbDualColors = hex;
+                root.saveRgb();
+            }
+        }
+
+        SliderRow {
+            Layout.fillWidth: true
+            visible: root.rgbMode === "dual"
+            enabled: root.rgbEnabled
+            icon: "splitscreen_left"
+            label: Tr.tr("Divisão nas ventoinhas")
+            value: (root.rgbDualSplit - 5) / 90
+            valueLabel: Math.round(root.rgbDualSplit) + "%"
+            onMoved: v => root.rgbDualSplit = Math.round(5 + v * 90)
+            onReleased: root.saveRgb()
+        }
+
+        RowButton {
+            Layout.fillWidth: true
+            visible: root.rgbMode === "dual"
+            enabled: root.rgbEnabled
+            icon: "swap_horiz"
+            text: Tr.tr("Trocar os lados")
+            subtext: Tr.tr("A cor de um lado vai para o outro")
+            onClicked: {
+                root.rgbDualColors = [root.rgbDualColors[1], root.rgbDualColors[0]];
                 root.saveRgb();
             }
         }

@@ -8,11 +8,14 @@ Uso:
   eclipse-rgb                  aplica a cor atual uma vez
   eclipse-rgb --watch          daemon: segue o modo de ~/.config/eclipse-rgb/config.json
                                  ({"enabled": bool,
-                                  "mode": "dynamic"|"custom"|"rainbow"|"swirl"|"breathe"|"wave",
+                                  "mode": "dynamic"|"custom"|"dual"|"rainbow"|"swirl"|"breathe"|"wave",
                                   "speed": 1-10, "color": "RRGGBB", "brightness": 0-100,
                                   "saturation": 0-100,
                                   "effectColor": "wallpaper"|"custom"|"rainbow" (cor do
-                                  redemoinho/respirar/onda)})
+                                  redemoinho/respirar/onda),
+                                  "dualColors": ["RRGGBB", "RRGGBB"] (modo dual: uma cor em
+                                  cada metade de cada zona), "dualSplit": 5-95 (% da zona ARGB
+                                  que fica com a 1ª cor; ventoinha com menos LEDs que a zona)})
   eclipse-rgb --color RRGGBB   aplica uma cor fixa
   --fade SEGUNDOS                duração da transição (padrão 1.0; 0 = instantâneo)
 """
@@ -35,11 +38,14 @@ LAST = os.path.expanduser("~/.cache/eclipse-rgb-last")
 CONFIG_DIR = os.path.expanduser("~/.config/eclipse-rgb")
 CONFIG = os.path.join(CONFIG_DIR, "config.json")
 DEFAULT_CONFIG = {"enabled": True, "mode": "dynamic", "speed": 5, "color": "FF0000", "brightness": 100, "saturation": 100,
-                  "effectColor": "wallpaper"}
+                  "effectColor": "wallpaper", "dualColors": ["00FFD5", "FF1A8C"], "dualSplit": 50}
 EFFECT_FPS = 20
 # Modos animados (desenhados aqui, quadro a quadro) e quantas vezes mais rápidos que o rainbow
 EFFECTS = {"rainbow": 1, "swirl": 3, "breathe": 2, "wave": 2}
 EFFECT_COLOURS = ("wallpaper", "custom", "rainbow")
+# Zonas com pelo menos isso de LEDs são fitas/ventoinhas ARGB: usam o dualSplit.
+# As pequenas (RAM, placa-mãe) dividem sempre no meio.
+ARGB_MIN_LEDS = 12
 # Redemoinho: tamanho do rastro (fração da volta) e brilho do resto da fita
 SWIRL_TAIL = 0.6
 SWIRL_BASE = 0.04
@@ -95,7 +101,24 @@ def load_config() -> dict:
     cfg["color"] = colour if len(colour) == 6 and all(c in "0123456789ABCDEF" for c in colour) else "FF0000"
     if cfg.get("effectColor") not in EFFECT_COLOURS:
         cfg["effectColor"] = "wallpaper"
+    dual = cfg.get("dualColors")
+    if not isinstance(dual, list) or len(dual) != 2:
+        dual = DEFAULT_CONFIG["dualColors"]
+    cfg["dualColors"] = [c if len(c) == 6 and all(x in "0123456789ABCDEF" for x in c) else d
+                         for c, d in zip((str(c).lstrip("#").upper() for c in dual), DEFAULT_CONFIG["dualColors"])]
+    cfg["dualSplit"] = min(95.0, max(5.0, float(cfg.get("dualSplit", 50))))
     return cfg
+
+
+def dual_pattern(cfg: dict):
+    """rgb_at(i, n) do modo dual: 1ª cor numa metade da zona, 2ª na outra (RGB 0-1)."""
+    a, b = (tuple(c / 255 for c in to_rgb(x)) for x in cfg["dualColors"])
+    split = cfg["dualSplit"] / 100
+
+    def rgb_at(i: int, n: int):
+        cut = round(n * (split if n >= ARGB_MIN_LEDS else 0.5))
+        return a if i < max(1, cut) else b
+    return rgb_at
 
 
 def effect_base(cfg: dict) -> tuple[float, float] | None:
@@ -153,6 +176,8 @@ class Leds:
         self.saturation = 1.0
         self.known = 0
         self.no_direct: set[str] = set()
+        # Padrão por LED (modo dual): rgb_at(i, n) -> (r, g, b) 0-1; None = cor única em self.current
+        self.pattern = None
 
     def connect(self) -> None:
         # O servidor pode ainda estar detectando os dispositivos no boot
@@ -209,7 +234,7 @@ class Leds:
         except (ConnectionError, OSError, BrokenPipeError):
             self.client = None
             self.connect()
-        self._send(self.current)
+        self.redraw()
         print("PC acordou da suspensão, cor reaplicada", flush=True)
 
     def resync(self) -> None:
@@ -222,8 +247,14 @@ class Leds:
         except (ConnectionError, OSError, BrokenPipeError):
             self.client = None
             self.connect()
-        self._send(self.current)
+        self.redraw()
         print(f"dispositivos mudaram, cor reaplicada ({self.known} dispositivos)", flush=True)
+
+    def redraw(self) -> None:
+        if self.pattern is None:
+            self._send(self.current)
+        else:
+            self.draw(self.pattern)
 
     def _send(self, rgb: tuple[int, int, int]) -> None:
         if self.client is None:
@@ -243,6 +274,7 @@ class Leds:
                 if dev is not None:
                     dev.set_color(colour, fast=True)
         self.current = rgb
+        self.pattern = None
 
     def animate(self, colour_at) -> None:
         """Desenha um quadro de efeito: `colour_at(i, n)` dá o (h, s, v) do LED i de cada zona com n LEDs."""
@@ -268,10 +300,69 @@ class Leds:
             frame()
         h, s, _ = colour_at(0, 1)
         self.current = tuple(round(c * 255) for c in colorsys.hsv_to_rgb(h, s, 1))
+        self.pattern = None
+
+    def draw(self, rgb_at) -> None:
+        """Pinta LED a LED: `rgb_at(i, n)` dá o (r, g, b) 0-1 do LED i de cada zona com n LEDs."""
+        def frame():
+            for dev in self.client.devices:
+                if dev is None:
+                    continue
+                colours = []
+                for zone in dev.zones:
+                    n = max(1, len(zone.leds))
+                    for i in range(len(zone.leds)):
+                        h, s, v = colorsys.rgb_to_hsv(*rgb_at(i, n))
+                        colours.append(RGBColor(*(round(c * 255) for c in colorsys.hsv_to_rgb(h, s * self.saturation, v * self.brightness ** 2))))
+                if len(colours) == len(dev.leds):
+                    dev.set_colors(colours, fast=True)
+        if self.client is None:
+            self.connect()
+        try:
+            frame()
+        except (ConnectionError, OSError, BrokenPipeError):
+            self.client = None
+            self.connect()
+            frame()
+
+    def fade_pattern(self, target_at, duration: float, interrupt=None) -> None:
+        """Transição do que está aceso agora (cor única ou padrão) até o padrão `target_at`."""
+        try:
+            if self.client is None:
+                self.connect()
+            else:
+                self.ensure_direct()
+        except (ConnectionError, OSError, BrokenPipeError):
+            self.client = None
+            self.connect()
+        start_at = self.pattern or (lambda i, n, c=tuple(x / 255 for x in self.current): c)
+        frames = max(1, int(duration * FPS))
+        t0 = time.monotonic()
+        for f in range(1, frames + 1):
+            k = ease(f / frames)
+            self.draw(lambda i, n: tuple(a + (b - a) * k for a, b in zip(start_at(i, n), target_at(i, n))))
+            if f == frames:
+                break
+            wait = t0 + f / FPS - time.monotonic()
+            if interrupt and interrupt(max(wait, 0)):
+                # Para no meio: o próximo modo começa do padrão até aqui
+                self.pattern = lambda i, n, k=k: tuple(a + (b - a) * k for a, b in zip(start_at(i, n), target_at(i, n)))
+                return
+            elif not interrupt and wait > 0:
+                time.sleep(wait)
+        self.pattern = target_at
+        self.current = tuple(round(c * 255) for c in target_at(0, 1))
 
     def fade_to(self, hex_colour: str, duration: float, interrupt=None) -> None:
         """Transição até a cor. `interrupt()` devolve True se chegou uma cor nova no meio."""
         target = to_rgb(hex_colour)
+        if self.pattern is not None:
+            # Saindo do modo dual: funde o padrão na cor nova e segue daí
+            rgb = tuple(c / 255 for c in target)
+            self.fade_pattern(lambda i, n: rgb, duration, interrupt)
+            if self.pattern is not None and self.pattern(0, 1) == rgb:
+                self._send(target)
+            return
         try:
             if self.client is None:
                 self.connect()
@@ -393,6 +484,15 @@ def watch(leds: Leds, duration: float) -> None:
                 target = "000000"
             elif cfg["mode"] == "custom":
                 target = cfg["color"]
+            elif cfg["mode"] == "dual":
+                interrupted = []
+                leds.fade_pattern(dual_pattern(cfg), duration,
+                                  interrupt=lambda wait: bool(relevant(wait_event(wait)) and not interrupted.append(1)))
+                pending = bool(interrupted)
+                if not pending:
+                    print(f"cor aplicada: dual #{cfg['dualColors'][0]} / #{cfg['dualColors'][1]} "
+                          f"(divisão {cfg['dualSplit']:g}%)", flush=True)
+                continue
             else:
                 primary = scheme_colour()
                 if not primary:
