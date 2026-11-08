@@ -56,14 +56,20 @@ class Command:
 
     def run(self) -> None:
         if self.args.pause:
-            subprocess.run(["pkill", "-USR2", "-f", RECORDER], stdout=subprocess.DEVNULL)
+            subprocess.run(["pkill", "-USR2", "-f", self.pattern()], stdout=subprocess.DEVNULL)
         elif self.proc_running():
             self.stop()
         else:
             self.start()
 
+    def pattern(self) -> str:
+        # Só o gravador desta CLI (que grava em recording_path). Outros
+        # gpu-screen-recorder, como o replay do Vice, não podem contar como
+        # "gravando" (start virava stop) nem ser mortos/pausados por aqui.
+        return f"^{RECORDER} .*{re.escape(str(recording_path))}"
+
     def proc_running(self) -> bool:
-        return subprocess.run(["pidof", RECORDER], stdout=subprocess.DEVNULL).returncode == 0
+        return subprocess.run(["pgrep", "-f", self.pattern()], stdout=subprocess.DEVNULL).returncode == 0
 
     def intersects(self, a: tuple[int, int, int, int], b: tuple[int, int, int, int]) -> bool:
         return a[0] < b[0] + b[2] and a[0] + a[2] > b[0] and a[1] < b[1] + b[3] and a[1] + a[3] > b[1]
@@ -162,7 +168,7 @@ class Command:
 
     def stop(self) -> None:
         # Start killing recording process
-        subprocess.run(["pkill", "-f", RECORDER], stdout=subprocess.DEVNULL)
+        subprocess.run(["pkill", "-f", self.pattern()], stdout=subprocess.DEVNULL)
 
         # Wait for recording to finish to avoid corrupted video file
         while self.proc_running():
