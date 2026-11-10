@@ -22,8 +22,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("/usr/lib/geoclue-2.0/demos/agent")
     hl.exec_cmd("sleep 1 && gammastep")
 
-    -- Forward bluetooth media commands to MPRIS
-    hl.exec_cmd("mpris-proxy")
+    -- Forward bluetooth media commands to MPRIS (só com o bluez-utils instalado)
+    hl.exec_cmd("command -v mpris-proxy >/dev/null && exec mpris-proxy")
 
     -- Start shell
     hl.exec_cmd("eclipse shell -d")
