@@ -138,6 +138,19 @@ hl.config({
     },
 })
 
+-- Vídeo não precisa de vidro (2026-11-10): picture-in-picture e players ficam opacos,
+-- sem blur e sem sombra. Com 0.8 de opacidade o fundo aparecia através do vídeo e o
+-- Hyprland misturava as camadas a cada quadro dele.
+hl.window_rule({ match = { title = "Picture(-| )in(-| )[Pp]icture" }, opaque = true, no_blur = true, no_shadow = true })
+hl.window_rule({
+    match = { class = "^(mpv|vlc|io\\.github\\.celluloid_player\\.Celluloid|org\\.gnome\\.Totem|com\\.github\\.rafostar\\.Clapper|org\\.kde\\.haruna)$" },
+    opaque = true, no_blur = true,
+})
+-- Jogos (tag game, Sober, Minecraft) já são opacos; sem sombra e sem animação de abrir/fechar
+hl.window_rule({ match = { tag = "game" }, no_shadow = true, no_anim = true })
+for _, class in ipairs({ "org.vinegarhq.Sober", "^[Mm]inecraft.*" }) do
+    hl.window_rule({ match = { class = class }, no_shadow = true, no_anim = true })
+end
 -- Wallpaper Engine sempre abaixo da janela de fundo do Caelestia (mesma camada; order MAIOR = mais embaixo):
 -- assim o shell cobre a troca de wallpaper com a captura da cena enquanto o WE sobe.
 hl.layer_rule({ match = { namespace = "linux-wallpaperengine" }, order = 10 })

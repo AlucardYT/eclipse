@@ -161,10 +161,12 @@ def _patch_shell(sh):
     """Memória da shell (qs): sem transparent huge pages e com poucas arenas do malloc.
 
     Com THP em "always" (padrão do CachyOS) o heap do qs ganha páginas de 2 MB meio
-    vazias (~250 MB de AnonHugePages numa shell recém-aberta), e cada uma das ~80
-    threads do Qt pode abrir uma arena própria do glibc. As duas coisas são herdadas
-    pelo processo filho, então basta ajustar aqui antes de lançar o qs.
-    ECLIPSE_SHELL_THP=1 desliga o ajuste."""
+    vazias (~250 MB de AnonHugePages numa shell recém-aberta). O qs usa o jemalloc (não
+    o malloc do glibc), então MALLOC_ARENA_MAX não faz nada nele: o que vale é o
+    MALLOC_CONF — poucas arenas (o padrão é 4 por CPU = 48 para ~80 threads) e uma
+    thread de fundo que devolve a memória livre ao sistema mesmo com a shell parada
+    (sem ela o jemalloc só limpa quando aloca de novo). Tudo é herdado pelo filho,
+    então basta ajustar aqui antes de lançar o qs. ECLIPSE_SHELL_THP=1 desliga."""
     import ctypes
     import os
 
@@ -176,7 +178,10 @@ def _patch_shell(sh):
                 ctypes.CDLL(None, use_errno=True).prctl(41, 1, 0, 0, 0)  # PR_SET_THP_DISABLE
             except Exception:
                 pass
-            os.environ.setdefault("MALLOC_ARENA_MAX", "2")
+            os.environ.setdefault("MALLOC_ARENA_MAX", "2")  # filhos que usam o glibc
+            os.environ.setdefault(
+                "MALLOC_CONF", "narenas:4,background_thread:true,dirty_decay_ms:5000,muzzy_decay_ms:5000"
+            )
         return original(self, *a, **kw)
 
     sh.Command.start_shell = start_shell

@@ -88,7 +88,7 @@ Item {
         text: root.windowTitle
         font: root.Tokens.font.body.builders.small.letterSpacing(1.4).build()
         elide: Qt.ElideRight
-        elideWidth: root.maxSize - (bar.isHorizontal ? icon.implicitWidth : icon.implicitHeight) - Tokens.spacing.small
+        elideWidth: root.maxSize - (bar.isHorizontal ? icon.implicitWidth : icon.implicitHeight) - root.Tokens.spacing.small // TextMetrics não tem tela: Tokens dele avisava a cada título novo
 
         onTextChanged: {
             const next = root.current === text1 ? text2 : text1;

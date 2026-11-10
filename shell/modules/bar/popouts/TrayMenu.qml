@@ -144,7 +144,7 @@ StackView {
 
                             required property var modelData
 
-                            implicitWidth: parent.width
+                            implicitWidth: parent?.width ?? 0 // delegate sendo destruído fica sem parent (TypeError no log)
                             implicitHeight: childrenItem.implicitHeight
 
                             radius: Tokens.rounding.full
@@ -216,7 +216,7 @@ StackView {
                                         font: label.font
 
                                         elide: Text.ElideRight
-                                        elideWidth: root.popouts.isHorizontal ? trayMenuWidth - (icon.active ? icon.implicitWidth + label.anchors.leftMargin : 0) - (expand.active ? expand.implicitWidth + Tokens.spacing.medium : 0) : 200
+                                        elideWidth: root.popouts.isHorizontal ? trayMenuWidth - (icon.active ? icon.implicitWidth + label.anchors.leftMargin : 0) - (expand.active ? expand.implicitWidth + label.Tokens.spacing.medium : 0) : 200
                                     }
 
                                     Loader {

@@ -136,6 +136,12 @@ Singleton {
             } else if (["openwindow", "closewindow", "movewindow"].includes(n)) {
                 Hyprland.refreshToplevels();
                 Hyprland.refreshWorkspaces();
+            } else if (n === "windowtitle" || n === "activewindow") {
+                // Título e foco o Quickshell já atualiza sozinho (eventos v2). Reler a lista
+                // inteira de janelas aqui era um j/clients + reavaliar tudo que usa
+                // lastIpcObject a cada título novo (spinner do terminal, contador do Discord,
+                // aba do navegador): até ~10×/s
+                return;
             } else if (n.includes("mon")) {
                 Hyprland.refreshMonitors();
             } else if (n.includes("workspace")) {

@@ -8,6 +8,7 @@ import QtQuick
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import Quickshell.Io
+import qs.services as C
 
 import qs.modules.end4.ii.background.widgets.clock.dateIndicator
 import qs.modules.end4.ii.background.widgets.clock.minuteMarks
@@ -31,6 +32,16 @@ Item {
     readonly property int clockHour: parseInt(clockNumbers[0]) % 12
     readonly property int clockMinute: DateTime.clock.minutes
     readonly property int clockSecond: DateTime.clock.seconds
+
+    // Giro contínuo: cookie e ponteiro dos segundos andam juntos num Timer de ~30 fps.
+    // Antes o ponteiro tinha um Behavior de 1 s refeito a cada segundo = quadro novo a
+    // cada vsync (144/s) pra sempre, e cada quadro desta camada faz o Hyprland refazer o
+    // blur da tela inteira (medido parado: qs 3,0 % → 0,1 % e GPU 20 % → 8 % sem o giro).
+    // Fundo coberto (mesma regra que pausa o vídeo: 2+ janelas ou uma janela grande) ou
+    // modo jogo: para de girar e o ponteiro volta a pular de segundo em segundo.
+    readonly property bool spinning: Config.options.background.widgets.clock.cookie.constantlyRotate
+        && !C.WallpaperPauser.paused && !C.GameMode.enabled
+    property real smoothSecond: clockSecond
 
     implicitWidth: implicitSize
     implicitHeight: implicitSize
@@ -92,11 +103,23 @@ Item {
         // e animar a 144 fps deixava o Hyprland e a GPU redesenhando o fundo sem parar
         cached: true
         Timer {
-            running: Config.options.background.widgets.clock.cookie.constantlyRotate
+            running: root.spinning
             interval: 33
             repeat: true
             triggeredOnStart: true
-            onTriggered: cookieShadow.rotation = 360 - (Date.now() % 30000) / 30000 * 360
+            onRunningChanged: {
+                if (!running)
+                    root.smoothSecond = Qt.binding(() => root.clockSecond);
+            }
+            onTriggered: {
+                const now = Date.now();
+                cookieShadow.rotation = 360 - (now % 30000) / 30000 * 360;
+                // mesmo movimento do Behavior antigo: InOutQuad de 1 s saindo do segundo anterior
+                const ms = now % 60000;
+                const f = (ms % 1000) / 1000;
+                const eased = f < 0.5 ? 2 * f * f : 1 - Math.pow(2 - 2 * f, 2) / 2;
+                root.smoothSecond = Math.floor(ms / 1000) - 1 + eased;
+            }
         }
     }
     Loader {
@@ -189,7 +212,7 @@ Item {
         anchors.fill: parent
         sourceComponent: SecondHand {
             id: secondHand
-            clockSecond: root.clockSecond
+            clockSecond: root.smoothSecond
             style: Config.options.background.widgets.clock.cookie.secondHandStyle
             color: root.colSecondHand
         }

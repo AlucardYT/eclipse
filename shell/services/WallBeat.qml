@@ -35,7 +35,12 @@ Singleton {
     readonly property string targetKey: targets.join(" ")
     readonly property bool filtered: (ShellExtras.wallBeatApps ?? []).length > 0
 
-    readonly property bool active: ShellExtras.wallBeat && !GameMode.enabled && (filtered ? targets.length > 0 : (!ShellExtras.wallBeatOnlyPlaying || (Players.active?.isPlaying ?? false)))
+    // Fundo coberto (WallpaperPauser: 2+ janelas ou uma janela grande, a mesma regra que
+    // pausa o vídeo) também desliga: cada quadro do balanço faz o Hyprland refazer o blur
+    // da tela inteira por trás das janelas, pra um movimento que mal aparece desfocado.
+    // Com apps escolhidos, só liga se algum player estiver tocando: o stream do Spotify
+    // existe mesmo pausado, e o wallbeat.py ficava fazendo FFT de silêncio a 60 Hz (~3 %)
+    readonly property bool active: ShellExtras.wallBeat && !GameMode.enabled && !WallpaperPauser.paused && (filtered ? (targets.length > 0 && Players.list.some(p => p.isPlaying)) : (!ShellExtras.wallBeatOnlyPlaying || (Players.active?.isPlaying ?? false)))
 
     // Saída (identidade quando parado)
     property real zoom: 1
@@ -126,9 +131,18 @@ Singleton {
     }
 
     FrameAnimation {
+        // Em tela de 120 Hz+ anda a cada 2 quadros (~72 fps a 144 Hz), como o Visualiser:
+        // metade dos quadros do fundo (e do blur do Hyprland) com o passo regular
+        property real acc: 0
+
         running: !root.settled && !root.resting
+        onRunningChanged: acc = 0
         onTriggered: {
-            const dt = Math.min(frameTime, 0.05);
+            acc += frameTime;
+            if (acc < 1 / 90)
+                return;
+            const dt = Math.min(acc, 0.05);
+            acc = 0;
             const k = root.intensity;
 
             root.amount += ((root.active ? 1 : 0) - root.amount) * (1 - Math.exp(-dt * 4));

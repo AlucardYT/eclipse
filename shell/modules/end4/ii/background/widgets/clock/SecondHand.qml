@@ -8,7 +8,7 @@ Item {
     id: root
     anchors.fill: parent
 
-    required property int clockSecond
+    required property real clockSecond // fracionário enquanto o relógio gira (CookieClock.smoothSecond)
     property real handWidth: 2
     property real handLength: 95
     property real dotSize: 20
@@ -16,15 +16,6 @@ Item {
     property color color: Appearance.colors.colSecondary
     
     rotation: (360 / 60 * clockSecond) + 90
-
-    Behavior on rotation {
-        enabled: Config.options.background.widgets.clock.cookie.constantlyRotate // Animating every second is expensive...
-        animation: RotationAnimation {
-            direction: RotationAnimation.Clockwise
-            duration: 1000 // 1 second
-            easing.type: Easing.InOutQuad
-        }
-    }
 
     Rectangle {
         anchors {

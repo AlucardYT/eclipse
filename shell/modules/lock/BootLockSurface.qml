@@ -60,8 +60,8 @@ WlSessionLockSurface {
     readonly property color cOnAccent: Colours.palette.m3onPrimaryFixed
     readonly property color cError: "#f2b8b5"
 
-    contentItem.Config.screen: screen.name
-    contentItem.Tokens.screen: screen.name
+    contentItem.Config.screen: screen?.name ?? ""
+    contentItem.Tokens.screen: screen?.name ?? ""
 
     color: "transparent"
 
