@@ -327,6 +327,8 @@ PageBase {
         TextFieldRow {
             id: searchRow
 
+            // O mapa saiu (escolher clicando era inútil): o local é só pela busca
+            last: root.searchResults.length === 0
             label: Tr.tr("Buscar cidade")
             subtext: root.searching ? Tr.tr("Buscando...") : Tr.tr("Digite o nome e escolha na lista")
             placeholderText: Tr.tr("ex.: Santo André")
@@ -343,47 +345,19 @@ PageBase {
                 id: result
 
                 required property var modelData
+                required property int index
 
+                last: index === root.searchResults.length - 1
                 icon: "location_city"
                 text: modelData.name
                 subtext: [modelData.admin1, modelData.country].filter(s => s).join(", ")
                 trailingIcon: "chevron_right"
                 onClicked: {
                     root.setLocation(modelData.latitude, modelData.longitude);
-                    map.centerLat = modelData.latitude;
-                    map.centerLon = modelData.longitude;
-                    map.zoom = 10;
                     root.searchResults = [];
                     searchRow.clear();
                 }
             }
-        }
-
-        LocationMap {
-            id: map
-
-            Layout.fillWidth: true
-            last: true
-            pinLat: root.currentCoords ? root.currentCoords[0] : NaN
-            pinLon: root.currentCoords ? root.currentCoords[1] : NaN
-            onPicked: (lat, lon) => root.setLocation(lat, lon)
-
-            Component.onCompleted: {
-                if (root.currentCoords) {
-                    centerLat = root.currentCoords[0];
-                    centerLon = root.currentCoords[1];
-                }
-            }
-        }
-
-        StyledText {
-            Layout.fillWidth: true
-            Layout.leftMargin: Tokens.padding.largeIncreased
-            Layout.topMargin: Tokens.spacing.extraSmall
-            text: Tr.tr("Arraste para mover, role para dar zoom e clique para escolher o local")
-            color: Colours.palette.m3outline
-            font: Tokens.font.label.small
-            wrapMode: Text.WordWrap
         }
 
         // Units
