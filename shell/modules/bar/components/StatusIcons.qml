@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Bluetooth
 import Eclipse.Config
 import qs.components
 import qs.services
@@ -38,6 +39,9 @@ StyledRect {
     function collapsed(entry: var): bool {
         if (entry.id === "lockStatus")
             return !Hypr.capsLock && !Hypr.numLock;
+        // PC sem adaptador Bluetooth: o ícone some (volta se aparecer um)
+        if (entry.id === "bluetooth")
+            return !Bluetooth.defaultAdapter; // qmllint disable unresolved-type
         return false;
     }
 
@@ -136,6 +140,7 @@ StyledRect {
                 DelegateChoice {
                     roleValue: "bluetooth"
                     delegate: EntryWrapper {
+                        visible: present
                         BluetoothStatus {
                             colour: root.colour
                         }

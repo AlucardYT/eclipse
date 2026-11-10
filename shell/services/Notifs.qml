@@ -23,6 +23,26 @@ Singleton {
 
     property bool loaded
 
+    // Histórico limitado: no máximo 100 notificações e nenhuma com mais de 7 dias
+    // (havia 176 guardadas, cada uma um objeto vivo com timers e bindings)
+    readonly property int maxHistory: 100
+    readonly property real maxAgeMs: 7 * 24 * 3600 * 1000
+
+    function prune(): void {
+        const now = Date.now();
+        const old = [];
+        let kept = 0;
+        for (const n of root.list) {
+            if (n.closed)
+                continue;
+            kept++;
+            if (!n.popup && (kept > root.maxHistory || now - n.time.getTime() > root.maxAgeMs))
+                old.push(n);
+        }
+        for (const n of old)
+            n.close();
+    }
+
     function hasFullscreen(): bool {
         for (const monitor of Hypr.monitors.values) {
             if (monitor?.activeWorkspace?.toplevels.values.some(t => t.lastIpcObject.fullscreen > 1))
@@ -59,6 +79,7 @@ Singleton {
             forceExpand: expanded ? true : false
         });
         root.list = [notif, ...root.list];
+        root.prune();
         return notif;
     }
 
@@ -124,6 +145,7 @@ Singleton {
                 notification: notif
             });
             root.list = [comp, ...root.list];
+            root.prune();
 
             if (!props.dnd && notif.appName !== "eclipse-cli" && !GlobalConfig.audio.sounds.disabledNotifApps.includes(notif.appName))
                 Audio.playNotification();
@@ -136,7 +158,12 @@ Singleton {
         printErrors: false
         path: `${Paths.state}/notifs.json`
         onLoaded: {
-            const data = JSON.parse(text());
+            const all = JSON.parse(text());
+            // Nem cria o que passou do limite (mais antigas que 7 dias ou além das 100 mais novas)
+            const now = Date.now();
+            const data = all.filter(n => !(now - new Date(n.time).getTime() > root.maxAgeMs))
+                .sort((a, b) => new Date(b.time) - new Date(a.time))
+                .slice(0, root.maxHistory);
             for (const notif of data) {
                 const properties = Object.assign({}, notif);
 
@@ -149,6 +176,8 @@ Singleton {
             }
             root.list.sort((a, b) => b.time - a.time);
             root.loaded = true;
+            if (data.length < all.length)
+                saveTimer.restart(); // regrava o arquivo já sem as antigas
         }
         onLoadFailed: err => {
             if (err === FileViewError.FileNotFound) {

@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from eclipse.utils import hypr
-from eclipse.utils.notify import notify
+from eclipse.utils.notify import ACTION_TIMEOUT, notify
 from eclipse.utils.paths import get_config, screenshots_cache_dir, screenshots_dir
 
 
@@ -158,6 +158,7 @@ class Command:
                 "--action=save=Save",
                 "Screenshot taken",
                 f"Screenshot stored in {cache_dest} and copied to clipboard",
+                timeout=ACTION_TIMEOUT,
             )
             if res == "open":
                 app_spec = self.get_app(cfg)

@@ -55,7 +55,11 @@ QtObject {
     property bool forceExpand
     property list<var> actions
 
+    // Só importa enquanto é pop-up (decide quando o pop-up some). Sem o `popup &&` cada
+    // notificação do histórico (eram 170+) reavaliava isto a cada mudança de janela no Hyprland
     readonly property bool hasFullscreen: {
+        if (!notif.popup)
+            return false;
         const monitor = Hypr.focusedMonitor;
         const specialName = monitor?.lastIpcObject.specialWorkspace?.name;
         if (specialName) {

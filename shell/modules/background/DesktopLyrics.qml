@@ -178,11 +178,13 @@ Item {
         interval: GlobalConfig.dashboard.mediaUpdateInterval
         triggeredOnStart: true
         repeat: true
+        // Ler `position` já devolve a posição atual. Sem positionChanged(): ele reavaliava,
+        // a cada 500 ms, todo binding de posição do shell (dashboard pré-carregado e fechado,
+        // popouts) só para as letras do fundo trocarem de linha
         onTriggered: {
             if (!Players.active)
                 return;
             currentLyricIndex = Lyrics.indexForTime(Players.active.position);
-            Players.active?.positionChanged();
         }
     }
 

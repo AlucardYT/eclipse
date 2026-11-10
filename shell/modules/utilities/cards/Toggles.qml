@@ -34,6 +34,11 @@ StyledRect {
             if (item.id === "vpn") {
                 return GlobalConfig.utilities.vpn.selectedProvider.length > 0;
             }
+            // Sem o hardware o atalho não faz nada: some (volta sozinho se aparecer um adaptador)
+            if (item.id === "bluetooth")
+                return !!Bluetooth.defaultAdapter; // qmllint disable unresolved-type
+            if (item.id === "wifi")
+                return Nmcli.wirelessInterfaces.length > 0;
 
             return true;
         });

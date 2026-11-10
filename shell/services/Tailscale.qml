@@ -12,7 +12,9 @@ import qs.i18n
 // `tailscale status --json` e `tailscale debug prefs`, ações pelo CLI. Mudar algo exige o
 // usuário ser operador do tailscaled (`tailscale set --operator=$USER`, liberado no popout).
 // Liga/desliga em Nexus › Plugins (ShellExtras.pluginTailscale).
-// Consulta a cada 3 s só com o popout aberto (Ref no popout); fechado, a cada 30 s e só o status.
+// Consulta a cada 3 s só com o popout aberto (Ref no popout); fechado, a cada 2 min e só o status
+// (o ícone da barra só mostra ligado/desligado, nó de saída e login pendente). Ações e o popout
+// abrindo já chamam refresh() na hora.
 Singleton {
     id: root
 
@@ -25,6 +27,7 @@ Singleton {
     property bool daemonOnline: false
     property var self: null
     property list<var> peers: []
+    property string peersKey // o que o ícone da barra usa de cada peer (fechado, só troca a lista se isso mudar)
     property var tailnet: null
     property string account
     property list<string> health: []
@@ -173,7 +176,13 @@ Singleton {
                     });
             self = d.Self ? node(d.Self) : null;
             account = users[d.Self?.UserID]?.LoginName ?? "";
-            peers = Object.values(d.Peer ?? {}).map(node).sort((a, b) => (b.online - a.online) || a.name.localeCompare(b.name));
+            const newPeers = Object.values(d.Peer ?? {}).map(node).sort((a, b) => (b.online - a.online) || a.name.localeCompare(b.name));
+            // Fechado, rx/tx/lastSeen mudam a cada consulta mas ninguém mostra: não recria a lista à toa
+            const key = newPeers.map(p => `${p.id}:${p.name}:${p.online}:${p.exitNode}:${p.exitNodeOption}:${p.expired}`).join("|");
+            if (refCount > 0 || key !== peersKey) {
+                peers = newPeers;
+                peersKey = key;
+            }
             if (settings.notifications && wasRunning !== running && backendState !== "Unknown")
                 Toaster.toast(running ? Tr.tr("Tailscale conectado") : Tr.tr("Tailscale desconectado"), tailnet?.Name ?? "", running ? "vpn_lock" : "vpn_lock_2", Toast.Info);
         });
@@ -370,7 +379,7 @@ Singleton {
     }
 
     Timer {
-        interval: root.refCount > 0 ? 3000 : 30000
+        interval: root.refCount > 0 ? 3000 : 120000
         running: root.enabled && root.installed
         repeat: true
         triggeredOnStart: true

@@ -31,17 +31,11 @@ Singleton {
             property bool manualPause: false
             property bool pauseOnBattery: false
             property bool pauseOnWindowOverlap: true
-            property string hwDecoder: "none"
+            // A CLI lê este campo antes de abrir o qs (QT_FFMPEG_DECODING_HW_DEVICE_TYPES).
+            // "auto" = escolha do Qt (aceleração por hardware quando houver). Antes ficava num
+            // hwDecoder.txt no ~/.cache, que a limpeza de cache apagava (vídeo voltava pra CPU)
+            property string hwDecoder: "auto"
         }
-    }
-
-    // The python CLI reads this file before the Qt application starts in order to
-    // inject QT_FFMPEG_DECODING_HW_DEVICE_TYPES; kept in sync by setHwDecoder().
-    FileView {
-        id: hwDecoderStore
-
-        path: `${Paths.cache}/hwDecoder.txt`
-        printErrors: false
     }
 
     Process {
@@ -73,7 +67,6 @@ Singleton {
 
         pauserAdapter.hwDecoder = v;
         root.persist();
-        hwDecoderStore.setText(v);
         restartShellProc.command = ["sh", "-c", "nohup sh -c 'sleep 1 && eclipse shell -d' >/dev/null 2>&1 & sleep 0.5 && eclipse shell -k"];
         restartShellProc.running = true;
     }
@@ -190,7 +183,7 @@ Singleton {
 
     Component.onCompleted: {
         CUtils.mkdirp(Paths.state + "/wallpaper"); // must exist before the pauser state persists
-        CUtils.mkdirp(Paths.cache); // must exist before hwDecoder.txt persists
+        CUtils.mkdirp(Paths.cache); // outros FileViews (cities.json etc.) gravam aqui
         recalculate();
     }
 }

@@ -14,12 +14,14 @@ RECORDER = "gpu-screen-recorder"
 
 # Handles the "Recording stopped" notification actions in a tiny detached shell
 # process, so `eclipse record` can exit as soon as the recording is saved.
+# O notify-send com --action espera a notificação fechar, e o histórico do Eclipse
+# guarda ela por dias (havia um esperando há 2 dias): as ações valem por 30 min.
 _STOPPED_NOTIF_HANDLER = r"""
 path=$1
 uri=$2
 directory=$3
 
-action=$(notify-send -a eclipse-cli \
+action=$(timeout 1800 notify-send -a eclipse-cli \
     --action=watch=Watch \
     --action=open=Open \
     --action=delete=Delete \

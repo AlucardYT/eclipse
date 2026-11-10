@@ -1432,6 +1432,7 @@ Singleton {
         getNetworks(() => {});
         loadSavedConnections(() => {});
         getEthernetInterfaces(() => {});
+        getWirelessInterfaces(() => {}); // o atalho de Wi-Fi só aparece se houver placa
 
         Qt.callLater(() => {
             if (root.wirelessInterfaces.length > 0) {

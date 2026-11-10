@@ -30,7 +30,8 @@ Variants {
         // Hide when fullscreen
         property list<HyprlandWorkspace> workspacesForMonitor: Hyprland.workspaces.values.filter(workspace => workspace.monitor && workspace.monitor.name == monitor.name)
         property var activeWorkspaceWithFullscreen: workspacesForMonitor.filter(workspace => ((workspace.toplevels.values.filter(window => window.wayland?.fullscreen)[0] != undefined) && workspace.active))[0]
-        visible: GlobalStates.screenLocked || (!(activeWorkspaceWithFullscreen != undefined)) || !Config?.options.background.hideWhenFullscreen
+        visible: (GlobalStates.screenLocked || (!(activeWorkspaceWithFullscreen != undefined)) || !Config?.options.background.hideWhenFullscreen)
+            && (!compact || hasWidgets) // compacta e sem widget (relógio desligado): nem cria a superfície
 
         // Workspaces
         property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
@@ -71,18 +72,57 @@ Variants {
             animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
         }
 
+        // Janela do tamanho dos widgets. Em tela cheia, cada quadro do relógio girando (30 fps)
+        // mandava um buffer de 1920×1080 inteiro "sujo" e o Hyprland recompunha a tela toda
+        // (wallpaper, janelas com blur, barra). Compacta, só a área do relógio é redesenhada.
+        // Medido em 1080p com a área vazia: a CPU não muda (o custo é por quadro, não por pixel);
+        // o ganho é o blur das janelas que não encostam no relógio, buffers 20× menores e os
+        // cliques na área de trabalho que esta camada não engole mais.
+        // Widget arrastável ("free"), paralaxe dos widgets ou tela travada do end-4 precisam
+        // da tela inteira: aí volta ao tamanho cheio.
+        readonly property bool anyDraggable: [weatherLoader, clockLoader].some(l => l.active && !!l.item && l.item.draggable)
+        readonly property bool compact: !GlobalStates.screenLocked && !anyDraggable
+            && (Config.options.background.parallax.widgetsFactor ?? 0) === 0
+        readonly property rect widgetBounds: {
+            const pad = 40; // sombra do cookie, data em bolha e folga
+            let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+            for (const l of [weatherLoader, clockLoader]) {
+                const w = l.item;
+                if (!l.active || !w || !w.visible || w.width <= 0 || w.height <= 0)
+                    continue;
+                x1 = Math.min(x1, w.x);
+                y1 = Math.min(y1, w.y);
+                x2 = Math.max(x2, w.x + w.width);
+                y2 = Math.max(y2, w.y + w.height);
+            }
+            if (x1 === Infinity)
+                return Qt.rect(0, 0, 0, 0);
+            const sw = modelData.width, sh = modelData.height;
+            x1 = Math.max(0, Math.floor(x1 - pad));
+            y1 = Math.max(0, Math.floor(y1 - pad));
+            x2 = Math.min(sw, Math.ceil(x2 + pad));
+            y2 = Math.min(sh, Math.ceil(y2 + pad));
+            return Qt.rect(x1, y1, Math.max(1, x2 - x1), Math.max(1, y2 - y1));
+        }
+        readonly property bool hasWidgets: widgetBounds.width > 1 && widgetBounds.height > 1
+
         // Layer props
         screen: modelData
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: (GlobalStates.screenLocked && !scaleAnim.running) ? WlrLayer.Overlay : WlrLayer.Bottom
         // WlrLayershell.layer: WlrLayer.Bottom
         WlrLayershell.namespace: "quickshell:background"
+        // Com ExclusionMode.Ignore as margens contam da borda do monitor: (left, top) = posição na tela
         anchors {
             top: true
-            bottom: true
             left: true
-            right: true
         }
+        margins {
+            top: compact ? widgetBounds.y : 0
+            left: compact ? widgetBounds.x : 0
+        }
+        implicitWidth: compact ? widgetBounds.width : modelData.width
+        implicitHeight: compact ? widgetBounds.height : modelData.height
         color: {
             if (!bgRoot.wallpaperSafetyTriggered || bgRoot.wallpaperIsVideo)
                 return "transparent";
@@ -135,7 +175,11 @@ Variants {
         }
 
         Item {
-            anchors.fill: parent
+            // O conteúdo continua em coordenadas da tela; compacta, a janela começa em widgetBounds
+            x: bgRoot.compact ? -bgRoot.widgetBounds.x : 0
+            y: bgRoot.compact ? -bgRoot.widgetBounds.y : 0
+            width: bgRoot.modelData.width
+            height: bgRoot.modelData.height
 
             // Wallpaper
             StyledImage {
@@ -266,8 +310,12 @@ Variants {
                 }
 
                 FadeLoader {
+                    id: weatherLoader
                     shown: Config.options.background.widgets.weather.enable
                     sourceComponent: WeatherWidget {
+                        // compacta, a janela segue o widget: sem animar a posição (a janela iria atrás a cada quadro)
+                        animateXPos: !bgRoot.compact
+                        animateYPos: !bgRoot.compact
                         screenWidth: bgRoot.screen.width
                         screenHeight: bgRoot.screen.height
                         scaledScreenWidth: bgRoot.screen.width
@@ -278,8 +326,11 @@ Variants {
                 }
 
                 FadeLoader {
+                    id: clockLoader
                     shown: Config.options.background.widgets.clock.enable
                     sourceComponent: ClockWidget {
+                        animateXPos: !bgRoot.compact
+                        animateYPos: !bgRoot.compact
                         screenWidth: bgRoot.screen.width
                         screenHeight: bgRoot.screen.height
                         scaledScreenWidth: bgRoot.screen.width

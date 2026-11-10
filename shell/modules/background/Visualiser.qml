@@ -25,8 +25,6 @@ Item {
     readonly property real visualiserSpacing: Tokens.spacing.small * Config.background.visualiser.spacing
     readonly property real fallbackMargin: Tokens.padding.large + Tokens.spacing.small
 
-    readonly property bool rendererGpu: Config.background.visualiser.renderer !== "cpu"
-
     opacity: shouldBeActive ? 1 : 0
 
     Loader {
@@ -92,7 +90,9 @@ Item {
                     anchors.topMargin: Config.bar.position === "top" ? root.barExclusiveZone : Config.border.thickness
                     anchors.bottomMargin: Config.bar.position === "bottom" ? root.barExclusiveZone : (GlobalConfig.appearance.islands ? 0 : Config.border.thickness)
 
-                    visible: Config.background.visualiser.renderer === "cpu"
+                    // Só a física das barras (advance/displayValues): quem desenha é o shader abaixo.
+                    // O desenho por QPainter (tela cheia enviada à GPU a cada quadro) custava 8–18 %
+                    visible: false
 
                     values: visItem.quiet ? visItem.zeros : Audio.cava.values
                     primaryColor: Qt.alpha(Colours.palette.m3primary, 0.7)
@@ -115,13 +115,11 @@ Item {
                     }
                 }
 
-                // Modo GPU: os valores viram uma textura N×1 que o shader desenha.
-                // Só existe nesse modo (no modo CPU nada disso precisa rodar).
+                // Os valores viram uma textura N×1 que o shader desenha
                 Loader {
                     id: gpuLoader
 
                     anchors.fill: bars
-                    active: root.rendererGpu
 
                     sourceComponent: Item {
                         function repaint(): void {
@@ -194,8 +192,7 @@ Item {
                             return;
                         bars.advance(acc);
                         acc = 0;
-                        if (root.rendererGpu)
-                            gpuLoader.item?.repaint();
+                        gpuLoader.item?.repaint();
                     }
                 }
             }

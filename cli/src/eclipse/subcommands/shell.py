@@ -7,7 +7,7 @@ import subprocess
 from argparse import Namespace
 
 from eclipse.utils.io import fatal, warn
-from eclipse.utils.paths import c_cache_dir
+from eclipse.utils.paths import c_cache_dir, c_state_dir
 
 
 class Command:
@@ -35,15 +35,22 @@ class Command:
             # Send a message
             self.message(*self.args.message)
         else:
-            # Hardware Decoder Injection
+            # Decodificador de vídeo do wallpaper: o Qt só lê a variável ao abrir o processo.
+            # Fica no state (pauser.json): no ~/.cache uma limpeza apagava e o vídeo caía
+            # na CPU (~200 % num 4K60). O hwDecoder.txt antigo só vale se não houver o state.
+            decoder = ""
             try:
-                decoder_file = Path(os.path.expanduser("~/.cache/eclipse/hwDecoder.txt"))
-                if decoder_file.exists():
-                    decoder = decoder_file.read_text().strip()
-                    if decoder and decoder.lower() != "auto":
-                        os.environ["QT_FFMPEG_DECODING_HW_DEVICE_TYPES"] = decoder
+                pauser = c_state_dir / "wallpaper/pauser.json"
+                if pauser.exists():
+                    decoder = str(json.loads(pauser.read_text()).get("hwDecoder", "")).strip()
+                else:
+                    old = c_cache_dir / "hwDecoder.txt"
+                    if old.exists():
+                        decoder = old.read_text().strip()
             except Exception:
-                pass
+                decoder = ""
+            if decoder and decoder.lower() != "auto":
+                os.environ["QT_FFMPEG_DECODING_HW_DEVICE_TYPES"] = decoder
 
             # Start the shell
             self.start_shell()
