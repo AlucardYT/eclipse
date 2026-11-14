@@ -15,6 +15,8 @@ Scope {
         property bool closing
         property bool clipboardOnly
         property bool searchMode
+        // Copiar texto (OCR): só região, sem barra de modos
+        property bool textMode
         // Modo da captura escolhido na barra do topo (lembrado entre usos):
         // region | window | circle | full
         property string mode: "region"
@@ -55,6 +57,7 @@ Scope {
         function open(): void {
             root.freeze = false;
             root.closing = false;
+            root.textMode = false;
             root.clipboardOnly = false;
             root.searchMode = false;
             root.activeAsync = true;
@@ -63,6 +66,7 @@ Scope {
         function openFreeze(): void {
             root.freeze = true;
             root.closing = false;
+            root.textMode = false;
             root.clipboardOnly = false;
             root.searchMode = false;
             root.activeAsync = true;
@@ -71,6 +75,7 @@ Scope {
         function openClip(): void {
             root.freeze = false;
             root.closing = false;
+            root.textMode = false;
             root.clipboardOnly = true;
             root.searchMode = false;
             root.activeAsync = true;
@@ -79,6 +84,7 @@ Scope {
         function openFreezeClip(): void {
             root.freeze = true;
             root.closing = false;
+            root.textMode = false;
             root.clipboardOnly = true;
             root.searchMode = false;
             root.activeAsync = true;
@@ -88,7 +94,17 @@ Scope {
             root.searchMode = true;
             root.freeze = false;
             root.closing = false;
+            root.textMode = false;
             root.clipboardOnly = false;
+            root.activeAsync = true;
+        }
+
+        function openText(): void {
+            root.searchMode = false;
+            root.freeze = true;
+            root.closing = false;
+            root.clipboardOnly = false;
+            root.textMode = true;
             root.activeAsync = true;
         }
 
@@ -103,6 +119,7 @@ Scope {
         onPressed: {
             root.freeze = false;
             root.closing = false;
+            root.textMode = false;
             root.clipboardOnly = false;
             root.activeAsync = true;
         }
@@ -116,6 +133,7 @@ Scope {
         onPressed: {
             root.freeze = true;
             root.closing = false;
+            root.textMode = false;
             root.clipboardOnly = false;
             root.activeAsync = true;
         }
@@ -129,6 +147,7 @@ Scope {
         onPressed: {
             root.freeze = false;
             root.closing = false;
+            root.textMode = false;
             root.clipboardOnly = true;
             root.activeAsync = true;
         }
@@ -142,7 +161,23 @@ Scope {
         onPressed: {
             root.freeze = true;
             root.closing = false;
+            root.textMode = false;
             root.clipboardOnly = true;
+            root.activeAsync = true;
+        }
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "copiarTexto"
+        description: "Copiar texto de uma área da tela (OCR)"
+        onPressed: {
+            root.searchMode = false;
+            root.freeze = true;
+            root.closing = false;
+            root.clipboardOnly = false;
+            root.textMode = true;
             root.activeAsync = true;
         }
     }

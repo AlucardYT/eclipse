@@ -19,7 +19,8 @@ MouseArea {
     required property ShellScreen screen
 
     // region: arrastar livre | window: clica numa janela | circle: recorte redondo | full: tela inteira
-    readonly property string mode: loader.searchMode ? "region" : loader.mode
+    readonly property bool regionOnly: loader.searchMode || loader.textMode
+    readonly property string mode: regionOnly ? "region" : loader.mode
     readonly property bool snapWindows: mode === "window"
     readonly property bool hasSelection: Math.abs(sx - ex) > 2 && Math.abs(sy - ey) > 2
 
@@ -116,7 +117,7 @@ MouseArea {
     }
 
     function setMode(m: string): void {
-        if (closeAnim.running || loader.searchMode)
+        if (closeAnim.running || regionOnly)
             return;
         loader.mode = m;
         applyMode();
@@ -140,6 +141,7 @@ MouseArea {
 
     function save(): void {
         const isSearch = root.loader.searchMode;
+        const isText = root.loader.textMode;
         const circle = mode === "circle" && !isSearch;
         const tmpfile = isSearch
             ? Qt.resolvedUrl("/tmp/eclipse-search.png")
@@ -151,6 +153,9 @@ MouseArea {
         CUtils.saveItem(screencopy, tmpfile, Qt.rect(Math.ceil(Math.min(sx, ex)), Math.ceil(Math.min(sy, ey)), w, h), path => {
             if (isSearch) {
                 Quickshell.execDetached(["touch", "/tmp/eclipse-search.done"]);
+            } else if (isText) {
+                // OCR da área e copia o texto (o script apaga a imagem)
+                Quickshell.execDetached([`${Quickshell.env("HOME")}/.local/bin/copiar-texto-tela`, "--file", path]);
             } else {
                 const action = root.editMode ? "--edit" : "--save";
                 if (circle) {
@@ -161,7 +166,8 @@ MouseArea {
                     Quickshell.execDetached(["sh", "-c", 'eclipse screenshot "$2" --file "$1"; rm -f "$1"', "sh", path, action]);
                 }
             }
-            Audio.playCameraClick();
+            if (!isText)
+                Audio.playCameraClick();
             closeAnim.start();
         });
     }
@@ -390,7 +396,7 @@ MouseArea {
         }
 
         Column {
-            visible: !root.loader.searchMode
+            visible: !root.regionOnly
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
             anchors.topMargin: Tokens.padding.large * 2
