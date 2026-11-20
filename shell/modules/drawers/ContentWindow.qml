@@ -298,6 +298,10 @@ StyledWindow {
 
             panel: panels.assistant
             deformAmount: 0.03
+            // empurrando a barra o painel fica dentro da borda (borderLeft), sem blob próprio:
+            // o blob dele furava a borda na faixa da barra
+            visible: panel.visible && !panel.pushesBar
+            group: visible ? blobGroup : null
 
             property bool isAnchoredRight: Config.bar.position === "right"
             topRightRadius: GlobalConfig.appearance.islands ? radius : (!isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.assistant.offsetScale / 0.3)) * radius)
