@@ -24,7 +24,7 @@ import tempfile
 import time
 from pathlib import Path
 
-VERSAO = 1
+VERSAO = 2
 STEAM = Path.home() / ".local/share/Steam"
 WORKSHOP = STEAM / "steamapps/workshop/content/431960"
 WE_DIR = STEAM / "steamapps/common/wallpaper_engine"
@@ -203,6 +203,23 @@ def tela_cheia(c: dict, ws: str):
     time.sleep(0.3)
 
 
+def devolver_foco():
+    """O Hyprland às vezes passa o foco pra tela virtual (ao criar ela ou abrir a janela do WE);
+    aí suas janelas novas abririam lá dentro, invisíveis. Devolve pro monitor de verdade."""
+    mons = hypr("monitors", json_=True)
+    if any(m["name"] == TELA and m.get("focused") for m in mons):
+        real = monitor_real()
+        if real:
+            hypr("dispatch", f'hl.dsp.focus({{ monitor = "{real["name"]}" }})')
+
+
+def tela_limpa(ws: str) -> bool:
+    cs = [c for c in hypr("clients", json_=True) if str(c["workspace"].get("id")) == ws and c.get("mapped", True)]
+    cena = [c for c in cs if c["class"] == CLASSE and c["title"] == TELA]
+    outras = [c for c in cs if c not in cena and c["class"] != CLASSE]
+    return bool(cena) and bool(cena[0].get("fullscreen")) and not outras
+
+
 def area(c: dict) -> str:
     return f"{c['at'][0]},{c['at'][1]} {c['size'][0]}x{c['size'][1]}"
 
@@ -210,7 +227,7 @@ def area(c: dict) -> str:
 def criar_tela(w: int, h: int) -> str:
     if not any(m["name"] == TELA for m in hypr("monitors", json_=True)):
         hypr("output", "create", "headless", TELA)
-    hypr("eval", f'hl.monitor({{ output = "{TELA}", mode = "{w}x{h}@60", position = "auto", scale = 1 }})')
+    hypr("eval", f'hl.monitor({{ output = "{TELA}", mode = "{w}x{h}@60", position = "20000x20000", scale = 1 }})')
     for _ in range(20):
         m = next((m for m in hypr("monitors", json_=True) if m["name"] == TELA), None)
         if m:
@@ -219,6 +236,7 @@ def criar_tela(w: int, h: int) -> str:
     else:
         raise RuntimeError("tela virtual não apareceu")
     ws = str(m["activeWorkspace"]["id"])
+    # longe do monitor de verdade: o mouse não chega nela e nenhuma janela sua cai lá
     # Toda janela do WE vai pra tela virtual, sem roubar foco; a da cena em tela cheia
     hypr("eval", f'hl.window_rule({{ match = {{ class = "{CLASSE}" }}, workspace = "{ws} silent", no_initial_focus = true }})')
     return ws
@@ -304,6 +322,7 @@ def converter(p: Path, a) -> bool:
         # espera a janela da cena
         fim = time.time() + 90
         while time.time() < fim and not janela():
+            devolver_foco()
             time.sleep(1)
         if not janela():
             raise RuntimeError("o Wallpaper Engine não abriu a janela da cena")
@@ -318,14 +337,23 @@ def converter(p: Path, a) -> bool:
         c = janela()
         log(f"{pid}: janela em {area(c)} ({c['workspace']['name']}, fullscreen={c.get('fullscreen')})")
         # aquece (a cena carrega, partículas enchem a tela)
-        time.sleep(a.aquecer)
+        fim = time.time() + a.aquecer
+        while time.time() < fim:
+            devolver_foco()
+            time.sleep(0.5)
         total = a.segundos + fade
         log(f"{pid}: gravando {total:.0f}s")
         rec = subprocess.Popen(
             ["wf-recorder", "-y", *(["-g", area(janela() or c)] if a.ver else ["-o", TELA]), "-D", "-r", str(a.fps), "-x", "yuv420p", "-c", "libx264",
              "-p", "preset=ultrafast", "-p", "crf=10", "-f", str(bruto)],
             stdout=subprocess.DEVNULL, stderr=open(tmpdir / "rec.log", "wb"))
-        time.sleep(total + 1.5)
+        # vigia a gravação: a janela da cena tem que seguir em tela cheia e sozinha na tela
+        fim = time.time() + total + 1.5
+        while time.time() < fim:
+            time.sleep(0.5)
+            devolver_foco()
+            if not a.ver and not tela_limpa(ws):
+                raise RuntimeError("outra janela entrou na tela da gravação ou a cena saiu da tela cheia")
         rec.send_signal(signal.SIGINT)
         rec.wait(timeout=30)
         rec = None
@@ -364,6 +392,19 @@ def converter(p: Path, a) -> bool:
             shutil.rmtree(tmpdir, ignore_errors=True)
 
 
+def limite_fps(cfg: Path, fps: int):
+    """O WE renderiza no limite de fps da config dele (estava em 15: o vídeo saía a 15 fps
+    repetidos em 60). Durante a conversão sobe pro fps do vídeo."""
+    try:
+        d = json.loads(cfg.read_text(encoding="utf-8"))
+        for chave, u in d.items():
+            if isinstance(u, dict) and isinstance(u.get("general", {}).get("user"), dict):
+                u["general"]["user"]["fps"] = fps
+        cfg.write_text(json.dumps(d, ensure_ascii=False, indent="\t"), encoding="utf-8")
+    except Exception as e:
+        log(f"aviso: não consegui mudar o fps do WE ({e})")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("projetos", nargs="*")
@@ -388,7 +429,15 @@ def main():
     if not alvos:
         ap.print_help()
         return
-    ok = sum(converter(p, a) for p in alvos)
+    cfg = WE_DIR / "config.json"
+    original = cfg.read_bytes() if cfg.exists() else None
+    try:
+        limite_fps(cfg, a.fps)
+        ok = sum(converter(p, a) for p in alvos)
+    finally:
+        # devolve a config do WE como estava (o limite de fps dele é seu)
+        if original is not None:
+            cfg.write_bytes(original)
     log(f"{ok}/{len(alvos)} convertidos")
     sys.exit(0 if ok == len(alvos) else 1)
 
