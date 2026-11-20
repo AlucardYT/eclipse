@@ -359,13 +359,19 @@ Item {
         anchors.left: parent.left
     }
 
-    Assistente.Wrapper {
-        id: assistant
+    // Recortado na borda da barra: o painel sai por trás dela, e não por cima
+    Item {
+        anchors.fill: parent
+        clip: assistant.visible
 
-        screenState: root.screenState
+        Assistente.Wrapper {
+            id: assistant
 
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        anchors.left: parent.left
+            screenState: root.screenState
+
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+        }
     }
 }
