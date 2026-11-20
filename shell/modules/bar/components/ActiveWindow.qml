@@ -8,7 +8,7 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-Item {
+StyledRect {
     id: root
 
     required property var bar
@@ -34,9 +34,14 @@ Item {
     readonly property int maxSize: Math.max(0, bar.freeEnd - bar.freeStart)
     property Title current: text1
 
+    // Pílula atrás do título (como os grupos da barra do ii)
+    readonly property int pad: Tokens.padding.medium
+
     clip: true
-    implicitWidth: bar.isHorizontal ? (icon.implicitWidth + current.width + current.anchors.leftMargin) : Math.max(icon.implicitWidth, current.width)
-    implicitHeight: bar.isHorizontal ? Math.max(icon.implicitHeight, current.height) : (icon.implicitHeight + current.height + current.anchors.topMargin)
+    color: Colours.tPalette.m3surfaceContainer
+    radius: Tokens.rounding.full
+    implicitWidth: bar.isHorizontal ? (icon.implicitWidth + current.width + current.anchors.leftMargin + pad * 2) : Tokens.sizes.bar.innerWidth
+    implicitHeight: bar.isHorizontal ? Tokens.sizes.bar.innerWidth : (icon.implicitHeight + current.height + current.anchors.topMargin + pad * 2)
 
     Loader {
         anchors.fill: parent
@@ -68,6 +73,10 @@ Item {
 
         anchors.horizontalCenter: bar.isHorizontal ? undefined : parent.horizontalCenter
         anchors.verticalCenter: bar.isHorizontal ? parent.verticalCenter : undefined
+        anchors.top: bar.isHorizontal ? undefined : parent.top
+        anchors.topMargin: root.pad
+        anchors.left: bar.isHorizontal ? parent.left : undefined
+        anchors.leftMargin: root.pad
 
         animate: true
         text: Icons.getAppCategoryIcon(Hypr.activeToplevel?.lastIpcObject.class, "desktop_windows")
@@ -88,7 +97,7 @@ Item {
         text: root.windowTitle
         font: root.Tokens.font.body.builders.small.letterSpacing(1.4).build()
         elide: Qt.ElideRight
-        elideWidth: root.maxSize - (bar.isHorizontal ? icon.implicitWidth : icon.implicitHeight) - root.Tokens.spacing.small // TextMetrics não tem tela: Tokens dele avisava a cada título novo
+        elideWidth: root.maxSize - (bar.isHorizontal ? icon.implicitWidth : icon.implicitHeight) - root.Tokens.spacing.small - root.pad * 2 // TextMetrics não tem tela: Tokens dele avisava a cada título novo
 
         onTextChanged: {
             const next = root.current === text1 ? text2 : text1;

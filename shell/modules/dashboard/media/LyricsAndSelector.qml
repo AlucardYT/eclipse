@@ -6,6 +6,7 @@ import Eclipse.Config
 import Eclipse.I18n
 import qs.components
 import qs.components.controls
+import qs.components.widgets
 import qs.services
 import Eclipse.Services
 import QtQuick.Effects
@@ -65,16 +66,10 @@ Item {
             Item {
                 anchors.fill: parent
 
-                AnimatedImage {
+                BongoCat {
                     id: gif
 
                     anchors.fill: parent
-
-                    playing: visible && (Players.active?.isPlaying ?? false)
-                    speed: Audio.beatTracker.bpm / Config.general.mediaGifSpeedAdjustment // qmllint disable unresolved-type
-                    source: Paths.absolutePath(Config.paths.mediaGif)
-                    asynchronous: true
-                    fillMode: AnimatedImage.PreserveAspectFit
                     visible: !Config.dashboard.useMediaShapes
                 }
 
