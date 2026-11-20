@@ -147,6 +147,24 @@ StyledWindow {
         }
     }
 
+    // Atalhos (tela cheia, de borda a borda) e painel do assistente não convivem: com o
+    // painel aberto a borda esquerda cresce e o fundo do cheatsheet some
+    Connections {
+        target: root.screenState
+        function onAssistantChanged(): void {
+            if (root.screenState.assistant)
+                Cheatsheet.open = false;
+        }
+    }
+
+    Connections {
+        target: Cheatsheet
+        function onOpenChanged(): void {
+            if (Cheatsheet.open)
+                root.screenState.assistant = false;
+        }
+    }
+
     StyledRect {
         anchors.fill: parent
         opacity: (root.screenState.session && Config.session.enabled) || panels.popouts.detachedMode !== "" ? 0.5 : 0
