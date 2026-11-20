@@ -62,6 +62,40 @@ Item {
             radius: Tokens.rounding.full
             color: Colours.tPalette.m3surfaceContainer
 
+            // Pílula da aba ativa, igual à da workspace na barra: cor primária e "estica"
+            // (a borda da frente vai rápido, a de trás chega depois)
+            StyledRect {
+                id: indicator
+
+                property real targetL
+                property real targetR
+                property bool forward: true
+                property real edgeL: targetL
+                property real edgeR: targetR
+
+                onTargetLChanged: forward = targetL >= edgeL
+
+                x: tabRow.x + edgeL
+                y: tabRow.y
+                width: Math.max(0, edgeR - edgeL)
+                height: tabRow.height
+                radius: Tokens.rounding.full
+                color: Colours.palette.m3primary
+
+                Behavior on edgeL {
+                    Anim {
+                        type: Anim.Emphasized
+                        duration: indicator.forward ? Tokens.anim.durations.normal * 2 : Tokens.anim.durations.normal
+                    }
+                }
+                Behavior on edgeR {
+                    Anim {
+                        type: Anim.Emphasized
+                        duration: indicator.forward ? Tokens.anim.durations.normal : Tokens.anim.durations.normal * 2
+                    }
+                }
+            }
+
             RowLayout {
                 id: tabRow
 
@@ -87,17 +121,18 @@ Item {
                         implicitWidth: tabContent.implicitWidth + Tokens.padding.large * 2
                         implicitHeight: tabContent.implicitHeight + Tokens.padding.small * 2
 
-                        StyledRect {
-                            anchors.fill: parent
-                            radius: Tokens.rounding.full
-                            color: Colours.palette.m3secondaryContainer
-                            opacity: tab.active ? 1 : 0
+                        Binding {
+                            when: tab.active
+                            target: indicator
+                            property: "targetL"
+                            value: tab.x
+                        }
 
-                            Behavior on opacity {
-                                Anim {
-                                    type: Anim.DefaultEffects
-                                }
-                            }
+                        Binding {
+                            when: tab.active
+                            target: indicator
+                            property: "targetR"
+                            value: tab.x + tab.width
                         }
 
                         StateLayer {
@@ -116,7 +151,7 @@ Item {
                                 id: tabIcon
 
                                 text: tab.modelData.icon
-                                color: tab.active ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                                color: tab.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
                                 fontStyle: Tokens.font.icon.small
                                 fill: tab.active ? 1 : 0
 
@@ -129,7 +164,7 @@ Item {
 
                             StyledText {
                                 text: tab.modelData.label
-                                color: tab.active ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                                color: tab.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
                                 font: Tokens.font.label.medium
                                 visible: tab.active
                             }
