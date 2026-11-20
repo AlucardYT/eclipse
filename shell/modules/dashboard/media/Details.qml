@@ -14,6 +14,7 @@ ColumnLayout {
 
     readonly property real trackLength: Players.lengthOf(Players.active)
     readonly property bool hasUnknownLength: trackLength < 0
+    property bool centered: false
 
     function lengthStr(length: int): string {
         if (length < 0)
@@ -42,6 +43,7 @@ ColumnLayout {
         Layout.fillWidth: true
         text: Players.active?.trackTitle ?? ""
         font: Tokens.font.title.large
+        horizontalAlignment: root.centered ? Text.AlignHCenter : Text.AlignLeft
         wrapMode: ShellExtras.mediaFullTitle ? Text.Wrap : Text.NoWrap
         maximumLineCount: ShellExtras.mediaFullTitle ? 2 : 1
         elide: Text.ElideRight
@@ -53,6 +55,7 @@ ColumnLayout {
         text: Players.active?.trackArtist || Tr.tr("Artista desconhecido")
         color: Colours.palette.m3onSurfaceVariant
         font: Tokens.font.title.medium
+        horizontalAlignment: root.centered ? Text.AlignHCenter : Text.AlignLeft
         elide: Text.ElideRight
         animate: true
     }
@@ -62,6 +65,7 @@ ColumnLayout {
         text: Players.active?.trackAlbum || Tr.tr("Álbum desconhecido")
         color: Colours.palette.m3secondary
         font: Tokens.font.title.medium
+        horizontalAlignment: root.centered ? Text.AlignHCenter : Text.AlignLeft
         elide: Text.ElideRight
         animate: true
     }
