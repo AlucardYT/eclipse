@@ -243,6 +243,8 @@ Item {
         panels: root
 
         anchors.horizontalCenter: parent.horizontalCenter
+        // fica centrado na tela mesmo com o painel do assistente empurrando a barra
+        anchors.horizontalCenterOffset: -root.screenState.assistantShift / 2
         anchors.bottom: parent.bottom
     }
 
@@ -253,6 +255,8 @@ Item {
         screenState: root.screenState
 
         anchors.horizontalCenter: parent.horizontalCenter
+        // fica centrado na tela mesmo com o painel do assistente empurrando a barra
+        anchors.horizontalCenterOffset: -root.screenState.assistantShift / 2
         anchors.bottom: parent.bottom
     }
 
@@ -274,6 +278,8 @@ Item {
         panels: root
 
         anchors.horizontalCenter: parent.horizontalCenter
+        // fica centrado na tela mesmo com o painel do assistente empurrando a barra
+        anchors.horizontalCenterOffset: -root.screenState.assistantShift / 2
         anchors.bottom: parent.bottom
     }
 
@@ -283,6 +289,8 @@ Item {
         screenState: root.screenState
 
         anchors.horizontalCenter: parent.horizontalCenter
+        // fica centrado na tela mesmo com o painel do assistente empurrando a barra
+        anchors.horizontalCenterOffset: -root.screenState.assistantShift / 2
         anchors.top: parent.top
     }
 
@@ -314,6 +322,8 @@ Item {
         screenState: root.screenState
 
         anchors.horizontalCenter: parent.horizontalCenter
+        // fica centrado na tela mesmo com o painel do assistente empurrando a barra
+        anchors.horizontalCenterOffset: -root.screenState.assistantShift / 2
         anchors.top: parent.top
     }
 
