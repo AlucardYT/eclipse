@@ -17,7 +17,7 @@ Region {
     readonly property real borderThickness: win.contentItem.Config.border.thickness
     readonly property real clampedThickness: win.contentItem.Config.border.clampedThickness
 
-    readonly property real barLeftWidth: Config.bar.position === "left" ? bar.clampedThickness : clampedThickness
+    readonly property real barLeftWidth: Config.bar.position === "left" ? bar.clampedThickness + (win.screenState?.assistantShift ?? 0) : clampedThickness
     readonly property real barRightWidth: Config.bar.position === "right" ? bar.clampedThickness : clampedThickness
     readonly property real barTopHeight: Config.bar.position === "top" ? bar.clampedThickness : clampedThickness
     readonly property real barBottomHeight: Config.bar.position === "bottom" ? bar.clampedThickness : clampedThickness

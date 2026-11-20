@@ -73,7 +73,7 @@ CustomMouseArea {
 
     function inBarArea(x: real, y: real): bool {
         if (Config.bar.position === "left")
-            return x < bar.x + bar.implicitWidth;
+            return x >= bar.x && x < bar.x + bar.implicitWidth;
         if (Config.bar.position === "right")
             return x > bar.x;
         if (Config.bar.position === "top")

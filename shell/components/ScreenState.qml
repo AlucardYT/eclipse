@@ -29,6 +29,8 @@ PersistentProperties {
 
     // Aba do painel do assistente (ai | tradutor | midia | telefone)
     property string assistantTab: "ai"
+    // quanto o painel do assistente empurra a barra (barra à esquerda)
+    property real assistantShift
 
     // Dashboard state
     property int dashboardTab

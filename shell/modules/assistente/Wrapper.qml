@@ -26,6 +26,15 @@ Item {
         Anim {}
     }
 
+    // Com a barra à esquerda o painel nasce na borda da tela e empurra a barra pra frente
+    readonly property bool pushesBar: Config.bar.position === "left"
+
+    Binding {
+        target: root.screenState
+        property: "assistantShift"
+        value: root.pushesBar ? root.implicitWidth * (1 - root.offsetScale) : 0
+    }
+
     // a IA continua respondendo com o painel fechado
     property bool isStreaming: false
 

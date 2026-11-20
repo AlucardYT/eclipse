@@ -54,7 +54,7 @@ Item {
     readonly property real bottomMargin: anchors.bottomMargin
 
     anchors.fill: parent
-    anchors.leftMargin: (Config.bar.position === "left" ? bar.implicitWidth + (GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge * 2 : 0) : borderThickness + (GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0))
+    anchors.leftMargin: (Config.bar.position === "left" ? screenState.assistantShift + bar.implicitWidth + (GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge * 2 : 0) : borderThickness + (GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0))
     anchors.rightMargin: (Config.bar.position === "right" ? bar.implicitWidth + (GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge * 2 : 0) : borderThickness + (GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0))
     anchors.topMargin: (Config.bar.position === "top" ? bar.implicitHeight + (GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge * 2 : 0) : borderThickness + (GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0))
     anchors.bottomMargin: (Config.bar.position === "bottom" ? bar.implicitHeight + (GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge * 2 : 0) : borderThickness + (GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0))
@@ -359,19 +359,15 @@ Item {
         anchors.left: parent.left
     }
 
-    // Recortado na borda da barra: o painel sai por trás dela, e não por cima
-    Item {
-        anchors.fill: parent
-        clip: assistant.visible
+    // Barra à esquerda: o painel fica entre a borda da tela e a barra (empurra a barra)
+    Assistente.Wrapper {
+        id: assistant
 
-        Assistente.Wrapper {
-            id: assistant
+        screenState: root.screenState
 
-            screenState: root.screenState
-
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.left: parent.left
-        }
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.leftMargin: pushesBar ? root.screenState.assistantShift - implicitWidth - root.anchors.leftMargin : slideAmount
     }
 }

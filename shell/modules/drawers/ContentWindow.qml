@@ -186,7 +186,7 @@ StyledWindow {
             group: GlobalConfig.appearance.islands ? null : blobGroup
             visible: !GlobalConfig.appearance.islands
             radius: root.borderRounding
-            borderLeft: (Config.bar.position === "left" ? bar.implicitWidth : root.borderThickness) - anchors.margins - root.sdfBorderOffset
+            borderLeft: (Config.bar.position === "left" ? bar.implicitWidth + root.screenState.assistantShift : root.borderThickness) - anchors.margins - root.sdfBorderOffset
             borderRight: (Config.bar.position === "right" ? bar.implicitWidth : root.borderThickness) - anchors.margins - root.sdfBorderOffset
             borderTop: (Config.bar.position === "top" ? bar.implicitHeight : root.borderThickness) - anchors.margins - root.sdfBorderOffset
             borderBottom: (Config.bar.position === "bottom" ? bar.implicitHeight : root.borderThickness) - anchors.margins - root.sdfBorderOffset
@@ -421,7 +421,7 @@ StyledWindow {
                     height: undefined
                     anchors.topMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
                     anchors.bottomMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
-                    anchors.leftMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
+                    anchors.leftMargin: (GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0) + root.screenState.assistantShift
                     anchors.rightMargin: 0
                 }
             },
