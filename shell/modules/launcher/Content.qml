@@ -146,6 +146,8 @@ Item {
         Connections {
             function onLauncherChanged(): void {
                 if (root.screenState.launcher) {
+                    // outro painel (ex.: assistente) pode ter pego o foco com o launcher carregado
+                    search.forceActiveFocus();
                     if (Visibilities.launcherInitialSearch) {
                         search.text = Visibilities.launcherInitialSearch;
                         Visibilities.launcherInitialSearch = "";

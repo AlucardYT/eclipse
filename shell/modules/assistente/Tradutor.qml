@@ -199,7 +199,6 @@ Item {
                     wrapMode: Text.Wrap
                     selectByMouse: true
                     background: null
-                    focus: true
                     onTextChanged: debounce.restart()
                 }
             }

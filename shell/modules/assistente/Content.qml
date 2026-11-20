@@ -35,7 +35,17 @@ Item {
         screenState.assistantTab = id;
     }
 
-    focus: true
+    // pega o teclado só quando o painel abre (não rouba de launcher/dashboard abertos depois)
+    Component.onCompleted: forceActiveFocus()
+
+    Connections {
+        target: root.screenState
+        function onAssistantChanged(): void {
+            if (root.screenState.assistant)
+                root.forceActiveFocus();
+        }
+    }
+
     Keys.onEscapePressed: screenState.assistant = false
     // Ctrl+PageUp/PageDown troca de aba, como no ii
     Keys.onPressed: event => {
