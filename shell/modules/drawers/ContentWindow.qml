@@ -66,6 +66,7 @@ StyledWindow {
         screenState.launcher = false;
         screenState.session = false;
         screenState.dashboard = false;
+        screenState.assistant = false;
         panels.popouts.close();
     }
 
@@ -73,7 +74,7 @@ StyledWindow {
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: (fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (hasSpecialWorkspace && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top
     // Teclado de emojis aberto não pega o teclado (o emoji é digitado no app focado), só a busca dele
-    WlrLayershell.keyboardFocus: EmojiKb.searchFocus && panels.emojiKb.shouldBeActive ? WlrKeyboardFocus.Exclusive : panels.cheatsheet.shouldBeActive || screenState.launcher || screenState.session || screenState.dashboard || screenState.sidebar || panels.popouts.hasCurrent ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: EmojiKb.searchFocus && panels.emojiKb.shouldBeActive ? WlrKeyboardFocus.Exclusive : panels.cheatsheet.shouldBeActive || screenState.launcher || screenState.session || screenState.dashboard || screenState.sidebar || screenState.assistant || panels.popouts.hasCurrent ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     mask: hasFullscreen ? emptyRegion : regions
 
@@ -121,6 +122,7 @@ StyledWindow {
             const s = root.screenState;
             const conf = root.contentItem.Config;
             if (s.workspaceDrawer) return true;
+            if (s.assistant) return true;
             if (panels.cheatsheet.shouldBeActive) return true;
             if ((s.launcher && conf.launcher.enabled) || (s.session && conf.session.enabled) || (s.sidebar && conf.sidebar.enabled))
                 return true;
@@ -133,6 +135,7 @@ StyledWindow {
         windows: [root]
         onCleared: {
             root.screenState.workspaceDrawer = false;
+            root.screenState.assistant = false;
             if (panels.cheatsheet.shouldBeActive)
                 Cheatsheet.open = false;
             root.screenState.launcher = false;
@@ -288,6 +291,19 @@ StyledWindow {
             bottomRightRadius: GlobalConfig.appearance.islands ? radius : (!isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.workspaceOverview.offsetScale / 0.3)) * radius)
             topLeftRadius: GlobalConfig.appearance.islands ? radius : (isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.workspaceOverview.offsetScale / 0.3)) * radius)
             bottomLeftRadius: GlobalConfig.appearance.islands ? radius : (isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.workspaceOverview.offsetScale / 0.3)) * radius)
+        }
+
+        PanelBg {
+            id: assistantBg
+
+            panel: panels.assistant
+            deformAmount: 0.03
+
+            property bool isAnchoredRight: Config.bar.position === "right"
+            topRightRadius: GlobalConfig.appearance.islands ? radius : (!isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.assistant.offsetScale / 0.3)) * radius)
+            bottomRightRadius: GlobalConfig.appearance.islands ? radius : (!isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.assistant.offsetScale / 0.3)) * radius)
+            topLeftRadius: GlobalConfig.appearance.islands ? radius : (isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.assistant.offsetScale / 0.3)) * radius)
+            bottomLeftRadius: GlobalConfig.appearance.islands ? radius : (isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.assistant.offsetScale / 0.3)) * radius)
         }
 
         PanelBg {
@@ -520,6 +536,9 @@ StyledWindow {
             }
             workspaceOverview.transform: Matrix4x4 {
                 matrix: workspaceOverviewBg.deformMatrix
+            }
+            assistant.transform: Matrix4x4 {
+                matrix: assistantBg.deformMatrix
             }
             utilities.transform: Matrix4x4 {
                 matrix: utilsBg.deformMatrix

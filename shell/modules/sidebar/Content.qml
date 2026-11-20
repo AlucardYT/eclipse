@@ -14,26 +14,11 @@ Item {
 
     property var popouts
     property var utilities
-    property bool sidebarStreaming: false
 
     readonly property bool isBarHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
     readonly property bool showPopoutSeparator: isBarHorizontal && root.screenState.sidebar && popouts && popouts.hasCurrent && popouts.currentName !== "dockhover" && popouts.currentName !== "dockcontext" && popouts.currentName !== "activewindow" && popouts.currentName !== "github"
 
     property string activeTab: "notifications"
-
-    readonly property bool aiAvailable: ClaudeConfig.enabled || GlobalConfig.ai.enableOllama || GlobalConfig.ai.enableOpenRouter === true || GlobalConfig.ai.enableOpenClaw === true
-
-    Connections {
-        target: ClaudeConfig
-        function onEnabledChanged() { checkTabs(); }
-    }
-
-    Connections {
-        target: GlobalConfig.ai
-        function onEnableOllamaChanged() { checkTabs(); }
-        function onEnableOpenRouterChanged() { checkTabs(); }
-        function onEnableOpenClawChanged() { checkTabs(); }
-    }
 
     Connections {
         target: GlobalConfig.sidebar
@@ -51,11 +36,8 @@ Item {
     }
 
     function checkTabs() {
-        if (!root.aiAvailable) {
-            if (root.activeTab === "ai") {
-                root.activeTab = "notifications";
-            }
-        }
+        if (root.activeTab !== "notifications" && root.activeTab !== "news")
+            root.activeTab = "notifications";
         if (GlobalConfig.sidebar.showNews === false) {
             if (root.activeTab === "news") {
                 root.activeTab = "notifications";
@@ -104,9 +86,6 @@ Item {
                                 var tabs = [
                                     { id: "notifications", label: Tr.tr("Notificações"), icon: "notifications" }
                                 ];
-                                if (root.aiAvailable) {
-                                    tabs.push({ id: "ai", label: Tr.tr("Assistente de IA"), icon: "smart_toy" });
-                                }
                                 if (GlobalConfig.sidebar.showNews !== false) {
                                     tabs.push({ id: "news", label: Tr.tr("Notícias"), icon: "newspaper" });
                                 }
@@ -214,26 +193,6 @@ Item {
                         props: root.props
                         screenState: root.screenState
                         
-                        Behavior on x { Anim { type: Anim.DefaultSpatial } }
-                        Behavior on opacity { Anim { type: Anim.DefaultSpatial } }
-                    }
-
-                    AiAssistant {
-                        id: aiAssistant
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        width: parent.width
-                        x: root.activeTab === "ai" ? 0 : (indicator.activeIndex < 1 ? width : -width)
-                        opacity: root.activeTab === "ai" ? 1 : 0
-                        visible: opacity > 0
-
-                        Connections {
-                            target: aiAssistant
-                            function onIsStreamingChanged() {
-                                root.sidebarStreaming = aiAssistant.isStreaming;
-                            }
-                        }
-
                         Behavior on x { Anim { type: Anim.DefaultSpatial } }
                         Behavior on opacity { Anim { type: Anim.DefaultSpatial } }
                     }

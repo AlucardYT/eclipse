@@ -77,6 +77,14 @@ Region {
     }
 
     R {
+        id: assistantRegion
+
+        panel: root.panels.assistant
+        x: root.Config.bar.position === "right" ? root.win.width - assistantRegion.width : 0
+        width: panel.width * (1 - root.panels.assistant.offsetScale) + root.borderThickness
+    }
+
+    R {
         id: sidebarRegion
 
         panel: root.panels.sidebar

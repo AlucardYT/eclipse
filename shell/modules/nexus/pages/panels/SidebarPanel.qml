@@ -202,7 +202,7 @@ PageBase {
             Layout.fillWidth: true
             first: true
             text: Tr.tr("Ativar Claude")
-            subtext: Tr.tr("Converse com o Claude na barra lateral")
+            subtext: Tr.tr("Converse com o Claude no painel do assistente (Super+A)")
             checked: ClaudeConfig.enabled
             onToggled: ClaudeConfig.set("enabled", checked)
         }

@@ -16,6 +16,7 @@ local by_var = {
     kbLauncher                 = "Shell: Abrir launcher",
     kbSession                  = "Shell: Menu de sessão",
     kbShowSidebar              = "Shell: Barra lateral",
+    kbShowAssistant            = "Shell: Assistente (IA, tradutor, mídia, telefone)",
     kbClearNotifs              = "Shell: Limpar notificações",
     kbShowPanels               = "Shell: Mostrar painéis",
     kbLock                     = "Shell: Bloquear tela",

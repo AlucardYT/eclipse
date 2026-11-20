@@ -105,9 +105,22 @@ Scope {
         onPressed: {
             if (root.hasFullscreen)
                 return;
-            const visibilities = Visibilities.getForActive();
-            Visibilities.initialSidebarTab = "ai";
-            visibilities.sidebar = true;
+            const screenState = ShellState.forActive();
+            screenState.assistantTab = "ai";
+            screenState.assistant = true;
+        }
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "assistant"
+        description: "Toggle assistant panel (IA, tradutor, mídia, telefone)"
+        onPressed: {
+            if (root.hasFullscreen)
+                return;
+            const screenState = ShellState.forActive();
+            screenState.assistant = !screenState.assistant;
         }
     }
 
@@ -236,6 +249,20 @@ Scope {
             if (list().split("\n").includes(drawer)) {
                 if (root.hasFullscreen && ["launcher", "session", "dashboard"].includes(drawer))
                     return;
+                // a IA saiu da sidebar: "sidebar ai" abre o painel do assistente
+                if (drawer === "sidebar" && tab === "ai") {
+                    drawer = "assistant";
+                }
+                if (drawer === "assistant" && tab !== "") {
+                    const screenState = ShellState.forActive();
+                    if (screenState.assistant && screenState.assistantTab === tab) {
+                        screenState.assistant = false;
+                    } else {
+                        screenState.assistantTab = tab;
+                        screenState.assistant = true;
+                    }
+                    return;
+                }
                 if (drawer === "sidebar" && tab !== "") {
                     Visibilities.initialSidebarTab = tab;
                     const visibilities = Visibilities.getForActive();

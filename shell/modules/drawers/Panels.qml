@@ -17,6 +17,7 @@ import qs.modules.recordbar as RecordBar
 import qs.modules.emojikb as EmojiKb
 import qs.modules.cheatsheet as Cheatsheet
 import qs.modules.musicisland as MusicIsland
+import qs.modules.assistente as Assistente
 
 Item {
     id: root
@@ -45,6 +46,7 @@ Item {
     readonly property alias musicIsland: musicIsland
     readonly property alias sidebar: sidebar
     readonly property alias workspaceOverview: workspaceOverview
+    readonly property alias assistant: assistant
 
     readonly property real leftMargin: anchors.leftMargin
     readonly property real rightMargin: anchors.rightMargin
@@ -115,6 +117,11 @@ Item {
             }
             AnchorChanges {
                 target: workspaceOverview
+                anchors.left: undefined
+                anchors.right: parent.right
+            }
+            AnchorChanges {
+                target: assistant
                 anchors.left: undefined
                 anchors.right: parent.right
             }
@@ -349,6 +356,16 @@ Item {
         id: workspaceOverview
         screen: root.screen
 
+        anchors.left: parent.left
+    }
+
+    Assistente.Wrapper {
+        id: assistant
+
+        screenState: root.screenState
+
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
         anchors.left: parent.left
     }
 }

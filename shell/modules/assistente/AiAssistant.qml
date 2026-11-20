@@ -1115,7 +1115,7 @@ Item {
 
     function startClaudeCli(onEvent, refresh, stopReason, contentText, appendNote) {
         var useWeb = GlobalConfig.ai.enableCelestialMode === true;
-        var sys = "You are a helpful AI assistant integrated into the user's Linux desktop (Eclipse shell sidebar). " +
+        var sys = "You are a helpful AI assistant integrated into the user's Linux desktop (Eclipse shell side panel). " +
                   "Answer in the user's language. Earlier turns of this chat, if any, are inside <conversation_history>; " +
                   "the text after it is the user's latest message.";
         if (useWeb)

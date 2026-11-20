@@ -12,6 +12,7 @@ PersistentProperties {
     property bool utilities
     property bool sidebar
     property bool workspaceDrawer
+    property bool assistant
     property bool dock
     property bool overview
 
@@ -25,6 +26,9 @@ PersistentProperties {
             launcherPickCallback = undefined; // Fechou sem escolher: não fixa nada no próximo clique
 
     }
+
+    // Aba do painel do assistente (ai | tradutor | midia | telefone)
+    property string assistantTab: "ai"
 
     // Dashboard state
     property int dashboardTab
