@@ -39,7 +39,7 @@ Item {
             return null;
         const dir = path.substring(0, path.lastIndexOf('/'));
         if (dir in _weCache)
-            return _weCache[dir];
+            return weVideoDaCena(_weCache[dir]);
         let info = null;
         const projJson = dir + "/project.json";
         if (CUtils.fileExists(projJson)) {
@@ -55,6 +55,20 @@ Item {
             }
         }
         _weCache[dir] = info;
+        return weVideoDaCena(info);
+    }
+
+    // Cena convertida em vídeo (eclipse-we-video, gravada do WE de Windows) toca como
+    // um wallpaper de vídeo. Prioridade: vídeo > nativo > linux-wallpaperengine;
+    // motor "nativo"/"we" no per-wallpaper.json força os outros.
+    readonly property string weVideoCache: Paths.cache + "/wevideo"
+
+    function weVideoDaCena(info): var {
+        if (!info || !info.cena)
+            return info;
+        const motor = Wallpapers.wallOpts(info.dir).motor;
+        const mp4 = weVideoCache + "/" + info.dir.substring(info.dir.lastIndexOf('/') + 1) + ".mp4";
+        info.video = (motor !== "nativo" && motor !== "we" && CUtils.fileExists(mp4)) ? mp4 : "";
         return info;
     }
 
