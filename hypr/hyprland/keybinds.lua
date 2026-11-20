@@ -62,6 +62,7 @@ create_bind(
 -- Misc
 create_bind(vars.kbSession, hl.dsp.global("eclipse:session"))
 create_bind(vars.kbShowSidebar, hl.dsp.global("eclipse:sidebar"))
+create_bind(vars.kbShowAssistant, hl.dsp.global("eclipse:assistant"))
 create_bind(vars.kbClearNotifs, hl.dsp.global("eclipse:clearNotifs"), locked)
 create_bind(vars.kbShowPanels, hl.dsp.global("eclipse:showall"))
 create_bind(vars.kbLock, hl.dsp.global("eclipse:lock"))
