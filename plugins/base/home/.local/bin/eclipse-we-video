@@ -7,7 +7,7 @@ sem corte (crossfade do fim no começo). O Eclipse toca o vídeo no lugar da cen
 
   eclipse-we-video ID|PASTA...      converte essas cenas
   eclipse-we-video --lote           converte todas as cenas que ainda não têm vídeo
-  opções: --segundos N (30)  --fps N (60)  --aquecer N (12)  --forcar  --ver  --remover ID
+  opções: --segundos N (30)  --fps N (taxa do monitor)  --aquecer N (12)  --forcar  --ver  --remover ID
   --ver: abre e grava no workspace que você está olhando (padrão: tela virtual escondida)
 
 Saída: ~/.cache/eclipse/wevideo/<id>.mp4 + <id>.json
@@ -224,10 +224,10 @@ def area(c: dict) -> str:
     return f"{c['at'][0]},{c['at'][1]} {c['size'][0]}x{c['size'][1]}"
 
 
-def criar_tela(w: int, h: int) -> str:
+def criar_tela(w: int, h: int, fps: int) -> str:
     if not any(m["name"] == TELA for m in hypr("monitors", json_=True)):
         hypr("output", "create", "headless", TELA)
-    hypr("eval", f'hl.monitor({{ output = "{TELA}", mode = "{w}x{h}@60", position = "20000x20000", scale = 1 }})')
+    hypr("eval", f'hl.monitor({{ output = "{TELA}", mode = "{w}x{h}@{fps}", position = "20000x20000", scale = 1 }})')
     for _ in range(20):
         m = next((m for m in hypr("monitors", json_=True) if m["name"] == TELA), None)
         if m:
@@ -316,7 +316,7 @@ def converter(p: Path, a) -> bool:
             # na tela física, no workspace que está aparecendo nela
             ws = str(monitor_real()["activeWorkspace"]["id"])
         else:
-            ws = criar_tela(w, h)
+            ws = criar_tela(w, h, a.fps)
         with open(tmpdir / "we.log", "wb") as logf:
             we = abrir_we(p, w, h, logf)
         # espera a janela da cena
@@ -410,13 +410,18 @@ def main():
     ap.add_argument("projetos", nargs="*")
     ap.add_argument("--lote", action="store_true")
     ap.add_argument("--segundos", type=float, default=30)
-    ap.add_argument("--fps", type=int, default=60)
+    ap.add_argument("--fps", type=int, default=0, help="padrão: a taxa do seu monitor (144)")
     ap.add_argument("--aquecer", type=float, default=12)
     ap.add_argument("--forcar", action="store_true")
     ap.add_argument("--ver", action="store_true", help="abre e grava na tela que você está olhando")
     ap.add_argument("--manter", action="store_true", help="não apaga a gravação bruta")
     ap.add_argument("--remover", metavar="ID")
     a = ap.parse_args()
+    if a.fps <= 0:
+        try:
+            a.fps = round(monitor_real()["refreshRate"])
+        except Exception:
+            a.fps = 60
     if a.remover:
         for f in (SAIDA / f"{a.remover}.mp4", SAIDA / f"{a.remover}.json"):
             f.unlink(missing_ok=True)
