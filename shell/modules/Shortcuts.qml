@@ -65,8 +65,9 @@ Scope {
         // qmllint enable unresolved-type
         name: "launcher"
         description: "Toggle launcher"
-        onPressed: root.launcherInterrupted = false
+        onPressed: { console.warn("DBGL press"); root.launcherInterrupted = false }
         onReleased: {
+            console.warn("DBGL release", root.launcherInterrupted, root.hasFullscreen);
             if (!root.launcherInterrupted && !root.hasFullscreen) {
                 const screenState = ShellState.forActive();
                 screenState.launcher = !screenState.launcher;
@@ -133,6 +134,11 @@ Scope {
             if (root.hasFullscreen)
                 return;
             const screenState = ShellState.forActive();
+            // gaveta vazia (atalhos na barra lateral nova): abre a barra lateral
+            if (ShellExtras.sidebarQuick && !Recorder.running && Recorder.finishedPath === "" && !QuickShare.isEnabled) {
+                screenState.sidebar = !screenState.sidebar;
+                return;
+            }
             screenState.utilities = !screenState.utilities;
         }
     }

@@ -5,6 +5,7 @@ import qs.components
 import qs.components.controls
 import qs.services
 import qs.i18n
+import "../dashboard/dash" as DashTab
 
 Item {
     id: root
@@ -54,159 +55,245 @@ Item {
         columns: 1
         rowSpacing: Tokens.spacing.medium
 
-        StyledRect {
+        ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.row: isBarHorizontal ? 1 : 0
+            spacing: Tokens.spacing.medium
 
-            radius: Tokens.rounding.large
-            color: Colours.tPalette.m3surfaceContainerLow
+            Header {
+                Layout.fillWidth: true
+                screenState: root.screenState
+                active: root.screenState.sidebar
+            }
 
-            ColumnLayout {
-                anchors.fill: parent
-                spacing: 0
+            QuickPanel {
+                Layout.fillWidth: true
+                visible: ShellExtras.sidebarQuick
+                screenState: root.screenState
+                popouts: root.popouts
+            }
 
-                // Tab Switcher Header
-                Item {
-                    id: headerContainer
-                    Layout.fillWidth: true
-                    implicitHeight: 64
-                    clip: true
-                    visible: tabRepeater.count > 1
+            // ---------- notificações ----------
+            StyledRect {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.minimumHeight: 200
 
+                radius: Tokens.rounding.large
+                color: Colours.tPalette.m3surfaceContainerLow
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.bottomMargin: Tokens.padding.small
+                    spacing: 0
+
+                    // abas pequenas (só com Notícias ligada)
                     RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: Tokens.padding.medium
-                        anchors.rightMargin: Tokens.padding.medium
-                        spacing: 0
+                        id: headerContainer
+
+                        Layout.fillWidth: true
+                        Layout.margins: Tokens.padding.small
+                        Layout.bottomMargin: 0
+                        visible: tabRepeater.count > 1
+                        spacing: Tokens.spacing.small
 
                         Repeater {
                             id: tabRepeater
+
                             model: {
                                 var tabs = [
                                     { id: "notifications", label: Tr.tr("Notificações"), icon: "notifications" }
                                 ];
-                                if (GlobalConfig.sidebar.showNews !== false) {
+                                if (GlobalConfig.sidebar.showNews !== false)
                                     tabs.push({ id: "news", label: Tr.tr("Notícias"), icon: "newspaper" });
-                                }
                                 return tabs;
                             }
 
-                            delegate: Item {
+                            delegate: StyledRect {
                                 id: tabBtn
 
                                 required property var modelData
-
                                 readonly property bool active: root.activeTab === modelData.id
 
                                 Layout.fillWidth: true
-                                Layout.fillHeight: true
+                                implicitHeight: tabRow.implicitHeight + Tokens.padding.small * 2
+                                radius: Tokens.rounding.full
+                                color: active ? Colours.palette.m3secondaryContainer : "transparent"
 
                                 StateLayer {
-                                    id: stateLayer
-                                    anchors.fill: parent
-                                    anchors.margins: 4
-                                    radius: Tokens.rounding.medium
+                                    radius: Tokens.rounding.full
                                     color: Colours.palette.m3onSurface
                                     onClicked: root.activeTab = tabBtn.modelData.id
                                 }
 
-                                ColumnLayout {
+                                Row {
+                                    id: tabRow
+
                                     anchors.centerIn: parent
-                                    spacing: Tokens.spacing.extraSmall - 2
+                                    spacing: Tokens.spacing.small
 
                                     MaterialIcon {
-                                        Layout.alignment: Qt.AlignHCenter
+                                        anchors.verticalCenter: parent.verticalCenter
                                         text: tabBtn.modelData.icon
-                                        color: tabBtn.active ? Colours.palette.m3primary : stateLayer.containsMouse ? Colours.palette.m3onSurface : Colours.palette.m3onSurfaceVariant
+                                        color: tabBtn.active ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                                         fontStyle: Tokens.font.icon.small
                                         fill: tabBtn.active ? 1 : 0
-                                        Behavior on fill { Anim { type: Anim.DefaultEffects } }
                                     }
 
                                     StyledText {
-                                        Layout.alignment: Qt.AlignHCenter
+                                        anchors.verticalCenter: parent.verticalCenter
                                         text: tabBtn.modelData.label
-                                        color: tabBtn.active ? Colours.palette.m3primary : stateLayer.containsMouse ? Colours.palette.m3onSurface : Colours.palette.m3onSurfaceVariant
-                                        font: Tokens.font.label.medium
+                                        color: tabBtn.active ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                                        font: Tokens.font.label.large
                                     }
                                 }
                             }
                         }
                     }
 
-                    // Sliding Indicator
+                    // Content Panel Stack
                     Item {
-                        id: indicator
-                        anchors.verticalCenter: parent.bottom
-                        implicitHeight: 6
-                        
-                        property int activeIndex: {
-                            var arr = tabRepeater.model;
-                            for (var i = 0; i < arr.length; i++) {
-                                if (arr[i].id === root.activeTab) return i;
-                            }
-                            return 0;
-                        }
-                        readonly property real tabWidth: (headerContainer.width - Tokens.padding.medium * 2) / tabRepeater.count
-                        width: tabWidth - Tokens.padding.medium * 2
-                        x: Tokens.padding.medium + activeIndex * tabWidth + (tabWidth - width) / 2
-
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
                         clip: true
 
+                        NotifDock {
+                            id: notifDock
+
+                            objectName: "sidebarNotifications"
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: parent.width
+                            x: root.activeTab === "notifications" ? 0 : -width
+                            opacity: root.activeTab === "notifications" ? 1 : 0
+                            visible: opacity > 0
+                            props: root.props
+                            screenState: root.screenState
+                            showHeader: false
+
+                            Behavior on x { Anim { type: Anim.DefaultSpatial } }
+                            Behavior on opacity { Anim { type: Anim.DefaultSpatial } }
+                        }
+
+                        News {
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: parent.width
+                            x: root.activeTab === "news" ? 0 : width
+                            opacity: root.activeTab === "news" ? 1 : 0
+                            visible: opacity > 0
+
+                            Behavior on x { Anim { type: Anim.DefaultSpatial } }
+                            Behavior on opacity { Anim { type: Anim.DefaultSpatial } }
+                        }
+                    }
+
+                    // rodapé: silenciar | contagem | limpar (como o ii)
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: Tokens.padding.small
+                        Layout.rightMargin: Tokens.padding.small
+                        visible: root.activeTab === "notifications"
+                        spacing: Tokens.spacing.small
+
+                        IconButton {
+                            type: IconButton.Tonal
+                            icon: Notifs.dnd ? "notifications_paused" : "notifications_active"
+                            checked: Notifs.dnd
+                            onClicked: Notifs.dnd = !Notifs.dnd
+                        }
+
                         StyledRect {
-                            anchors.fill: parent
-                            color: Colours.palette.m3primary
+                            Layout.fillWidth: true
+                            implicitHeight: countText.implicitHeight + Tokens.padding.medium * 2
                             radius: Tokens.rounding.full
+                            color: Colours.tPalette.m3surfaceContainer
+
+                            StyledText {
+                                id: countText
+
+                                anchors.centerIn: parent
+                                text: notifDock.notifCount > 0 ? Tr.trN("%n notificação", "%n notificações", notifDock.notifCount) : (Notifs.dnd ? Tr.tr("Silenciado") : Tr.tr("Nenhuma notificação"))
+                                color: Colours.palette.m3onSurfaceVariant
+                                font: Tokens.font.label.large
+                            }
                         }
 
-                        Behavior on x {
-                            Anim {}
+                        IconButton {
+                            type: IconButton.Tonal
+                            icon: "delete_sweep"
+                            disabled: notifDock.notifCount === 0
+                            onClicked: notifDock.clearAll()
                         }
                     }
                 }
+            }
 
-                // Divider
-                StyledRect {
-                    Layout.fillWidth: true
-                    implicitHeight: 1
-                    color: Colours.palette.m3outlineVariant
-                    visible: headerContainer.visible
+            // ---------- calendário recolhível ----------
+            StyledRect {
+                id: calCard
+
+                property bool expanded: false
+
+                Layout.fillWidth: true
+                visible: ShellExtras.sidebarCalendar
+                implicitHeight: calHeader.implicitHeight + Tokens.padding.small * 2 + (expanded ? calLoader.implicitHeight : 0)
+                radius: Tokens.rounding.large
+                color: Colours.tPalette.m3surfaceContainerLow
+                clip: true
+
+                Behavior on implicitHeight {
+                    Anim {}
                 }
 
-                // Content Panel Stack
-                Item {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    clip: true
+                RowLayout {
+                    id: calHeader
 
-                    property int activeIndex: indicator.activeIndex
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.margins: Tokens.padding.small
+                    anchors.leftMargin: Tokens.padding.large
+                    spacing: Tokens.spacing.small
 
-                    NotifDock {
-                        objectName: "sidebarNotifications"
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        width: parent.width
-                        x: root.activeTab === "notifications" ? 0 : -width
-                        opacity: root.activeTab === "notifications" ? 1 : 0
-                        visible: opacity > 0
-                        props: root.props
-                        screenState: root.screenState
-                        
-                        Behavior on x { Anim { type: Anim.DefaultSpatial } }
-                        Behavior on opacity { Anim { type: Anim.DefaultSpatial } }
+                    MaterialIcon {
+                        text: "calendar_month"
+                        color: Colours.palette.m3primary
+                        fontStyle: Tokens.font.icon.small
                     }
 
-                    News {
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        width: parent.width
-                        x: root.activeTab === "news" ? 0 : width
-                        opacity: root.activeTab === "news" ? 1 : 0
-                        visible: opacity > 0
-                        
-                        Behavior on x { Anim { type: Anim.DefaultSpatial } }
-                        Behavior on opacity { Anim { type: Anim.DefaultSpatial } }
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: Time.format("dddd, d MMMM")
+                        font: Tokens.font.label.large
+                        elide: Text.ElideRight
+                    }
+
+                    IconButton {
+                        type: IconButton.Text
+                        icon: calCard.expanded ? "expand_more" : "expand_less"
+                        onClicked: calCard.expanded = !calCard.expanded
+                    }
+                }
+
+                Loader {
+                    id: calLoader
+
+                    anchors.top: calHeader.bottom
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.topMargin: Tokens.padding.small
+                    active: calCard.expanded
+
+                    sourceComponent: Item {
+                        implicitHeight: cal.implicitHeight
+
+                        DashTab.Calendar {
+                            id: cal
+
+                            screenState: root.screenState
+                        }
                     }
                 }
             }

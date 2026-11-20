@@ -20,6 +20,12 @@ Item {
     required property Props props
     required property ScreenState screenState
     readonly property int notifCount: Notifs.list.reduce((acc, n) => n.closed ? acc : acc + 1, 0)
+    // false = a barra lateral nova mostra título/contagem/limpar no rodapé dela
+    property bool showHeader: true
+
+    function clearAll(): void {
+        clearTimer.start();
+    }
 
     anchors.fill: parent
     anchors.margins: Tokens.padding.medium
@@ -29,6 +35,8 @@ Item {
     Item {
         id: title
 
+        visible: root.showHeader
+        height: root.showHeader ? implicitHeight : 0
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
@@ -82,7 +90,7 @@ Item {
         anchors.right: parent.right
         anchors.top: title.bottom
         anchors.bottom: parent.bottom
-        anchors.topMargin: Tokens.spacing.medium
+        anchors.topMargin: root.showHeader ? Tokens.spacing.medium : 0
 
         radius: Tokens.rounding.medium
         color: "transparent"
@@ -180,6 +188,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.margins: Tokens.padding.medium
 
+        visible: root.showHeader
         scale: root.notifCount > 0 ? 1 : 0.5
         opacity: root.notifCount > 0 ? 1 : 0
         active: opacity > 0

@@ -9,6 +9,7 @@ import qs.components
 import qs.components.controls
 import qs.modules.nexus.common
 import qs.services
+import qs.utils
 import qs.i18n
 
 PageBase {
@@ -56,6 +57,46 @@ PageBase {
                 root.targetConfig.sidebar.dragThreshold = v;
                 root.targetConfig.save();
             }
+        }
+
+        // Visual estilo ii (extras.json)
+        SectionHeader {
+            text: Tr.tr("Painel")
+        }
+
+        SelectRow {
+            Layout.fillWidth: true
+            first: true
+            label: Tr.tr("Banner do topo")
+            subtext: ShellExtras.sidebarBanner === "custom" && ShellExtras.sidebarBannerPath
+                ? Paths.shortenHome(ShellExtras.sidebarBannerPath)
+                : Tr.tr("Segue o wallpaper atual (troque pelo botão no canto do banner)")
+            readonly property list<MenuItem> items: [
+                MenuItem { text: Tr.tr("Wallpaper") },
+                MenuItem { text: Tr.tr("Personalizado") }
+            ]
+            menuItems: items
+            active: ShellExtras.sidebarBanner === "custom" ? items[1] : items[0]
+            onSelected: item => ShellExtras.sidebarBanner = items.indexOf(item) === 1 ? "custom" : "wallpaper"
+        }
+
+        ToggleRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+            Layout.fillWidth: true
+            text: Tr.tr("Controles rápidos")
+            subtext: Tr.tr("Brilho, volume, rede, áudio, manter acordado e atalhos no topo do painel")
+            checked: ShellExtras.sidebarQuick
+            onToggled: ShellExtras.sidebarQuick = checked
+        }
+
+        ToggleRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+            Layout.fillWidth: true
+            last: true
+            text: Tr.tr("Calendário")
+            subtext: Tr.tr("Calendário recolhível embaixo das notificações")
+            checked: ShellExtras.sidebarCalendar
+            onToggled: ShellExtras.sidebarCalendar = checked
         }
 
         // News

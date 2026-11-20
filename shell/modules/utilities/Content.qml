@@ -49,7 +49,7 @@ Item {
             id: idleInhibit
 
             Layout.fillWidth: true
-            active: Config.utilities.cards.keepAwake
+            active: Config.utilities.cards.keepAwake && !ShellExtras.sidebarQuick // na barra lateral nova
             visible: active
 
             sourceComponent: IdleInhibit {
@@ -246,7 +246,7 @@ Item {
             id: toggles
 
             Layout.fillWidth: true
-            active: Config.utilities.cards.quickToggles
+            active: Config.utilities.cards.quickToggles && !ShellExtras.sidebarQuick
             visible: active
 
             sourceComponent: Toggles {

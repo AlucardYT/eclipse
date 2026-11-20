@@ -62,6 +62,13 @@ Singleton {
     property alias soundGen: adapter.soundGen
     // Som das notificações (os outros sons têm toggle no GlobalConfig.audio.sounds)
     property alias notifSound: adapter.notifSound
+    // Barra lateral (estilo ii): banner = "wallpaper" | "custom" (imagem/gif/vídeo em
+    // sidebarBannerPath; gif/vídeo viram um mp4 pequeno em ~/.cache/eclipse/banner);
+    // sidebarQuick = sliders + blocos + atalhos; sidebarCalendar = calendário embaixo
+    property alias sidebarBanner: adapter.sidebarBanner
+    property alias sidebarBannerPath: adapter.sidebarBannerPath
+    property alias sidebarQuick: adapter.sidebarQuick
+    property alias sidebarCalendar: adapter.sidebarCalendar
     // Clima: previsão por hora começa recolhida
     // Não salvo: segura o wallpaper escondido no começo da sessão até o Lock decidir
     // se é o primeiro boot, pra ele não aparecer antes da intro
@@ -122,6 +129,10 @@ Singleton {
             property var launcherTabsHidden: []
             property string soundTheme: ""
             property bool notifSound: true
+            property string sidebarBanner: "wallpaper"
+            property string sidebarBannerPath: ""
+            property bool sidebarQuick: true
+            property bool sidebarCalendar: true
             property var soundGen: ({ estilo: "gota", tom: -7, eco: 0.4, cauda: 0.6, volume: 1.0, ritmo: 1.0 })
         }
     }

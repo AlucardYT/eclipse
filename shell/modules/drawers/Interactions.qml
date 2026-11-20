@@ -43,6 +43,9 @@ CustomMouseArea {
             return false;
         if (inRecordBar(x, y))
             return false;
+        // manter acordado/atalhos foram pra barra lateral: sem gravação/QuickShare a gaveta fica vazia
+        if (ShellExtras.sidebarQuick && !Recorder.running && Recorder.finishedPath === "" && !QuickShare.isEnabled)
+            return false;
         const inStrip = Config.bar.position === "bottom" ? inTopPanel(panels.utilities, x, y) : inBottomPanel(panels.utilities, x, y, true);
         return inStrip || (utilitiesHandle.visible && utilitiesHandle.contains(mapToItem(utilitiesHandle, x, y)));
     }
