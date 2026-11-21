@@ -121,7 +121,7 @@ def _patch_theme(theme):
         path = Path.home() / ".config/qtengine/config.json"
         try:
             cfg = json.loads(path.read_text())
-            cfg["theme"]["font"] = {"family": "Rubik", "size": 11, "weight": -1}
+            cfg["theme"]["font"] = {"family": "Noto Sans", "size": 10, "weight": -1}
             cfg["theme"]["fontFixed"] = {"family": "JetBrainsMono Nerd Font", "size": 11, "weight": -1}
             tmp = path.with_suffix(".json.tmp")
             tmp.write_text(json.dumps(cfg, indent=4))
