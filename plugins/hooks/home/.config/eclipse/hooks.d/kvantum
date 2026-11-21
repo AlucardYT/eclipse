@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Tema Kvantum MaterialAdw (Material You, o mesmo do ii) com as cores do wallpaper.
+
+Base intocada em ~/.local/share/eclipse/kvantum-base (gerada pelo ii a partir de
+um wallpaper ciano); aqui cada cor da base é trocada pelo papel Material 3
+equivalente do scheme.json atual e o resultado vai para ~/.config/Kvantum/MaterialAdw.
+O Kvantum relê o tema ao abrir o app (apps abertos precisam ser reabertos)."""
+import json, re, sys
+from pathlib import Path
+
+home = Path.home()
+base = home / ".local/share/eclipse/kvantum-base"
+dest = home / ".config/Kvantum/MaterialAdw"
+c = json.loads(Path(sys.argv[1]).read_text())["colours"]
+light = json.loads(Path(sys.argv[1]).read_text()).get("mode") == "light"
+
+ROLES = {
+    "0F1416": "surface",
+    "151B1E": "surfaceContainerLow",
+    "171C1E": "surfaceContainerLow",
+    "1B2022": "surfaceContainer",
+    "252B2D": "surfaceContainerHigh",
+    "303638": "surfaceContainerHighest",
+    "343A3C": "surfaceBright",
+    "3F484B": "outlineVariant",
+    "DEE3E5": "onSurface",
+    "84D2E7": "primary",
+    "B2CBD2": "secondary",
+    "BFC4EB": "tertiary",
+    "DDE1FF": "onTertiaryContainer",
+    "CEE7EF": "onSecondaryContainer",
+    "FFB4AB": "error",
+}
+mapping = {k: "#" + c[v].lstrip("#").upper() for k, v in ROLES.items() if v in c}
+
+def recolor(text):
+    return re.sub(r"#([0-9A-Fa-f]{6})\b", lambda m: mapping.get(m.group(1).upper(), m.group(0)), text)
+
+dest.mkdir(parents=True, exist_ok=True)
+for name in ("MaterialAdw.svg", "MaterialAdw.kvconfig"):
+    out = recolor((base / name).read_text())
+    tmp = dest / (name + ".tmp")
+    tmp.write_text(out)
+    tmp.replace(dest / name)

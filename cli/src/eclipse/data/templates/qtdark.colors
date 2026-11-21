@@ -19,8 +19,8 @@ IntensityAmount=0
 IntensityEffect=0
 
 [Colors:Button]
-BackgroundAlternate={{ $surfaceVariant }}
-BackgroundNormal={{ $surfaceContainerHigh }}
+BackgroundAlternate={{ $secondaryContainer }}
+BackgroundNormal={{ $surfaceContainerHighest }}
 DecorationFocus={{ $primary }}
 DecorationHover={{ $primary }}
 ForegroundActive={{ $onSurface }}
@@ -75,39 +75,39 @@ ForegroundPositive={{ $kpositive }}
 ForegroundVisited={{ $kvisited }}
 
 [Colors:Selection]
-BackgroundAlternate={{ $primary }}
-BackgroundNormal={{ $primary }}
+BackgroundAlternate={{ $primaryContainer }}
+BackgroundNormal={{ $secondaryContainer }}
 DecorationFocus={{ $primary }}
-DecorationHover={{ $secondary }}
-ForegroundActive={{ $onPrimary }}
-ForegroundInactive={{ $onPrimary }}
+DecorationHover={{ $primary }}
+ForegroundActive={{ $onSecondaryContainer }}
+ForegroundInactive={{ $onSecondaryContainer }}
 ForegroundLink={{ $klinkSelection }}
 ForegroundNegative={{ $knegativeSelection }}
 ForegroundNeutral={{ $kneutralSelection }}
-ForegroundNormal={{ $onPrimary }}
+ForegroundNormal={{ $onSecondaryContainer }}
 ForegroundPositive={{ $kpositiveSelection }}
 ForegroundVisited={{ $kvisitedSelection }}
 
 [Colors:Tooltip]
-BackgroundAlternate={{ $surfaceVariant }}
-BackgroundNormal={{ $surfaceContainer }}
+BackgroundAlternate={{ $inverseSurface }}
+BackgroundNormal={{ $inverseSurface }}
 DecorationFocus={{ $primary }}
 DecorationHover={{ $primary }}
-ForegroundActive={{ $onSurface }}
+ForegroundActive={{ $inverseOnSurface }}
 ForegroundInactive={{ $outline }}
 ForegroundLink={{ $klink }}
 ForegroundNegative={{ $knegative }}
 ForegroundNeutral={{ $kneutral }}
-ForegroundNormal={{ $onSurface }}
+ForegroundNormal={{ $inverseOnSurface }}
 ForegroundPositive={{ $kpositive }}
 ForegroundVisited={{ $kvisited }}
 
 [Colors:View]
 BackgroundAlternate={{ $surfaceContainer }}
-BackgroundNormal={{ $surfaceDim }}
+BackgroundNormal={{ $surfaceContainerLow }}
 DecorationFocus={{ $primary }}
 #-----------------------------------------------
-DecorationHover={{ $inversePrimary }}
+DecorationHover={{ $onSurfaceVariant }}
 ForegroundActive={{ $inverseSurface }}
 ForegroundInactive={{ $outline }}
 ForegroundLink={{ $klink }}
@@ -122,7 +122,7 @@ BackgroundAlternate={{ $surfaceVariant }}
 BackgroundNormal={{ $surfaceContainer }}
 DecorationFocus={{ $primary }}
 DecorationHover={{ $primary }}
-ForegroundActive={{ $klink }}
+ForegroundActive={{ $primary }}
 ForegroundInactive={{ $outline }}
 ForegroundLink={{ $klink }}
 ForegroundNegative={{ $knegative }}
