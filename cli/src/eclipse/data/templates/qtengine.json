@@ -2,7 +2,7 @@
     "theme": {
         "colorScheme": "~/.config/qtengine/caelestia.colors",
         "iconTheme": "Papirus-{{ $mode }}",
-        "style": "kvantum",
+        "style": "Darkly",
         "font": {
             "family": "Sans Serif",
             "size": 12,

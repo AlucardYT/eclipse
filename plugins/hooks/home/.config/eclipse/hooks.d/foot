@@ -25,39 +25,15 @@ cfg.mkdir(parents=True, exist_ok=True)
     f"[colors-dark]\n{pal}\n\n[colors-light]\n{pal}\n"
 )
 
-# Sequências OSC com as cores novas (o eclipse CLI gerava o sequences.txt; no ii ele ficava
-# parado em 16/11, por isso os terminais abertos não mudavam). Terminais novos leem esse arquivo.
-def osc(cor, *i):
-    return f"\x1b]{';'.join(map(str, i))};rgb:{cor[0:2]}/{cor[2:4]}/{cor[4:6]}\x1b\\"
-
-texto = (osc(c["onSurface"], 10) + osc(c["surface"], 11) + osc(c["secondary"], 12) + osc(c["secondary"], 17)
-         + "".join(osc(c[f"term{i}"], 4, i) for i in range(16))
-         + osc(c["primary"], 4, 16) + osc(c["secondary"], 4, 17) + osc(c["tertiary"], 4, 18))
-# índices reservados (planeta parado, painel, prompt do starship): ver ~/.config/fastfetch/termpal.py
-try:
-    sys.path.insert(0, str(Path.home() / ".config/fastfetch"))
-    import termpal
-    texto += termpal.osc(json.loads(Path(sys.argv[1]).read_text()))
-except Exception as e:
-    print("termpal:", e, file=sys.stderr)
-estado = Path.home() / ".local/state/eclipse/sequences.txt"
-estado.parent.mkdir(parents=True, exist_ok=True)
-estado.write_text(texto)
-seq = texto.encode()
-
-def enviar():
-    for pt in Path("/dev/pts").iterdir():
-        if pt.name.isdigit():
+time.sleep(0.5)  # garante que o foot já trocou de tema antes de reenviar
+seq = (Path.home() / ".local/state/eclipse/sequences.txt").read_bytes()
+for pt in Path("/dev/pts").iterdir():
+    if pt.name.isdigit():
+        try:
+            fd = os.open(pt, os.O_WRONLY | os.O_NONBLOCK | os.O_NOCTTY)
             try:
-                fd = os.open(pt, os.O_WRONLY | os.O_NONBLOCK | os.O_NOCTTY)
-                try:
-                    os.write(fd, seq)
-                finally:
-                    os.close(fd)
-            except OSError:
-                pass
-
-enviar()          # na hora
-time.sleep(0.6)   # e de novo depois que o foot trocar claro/escuro (ele reseta a paleta)
-enviar()
-sys.exit(0)
+                os.write(fd, seq)
+            finally:
+                os.close(fd)
+        except OSError:
+            pass

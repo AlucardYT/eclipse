@@ -1,20 +1,17 @@
 {
   "nome": "Hooks de cor",
-  "descricao": "Hooks de cor: foot, MangoHud, Spotify, Prism, starship, fastfetch, cursor, Discord (system24), Qt Material You (Kvantum), tema do Claude Code",
+  "descricao": "Hooks de cor: foot, MangoHud, Spotify, Prism, starship, fastfetch, cursor, Discord (system24), tema do Claude Code",
   "tipo": "sistema",
   "padrao": true,
   "obrigatorio": false,
   "deps": [
     "cores"
   ],
-  "pacotes": [
-    "kvantum"
-  ],
+  "pacotes": [],
   "servicos": [],
   "home": [
     ".config/eclipse/hooks.d",
-    ".config/eclipse/system24.template.css",
-    ".local/share/eclipse/kvantum-base"
+    ".config/eclipse/system24.template.css"
   ],
   "etc": [],
   "shell": [],
