@@ -17,7 +17,7 @@ Searcher {
         return search.slice(GlobalConfig.launcher.actionPrefix.length);
     }
 
-    list: variants.instances
+    list: Array.from(variants.instances).concat(Array.from(extras.instances))
     useFuzzy: GlobalConfig.launcher.useFuzzy.actions
 
     Variants {
@@ -27,6 +27,22 @@ Searcher {
             const enableDangerous = GlobalConfig.launcher.enableDangerousActions;
             return GlobalConfig.launcher.actions.values.filter(a => a.enabled && (enableDangerous || !a.dangerous));
         }
+
+        Action {}
+    }
+
+    // Ações do próprio Eclipse que não estão na lista padrão do plugin
+    Variants {
+        id: extras
+
+        model: [
+            {
+                name: Tr.tr("Baixar vídeo ou áudio"),
+                icon: "download",
+                description: Tr.tr("YouTube e outros sites em MP3, MP4 e mais (ou cole o link direto na busca)"),
+                command: ["autocomplete", "yt"]
+            }
+        ]
 
         Action {}
     }

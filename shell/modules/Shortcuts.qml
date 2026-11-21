@@ -346,6 +346,22 @@ Scope {
             visibilities.launcher = true;
         }
 
+        // Baixador de vídeo/áudio (link opcional já preenchido)
+        function openBaixador(link: string): void {
+            if (root.hasFullscreen)
+                return;
+            Visibilities.launcherInitialSearch = `${GlobalConfig.launcher.actionPrefix}yt ${link ?? ""}`;
+            const visibilities = Visibilities.getForActive();
+            visibilities.launcher = true;
+        }
+
+        // Baixa direto, sem abrir nada (formato: mp3, m4a, opus, wav, mp4, mkv, webm; "" = o último usado)
+        function baixar(link: string, formato: string): void {
+            if (formato && Baixador.formatos.some(f => f.id === formato))
+                Baixador.formato = formato;
+            Baixador.baixar(link, false);
+        }
+
         target: "launcher"
     }
 

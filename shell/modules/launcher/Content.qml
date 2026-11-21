@@ -63,6 +63,10 @@ Item {
         placeholderText: Tr.tr("Digite \"%1\" para comandos").arg(GlobalConfig.launcher.actionPrefix)
 
         onAccepted: {
+            if (list.showDownloader) {
+                list.currentList?.baixar();
+                return;
+            }
             const currentItem = list.currentList?.currentItem;
             if (currentItem) {
                 if (list.showWallpapers) {
@@ -90,6 +94,13 @@ Item {
         Keys.onEscapePressed: root.screenState.launcher = false
 
         Keys.onPressed: event => {
+            // Baixador: Tab/Shift+Tab trocam o formato (↑/↓ = qualidade, pela "lista")
+            if (list.showDownloader && (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)) {
+                list.currentList?.proximoFormato(event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier) ? -1 : 1);
+                event.accepted = true;
+                return;
+            }
+
             // Carrossel de wallpapers: ←/→ trocam Todos/Estáticos/Animados, Tab sorteia,
             // Shift+Tab passa pelas pastas de cor, Ctrl+R atualiza
             if (list.showWallpapers) {

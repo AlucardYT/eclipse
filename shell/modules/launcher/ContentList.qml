@@ -37,7 +37,15 @@ Item {
     readonly property bool showWindowSwitcher: search.text.startsWith(`${GlobalConfig.launcher.actionPrefix}windows `) || search.text === `${GlobalConfig.launcher.actionPrefix}windows`
     readonly property bool showKeybinds: search.text.startsWith(`${GlobalConfig.launcher.actionPrefix}keybinds `) || search.text === `${GlobalConfig.launcher.actionPrefix}keybinds`
     readonly property bool showAnimations: search.text.startsWith(`${GlobalConfig.launcher.actionPrefix}animations `) || search.text === `${GlobalConfig.launcher.actionPrefix}animations`
-    readonly property var currentList: showWallpapers ? wallpaperList.item : (showWindowSwitcher ? windowSwitcherList.item : (showAnimations ? animationsList.item : (showKeybinds ? keybindsList.item : appList.item)))
+    // Baixador: ">yt" ou um link colado direto na busca
+    readonly property string downloaderPrefix: {
+        const t = search.text;
+        const p = GlobalConfig.launcher.actionPrefix;
+        return t === `${p}yt` || t.startsWith(`${p}yt `) ? `${p}yt` : "";
+    }
+    readonly property bool showDownloader: downloaderPrefix !== "" || /^https?:\/\/\S/i.test(search.text.trim())
+    readonly property string downloaderUrl: showDownloader ? search.text.slice(downloaderPrefix.length).trim() : ""
+    readonly property var currentList: showDownloader ? downloaderView.item : (showWallpapers ? wallpaperList.item : (showWindowSwitcher ? windowSwitcherList.item : (showAnimations ? animationsList.item : (showKeybinds ? keybindsList.item : appList.item))))
 
     // "Todos" | "Main" (estáticos, pastas de cor) | "Wallpaper Engine" (animados)
     property string currentWallpaperTab: "Todos"
@@ -134,7 +142,7 @@ Item {
         "yellow": "#eab308"
     })
 
-    property string animState: showAnimations ? "animations" : (showWindowSwitcher ? "windowSwitcher" : (showKeybinds ? "keybinds" : (showWallpapers ? "wallpapers" : "apps")))
+    property string animState: showDownloader ? "baixador" : showAnimations ? "animations" : (showWindowSwitcher ? "windowSwitcher" : (showKeybinds ? "keybinds" : (showWallpapers ? "wallpapers" : "apps")))
 
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.bottom: parent.bottom
@@ -233,6 +241,19 @@ Item {
                 active: true
             }
 
+        },
+        State {
+            name: "baixador"
+
+            PropertyChanges {
+                target: root
+                implicitWidth: Math.round(root.Tokens.sizes.launcher.itemWidth * 1.15)
+                implicitHeight: Math.min(root.maxHeight, downloaderView.implicitHeight + Tokens.padding.medium)
+            }
+            PropertyChanges {
+                target: downloaderView
+                active: true
+            }
         },
         State {
             name: "animations"
@@ -522,7 +543,7 @@ Item {
                     radius: parent.radius
                     onClicked: {
                         root.screenState.launcher = false;
-                        Quickshell.execDetached(["wallpaper-engine-gui", "--oficina"]);
+                        Quickshell.execDetached(["eclipse-wallpapers", "--categoria", "oficina"]);
                     }
                 }
             }
@@ -618,6 +639,26 @@ Item {
         sourceComponent: KeybindsList {
             search: root.search
             screenState: root.screenState
+        }
+    }
+
+    Loader {
+        id: downloaderView
+
+        active: false
+        visible: active
+
+        anchors.top: parent.top
+        anchors.topMargin: Tokens.padding.medium
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+
+        sourceComponent: BaixadorView {
+            url: root.downloaderUrl
+            screenState: root.screenState
+            // depois de começar, deixa a busca pronta pro próximo link
+            onIniciado: root.search.text = `${GlobalConfig.launcher.actionPrefix}yt `
         }
     }
 
