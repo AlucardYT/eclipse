@@ -44,13 +44,16 @@ StyledRect {
         });
     }
 
+    // embutido em outro cartão (barra lateral): sem fundo, título nem margem
+    property bool embedded: false
+
     readonly property int splitIndex: Math.ceil(quickToggles.length / 2)
     readonly property bool needExtraRow: quickToggles.length > 6
 
-    implicitHeight: layout.implicitHeight + Tokens.padding.extraLargeIncreased
+    implicitHeight: layout.implicitHeight + (embedded ? 0 : Tokens.padding.extraLargeIncreased)
 
     radius: Tokens.rounding.large
-    color: Colours.tPalette.m3surfaceContainer
+    color: embedded ? "transparent" : Colours.tPalette.m3surfaceContainer
 
     // Os botões são criados junto com o painel e o ButtonRow só os distribui alguns quadros depois:
     // nesse meio-tempo apareciam empilhados por cima do título. O cartão só aparece já arrumado.
@@ -83,10 +86,11 @@ StyledRect {
         id: layout
 
         anchors.fill: parent
-        anchors.margins: Tokens.padding.large
-        spacing: Tokens.spacing.medium
+        anchors.margins: root.embedded ? 0 : Tokens.padding.large
+        spacing: root.embedded ? Tokens.spacing.small : Tokens.spacing.medium
 
         StyledText {
+            visible: !root.embedded
             text: Tr.tr("Atalhos rápidos")
             font: Tokens.font.body.medium
         }

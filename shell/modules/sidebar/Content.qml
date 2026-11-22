@@ -85,18 +85,52 @@ Item {
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.bottomMargin: Tokens.padding.small
                     spacing: 0
 
-                    // abas pequenas (só com Notícias ligada)
+                    // cabeçalho: título (ou abas, com Notícias ligada) + silenciar + limpar
                     RowLayout {
                         id: headerContainer
 
                         Layout.fillWidth: true
                         Layout.margins: Tokens.padding.small
+                        Layout.leftMargin: Tokens.padding.large
                         Layout.bottomMargin: 0
-                        visible: tabRepeater.count > 1
                         spacing: Tokens.spacing.small
+
+                        MaterialIcon {
+                            visible: tabRepeater.count <= 1
+                            text: Notifs.dnd ? "notifications_paused" : "notifications"
+                            color: Colours.palette.m3primary
+                            fontStyle: Tokens.font.icon.small
+                        }
+
+                        StyledText {
+                            visible: tabRepeater.count <= 1
+                            text: Notifs.dnd ? Tr.tr("Silenciado") : Tr.tr("Notificações")
+                            font: Tokens.font.label.large
+                        }
+
+                        StyledRect {
+                            visible: tabRepeater.count <= 1 && notifDock.notifCount > 0
+                            implicitWidth: Math.max(implicitHeight, countText.implicitWidth + Tokens.padding.small * 2)
+                            implicitHeight: countText.implicitHeight + 4
+                            radius: Tokens.rounding.full
+                            color: Colours.palette.m3primary
+
+                            StyledText {
+                                id: countText
+
+                                anchors.centerIn: parent
+                                text: notifDock.notifCount
+                                color: Colours.palette.m3onPrimary
+                                font: Tokens.font.label.small
+                            }
+                        }
+
+                        Item {
+                            visible: tabRepeater.count <= 1
+                            Layout.fillWidth: true
+                        }
 
                         Repeater {
                             id: tabRepeater
@@ -116,6 +150,7 @@ Item {
                                 required property var modelData
                                 readonly property bool active: root.activeTab === modelData.id
 
+                                visible: tabRepeater.count > 1
                                 Layout.fillWidth: true
                                 implicitHeight: tabRow.implicitHeight + Tokens.padding.small * 2
                                 radius: Tokens.rounding.full
@@ -150,6 +185,24 @@ Item {
                                 }
                             }
                         }
+
+                        IconButton {
+                            type: IconButton.Text
+                            icon: Notifs.dnd ? "notifications_off" : "notifications_active"
+                            font: Tokens.font.icon.small
+                            isToggle: true
+                            checked: Notifs.dnd
+                            onClicked: Notifs.dnd = !Notifs.dnd
+                        }
+
+                        IconButton {
+                            type: IconButton.Text
+                            icon: "clear_all"
+                            font: Tokens.font.icon.small
+                            visible: root.activeTab === "notifications"
+                            disabled: notifDock.notifCount === 0
+                            onClicked: notifDock.clearAll()
+                        }
                     }
 
                     // Content Panel Stack
@@ -171,6 +224,7 @@ Item {
                             props: root.props
                             screenState: root.screenState
                             showHeader: false
+                            compactEmpty: true
 
                             Behavior on x { Anim { type: Anim.DefaultSpatial } }
                             Behavior on opacity { Anim { type: Anim.DefaultSpatial } }
@@ -186,45 +240,6 @@ Item {
 
                             Behavior on x { Anim { type: Anim.DefaultSpatial } }
                             Behavior on opacity { Anim { type: Anim.DefaultSpatial } }
-                        }
-                    }
-
-                    // rodapé: silenciar | contagem | limpar (como o ii)
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Layout.leftMargin: Tokens.padding.small
-                        Layout.rightMargin: Tokens.padding.small
-                        visible: root.activeTab === "notifications"
-                        spacing: Tokens.spacing.small
-
-                        IconButton {
-                            type: IconButton.Tonal
-                            icon: Notifs.dnd ? "notifications_paused" : "notifications_active"
-                            checked: Notifs.dnd
-                            onClicked: Notifs.dnd = !Notifs.dnd
-                        }
-
-                        StyledRect {
-                            Layout.fillWidth: true
-                            implicitHeight: countText.implicitHeight + Tokens.padding.medium * 2
-                            radius: Tokens.rounding.full
-                            color: Colours.tPalette.m3surfaceContainer
-
-                            StyledText {
-                                id: countText
-
-                                anchors.centerIn: parent
-                                text: notifDock.notifCount > 0 ? Tr.trN("%n notificação", "%n notificações", notifDock.notifCount) : (Notifs.dnd ? Tr.tr("Silenciado") : Tr.tr("Nenhuma notificação"))
-                                color: Colours.palette.m3onSurfaceVariant
-                                font: Tokens.font.label.large
-                            }
-                        }
-
-                        IconButton {
-                            type: IconButton.Tonal
-                            icon: "delete_sweep"
-                            disabled: notifDock.notifCount === 0
-                            onClicked: notifDock.clearAll()
                         }
                     }
                 }

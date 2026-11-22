@@ -24,8 +24,8 @@ StyledClippingRect {
     required property ScreenState screenState
     property bool active: true // só anima (vídeo/gif) com o painel aberto
 
-    readonly property int bannerHeight: 150
-    readonly property int avatarSize: 76
+    readonly property int bannerHeight: 132
+    readonly property int avatarSize: 72
 
     // ---------- banner ----------
     readonly property bool custom: ShellExtras.sidebarBanner === "custom" && ShellExtras.sidebarBannerPath !== ""
@@ -135,6 +135,23 @@ StyledClippingRect {
 
                     anchors.fill: parent
                     fillMode: VideoOutput.PreserveAspectCrop
+                }
+            }
+        }
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: parent.height * 0.45
+            gradient: Gradient {
+                GradientStop {
+                    position: 0
+                    color: "transparent"
+                }
+                GradientStop {
+                    position: 1
+                    color: Qt.alpha(Colours.tPalette.m3surfaceContainer, 0.85)
                 }
             }
         }
@@ -359,14 +376,14 @@ StyledClippingRect {
             StyledText {
                 Layout.fillWidth: true
                 text: SysInfo.user || Quickshell.env("USER")
-                font: Tokens.font.title.small
+                font: Tokens.font.title.medium
                 elide: Text.ElideRight
             }
 
             StyledText {
                 Layout.fillWidth: true
                 // TRANSLATORS: %1 = system uptime, e.g. "1 hour, 17 minutes"
-                text: Tr.trCtx("ligado há %1", "system uptime").arg(SysInfo.uptimeShort)
+                text: Tr.trCtx("ligado há %1", "system uptime").arg(SysInfo.uptimeCompact || SysInfo.uptimeShort)
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.small
                 elide: Text.ElideRight
@@ -376,12 +393,14 @@ StyledClippingRect {
         IconButton {
             type: IconButton.Text
             icon: "restart_alt"
+            font: Tokens.font.icon.small
             onClicked: Quickshell.execDetached(["hyprctl", "reload"])
         }
 
         IconButton {
-            type: IconButton.Tonal
+            type: IconButton.Text
             icon: "settings"
+            font: Tokens.font.icon.small
             onClicked: {
                 root.screenState.sidebar = false;
                 Nexus.WindowFactory.create();
@@ -390,6 +409,7 @@ StyledClippingRect {
 
         IconButton {
             icon: "power_settings_new"
+            font: Tokens.font.icon.small
             inactiveColour: Colours.palette.m3errorContainer
             inactiveOnColour: Colours.palette.m3onErrorContainer
             onClicked: {

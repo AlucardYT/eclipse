@@ -21,6 +21,7 @@ Singleton {
     property string uptime
     // Uptime trimmed to its two largest components
     property string uptimeShort
+    property string uptimeCompact // "1h 13min", "2d 3h"
     readonly property string user: Quickshell.env("USER")
     readonly property string wm: Quickshell.env("XDG_CURRENT_DESKTOP") || Quickshell.env("XDG_SESSION_DESKTOP")
     readonly property string shell: Quickshell.env("SHELL").split("/").pop()
@@ -162,6 +163,15 @@ Singleton {
 
             root.uptime = parts.join(sep);
             root.uptimeShort = parts.slice(0, 2).join(sep);
+
+            const compact = [];
+            if (days > 0)
+                compact.push(`${days}d`);
+            if (hours > 0)
+                compact.push(`${hours}h`);
+            if (days === 0 && (minutes > 0 || compact.length === 0))
+                compact.push(`${minutes}min`);
+            root.uptimeCompact = compact.join(" ");
         }
     }
 }

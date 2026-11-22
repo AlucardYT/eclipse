@@ -13,9 +13,9 @@ import qs.i18n
 import qs.modules.utilities.cards as Cards
 import qs.modules.bar.popouts as BarPopouts
 
-// Parte de cima da barra lateral (estilo ii): sliders grossos de brilho/volume,
-// blocos grandes (rede, saída, entrada, manter acordado) e os atalhos rápidos.
-ColumnLayout {
+// Parte de cima da barra lateral (estilo ii), num cartão só: sliders de
+// brilho/volume, blocos (rede, saída, entrada, manter acordado) e os atalhos.
+StyledRect {
     id: root
 
     required property ScreenState screenState
@@ -23,77 +23,89 @@ ColumnLayout {
 
     readonly property var monitor: Brightness.getMonitorForScreen(QsWindow.window?.screen ?? null)
 
-    spacing: Tokens.spacing.small
+    implicitHeight: layout.implicitHeight + Tokens.padding.medium * 2
+    radius: Tokens.rounding.large
+    color: Colours.tPalette.m3surfaceContainerLow
 
-    // ---------- sliders ----------
-    PillSlider {
-        Layout.fillWidth: true
-        visible: !!root.monitor
-        icon: "light_mode"
-        value: root.monitor?.brightness ?? 0
-        onMoved: root.monitor?.setBrightness(value)
-    }
+    ColumnLayout {
+        id: layout
 
-    PillSlider {
-        Layout.fillWidth: true
-        icon: Audio.muted ? "volume_off" : "volume_up"
-        to: 1.5
-        value: Audio.volume
-        onMoved: Audio.setVolume(value)
-        onIconClicked: if (Audio.sink?.audio)
-            Audio.sink.audio.muted = !Audio.sink.audio.muted
-    }
+        anchors.fill: parent
+        anchors.margins: Tokens.padding.medium
+        spacing: Tokens.spacing.small
 
-    // ---------- blocos ----------
-    GridLayout {
-        Layout.fillWidth: true
-        Layout.topMargin: Tokens.spacing.extraSmall
-        columns: 2
-        columnSpacing: Tokens.spacing.small
-        rowSpacing: Tokens.spacing.small
-
-        Tile {
-            icon: Nmcli.activeEthernet ? "lan" : Nmcli.active ? "wifi" : "signal_disconnected"
-            title: Nmcli.isConnected || Nmcli.activeEthernet ? Tr.tr("Internet") : Tr.tr("Sem conexão")
-            subtitle: Nmcli.activeEthernet?.iface ?? Nmcli.active?.ssid ?? Nmcli.activeInterface ?? ""
-            checked: Nmcli.isConnected || !!Nmcli.activeEthernet
-            onClicked: Quickshell.execDetached(["nm-connection-editor"])
+        // ---------- sliders ----------
+        PillSlider {
+            Layout.fillWidth: true
+            visible: !!root.monitor
+            icon: "light_mode"
+            value: root.monitor?.brightness ?? 0
+            onMoved: root.monitor?.setBrightness(value)
         }
 
-        Tile {
-            icon: Audio.muted ? "volume_off" : "volume_up"
-            title: Tr.tr("Saída de áudio")
-            subtitle: Audio.muted ? Tr.tr("Mudo") : `${Math.round(Audio.volume * 100)}%`
-            checked: !Audio.muted
-            onClicked: if (Audio.sink?.audio)
+        PillSlider {
+            Layout.fillWidth: true
+            icon: Audio.muted ? "volume_off" : Audio.volume < 0.4 ? "volume_down" : "volume_up"
+            to: 1.5
+            value: Audio.volume
+            onMoved: Audio.setVolume(value)
+            onIconClicked: if (Audio.sink?.audio)
                 Audio.sink.audio.muted = !Audio.sink.audio.muted
-            onWheel: d => Audio.setVolume(Math.max(0, Math.min(1.5, Audio.volume + d * 0.05)))
         }
 
-        Tile {
-            icon: "coffee"
-            title: Tr.tr("Manter acordado")
-            subtitle: IdleInhibitor.enabled ? Tr.tr("Desde %1").arg(Qt.formatTime(IdleInhibitor.enabledSince, "hh:mm")) : Tr.tr("Desligado")
-            checked: IdleInhibitor.enabled
-            onClicked: IdleInhibitor.enabled = !IdleInhibitor.enabled
+        // ---------- blocos ----------
+        GridLayout {
+            Layout.fillWidth: true
+            Layout.topMargin: Tokens.spacing.extraSmall
+            columns: 2
+            columnSpacing: Tokens.spacing.small
+            rowSpacing: Tokens.spacing.small
+
+            Tile {
+                icon: Nmcli.activeEthernet ? "lan" : Nmcli.active ? "wifi" : "signal_disconnected"
+                title: Nmcli.isConnected || Nmcli.activeEthernet ? Tr.tr("Internet") : Tr.tr("Sem conexão")
+                subtitle: Nmcli.activeEthernet?.iface ?? Nmcli.active?.ssid ?? Nmcli.activeInterface ?? ""
+                checked: Nmcli.isConnected || !!Nmcli.activeEthernet
+                onClicked: Quickshell.execDetached(["nm-connection-editor"])
+            }
+
+            Tile {
+                icon: "coffee"
+                title: Tr.tr("Manter acordado")
+                subtitle: IdleInhibitor.enabled ? Tr.tr("Desde %1").arg(Qt.formatTime(IdleInhibitor.enabledSince, "hh:mm")) : Tr.tr("Desligado")
+                checked: IdleInhibitor.enabled
+                onClicked: IdleInhibitor.enabled = !IdleInhibitor.enabled
+            }
+
+            Tile {
+                icon: Audio.muted ? "headset_off" : "headphones"
+                title: Tr.tr("Saída")
+                subtitle: Audio.muted ? Tr.tr("Mudo") : (Audio.sink?.description || Audio.sink?.nickname || Tr.tr("Nenhuma"))
+                checked: !Audio.muted
+                onClicked: if (Audio.sink?.audio)
+                    Audio.sink.audio.muted = !Audio.sink.audio.muted
+                onWheel: d => Audio.setVolume(Math.max(0, Math.min(1.5, Audio.volume + d * 0.05)))
+            }
+
+            Tile {
+                icon: Audio.sourceMuted ? "mic_off" : "mic"
+                title: Tr.tr("Microfone")
+                subtitle: Audio.sourceMuted ? Tr.tr("Mudo") : `${Math.round(Audio.sourceVolume * 100)}% · ${Audio.source?.description || Audio.source?.nickname || ""}`
+                checked: !Audio.sourceMuted
+                onClicked: if (Audio.source?.audio)
+                    Audio.source.audio.muted = !Audio.source.audio.muted
+                onWheel: d => Audio.setSourceVolume(Math.max(0, Math.min(1.5, Audio.sourceVolume + d * 0.05)))
+            }
         }
 
-        Tile {
-            icon: Audio.sourceMuted ? "mic_off" : "mic"
-            title: Tr.tr("Entrada de áudio")
-            subtitle: Audio.sourceMuted ? Tr.tr("Mudo") : `${Math.round(Audio.sourceVolume * 100)}%`
-            checked: !Audio.sourceMuted
-            onClicked: if (Audio.source?.audio)
-                Audio.source.audio.muted = !Audio.source.audio.muted
-            onWheel: d => Audio.setSourceVolume(Math.max(0, Math.min(1.5, Audio.sourceVolume + d * 0.05)))
+        // ---------- atalhos rápidos ----------
+        Cards.Toggles {
+            Layout.fillWidth: true
+            Layout.topMargin: Tokens.spacing.extraSmall
+            embedded: true
+            screenState: root.screenState
+            popouts: root.popouts
         }
-    }
-
-    // ---------- atalhos rápidos ----------
-    Cards.Toggles {
-        Layout.fillWidth: true
-        screenState: root.screenState
-        popouts: root.popouts
     }
 
     component PillSlider: T.Slider {
@@ -104,7 +116,7 @@ ColumnLayout {
 
         from: 0
         to: 1
-        implicitHeight: 44
+        implicitHeight: 40
         live: true
 
         background: StyledRect {
@@ -144,7 +156,7 @@ ColumnLayout {
             anchors.rightMargin: Tokens.padding.large
             anchors.verticalCenter: parent.verticalCenter
             text: `${Math.round(slider.value * 100)}%`
-            color: Colours.palette.m3onSurfaceVariant
+            color: slider.visualPosition * slider.width > slider.width - width - Tokens.padding.large * 2 ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurfaceVariant
             font: Tokens.font.label.medium
         }
 
@@ -168,7 +180,7 @@ ColumnLayout {
 
         Layout.fillWidth: true
         Layout.preferredWidth: 1
-        implicitHeight: 68
+        implicitHeight: 60
         radius: Tokens.rounding.large
         color: checked ? Colours.palette.m3primaryContainer : Colours.tPalette.m3surfaceContainer
 

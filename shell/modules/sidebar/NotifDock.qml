@@ -22,6 +22,8 @@ Item {
     readonly property int notifCount: Notifs.list.reduce((acc, n) => n.closed ? acc : acc + 1, 0)
     // false = a barra lateral nova mostra título/contagem/limpar no rodapé dela
     property bool showHeader: true
+    // estado vazio menor (a barra lateral nova divide o espaço com o resto)
+    property bool compactEmpty: false
 
     function clearAll(): void {
         clearTimer.start();
@@ -103,13 +105,14 @@ Item {
             opacity: root.notifCount > 0 ? 0 : 1
 
             sourceComponent: ColumnLayout {
-                spacing: Tokens.spacing.extraLarge
+                spacing: root.compactEmpty ? Tokens.spacing.medium : Tokens.spacing.extraLarge
 
                 Image {
                     asynchronous: true
                     source: Paths.absolutePath(Config.paths.noNotifsPic)
                     fillMode: Image.PreserveAspectFit
-                    sourceSize.width: clipRect.width * 0.8 * ((QsWindow.window as QsWindow)?.devicePixelRatio ?? 1)
+                    Layout.alignment: Qt.AlignHCenter
+                    sourceSize.width: clipRect.width * (root.compactEmpty ? 0.5 : 0.8) * ((QsWindow.window as QsWindow)?.devicePixelRatio ?? 1)
 
                     layer.enabled: true
                     layer.effect: Colouriser {
@@ -122,7 +125,7 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     text: Tr.tr("Tudo atualizado!")
                     color: Colours.palette.m3outlineVariant
-                    font: Tokens.font.headline.builders.small.width(90).build()
+                    font: root.compactEmpty ? Tokens.font.title.medium : Tokens.font.headline.builders.small.width(90).build()
                 }
             }
 
