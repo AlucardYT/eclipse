@@ -204,6 +204,13 @@ void AudioCollector::clearBuffer() {
 }
 
 void AudioCollector::loadChunk(const qint16* samples, quint32 count) {
+    // Anel: guarda o quantum inteiro (o PipeWire costuma entregar 1024+ amostras)
+    const quint64 w = m_ringWrite.load(std::memory_order_relaxed);
+    for (quint32 i = 0; i < count; ++i) {
+        m_ring[(w + i) & (k_ringSize - 1)] = static_cast<float>(samples[i]) / 32768.0f;
+    }
+    m_ringWrite.store(w + count, std::memory_order_release);
+
     auto* const writeBuffer = claimWriteBuffer();
     if (writeBuffer == nullptr)
         return;
@@ -240,12 +247,33 @@ quint32 AudioCollector::readChunk(double* out, quint32 count) {
     return count;
 }
 
+quint64 AudioCollector::streamPosition() const {
+    return m_ringWrite.load(std::memory_order_acquire);
+}
+
+quint32 AudioCollector::readStream(float* out, quint32 count, quint64& cursor) {
+    const quint64 w = m_ringWrite.load(std::memory_order_acquire);
+    if (cursor > w || w - cursor > k_ringSize / 2) {
+        cursor = w > count ? w - count : 0; // ficou para trás: pula para o presente
+    }
+    if (w - cursor < count) {
+        return 0;
+    }
+    for (quint32 i = 0; i < count; ++i) {
+        out[i] = m_ring[(cursor + i) & (k_ringSize - 1)];
+    }
+    cursor += count;
+    return count;
+}
+
 AudioCollector::AudioCollector(QObject* parent)
     : Service(parent)
     , m_buffer1(ac::k_chunkSize)
     , m_buffer2(ac::k_chunkSize)
     , m_readBuffer(&m_buffer1)
-    , m_writeBuffer(&m_buffer2) {}
+    , m_writeBuffer(&m_buffer2)
+    , m_ring(k_ringSize, 0.0f)
+    , m_ringWrite(0) {}
 
 AudioCollector::~AudioCollector() {
     AudioCollector::stop();

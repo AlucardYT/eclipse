@@ -60,6 +60,11 @@ public:
     quint32 readChunk(float* out, quint32 count = 0);
     quint32 readChunk(double* out, quint32 count = 0);
 
+    // Fluxo contínuo (sem perder nem repetir amostras), para quem precisa do
+    // áudio inteiro em ordem, como o BeatTracker. Cada leitor guarda o seu cursor.
+    [[nodiscard]] quint64 streamPosition() const;
+    quint32 readStream(float* out, quint32 count, quint64& cursor);
+
 private:
     explicit AudioCollector(QObject* parent = nullptr);
     ~AudioCollector() override;
@@ -69,6 +74,9 @@ private:
     std::vector<float> m_buffer2;
     std::atomic<std::vector<float>*> m_readBuffer;
     std::atomic<std::vector<float>*> m_writeBuffer;
+    static constexpr quint32 k_ringSize = 1u << 15; // ~0,74 s a 44,1 kHz
+    std::vector<float> m_ring;
+    std::atomic<quint64> m_ringWrite;
     quint32 m_sampleCount;
 
     [[nodiscard]] std::vector<float>* claimWriteBuffer();

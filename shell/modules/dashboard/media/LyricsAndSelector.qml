@@ -9,7 +9,6 @@ import qs.components.controls
 import qs.components.widgets
 import qs.services
 import Eclipse.Services
-import QtQuick.Effects
 import qs.utils
 import "../dash" as DashTab
 import qs.i18n
@@ -71,15 +70,7 @@ Item {
 
                     anchors.fill: parent
                     visible: !Config.dashboard.useMediaShapes
-                }
-
-                MultiEffect {
-                    anchors.fill: gif
-                    source: gif
-
-                    visible: Config.dashboard.colorizeMediaGif && !Config.dashboard.useMediaShapes
-                    colorization: 1
-                    colorizationColor: Colours.palette.m3primary
+                    colorizar: Config.dashboard.colorizeMediaGif
                 }
 
                 DashTab.MediaShapes {

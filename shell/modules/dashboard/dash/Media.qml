@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import Eclipse.Components
 import Eclipse.Config
 import Eclipse.I18n
@@ -184,15 +183,7 @@ Item {
 
             anchors.fill: parent
             visible: !Config.dashboard.useMediaShapes
-        }
-
-        MultiEffect {
-            anchors.fill: gif
-            source: gif
-
-            visible: Config.dashboard.colorizeMediaGif && !Config.dashboard.useMediaShapes
-            colorization: 1
-            colorizationColor: Colours.palette.m3primary
+            colorizar: Config.dashboard.colorizeMediaGif
         }
 
         MediaShapes {

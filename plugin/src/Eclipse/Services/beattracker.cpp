@@ -28,10 +28,23 @@ void BeatProcessor::process() {
         return;
     }
 
-    AudioCollector::instance().readChunk(m_in->data);
+    auto& collector = AudioCollector::instance();
+    if (m_sincronizar) {
+        m_cursor = collector.streamPosition();
+        m_sincronizar = false;
+    }
 
-    aubio_tempo_do(m_tempo, m_in, m_out);
-    if (!qFuzzyIsNull(m_out->data[0])) {
+    // Consome tudo o que chegou, em ordem: o aubio precisa do sinal contínuo.
+    // (Antes lia só a "foto" mais recente do buffer a cada ~11 ms, repetindo e
+    // pulando pedaços — o andamento saía errado.)
+    bool bateu = false;
+    while (collector.readStream(m_in->data, ac::k_chunkSize, m_cursor) == ac::k_chunkSize) {
+        aubio_tempo_do(m_tempo, m_in, m_out);
+        if (!qFuzzyIsNull(m_out->data[0])) {
+            bateu = true;
+        }
+    }
+    if (bateu) {
         emit beat(aubio_tempo_get_bpm(m_tempo));
     }
 }
@@ -42,7 +55,12 @@ BeatTracker::BeatTracker(QObject* parent)
     m_processor = new BeatProcessor();
     init();
 
-    connect(static_cast<BeatProcessor*>(m_processor), &BeatProcessor::beat, this, &BeatTracker::updateBpm);
+    // O sinal beat do tracker nunca era emitido: o gato só seguia o timer de
+    // reserva, fora do tempo da música.
+    connect(static_cast<BeatProcessor*>(m_processor), &BeatProcessor::beat, this, [this](smpl_t bpm) {
+        updateBpm(bpm);
+        emit beat(bpm);
+    });
 }
 
 smpl_t BeatTracker::bpm() const {
