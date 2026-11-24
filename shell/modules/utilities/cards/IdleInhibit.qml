@@ -7,7 +7,7 @@ import qs.components.controls
 import qs.services
 import qs.i18n
 
-StyledRect {
+Surface {
     id: root
 
     readonly property real nonAnimHeight: layout.implicitHeight + (IdleInhibitor.enabled ? activeChip.implicitHeight + activeChip.anchors.topMargin : 0) + Tokens.padding.extraLargeIncreased
@@ -15,7 +15,6 @@ StyledRect {
     implicitHeight: nonAnimHeight
 
     radius: Tokens.rounding.large
-    color: Colours.tPalette.m3surfaceContainer
     clip: true
 
     RowLayout {

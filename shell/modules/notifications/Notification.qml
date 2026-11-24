@@ -12,7 +12,7 @@ import qs.components.effects
 import qs.services
 import qs.utils
 
-StyledRect {
+Surface {
     id: root
 
     required property NotifData modelData
@@ -23,6 +23,7 @@ StyledRect {
     property bool expanded: (modelData?.forceExpand ?? false) || Config.notifs.openExpanded
 
     color: root.modelData?.urgency === NotificationUrgency.Critical ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainer
+    accentRim: root.modelData?.urgency === NotificationUrgency.Critical
     radius: Tokens.rounding.large
 
     implicitHeight: inner.implicitHeight

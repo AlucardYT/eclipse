@@ -8,10 +8,9 @@ import qs.components
 import qs.services
 import qs.i18n
 
-StyledRect {
+Surface {
     id: root
 
-    color: Colours.tPalette.m3surfaceContainer
     radius: Tokens.rounding.extraLarge
 
     implicitWidth: Tokens.sizes.dashboard.perfNetworkCardWidth

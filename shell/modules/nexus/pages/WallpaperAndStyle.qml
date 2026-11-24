@@ -362,5 +362,80 @@ PageBase {
             checked: !Colours.light
             onToggled: Colours.setMode(checked ? "dark" : "light")
         }
+
+        SectionHeader {
+            text: Tr.tr("Sunrice")
+        }
+
+        ToggleRow {
+            first: true
+            Layout.fillWidth: true
+            text: Tr.tr("Estilo Sunrice")
+            subtext: Tr.tr("Contornos, luz e brilho nos cartões do shell. Desligado volta ao visual clássico")
+            checked: Sunrice.enabled
+            onToggled: Sunrice.enabled = checked
+        }
+
+        ToggleRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+            Layout.fillWidth: true
+            enabled: Sunrice.enabled
+            text: Tr.tr("Contornos finos")
+            subtext: Tr.tr("Borda de 1 px que separa os cartões do fundo")
+            checked: Sunrice.rimsEnabled
+            onToggled: Sunrice.rimsEnabled = checked
+        }
+
+        ToggleRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+            Layout.fillWidth: true
+            enabled: Sunrice.enabled
+            text: Tr.tr("Luz no topo")
+            subtext: Tr.tr("Leve clareamento no alto de cada cartão")
+            checked: Sunrice.sheenEnabled
+            onToggled: Sunrice.sheenEnabled = checked
+        }
+
+        ToggleRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+            Layout.fillWidth: true
+            enabled: Sunrice.enabled
+            text: Tr.tr("Brilho de destaque")
+            subtext: Tr.tr("Cartões principais e itens ativos ganham um brilho na cor do tema")
+            checked: Sunrice.glowEnabled && Sunrice.accentGlowEnabled
+            onToggled: {
+                Sunrice.glowEnabled = checked;
+                Sunrice.accentGlowEnabled = checked;
+            }
+        }
+
+        ToggleRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+            Layout.fillWidth: true
+            enabled: Sunrice.enabled
+            text: Tr.tr("Anel de foco do teclado")
+            subtext: Tr.tr("Mostra onde está o foco ao navegar com Tab")
+            checked: Sunrice.focusRingsEnabled
+            onToggled: Sunrice.focusRingsEnabled = checked
+        }
+
+        ToggleRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+            Layout.fillWidth: true
+            text: Tr.tr("Reduzir movimento")
+            subtext: Tr.tr("Animações curtas, sem deslizes longos nem efeito de mola")
+            checked: Sunrice.reducedMotion
+            onToggled: Sunrice.reducedMotion = checked
+        }
+
+        SliderRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+            Layout.fillWidth: true
+            last: true
+            label: Tr.tr("Velocidade das animações")
+            value: (1.6 - GlobalConfig.appearance.anim.durations.scale) / 1.2
+            valueLabel: Math.round(100 / Math.max(0.01, GlobalConfig.appearance.anim.durations.scale)) + "%"
+            onMoved: v => GlobalConfig.appearance.anim.durations.scale = Math.round((1.6 - v * 1.2) * 20) / 20
+        }
     }
 }

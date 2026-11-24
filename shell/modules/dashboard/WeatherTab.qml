@@ -71,12 +71,11 @@ Item {
             }
         }
 
-        StyledRect {
+        Surface {
             Layout.fillWidth: true
             implicitHeight: bigInfoRow.implicitHeight + Tokens.padding.small
 
             radius: Tokens.rounding.extraLarge * 2
-            color: Colours.tPalette.m3surfaceContainer
 
             RowLayout {
                 id: bigInfoRow
@@ -154,7 +153,7 @@ Item {
 
                 model: Weather.forecast
 
-                StyledRect {
+                Surface {
                     id: forecastItem
 
                     required property int index
@@ -164,7 +163,6 @@ Item {
                     implicitHeight: forecastItemColumn.implicitHeight + Tokens.padding.medium * 2
 
                     radius: Tokens.rounding.large
-                    color: Colours.tPalette.m3surfaceContainer
 
                     ColumnLayout {
                         id: forecastItemColumn
@@ -211,7 +209,7 @@ Item {
         }
     }
 
-    component DetailCard: StyledRect {
+    component DetailCard: Surface {
         id: detailRoot
 
         property string icon
@@ -222,7 +220,6 @@ Item {
         Layout.fillWidth: true
         Layout.preferredHeight: 60
         radius: Tokens.rounding.medium
-        color: Colours.tPalette.m3surfaceContainer
 
         Row {
             anchors.centerIn: parent

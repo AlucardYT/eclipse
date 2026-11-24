@@ -9,7 +9,7 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-StyledRect {
+Surface {
     id: root
 
     required property string icon
@@ -19,7 +19,6 @@ StyledRect {
     required property real usage
     required property real temperature
 
-    color: Colours.tPalette.m3surfaceContainer
     radius: Tokens.rounding.extraLarge
 
     implicitWidth: Tokens.sizes.dashboard.perfHeroCardWidth

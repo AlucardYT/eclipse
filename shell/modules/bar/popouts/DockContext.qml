@@ -33,11 +33,10 @@ ColumnLayout {
     implicitWidth: 200
     spacing: Tokens.spacing.medium
 
-    StyledRect {
+    Surface {
         Layout.fillWidth: true
         implicitHeight: cardLayout.implicitHeight + Tokens.padding.medium * 2
         radius: Tokens.rounding.medium
-        color: Colours.tPalette.m3surfaceContainer
         clip: true
         visible: model && model.entry != null
 

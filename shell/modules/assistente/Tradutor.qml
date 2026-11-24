@@ -319,12 +319,11 @@ Item {
         }
     }
 
-    component Card: StyledRect {
+    component Card: Surface {
         default property alias content: cardLayout.data
 
         Layout.fillWidth: true
         radius: Tokens.rounding.large
-        color: Colours.tPalette.m3surfaceContainer
 
         ColumnLayout {
             id: cardLayout

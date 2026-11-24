@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import Quickshell
 import Eclipse.Config
 import qs.components
+import qs.components.effects
 import qs.services
 
 StyledClippingRect {
@@ -85,7 +86,15 @@ StyledClippingRect {
             }
         }
 
+        AccentGlow {
+            target: indicatorLoader.item
+            origin: Qt.point(indicatorLoader.x, indicatorLoader.y)
+            strength: 0.8
+        }
+
         Loader {
+            id: indicatorLoader
+
             asynchronous: true
             anchors.horizontalCenter: isHorizontal ? undefined : parent.horizontalCenter
             anchors.verticalCenter: isHorizontal ? parent.verticalCenter : undefined

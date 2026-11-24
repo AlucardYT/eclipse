@@ -116,7 +116,7 @@ StackView {
         Repeater {
             model: menu.itemGroups
 
-            StyledRect {
+            Surface {
                 id: groupCard
 
                 required property var modelData
@@ -125,7 +125,6 @@ StackView {
                 implicitHeight: groupLayout.implicitHeight + Tokens.padding.medium * 2
 
                 radius: Tokens.rounding.medium
-                color: Colours.tPalette.m3surfaceContainer
                 clip: true
 
                 Column {

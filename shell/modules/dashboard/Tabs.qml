@@ -7,6 +7,7 @@ import Quickshell
 import Eclipse.Config
 import qs.components
 import qs.components.controls
+import qs.components.effects
 import qs.services
 
 Item {
@@ -53,6 +54,11 @@ Item {
                 text: modelData.text
             }
         }
+    }
+
+    AccentGlow {
+        target: indicator
+        strength: 0.9
     }
 
     Item {

@@ -91,11 +91,11 @@ Item {
             spacing: Tokens.spacing.medium
 
             // ---------- o link: capa + título ----------
-            StyledRect {
+            Surface {
                 Layout.fillWidth: true
                 implicitHeight: infoRow.implicitHeight + Tokens.padding.medium * 2
                 radius: Tokens.rounding.large
-                color: Colours.tPalette.m3surfaceContainerHigh
+                level: Surface.High
 
                 RowLayout {
                     id: infoRow
@@ -324,7 +324,7 @@ Item {
             Repeater {
                 model: Baixador.jobs.slice(0, 4)
 
-                delegate: StyledRect {
+                delegate: Surface {
                     id: jobItem
 
                     required property QtObject modelData
@@ -333,7 +333,6 @@ Item {
                     Layout.fillWidth: true
                     implicitHeight: jobRow.implicitHeight + Tokens.padding.small * 2
                     radius: Tokens.rounding.medium
-                    color: Colours.tPalette.m3surfaceContainer
 
                     RowLayout {
                         id: jobRow

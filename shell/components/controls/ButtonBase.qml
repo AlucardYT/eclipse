@@ -19,7 +19,8 @@ StyledRect {
 
     property bool radiusMorph: true
     property alias shapeMorph: stateLayer.shapeMorph
-    property bool fillWidth // For ButtonRow
+    property bool fillWidth
+    property bool keyboardFocusable
 
     property font font: Tokens.font.body.small
     property int type: ButtonBase.Filled
@@ -50,6 +51,22 @@ StyledRect {
 
     signal clicked
 
+    function activate(): void {
+        if (disabled)
+            return;
+        if (isToggle)
+            internalChecked = !internalChecked;
+        clicked();
+    }
+
+    activeFocusOnTab: keyboardFocusable && !disabled
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+            event.accepted = true;
+            activate();
+        }
+    }
+
     onCheckedChanged: internalChecked = checked
 
     radius: {
@@ -63,7 +80,6 @@ StyledRect {
     }
     color: type === ButtonBase.Text ? "transparent" : disabled ? disabledColour : internalChecked ? activeColour : inactiveColour
 
-    // Make size required so we don't forget to set it
     required implicitWidth
     required implicitHeight
 
@@ -72,11 +88,7 @@ StyledRect {
 
         color: root.internalChecked ? root.activeOnColour : root.inactiveOnColour
         disabled: root.disabled
-        onClicked: {
-            if (root.isToggle)
-                root.internalChecked = !root.internalChecked;
-            root.clicked();
-        }
+        onClicked: root.activate()
     }
 
     Behavior on radius {

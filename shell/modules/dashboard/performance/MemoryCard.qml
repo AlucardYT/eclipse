@@ -9,12 +9,11 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-StyledRect {
+Surface {
     id: root
 
     readonly property color accent: Colours.palette.m3tertiary
 
-    color: Colours.tPalette.m3surfaceContainer
     radius: Tokens.rounding.medium
 
     implicitWidth: layout.implicitWidth + Tokens.padding.extraLargeIncreased * 2

@@ -23,11 +23,10 @@ RowLayout {
     spacing: Tokens.spacing.medium
 
     // Fallback for pinned apps with no active windows
-    StyledRect {
+    Surface {
         visible: !root.model || !root.model.toplevels || root.model.toplevels.length === 0
         Layout.alignment: Qt.AlignTop
         radius: Tokens.rounding.medium
-        color: Colours.tPalette.m3surfaceContainer
         clip: true
         implicitWidth: fallbackLayout.implicitWidth + Tokens.padding.medium * 2
         implicitHeight: fallbackLayout.implicitHeight + Tokens.padding.medium * 2
@@ -71,7 +70,7 @@ RowLayout {
     Repeater {
         model: root.model ? root.model.toplevels : []
 
-        delegate: StyledRect {
+        delegate: Surface {
             required property var modelData
 
             readonly property real windowRatio: (modelData.lastIpcObject && modelData.lastIpcObject.size[0] > 0) ? (modelData.lastIpcObject.size[1] / modelData.lastIpcObject.size[0]) : 0.75
@@ -80,7 +79,6 @@ RowLayout {
 
             Layout.alignment: Qt.AlignTop
             radius: Tokens.rounding.medium
-            color: Colours.tPalette.m3surfaceContainer
             clip: true
             implicitWidth: cardLayout.implicitWidth + Tokens.padding.medium * 2
             implicitHeight: cardLayout.implicitHeight + Tokens.padding.medium * 2

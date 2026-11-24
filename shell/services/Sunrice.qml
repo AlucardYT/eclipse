@@ -42,20 +42,20 @@ Singleton {
     }
 
     readonly property QtObject sheenTone: QtObject {
-        readonly property color top: root.light ? Qt.rgba(1, 1, 1, 0.35) : Qt.alpha(Colours.palette.m3onSurface, 0.045)
+        readonly property color top: root.light ? Qt.rgba(1, 1, 1, 0.35) : Qt.alpha(Colours.palette.m3onSurface, 0.05)
         readonly property color bottom: Qt.alpha(top, 0)
         readonly property real extent: 0.6
     }
 
     readonly property QtObject glowTone: QtObject {
-        readonly property color top: Qt.alpha(Colours.palette.m3primary, root.light ? 0.12 : 0.14)
+        readonly property color top: Qt.alpha(Colours.palette.m3primary, root.light ? 0.15 : 0.2)
         readonly property color bottom: Qt.alpha(Colours.palette.m3primary, 0)
-        readonly property real extent: 0.75
+        readonly property real extent: 0.7
     }
 
     readonly property QtObject accentShadow: QtObject {
-        readonly property color color: Qt.alpha(Colours.palette.m3primary, root.light ? 0.3 : 0.35)
-        readonly property real blur: 14
+        readonly property color color: Qt.alpha(Colours.palette.m3primary, root.light ? 0.35 : 0.45)
+        readonly property real blur: 16
         readonly property real offsetY: 2
     }
 
@@ -76,6 +76,8 @@ Singleton {
         if (!item || !item.activeFocus)
             return false;
         const reason = item.focusReason;
+        if (reason === undefined)
+            return item.activeFocusOnTab;
         return reason === Qt.TabFocusReason || reason === Qt.BacktabFocusReason || reason === Qt.ShortcutFocusReason || reason === Qt.OtherFocusReason;
     }
 

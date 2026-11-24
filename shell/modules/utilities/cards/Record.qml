@@ -12,7 +12,7 @@ import qs.components.misc
 import qs.services
 import qs.i18n
 
-StyledRect {
+Surface {
     id: root
 
     required property var props
@@ -22,7 +22,6 @@ StyledRect {
     implicitHeight: layout.implicitHeight + layout.anchors.margins * 2
 
     radius: Tokens.rounding.large
-    color: Colours.tPalette.m3surfaceContainer
 
     Ref {
         service: Recorder

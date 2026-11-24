@@ -10,13 +10,12 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-StyledRect {
+Surface {
     id: root
 
     readonly property color accent: Colours.palette.m3secondary
     readonly property real percentage: Storage.primaryDisk?.perc ?? 0
 
-    color: Colours.tPalette.m3surfaceContainer
     radius: Tokens.rounding.extraExtraLarge
 
     implicitWidth: layout.implicitWidth + layout.anchors.margins * 2

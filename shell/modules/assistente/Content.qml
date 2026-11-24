@@ -64,13 +64,12 @@ Item {
         spacing: Tokens.spacing.medium
 
         // ---------- abas em pílula ----------
-        StyledRect {
+        Surface {
             id: tabBar
 
             Layout.fillWidth: true
             implicitHeight: tabRow.implicitHeight + Tokens.padding.small * 2
             radius: Tokens.rounding.full
-            color: Colours.tPalette.m3surfaceContainer
 
             // Pílula da aba ativa, igual à da workspace na barra: cor primária e "estica"
             // (a borda da frente vai rápido, a de trás chega depois)
@@ -239,7 +238,7 @@ Item {
     }
 
     // Cada aba: entra deslizando do lado certo, como na sidebar
-    component Page: StyledRect {
+    component Page: Surface {
         id: page
 
         required property string tabId
@@ -249,7 +248,7 @@ Item {
         width: parent.width
         height: parent.height
         radius: Tokens.rounding.large
-        color: Colours.tPalette.m3surfaceContainerLow
+        level: Surface.Low
         x: current ? 0 : (myIndex < root.activeIndex ? -width : width)
         opacity: current ? 1 : 0
         visible: myIndex >= 0 && opacity > 0

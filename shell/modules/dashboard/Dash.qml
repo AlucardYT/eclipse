@@ -21,6 +21,7 @@ GridLayout {
         Layout.fillHeight: true
 
         radius: Tokens.rounding.extraLarge
+        glow: true
 
         User {
             id: user
@@ -94,13 +95,13 @@ GridLayout {
         Layout.fillHeight: true
 
         radius: Tokens.rounding.extraLarge * 2
+        glow: true
 
         Media {
             id: media
         }
     }
 
-    component Rect: StyledRect {
-        color: Colours.tPalette.m3surfaceContainer
+    component Rect: Surface {
     }
 }

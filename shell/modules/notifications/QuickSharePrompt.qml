@@ -8,7 +8,7 @@ import qs.components.controls
 import qs.services
 import qs.i18n
 
-StyledRect {
+Surface {
     id: root
 
     property string deviceName: "Unknown Device"
@@ -20,7 +20,7 @@ StyledRect {
     implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
     
     radius: Tokens.rounding.large
-    color: Colours.tPalette.m3surfaceContainerHigh
+    level: Surface.High
 
     opacity: active ? 1 : 0
     scale: active ? 1 : 0

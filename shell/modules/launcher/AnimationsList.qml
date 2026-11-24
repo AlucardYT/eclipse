@@ -76,10 +76,7 @@ StyledListView {
     highlightRangeMode: ListView.ApplyRange
 
     highlightFollowsCurrentItem: false
-    highlight: StyledRect {
-        radius: Tokens.rounding.large
-        color: Colours.palette.m3onSurface
-        opacity: 0.08
+    highlight: SelectionHighlight {
 
         y: root.currentItem?.y ?? 0
         implicitWidth: root.width

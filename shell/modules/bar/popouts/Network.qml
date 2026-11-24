@@ -32,12 +32,11 @@ ColumnLayout {
         font.weight: 500
     }
 
-    StyledRect {
+    Surface {
         Layout.fillWidth: true
         implicitWidth: cardLayout.implicitWidth + Tokens.padding.medium * 2
         implicitHeight: cardLayout.implicitHeight + Tokens.padding.medium * 2
         radius: Tokens.rounding.medium
-        color: Colours.tPalette.m3surfaceContainer
         clip: true
 
         ColumnLayout {

@@ -15,7 +15,7 @@ import qs.modules.bar.popouts as BarPopouts
 
 // Parte de cima da barra lateral (estilo ii), num cartão só: sliders de
 // brilho/volume, blocos (rede, saída, entrada, manter acordado) e os atalhos.
-StyledRect {
+Surface {
     id: root
 
     required property ScreenState screenState
@@ -25,7 +25,7 @@ StyledRect {
 
     implicitHeight: layout.implicitHeight + Tokens.padding.medium * 2
     radius: Tokens.rounding.large
-    color: Colours.tPalette.m3surfaceContainerLow
+    level: Surface.Low
 
     ColumnLayout {
         id: layout
@@ -119,9 +119,8 @@ StyledRect {
         implicitHeight: 40
         live: true
 
-        background: StyledRect {
+        background: Surface {
             radius: Tokens.rounding.full
-            color: Colours.tPalette.m3surfaceContainer
 
             StyledRect {
                 anchors.top: parent.top
@@ -168,7 +167,7 @@ StyledRect {
         }
     }
 
-    component Tile: StyledRect {
+    component Tile: Surface {
         id: tile
 
         property string icon
@@ -183,6 +182,7 @@ StyledRect {
         implicitHeight: 60
         radius: Tokens.rounding.large
         color: checked ? Colours.palette.m3primaryContainer : Colours.tPalette.m3surfaceContainer
+        accentRim: checked
 
         StateLayer {
             radius: tile.radius

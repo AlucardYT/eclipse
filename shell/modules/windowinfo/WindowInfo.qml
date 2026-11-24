@@ -45,11 +45,10 @@ Item {
             Layout.preferredWidth: Tokens.sizes.winfo.detailsWidth
             Layout.fillHeight: true
 
-            StyledRect {
+            Surface {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
-                color: Colours.tPalette.m3surfaceContainer
                 radius: Tokens.rounding.large
                 clip: true
 
@@ -58,11 +57,10 @@ Item {
                 }
             }
 
-            StyledRect {
+            Surface {
                 Layout.fillWidth: true
                 Layout.preferredHeight: buttons.implicitHeight
 
-                color: Colours.tPalette.m3surfaceContainer
                 radius: Tokens.rounding.large
 
                 Buttons {

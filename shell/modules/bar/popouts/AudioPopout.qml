@@ -38,13 +38,12 @@ ColumnLayout {
         font.weight: 500
     }
 
-    StyledRect {
+    Surface {
         visible: !root.input
         Layout.fillWidth: true
         implicitWidth: outputLayout.implicitWidth + Tokens.padding.medium * 2
         implicitHeight: outputLayout.implicitHeight + Tokens.padding.medium * 2
         radius: Tokens.rounding.medium
-        color: Colours.tPalette.m3surfaceContainer
         clip: true
 
         ColumnLayout {
@@ -78,13 +77,12 @@ ColumnLayout {
         }
     }
 
-    StyledRect {
+    Surface {
         visible: root.input
         Layout.fillWidth: true
         implicitWidth: inputLayout.implicitWidth + Tokens.padding.medium * 2
         implicitHeight: inputLayout.implicitHeight + Tokens.padding.medium * 2
         radius: Tokens.rounding.medium
-        color: Colours.tPalette.m3surfaceContainer
         clip: true
 
         ColumnLayout {

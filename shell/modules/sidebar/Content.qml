@@ -75,13 +75,13 @@ Item {
             }
 
             // ---------- notificações ----------
-            StyledRect {
+            Surface {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.minimumHeight: 200
 
                 radius: Tokens.rounding.large
-                color: Colours.tPalette.m3surfaceContainerLow
+                level: Surface.Low
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -246,7 +246,7 @@ Item {
             }
 
             // ---------- calendário recolhível ----------
-            StyledRect {
+            Surface {
                 id: calCard
 
                 property bool expanded: false
@@ -255,7 +255,7 @@ Item {
                 visible: ShellExtras.sidebarCalendar
                 implicitHeight: calHeader.implicitHeight + Tokens.padding.small * 2 + (expanded ? calLoader.implicitHeight : 0)
                 radius: Tokens.rounding.large
-                color: Colours.tPalette.m3surfaceContainerLow
+                level: Surface.Low
                 clip: true
 
                 Behavior on implicitHeight {
