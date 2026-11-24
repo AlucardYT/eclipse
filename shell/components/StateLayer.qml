@@ -14,7 +14,18 @@ MouseArea {
     readonly property alias rect: base
 
     property bool shapeMorph
-    property real stateOpacity: containsMouse || manualHoverOverride ? 0.08 : 0
+    property Item focusTarget: parent
+    readonly property bool keyboardFocused: Sunrice.isKeyboardFocus(focusTarget)
+    readonly property bool pressedState: !Sunrice.motion.ripple && (pressed || manualPressOverride)
+    property real stateOpacity: {
+        if (pressedState)
+            return Sunrice.states.pressed;
+        if (keyboardFocused)
+            return Sunrice.states.focus;
+        if (containsMouse || manualHoverOverride)
+            return Sunrice.states.hover;
+        return 0;
+    }
 
     property real pressX: width / 2
     property real pressY: height / 2
@@ -45,6 +56,8 @@ MouseArea {
     }
 
     function press(x: real, y: real): void {
+        if (!Sunrice.motion.ripple)
+            return;
         pressX = x;
         pressY = y;
         fadeAnim.complete();
@@ -110,6 +123,12 @@ MouseArea {
         bottomLeftRadius: root.parent?.bottomLeftRadius ?? radius ?? 0
         bottomRightRadius: root.parent?.bottomRightRadius ?? radius ?? 0
         // qmllint enable missing-property
+    }
+
+    FocusRing {
+        target: root.focusTarget
+        shown: root.keyboardFocused && !root.disabled
+        z: 1
     }
 
     Shape {

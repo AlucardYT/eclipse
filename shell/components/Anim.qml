@@ -1,5 +1,6 @@
 import QtQuick
 import Eclipse.Config
+import qs.services
 
 NumberAnimation {
     enum Type {
@@ -21,7 +22,8 @@ NumberAnimation {
 
     property int type: Anim.DefaultSpatial
 
-    duration: {
+    readonly property bool isEffects: type >= Anim.FastEffects && type <= Anim.SlowEffects
+    readonly property int baseDuration: {
         if (type < Anim.StandardSmall || type > Anim.SlowEffects)
             return Tokens.anim.durations.normal;
 
@@ -39,10 +41,14 @@ NumberAnimation {
             return Tokens.anim.durations.expressiveSlowEffects;
 
         const types = ["small", "normal", "large", "extraLarge"];
-        const idx = type % 4; // 0-7 are the 4 standard types
+        const idx = type % 4;
         return Tokens.anim.durations[types[idx]];
     }
+
+    duration: Math.round(baseDuration * (isEffects ? Sunrice.motion.effectsScale : Sunrice.motion.spatialScale))
     easing: {
+        if (!Sunrice.motion.overshoot && !isEffects)
+            return Tokens.anim.emphasizedDecel;
         if (type === Anim.FastSpatial)
             return Tokens.anim.expressiveFastSpatial;
         if (type === Anim.DefaultSpatial)

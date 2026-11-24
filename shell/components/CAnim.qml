@@ -1,7 +1,8 @@
 import QtQuick
 import Eclipse.Config
+import qs.services
 
 ColorAnimation {
-    duration: Tokens.anim.durations.expressiveSlowEffects
+    duration: Math.round(Tokens.anim.durations.expressiveSlowEffects * Sunrice.motion.effectsScale)
     easing: Tokens.anim.expressiveSlowEffects
 }
