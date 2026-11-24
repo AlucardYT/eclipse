@@ -13,6 +13,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import qs.services as C
 
 import qs.modules.end4.ii.background.widgets
 import qs.modules.end4.ii.background.widgets.clock
@@ -248,8 +249,53 @@ Variants {
                 readonly property real wallpaperTotalOffsetX: wallpaper.x - baseWallpaperOffsetX
                 readonly property real wallpaperTotalOffsetY: wallpaper.y - baseWallpaperOffsetY
                 readonly property bool locked: GlobalStates.screenLocked
-                x: wallpaperTotalOffsetX * parallaxFactor * !locked
-                y: wallpaperTotalOffsetY * parallaxFactor * !locked
+                // Paralaxe do Eclipse (qs.services Parallax): com "mover os widgets" ligado o
+                // relógio/clima andam junto com o wallpaper (× widgetsFactor)
+                readonly property bool eclipseParaOn: C.Parallax.enabled && C.Parallax.widgets && !locked
+                readonly property var eclipseParaView: C.Parallax.view(bgRoot.modelData)
+                property real eclipseParaX: eclipseParaOn ? eclipseParaView[0] : 0
+                property real eclipseParaY: eclipseParaOn ? eclipseParaView[1] : 0
+                property real eclipseParaZoom: eclipseParaOn ? C.Parallax.zoom : 1
+                Behavior on eclipseParaX {
+                    NumberAnimation {
+                        duration: C.Parallax.duration
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on eclipseParaY {
+                    NumberAnimation {
+                        duration: C.Parallax.duration
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on eclipseParaZoom {
+                    NumberAnimation {
+                        duration: C.Parallax.duration
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                // Limites para nenhum widget sair da tela: [esq, dir, cima, baixo] ocupados
+                readonly property var widgetBounds: {
+                    let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity;
+                    for (const c of children) {
+                        const it = c.item;
+                        if (!it || !c.shown)
+                            continue;
+                        l = Math.min(l, it.x);
+                        r = Math.max(r, it.x + it.width);
+                        t = Math.min(t, it.y);
+                        b = Math.max(b, it.y + it.height);
+                    }
+                    return [l, r, t, b];
+                }
+                readonly property real eclipseParaMargin: 16
+                function eclipseClamp(v: real, lo: real, hi: real): real {
+                    if (!isFinite(lo) || !isFinite(hi) || lo > hi)
+                        return v;
+                    return Math.max(lo, Math.min(hi, v));
+                }
+                x: wallpaperTotalOffsetX * parallaxFactor * !locked + eclipseClamp(-eclipseParaX * (eclipseParaZoom - 1) * width / 2 * C.Parallax.widgetsFactor, eclipseParaMargin - widgetBounds[0], width - eclipseParaMargin - widgetBounds[1])
+                y: wallpaperTotalOffsetY * parallaxFactor * !locked + eclipseClamp(-eclipseParaY * (eclipseParaZoom - 1) * height / 2 * C.Parallax.widgetsFactor, eclipseParaMargin - widgetBounds[2], height - eclipseParaMargin - widgetBounds[3])
 
                 transitions: Transition {
                     PropertyAnimation {

@@ -71,6 +71,9 @@ QtObject {
                 Component {
                     WallpaperBeatPage {}
                 }
+                Component {
+                    ParallaxPage {}
+                }
             }
         },
         Component {

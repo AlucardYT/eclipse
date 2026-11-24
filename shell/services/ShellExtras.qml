@@ -48,6 +48,20 @@ Singleton {
     property alias wallBeatMode: adapter.wallBeatMode
     property alias wallBeatIntensity: adapter.wallBeatIntensity
     property alias wallBeatOnlyPlaying: adapter.wallBeatOnlyPlaying
+    // Paralaxe (Nexus › Elementos do plano de fundo › Paralaxe): zoom fixo e o wallpaper
+    // desliza com o workspace (services/Parallax.qml). parallaxDirection = horizontal |
+    // vertical (próximo workspace = vista para a direita / para baixo; parallaxInvert troca).
+    // parallaxWorkspaces 0 = o mesmo número de workspaces da barra. parallaxWidgets = relógio,
+    // clima e letras andam junto (parallaxWidgetsFactor × o deslocamento do wallpaper)
+    property alias parallax: adapter.parallax
+    property alias parallaxZoom: adapter.parallaxZoom
+    property alias parallaxDirection: adapter.parallaxDirection
+    property alias parallaxInvert: adapter.parallaxInvert
+    property alias parallaxWidgets: adapter.parallaxWidgets
+    property alias parallaxWidgetsFactor: adapter.parallaxWidgetsFactor
+    property alias parallaxWorkspaces: adapter.parallaxWorkspaces
+    property alias parallaxSidebar: adapter.parallaxSidebar
+    property alias parallaxDuration: adapter.parallaxDuration
     // Plugins (Nexus › Plugins)
     property alias pluginTailscale: adapter.pluginTailscale
     property alias wallBeatApps: adapter.wallBeatApps
@@ -121,6 +135,15 @@ Singleton {
             property string wallBeatMode: "ambos"
             property real wallBeatIntensity: 1.0
             property bool wallBeatOnlyPlaying: true
+            property bool parallax: false
+            property real parallaxZoom: 1.1
+            property string parallaxDirection: "horizontal"
+            property bool parallaxInvert: false
+            property bool parallaxWidgets: false
+            property real parallaxWidgetsFactor: 1.2
+            property int parallaxWorkspaces: 0
+            property bool parallaxSidebar: true
+            property int parallaxDuration: 600
             property bool pluginTailscale: true
             property var wallBeatApps: []
             property bool launcherTabs: true

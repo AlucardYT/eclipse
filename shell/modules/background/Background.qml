@@ -65,7 +65,51 @@ Variants {
 
                 // Wallpaper no ritmo (services/WallBeat.qml); cena do WE não mexe
                 readonly property bool beatOn: !(item && item.weActive)
+
+                // Paralaxe (services/Parallax.qml): o wallpaper fica com zoom e desliza
+                // conforme o workspace deste monitor (e a barra lateral aberta). paraX/Y
+                // vão de -1 a 1 (posição da "vista"); a imagem anda para o lado oposto.
+                // Cena do linux-wallpaperengine é outra janela: não mexe.
+                readonly property bool paraOn: Parallax.enabled && !(item && item.weActive)
+                readonly property var paraView: Parallax.view(win.modelData)
+                property real paraZoom: paraOn ? Parallax.zoom : 1
+                property real paraX: paraOn ? paraView[0] : 0
+                property real paraY: paraOn ? paraView[1] : 0
+                // deslocamento em pixels (os widgets usam × Parallax.widgetsFactor)
+                readonly property real paraDx: -paraX * (paraZoom - 1) * width / 2
+                readonly property real paraDy: -paraY * (paraZoom - 1) * height / 2
+
+                Behavior on paraZoom {
+                    NumberAnimation {
+                        duration: Parallax.duration
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on paraX {
+                    NumberAnimation {
+                        duration: Parallax.duration
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on paraY {
+                    NumberAnimation {
+                        duration: Parallax.duration
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
                 transform: [
+                    Scale {
+                        origin.x: wallpaper.width / 2
+                        origin.y: wallpaper.height / 2
+                        xScale: wallpaper.paraZoom
+                        yScale: wallpaper.paraZoom
+                    },
+                    // sobra de cada lado depois do zoom = (zoom - 1) * tamanho / 2
+                    Translate {
+                        x: wallpaper.paraDx
+                        y: wallpaper.paraDy
+                    },
                     Scale {
                         origin.x: wallpaper.width / 2
                         origin.y: wallpaper.height / 2
@@ -112,6 +156,27 @@ Variants {
                         weProc.showing = true;
                     if (weProc.showing)
                         stop();
+                }
+            }
+
+            // Propriedades da cena salvas pelo Eclipse Wallpapers (~/.config/eclipse/wenativo/<id>.json,
+            // o mesmo arquivo do motor nativo) viram --set-property no linux-wallpaperengine.
+            FileView {
+                id: weAjustes
+                property var args: []
+                path: weProc.weDir ? `${Quickshell.env("HOME")}/.config/eclipse/wenativo/${weProc.weDir.split("/").pop()}.json` : ""
+                watchChanges: true
+                printErrors: false
+                onFileChanged: reload()
+                onPathChanged: args = []
+                onLoadFailed: args = []
+                onLoaded: {
+                    try {
+                        const p = JSON.parse(text()).propriedades || {};
+                        args = Object.entries(p).map(([k, v]) => `${k}=${typeof v === "boolean" ? (v ? "true" : "false") : v}`);
+                    } catch (e) {
+                        args = [];
+                    }
                 }
             }
 
@@ -186,6 +251,8 @@ Variants {
                     cmd.push("--fullscreen-pause-only-active");
                     cmd.push("--fps", Math.max(1, Wallpapers.wallOpts(weDir).fps || Wallpapers.weFps).toString());
                     cmd.push("--screenshot", readyFile, "--screenshot-delay", "3");
+                    for (const a of weAjustes.args)
+                        cmd.push("--set-property", a);
                     cmd.push(weDir);
                     // Apaga o print da execução anterior antes de subir (mesmo processo, sem corrida)
                     // pdeathsig: se o shell reiniciar/cair, o WE morre junto (antes ficava órfão
@@ -333,6 +400,12 @@ Variants {
             readonly property int lyricsBaseMargin: Tokens.padding.large * 2
 
             asynchronous: true
+            // Paralaxe nos widgets: anda junto com o wallpaper
+            // (sem sair da tela: margem de 16 px)
+            transform: Translate {
+                x: Parallax.widgets ? Math.max(16 - lyricsLoader.x, Math.min(win.width - 16 - lyricsLoader.x - lyricsLoader.width, wallpaper.paraDx * Parallax.widgetsFactor)) : 0
+                y: Parallax.widgets ? Math.max(16 - lyricsLoader.y, Math.min(win.height - 16 - lyricsLoader.y - lyricsLoader.height, wallpaper.paraDy * Parallax.widgetsFactor)) : 0
+            }
             active: Config.background.desktopLyrics.enabled && !Config.background.desktopLyrics.overlay && !(GameMode.enabled && GlobalConfig.utilities.gameMode.disableDesktopLyrics)
 
             anchors.margins: lyricsBaseMargin

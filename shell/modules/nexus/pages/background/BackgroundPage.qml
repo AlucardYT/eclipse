@@ -40,11 +40,18 @@ PageBase {
         }
 
         NavRow {
-            last: true
             icon: "graphic_eq"
             text: Tr.tr("Wallpaper no ritmo")
             subtext: ShellExtras.wallBeat ? Tr.tr("Ativado") : Tr.tr("Desativado")
             onClicked: root.nState.openSubPage(5)
+        }
+
+        NavRow {
+            last: true
+            icon: "3d_rotation"
+            text: Tr.tr("Paralaxe")
+            subtext: ShellExtras.parallax ? Tr.tr("Ativado") : Tr.tr("Desativado")
+            onClicked: root.nState.openSubPage(6)
         }
 
     }
