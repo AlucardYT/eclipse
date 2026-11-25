@@ -112,9 +112,9 @@ Singleton {
 
     function reloadDynamicConfs(): void {
         if (usingLua) {
-            extras.batchMessage(['eval hl.bind("Caps_Lock", hl.dsp.global("eclipse:refreshDevices"), { locked = true, non_consuming = true, ignore_mods = true, release = true })', 'eval hl.bind("Num_Lock", hl.dsp.global("eclipse:refreshDevices"), { locked = true, non_consuming = true, ignore_mods = true, release = true })']);
+            extras.batchMessage(['eval hl.unbind("Caps_Lock")', 'eval hl.unbind("Num_Lock")', 'eval hl.bind("Caps_Lock", hl.dsp.global("eclipse:refreshDevices"), { locked = true, non_consuming = true, ignore_mods = true, release = true })', 'eval hl.bind("Num_Lock", hl.dsp.global("eclipse:refreshDevices"), { locked = true, non_consuming = true, ignore_mods = true, release = true })']);
         } else {
-            extras.batchMessage(["keyword bindlni ,Caps_Lock,global,eclipse:refreshDevices", "keyword bindlni ,Num_Lock,global,eclipse:refreshDevices"]);
+            extras.batchMessage(["keyword unbind ,Caps_Lock", "keyword unbind ,Num_Lock", "keyword bindlni ,Caps_Lock,global,eclipse:refreshDevices", "keyword bindlni ,Num_Lock,global,eclipse:refreshDevices"]);
         }
     }
 
