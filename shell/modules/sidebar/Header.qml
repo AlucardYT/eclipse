@@ -18,7 +18,7 @@ import qs.modules.nexus as Nexus
 
 // Cabeçalho da barra lateral (estilo ii): banner (wallpaper ou imagem/gif/vídeo
 // escolhido), foto ~/.face em forma de cookie, tempo ligado e botões.
-StyledClippingRect {
+SurfaceClip {
     id: root
 
     required property ScreenState screenState
@@ -57,7 +57,6 @@ StyledClippingRect {
 
     implicitHeight: bannerHeight + infoRow.implicitHeight + Tokens.padding.medium * 2
     radius: Tokens.rounding.large
-    color: Colours.tPalette.m3surfaceContainer
 
     Process {
         id: checkProc

@@ -51,12 +51,13 @@ Item {
         }
     }
 
-    StyledClippingRect {
+    SurfaceClip {
         id: previewBox
+
+        accentRim: root.PathView.isCurrentItem
 
         anchors.horizontalCenter: parent.horizontalCenter
         y: Tokens.padding.large
-        color: Colours.tPalette.m3surfaceContainer
         radius: Tokens.rounding.medium
 
         implicitWidth: Tokens.sizes.launcher.windowSwitcherWidth

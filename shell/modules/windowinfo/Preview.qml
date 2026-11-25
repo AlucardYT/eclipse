@@ -20,7 +20,7 @@ Item {
     Layout.preferredWidth: preview.implicitWidth + Tokens.padding.extraLargeIncreased
     Layout.fillHeight: true
 
-    StyledClippingRect {
+    SurfaceClip {
         id: preview
 
         anchors.horizontalCenter: parent.horizontalCenter
@@ -31,7 +31,6 @@ Item {
 
         implicitWidth: view.implicitWidth
 
-        color: Colours.tPalette.m3surfaceContainer
         radius: Tokens.rounding.medium
 
         Loader {
