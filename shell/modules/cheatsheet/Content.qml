@@ -49,12 +49,12 @@ Item {
         spacing: Tokens.spacing.small
 
         // Abas como botão segmentado
-        StyledRect {
+        Surface {
             visible: ShellExtras.cheatsheetCommands
             implicitWidth: tabRow.implicitWidth + Tokens.padding.extraSmall * 2
             implicitHeight: 40
             radius: Tokens.rounding.full
-            color: Colours.tPalette.m3surfaceContainerHighest
+            level: Surface.Highest
 
             StyledRect {
                 // itemAt não é reativo: count força reavaliar quando as abas são criadas
@@ -134,11 +134,11 @@ Item {
             }
         }
 
-        StyledRect {
+        Surface {
             Layout.fillWidth: true
             implicitHeight: 40
             radius: Tokens.rounding.full
-            color: Colours.tPalette.m3surfaceContainerHighest
+            level: Surface.Highest
 
             MaterialIcon {
                 id: searchIcon
@@ -374,7 +374,7 @@ Item {
         onChildrenChanged: queueLayout()
     }
 
-    component Card: StyledRect {
+    component Card: Surface {
         id: card
 
         default property alias content: cardColumn.data
@@ -386,7 +386,6 @@ Item {
         implicitWidth: Math.max(title.implicitWidth, contentWidth) + Tokens.padding.large * 2
         implicitHeight: cardColumn.implicitHeight + Tokens.padding.medium + Tokens.padding.large
         radius: Tokens.rounding.large
-        color: Colours.tPalette.m3surfaceContainer
 
         onImplicitWidthChanged: parent?.queueLayout?.()
         onImplicitHeightChanged: parent?.queueLayout?.()

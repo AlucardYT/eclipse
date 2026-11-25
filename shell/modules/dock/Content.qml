@@ -464,10 +464,9 @@ Item {
                         ]
 
                         // Item background
-                        StyledRect {
+                        Surface {
                             anchors.fill: parent
                             radius: Tokens.rounding.large
-                            color: Colours.tPalette.m3surfaceContainer
                         }
 
                         StateLayer {
@@ -601,10 +600,9 @@ Item {
                 height: root.itemSize
 
                 // Item background
-                StyledRect {
+                Surface {
                     anchors.fill: parent
                     radius: Tokens.rounding.large
-                    color: Colours.tPalette.m3surfaceContainer
                 }
 
                 StateLayer {

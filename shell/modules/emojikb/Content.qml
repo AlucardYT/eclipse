@@ -27,11 +27,11 @@ Item {
             Layout.fillWidth: true
             spacing: Tokens.spacing.small
 
-            StyledRect {
+            Surface {
                 Layout.fillWidth: true
                 implicitHeight: 40
                 radius: Tokens.rounding.full
-                color: Colours.tPalette.m3surfaceContainerHighest
+                level: Surface.Highest
                 border.width: EmojiKb.searchFocus ? 2 : 0
                 border.color: Colours.palette.m3primary
 
