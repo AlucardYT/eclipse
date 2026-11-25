@@ -57,11 +57,11 @@ ColumnLayout {
                 properties: "opacity"
                 from: 0
                 to: 1
-                duration: 140
+                duration: 140 * Sunrice.motion.spatialScale
             }
             NumberAnimation {
                 properties: "y"
-                duration: 180
+                duration: 180 * Sunrice.motion.spatialScale
                 easing.type: Easing.OutCubic
             }
         }
@@ -69,20 +69,20 @@ ColumnLayout {
             NumberAnimation {
                 properties: "opacity"
                 to: 0
-                duration: 100
+                duration: 100 * Sunrice.motion.spatialScale
             }
         }
         move: Transition {
             NumberAnimation {
                 properties: "y"
-                duration: 180
+                duration: 180 * Sunrice.motion.spatialScale
                 easing.type: Easing.OutCubic
             }
         }
         displaced: Transition {
             NumberAnimation {
                 properties: "y"
-                duration: 180
+                duration: 180 * Sunrice.motion.spatialScale
                 easing.type: Easing.OutCubic
             }
         }
@@ -186,13 +186,13 @@ ColumnLayout {
                     target: activeRow
                     property: "opacity"
                     to: 0.0
-                    duration: 70
+                    duration: 70 * Sunrice.motion.spatialScale
                 }
                 NumberAnimation {
                     target: activeRow
                     property: "scale"
                     to: 0.92
-                    duration: 70
+                    duration: 70 * Sunrice.motion.spatialScale
                 }
             }
 
@@ -201,14 +201,14 @@ ColumnLayout {
                     target: activeRow
                     property: "opacity"
                     to: 1.0
-                    duration: 160
+                    duration: 160 * Sunrice.motion.spatialScale
                     easing.type: Easing.OutCubic
                 }
                 NumberAnimation {
                     target: activeRow
                     property: "scale"
                     to: 1.0
-                    duration: 220
+                    duration: 220 * Sunrice.motion.spatialScale
                     easing.type: Easing.OutBack
                 }
             }

@@ -43,7 +43,7 @@ Item {
         color: Colours.palette.m3primary
         
         Behavior on color {
-            ColorAnimation { duration: 150 }
+            ColorAnimation { duration: 150 * Sunrice.motion.effectsScale }
         }
 
         function morph() {

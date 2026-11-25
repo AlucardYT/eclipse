@@ -177,10 +177,10 @@ Item {
                     property real effectiveMinX: targetMinX
                     property real effectiveMinY: targetMinY
 
-                    Behavior on effectiveMw { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-                    Behavior on effectiveMh { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-                    Behavior on effectiveMinX { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-                    Behavior on effectiveMinY { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+                    Behavior on effectiveMw { NumberAnimation { duration: 300 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
+                    Behavior on effectiveMh { NumberAnimation { duration: 300 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
+                    Behavior on effectiveMinX { NumberAnimation { duration: 300 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
+                    Behavior on effectiveMinY { NumberAnimation { duration: 300 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
 
                     width: ListView.view.width
                     implicitHeight: width * (effectiveMh / effectiveMw)
@@ -237,7 +237,7 @@ Item {
                         border.width: isActive ? 2 : 0
                         border.color: isActive ? Colours.palette.m3primary : "transparent"
                         
-                        Behavior on border.color { ColorAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                        Behavior on border.color { ColorAnimation { duration: 250 * Sunrice.motion.effectsScale; easing.type: Easing.OutCubic } }
                     }
 
                     DropArea {
@@ -285,10 +285,10 @@ Item {
                                 }
                                 z: dragArea.drag.active ? 100 : 0
 
-                                Behavior on rawLogicalX { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-                                Behavior on rawLogicalY { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-                                Behavior on rawLogicalW { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-                                Behavior on rawLogicalH { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+                                Behavior on rawLogicalX { NumberAnimation { duration: 300 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
+                                Behavior on rawLogicalY { NumberAnimation { duration: 300 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
+                                Behavior on rawLogicalW { NumberAnimation { duration: 300 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
+                                Behavior on rawLogicalH { NumberAnimation { duration: 300 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
                                 
                                 x: wsDelegate ? ((rawLogicalX - wsDelegate.effectiveMinX) / wsDelegate.effectiveMw * parent.width) : 0
                                 y: wsDelegate ? ((rawLogicalY - wsDelegate.effectiveMinY) / wsDelegate.effectiveMh * parent.height) : 0
@@ -302,8 +302,8 @@ Item {
                                     
                                     opacity: dragArea.drag.active ? 0.8 : 1
                                     scale: dragArea.drag.active ? 1.05 : 1
-                                    Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
-                                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                                    Behavior on scale { NumberAnimation { duration: 150 * Sunrice.motion.spatialScale; easing.type: Easing.OutBack } }
+                                    Behavior on opacity { NumberAnimation { duration: 150 * Sunrice.motion.spatialScale } }
                                     
                                     Drag.active: dragArea.drag.active
                                     Drag.keys: ["window"]
@@ -384,7 +384,7 @@ Item {
                                         border.color: dragArea.containsMouse ? Colours.palette.m3primary : Colours.palette.m3outlineVariant
                                         radius: Tokens.rounding.medium
                                         
-                                        Behavior on border.color { ColorAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                                        Behavior on border.color { ColorAnimation { duration: 250 * Sunrice.motion.effectsScale; easing.type: Easing.OutCubic } }
                                     }
                                 }
 

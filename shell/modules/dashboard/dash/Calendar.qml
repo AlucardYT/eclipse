@@ -331,10 +331,10 @@ CustomMouseArea {
         transformOrigin: Item.Bottom
 
         Behavior on opacity {
-            NumberAnimation { duration: 150; easing.type: Easing.OutQuad }
+            NumberAnimation { duration: 150 * Sunrice.motion.spatialScale; easing.type: Easing.OutQuad }
         }
         Behavior on scale {
-            NumberAnimation { duration: 250; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
+            NumberAnimation { duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
         }
 
         Shape {

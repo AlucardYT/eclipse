@@ -64,7 +64,7 @@ Item {
 
         Behavior on contentX {
             NumberAnimation {
-                duration: 250
+                duration: 250 * Sunrice.motion.spatialScale
                 easing.type: Easing.OutCubic
             }
         }

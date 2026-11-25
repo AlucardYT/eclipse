@@ -118,17 +118,17 @@ Item {
                 interactive: false
 
                 add: Transition {
-                    NumberAnimation { property: "scale"; from: 0; to: 1; duration: 250; easing.type: Easing.OutBack }
+                    NumberAnimation { property: "scale"; from: 0; to: 1; duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutBack }
                 }
                 remove: Transition {
-                    NumberAnimation { property: "scale"; from: 1; to: 0; duration: 250; easing.type: Easing.InBack }
+                    NumberAnimation { property: "scale"; from: 1; to: 0; duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.InBack }
                 }
 
                 move: Transition {
-                    NumberAnimation { properties: "x,y"; duration: 250; easing.type: Easing.OutCubic }
+                    NumberAnimation { properties: "x,y"; duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic }
                 }
                 moveDisplaced: Transition {
-                    NumberAnimation { properties: "x,y"; duration: 250; easing.type: Easing.OutCubic }
+                    NumberAnimation { properties: "x,y"; duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic }
                 }
                 
                 model: DelegateModel {
@@ -317,8 +317,8 @@ Item {
                         SequentialAnimation {
                             id: bounceAnim
 
-                            NumberAnimation { target: delegateItem; property: "scale"; to: 0.7; duration: 100; easing.type: Easing.OutQuad }
-                            NumberAnimation { target: delegateItem; property: "scale"; to: 1.0; duration: 400; easing.type: Easing.OutElastic }
+                            NumberAnimation { target: delegateItem; property: "scale"; to: 0.7; duration: 100 * Sunrice.motion.spatialScale; easing.type: Easing.OutQuad }
+                            NumberAnimation { target: delegateItem; property: "scale"; to: 1.0; duration: 400 * Sunrice.motion.spatialScale; easing.type: Easing.OutElastic }
                         }
                     }
 
@@ -352,14 +352,14 @@ Item {
                         width: contentWidth
                         
                         remove: Transition {
-                            NumberAnimation { property: "scale"; from: 1; to: 0; duration: 250; easing.type: Easing.InBack }
-                            NumberAnimation { property: "y"; from: 0; to: -15; duration: 250; easing.type: Easing.InBack }
+                            NumberAnimation { property: "scale"; from: 1; to: 0; duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.InBack }
+                            NumberAnimation { property: "y"; from: 0; to: -15; duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.InBack }
                         }
                         addDisplaced: Transition {
-                            NumberAnimation { properties: "x,y"; duration: 250; easing.type: Easing.OutCubic }
+                            NumberAnimation { properties: "x,y"; duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic }
                         }
                         removeDisplaced: Transition {
-                            NumberAnimation { properties: "x,y"; duration: 250; easing.type: Easing.OutCubic }
+                            NumberAnimation { properties: "x,y"; duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic }
                         }
                         
                         model: {
@@ -385,11 +385,11 @@ Item {
                                     y = 0;
                                 }
 
-                                Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                                Behavior on height { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                                Behavior on color { ColorAnimation { duration: 250 } }
-                                Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
-                                Behavior on y { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
+                                Behavior on width { NumberAnimation { duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
+                                Behavior on height { NumberAnimation { duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
+                                Behavior on color { ColorAnimation { duration: 250 * Sunrice.motion.effectsScale } }
+                                Behavior on scale { NumberAnimation { duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutBack } }
+                                Behavior on y { NumberAnimation { duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutBack } }
                             }
                         }
                 }

@@ -55,7 +55,7 @@ Scope {
 
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: 200
+                        duration: 200 * Sunrice.motion.spatialScale
                     }
                 }
 
@@ -114,13 +114,13 @@ Scope {
 
                 Behavior on scale {
                     NumberAnimation {
-                        duration: 260
+                        duration: 260 * Sunrice.motion.spatialScale
                         easing.type: Easing.OutBack
                     }
                 }
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: 200
+                        duration: 200 * Sunrice.motion.spatialScale
                     }
                 }
 
@@ -186,7 +186,7 @@ Scope {
 
                             Behavior on width {
                                 NumberAnimation {
-                                    duration: 1000
+                                    duration: 1000 * Sunrice.motion.spatialScale
                                 }
                             }
                         }
@@ -224,7 +224,7 @@ Scope {
 
                                 Behavior on radius {
                                     NumberAnimation {
-                                        duration: 150
+                                        duration: 150 * Sunrice.motion.spatialScale
                                     }
                                 }
 
