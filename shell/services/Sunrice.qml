@@ -3,7 +3,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Eclipse.Config
 import qs.utils
 
 Singleton {
@@ -11,15 +10,11 @@ Singleton {
 
     property alias enabled: adapter.enabled
     property alias rimsEnabled: adapter.rims
-    property alias sheenEnabled: adapter.sheen
-    property alias glowEnabled: adapter.glow
     property alias accentGlowEnabled: adapter.accentGlow
     property alias focusRingsEnabled: adapter.focusRings
     property alias reducedMotion: adapter.reducedMotion
 
     readonly property bool rims: enabled && rimsEnabled
-    readonly property bool sheen: enabled && sheenEnabled && !GlobalConfig.appearance.pitchBlack
-    readonly property bool glow: enabled && glowEnabled
     readonly property bool accentGlow: enabled && accentGlowEnabled
     readonly property bool focusRings: enabled && focusRingsEnabled
 
@@ -39,18 +34,6 @@ Singleton {
         readonly property color color: Qt.alpha(Colours.palette.m3onSurface, root.light ? 0.1 : 0.08)
         readonly property color strong: Qt.alpha(Colours.palette.m3onSurface, root.light ? 0.16 : 0.13)
         readonly property color accent: Qt.alpha(Colours.palette.m3primary, root.light ? 0.45 : 0.4)
-    }
-
-    readonly property QtObject sheenTone: QtObject {
-        readonly property color top: root.light ? Qt.rgba(1, 1, 1, 0.35) : Qt.alpha(Colours.palette.m3onSurface, 0.05)
-        readonly property color bottom: Qt.alpha(top, 0)
-        readonly property real extent: 0.6
-    }
-
-    readonly property QtObject glowTone: QtObject {
-        readonly property color top: Qt.alpha(Colours.palette.m3primary, root.light ? 0.15 : 0.2)
-        readonly property color bottom: Qt.alpha(Colours.palette.m3primary, 0)
-        readonly property real extent: 0.7
     }
 
     readonly property QtObject accentShadow: QtObject {
@@ -96,8 +79,6 @@ Singleton {
 
             property bool enabled: true
             property bool rims: true
-            property bool sheen: true
-            property bool glow: true
             property bool accentGlow: true
             property bool focusRings: true
             property bool reducedMotion: false

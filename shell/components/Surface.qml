@@ -16,13 +16,6 @@ StyledRect {
     property bool layered: true
     property bool rim: Sunrice.rims
     property bool accentRim: false
-    property bool sheen: Sunrice.sheen
-    property bool glow: false
-    property color glowColour: Colours.palette.m3primary
-
-    readonly property bool showOverlay: sheen || glowing
-    readonly property bool glowing: glow && Sunrice.glow
-    readonly property color overlayColour: glowing ? Qt.alpha(glowColour, Sunrice.glowTone.top.a) : Sunrice.sheenTone.top
 
     function levelColour(l: int): color {
         const p = layered ? Colours.tPalette : Colours.palette;
@@ -43,25 +36,4 @@ StyledRect {
     color: levelColour(level)
     border.width: rim || accentRim ? Sunrice.rim.width : 0
     border.color: accentRim ? Sunrice.rim.accent : Sunrice.rim.color
-
-    Rectangle {
-        anchors.fill: parent
-        visible: root.showOverlay && root.width > 0 && root.height > 0
-        radius: root.radius
-        topLeftRadius: root.topLeftRadius
-        topRightRadius: root.topRightRadius
-        bottomLeftRadius: root.bottomLeftRadius
-        bottomRightRadius: root.bottomRightRadius
-
-        gradient: Gradient {
-            GradientStop {
-                position: 0
-                color: root.overlayColour
-            }
-            GradientStop {
-                position: root.glowing ? Sunrice.glowTone.extent : Sunrice.sheenTone.extent
-                color: Qt.alpha(root.overlayColour, 0)
-            }
-        }
-    }
 }

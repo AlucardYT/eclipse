@@ -371,7 +371,7 @@ PageBase {
             first: true
             Layout.fillWidth: true
             text: Tr.tr("Estilo Sunrice")
-            subtext: Tr.tr("Contornos, luz e brilho nos cartões do shell. Desligado volta ao visual clássico")
+            subtext: Tr.tr("Contornos e brilho de destaque no shell. Desligado volta ao visual clássico")
             checked: Sunrice.enabled
             onToggled: Sunrice.enabled = checked
         }
@@ -390,23 +390,10 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             enabled: Sunrice.enabled
-            text: Tr.tr("Luz no topo")
-            subtext: Tr.tr("Leve clareamento no alto de cada cartão")
-            checked: Sunrice.sheenEnabled
-            onToggled: Sunrice.sheenEnabled = checked
-        }
-
-        ToggleRow {
-            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
-            Layout.fillWidth: true
-            enabled: Sunrice.enabled
             text: Tr.tr("Brilho de destaque")
-            subtext: Tr.tr("Cartões principais e itens ativos ganham um brilho na cor do tema")
-            checked: Sunrice.glowEnabled && Sunrice.accentGlowEnabled
-            onToggled: {
-                Sunrice.glowEnabled = checked;
-                Sunrice.accentGlowEnabled = checked;
-            }
+            subtext: Tr.tr("Itens ativos ganham um halo na cor do tema")
+            checked: Sunrice.accentGlowEnabled
+            onToggled: Sunrice.accentGlowEnabled = checked
         }
 
         ToggleRow {
