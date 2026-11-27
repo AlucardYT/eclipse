@@ -5,6 +5,7 @@ import Quickshell.Widgets
 import Eclipse.Config
 import qs.components
 import qs.components.containers
+import qs.components.controls
 import qs.components.effects
 import qs.services
 import qs.utils
@@ -57,42 +58,46 @@ Item {
         Item {
             anchors.left: icon.right
             anchors.leftMargin: Tokens.spacing.medium
+            anchors.right: favIcon.visible ? favIcon.left : hideIcon.visible ? hideIcon.left : parent.right
+            anchors.rightMargin: favIcon.visible || hideIcon.visible ? Tokens.spacing.small : 0
             anchors.verticalCenter: icon.verticalCenter
 
-            implicitWidth: parent.width - icon.width - 80
             implicitHeight: name.implicitHeight + comment.implicitHeight
 
             StyledText {
                 id: name
 
+                width: parent.width
                 text: root.modelData?.name ?? ""
                 font: Tokens.font.body.medium
+                elide: Text.ElideRight
             }
 
             StyledText {
                 id: comment
 
+                width: parent.width
                 text: (root.modelData?.comment || root.modelData?.genericName || root.modelData?.name) ?? ""
                 font: Tokens.font.body.small
                 color: Colours.palette.m3outline
-
                 elide: Text.ElideRight
-                width: root.width - icon.width - 80 - Tokens.rounding.extraLargeIncreased
 
                 anchors.top: name.bottom
             }
         }
 
-        MouseArea {
+        IconButton {
             id: hideIcon
+
+            readonly property bool hidden: Strings.testRegexList(GlobalConfig.launcher.hiddenApps, root.modelData?.id)
 
             // Olho só na Recentes (ocultar) e na Ocultos (mostrar de novo)
             visible: Apps.tab === "recentes" || Apps.tab === "ocultos"
-            width: 32
-            height: 32
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: parent.right
-            hoverEnabled: true
+            type: IconButton.Text
+            icon: hidden ? "visibility_off" : "visibility"
+            label.fill: 0
             onClicked: {
                 const appId = root.modelData?.id;
                 if (!appId)
@@ -107,24 +112,21 @@ Item {
                 }
                 GlobalConfig.launcher.hiddenApps = hiddenApps;
             }
-
-            MaterialIcon {
-                anchors.centerIn: parent
-                text: Strings.testRegexList(GlobalConfig.launcher.hiddenApps, root.modelData?.id) ? "visibility_off" : "visibility"
-                color: hideIcon.containsMouse ? Colours.palette.m3primary : Colours.palette.m3outline
-            }
         }
 
-        MouseArea {
+        IconButton {
             id: favIcon
 
+            readonly property bool favourite: Strings.testRegexList(GlobalConfig.launcher.favouriteApps, root.modelData?.id)
+
             visible: Apps.tab === "recentes"
-            width: 32
-            height: 32
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: hideIcon.left
-            anchors.rightMargin: Tokens.padding.small
-            hoverEnabled: true
+            anchors.rightMargin: Tokens.spacing.small
+            type: IconButton.Text
+            icon: "favorite"
+            label.fill: favourite ? 1 : 0
+            inactiveOnColour: favourite ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
             onClicked: {
                 const appId = root.modelData?.id;
                 if (!appId)
@@ -138,13 +140,6 @@ Item {
                     favApps.push(appId);
                 }
                 GlobalConfig.launcher.favouriteApps = favApps;
-            }
-
-            MaterialIcon {
-                anchors.centerIn: parent
-                text: Strings.testRegexList(GlobalConfig.launcher.favouriteApps, root.modelData?.id) ? "favorite" : "favorite_border"
-                fill: Strings.testRegexList(GlobalConfig.launcher.favouriteApps, root.modelData?.id) ? 1 : 0
-                color: favIcon.containsMouse ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
             }
         }
     }

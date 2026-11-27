@@ -15,7 +15,7 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-StyledRect {
+Surface {
     id: root
 
     readonly property bool sessionControlsShown: GlobalConfig.lock.enableSessionControls && hover.hovered
@@ -26,7 +26,6 @@ StyledRect {
 
     implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
     radius: Tokens.rounding.extraLarge
-    color: Colours.tPalette.m3surfaceContainer
 
     ServiceRef {
         service: Cpu

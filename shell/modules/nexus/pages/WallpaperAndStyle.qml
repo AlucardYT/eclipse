@@ -191,7 +191,7 @@ PageBase {
                     if (bgWin && bgWin.wallpaperLoader && bgWin.wallpaperLoader.item && bgWin.wallpaperLoader.item.current) {
                         const path = Paths.home + "/Downloads/recolored_wallpaper.png";
                         CUtils.saveItem(bgWin.wallpaperLoader.item.current, "file://" + path, function() {
-                            Notifs.sendToast("Wallpaper Saved", "Saved to ~/Downloads/recolored_wallpaper.png", "image", null, null);
+                            Notifs.sendToast(Tr.tr("Wallpaper salvo"), Tr.tr("Salvo em %1").arg("~/Downloads/recolored_wallpaper.png"), "image", null, null);
                         });
                     }
                 }

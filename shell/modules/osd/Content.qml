@@ -115,7 +115,7 @@ Item {
                         anchors.centerIn: parent
                         text: "music_off"
                         color: Colours.palette.m3outline
-                        font: Tokens.font.icon.medium
+                        fontStyle: Tokens.font.icon.medium
                     }
                 }
             }

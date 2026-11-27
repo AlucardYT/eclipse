@@ -38,20 +38,10 @@ StyledClippingRect {
         saturation: 0.15
     }
 
-    Rectangle {
+    StyledRect {
         anchors.fill: parent
         visible: heroWall.status === Image.Ready
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop {
-                position: 0
-                color: Qt.alpha(Colours.palette.m3surfaceContainer, 0.45)
-            }
-            GradientStop {
-                position: 0.55
-                color: Qt.alpha(Colours.palette.m3surfaceContainer, 0.82)
-            }
-        }
+        color: Qt.alpha(Colours.palette.m3surfaceContainer, 0.75)
     }
 
     RowLayout {
@@ -61,19 +51,13 @@ StyledClippingRect {
         anchors.margins: Tokens.padding.large
         spacing: Tokens.spacing.large
 
-        // Desenho do celular como no app do Elo: moldura escura e tela em degradê
-        // (cor primária → terciária); com a opção ligada, o papel de parede do celular
-        Rectangle {
+        // Desenho do celular como no app do Elo; com a opção ligada, o papel de parede do celular
+        Surface {
             implicitWidth: 66
             implicitHeight: 128
-            radius: 17
-            gradient: Gradient {
-                orientation: Gradient.Vertical
-                GradientStop { position: 0; color: "#3a3f4a" }
-                GradientStop { position: 1; color: "#15171c" }
-            }
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.08)
+            radius: Tokens.rounding.large
+            level: Surface.Highest
+            layered: false
 
             StyledClippingRect {
                 id: screen
@@ -81,26 +65,12 @@ StyledClippingRect {
                 readonly property bool on: Elo.connected
                 readonly property bool showWall: ShellExtras.eloWallpaper && on && wall.status === Image.Ready
 
-                anchors.fill: parent
-                anchors.margins: 4
-                radius: 13
-                color: "#0b0c0e"
+                readonly property color textColour: showWall ? "white" : on ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurfaceVariant
 
-                Rectangle {
-                    anchors.fill: parent
-                    visible: screen.on && !screen.showWall
-                    gradient: Gradient {
-                        orientation: Gradient.Vertical
-                        GradientStop {
-                            position: 0
-                            color: Qt.rgba(Colours.palette.m3primary.r * 0.75, Colours.palette.m3primary.g * 0.75, Colours.palette.m3primary.b * 0.75, 1)
-                        }
-                        GradientStop {
-                            position: 1
-                            color: Qt.rgba(Colours.palette.m3tertiary.r * 0.55, Colours.palette.m3tertiary.g * 0.55, Colours.palette.m3tertiary.b * 0.55, 1)
-                        }
-                    }
-                }
+                anchors.fill: parent
+                anchors.margins: Tokens.padding.extraSmall
+                radius: Tokens.rounding.medium
+                color: on ? Colours.palette.m3primaryContainer : Colours.palette.m3surfaceContainerLowest
 
                 Image {
                     id: wall
@@ -114,13 +84,13 @@ StyledClippingRect {
                 }
 
                 // câmera
-                Rectangle {
+                StyledRect {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 5
                     width: 7
                     height: 7
-                    radius: 4
-                    color: "black"
+                    radius: Tokens.rounding.full
+                    color: Colours.palette.m3scrim
                 }
 
                 Column {
@@ -131,15 +101,15 @@ StyledClippingRect {
                     StyledText {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: Qt.formatTime(Time.date, "HH:mm")
-                        color: screen.on ? "white" : "#555555"
+                        color: screen.textColour
                         font: Tokens.font.title.builders.medium.weight(Font.DemiBold).build()
                     }
 
                     StyledText {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: Time.date.toLocaleDateString(Tr.locale, "ddd, d")
-                        color: screen.on ? Qt.rgba(1, 1, 1, 0.85) : "#555555"
-                        font.pointSize: 6
+                        color: screen.textColour
+                        font: Tokens.font.label.builders.small.scale(0.55).build()
                     }
                 }
             }

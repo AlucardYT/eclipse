@@ -26,7 +26,7 @@ ColumnLayout {
         StyledRect {
             implicitWidth: 10
             implicitHeight: 10
-            radius: 5
+            radius: Tokens.rounding.full
             color: Recorder.running && !Recorder.paused ? Colours.palette.m3error : Colours.palette.m3outline
         }
 

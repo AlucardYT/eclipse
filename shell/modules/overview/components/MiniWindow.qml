@@ -69,6 +69,31 @@ Item {
         Behavior on border.color { CAnim {} }
         Behavior on opacity { Anim {} }
 
+        MouseArea {
+            id: dragArea
+            anchors.fill: parent
+            hoverEnabled: true
+            preventStealing: true
+            cursorShape: drag.active ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+            drag.target: root
+
+            onReleased: {
+                if (drag.active)
+                    root.Drag.drop();
+                root.x = Qt.binding(() => root.targetX);
+                root.y = Qt.binding(() => root.targetY);
+            }
+
+            onClicked: mouse => {
+                if (mouse.button === Qt.MiddleButton) {
+                    OverviewState.closeWindow(root.modelData);
+                } else if (mouse.button === Qt.LeftButton) {
+                    OverviewState.focusWindow(root.modelData);
+                }
+            }
+        }
+
         // Live Window Preview + Header clipped cleanly to rounded corners
         ClippingWrapperRectangle {
             anchors.fill: parent
@@ -95,7 +120,7 @@ Item {
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    height: Math.min(24, Math.max(18, root.height * 0.28))
+                    height: Math.min(closeBtn.implicitHeight, Math.max(titleText.implicitHeight, root.height * 0.28))
                     radius: Tokens.rounding.small
                     color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 1)
                     opacity: hoverHandler.hovered || screencopy.captureSource === null ? 0.95 : 0.75
@@ -115,16 +140,15 @@ Item {
                             id: icon
                             asynchronous: true
                             source: Icons.getAppIcon(root.ipc.class || root.ipc.initialClass || "", "image-missing")
-                            implicitWidth: Math.min(14, topBar.height - 4)
-                            implicitHeight: Math.min(14, topBar.height - 4)
+                            implicitWidth: Math.min(titleText.implicitHeight, topBar.height - Tokens.padding.extraSmall)
+                            implicitHeight: implicitWidth
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
                         StyledText {
                             id: titleText
                             text: root.modelData?.title || root.ipc.class || Tr.tr("Janela")
-                            font.pixelSize: Math.max(8, Math.min(11, topBar.height * 0.6))
-                            font.weight: Font.DemiBold
+                            font: Tokens.font.label.small
                             color: Colours.palette.m3onSurface
                             elide: Text.ElideRight
                             width: parent.width - icon.width - Tokens.spacing.extraSmall
@@ -138,35 +162,12 @@ Item {
                         id: closeBtn
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        anchors.rightMargin: 2
-                        implicitWidth: Math.min(16, topBar.height - 2)
-                        implicitHeight: Math.min(16, topBar.height - 2)
+                        type: IconButton.Text
+                        font: Tokens.font.icon.small
                         icon: "close"
-                        visible: hoverHandler.hovered && root.width > 48 && root.height > 24
+                        visible: hoverHandler.hovered && root.width > implicitWidth * 2 && topBar.height >= implicitHeight
                         onClicked: OverviewState.closeWindow(root.modelData)
                     }
-                }
-            }
-        }
-
-        MouseArea {
-            id: dragArea
-            anchors.fill: parent
-            hoverEnabled: true
-            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-            drag.target: root
-
-            drag.onActiveChanged: {
-                if (drag.active) {
-                    root.parent.parent.Drag.start();
-                }
-            }
-
-            onClicked: mouse => {
-                if (mouse.button === Qt.MiddleButton) {
-                    OverviewState.closeWindow(root.modelData);
-                } else if (mouse.button === Qt.LeftButton) {
-                    OverviewState.focusWindow(root.modelData);
                 }
             }
         }

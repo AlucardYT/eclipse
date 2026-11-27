@@ -10,6 +10,7 @@ Item {
     id: root
 
     required property color colour
+    property font iconFont: Tokens.font.icon.medium
     readonly property bool attention: Tailscale.daemonOnline && (Tailscale.backendState === "NeedsLogin" || Tailscale.backendState === "NeedsMachineAuth")
 
     implicitWidth: sizer.implicitHeight
@@ -21,11 +22,12 @@ Item {
 
         visible: false
         text: "vpn_lock"
+        fontStyle: root.iconFont
     }
 
     Image {
         anchors.fill: parent
-        anchors.margins: 2
+        anchors.margins: Tokens.padding.extraSmall / 2
         source: Tailscale.logo
         sourceSize: Qt.size(width * 2, height * 2)
         fillMode: Image.PreserveAspectFit
@@ -47,7 +49,8 @@ Item {
     }
 
     StyledRect {
-        visible: root.attention || (Tailscale.running && Tailscale.currentExitNode !== null)
+        opacity: root.attention || (Tailscale.running && Tailscale.currentExitNode !== null) ? 1 : 0
+        visible: opacity > 0
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: -1
@@ -56,6 +59,12 @@ Item {
         radius: Tokens.rounding.full
         color: root.attention ? Colours.palette.m3error : Colours.palette.m3primary
         border.width: 1.5
-        border.color: Colours.tPalette.m3surfaceContainer
+        border.color: Colours.palette.m3surfaceContainer
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
     }
 }

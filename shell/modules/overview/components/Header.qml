@@ -30,7 +30,7 @@ Item {
         anchors.right: parent.right
         anchors.margins: Tokens.padding.large
         implicitWidth: closeRow.implicitWidth + Tokens.padding.medium * 2
-        implicitHeight: 32
+        implicitHeight: closeRow.implicitHeight + Tokens.padding.extraSmall * 2
         radius: Tokens.rounding.full
         color: Colours.layer(Colours.palette.m3surfaceContainerHigh, 0)
         border.width: 1
@@ -41,24 +41,14 @@ Item {
             anchors.centerIn: parent
             spacing: Tokens.spacing.small
 
-            StyledRect {
-                implicitWidth: 20
-                implicitHeight: 18
-                radius: Tokens.rounding.small
-                color: Colours.palette.m3surfaceContainerHighest
-
-                StyledText {
-                    anchors.centerIn: parent
-                    text: Tr.tr("Esc")
-                    font.pixelSize: 10
-                    font.weight: Font.Bold
-                    color: Colours.palette.m3onSurfaceVariant
-                }
+            KeyHint {
+                text: Tr.tr("Esc")
+                anchors.verticalCenter: parent.verticalCenter
             }
 
             StyledText {
                 text: Tr.tr("Fechar")
-                font.pixelSize: 12
+                font: Tokens.font.label.medium
                 color: Colours.palette.m3onSurface
                 anchors.verticalCenter: parent.verticalCenter
             }

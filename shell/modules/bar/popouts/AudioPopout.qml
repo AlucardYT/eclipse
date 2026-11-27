@@ -20,7 +20,7 @@ ColumnLayout {
 
     property bool _isSidebarOpen: popouts.sidebarOpen && popouts.isHorizontal && popouts.currentSection === "end"
 
-    implicitWidth: Math.max(300, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
+    implicitWidth: Math.max(Tokens.sizes.bar.networkWidth, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
     spacing: Tokens.spacing.medium
 
     ButtonGroup {
@@ -31,11 +31,8 @@ ColumnLayout {
         id: sources
     }
 
-    StyledText {
-        Layout.topMargin: Tokens.padding.medium
-        Layout.leftMargin: Tokens.padding.small
+    PopoutHeader {
         text: root.input ? Tr.tr("Microfone") : Tr.tr("Áudio")
-        font.weight: 500
     }
 
     Surface {
@@ -56,7 +53,7 @@ ColumnLayout {
 
             StyledText {
                 text: Tr.tr("Dispositivo de saída")
-                font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
+                font: Tokens.font.label.medium
             }
 
             Repeater {
@@ -95,7 +92,7 @@ ColumnLayout {
 
             StyledText {
                 text: Tr.tr("Dispositivo de entrada")
-                font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
+                font: Tokens.font.label.medium
             }
 
             Repeater {
@@ -119,7 +116,7 @@ ColumnLayout {
     StyledText {
         Layout.topMargin: Tokens.spacing.medium
         text: root.input ? (Audio.sourceMuted ? Tr.tr("Volume do microfone (silenciado)") : Tr.tr("Volume do microfone (%1%)").arg(Math.round(Audio.sourceVolume * 100))) : (Audio.muted ? Tr.tr("Volume (silenciado)") : Tr.tr("Volume (%1%)").arg(Math.round(Audio.volume * 100)))
-        font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
+        font: Tokens.font.label.medium
     }
 
     CustomMouseArea {

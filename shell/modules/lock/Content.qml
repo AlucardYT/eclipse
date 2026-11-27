@@ -12,131 +12,137 @@ Item {
     required property bool isPortrait
     required property real lockHeight
 
-    // Portrait layout
-    ColumnLayout {
+    Loader {
         anchors.fill: parent
-        visible: root.isPortrait
-        spacing: Tokens.spacing.medium
+        focus: true
+        sourceComponent: root.isPortrait ? portraitComp : landscapeComp
+    }
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Tokens.spacing.largeIncreased
-
-            WeatherInfo {
-                Layout.fillWidth: true
-                rootHeight: root.height / Tokens.sizes.lock.ratio
-                isPortrait: root.isPortrait
-            }
-        }
-
-        Center {
-            Layout.alignment: Qt.AlignHCenter
-            lock: root.lock
-            lockHeight: root.lockHeight
-            isPortrait: root.isPortrait
-        }
+    // Portrait layout
+    Component {
+        id: portraitComp
 
         ColumnLayout {
-            Layout.fillWidth: true
-            spacing: Tokens.spacing.largeIncreased
+            spacing: Tokens.spacing.medium
 
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Tokens.spacing.largeIncreased
 
-                Fetch {
-                    id: fetchBox
+                WeatherInfo {
                     Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    rootHeight: root.height
-                }
-
-                StyledRect {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    Layout.preferredHeight: fetchBox.height
-
-                    bottomRightRadius: Tokens.rounding.extraLarge
-                    radius: Tokens.rounding.medium
-                    color: Colours.tPalette.m3surfaceContainer
-
-                    NotifDock {
-                        lock: root.lock
-                    }
+                    rootHeight: root.height / Tokens.sizes.lock.ratio
+                    isPortrait: root.isPortrait
                 }
             }
 
-            RowLayout {
+            Center {
+                Layout.alignment: Qt.AlignHCenter
+                lock: root.lock
+                lockHeight: root.lockHeight
+                isPortrait: root.isPortrait
+            }
+
+            ColumnLayout {
                 Layout.fillWidth: true
                 spacing: Tokens.spacing.largeIncreased
 
-                Media {
+                RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    Layout.preferredHeight: resourcesBox.height
-                    lock: root.lock
+                    spacing: Tokens.spacing.largeIncreased
+
+                    Fetch {
+                        id: fetchBox
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        rootHeight: root.height
+                    }
+
+                    Surface {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        Layout.preferredHeight: fetchBox.height
+
+                        radius: Tokens.rounding.extraLarge
+
+                        NotifDock {
+                            lock: root.lock
+                        }
+                    }
                 }
 
-                Resources {
-                    id: resourcesBox
+                RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredWidth: 1
+                    spacing: Tokens.spacing.largeIncreased
+
+                    Media {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        Layout.preferredHeight: resourcesBox.height
+                        lock: root.lock
+                    }
+
+                    Resources {
+                        id: resourcesBox
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                    }
                 }
             }
         }
     }
 
     // Landscape layout
-    RowLayout {
-        anchors.fill: parent
-        visible: !root.isPortrait
-        spacing: Tokens.spacing.largeIncreased * 2
+    Component {
+        id: landscapeComp
 
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: Tokens.spacing.medium
+        RowLayout {
+            spacing: Tokens.spacing.largeIncreased * 2
 
-            WeatherInfo {
+            ColumnLayout {
                 Layout.fillWidth: true
-                rootHeight: root.height
-            }
+                spacing: Tokens.spacing.medium
 
-            Fetch {
-                Layout.fillWidth: true
-                rootHeight: root.height
-            }
+                WeatherInfo {
+                    Layout.fillWidth: true
+                    rootHeight: root.height
+                }
 
-            Media {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
+                Fetch {
+                    Layout.fillWidth: true
+                    rootHeight: root.height
+                }
 
-                lock: root.lock
-            }
-        }
+                Media {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
 
-        Center {
-            lock: root.lock
-            lockHeight: root.lockHeight
-        }
-
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: Tokens.spacing.medium
-
-            Resources {
-                Layout.fillWidth: true
-            }
-
-            StyledRect {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-
-                bottomRightRadius: Tokens.rounding.extraLarge
-                radius: Tokens.rounding.medium
-                color: Colours.tPalette.m3surfaceContainer
-
-                NotifDock {
                     lock: root.lock
+                }
+            }
+
+            Center {
+                lock: root.lock
+                lockHeight: root.lockHeight
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: Tokens.spacing.medium
+
+                Resources {
+                    Layout.fillWidth: true
+                }
+
+                Surface {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+
+                    radius: Tokens.rounding.extraLarge
+
+                    NotifDock {
+                        lock: root.lock
+                    }
                 }
             }
         }

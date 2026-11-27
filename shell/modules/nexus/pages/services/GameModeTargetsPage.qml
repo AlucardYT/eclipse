@@ -20,12 +20,23 @@ PageBase {
     
     title: Tr.tr("Janelas alvo")
     isSubPage: true
-    scrollable: false
+
+    function addTarget(value: string): void {
+        if (!value)
+            return;
+        const list = Array.from(GlobalConfig.utilities.gameMode.autoEnableRegexes);
+        if (!list.includes(value)) {
+            list.push(value);
+            GlobalConfig.utilities.gameMode.autoEnableRegexes = list;
+            GlobalConfig.save();
+        }
+    }
 
     ColumnLayout {
         id: mainLayout
-        anchors.fill: parent
-        anchors.margins: Tokens.padding.large
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
         SectionHeader {
@@ -52,17 +63,19 @@ PageBase {
                 anchors.rightMargin: Tokens.padding.medium
                 spacing: Tokens.spacing.medium
 
-                Column {
+                ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 0
 
                     StyledText {
+                        Layout.fillWidth: true
                         text: Tr.tr("Regex personalizado")
                         font: Tokens.font.body.small
                         elide: Text.ElideRight
                     }
 
                     StyledText {
+                        Layout.fillWidth: true
                         text: Tr.tr("Adicione uma classe ou padrão regex personalizado")
                         font: Tokens.font.label.small
                         color: Colours.palette.m3outline
@@ -70,47 +83,27 @@ PageBase {
                     }
                 }
 
-                StyledRect {
-                    Layout.preferredWidth: 200
-                    Layout.preferredHeight: 32
-                    radius: Tokens.rounding.small
-                    color: Colours.layer(Colours.palette.m3surfaceVariant, 2)
-                    
-                    StyledTextField {
-                        id: customInput
-                        anchors.fill: parent
-                        anchors.leftMargin: Tokens.padding.medium
-                        anchors.rightMargin: Tokens.padding.medium
-                        verticalAlignment: TextInput.AlignVCenter
-                        placeholderText: "^steam_app_.*$"
-                        onAccepted: {
-                            if (text) {
-                                let list = Array.from(GlobalConfig.utilities.gameMode.autoEnableRegexes);
-                                if (!list.includes(text)) {
-                                    list.push(text);
-                                    GlobalConfig.utilities.gameMode.autoEnableRegexes = list;
-                                    GlobalConfig.save();
-                                }
-                                text = "";
-                            }
-                        }
+                StyledTextField {
+                    id: customInput
+
+                    Layout.preferredWidth: Tokens.sizes.nexus.textFieldWidth
+                    Layout.maximumWidth: contentRow.width / 2
+                    Layout.alignment: Qt.AlignVCenter
+                    verticalPadding: Tokens.padding.small
+                    placeholderText: "^steam_app_.*$"
+                    onAccepted: {
+                        root.addTarget(text);
+                        text = "";
                     }
                 }
 
                 IconButton {
-                    Layout.preferredWidth: 32
-                    Layout.preferredHeight: 32
+                    Layout.alignment: Qt.AlignVCenter
                     icon: "add"
+                    type: IconButton.Tonal
                     onClicked: {
-                        if (customInput.text) {
-                            let list = Array.from(GlobalConfig.utilities.gameMode.autoEnableRegexes);
-                            if (!list.includes(customInput.text)) {
-                                list.push(customInput.text);
-                                GlobalConfig.utilities.gameMode.autoEnableRegexes = list;
-                                GlobalConfig.save();
-                            }
-                            customInput.text = "";
-                        }
+                        root.addTarget(customInput.text);
+                        customInput.text = "";
                     }
                 }
             }
@@ -122,100 +115,70 @@ PageBase {
             icon: "touch_app"
             label: Tr.tr("Escolher entre as janelas abertas")
             status: Tr.tr("Selecione uma janela aberta para adicioná-la automaticamente")
-            onSelected: windowClass => {
-                let list = Array.from(GlobalConfig.utilities.gameMode.autoEnableRegexes);
-                if (!list.includes(windowClass)) {
-                    list.push(windowClass);
-                    GlobalConfig.utilities.gameMode.autoEnableRegexes = list;
-                    GlobalConfig.save();
-                }
-            }
+            onSelected: windowClass => root.addTarget(windowClass)
         }
 
         SectionHeader {
             text: Tr.tr("Lista de janelas alvo")
         }
 
-        StyledRect {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            color: Colours.layer(Colours.palette.m3surfaceContainer, 1)
-            radius: Tokens.rounding.large
+        ItemList {
+            id: targetList
 
-            ListView {
-                id: targetList
-                anchors.fill: parent
-                anchors.margins: Tokens.padding.medium
-                orientation: ListView.Vertical
-                spacing: Tokens.spacing.small
-                model: GlobalConfig.utilities.gameMode.autoEnableRegexes
-                clip: true
+            showList: true
+            first: true
+            last: true
+            placeholderIcon: "sports_esports"
+            placeholderText: Tr.tr("Nenhuma janela alvo")
+            model: GlobalConfig.utilities.gameMode.autoEnableRegexes
 
-                move: Transition { NumberAnimation { properties: "y"; duration: 200; easing.type: Easing.OutCubic } }
-                moveDisplaced: Transition { NumberAnimation { properties: "y"; duration: 200; easing.type: Easing.OutCubic } }
+            delegate: Item {
+                id: delegateRect
 
-                delegate: StyledRect {
-                    id: delegateRect
-                    required property string modelData
-                    required property int index
+                required property string modelData
+                required property int index
+                readonly property bool isRegex: modelData.startsWith("^") && modelData.endsWith("$")
 
-                    width: ListView.view.width
-                    height: 40
-                    color: Colours.layer(Colours.palette.m3surfaceContainerHigh, 2)
-                    radius: Tokens.rounding.medium
+                anchors.left: targetList.list.contentItem.left
+                anchors.right: targetList.list.contentItem.right
+                implicitHeight: itemLayout.implicitHeight + Tokens.padding.medium * 2
 
-                    RowLayout {
-                        id: itemLayout
-                        anchors.fill: parent
-                        anchors.leftMargin: Tokens.padding.medium
-                        anchors.rightMargin: Tokens.padding.medium
-                        spacing: Tokens.spacing.medium
+                RowLayout {
+                    id: itemLayout
 
-                        property bool isRegex: delegateRect.modelData.startsWith("^") && delegateRect.modelData.endsWith("$")
+                    anchors.fill: parent
+                    anchors.leftMargin: Tokens.padding.largeIncreased
+                    anchors.rightMargin: Tokens.padding.medium
+                    spacing: Tokens.spacing.medium
 
-                        IconImage {
-                            visible: !itemLayout.isRegex
-                            Layout.alignment: Qt.AlignVCenter
-                            implicitSize: Math.round(Tokens.font.icon.large.pointSize * 1.5)
-                            source: itemLayout.isRegex ? "" : Quickshell.iconPath(delegateRect.modelData, "image-missing")
-                        }
+                    IconImage {
+                        visible: !delegateRect.isRegex
+                        implicitSize: Math.round(Tokens.font.icon.large.pointSize * 1.5)
+                        source: delegateRect.isRegex ? "" : Quickshell.iconPath(delegateRect.modelData, "image-missing")
+                    }
 
-                        MaterialIcon {
-                            visible: itemLayout.isRegex
-                            Layout.alignment: Qt.AlignVCenter
-                            text: "code"
-                            font: Tokens.font.icon.large
-                        }
+                    MaterialIcon {
+                        visible: delegateRect.isRegex
+                        text: "code"
+                        color: Colours.palette.m3onSurfaceVariant
+                        fontStyle: Tokens.font.icon.medium
+                    }
 
-                        StyledText {
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignVCenter
-                            text: delegateRect.modelData
-                            font: Tokens.font.body.small
-                            elide: Text.ElideRight
-                        }
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: delegateRect.modelData
+                        font: Tokens.font.body.small
+                        elide: Text.ElideRight
+                    }
 
-                        Item {
-                            Layout.alignment: Qt.AlignVCenter
-                            implicitWidth: 28
-                            implicitHeight: 28
-
-                            StateLayer {
-                                anchors.fill: parent
-                                radius: 14
-                                onClicked: {
-                                    let list = Array.from(GlobalConfig.utilities.gameMode.autoEnableRegexes);
-                                    list.splice(delegateRect.index, 1);
-                                    GlobalConfig.utilities.gameMode.autoEnableRegexes = list;
-                                    GlobalConfig.save();
-                                }
-                            }
-
-                            MaterialIcon {
-                                anchors.centerIn: parent
-                                text: "close"
-                                font: Tokens.font.icon.small
-                            }
+                    IconButton {
+                        icon: "close"
+                        type: IconButton.Text
+                        onClicked: {
+                            const list = Array.from(GlobalConfig.utilities.gameMode.autoEnableRegexes);
+                            list.splice(delegateRect.index, 1);
+                            GlobalConfig.utilities.gameMode.autoEnableRegexes = list;
+                            GlobalConfig.save();
                         }
                     }
                 }
@@ -226,7 +189,7 @@ PageBase {
     component AutoEnableRow: PopupRow {
         id: row
 
-        readonly property int popupHeight: mainLayout.height - y - Tokens.padding.large - Tokens.padding.extraExtraLarge
+        readonly property int popupHeight: root.flickable.height - y + root.flickable.contentY - Tokens.padding.large - Tokens.padding.extraExtraLarge
 
         signal selected(windowClass: string)
 
@@ -313,7 +276,7 @@ PageBase {
 
                                     StyledText {
                                         Layout.fillWidth: true
-                                        text: windowItem.modelData.lastIpcObject?.title ?? "Unknown"
+                                        text: windowItem.modelData.lastIpcObject?.title ?? Tr.tr("Desconhecido")
                                         font: Tokens.font.body.small
                                         elide: Text.ElideRight
                                     }

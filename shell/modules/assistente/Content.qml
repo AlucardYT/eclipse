@@ -214,7 +214,6 @@ Item {
 
                 Midia {
                     anchors.fill: parent
-                    anchors.margins: Tokens.padding.medium
                 }
             }
 

@@ -21,8 +21,8 @@ ColumnLayout {
         kb.refresh();
     }
 
-    spacing: Tokens.spacing.small
-    width: Math.max(Tokens.sizes.bar.kbLayoutWidth, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
+    spacing: Tokens.spacing.medium
+    implicitWidth: Math.max(Tokens.sizes.bar.kbLayoutWidth, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
 
     Component.onCompleted: kb.start()
 
@@ -30,186 +30,180 @@ ColumnLayout {
         id: kb
     }
 
-    StyledText {
-        Layout.topMargin: Tokens.padding.medium
-        Layout.rightMargin: Tokens.padding.extraSmall
+    PopoutHeader {
         text: Tr.tr("Layouts de teclado")
-        font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
     }
 
-    ListView {
-        id: list
-
-        model: kb.visibleModel
-
+    Surface {
         Layout.fillWidth: true
-        Layout.rightMargin: Tokens.padding.extraSmall
-        Layout.topMargin: Tokens.spacing.small
-
+        implicitHeight: cardLayout.implicitHeight + Tokens.padding.medium * 2
+        radius: Tokens.rounding.medium
         clip: true
-        interactive: true
-        implicitHeight: Math.min(contentHeight, 320)
-        visible: kb.visibleModel.count > 0
-        spacing: Tokens.spacing.small
 
-        add: Transition {
-            NumberAnimation {
-                properties: "opacity"
-                from: 0
-                to: 1
-                duration: 140 * Sunrice.motion.spatialScale
-            }
-            NumberAnimation {
-                properties: "y"
-                duration: 180 * Sunrice.motion.spatialScale
-                easing.type: Easing.OutCubic
-            }
-        }
-        remove: Transition {
-            NumberAnimation {
-                properties: "opacity"
-                to: 0
-                duration: 100 * Sunrice.motion.spatialScale
-            }
-        }
-        move: Transition {
-            NumberAnimation {
-                properties: "y"
-                duration: 180 * Sunrice.motion.spatialScale
-                easing.type: Easing.OutCubic
-            }
-        }
-        displaced: Transition {
-            NumberAnimation {
-                properties: "y"
-                duration: 180 * Sunrice.motion.spatialScale
-                easing.type: Easing.OutCubic
-            }
-        }
+        ColumnLayout {
+            id: cardLayout
 
-        delegate: Item {
-            id: kbDelegate
+            width: parent.width - Tokens.padding.medium * 2
+            x: Tokens.padding.medium
+            y: Tokens.padding.medium
+            spacing: Tokens.spacing.small
 
-            required property int layoutIndex
-            required property string label
-            readonly property bool isDisabled: layoutIndex > 3
+            ListView {
+                id: list
 
-            width: list.width
-            height: Math.max(36, rowText.implicitHeight + Tokens.padding.small)
-            ToolTip.visible: isDisabled && layer.containsMouse
-            ToolTip.text: Tr.tr("Limite do XKB: no máximo 4 layouts")
+                model: kb.visibleModel
 
-            StateLayer {
-                id: layer
+                Layout.fillWidth: true
 
-                onClicked: {
-                    if (!kbDelegate.isDisabled)
-                        kb.switchTo(kbDelegate.layoutIndex);
+                clip: true
+                interactive: true
+                implicitHeight: Math.min(contentHeight, Tokens.sizes.bar.kbLayoutWidth)
+                visible: kb.visibleModel.count > 0
+                spacing: Tokens.spacing.small
+
+                add: Transition {
+                    Anim {
+                        property: "opacity"
+                        from: 0
+                        to: 1
+                        type: Anim.DefaultEffects
+                    }
+                    Anim {
+                        property: "y"
+                    }
+                }
+                remove: Transition {
+                    Anim {
+                        property: "opacity"
+                        to: 0
+                        type: Anim.FastEffects
+                    }
+                }
+                move: Transition {
+                    Anim {
+                        property: "y"
+                    }
+                }
+                displaced: Transition {
+                    Anim {
+                        property: "y"
+                    }
                 }
 
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                implicitHeight: parent.height - 4
-                radius: Tokens.rounding.full
-                enabled: !kbDelegate.isDisabled
-            }
+                delegate: Item {
+                    id: kbDelegate
 
-            StyledText {
-                id: rowText
+                    required property int layoutIndex
+                    required property string label
+                    readonly property bool isDisabled: layoutIndex > 3
 
-                anchors.verticalCenter: layer.verticalCenter
-                anchors.left: layer.left
-                anchors.right: layer.right
-                anchors.leftMargin: Tokens.padding.extraSmall
-                anchors.rightMargin: Tokens.padding.extraSmall
-                text: kbDelegate.label
-                elide: Text.ElideRight
-                opacity: kbDelegate.isDisabled ? 0.4 : 1.0
-            }
-        }
-    }
+                    width: list.width
+                    height: rowText.implicitHeight + Tokens.padding.small * 2
+                    ToolTip.visible: isDisabled && layer.containsMouse
+                    ToolTip.text: Tr.tr("Limite do XKB: no máximo 4 layouts")
 
-    Rectangle {
-        visible: kb.activeLabel.length > 0
-        Layout.fillWidth: true
-        Layout.rightMargin: Tokens.padding.extraSmall
-        Layout.topMargin: Tokens.spacing.small
+                    StateLayer {
+                        id: layer
 
-        implicitHeight: 1
-        color: Colours.palette.m3onSurfaceVariant
-        opacity: 0.35
-    }
+                        onClicked: {
+                            if (!kbDelegate.isDisabled)
+                                kb.switchTo(kbDelegate.layoutIndex);
+                        }
 
-    RowLayout {
-        id: activeRow
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        implicitHeight: parent.height
+                        radius: Tokens.rounding.full
+                        enabled: !kbDelegate.isDisabled
+                    }
 
-        visible: kb.activeLabel.length > 0
-        Layout.fillWidth: true
-        Layout.rightMargin: Tokens.padding.extraSmall
-        Layout.topMargin: Tokens.spacing.small
-        spacing: Tokens.spacing.small
+                    StyledText {
+                        id: rowText
 
-        opacity: 1
-        scale: 1
-
-        MaterialIcon {
-            text: "keyboard"
-            color: Colours.palette.m3primary
-        }
-
-        StyledText {
-            Layout.fillWidth: true
-            text: kb.activeLabel
-            elide: Text.ElideRight
-            font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
-            color: Colours.palette.m3primary
-        }
-
-        Connections {
-            function onActiveLabelChanged() {
-                if (!activeRow.visible)
-                    return;
-                popIn.restart();
-            }
-
-            target: kb
-        }
-
-        SequentialAnimation {
-            id: popIn
-
-            running: false
-
-            ParallelAnimation {
-                NumberAnimation {
-                    target: activeRow
-                    property: "opacity"
-                    to: 0.0
-                    duration: 70 * Sunrice.motion.spatialScale
-                }
-                NumberAnimation {
-                    target: activeRow
-                    property: "scale"
-                    to: 0.92
-                    duration: 70 * Sunrice.motion.spatialScale
+                        anchors.verticalCenter: layer.verticalCenter
+                        anchors.left: layer.left
+                        anchors.right: layer.right
+                        anchors.leftMargin: Tokens.padding.small
+                        anchors.rightMargin: Tokens.padding.small
+                        text: kbDelegate.label
+                        elide: Text.ElideRight
+                        opacity: kbDelegate.isDisabled ? 0.4 : 1.0
+                    }
                 }
             }
 
-            ParallelAnimation {
-                NumberAnimation {
-                    target: activeRow
-                    property: "opacity"
-                    to: 1.0
-                    duration: 160 * Sunrice.motion.spatialScale
-                    easing.type: Easing.OutCubic
+            StyledRect {
+                visible: kb.activeLabel.length > 0 && list.visible
+                Layout.fillWidth: true
+                implicitHeight: 1
+                color: Colours.palette.m3outlineVariant
+            }
+
+            RowLayout {
+                id: activeRow
+
+                visible: kb.activeLabel.length > 0
+                Layout.fillWidth: true
+                Layout.leftMargin: Tokens.padding.small
+                Layout.rightMargin: Tokens.padding.small
+                spacing: Tokens.spacing.small
+
+                MaterialIcon {
+                    text: "keyboard"
+                    color: Colours.palette.m3primary
                 }
-                NumberAnimation {
-                    target: activeRow
-                    property: "scale"
-                    to: 1.0
-                    duration: 220 * Sunrice.motion.spatialScale
-                    easing.type: Easing.OutBack
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: kb.activeLabel
+                    elide: Text.ElideRight
+                    font: Tokens.font.label.large
+                    color: Colours.palette.m3primary
+                }
+
+                Connections {
+                    function onActiveLabelChanged() {
+                        if (!activeRow.visible)
+                            return;
+                        popIn.restart();
+                    }
+
+                    target: kb
+                }
+
+                SequentialAnimation {
+                    id: popIn
+
+                    ParallelAnimation {
+                        Anim {
+                            target: activeRow
+                            property: "opacity"
+                            to: 0
+                            type: Anim.FastEffects
+                        }
+                        Anim {
+                            target: activeRow
+                            property: "scale"
+                            to: 0.92
+                            type: Anim.FastEffects
+                        }
+                    }
+
+                    ParallelAnimation {
+                        Anim {
+                            target: activeRow
+                            property: "opacity"
+                            to: 1
+                            type: Anim.DefaultEffects
+                        }
+                        Anim {
+                            target: activeRow
+                            property: "scale"
+                            to: 1
+                            type: Anim.FastSpatial
+                        }
+                    }
                 }
             }
         }

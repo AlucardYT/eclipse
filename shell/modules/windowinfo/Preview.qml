@@ -93,6 +93,9 @@ Item {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Tokens.padding.large
 
+        width: parent.width - Tokens.padding.large * 2
+        horizontalAlignment: Text.AlignHCenter
+        elide: Text.ElideMiddle
         animate: true
         text: {
             const client = root.client;

@@ -30,7 +30,7 @@ Item {
     signal clicked
 
     implicitWidth: baseWidth
-    implicitHeight: baseHeight + 36
+    implicitHeight: header.implicitHeight + Tokens.padding.extraSmall * 2 + baseHeight
 
     scale: hoverHandler.hovered || isSelected ? 1.03 : (isFocused ? 1.01 : 1.0)
     Behavior on scale { Anim {} }
@@ -45,76 +45,76 @@ Item {
         }
     }
 
-    // Top Card Header
-    Row {
+    Item {
         id: header
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.margins: Tokens.padding.extraSmall
-        spacing: Tokens.spacing.small
+        implicitHeight: Math.max(leftRow.implicitHeight, countRow.implicitHeight)
 
-        // Workspace number badge
-        StyledRect {
-            implicitWidth: 24
-            implicitHeight: 24
-            radius: Tokens.rounding.full
-            color: root.isFocused ? Colours.palette.m3primary : Colours.palette.m3surfaceContainerHigh
-            anchors.verticalCenter: parent.verticalCenter
-
-            StyledText {
-                anchors.centerIn: parent
-                text: root.modelData?.id ?? ""
-                font.pixelSize: 11
-                font.weight: Font.Bold
-                color: root.isFocused ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
-            }
-        }
-
-        // Workspace Name
-        StyledText {
-            text: root.modelData?.name ?? Tr.trCtx("Área de trabalho", "workspace")
-            font.pixelSize: 13
-            font.weight: Font.DemiBold
-            color: root.isFocused ? Colours.palette.m3primary : Colours.palette.m3onSurface
-            anchors.verticalCenter: parent.verticalCenter
-        }
-
-        // Focused / Active Status Pill inside Header
-        StyledRect {
-            implicitWidth: statusText.implicitWidth + 14
-            implicitHeight: 20
-            radius: Tokens.rounding.full
-            visible: root.isFocused || root.isActiveOnMonitor
-            color: root.isFocused ? Colours.palette.m3primaryContainer : Colours.palette.m3surfaceContainerHigh
-            border.width: 1
-            border.color: root.isFocused ? Colours.palette.m3primary : Colours.palette.m3outlineVariant
-            anchors.verticalCenter: parent.verticalCenter
-
-            StyledText {
-                id: statusText
-                anchors.centerIn: parent
-                text: root.isFocused ? Tr.tr("Em foco") : Tr.tr("Ativo")
-                font.pixelSize: 10
-                font.weight: Font.Bold
-                color: root.isFocused ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurfaceVariant
-            }
-        }
-
-        Item {
-            implicitWidth: 1
-            implicitHeight: 1
-            width: Math.max(1, header.width - (parent.children[0].width + parent.children[1].width + (parent.children[2].visible ? parent.children[2].width : 0) + parent.children[4].width + Tokens.spacing.small * 5))
-        }
-
-        // Window count badge
         Row {
-            spacing: Tokens.spacing.extraSmall
+            id: leftRow
+            anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
+            spacing: Tokens.spacing.small
+
+            StyledRect {
+                id: badge
+                implicitWidth: Math.max(implicitHeight, badgeText.implicitWidth + Tokens.padding.small)
+                implicitHeight: badgeText.implicitHeight + Tokens.padding.extraSmall * 2
+                radius: Tokens.rounding.full
+                color: root.isFocused ? Colours.palette.m3primary : Colours.palette.m3surfaceContainerHigh
+                anchors.verticalCenter: parent.verticalCenter
+
+                StyledText {
+                    id: badgeText
+                    anchors.centerIn: parent
+                    text: root.modelData?.id ?? ""
+                    font: Tokens.font.label.builders.small.weight(Font.Bold).build()
+                    color: root.isFocused ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                }
+            }
+
+            StyledText {
+                width: Math.max(0, Math.min(implicitWidth, header.width - badge.width - (statusPill.visible ? statusPill.width + leftRow.spacing : 0) - countRow.width - leftRow.spacing * 2))
+                text: root.modelData?.name ?? Tr.trCtx("Área de trabalho", "workspace")
+                font: Tokens.font.title.small
+                color: root.isFocused ? Colours.palette.m3primary : Colours.palette.m3onSurface
+                elide: Text.ElideRight
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            StyledRect {
+                id: statusPill
+                implicitWidth: statusText.implicitWidth + Tokens.padding.small * 2
+                implicitHeight: statusText.implicitHeight + Tokens.padding.extraSmall
+                radius: Tokens.rounding.full
+                visible: root.isFocused || root.isActiveOnMonitor
+                color: root.isFocused ? Colours.palette.m3primaryContainer : Colours.palette.m3surfaceContainerHigh
+                border.width: 1
+                border.color: root.isFocused ? Colours.palette.m3primary : Colours.palette.m3outlineVariant
+                anchors.verticalCenter: parent.verticalCenter
+
+                StyledText {
+                    id: statusText
+                    anchors.centerIn: parent
+                    text: root.isFocused ? Tr.tr("Em foco") : Tr.tr("Ativo")
+                    font: Tokens.font.label.builders.small.weight(Font.Bold).build()
+                    color: root.isFocused ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurfaceVariant
+                }
+            }
+        }
+
+        Row {
+            id: countRow
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Tokens.spacing.extraSmall
 
             StyledText {
                 text: root.toplevels.length
-                font.pixelSize: 12
+                font: Tokens.font.label.medium
                 color: Colours.palette.m3onSurfaceVariant
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -147,6 +147,13 @@ Item {
 
         Behavior on border.color { CAnim {} }
         Behavior on border.width { Anim {} }
+
+        StateLayer {
+            id: stateLayer
+            anchors.fill: parent
+            radius: Tokens.rounding.large
+            onClicked: root.clicked()
+        }
 
         // Curved Content Wrapper
         ClippingWrapperRectangle {
@@ -187,14 +194,6 @@ Item {
                     }
                 }
             }
-        }
-
-        // State layer for card clicks
-        StateLayer {
-            id: stateLayer
-            anchors.fill: parent
-            radius: Tokens.rounding.large
-            onClicked: root.clicked()
         }
 
         HoverHandler {

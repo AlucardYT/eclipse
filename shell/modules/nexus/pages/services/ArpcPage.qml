@@ -46,7 +46,7 @@ PageBase {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         width: root.cappedWidth
-        spacing: Tokens.spacing.medium
+        spacing: Tokens.spacing.extraSmall / 2
 
         SectionHeader {
             first: true
@@ -63,7 +63,6 @@ PageBase {
         }
 
         ToggleRow {
-            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             text: Tr.tr("Detectar jogos da Steam automaticamente")
             subtext: Tr.tr("Divulgar automaticamente os jogos da Steam abertos")
@@ -72,7 +71,6 @@ PageBase {
         }
 
         ToggleRow {
-            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             last: true
             text: Tr.tr("Divulgar informações do Eclipse")
@@ -125,7 +123,8 @@ PageBase {
 
                 StyledTextField {
                     id: tokenInput
-                    Layout.preferredWidth: 200
+                    Layout.preferredWidth: Tokens.sizes.nexus.textFieldWidth
+                    Layout.maximumWidth: contentRow.width / 2
                     Layout.alignment: Qt.AlignVCenter
                     placeholderText: Tr.tr("Chave de API...")
                     echoMode: TextInput.Password
@@ -134,15 +133,11 @@ PageBase {
                 }
 
                 IconButton {
-                    Layout.preferredWidth: 32
-                    Layout.preferredHeight: 32
                     icon: "save"
                     onClicked: root.saveToken(tokenInput.text)
                 }
 
                 IconButton {
-                    Layout.preferredWidth: 32
-                    Layout.preferredHeight: 32
                     icon: "close"
                     onClicked: {
                         tokenInput.text = ""
@@ -159,7 +154,6 @@ PageBase {
         AutoEnableRow {
             Layout.fillWidth: true
             first: true
-            last: true
             icon: "touch_app"
             label: Tr.tr("Escolher entre as janelas abertas")
             status: Tr.tr("Selecione uma janela aberta para adicionar ao ARPC")
@@ -173,76 +167,53 @@ PageBase {
             }
         }
 
-        StyledRect {
-            Layout.fillWidth: true
-            Layout.preferredHeight: Math.max(100, Math.min(300, targetList.contentHeight + Tokens.padding.medium * 2))
-            color: Colours.layer(Colours.palette.m3surfaceContainer, 1)
-            radius: Tokens.rounding.large
+        ItemList {
+            id: targetList
 
-            ListView {
-                id: targetList
-                anchors.fill: parent
-                anchors.margins: Tokens.padding.medium
-                orientation: ListView.Vertical
-                spacing: Tokens.spacing.small
-                model: GlobalConfig.services.arpcTargetWindows
-                clip: true
+            showList: true
+            last: true
+            placeholderIcon: "apps"
+            placeholderText: Tr.tr("Nenhuma janela alvo")
+            model: GlobalConfig.services.arpcTargetWindows
 
-                move: Transition { NumberAnimation { properties: "y"; duration: 200; easing.type: Easing.OutCubic } }
-                moveDisplaced: Transition { NumberAnimation { properties: "y"; duration: 200; easing.type: Easing.OutCubic } }
+            delegate: Item {
+                id: targetListItem
 
-                delegate: StyledRect {
-                    id: delegateRect
-                    required property string modelData
-                    required property int index
+                required property string modelData
+                required property int index
 
-                    width: ListView.view.width
-                    height: 40
-                    color: Colours.layer(Colours.palette.m3surfaceContainerHigh, 2)
-                    radius: Tokens.rounding.medium
+                anchors.left: targetList.list.contentItem.left
+                anchors.right: targetList.list.contentItem.right
+                implicitHeight: targetListLayout.implicitHeight + Tokens.padding.medium * 2
 
-                    RowLayout {
-                        id: itemLayout
-                        anchors.fill: parent
-                        anchors.leftMargin: Tokens.padding.medium
-                        anchors.rightMargin: Tokens.padding.medium
-                        spacing: Tokens.spacing.medium
+                RowLayout {
+                    id: targetListLayout
 
-                        IconImage {
-                            Layout.alignment: Qt.AlignVCenter
-                            implicitSize: Math.round(Tokens.font.icon.large.pointSize * 1.5)
-                            source: Quickshell.iconPath(delegateRect.modelData, "image-missing")
-                        }
+                    anchors.fill: parent
+                    anchors.leftMargin: Tokens.padding.largeIncreased
+                    anchors.rightMargin: Tokens.padding.medium
+                    spacing: Tokens.spacing.medium
 
-                        StyledText {
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignVCenter
-                            text: delegateRect.modelData
-                            font: Tokens.font.body.small
-                            elide: Text.ElideRight
-                        }
+                    IconImage {
+                        implicitSize: Math.round(Tokens.font.icon.large.pointSize * 1.5)
+                        source: Quickshell.iconPath(targetListItem.modelData, "image-missing")
+                    }
 
-                        Item {
-                            Layout.alignment: Qt.AlignVCenter
-                            implicitWidth: 28
-                            implicitHeight: 28
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: targetListItem.modelData
+                        font: Tokens.font.body.small
+                        elide: Text.ElideRight
+                    }
 
-                            StateLayer {
-                                anchors.fill: parent
-                                radius: 14
-                                onClicked: {
-                                    let list = Array.from(GlobalConfig.services.arpcTargetWindows);
-                                    list.splice(delegateRect.index, 1);
-                                    GlobalConfig.services.arpcTargetWindows = list;
-                                    GlobalConfig.save();
-                                }
-                            }
-
-                            MaterialIcon {
-                                anchors.centerIn: parent
-                                text: "close"
-                                font: Tokens.font.icon.small
-                            }
+                    IconButton {
+                        icon: "close"
+                        type: IconButton.Text
+                        onClicked: {
+                            const list = Array.from(GlobalConfig.services.arpcTargetWindows);
+                            list.splice(targetListItem.index, 1);
+                            GlobalConfig.services.arpcTargetWindows = list;
+                            GlobalConfig.save();
                         }
                     }
                 }
@@ -256,7 +227,6 @@ PageBase {
         AutoEnableRow {
             Layout.fillWidth: true
             first: true
-            last: true
             icon: "visibility_off"
             label: Tr.tr("Ocultar um jogo da Steam aberto")
             status: Tr.tr("Selecione um jogo da Steam aberto para não divulgá-lo")
@@ -271,77 +241,54 @@ PageBase {
             }
         }
 
-        StyledRect {
-            Layout.fillWidth: true
-            Layout.preferredHeight: Math.max(100, Math.min(300, blacklistList.contentHeight + Tokens.padding.medium * 2))
-            color: Colours.layer(Colours.palette.m3surfaceContainer, 1)
-            radius: Tokens.rounding.large
+        ItemList {
+            id: blacklistList
 
-            ListView {
-                id: blacklistList
-                anchors.fill: parent
-                anchors.margins: Tokens.padding.medium
-                orientation: ListView.Vertical
-                spacing: Tokens.spacing.small
-                model: GlobalConfig.services.arpcSteamBlacklist
-                clip: true
+            showList: true
+            last: true
+            placeholderIcon: "visibility"
+            placeholderText: Tr.tr("Nenhum jogo oculto")
+            model: GlobalConfig.services.arpcSteamBlacklist
 
-                move: Transition { NumberAnimation { properties: "y"; duration: 200; easing.type: Easing.OutCubic } }
-                moveDisplaced: Transition { NumberAnimation { properties: "y"; duration: 200; easing.type: Easing.OutCubic } }
+            delegate: Item {
+                id: blacklistListItem
 
-                delegate: StyledRect {
-                    id: blacklistDelegateRect
-                    required property string modelData
-                    required property int index
+                required property string modelData
+                required property int index
 
-                    width: ListView.view.width
-                    height: 40
-                    color: Colours.layer(Colours.palette.m3surfaceContainerHigh, 2)
-                    radius: Tokens.rounding.medium
+                anchors.left: blacklistList.list.contentItem.left
+                anchors.right: blacklistList.list.contentItem.right
+                implicitHeight: blacklistListLayout.implicitHeight + Tokens.padding.medium * 2
 
-                    RowLayout {
-                        id: blacklistItemLayout
-                        anchors.fill: parent
-                        anchors.leftMargin: Tokens.padding.medium
-                        anchors.rightMargin: Tokens.padding.medium
-                        spacing: Tokens.spacing.medium
+                RowLayout {
+                    id: blacklistListLayout
 
-                        MaterialIcon {
-                            Layout.alignment: Qt.AlignVCenter
-                            text: "block"
-                            font: Tokens.font.icon.medium
-                            color: Colours.palette.m3error
-                        }
+                    anchors.fill: parent
+                    anchors.leftMargin: Tokens.padding.largeIncreased
+                    anchors.rightMargin: Tokens.padding.medium
+                    spacing: Tokens.spacing.medium
 
-                        StyledText {
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignVCenter
-                            text: Tr.tr("ID do app na Steam: %1").arg(blacklistDelegateRect.modelData)
-                            font: Tokens.font.body.small
-                            elide: Text.ElideRight
-                        }
+                    MaterialIcon {
+                        text: "block"
+                        color: Colours.palette.m3error
+                        fontStyle: Tokens.font.icon.medium
+                    }
 
-                        Item {
-                            Layout.alignment: Qt.AlignVCenter
-                            implicitWidth: 28
-                            implicitHeight: 28
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: Tr.tr("ID do app na Steam: %1").arg(blacklistListItem.modelData)
+                        font: Tokens.font.body.small
+                        elide: Text.ElideRight
+                    }
 
-                            StateLayer {
-                                anchors.fill: parent
-                                radius: 14
-                                onClicked: {
-                                    let list = Array.from(GlobalConfig.services.arpcSteamBlacklist);
-                                    list.splice(blacklistDelegateRect.index, 1);
-                                    GlobalConfig.services.arpcSteamBlacklist = list;
-                                    GlobalConfig.save();
-                                }
-                            }
-
-                            MaterialIcon {
-                                anchors.centerIn: parent
-                                text: "close"
-                                font: Tokens.font.icon.small
-                            }
+                    IconButton {
+                        icon: "close"
+                        type: IconButton.Text
+                        onClicked: {
+                            const list = Array.from(GlobalConfig.services.arpcSteamBlacklist);
+                            list.splice(blacklistListItem.index, 1);
+                            GlobalConfig.services.arpcSteamBlacklist = list;
+                            GlobalConfig.save();
                         }
                     }
                 }
@@ -354,23 +301,21 @@ PageBase {
 
         ToggleRow {
             first: true
-            last: true
             text: Tr.tr("Ativar modo manual")
             subtext: Tr.tr("Forçar este status personalizado e ignorar todos os outros apps")
             checked: GlobalConfig.services.arpcManualOverride
             onToggled: GlobalConfig.services.arpcManualOverride = checked
         }
 
-        StyledRect {
+        ConnectedRect {
             Layout.fillWidth: true
-            implicitHeight: manualContent.implicitHeight + (Tokens.padding.medium * 2)
-            color: Colours.layer(Colours.palette.m3surfaceContainer, 1)
-            radius: Tokens.rounding.large
+            implicitHeight: manualContent.implicitHeight + Tokens.padding.large * 2
+            last: true
 
             ColumnLayout {
                 id: manualContent
                 anchors.fill: parent
-                anchors.margins: Tokens.padding.medium
+                anchors.margins: Tokens.padding.large
                 spacing: Tokens.spacing.medium
 
                 StyledTextField {
@@ -410,9 +355,11 @@ PageBase {
 
                 Item {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 40
-                    
+                    implicitHeight: saveBtn.implicitHeight
+
                     IconTextButton {
+                        id: saveBtn
+
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         text: Tr.tr("Salvar status")
@@ -435,7 +382,7 @@ PageBase {
     component AutoEnableRow: PopupRow {
         id: row
 
-        readonly property int popupHeight: layout.height - y - Tokens.padding.large - Tokens.padding.extraExtraLarge
+        readonly property int popupHeight: root.flickable.height - y + root.flickable.contentY - Tokens.padding.large - Tokens.padding.extraExtraLarge
 
         signal selected(windowClass: string)
 
@@ -522,7 +469,7 @@ PageBase {
 
                                     StyledText {
                                         Layout.fillWidth: true
-                                        text: windowItem.modelData.lastIpcObject?.title ?? "Unknown"
+                                        text: windowItem.modelData.lastIpcObject?.title ?? Tr.tr("Desconhecido")
                                         font: Tokens.font.body.small
                                         elide: Text.ElideRight
                                     }

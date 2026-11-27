@@ -4,7 +4,7 @@ import Eclipse.Config
 import qs.components
 import qs.services
 
-StyledRect {
+Surface {
     id: root
 
     required property int rootHeight
@@ -18,7 +18,6 @@ StyledRect {
         return base + brief.anchors.topMargin;
     }
     radius: Tokens.rounding.extraLarge
-    color: Colours.tPalette.m3surfaceContainer
 
     Timer {
         running: true

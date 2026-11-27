@@ -271,7 +271,11 @@ Surface {
                     when: root.expanded
 
                     PropertyChanges {
-                        summary.maximumLineCount: undefined
+                        summary.text: root.modelData?.summary ?? ""
+                        summary.wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                        summary.maximumLineCount: 4
+                        summary.elide: Text.ElideRight
+                        summary.width: expandBtn.x - summary.x - root.Tokens.spacing.small
                         summary.anchors.topMargin: root.Tokens.spacing.extraSmall
                         bodyPreview.anchors.topMargin: root.Tokens.spacing.extraSmall
                         body.anchors.topMargin: root.Tokens.spacing.extraSmall

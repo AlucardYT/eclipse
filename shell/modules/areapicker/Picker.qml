@@ -8,6 +8,7 @@ import Eclipse
 import Eclipse.Config
 import Eclipse.I18n
 import qs.components
+import qs.components.controls
 import qs.components.effects
 import qs.services
 import qs.i18n
@@ -322,7 +323,7 @@ MouseArea {
         id: overlay
 
         anchors.fill: parent
-        color: Qt.tint("#000000", Qt.alpha(Colours.palette.m3primary, 0.08))
+        color: Qt.tint(Colours.palette.m3scrim, Qt.alpha(Colours.palette.m3primary, 0.08))
         opacity: 0.55
 
         layer.enabled: true
@@ -377,9 +378,12 @@ MouseArea {
 
         // tamanho da seleção
         StyledRect {
-            visible: root.hasSelection && root.mode !== "full"
-            x: Math.min(Math.max(root.rsx, 8), root.width - width - 8)
-            y: root.rsy + root.sh + 10 + height < root.height ? root.rsy + root.sh + 10 : root.rsy - height - 10
+            readonly property real gap: Tokens.spacing.small
+
+            opacity: root.hasSelection && root.mode !== "full" ? 1 : 0
+            visible: opacity > 0
+            x: Math.min(Math.max(root.rsx, gap), root.width - width - gap)
+            y: root.rsy + root.sh + gap + height < root.height ? root.rsy + root.sh + gap : root.rsy - height - gap
             implicitWidth: sizeText.implicitWidth + Tokens.padding.medium * 2
             implicitHeight: sizeText.implicitHeight + Tokens.padding.small * 2
             radius: Tokens.rounding.full
@@ -390,8 +394,14 @@ MouseArea {
 
                 anchors.centerIn: parent
                 text: `${Math.round(root.sw)} × ${Math.round(root.sh)}`
-                font.pointSize: Tokens.font.body.small.pointSize
+                font: Tokens.font.body.small
                 color: Colours.palette.m3onSurface
+            }
+
+            Behavior on opacity {
+                Anim {
+                    type: Anim.FastEffects
+                }
             }
         }
 
@@ -402,14 +412,15 @@ MouseArea {
             anchors.topMargin: Tokens.padding.large * 2
             spacing: Tokens.spacing.small
 
-            StyledRect {
+            Surface {
                 id: bar
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 implicitWidth: barRow.implicitWidth + Tokens.padding.small * 2
                 implicitHeight: barRow.implicitHeight + Tokens.padding.small * 2
                 radius: Tokens.rounding.full
-                color: Colours.palette.m3surfaceContainer
+                level: Surface.Base
+                layered: false
 
                 Elevation {
                     anchors.fill: parent
@@ -488,39 +499,25 @@ MouseArea {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: modeBtn.modelData.label
                                     color: modeBtn.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
-                                    font.pointSize: Tokens.font.body.medium.pointSize
+                                    font: Tokens.font.body.medium
                                 }
                             }
                         }
                     }
 
-                    Rectangle {
+                    StyledRect {
                         anchors.verticalCenter: parent.verticalCenter
                         implicitWidth: 1
                         implicitHeight: barRow.height * 0.55
                         color: Colours.palette.m3outlineVariant
                     }
 
-                    StyledRect {
-                        implicitWidth: implicitHeight
-                        implicitHeight: closeIcon.implicitHeight + Tokens.padding.small * 2
-                        radius: Tokens.rounding.full
-                        color: "transparent"
-
-                        StateLayer {
-                            radius: Tokens.rounding.full
-                            color: Colours.palette.m3onSurface
-                            onClicked: closeAnim.start()
-                        }
-
-                        MaterialIcon {
-                            id: closeIcon
-
-                            anchors.centerIn: parent
-                            text: "close"
-                            color: Colours.palette.m3onSurfaceVariant
-                            fontStyle: Tokens.font.icon.medium
-                        }
+                    IconButton {
+                        anchors.verticalCenter: parent.verticalCenter
+                        icon: "close"
+                        type: IconButton.Text
+                        padding: Tokens.padding.small
+                        onClicked: closeAnim.start()
                     }
                 }
             }
@@ -537,7 +534,7 @@ MouseArea {
 
                     anchors.centerIn: parent
                     color: Colours.palette.m3onSurfaceVariant
-                    font.pointSize: Tokens.font.body.small.pointSize
+                    font: Tokens.font.body.small
                     text: {
                         const tail = Tr.tr("botão direito: editar · Esc: sair");
                         if (root.mode === "window")

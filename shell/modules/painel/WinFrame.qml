@@ -156,33 +156,18 @@ Card {
             }
 
             // setinha: mostra/esconde as configurações da janela
-            StyledRect {
-                id: chevron
-
+            IconButton {
                 visible: !root.pinnedView && !!root.def.expandable
-                implicitWidth: 32
-                implicitHeight: 32
-                radius: Tokens.rounding.full
-                color: root.expanded ? Colours.palette.m3secondaryContainer : "transparent"
+                icon: "expand_more"
+                type: IconButton.Text
+                isToggle: true
+                checked: root.expanded
+                label.rotation: root.expanded ? 180 : 0
+                onClicked: PainelConfig.setWin(root.winId, { expanded: !root.expanded })
 
-                StateLayer {
-                    radius: chevron.radius
-                    color: Colours.palette.m3onSurface
-                    onClicked: PainelConfig.setWin(root.winId, { expanded: !root.expanded })
-                }
-
-                MaterialIcon {
-                    anchors.centerIn: parent
-                    anchors.verticalCenterOffset: 1
-                    text: "expand_more"
-                    rotation: root.expanded ? 180 : 0
-                    color: root.expanded ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
-                    fontStyle: Tokens.font.icon.medium
-
-                    Behavior on rotation {
-                        Anim {
-                            type: Anim.DefaultSpatial
-                        }
+                Behavior on label.rotation {
+                    Anim {
+                        type: Anim.DefaultSpatial
                     }
                 }
             }

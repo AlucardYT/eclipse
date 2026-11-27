@@ -110,7 +110,7 @@ Item {
         }
 
         Popout {
-            name: "peripheralBattery"
+            name: "peripheralbattery"
             sourceComponent: PeripheralBattery {
             }
         }

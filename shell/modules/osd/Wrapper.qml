@@ -17,7 +17,7 @@ Item {
     readonly property Brightness.Monitor monitor: Brightness.getMonitorForScreen(root.screen)
     readonly property bool shouldBeActive: screenState.osd && Config.osd.enabled && !(screenState.utilities && Config.utilities.enabled)
     property real offsetScale: shouldBeActive ? 0 : 1
-    property real sidebarOffset: sidebarOrSessionVisible ? 12 : 0
+    property real sidebarOffset: sidebarOrSessionVisible ? Tokens.spacing.medium : 0
 
     property real volume
     property bool muted
@@ -101,7 +101,6 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         anchors.left: parent.left
 
-        asynchronous: true
         active: root.shouldBeActive || root.visible
 
         sourceComponent: Content {

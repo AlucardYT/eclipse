@@ -25,7 +25,7 @@ ColumnLayout {
         StyledRect {
             implicitWidth: 10
             implicitHeight: 10
-            radius: 5
+            radius: Tokens.rounding.full
             color: Vice.ready ? Colours.palette.m3error : Vice.running ? Colours.palette.m3tertiary : Colours.palette.m3outline
         }
 

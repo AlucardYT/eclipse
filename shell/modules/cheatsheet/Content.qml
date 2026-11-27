@@ -134,72 +134,40 @@ Item {
             }
         }
 
-        Surface {
+        SearchBar {
+            id: search
+
             Layout.fillWidth: true
-            implicitHeight: 40
-            radius: Tokens.rounding.full
-            level: Surface.Highest
+            topPadding: Tokens.padding.medium
+            bottomPadding: Tokens.padding.medium
 
-            MaterialIcon {
-                id: searchIcon
+            placeholderText: Cheatsheet.currentTab === 0 ? Tr.tr("Pesquisar atalhos") : Tr.tr("Pesquisar comandos")
+            font: Tokens.font.body.medium
+            bg.color: Colours.tPalette.m3surfaceContainerHighest
+            searchIcon.fontStyle: Tokens.font.icon.medium
 
-                anchors.left: parent.left
-                anchors.leftMargin: Tokens.padding.medium
-                anchors.verticalCenter: parent.verticalCenter
-                text: "search"
-                color: Colours.palette.m3onSurfaceVariant
-                fontStyle: Tokens.font.icon.medium
+            text: Cheatsheet.query
+            onTextChanged: Cheatsheet.query = text
+
+            Keys.onEscapePressed: {
+                if (Cheatsheet.query)
+                    Cheatsheet.query = "";
+                else
+                    Cheatsheet.open = false;
             }
-
-            TextInput {
-                id: search
-
-                anchors.left: searchIcon.right
-                anchors.right: parent.right
-                anchors.leftMargin: Tokens.spacing.small
-                anchors.rightMargin: Tokens.padding.medium
-                anchors.verticalCenter: parent.verticalCenter
-                color: Colours.palette.m3onSurface
-                selectionColor: Colours.palette.m3primary
-                font: Tokens.font.body.medium
-                clip: true
-                text: Cheatsheet.query
-                onTextEdited: Cheatsheet.query = text
-
-                Keys.onEscapePressed: {
-                    if (Cheatsheet.query)
-                        Cheatsheet.query = "";
-                    else
-                        Cheatsheet.open = false;
-                }
-                Keys.onPressed: event => {
-                    if (event.modifiers & Qt.ControlModifier) {
-                        if (event.key === Qt.Key_PageDown || event.key === Qt.Key_Tab) {
-                            panel.setTab(Cheatsheet.currentTab + 1);
-                            event.accepted = true;
-                        } else if (event.key === Qt.Key_PageUp || event.key === Qt.Key_Backtab) {
-                            panel.setTab(Cheatsheet.currentTab - 1);
-                            event.accepted = true;
-                        }
-                    } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
+            Keys.onPressed: event => {
+                if (event.modifiers & Qt.ControlModifier) {
+                    if (event.key === Qt.Key_PageDown || event.key === Qt.Key_Tab) {
                         panel.setTab(Cheatsheet.currentTab + 1);
                         event.accepted = true;
+                    } else if (event.key === Qt.Key_PageUp || event.key === Qt.Key_Backtab) {
+                        panel.setTab(Cheatsheet.currentTab - 1);
+                        event.accepted = true;
                     }
+                } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
+                    panel.setTab(Cheatsheet.currentTab + 1);
+                    event.accepted = true;
                 }
-
-                StyledText {
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: !search.text
-                    text: Cheatsheet.currentTab === 0 ? Tr.tr("Pesquisar atalhos") : Tr.tr("Pesquisar comandos")
-                    color: Colours.palette.m3onSurfaceVariant
-                    font: Tokens.font.body.medium
-                }
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.IBeamCursor
-                onClicked: search.forceActiveFocus()
             }
         }
 
@@ -270,10 +238,17 @@ Item {
 
         StyledText {
             anchors.centerIn: parent
-            visible: Cheatsheet.currentTab === 0 ? Cheatsheet.shownCategories.length === 0 : Cheatsheet.shownCommands.length === 0
+            opacity: (Cheatsheet.currentTab === 0 ? Cheatsheet.shownCategories.length === 0 : Cheatsheet.shownCommands.length === 0) ? 1 : 0
+            visible: opacity > 0
             text: Cheatsheet.query ? Tr.tr("Nada encontrado") : Tr.tr("Nenhum atalho com descrição")
             color: Colours.palette.m3outline
             font: Tokens.font.body.medium
+
+            Behavior on opacity {
+                Anim {
+                    type: Anim.DefaultEffects
+                }
+            }
         }
     }
 
@@ -310,6 +285,9 @@ Item {
 
         scale: fitScale
         transformOrigin: Item.TopLeft
+        layer.enabled: fitScale < 1
+        layer.smooth: true
+        layer.mipmap: true
 
         function queueLayout(): void {
             Qt.callLater(relayout);
@@ -435,7 +413,7 @@ Item {
                     Row {
                         id: keys
 
-                        spacing: 3
+                        spacing: Tokens.spacing.extraSmall
                         onImplicitWidthChanged: card.keysWidth = Math.max(card.keysWidth, implicitWidth)
 
                         Repeater {
@@ -517,13 +495,13 @@ Item {
             anchors.right: copyIcon.left
             anchors.verticalCenter: parent.verticalCenter
             anchors.rightMargin: Tokens.spacing.medium
-            spacing: 3
+            spacing: Tokens.spacing.extraSmall
 
             StyledRect {
                 id: cmdPill
 
                 implicitWidth: cmdText.implicitWidth + Tokens.padding.small * 2
-                implicitHeight: cmdText.implicitHeight + 6
+                implicitHeight: cmdText.implicitHeight + Tokens.padding.extraSmall * 2
                 radius: Tokens.rounding.small
                 color: Colours.palette.m3surfaceContainerHighest
 
@@ -540,7 +518,7 @@ Item {
             StyledText {
                 id: descText
 
-                leftPadding: 2
+                leftPadding: Tokens.spacing.extraSmall / 2
                 text: item.modelData.desc
                 color: Colours.palette.m3outline
                 font: Tokens.font.body.small

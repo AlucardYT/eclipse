@@ -25,37 +25,34 @@ StyledRect {
     readonly property int cellSpacing: Tokens.spacing.small
     readonly property var displayDays: weekDays.length > 0 ? weekDays : [
         {
-            color: Colours.layer(Colours.palette.m3outlineVariant, 2)
+            color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
         },
         {
-            color: Colours.layer(Colours.palette.m3outlineVariant, 2)
+            color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
         },
         {
-            color: Colours.layer(Colours.palette.m3outlineVariant, 2)
+            color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
         },
         {
-            color: Colours.layer(Colours.palette.m3outlineVariant, 2)
+            color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
         },
         {
-            color: Colours.layer(Colours.palette.m3outlineVariant, 2)
+            color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
         },
         {
-            color: Colours.layer(Colours.palette.m3outlineVariant, 2)
+            color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
         },
         {
-            color: root.lastError.length > 0 ? Colours.palette.m3error : Colours.layer(Colours.palette.m3outlineVariant, 2)
+            color: root.lastError.length > 0 ? Colours.palette.m3error : Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
         }
     ]
 
     function cellColour(item: var): color {
         const level = item?.level ?? 0;
-        if (Config.bar.github.recolourIcons ?? false) {
-            if (level === 0)
-                return Colours.layer(Colours.palette.m3outlineVariant, 2);
-            return Qt.alpha(Colours.palette.m3secondary, [0.0, 0.4, 0.55, 0.75, 1.0][level] ?? 1.0);
-        }
-        const palette = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"];
-        return palette[level] ?? "#2f2f2f";
+        if (level === 0)
+            return Colours.layer(Colours.palette.m3surfaceContainerHighest, 2);
+        const accent = (Config.bar.github.recolourIcons ?? false) ? Colours.palette.m3secondary : Colours.palette.m3primary;
+        return Qt.alpha(accent, [0.0, 0.35, 0.55, 0.75, 1.0][level] ?? 1.0);
     }
     function redact(value: string): string {
         return (value || "").replace(/bearer\s+[A-Za-z0-9_\-.]+/gi, "bearer [redacted]");
@@ -105,8 +102,7 @@ StyledRect {
             id: text
             verticalAlignment: StyledText.AlignVCenter
             text: root.total
-            font.pointSize: Appearance.font.size.smaller
-            font.family: Appearance.font.family.mono
+            font: Tokens.font.mono.small
             color: root.colour
         }
         */

@@ -11,9 +11,12 @@ Item {
     implicitWidth: Math.round(Tokens.font.body.large.pointSize * 1.2)
     implicitHeight: Math.round(Tokens.font.body.large.pointSize * 1.2)
 
-    MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
+    StateLayer {
+        anchors.fill: undefined
+        anchors.centerIn: parent
+        implicitWidth: implicitHeight
+        implicitHeight: Math.round(Tokens.font.body.large.pointSize * 1.6) + Tokens.padding.small
+        radius: Tokens.rounding.full
         onClicked: {
             const screenState = ShellState.forActive();
             screenState.launcher = !screenState.launcher;

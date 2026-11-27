@@ -9,144 +9,83 @@ import qs.i18n
 Item {
     id: root
 
-    implicitWidth: parent.width
-    implicitHeight: 48
+    component Hint: Row {
+        id: hint
 
-    Row {
-        anchors.centerIn: parent
+        property string icon
+        property string key
+        property string label
+
+        spacing: icon ? Tokens.spacing.small : Tokens.spacing.extraSmall
+
+        MaterialIcon {
+            visible: hint.icon !== ""
+            text: hint.icon
+            fontStyle: Tokens.font.icon.medium
+            color: Colours.palette.m3onSurfaceVariant
+            anchors.verticalCenter: parent.verticalCenter
+        }
+
+        KeyHint {
+            visible: hint.key !== ""
+            text: hint.key
+            anchors.verticalCenter: parent.verticalCenter
+        }
+
+        StyledText {
+            text: hint.label
+            font: Tokens.font.label.medium
+            color: Colours.palette.m3onSurfaceVariant
+            anchors.verticalCenter: parent.verticalCenter
+        }
+    }
+
+    implicitWidth: parent.width
+    implicitHeight: flow.implicitHeight + Tokens.padding.small * 2
+
+    Flow {
+        id: flow
+
+        readonly property real singleLineWidth: {
+            let w = 0;
+            let n = 0;
+            for (const child of children) {
+                if (child.visible && child.implicitWidth > 0) {
+                    w += child.implicitWidth;
+                    n++;
+                }
+            }
+            return w + spacing * Math.max(0, n - 1);
+        }
+
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(singleLineWidth, root.width - Tokens.padding.large * 2)
         spacing: Tokens.spacing.large
 
-        // 1. Navigate
-        Row {
-            spacing: Tokens.spacing.small
-            anchors.verticalCenter: parent.verticalCenter
-
-            MaterialIcon {
-                text: "open_with"
-                fontStyle: Tokens.font.icon.medium
-                color: Colours.palette.m3onSurfaceVariant
-                anchors.verticalCenter: parent.verticalCenter
-            }
-
-            StyledText {
-                text: Tr.tr("Navegar")
-                font.pixelSize: 12
-                color: Colours.palette.m3onSurfaceVariant
-                anchors.verticalCenter: parent.verticalCenter
-            }
+        Hint {
+            icon: "open_with"
+            label: Tr.tr("Navegar")
         }
 
-        // 2. Enter: Switch
-        Row {
-            spacing: Tokens.spacing.extraSmall
-            anchors.verticalCenter: parent.verticalCenter
-
-            StyledRect {
-                implicitWidth: enterText.implicitWidth + 14
-                implicitHeight: 22
-                radius: Tokens.rounding.small
-                color: Colours.palette.m3surfaceContainerHigh
-                border.width: 1
-                border.color: Colours.palette.m3outlineVariant
-
-                StyledText {
-                    id: enterText
-                    anchors.centerIn: parent
-                    text: Tr.tr("Enter")
-                    font.pixelSize: 10
-                    font.weight: Font.Bold
-                    color: Colours.palette.m3primary
-                }
-            }
-
-            StyledText {
-                text: Tr.tr("Ir para a área de trabalho")
-                font.pixelSize: 12
-                color: Colours.palette.m3onSurfaceVariant
-                anchors.verticalCenter: parent.verticalCenter
-            }
+        Hint {
+            key: Tr.tr("Enter")
+            label: Tr.tr("Ir para a área de trabalho")
         }
 
-        // 3. Drag Move
-        Row {
-            spacing: Tokens.spacing.extraSmall
-            anchors.verticalCenter: parent.verticalCenter
-
-            StyledRect {
-                implicitWidth: dragKeyText.implicitWidth + 14
-                implicitHeight: 22
-                radius: Tokens.rounding.small
-                color: Colours.palette.m3surfaceContainerHigh
-                border.width: 1
-                border.color: Colours.palette.m3outlineVariant
-
-                StyledText {
-                    id: dragKeyText
-                    anchors.centerIn: parent
-                    text: Tr.tr("Arrastar")
-                    font.pixelSize: 10
-                    font.weight: Font.Bold
-                    color: Colours.palette.m3primary
-                }
-            }
-
-            StyledText {
-                text: Tr.tr("Mover janela")
-                font.pixelSize: 12
-                color: Colours.palette.m3onSurfaceVariant
-                anchors.verticalCenter: parent.verticalCenter
-            }
+        Hint {
+            key: Tr.tr("Arrastar")
+            label: Tr.tr("Mover janela")
         }
 
-        // 4. Middle Click: Close
-        Row {
-            spacing: Tokens.spacing.extraSmall
-            anchors.verticalCenter: parent.verticalCenter
-
-            StyledRect {
-                implicitWidth: midKeyText.implicitWidth + 14
-                implicitHeight: 22
-                radius: Tokens.rounding.small
-                color: Colours.palette.m3surfaceContainerHigh
-                border.width: 1
-                border.color: Colours.palette.m3outlineVariant
-
-                StyledText {
-                    id: midKeyText
-                    anchors.centerIn: parent
-                    text: Tr.tr("Clique do meio")
-                    font.pixelSize: 10
-                    font.weight: Font.Bold
-                    color: Colours.palette.m3primary
-                }
-            }
-
-            StyledText {
-                text: Tr.tr("Fechar janela")
-                font.pixelSize: 12
-                color: Colours.palette.m3onSurfaceVariant
-                anchors.verticalCenter: parent.verticalCenter
-            }
+        Hint {
+            key: Tr.tr("Clique do meio")
+            label: Tr.tr("Fechar janela")
         }
 
-        // 5. 4-Finger Touchpad Gesture
-        Row {
-            spacing: Tokens.spacing.small
-            anchors.verticalCenter: parent.verticalCenter
-
-            MaterialIcon {
-                text: "touch_app"
-                fontStyle: Tokens.font.icon.medium
-                color: Colours.palette.m3onSurfaceVariant
-                anchors.verticalCenter: parent.verticalCenter
-            }
-
-            StyledText {
-                text: Tr.tr("Gesto com 4 dedos")
-                font.pixelSize: 12
-                color: Colours.palette.m3onSurfaceVariant
-                anchors.verticalCenter: parent.verticalCenter
-            }
+        Hint {
+            icon: "touch_app"
+            label: Tr.tr("Gesto com 4 dedos")
         }
     }
 }

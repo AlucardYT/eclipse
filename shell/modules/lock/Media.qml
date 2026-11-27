@@ -10,14 +10,13 @@ import qs.components.images
 import qs.services
 import qs.i18n
 
-StyledClippingRect {
+SurfaceClip {
     id: root
 
     required property var lock
 
     implicitHeight: layout.implicitHeight + layout.anchors.margins * 2
     radius: Tokens.rounding.extraLarge
-    color: Colours.tPalette.m3surfaceContainer
 
     FadeImage {
         anchors.fill: parent

@@ -19,22 +19,18 @@ ColumnLayout {
     property string username: BarComponents.GithubStore.username || ""
     property string lastError: BarComponents.GithubStore.lastError || ""
 
-    width: 300
-    spacing: Tokens.spacing.small
+    implicitWidth: Tokens.sizes.bar.networkWidth
+    spacing: Tokens.spacing.medium
 
-    StyledText {
-        Layout.topMargin: Tokens.padding.medium
-        Layout.leftMargin: Tokens.padding.small
+    PopoutHeader {
         text: Tr.tr("GitHub")
-        font.weight: 500
     }
 
-    StyledRect {
+    Surface {
         Layout.fillWidth: true
         implicitWidth: cardLayout.implicitWidth + Tokens.padding.medium * 2
         implicitHeight: cardLayout.implicitHeight + Tokens.padding.medium * 2
         radius: Tokens.rounding.medium
-        color: Services.Colours.tPalette.m3surfaceContainer
         clip: true
 
         ColumnLayout {

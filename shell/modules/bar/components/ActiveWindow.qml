@@ -95,7 +95,7 @@ StyledRect {
         id: metrics
 
         text: root.windowTitle
-        font: root.Tokens.font.body.builders.small.letterSpacing(1.4).build()
+        font: root.Tokens.font.body.small
         elide: Qt.ElideRight
         elideWidth: root.maxSize - (bar.isHorizontal ? icon.implicitWidth : icon.implicitHeight) - root.Tokens.spacing.small - root.pad * 2 // TextMetrics não tem tela: Tokens dele avisava a cada título novo
 
@@ -146,8 +146,7 @@ StyledRect {
 
             anchors.centerIn: parent
 
-            font.pointSize: metrics.font.pointSize
-            font.family: metrics.font.family
+            font: metrics.font
             color: root.colour
 
             rotation: bar.isHorizontal ? 0 : (root.Config.bar.activeWindow.inverted ? 270 : 90)

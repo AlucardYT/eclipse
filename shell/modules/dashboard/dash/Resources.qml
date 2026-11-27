@@ -68,7 +68,7 @@ Item {
         MaterialIcon {
             anchors.centerIn: parent
             text: res.icon
-            font: Tokens.font.icon.large
+            fontStyle: Tokens.font.icon.large
             color: res.fgColour
         }
     }

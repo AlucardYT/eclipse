@@ -12,6 +12,7 @@ Item {
     id: root
 
     required property color colour
+    property font iconFont: Tokens.font.icon.medium
 
     readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
 
@@ -50,6 +51,8 @@ Item {
                 return "bluetooth";
             }
             color: root.colour
+            fontStyle: root.iconFont
+            fill: 1
         }
 
         // Connected bluetooth devices
@@ -66,6 +69,7 @@ Item {
                 animate: true
                 text: Icons.getBluetoothIcon(modelData?.icon)
                 color: root.colour
+                fontStyle: root.iconFont
                 fill: 1
 
                 SequentialAnimation on opacity {

@@ -118,17 +118,17 @@ Item {
                 interactive: false
 
                 add: Transition {
-                    NumberAnimation { property: "scale"; from: 0; to: 1; duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutBack }
+                    Anim { property: "scale"; from: 0; to: 1; type: Anim.FastSpatial }
                 }
                 remove: Transition {
-                    NumberAnimation { property: "scale"; from: 1; to: 0; duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.InBack }
+                    Anim { property: "scale"; from: 1; to: 0; type: Anim.FastSpatial }
                 }
 
                 move: Transition {
-                    NumberAnimation { properties: "x,y"; duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic }
+                    Anim { properties: "x,y"; type: Anim.FastSpatial }
                 }
                 moveDisplaced: Transition {
-                    NumberAnimation { properties: "x,y"; duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic }
+                    Anim { properties: "x,y"; type: Anim.FastSpatial }
                 }
                 
                 model: DelegateModel {
@@ -185,14 +185,24 @@ Item {
                     Drag.hotSpot.x: width / 2
                     Drag.hotSpot.y: height / 2
 
+                    StyledRect {
+                        anchors.fill: parent
+                        radius: Tokens.rounding.medium
+                        color: Colours.palette.m3secondaryContainer
+                        opacity: delegateItem.isActive ? 1 : 0
+
+                        Behavior on opacity {
+                            Anim {
+                                type: Anim.DefaultEffects
+                            }
+                        }
+                    }
+
                     StateLayer {
                         id: stateLayer
 
                         anchors.fill: parent
                         radius: Tokens.rounding.medium
-
-                        color: delegateItem.isActive ? Colours.palette.m3onSurface : "transparent"
-                        opacity: delegateItem.isActive ? 0.1 : 0
 
                         acceptedButtons: Qt.NoButton
 
@@ -317,8 +327,8 @@ Item {
                         SequentialAnimation {
                             id: bounceAnim
 
-                            NumberAnimation { target: delegateItem; property: "scale"; to: 0.7; duration: 100 * Sunrice.motion.spatialScale; easing.type: Easing.OutQuad }
-                            NumberAnimation { target: delegateItem; property: "scale"; to: 1.0; duration: 400 * Sunrice.motion.spatialScale; easing.type: Easing.OutElastic }
+                            Anim { target: delegateItem; property: "scale"; to: 0.7; type: Anim.FastSpatial }
+                            Anim { target: delegateItem; property: "scale"; to: 1.0; type: Anim.DefaultSpatial }
                         }
                     }
 
@@ -344,22 +354,22 @@ Item {
                         anchors.bottom: parent.bottom
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.bottomMargin: 0
-                        spacing: 2
+                        spacing: Tokens.padding.extraSmall / 2
                         orientation: ListView.Horizontal
                         interactive: false
                         
-                        height: 2
+                        height: Tokens.padding.extraSmall / 2
                         width: contentWidth
                         
                         remove: Transition {
-                            NumberAnimation { property: "scale"; from: 1; to: 0; duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.InBack }
-                            NumberAnimation { property: "y"; from: 0; to: -15; duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.InBack }
+                            Anim { property: "scale"; from: 1; to: 0; type: Anim.FastSpatial }
+                            Anim { property: "y"; from: 0; to: -15; type: Anim.FastSpatial }
                         }
                         addDisplaced: Transition {
-                            NumberAnimation { properties: "x,y"; duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic }
+                            Anim { properties: "x,y"; type: Anim.FastSpatial }
                         }
                         removeDisplaced: Transition {
-                            NumberAnimation { properties: "x,y"; duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic }
+                            Anim { properties: "x,y"; type: Anim.FastSpatial }
                         }
                         
                         model: {
@@ -367,15 +377,12 @@ Item {
                             return Math.min(2, modelData?.toplevels.length);
                         }
                         
-                        delegate: Rectangle {
+                        delegate: StyledRect {
                             required property int index
 
-                            width: (index === 0 && delegateItem.isActive) ? 16 : 2
-    
-                                height: 2
-    
-                                radius: 1
-    
+                                width: (index === 0 && delegateItem.isActive) ? Tokens.spacing.large : Tokens.padding.extraSmall / 2
+                                height: Tokens.padding.extraSmall / 2
+                                radius: Tokens.rounding.full
                                 color: delegateItem.isActive ? Colours.palette.m3primary : Colours.palette.m3onSurface
     
                                 scale: 0
@@ -385,11 +392,11 @@ Item {
                                     y = 0;
                                 }
 
-                                Behavior on width { NumberAnimation { duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
-                                Behavior on height { NumberAnimation { duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
-                                Behavior on color { ColorAnimation { duration: 250 * Sunrice.motion.effectsScale } }
-                                Behavior on scale { NumberAnimation { duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutBack } }
-                                Behavior on y { NumberAnimation { duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutBack } }
+                                Behavior on width { Anim { type: Anim.FastSpatial } }
+                                Behavior on height { Anim { type: Anim.FastSpatial } }
+                                Behavior on color { CAnim {} }
+                                Behavior on scale { Anim { type: Anim.FastSpatial } }
+                                Behavior on y { Anim { type: Anim.FastSpatial } }
                             }
                         }
                 }

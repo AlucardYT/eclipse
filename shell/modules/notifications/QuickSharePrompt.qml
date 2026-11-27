@@ -11,8 +11,8 @@ import qs.i18n
 Surface {
     id: root
 
-    property string deviceName: "Unknown Device"
-    property string fileName: "unknown_file.txt"
+    property string deviceName: ""
+    property string fileName: ""
     property string fileSize: "0 B"
     property bool active: false
 

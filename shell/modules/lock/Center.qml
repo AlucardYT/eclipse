@@ -16,112 +16,122 @@ Item {
     readonly property real centerScale: Math.min(1, root.lockHeight / 1440)
     readonly property int centerWidth: Tokens.sizes.lock.centerWidth * centerScale
 
-    Layout.preferredWidth: isPortrait ? portraitLayout.implicitWidth : centerWidth
+    Layout.preferredWidth: isPortrait ? implicitWidth : centerWidth
     Layout.fillWidth: false
     Layout.fillHeight: true
 
-    implicitWidth: isPortrait ? portraitLayout.implicitWidth : landscapeLayout.implicitWidth
-    implicitHeight: isPortrait ? portraitLayout.implicitHeight : landscapeLayout.implicitHeight
+    implicitWidth: layoutLoader.item?.implicitWidth ?? 0
+    implicitHeight: layoutLoader.item?.implicitHeight ?? 0
 
-    ColumnLayout {
-        id: landscapeLayout
+    Loader {
+        id: layoutLoader
+
         anchors.fill: parent
-        visible: !root.isPortrait
-        spacing: Tokens.spacing.largeIncreased
-
-        Clock {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: Tokens.padding.large
-            centerScale: root.centerScale
-        }
-
-        StyledText {
-            Layout.alignment: Qt.AlignHCenter
-            text: Time.format(Tr.trCtx("dddd • d MMM", "date format")).toUpperCase()
-            color: Colours.palette.m3onSurface
-            font: Tokens.font.title.builders.medium.weight(Font.DemiBold).build()
-        }
-
-        ProfilePic {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: Tokens.spacing.extraExtraLarge * root.centerScale
-            Layout.bottomMargin: Tokens.spacing.extraLarge * root.centerScale
-            centerWidth: root.centerWidth
-        }
-
-        PasswordInput {
-            Layout.alignment: Qt.AlignHCenter
-            centerScale: Math.max(0.8, root.centerScale)
-            centerWidth: root.centerWidth
-            lock: root.lock
-        }
-
-        StateMessage {
-            Layout.fillWidth: true
-            pam: root.lock.pam
-        }
+        focus: true
+        sourceComponent: root.isPortrait ? portraitComp : landscapeComp
     }
 
-    Item {
-        id: portraitLayout
-        anchors.fill: parent
-        visible: root.isPortrait
-        implicitWidth: grid.implicitWidth
-        implicitHeight: grid.implicitHeight
+    Component {
+        id: landscapeComp
 
-        GridLayout {
-            id: grid
-            anchors.centerIn: parent
-            columns: 2
-            columnSpacing: Tokens.spacing.largeIncreased * 3
-            rowSpacing: Tokens.spacing.largeIncreased
+        ColumnLayout {
+            spacing: Tokens.spacing.largeIncreased
+
+            Clock {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: Tokens.padding.large
+                centerScale: root.centerScale
+            }
+
+            StyledText {
+                Layout.alignment: Qt.AlignHCenter
+                text: Time.format(Tr.trCtx("dddd • d MMM", "date format")).toUpperCase()
+                color: Colours.palette.m3onSurface
+                font: Tokens.font.title.builders.medium.weight(Font.DemiBold).build()
+            }
 
             ProfilePic {
-                id: pPic
                 Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: Tokens.spacing.extraExtraLarge * root.centerScale
                 Layout.bottomMargin: Tokens.spacing.extraLarge * root.centerScale
                 centerWidth: root.centerWidth
             }
 
-            ColumnLayout {
-                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                spacing: Tokens.spacing.largeIncreased
-
-                Clock {
-                    Layout.alignment: Qt.AlignHCenter
-                    centerScale: root.centerScale
-                }
-
-                StyledText {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: Time.format(Tr.trCtx("dddd • d MMM", "date format")).toUpperCase()
-                    color: Colours.palette.m3onSurface
-                    font: Tokens.font.title.builders.medium.weight(Font.DemiBold).build()
-                }
-            }
-
-            Item {
+            PasswordInput {
                 Layout.alignment: Qt.AlignHCenter
-                implicitWidth: pPic.width
-                implicitHeight: pInput.implicitHeight
-
-                PasswordInput {
-                    id: pInput
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    centerScale: Math.max(0.8, root.centerScale)
-                    centerWidth: root.centerWidth
-                    lock: root.lock
-                }
-            }
-
-            Item {
-                Layout.fillWidth: true
+                centerScale: Math.max(0.8, root.centerScale)
+                centerWidth: root.centerWidth
+                lock: root.lock
             }
 
             StateMessage {
-                Layout.columnSpan: 2
                 Layout.fillWidth: true
                 pam: root.lock.pam
+            }
+        }
+    }
+
+    Component {
+        id: portraitComp
+
+        Item {
+            implicitWidth: grid.implicitWidth
+            implicitHeight: grid.implicitHeight
+
+            GridLayout {
+                id: grid
+                anchors.centerIn: parent
+                columns: 2
+                columnSpacing: Tokens.spacing.largeIncreased * 3
+                rowSpacing: Tokens.spacing.largeIncreased
+
+                ProfilePic {
+                    id: pPic
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.bottomMargin: Tokens.spacing.extraLarge * root.centerScale
+                    centerWidth: root.centerWidth
+                }
+
+                ColumnLayout {
+                    Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                    spacing: Tokens.spacing.largeIncreased
+
+                    Clock {
+                        Layout.alignment: Qt.AlignHCenter
+                        centerScale: root.centerScale
+                    }
+
+                    StyledText {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: Time.format(Tr.trCtx("dddd • d MMM", "date format")).toUpperCase()
+                        color: Colours.palette.m3onSurface
+                        font: Tokens.font.title.builders.medium.weight(Font.DemiBold).build()
+                    }
+                }
+
+                Item {
+                    Layout.alignment: Qt.AlignHCenter
+                    implicitWidth: pPic.width
+                    implicitHeight: pInput.implicitHeight
+
+                    PasswordInput {
+                        id: pInput
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        centerScale: Math.max(0.8, root.centerScale)
+                        centerWidth: root.centerWidth
+                        lock: root.lock
+                    }
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
+
+                StateMessage {
+                    Layout.columnSpan: 2
+                    Layout.fillWidth: true
+                    pam: root.lock.pam
+                }
             }
         }
     }

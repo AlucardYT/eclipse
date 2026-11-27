@@ -59,43 +59,9 @@ Item {
                 } else if (code === 4) {
                     styles.push("text-decoration: underline;");
                 } else if (code >= 30 && code <= 37) {
-                    const colors = {
-                        30: "#1e1e2e" // Dark / Black
-                        ,
-                        31: "#f38ba8" // Red
-                        ,
-                        32: "#a6e3a1" // Green
-                        ,
-                        33: "#f9e2af" // Yellow
-                        ,
-                        34: "#89b4fa" // Blue
-                        ,
-                        35: "#cba6f7" // Magenta
-                        ,
-                        36: "#89dceb" // Cyan
-                        ,
-                        37: "#cdd6f4"  // White
-                    };
-                    styles.push("color: " + (colors[code] || "#cdd6f4") + ";");
+                    styles.push("color: " + Colours.palette[`term${code - 30}`] + ";");
                 } else if (code >= 90 && code <= 97) {
-                    const colors = {
-                        90: "#585b70" // Bright Black (Gray)
-                        ,
-                        91: "#f38ba8" // Bright Red
-                        ,
-                        92: "#a6e3a1" // Bright Green
-                        ,
-                        93: "#f9e2af" // Bright Yellow
-                        ,
-                        94: "#89b4fa" // Bright Blue
-                        ,
-                        95: "#cba6f7" // Bright Magenta
-                        ,
-                        96: "#89dceb" // Bright Cyan
-                        ,
-                        97: "#cdd6f4"  // Bright White
-                    };
-                    styles.push("color: " + (colors[code] || "#cdd6f4") + ";");
+                    styles.push("color: " + Colours.palette[`term${code - 82}`] + ";");
                 }
             }
 
@@ -430,20 +396,18 @@ Item {
                     textFormat: TextEdit.RichText
                     wrapMode: TextEdit.Wrap
                     font: Tokens.font.mono.small
-                    color: "#eceff4" // Nord Snow Storm (Bright off-white for perfect readability)
+                    color: Colours.palette.m3onSurface
                 }
             }
 
-            // Input area - Switched to a standard Rectangle with Colours.palette.m3surfaceContainer and correct rounding
-            Rectangle {
+            StyledRect {
                 id: inputBoxRect
 
                 Layout.fillWidth: true
                 Layout.preferredHeight: 36
 
-                radius: Tokens.rounding.medium // Corrected to match standard dashboard input fields
-                color: Colours.palette.m3surfaceContainer // Solid standard surfaceContainer background
-                border.width: 0 // Removed outline border completely
+                radius: Tokens.rounding.full
+                color: Colours.tPalette.m3surfaceContainer
 
                 RowLayout {
                     id: inputRow
@@ -456,7 +420,7 @@ Item {
                     StyledText {
                         text: root.prompt + " ❯"
                         font: Tokens.font.mono.small
-                        color: "#a6e3a1" // Vibrant, bright Catppuccin Green for excellent contrast
+                        color: Colours.palette.m3primary
                     }
 
                     // Text fields container to overlay ghost autocomplete text behind typing text
@@ -464,7 +428,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
 
-                        Text {
+                        StyledText {
                             id: ghostText
 
                             anchors.fill: parent

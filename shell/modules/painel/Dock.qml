@@ -76,10 +76,10 @@ Card {
                     visible: !!btn.modelData.soon
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    anchors.margins: 4
-                    implicitWidth: 6
-                    implicitHeight: 6
-                    radius: 3
+                    anchors.margins: Tokens.spacing.extraSmall
+                    implicitWidth: Tokens.spacing.small * 0.75
+                    implicitHeight: Tokens.spacing.small * 0.75
+                    radius: Tokens.rounding.full
                     color: Colours.palette.m3tertiary
                 }
             }
@@ -90,15 +90,38 @@ Card {
     StyledRect {
         id: tip
 
-        readonly property real targetX: root.hoverItem ? row.x + root.hoverItem.x + root.hoverItem.width / 2 - width / 2 : 0
+        property var shownTile
+        property Item shownItem
+        readonly property real targetX: shownItem ? row.x + shownItem.x + shownItem.width / 2 - width / 2 : 0
 
-        visible: !!root.hoverTile
+        opacity: root.hoverTile ? 1 : 0
+        visible: opacity > 0
         x: Math.max(0, Math.min(root.width - width, targetX))
         y: -height - Tokens.spacing.small
         implicitWidth: tipCol.implicitWidth + Tokens.padding.large * 2
         implicitHeight: tipCol.implicitHeight + Tokens.padding.small * 2
         radius: Tokens.rounding.medium
         color: Colours.palette.m3inverseSurface
+
+        Connections {
+            target: root
+
+            function onHoverTileChanged(): void {
+                if (root.hoverTile)
+                    tip.shownTile = root.hoverTile;
+            }
+
+            function onHoverItemChanged(): void {
+                if (root.hoverItem)
+                    tip.shownItem = root.hoverItem;
+            }
+        }
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.FastEffects
+            }
+        }
 
         ColumnLayout {
             id: tipCol
@@ -108,14 +131,14 @@ Card {
 
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
-                text: (root.hoverTile?.label ?? "") + (root.hoverTile?.soon ? " · " + Tr.tr("em breve") : "")
+                text: (tip.shownTile?.label ?? "") + (tip.shownTile?.soon ? " · " + Tr.tr("em breve") : "")
                 color: Colours.palette.m3inverseOnSurface
                 font: Tokens.font.label.large
             }
 
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
-                text: root.hoverTile ? root.subtitle(root.hoverTile.id) : ""
+                text: tip.shownTile ? root.subtitle(tip.shownTile.id) : ""
                 color: Qt.alpha(Colours.palette.m3inverseOnSurface, 0.75)
                 font: Tokens.font.label.small
             }

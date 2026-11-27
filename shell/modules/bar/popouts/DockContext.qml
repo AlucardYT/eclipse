@@ -29,8 +29,7 @@ ColumnLayout {
         return false;
     }
 
-    width: 200
-    implicitWidth: 200
+    implicitWidth: Tokens.sizes.bar.batteryWidth
     spacing: Tokens.spacing.medium
 
     Surface {
@@ -49,89 +48,47 @@ ColumnLayout {
             anchors.margins: Tokens.padding.medium
             spacing: Tokens.spacing.small
 
-            // Pin/Unpin action
-            StyledRect {
-                id: pinItem
+            ActionItem {
+                icon: root.isPinned ? "keep_off" : "keep"
+                text: root.isPinned ? Tr.tr("Desafixar do dock") : Tr.tr("Fixar no dock")
 
-                Layout.fillWidth: true
-                implicitHeight: pinLabel.implicitHeight
-
-                radius: Tokens.rounding.full
-                color: "transparent"
-
-                StateLayer {
-                    anchors.margins: -Tokens.padding.medium / 2
-                    anchors.leftMargin: -Tokens.padding.medium
-                    anchors.rightMargin: -Tokens.padding.medium
-
-                    radius: pinItem.radius
-
-                    onClicked: {
-                        if (isPinned) {
-                            const current = GlobalConfig.launcher.favouriteApps ? [...GlobalConfig.launcher.favouriteApps] : [];
-                            let index = current.indexOf(model.id);
-                            if (index === -1 && model.entry)
-                                index = current.indexOf(model.entry.id);
-                            if (index !== -1) {
-                                current.splice(index, 1);
-                                GlobalConfig.launcher.favouriteApps = current;
-                            }
-                        } else {
-                            const current = GlobalConfig.launcher.favouriteApps ? [...GlobalConfig.launcher.favouriteApps] : [];
-                            const idToPin = model.entry ? model.entry.id : model.id;
-                            if (!current.includes(idToPin)) {
-                                current.push(idToPin);
-                                GlobalConfig.launcher.favouriteApps = current;
-                            }
+                onClicked: {
+                    if (root.isPinned) {
+                        const current = GlobalConfig.launcher.favouriteApps ? [...GlobalConfig.launcher.favouriteApps] : [];
+                        let index = current.indexOf(root.model.id);
+                        if (index === -1 && root.model.entry)
+                            index = current.indexOf(root.model.entry.id);
+                        if (index !== -1) {
+                            current.splice(index, 1);
+                            GlobalConfig.launcher.favouriteApps = current;
                         }
-                        root.popouts.hasCurrent = false;
+                    } else {
+                        const current = GlobalConfig.launcher.favouriteApps ? [...GlobalConfig.launcher.favouriteApps] : [];
+                        const idToPin = root.model.entry ? root.model.entry.id : root.model.id;
+                        if (!current.includes(idToPin)) {
+                            current.push(idToPin);
+                            GlobalConfig.launcher.favouriteApps = current;
+                        }
                     }
-                }
-
-                StyledText {
-                    id: pinLabel
-
-                    anchors.left: parent.left
-                    text: isPinned ? Tr.tr("Desafixar do dock") : Tr.tr("Fixar no dock")
+                    root.popouts.hasCurrent = false;
                 }
             }
 
-            // New window action
-            StyledRect {
-                id: newWinItem
+            ActionItem {
+                icon: "open_in_new"
+                text: Tr.tr("Abrir nova janela")
 
-                Layout.fillWidth: true
-                implicitHeight: newWinLabel.implicitHeight
-
-                radius: Tokens.rounding.full
-                color: "transparent"
-
-                StateLayer {
-                    anchors.margins: -Tokens.padding.medium / 2
-                    anchors.leftMargin: -Tokens.padding.medium
-                    anchors.rightMargin: -Tokens.padding.medium
-
-                    radius: newWinItem.radius
-
-                    onClicked: {
-                        if (model.entry) {
-                            const subCmd = model.entry.runInTerminal
-                                ? [...GlobalConfig.general.apps.terminal, `${Quickshell.shellDir}/assets/wrap_term_launch.sh`, ...model.entry.command]
-                                : model.entry.command;
-                            Quickshell.execDetached({
-                                command: subCmd,
-                                workingDirectory: model.entry.workingDirectory
-                            });
-                        }
-                        root.popouts.hasCurrent = false;
+                onClicked: {
+                    if (root.model.entry) {
+                        const subCmd = root.model.entry.runInTerminal
+                            ? [...GlobalConfig.general.apps.terminal, `${Quickshell.shellDir}/assets/wrap_term_launch.sh`, ...model.entry.command]
+                            : root.model.entry.command;
+                        Quickshell.execDetached({
+                            command: subCmd,
+                            workingDirectory: root.model.entry.workingDirectory
+                        });
                     }
-                }
-
-                StyledText {
-                    id: newWinLabel
-
-                    anchors.left: parent.left
-                    text: Tr.tr("Abrir nova janela")
+                    root.popouts.hasCurrent = false;
                 }
             }
         }
@@ -139,8 +96,8 @@ ColumnLayout {
 
     IconTextButton {
         Layout.fillWidth: true
-        inactiveColour: Colours.palette.m3primaryContainer
-        inactiveOnColour: Colours.palette.m3onPrimaryContainer
+        inactiveColour: Colours.palette.m3errorContainer
+        inactiveOnColour: Colours.palette.m3onErrorContainer
         verticalPadding: Tokens.padding.small
         text: Tr.tr("Finalizar tarefa")
         icon: "close"
@@ -151,6 +108,46 @@ ColumnLayout {
                 Hypr.dispatch(Hypr.usingLua ? `hl.dsp.window.close({ window = "address:0x${toplevel.address}" })` : `closewindow address:0x${toplevel.address}`);
             }
             root.popouts.hasCurrent = false;
+        }
+    }
+
+    component ActionItem: Item {
+        id: action
+
+        required property string icon
+        required property string text
+
+        signal clicked
+
+        Layout.fillWidth: true
+        implicitHeight: actionRow.implicitHeight
+
+        StateLayer {
+            anchors.margins: -Tokens.padding.small
+            anchors.leftMargin: -Tokens.padding.medium
+            anchors.rightMargin: -Tokens.padding.medium
+            radius: Tokens.rounding.full
+
+            onClicked: action.clicked()
+        }
+
+        RowLayout {
+            id: actionRow
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            spacing: Tokens.spacing.medium
+
+            MaterialIcon {
+                text: action.icon
+                color: Colours.palette.m3onSurfaceVariant
+            }
+
+            StyledText {
+                Layout.fillWidth: true
+                text: action.text
+                elide: Text.ElideRight
+            }
         }
     }
 }

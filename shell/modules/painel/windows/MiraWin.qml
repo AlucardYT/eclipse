@@ -101,14 +101,14 @@ ColumnLayout {
 
                     implicitWidth: 28
                     implicitHeight: 28
-                    radius: 14
+                    radius: Tokens.rounding.full
                     color: modelData
                     border.width: root.m.color === modelData ? 3 : 1
                     border.color: root.m.color === modelData ? Colours.palette.m3primary : Colours.palette.m3outlineVariant
 
                     StateLayer {
                         radius: sw.radius
-                        color: "black"
+                        color: Colours.on(sw.modelData)
                         onClicked: PainelConfig.setMira({ color: sw.modelData })
                     }
                 }

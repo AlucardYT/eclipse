@@ -317,7 +317,7 @@ PageBase {
                 }
 
                 StyledText {
-                    text: kroot.recording ? "Recording..." : (root.vars[kroot.varKey] !== undefined ? String(root.vars[kroot.varKey]) : (root.defaults[kroot.varKey] !== undefined ? String(root.defaults[kroot.varKey]) : "Unbound"))
+                    text: kroot.recording ? Tr.tr("Gravando...") : (root.vars[kroot.varKey] !== undefined ? String(root.vars[kroot.varKey]) : (root.defaults[kroot.varKey] !== undefined ? String(root.defaults[kroot.varKey]) : Tr.tr("Sem atalho")))
                     color: Colours.palette.m3outline
                     font: Tokens.font.label.small
                     Layout.fillWidth: true

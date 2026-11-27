@@ -548,8 +548,8 @@ Surface {
         property string subtitulo
         property bool ligado
         property bool apagado
-        property color corLigado: Colours.palette.m3secondary
-        property color corTextoLigado: Colours.palette.m3onSecondary
+        property color corLigado: Colours.palette.m3primary
+        property color corTextoLigado: Colours.palette.m3onPrimary
         signal clicado
         signal direito
 

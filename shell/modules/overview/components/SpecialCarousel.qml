@@ -74,13 +74,14 @@ Item {
         visible: root.specialWorkspaces.length === 0
 
         StyledRect {
-            implicitWidth: 64
-            implicitHeight: 64
+            implicitWidth: emptyIcon.implicitHeight + Tokens.padding.large * 2
+            implicitHeight: implicitWidth
             radius: Tokens.rounding.full
             color: Colours.palette.m3surfaceContainerHigh
             anchors.horizontalCenter: parent.horizontalCenter
 
             MaterialIcon {
+                id: emptyIcon
                 anchors.centerIn: parent
                 text: "view_compact"
                 fontStyle: Tokens.font.icon.extraLarge
@@ -90,15 +91,17 @@ Item {
 
         StyledText {
             text: Tr.tr("Nenhum scratchpad ativo")
-            font.pixelSize: 16
-            font.weight: Font.DemiBold
+            font: Tokens.font.title.medium
             color: Colours.palette.m3onSurface
             anchors.horizontalCenter: parent.horizontalCenter
         }
 
         StyledText {
             text: Tr.tr("Use áreas de trabalho 'special:<nome>' para gerenciar janelas scratchpad em segundo plano")
-            font.pixelSize: 12
+            width: Math.min(implicitWidth, root.width - Tokens.padding.large * 2)
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            font: Tokens.font.body.small
             color: Colours.palette.m3onSurfaceVariant
             anchors.horizontalCenter: parent.horizontalCenter
         }

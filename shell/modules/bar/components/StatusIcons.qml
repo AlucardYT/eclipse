@@ -18,6 +18,7 @@ StyledRect {
 
     readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
     readonly property int spacing: Tokens.spacing.medium / 2
+    readonly property font iconFont: Tokens.font.icon.medium
 
     // Index of the first/last entry that isn't collapsed, for edge margin gating
     readonly property int firstPresent: {
@@ -84,6 +85,7 @@ StyledRect {
                     delegate: EntryWrapper {
                         LockStatus {
                             colour: root.colour
+                            iconFont: root.iconFont
                             parentSpacing: root.spacing
                         }
                     }
@@ -97,7 +99,7 @@ StyledRect {
                             animate: true
                             text: Icons.getVolumeIcon(Audio.volume, Audio.muted)
                             color: root.colour
-                            fontStyle: Tokens.font.icon.medium
+                            fontStyle: root.iconFont
                             fill: 1
                         }
                     }
@@ -111,7 +113,7 @@ StyledRect {
                             animate: true
                             text: Icons.getMicVolumeIcon(Audio.sourceVolume, Audio.sourceMuted)
                             color: root.colour
-                            fontStyle: Tokens.font.icon.medium
+                            fontStyle: root.iconFont
                             fill: 1
                         }
                     }
@@ -134,6 +136,8 @@ StyledRect {
                             animate: true
                             text: Nmcli.activeEthernet ? "cable" : Nmcli.active ? Icons.getNetworkIcon(Nmcli.active.strength ?? 0) : "wifi_off"
                             color: root.colour
+                            fontStyle: root.iconFont
+                            fill: 1
                         }
                     }
                 }
@@ -143,6 +147,7 @@ StyledRect {
                         visible: present
                         BluetoothStatus {
                             colour: root.colour
+                            iconFont: root.iconFont
                         }
                     }
                 }
@@ -151,6 +156,7 @@ StyledRect {
                     delegate: EntryWrapper {
                         BatteryStatus {
                             colour: root.colour
+                            iconFont: root.iconFont
                         }
                     }
                 }
@@ -159,6 +165,7 @@ StyledRect {
                     delegate: EntryWrapper {
                         PeripheralBatteryStatus {
                             colour: root.colour
+                            iconFont: root.iconFont
                         }
                     }
                 }
@@ -167,6 +174,7 @@ StyledRect {
                     delegate: EntryWrapper {
                         NotificationsStatus {
                             colour: root.colour
+                            iconFont: root.iconFont
                         }
                     }
                 }
@@ -177,14 +185,15 @@ StyledRect {
         Loader {
             readonly property string name: "tailscale"
 
-            Layout.topMargin: root.isHorizontal ? 0 : root.spacing / 2
-            Layout.leftMargin: root.isHorizontal ? root.spacing / 2 : 0
+            Layout.topMargin: root.isHorizontal ? 0 : root.spacing
+            Layout.leftMargin: root.isHorizontal ? root.spacing : 0
             Layout.alignment: root.isHorizontal ? Qt.AlignVCenter : Qt.AlignHCenter
             active: ShellExtras.pluginTailscale
             visible: active
 
             sourceComponent: TailscaleStatus {
                 colour: root.colour
+                iconFont: root.iconFont
             }
         }
     }

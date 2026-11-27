@@ -15,15 +15,12 @@ ColumnLayout {
 
     property bool _isSidebarOpen: popouts.sidebarOpen && popouts.isHorizontal && popouts.currentSection === "end"
 
-    width: Math.max(300, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
-    implicitWidth: Math.max(300, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
+    width: Math.max(Tokens.sizes.bar.networkWidth, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
+    implicitWidth: Math.max(Tokens.sizes.bar.networkWidth, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
     spacing: Tokens.spacing.medium
 
-    StyledText {
-        Layout.topMargin: Tokens.padding.medium
-        Layout.leftMargin: Tokens.padding.small
+    PopoutHeader {
         text: Tr.tr("Notificações")
-        font.weight: 500
     }
 
     Surface {
@@ -48,7 +45,7 @@ ColumnLayout {
             }
 
             StyledText {
-                text: Notifs.dnd ? Tr.tr("Notificações desligadas") : Tr.tr("%1 não lidas").arg(Notifs.notClosed.length)
+                text: Notifs.dnd ? Tr.tr("Notificações desligadas") : Tr.trN("%n não lida", "%n não lidas", Notifs.notClosed.length)
                 color: Colours.palette.m3onSurfaceVariant
                 font.pointSize: Tokens.font.body.small.pointSize
             }

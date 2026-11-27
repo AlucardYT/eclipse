@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
 import Quickshell
 import Eclipse
 import Eclipse.Config
 import qs.components
+import qs.components.containers
 import qs.components.controls
 import qs.services
 import qs.i18n
@@ -17,7 +17,6 @@ Item {
     
     // Bind colors at the root to avoid delegate scope resolution issues
     readonly property color cBgHigh: Colours.tPalette.m3surfaceContainerHigh
-    readonly property color cBgHighest: Colours.tPalette.m3surfaceContainerHighest
     readonly property color cOnSurface: Colours.palette.m3onSurface
     readonly property color cOnSurfaceVariant: Colours.palette.m3onSurfaceVariant
     readonly property color cError: Colours.palette.m3error
@@ -96,48 +95,51 @@ Item {
         anchors.margins: Tokens.padding.medium
         spacing: Tokens.spacing.medium
 
-        // Header
         RowLayout {
             Layout.fillWidth: true
+            Layout.leftMargin: Tokens.padding.extraSmall
+            Layout.rightMargin: Tokens.padding.extraSmall
+            Layout.topMargin: Tokens.padding.extraSmall
             spacing: Tokens.spacing.small
 
             StyledText {
                 Layout.fillWidth: true
                 text: Tr.tr("Notícias do Arch Linux")
-                font: Tokens.font.title.medium
-                color: root.cOnSurface
+                color: Colours.palette.m3outline
+                font: Tokens.font.label.large
+                elide: Text.ElideRight
             }
-            
+
             IconButton {
+                type: IconButton.Text
                 icon: "refresh"
-                onClicked: fetchNews()
+                font: Tokens.font.icon.small
+                onClicked: root.fetchNews()
             }
         }
 
-        // Error message
         StyledText {
             Layout.fillWidth: true
+            Layout.leftMargin: Tokens.padding.extraSmall
+            Layout.rightMargin: Tokens.padding.extraSmall
             visible: root.errorMessage !== ""
             text: root.errorMessage
             color: root.cError
             wrapMode: Text.WordWrap
         }
 
-        // Loading Indicator
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: root.isFetching && newsModel.count === 0
 
-            StyledText {
+            LoadingIndicator {
                 anchors.centerIn: parent
-                text: Tr.tr("Buscando as últimas notícias...")
-                color: root.cOnSurfaceVariant
+                implicitSize: Math.round(Tokens.font.icon.extraLarge.pointSize * 1.6)
             }
         }
 
-        // List
-        ListView {
+        StyledListView {
             id: newsListView
 
             Layout.fillWidth: true
@@ -146,8 +148,10 @@ Item {
             spacing: Tokens.spacing.small
             clip: true
             visible: !root.isFetching || newsModel.count > 0
-            
-            ScrollBar.vertical: StyledScrollBar { flickable: newsListView }
+
+            StyledScrollBar.vertical: StyledScrollBar {
+                flickable: newsListView
+            }
 
             delegate: StyledRect {
                 id: delegateItem
@@ -159,15 +163,10 @@ Item {
                 width: ListView.view.width
                 implicitHeight: col.implicitHeight + Tokens.padding.medium * 2
                 radius: Tokens.rounding.medium
-                
-                color: ma.containsMouse ? root.cBgHighest : root.cBgHigh
+                color: root.cBgHigh
 
-                MouseArea {
-                    id: ma
-
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
+                StateLayer {
+                    color: root.cOnSurface
                     onClicked: Qt.openUrlExternally(delegateItem.link)
                 }
 

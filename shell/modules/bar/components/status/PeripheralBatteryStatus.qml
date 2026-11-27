@@ -13,6 +13,7 @@ Item {
     id: root
 
     required property color colour
+    property font iconFont: Tokens.font.icon.medium
 
     readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
 
@@ -59,6 +60,7 @@ Item {
                     return Icons.getBatteryIcon(modelData.percentage, false);
                 }
                 color: modelData.percentage > 0.2 ? root.colour : Colours.palette.m3error
+                fontStyle: root.iconFont
                 fill: 1
             }
         }

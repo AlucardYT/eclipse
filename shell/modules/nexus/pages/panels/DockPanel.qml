@@ -214,14 +214,13 @@ PageBase {
 
                     IconImage {
                         source: Quickshell.iconPath(root.appEntry(pinnedRow.modelData)?.icon ?? "", "application-x-executable")
-                        implicitWidth: 24
-                        implicitHeight: 24
+                        implicitSize: Math.round(Tokens.font.icon.large.pointSize * 1.5)
                     }
 
                     StyledText {
                         Layout.fillWidth: true
                         text: root.appEntry(pinnedRow.modelData)?.name ?? pinnedRow.modelData
-                        font: Tokens.font.body.medium
+                        font: Tokens.font.body.small
                         elide: Text.ElideRight
                     }
 

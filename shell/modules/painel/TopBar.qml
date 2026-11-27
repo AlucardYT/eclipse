@@ -49,9 +49,11 @@ Card {
             }
 
             StyledText {
+                Layout.maximumWidth: 280
                 text: Painel.target ? `${Painel.target.cls} · PID ${Painel.target.pid}` : Tr.tr("Jogo atual")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Painel.target ? Tokens.font.mono.small : Tokens.font.label.small
+                elide: Text.ElideRight
             }
         }
 
@@ -62,7 +64,7 @@ Card {
         }
 
         StyledText {
-            text: Time.format("hh:mm")
+            text: `${Time.hourStr}:${Time.minuteStr}`
             font: Tokens.font.title.medium
         }
 

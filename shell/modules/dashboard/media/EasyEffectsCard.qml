@@ -9,12 +9,12 @@ import qs.services
 import qs.i18n
 
 // EasyEffects no player: liga/desliga, presets de saída e equalizador rápido.
-StyledRect {
+Surface {
     id: root
 
     implicitHeight: col.implicitHeight + Tokens.padding.large * 2
     radius: Tokens.rounding.large
-    color: Qt.alpha(Colours.palette.m3surfaceContainer, 0.55)
+    level: Surface.High
 
     onVisibleChanged: if (visible)
         EasyEffects.refresh()

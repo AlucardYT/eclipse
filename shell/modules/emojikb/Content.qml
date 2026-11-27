@@ -27,67 +27,32 @@ Item {
             Layout.fillWidth: true
             spacing: Tokens.spacing.small
 
-            Surface {
+            SearchBar {
+                id: search
+
                 Layout.fillWidth: true
-                implicitHeight: 40
-                radius: Tokens.rounding.full
-                level: Surface.Highest
-                border.width: EmojiKb.searchFocus ? 2 : 0
-                border.color: Colours.palette.m3primary
+                topPadding: Tokens.padding.medium
+                bottomPadding: Tokens.padding.medium
 
-                MaterialIcon {
-                    id: searchIcon
+                placeholderText: Tr.tr("Pesquisar emojis")
+                font: Tokens.font.body.medium
+                bg.color: Colours.tPalette.m3surfaceContainerHighest
+                searchIcon.fontStyle: Tokens.font.icon.medium
 
-                    anchors.left: parent.left
-                    anchors.leftMargin: Tokens.padding.medium
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "search"
-                    color: Colours.palette.m3onSurfaceVariant
-                    fontStyle: Tokens.font.icon.medium
+                text: EmojiKb.query
+                onTextChanged: EmojiKb.query = text
+                onFocusChanged: if (focus) EmojiKb.searchFocus = true
+                onPressed: EmojiKb.searchFocus = true
+
+                Keys.onEscapePressed: {
+                    if (EmojiKb.query)
+                        EmojiKb.query = "";
+                    else
+                        EmojiKb.open = false;
                 }
-
-                TextInput {
-                    id: search
-
-                    anchors.left: searchIcon.right
-                    anchors.right: parent.right
-                    anchors.leftMargin: Tokens.spacing.small
-                    anchors.rightMargin: Tokens.padding.medium
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Colours.palette.m3onSurface
-                    selectionColor: Colours.palette.m3primary
-                    font: Tokens.font.body.medium
-                    clip: true
-                    text: EmojiKb.query
-                    onTextEdited: EmojiKb.query = text
-
-                    Keys.onEscapePressed: {
-                        if (EmojiKb.query)
-                            EmojiKb.query = "";
-                        else
-                            EmojiKb.open = false;
-                    }
-                    Keys.onReturnPressed: {
-                        if (EmojiKb.results.length)
-                            EmojiKb.pick(EmojiKb.shown(EmojiKb.results[0]));
-                    }
-
-                    StyledText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: !search.text
-                        text: Tr.tr("Pesquisar emojis")
-                        color: Colours.palette.m3onSurfaceVariant
-                        font: Tokens.font.body.medium
-                    }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.IBeamCursor
-                    onClicked: {
-                        EmojiKb.searchFocus = true;
-                        search.forceActiveFocus();
-                    }
+                Keys.onReturnPressed: {
+                    if (EmojiKb.results.length)
+                        EmojiKb.pick(EmojiKb.shown(EmojiKb.results[0]));
                 }
             }
 
@@ -222,21 +187,38 @@ Item {
         onClicked: skinPopup.entry = null
     }
 
-    StyledRect {
+    Surface {
         id: skinPopup
 
         property var entry: null
+        property var shownEntry: null
         property point at
 
-        visible: entry !== null
+        onEntryChanged: if (entry)
+            shownEntry = entry
+
+        level: Surface.Highest
+        layered: false
+        opacity: entry !== null ? 1 : 0
+        scale: entry !== null ? 1 : 0.9
+        visible: opacity > 0
         x: Math.max(Tokens.padding.small, Math.min(panel.width - width - Tokens.padding.small, at.x - width / 2))
-        y: Math.max(Tokens.padding.small, at.y - height - 4)
+        y: Math.max(Tokens.padding.small, at.y - height - Tokens.spacing.extraSmall)
         implicitWidth: skinRow.implicitWidth + Tokens.padding.small * 2
         implicitHeight: skinRow.implicitHeight + Tokens.padding.small * 2
         radius: Tokens.rounding.large
-        color: Colours.palette.m3surfaceContainerHighest
-        border.width: 1
-        border.color: Colours.palette.m3outlineVariant
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.FastEffects
+            }
+        }
+
+        Behavior on scale {
+            Anim {
+                type: Anim.FastSpatial
+            }
+        }
 
         Row {
             id: skinRow
@@ -244,7 +226,7 @@ Item {
             anchors.centerIn: parent
 
             Repeater {
-                model: skinPopup.entry ? [skinPopup.entry.c, ...skinPopup.entry.s] : []
+                model: skinPopup.shownEntry ? [skinPopup.shownEntry.c, ...skinPopup.shownEntry.s] : []
 
                 Item {
                     id: skin
@@ -257,7 +239,7 @@ Item {
                     StateLayer {
                         radius: Tokens.rounding.medium
                         onClicked: {
-                            EmojiKb.setTone(skinPopup.entry.c, skin.modelData);
+                            EmojiKb.setTone(skinPopup.shownEntry.c, skin.modelData);
                             skinPopup.entry = null;
                         }
                     }
@@ -266,7 +248,7 @@ Item {
                         anchors.centerIn: parent
                         text: skin.modelData
                         font.family: "Noto Color Emoji"
-                        font.pixelSize: 26
+                        font.pointSize: Tokens.font.title.large.pointSize * 0.9
                     }
                 }
             }
@@ -286,14 +268,33 @@ Item {
 
         StyledRect {
             anchors.fill: parent
-            anchors.margins: 2
+            anchors.margins: Tokens.spacing.extraSmall / 2
             radius: Tokens.rounding.medium
-            color: Colours.palette.m3onSurface
-            opacity: area.pressed ? 0.14 : area.containsMouse ? 0.08 : 0
 
-            Behavior on opacity {
-                Anim {
-                    type: Anim.DefaultEffects
+            StateLayer {
+                id: area
+
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                pressAndHoldInterval: 400
+
+                property bool held
+
+                onPressed: held = false
+                onPressAndHold: {
+                    if (cell.hasSkins) {
+                        held = true;
+                        cell.skinsRequested();
+                    }
+                }
+                onClicked: mouse => {
+                    if (held)
+                        return;
+                    if (mouse.button === Qt.RightButton) {
+                        if (cell.hasSkins)
+                            cell.skinsRequested();
+                        return;
+                    }
+                    cell.activated();
                 }
             }
         }
@@ -302,7 +303,7 @@ Item {
             anchors.centerIn: parent
             text: cell.glyph
             font.family: "Noto Color Emoji"
-            font.pixelSize: 26
+            font.pointSize: Tokens.font.title.large.pointSize * 0.9
             scale: area.pressed ? 0.85 : 1
 
             Behavior on scale {
@@ -317,41 +318,11 @@ Item {
             visible: cell.hasSkins
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.margins: 5
-            implicitWidth: 4
-            implicitHeight: 4
-            radius: 2
+            anchors.margins: Tokens.spacing.extraSmall
+            implicitWidth: Tokens.spacing.extraSmall
+            implicitHeight: Tokens.spacing.extraSmall
+            radius: Tokens.rounding.full
             color: Colours.palette.m3outline
-        }
-
-        MouseArea {
-            id: area
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
-            pressAndHoldInterval: 400
-
-            property bool held
-
-            onPressed: held = false
-            onPressAndHold: {
-                if (cell.hasSkins) {
-                    held = true;
-                    cell.skinsRequested();
-                }
-            }
-            onClicked: mouse => {
-                if (held)
-                    return;
-                if (mouse.button === Qt.RightButton) {
-                    if (cell.hasSkins)
-                        cell.skinsRequested();
-                    return;
-                }
-                cell.activated();
-            }
         }
     }
 }

@@ -58,7 +58,7 @@ Item {
                 clip: true
                 spacing: Tokens.spacing.medium
 
-                model: 10
+                model: Parallax.wsCount
 
                 delegate: Item {
                     id: wsDelegate
@@ -177,10 +177,10 @@ Item {
                     property real effectiveMinX: targetMinX
                     property real effectiveMinY: targetMinY
 
-                    Behavior on effectiveMw { NumberAnimation { duration: 300 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
-                    Behavior on effectiveMh { NumberAnimation { duration: 300 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
-                    Behavior on effectiveMinX { NumberAnimation { duration: 300 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
-                    Behavior on effectiveMinY { NumberAnimation { duration: 300 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
+                    Behavior on effectiveMw { Anim { type: Anim.DefaultSpatial } }
+                    Behavior on effectiveMh { Anim { type: Anim.DefaultSpatial } }
+                    Behavior on effectiveMinX { Anim { type: Anim.DefaultSpatial } }
+                    Behavior on effectiveMinY { Anim { type: Anim.DefaultSpatial } }
 
                     width: ListView.view.width
                     implicitHeight: width * (effectiveMh / effectiveMw)
@@ -234,10 +234,10 @@ Item {
                         anchors.fill: parent
                         color: "transparent"
                         radius: Tokens.rounding.large
-                        border.width: isActive ? 2 : 0
-                        border.color: isActive ? Colours.palette.m3primary : "transparent"
+                        border.width: 1
+                        border.color: isActive ? Colours.palette.m3primary : Colours.palette.m3outlineVariant
                         
-                        Behavior on border.color { ColorAnimation { duration: 250 * Sunrice.motion.effectsScale; easing.type: Easing.OutCubic } }
+                        Behavior on border.color { CAnim {} }
                     }
 
                     DropArea {
@@ -285,10 +285,10 @@ Item {
                                 }
                                 z: dragArea.drag.active ? 100 : 0
 
-                                Behavior on rawLogicalX { NumberAnimation { duration: 300 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
-                                Behavior on rawLogicalY { NumberAnimation { duration: 300 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
-                                Behavior on rawLogicalW { NumberAnimation { duration: 300 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
-                                Behavior on rawLogicalH { NumberAnimation { duration: 300 * Sunrice.motion.spatialScale; easing.type: Easing.OutCubic } }
+                                Behavior on rawLogicalX { Anim { type: Anim.DefaultSpatial } }
+                                Behavior on rawLogicalY { Anim { type: Anim.DefaultSpatial } }
+                                Behavior on rawLogicalW { Anim { type: Anim.DefaultSpatial } }
+                                Behavior on rawLogicalH { Anim { type: Anim.DefaultSpatial } }
                                 
                                 x: wsDelegate ? ((rawLogicalX - wsDelegate.effectiveMinX) / wsDelegate.effectiveMw * parent.width) : 0
                                 y: wsDelegate ? ((rawLogicalY - wsDelegate.effectiveMinY) / wsDelegate.effectiveMh * parent.height) : 0
@@ -302,8 +302,8 @@ Item {
                                     
                                     opacity: dragArea.drag.active ? 0.8 : 1
                                     scale: dragArea.drag.active ? 1.05 : 1
-                                    Behavior on scale { NumberAnimation { duration: 150 * Sunrice.motion.spatialScale; easing.type: Easing.OutBack } }
-                                    Behavior on opacity { NumberAnimation { duration: 150 * Sunrice.motion.spatialScale } }
+                                    Behavior on scale { Anim { type: Anim.FastSpatial } }
+                                    Behavior on opacity { Anim { type: Anim.FastEffects } }
                                     
                                     Drag.active: dragArea.drag.active
                                     Drag.keys: ["window"]
@@ -359,20 +359,20 @@ Item {
                                             live: windowBg.visible
                                         }
 
-                                        Rectangle {
+                                        StyledRect {
                                             anchors.centerIn: parent
-                                            width: 32
-                                            height: 32
-                                            radius: Tokens.rounding.medium
+                                            implicitWidth: appIcon.implicitSize + Tokens.padding.small * 2
+                                            implicitHeight: implicitWidth
+                                            radius: Tokens.rounding.small
                                             color: Colours.tPalette.m3surface
                                         }
 
                                         IconImage {
+                                            id: appIcon
+
                                             anchors.centerIn: parent
                                             source: Icons.getAppIcon(windowContainer.modelData.lastIpcObject.class ?? "", "image-missing")
-                                            width: 64
-                                            height: 64
-                                            scale: 20 / 64
+                                            implicitSize: Tokens.font.icon.large.pointSize
                                             asynchronous: true
                                         }
                                     }
@@ -380,11 +380,11 @@ Item {
                                     StyledRect {
                                         anchors.fill: parent
                                         color: "transparent"
-                                        border.width: 2
+                                        border.width: 1
                                         border.color: dragArea.containsMouse ? Colours.palette.m3primary : Colours.palette.m3outlineVariant
                                         radius: Tokens.rounding.medium
                                         
-                                        Behavior on border.color { ColorAnimation { duration: 250 * Sunrice.motion.effectsScale; easing.type: Easing.OutCubic } }
+                                        Behavior on border.color { CAnim {} }
                                     }
                                 }
 
@@ -440,8 +440,8 @@ Item {
                         color: isActive ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
-                        anchors.rightMargin: Tokens.spacing.medium
-                        anchors.bottomMargin: 0
+                        anchors.rightMargin: Tokens.padding.medium
+                        anchors.bottomMargin: Tokens.padding.small
                     }
                 }
             }

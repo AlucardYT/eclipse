@@ -30,15 +30,12 @@ Item {
         level: 3
     }
 
-    StyledRect {
+    Surface {
         id: bg
 
         implicitWidth: layout.implicitWidth + Tokens.padding.large * 2
         implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
         radius: Tokens.rounding.extraLarge
-        color: Colours.palette.m3surfaceContainer
-        border.width: 1
-        border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.6)
 
         RowLayout {
             id: layout
@@ -150,8 +147,14 @@ Item {
                 // Dica dos botões do controle (aparece depois de usar o controle)
                 Row {
                     Layout.alignment: Qt.AlignRight
-                    visible: Osk.padUsed
+                    opacity: Osk.padUsed ? 1 : 0
                     spacing: Tokens.spacing.medium
+
+                    Behavior on opacity {
+                        Anim {
+                            type: Anim.DefaultEffects
+                        }
+                    }
 
                     Repeater {
                         model: [["A", Tr.tr("tecla")], ["B", "⌫"], ["X", Tr.tr("espaço")], ["Y", "⇧"], ["LB RB", Tr.tr("cursor")], ["Menu", "↵"], ["View", "?123"], ["RS", Tr.tr("mover")], ["RS 2×", Tr.tr("fechar")]]
@@ -161,12 +164,12 @@ Item {
 
                             required property var modelData
 
-                            spacing: 4
+                            spacing: Tokens.spacing.extraSmall
 
                             StyledRect {
                                 anchors.verticalCenter: parent.verticalCenter
-                                implicitWidth: Math.max(20, btnText.implicitWidth + 10)
-                                implicitHeight: 20
+                                implicitWidth: Math.max(implicitHeight, btnText.implicitWidth + Tokens.padding.small * 1.5)
+                                implicitHeight: btnText.implicitHeight + Tokens.padding.extraSmall
                                 radius: Tokens.rounding.full
                                 color: Colours.palette.m3secondaryContainer
 
@@ -244,12 +247,13 @@ Item {
 
         // dica ao passar o mouse
         StyledRect {
-            visible: hover.hovered
+            opacity: hover.hovered ? 1 : 0
+            visible: opacity > 0
             anchors.left: parent.right
-            anchors.leftMargin: 6
+            anchors.leftMargin: Tokens.spacing.small
             anchors.verticalCenter: parent.verticalCenter
-            implicitWidth: tipText.implicitWidth + 16
-            implicitHeight: tipText.implicitHeight + 8
+            implicitWidth: tipText.implicitWidth + Tokens.padding.large * 2
+            implicitHeight: tipText.implicitHeight + Tokens.padding.small * 2
             radius: Tokens.rounding.full
             color: Colours.palette.m3inverseSurface
             z: 10
@@ -261,6 +265,12 @@ Item {
                 text: sb.tip
                 color: Colours.palette.m3inverseOnSurface
                 font: Tokens.font.label.medium
+            }
+
+            Behavior on opacity {
+                Anim {
+                    type: Anim.FastEffects
+                }
             }
         }
 
@@ -282,7 +292,6 @@ Item {
             anchors.fill: parent
             radius: Tokens.rounding.full
             color: sug.selected ? Colours.palette.m3primary : sug.main ? Colours.palette.m3secondaryContainer : Colours.palette.m3surfaceContainerHigh
-            border.width: sug.selected ? 0 : 0
 
             Behavior on color {
                 CAnim {}
@@ -397,7 +406,13 @@ Item {
                 anchors.fill: parent
                 radius: parent.radius
                 color: keyItem.toggled ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
-                opacity: keyItem.down ? 0.16 : area.containsMouse ? 0.08 : 0
+                opacity: keyItem.down ? Sunrice.states.pressed : area.containsMouse ? Sunrice.states.hover : 0
+
+                Behavior on opacity {
+                    Anim {
+                        type: Anim.FastEffects
+                    }
+                }
             }
         }
 

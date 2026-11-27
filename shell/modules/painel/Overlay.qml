@@ -71,11 +71,11 @@ StyledWindow {
             Painel.link = null;
     }
 
-    Rectangle {
+    StyledRect {
         id: scrim
 
         anchors.fill: parent
-        color: "black"
+        color: Colours.palette.m3scrim
         opacity: PainelConfig.dim * win.prog
     }
 
@@ -86,8 +86,8 @@ StyledWindow {
         focus: true
 
         Keys.onEscapePressed: {
-            if (confirm.visible)
-                confirm.visible = false;
+            if (confirm.shown)
+                confirm.shown = false;
             else
                 Painel.hide();
         }
@@ -106,7 +106,7 @@ StyledWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.topMargin: Tokens.padding.extraLarge - (1 - win.prog) * 90
             opacity: win.prog
-            onKillRequested: confirm.visible = true
+            onKillRequested: confirm.shown = true
         }
 
         Faders {
@@ -203,23 +203,39 @@ StyledWindow {
         }
 
         // Confirmação de "Encerrar jogo"
-        Rectangle {
+        StyledRect {
             id: confirm
 
+            property bool shown
+
             anchors.fill: parent
-            visible: false
-            color: Qt.rgba(0, 0, 0, 0.35)
+            opacity: shown ? 1 : 0
+            visible: opacity > 0
+            color: Qt.alpha(Colours.palette.m3scrim, 0.35)
+
+            Behavior on opacity {
+                Anim {
+                    type: Anim.DefaultEffects
+                }
+            }
 
             MouseArea {
                 anchors.fill: parent
-                onClicked: confirm.visible = false
+                onClicked: confirm.shown = false
             }
 
             Card {
                 anchors.centerIn: parent
+                scale: confirm.shown ? 1 : 0.9
                 width: 400
                 height: dlg.implicitHeight + Tokens.padding.extraLarge * 2
                 color: Colours.palette.m3surfaceContainerHigh
+
+                Behavior on scale {
+                    Anim {
+                        type: Anim.FastSpatial
+                    }
+                }
 
                 ColumnLayout {
                     id: dlg
@@ -258,7 +274,7 @@ StyledWindow {
                             icon: "close"
                             text: Tr.tr("Cancelar")
                             type: IconTextButton.Text
-                            onClicked: confirm.visible = false
+                            onClicked: confirm.shown = false
                         }
 
                         IconTextButton {

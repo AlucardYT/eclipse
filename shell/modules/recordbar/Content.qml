@@ -30,7 +30,7 @@ Item {
 
         StyledRect {
             radius: Tokens.rounding.full
-            color: Recorder.paused ? Colours.palette.m3tertiary : Colours.palette.m3primary
+            color: Recorder.paused ? Colours.palette.m3tertiary : Colours.palette.m3error
 
             implicitWidth: recText.implicitWidth + Tokens.padding.medium * 2
             implicitHeight: recText.implicitHeight + Tokens.padding.small * 2
@@ -41,7 +41,7 @@ Item {
                 anchors.centerIn: parent
                 animate: true
                 text: Recorder.paused ? Tr.trCtx("PAUSADO", "recording status") : Tr.trCtx("GRAV", "recording status")
-                color: Recorder.paused ? Colours.palette.m3onTertiary : Colours.palette.m3onPrimary
+                color: Recorder.paused ? Colours.palette.m3onTertiary : Colours.palette.m3onError
                 font: Tokens.font.mono.small
             }
 
@@ -108,8 +108,8 @@ Item {
                 shapeMorph: true
                 isRound: true
                 icon: "stop"
-                inactiveColour: Colours.palette.m3primary
-                inactiveOnColour: Colours.palette.m3onPrimary
+                inactiveColour: Colours.palette.m3errorContainer
+                inactiveOnColour: Colours.palette.m3onErrorContainer
                 font: Tokens.font.icon.small
                 onClicked: Recorder.stop()
             }

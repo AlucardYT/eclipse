@@ -576,7 +576,7 @@ Item {
             width: 2
             height: root.itemSize * 0.5
             y: (root.itemSize - height) / 2
-            radius: 1
+            radius: Tokens.rounding.full
             color: Colours.palette.m3outlineVariant
             opacity: 0.6
         }

@@ -9,6 +9,7 @@ GridLayout {
 
     required property color colour
     required property int parentSpacing
+    property font iconFont: Tokens.font.icon.medium
 
     readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
 
@@ -55,8 +56,8 @@ GridLayout {
 
             text: "keyboard_capslock_badge"
             color: root.colour
+            fontStyle: root.iconFont
             fill: 1
-            grade: 25
 
             Behavior on opacity {
                 Anim {
@@ -84,8 +85,8 @@ GridLayout {
 
             text: "looks_one"
             color: root.colour
+            fontStyle: root.iconFont
             fill: 1
-            grade: 25
 
             Behavior on opacity {
                 Anim {

@@ -652,7 +652,7 @@ PageBase {
                                 anchors.verticalCenter: parent.verticalCenter
                                 implicitWidth: 12
                                 implicitHeight: 12
-                                radius: 6
+                                radius: Tokens.rounding.full
                                 color: colorRow.dynamicColour(dynChip.value)
                                 border.width: 1
                                 border.color: Colours.palette.m3outline

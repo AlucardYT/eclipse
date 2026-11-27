@@ -12,15 +12,14 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-StyledRect {
+Surface {
     id: root
 
     required property real rootHeight
     readonly property int cBoxSize: Tokens.font.body.medium.pointSize * 2
 
     implicitHeight: layout.implicitHeight + layout.anchors.topMargin + layout.anchors.margins
-    radius: Tokens.rounding.medium
-    color: Colours.tPalette.m3surfaceContainer
+    radius: Tokens.rounding.extraLarge
 
     ColumnLayout {
         id: layout

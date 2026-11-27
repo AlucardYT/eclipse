@@ -97,11 +97,12 @@ Item {
                 anchors.centerIn: parent
                 width: parent.width
                 monitor: root.monitor
-                visible: OverviewState.activeTab === 0
-                opacity: visible ? 1.0 : 0.0
+                opacity: OverviewState.activeTab === 0 ? 1 : 0
+                visible: opacity > 0
+                enabled: OverviewState.activeTab === 0
                 onCloseRequested: root.closeRequested()
 
-                Behavior on opacity { Anim {} }
+                Behavior on opacity { Anim { type: Anim.DefaultEffects } }
             }
 
             // Tab 1: Special Scratchpads Carousel
@@ -109,23 +110,24 @@ Item {
                 anchors.centerIn: parent
                 width: parent.width
                 monitor: root.monitor
-                visible: OverviewState.activeTab === 1
-                opacity: visible ? 1.0 : 0.0
+                opacity: OverviewState.activeTab === 1 ? 1 : 0
+                visible: opacity > 0
+                enabled: OverviewState.activeTab === 1
                 onCloseRequested: root.closeRequested()
 
-                Behavior on opacity { Anim {} }
+                Behavior on opacity { Anim { type: Anim.DefaultEffects } }
             }
 
             // Tab 2: All Windows Grid
             AllWindowsGrid {
-                anchors.centerIn: parent
-                width: parent.width
+                anchors.fill: parent
                 monitor: root.monitor
-                visible: OverviewState.activeTab === 2
-                opacity: visible ? 1.0 : 0.0
+                opacity: OverviewState.activeTab === 2 ? 1 : 0
+                visible: opacity > 0
+                enabled: OverviewState.activeTab === 2
                 onCloseRequested: root.closeRequested()
 
-                Behavior on opacity { Anim {} }
+                Behavior on opacity { Anim { type: Anim.DefaultEffects } }
             }
         }
     }

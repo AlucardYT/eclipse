@@ -223,7 +223,7 @@ PageBase {
                     spacing: Tokens.spacing.medium
 
                     IconImage {
-                        implicitSize: 28
+                        implicitSize: Math.round(Tokens.font.icon.large.pointSize * 1.5)
                         source: Quickshell.iconPath(appRow.entry?.icon || appRow.modelData.iconName || appRow.modelData.name.toLowerCase(), "audio-volume-high")
                     }
 

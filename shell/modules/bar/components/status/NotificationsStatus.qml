@@ -11,6 +11,7 @@ MaterialIcon {
     id: root
 
     required property color colour
+    property font iconFont: Tokens.font.icon.medium
 
     animate: true
     text: {
@@ -21,7 +22,7 @@ MaterialIcon {
         return "notifications";
     }
     color: root.colour
-    fontStyle: Tokens.font.icon.medium
+    fontStyle: iconFont
     fill: 1
 
     MouseArea {

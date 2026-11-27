@@ -171,6 +171,7 @@ Loader {
                             StyledText {
                                 text: modelData.name
                                 font: Tokens.font.body.medium
+                                elide: Text.ElideRight
                                 Layout.fillWidth: true
                             }
                         }

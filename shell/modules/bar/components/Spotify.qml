@@ -19,7 +19,7 @@ StyledRect {
 
     readonly property int maxLen: Config.bar.spotify.maxTitleLength
     readonly property string rawTitle: player?.trackTitle || Tr.tr("Spotify")
-    readonly property string trackTitle: rawTitle.length > maxLen ? rawTitle.substring(0, maxLen) + "…" : rawTitle
+    readonly property string trackTitle: titleMetrics.elidedText
     readonly property bool isPlaying: player?.isPlaying ?? false
 
     implicitWidth: isHorizontal ? contentLayout.implicitWidth + Tokens.padding.medium * 2 : Tokens.sizes.bar.innerWidth
@@ -27,6 +27,21 @@ StyledRect {
 
     color: Config.bar.spotify.background ? Colours.tPalette.m3surfaceContainer : Qt.alpha(Colours.tPalette.m3surfaceContainer, 0)
     radius: Tokens.rounding.full
+
+    FontMetrics {
+        id: titleFont
+
+        font: root.Tokens.font.body.medium
+    }
+
+    TextMetrics {
+        id: titleMetrics
+
+        text: root.rawTitle
+        font: titleFont.font
+        elide: Text.ElideRight
+        elideWidth: root.maxLen * titleFont.averageCharacterWidth
+    }
 
     ServiceRef {
         service: Config.bar.spotify.showVisualiser ? Audio.cava : null

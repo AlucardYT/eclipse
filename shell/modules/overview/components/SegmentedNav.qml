@@ -18,7 +18,7 @@ StyledRect {
     ]
 
     implicitWidth: row.implicitWidth + Tokens.padding.extraSmall * 2
-    implicitHeight: 38
+    implicitHeight: row.implicitHeight + Tokens.padding.extraSmall * 2
     radius: Tokens.rounding.full
     color: Colours.layer(Colours.palette.m3surfaceContainerHigh, 0)
     border.width: 1
@@ -42,7 +42,7 @@ StyledRect {
             }
             return offset;
         }
-        width: row.children[OverviewState.activeTab]?.width ?? 100
+        width: row.children[OverviewState.activeTab]?.width ?? 0
 
         Behavior on x { Anim {} }
         Behavior on width { Anim {} }
@@ -64,7 +64,7 @@ StyledRect {
                 readonly property bool isSelected: OverviewState.activeTab === this.modelData.tabId
 
                 implicitWidth: contentRow.implicitWidth + Tokens.padding.medium * 2
-                implicitHeight: root.height - Tokens.padding.extraSmall * 2
+                implicitHeight: contentRow.implicitHeight + Tokens.padding.extraSmall * 2
 
                 Row {
                     id: contentRow
@@ -80,8 +80,7 @@ StyledRect {
 
                     StyledText {
                         text: tabItem.modelData.name
-                        font.pixelSize: 12
-                        font.weight: tabItem.isSelected ? Font.Bold : Font.Medium
+                        font: tabItem.isSelected ? Tokens.font.label.builders.medium.weight(Font.Bold).build() : Tokens.font.label.medium
                         color: tabItem.isSelected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                         anchors.verticalCenter: parent.verticalCenter
                     }

@@ -5,6 +5,7 @@ import Quickshell.Widgets
 import Quickshell.Services.Mpris
 import Eclipse.Config
 import qs.components
+import qs.components.controls
 import qs.services
 import qs.utils
 
@@ -106,57 +107,27 @@ RowLayout {
 
                         Layout.fillWidth: true
                         text: modelData.title || ""
-                        font.pointSize: Tokens.font.body.small.pointSize
                         color: Colours.palette.m3onSurfaceVariant
                         elide: Text.ElideRight
                     }
 
-                    StyledRect {
-                        implicitWidth: winfoIcon.implicitHeight + Tokens.padding.small * 2
-                        implicitHeight: winfoIcon.implicitHeight + Tokens.padding.small * 2
-                        radius: Tokens.rounding.small
-                        color: Colours.tPalette.m3surfaceVariant
-
-                        StateLayer {
-                            anchors.fill: parent
-                            radius: Tokens.rounding.small
-                            // Set the specific client to be used by the window info popout
-                            onClicked: {
-                                root.popouts.selectedClientAddress = modelData.address;
-                                root.popouts.detachRequested("winfo");
-                            }
-                        }
-
-                        MaterialIcon {
-                            id: winfoIcon
-
-                            anchors.centerIn: parent
-                            text: "chevron_right"
-                            fontStyle.pointSize: Tokens.font.body.medium.pointSize
+                    IconButton {
+                        type: IconButton.Tonal
+                        icon: "chevron_right"
+                        font: Tokens.font.icon.small
+                        onClicked: {
+                            root.popouts.selectedClientAddress = modelData.address;
+                            root.popouts.detachRequested("winfo");
                         }
                     }
 
-                    StyledRect {
-                        implicitWidth: closeIcon.implicitHeight + Tokens.padding.small * 2
-                        implicitHeight: closeIcon.implicitHeight + Tokens.padding.small * 2
-                        radius: Tokens.rounding.small
-                        color: Colours.tPalette.m3surfaceVariant
-
-                        StateLayer {
-                            anchors.fill: parent
-                            radius: Tokens.rounding.small
-                            onClicked: {
-                                Hypr.dispatch(Hypr.usingLua ? `hl.dsp.window.close({ window = "address:0x${modelData.address}" })` : `closewindow address:0x${modelData.address}`);
-                                root.popouts.hasCurrent = false;
-                            }
-                        }
-
-                        MaterialIcon {
-                            id: closeIcon
-
-                            anchors.centerIn: parent
-                            text: "close"
-                            fontStyle.pointSize: Tokens.font.body.medium.pointSize
+                    IconButton {
+                        type: IconButton.Tonal
+                        icon: "close"
+                        font: Tokens.font.icon.small
+                        onClicked: {
+                            Hypr.dispatch(Hypr.usingLua ? `hl.dsp.window.close({ window = "address:0x${modelData.address}" })` : `closewindow address:0x${modelData.address}`);
+                            root.popouts.hasCurrent = false;
                         }
                     }
                 }
@@ -168,7 +139,6 @@ RowLayout {
 
                     StateLayer {
                         radius: Tokens.rounding.small
-                        color: "transparent"
 
                         onClicked: {
                             Hypr.dispatch(Hypr.usingLua ? `hl.dsp.focus({ window = "address:0x${modelData.address}" })` : `focuswindow address:0x${modelData.address}`);
@@ -204,64 +174,25 @@ RowLayout {
                     spacing: Tokens.spacing.medium
                     visible: !!root.player
 
-                    Item {
-                        implicitWidth: prevIcon.implicitHeight + Tokens.padding.small * 2
-                        implicitHeight: prevIcon.implicitHeight + Tokens.padding.small * 2
+                    IconButton {
+                        type: IconButton.Text
+                        icon: "skip_previous"
                         visible: root.player ? root.player.canGoPrevious : false
-
-                        StateLayer {
-                            anchors.fill: parent
-                            radius: Tokens.rounding.small
-                            onClicked: root.player.previous()
-                        }
-
-                        MaterialIcon {
-                            id: prevIcon
-
-                            anchors.centerIn: parent
-                            text: "skip_previous"
-                            fontStyle.pointSize: Tokens.font.body.large.pointSize
-                        }
+                        onClicked: root.player.previous()
                     }
 
-                    Item {
-                        implicitWidth: playIcon.implicitHeight + Tokens.padding.small * 2
-                        implicitHeight: playIcon.implicitHeight + Tokens.padding.small * 2
+                    IconButton {
+                        type: IconButton.Text
+                        icon: (root.player && root.player.isPlaying) ? "pause" : "play_arrow"
                         visible: root.player ? root.player.canTogglePlaying : false
-
-                        StateLayer {
-                            anchors.fill: parent
-                            radius: Tokens.rounding.small
-                            onClicked: root.player.togglePlaying()
-                        }
-
-                        MaterialIcon {
-                            id: playIcon
-
-                            anchors.centerIn: parent
-                            text: (root.player && root.player.isPlaying) ? "pause" : "play_arrow"
-                            fontStyle.pointSize: Tokens.font.body.large.pointSize
-                        }
+                        onClicked: root.player.togglePlaying()
                     }
 
-                    Item {
-                        implicitWidth: nextIcon.implicitHeight + Tokens.padding.small * 2
-                        implicitHeight: nextIcon.implicitHeight + Tokens.padding.small * 2
+                    IconButton {
+                        type: IconButton.Text
+                        icon: "skip_next"
                         visible: root.player ? root.player.canGoNext : false
-
-                        StateLayer {
-                            anchors.fill: parent
-                            radius: Tokens.rounding.small
-                            onClicked: root.player.next()
-                        }
-
-                        MaterialIcon {
-                            id: nextIcon
-
-                            anchors.centerIn: parent
-                            text: "skip_next"
-                            fontStyle.pointSize: Tokens.font.body.large.pointSize
-                        }
+                        onClicked: root.player.next()
                     }
                 }
             }

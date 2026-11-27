@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -23,15 +24,12 @@ Item {
     readonly property real cardWidth: 300
     readonly property real cardHeight: 180
 
-    implicitWidth: parent.width
-    implicitHeight: 400
-
     Flickable {
         id: flickable
         anchors.fill: parent
         contentWidth: Math.max(width, grid.implicitWidth + Tokens.padding.large * 2)
         contentHeight: Math.max(height, grid.implicitHeight + Tokens.padding.large * 2)
-        clip: false
+        clip: true
         boundsBehavior: Flickable.StopAtBounds
 
         Item {
@@ -90,46 +88,37 @@ Item {
                                     visible: captureSource !== null
                                 }
 
-                                // Top Bar Header Overlay
                                 StyledRect {
                                     anchors.top: parent.top
                                     anchors.left: parent.left
                                     anchors.right: parent.right
-                                    height: 34
+                                    implicitHeight: Math.max(headerRow.implicitHeight, closeBtn.implicitHeight) + Tokens.padding.extraSmall * 2
                                     color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 1)
                                     opacity: hoverHandler.hovered || screencopy.captureSource === null ? 0.95 : 0.8
 
                                     Behavior on opacity { Anim {} }
 
-                                    Row {
-                                        anchors.fill: parent
-                                        anchors.margins: Tokens.padding.extraSmall
+                                    RowLayout {
+                                        id: headerRow
+                                        anchors.left: parent.left
+                                        anchors.right: parent.right
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        anchors.leftMargin: Tokens.padding.small
+                                        anchors.rightMargin: closeBtn.implicitWidth + Tokens.padding.small
                                         spacing: Tokens.spacing.small
 
                                         IconImage {
                                             asynchronous: true
                                             source: Icons.getAppIcon(itemCard.ipc.class || itemCard.ipc.initialClass || "", "image-missing")
-                                            implicitWidth: 20
-                                            implicitHeight: 20
-                                            anchors.verticalCenter: parent.verticalCenter
+                                            implicitSize: closeBtn.implicitHeight
                                         }
 
                                         StyledText {
+                                            Layout.fillWidth: true
                                             text: itemCard.modelData?.title || itemCard.ipc.class || Tr.tr("Janela")
-                                            font.pixelSize: 11
-                                            font.weight: Font.DemiBold
+                                            font: Tokens.font.label.medium
                                             color: Colours.palette.m3onSurface
                                             elide: Text.ElideRight
-                                            width: parent.width - 20 - 24 - Tokens.spacing.small * 2
-                                            anchors.verticalCenter: parent.verticalCenter
-                                        }
-
-                                        IconButton {
-                                            icon: "close"
-                                            implicitWidth: 18
-                                            implicitHeight: 18
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            onClicked: OverviewState.closeWindow(itemCard.modelData)
                                         }
                                     }
                                 }
@@ -139,8 +128,8 @@ Item {
                                     anchors.bottom: parent.bottom
                                     anchors.left: parent.left
                                     anchors.margins: Tokens.padding.small
-                                    implicitWidth: wsText.implicitWidth + 16
-                                    implicitHeight: 22
+                                    implicitWidth: wsText.implicitWidth + Tokens.padding.small * 2
+                                    implicitHeight: wsText.implicitHeight + Tokens.padding.extraSmall * 2
                                     radius: Tokens.rounding.full
                                     color: itemCard.isFocused ? Colours.palette.m3primaryContainer : Colours.palette.m3surfaceContainerHighest
                                     opacity: 0.95
@@ -149,8 +138,7 @@ Item {
                                         id: wsText
                                         anchors.centerIn: parent
                                         text: itemCard.modelData?.workspace?.name ?? Tr.tr("AT")
-                                        font.pixelSize: 10
-                                        font.weight: Font.Medium
+                                        font: Tokens.font.label.small
                                         color: itemCard.isFocused ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurfaceVariant
                                     }
                                 }
@@ -168,6 +156,18 @@ Item {
                         MouseArea {
                             anchors.fill: parent
                             acceptedButtons: Qt.MiddleButton
+                            onClicked: OverviewState.closeWindow(itemCard.modelData)
+                        }
+
+                        IconButton {
+                            id: closeBtn
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+                            anchors.topMargin: Tokens.padding.extraSmall
+                            anchors.rightMargin: Tokens.padding.extraSmall
+                            type: IconButton.Text
+                            font: Tokens.font.icon.small
+                            icon: "close"
                             onClicked: OverviewState.closeWindow(itemCard.modelData)
                         }
 
@@ -195,7 +195,7 @@ Item {
 
         StyledText {
             text: Tr.tr("Nenhuma janela aberta")
-            font.pixelSize: 14
+            font: Tokens.font.body.medium
             color: Colours.palette.m3onSurfaceVariant
             anchors.horizontalCenter: parent.horizontalCenter
         }

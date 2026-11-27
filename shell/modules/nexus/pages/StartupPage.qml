@@ -115,8 +115,7 @@ PageBase {
 
                     IconImage {
                         source: Quickshell.iconPath(itemRow.entry?.icon ?? "", "utilities-terminal")
-                        implicitWidth: 28
-                        implicitHeight: 28
+                        implicitSize: Math.round(Tokens.font.icon.large.pointSize * 1.5)
                         opacity: itemRow.modelData.enabled === false ? 0.5 : 1
                     }
 
@@ -127,15 +126,15 @@ PageBase {
                         StyledText {
                             Layout.fillWidth: true
                             text: itemRow.entry?.name ?? itemRow.modelData.name ?? itemRow.modelData.id ?? "?"
-                            font: Tokens.font.body.medium
+                            font: Tokens.font.body.small
                             elide: Text.ElideRight
                         }
 
                         StyledText {
                             Layout.fillWidth: true
                             text: itemRow.modelData.command ? itemRow.modelData.command : Tr.tr("App")
-                            color: Colours.palette.m3onSurfaceVariant
-                            font: Tokens.font.body.small
+                            color: Colours.palette.m3outline
+                            font: Tokens.font.label.small
                             elide: Text.ElideMiddle
                         }
                     }

@@ -184,7 +184,6 @@ StackView {
                                     Loader {
                                         id: icon
 
-                                        asynchronous: true
                                         anchors.left: parent.left
 
                                         active: item.modelData.icon !== ""
@@ -215,13 +214,29 @@ StackView {
                                         font: label.font
 
                                         elide: Text.ElideRight
-                                        elideWidth: root.popouts.isHorizontal ? trayMenuWidth - (icon.active ? icon.implicitWidth + label.anchors.leftMargin : 0) - (expand.active ? expand.implicitWidth + label.Tokens.spacing.medium : 0) : 200
+                                        elideWidth: trayMenuWidth - (icon.active ? icon.implicitWidth + label.anchors.leftMargin : 0) - (expand.active ? expand.implicitWidth + Tokens.spacing.medium : 0) - (check.active ? check.implicitWidth + Tokens.spacing.medium : 0)
+                                    }
+
+                                    Loader {
+                                        id: check
+
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        anchors.right: expand.active ? expand.left : parent.right
+
+                                        active: item.modelData.buttonType !== QsMenuButtonType.None
+
+                                        sourceComponent: MaterialIcon {
+                                            readonly property bool checked: item.modelData.checkState === Qt.Checked
+
+                                            text: item.modelData.buttonType === QsMenuButtonType.RadioButton ? (checked ? "radio_button_checked" : "radio_button_unchecked") : (checked ? "check_box" : "check_box_outline_blank")
+                                            color: checked ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+                                            fill: checked ? 1 : 0
+                                        }
                                     }
 
                                     Loader {
                                         id: expand
 
-                                        asynchronous: true
                                         anchors.verticalCenter: parent.verticalCenter
                                         anchors.right: parent.right
 
@@ -241,7 +256,6 @@ StackView {
         }
 
         Loader {
-            asynchronous: true
             active: menu.isSubMenu
 
             sourceComponent: Item {
@@ -257,7 +271,7 @@ StackView {
                         anchors.fill: parent
                         anchors.margins: -Tokens.padding.extraSmall / 2
                         anchors.leftMargin: -Tokens.padding.small
-                        anchors.rightMargin: -Tokens.padding.large
+                        anchors.rightMargin: -Tokens.padding.small
 
                         radius: Tokens.rounding.full
                         color: Colours.palette.m3secondaryContainer

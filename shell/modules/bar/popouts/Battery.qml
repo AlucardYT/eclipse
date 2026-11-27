@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
 import Quickshell.Services.UPower
 import Eclipse.Config
 import Eclipse.I18n
@@ -8,10 +9,9 @@ import qs.components
 import qs.services
 import qs.i18n
 
-Column {
+ColumnLayout {
     id: root
 
-    // NOTE: dropped by the upstream merge (calls survived, definition did not).
     function formatSeconds(s: int): string {
         const day = Math.floor(s / 86400);
         const hr = Math.floor(s / 3600) % 24;
@@ -27,51 +27,91 @@ Column {
 
         return comps.join(Tr.trCtx(", ", "duration component separator"));
     }
+
+    function powerProfileToString(p: int): string {
+        if (p === PowerProfile.PowerSaver)
+            return Tr.tr("Economia");
+        if (p === PowerProfile.Performance)
+            return Tr.tr("Desempenho");
+        return Tr.tr("Equilibrado");
+    }
+
+    function perfDegradationToString(r: int): string {
+        if (r === PerformanceDegradationReason.LapDetected)
+            return Tr.tr("Notebook no colo");
+        if (r === PerformanceDegradationReason.HighTemperature)
+            return Tr.tr("Temperatura alta");
+        return "";
+    }
+
     required property var popouts
     property bool _isSidebarOpen: popouts && popouts.sidebarOpen && popouts.isHorizontal && popouts.currentSection === "end"
 
     spacing: Tokens.spacing.medium
-    width: Math.max(Tokens.sizes.bar.batteryWidth, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
+    implicitWidth: Math.max(Tokens.sizes.bar.batteryWidth, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
 
-    StyledText {
-        text: UPower.displayDevice.isLaptopBattery ? Tr.trCtx("Restante: %1%", "battery remaining").arg(Math.round(UPower.displayDevice.percentage * 100)) : Tr.tr("Nenhuma bateria detectada")
+    PopoutHeader {
+        text: UPower.displayDevice.isLaptopBattery ? Tr.tr("Bateria") : Tr.tr("Energia")
     }
 
-    StyledText {
-        text: {
-            const dev = UPower.displayDevice;
-            if (!dev.isLaptopBattery)
-                return Tr.tr("Perfil de energia: %1").arg(root.powerProfileToString(PowerProfiles.profile));
+    Surface {
+        Layout.fillWidth: true
+        implicitHeight: infoLayout.implicitHeight + Tokens.padding.medium * 2
+        radius: Tokens.rounding.medium
+        clip: true
 
-            if (UPower.onBattery) {
-                const time = root.formatSeconds(dev.timeToEmpty);
-                if (time)
-                    return Tr.tr("Tempo restante: %1").arg(time);
-                return Tr.tr("Calculando tempo restante de bateria...");
+        ColumnLayout {
+            id: infoLayout
+
+            width: parent.width - Tokens.padding.medium * 2
+            x: Tokens.padding.medium
+            y: Tokens.padding.medium
+            spacing: Tokens.spacing.small
+
+            StyledText {
+                Layout.fillWidth: true
+                text: UPower.displayDevice.isLaptopBattery ? Tr.trCtx("Restante: %1%", "battery remaining").arg(Math.round(UPower.displayDevice.percentage * 100)) : Tr.tr("Nenhuma bateria detectada")
+                elide: Text.ElideRight
             }
 
-            if (dev.timeToFull > 0)
-                return Tr.tr("Tempo até carregar: %1").arg(root.formatSeconds(dev.timeToFull));
-            if (Math.round(dev.percentage * 100) === 100)
-                return Tr.tr("Carga completa!");
-            return Tr.tr("Calculando tempo até carregar...");
+            StyledText {
+                Layout.fillWidth: true
+                text: {
+                    const dev = UPower.displayDevice;
+                    if (!dev.isLaptopBattery)
+                        return Tr.tr("Perfil de energia: %1").arg(root.powerProfileToString(PowerProfiles.profile));
+
+                    if (UPower.onBattery) {
+                        const time = root.formatSeconds(dev.timeToEmpty);
+                        if (time)
+                            return Tr.tr("Tempo restante: %1").arg(time);
+                        return Tr.tr("Calculando tempo restante de bateria...");
+                    }
+
+                    if (dev.timeToFull > 0)
+                        return Tr.tr("Tempo até carregar: %1").arg(root.formatSeconds(dev.timeToFull));
+                    if (Math.round(dev.percentage * 100) === 100)
+                        return Tr.tr("Carga completa!");
+                    return Tr.tr("Calculando tempo até carregar...");
+                }
+                color: Colours.palette.m3onSurfaceVariant
+                wrapMode: Text.WordWrap
+            }
         }
     }
 
     Loader {
-        asynchronous: true
-        anchors.horizontalCenter: parent.horizontalCenter
+        Layout.alignment: Qt.AlignHCenter
 
         active: PowerProfiles.degradationReason !== PerformanceDegradationReason.None
-
-        height: active ? ((item as Item)?.implicitHeight ?? 0) : 0
+        visible: active
 
         sourceComponent: StyledRect {
             implicitWidth: child.implicitWidth + Tokens.padding.medium * 2
             implicitHeight: child.implicitHeight + Tokens.padding.large
 
             color: Colours.palette.m3error
-            radius: Tokens.rounding.large
+            radius: Tokens.rounding.medium
 
             Column {
                 id: child
@@ -120,6 +160,8 @@ Column {
     Surface {
         id: profiles
 
+        Layout.alignment: Qt.AlignHCenter
+
         property string current: {
             const p = PowerProfiles.profile;
             if (p === PowerProfile.PowerSaver)
@@ -128,8 +170,6 @@ Column {
                 return perf.icon;
             return balance.icon;
         }
-
-        anchors.horizontalCenter: parent.horizontalCenter
 
         implicitWidth: saver.implicitHeight + balance.implicitHeight + perf.implicitHeight + Tokens.padding.medium * 2 + Tokens.spacing.largeIncreased * 2
         implicitHeight: Math.max(saver.implicitHeight, balance.implicitHeight, perf.implicitHeight) + Tokens.padding.small

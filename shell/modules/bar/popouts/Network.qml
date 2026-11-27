@@ -23,13 +23,10 @@ ColumnLayout {
     property bool _isSidebarOpen: popouts.sidebarOpen && popouts.isHorizontal && popouts.currentSection === "end"
 
     spacing: Tokens.spacing.medium
-    width: Math.max(300, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
+    width: Math.max(Tokens.sizes.bar.networkWidth, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
 
-    StyledText {
-        Layout.topMargin: Tokens.padding.medium
-        Layout.leftMargin: Tokens.padding.small
+    PopoutHeader {
         text: Tr.tr("Rede")
-        font.weight: 500
     }
 
     Surface {
@@ -54,7 +51,7 @@ ColumnLayout {
         Layout.topMargin: visible ? Tokens.padding.medium : 0
         Layout.rightMargin: Tokens.padding.extraSmall
         text: Tr.tr("Sem fio")
-        font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
+        font: Tokens.font.label.medium
     }
 
     Toggle {
@@ -252,7 +249,7 @@ ColumnLayout {
         Layout.topMargin: visible ? Tokens.padding.medium : 0
         Layout.rightMargin: Tokens.padding.extraSmall
         text: Tr.tr("Ethernet")
-        font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
+        font: Tokens.font.label.medium
     }
 
     StyledText {

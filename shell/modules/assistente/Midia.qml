@@ -41,23 +41,10 @@ StyledClippingRect {
         }
     }
 
-    Rectangle {
+    StyledRect {
         anchors.fill: parent
         visible: bg.visible
-        gradient: Gradient {
-            GradientStop {
-                position: 0
-                color: Qt.alpha(Colours.palette.m3surface, 0.1)
-            }
-            GradientStop {
-                position: 0.55
-                color: Qt.alpha(Colours.palette.m3surface, 0.45)
-            }
-            GradientStop {
-                position: 1
-                color: Qt.alpha(Colours.palette.m3surface, 0.82)
-            }
-        }
+        color: Qt.alpha(Colours.palette.m3surface, 0.6)
     }
 
     // sem mídia

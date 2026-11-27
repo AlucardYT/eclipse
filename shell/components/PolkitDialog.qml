@@ -18,7 +18,6 @@ StyledWindow {
     id: root
 
     required property PolkitAgent agent
-    required property var screen
 
     property int activeScreenScale: 1
     readonly property real centerScale: Math.max(0.8, Math.min(1, root.height / 1440))
@@ -33,7 +32,7 @@ StyledWindow {
         let pkexecMatch = msg.match(/Authentication is needed to run `(.+?)' as the super user/);
         if (pkexecMatch) {
             cmd = pkexecMatch[1];
-            msg = "Root privileges are required to execute:";
+            msg = Tr.tr("É preciso permissão de administrador para executar:");
         } else if (msg.includes('\n')) {
             let parts = msg.split('\n').filter(s => s.trim().length > 0);
             if (parts.length > 1) {
@@ -103,7 +102,7 @@ StyledWindow {
                 Anim { type: Anim.DefaultEffects; target: lockIcon; property: "opacity"; to: 0; duration: 250 }
                 Anim { type: Anim.DefaultEffects; target: dialogContent; property: "opacity"; to: 1; duration: 500 }
                 Anim { target: dialogContent; property: "scale"; to: 1; type: Anim.Emphasized; duration: 500 }
-                Anim { target: dialogBg; property: "radius"; to: Tokens.rounding.large; duration: 500 }
+                Anim { target: dialogBg; property: "radius"; to: Tokens.rounding.extraLarge; duration: 500 }
             }
         }
     }
@@ -131,6 +130,18 @@ StyledWindow {
                 PauseAnimation { duration: Tokens.anim.durations.small }
                 Anim { target: dialogContainer; property: "opacity"; to: 0; type: Anim.Standard }
                 PropertyAction { target: dialogContainer; property: "scale"; value: 0 }
+            }
+        }
+    }
+
+    StyledRect {
+        anchors.fill: parent
+        color: Colours.palette.m3scrim
+        opacity: root.isActive ? 0.5 : 0
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.SlowEffects
             }
         }
     }
@@ -194,27 +205,12 @@ StyledWindow {
             scale: 0
             spacing: Tokens.spacing.large
 
-            // Title Container
-            StyledRect {
+            StyledText {
                 Layout.fillWidth: true
-                implicitHeight: titleLayout.implicitHeight + Tokens.padding.large * 2
-                color: Colours.layer(Colours.palette.m3surfaceContainer, 1)
-                radius: Tokens.rounding.large
-                
-                ColumnLayout {
-                    id: titleLayout
-                    anchors.fill: parent
-                    anchors.margins: Tokens.padding.large
-                    spacing: 0
-
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: Tr.tr("Autenticação necessária")
-                        font: Tokens.font.title.builders.large.weight(Font.Medium).build()
-                        color: Colours.palette.m3onSurface
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-                }
+                text: Tr.tr("Autenticação necessária")
+                font: Tokens.font.title.large
+                color: Colours.palette.m3onSurface
+                horizontalAlignment: Text.AlignHCenter
             }
 
             // Message and Command
@@ -449,6 +445,17 @@ StyledWindow {
                             Behavior on opacity { Anim { type: Anim.DefaultEffects } }
                         }
                     }
+                }
+            }
+
+            TextButton {
+                Layout.alignment: Qt.AlignHCenter
+                type: TextButton.Text
+                text: Tr.tr("Cancelar")
+                onClicked: {
+                    if (agent.flow)
+                        agent.flow.cancelAuthenticationRequest();
+                    root.buffer = "";
                 }
             }
         }

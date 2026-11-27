@@ -1,3 +1,4 @@
+import QtQuick
 import QtQuick.Layouts
 import Eclipse.Config
 import Eclipse.I18n
@@ -10,14 +11,11 @@ ColumnLayout {
 
     property bool _isSidebarOpen: popouts.sidebarOpen && popouts.isHorizontal && popouts.currentSection === "end"
 
-    implicitWidth: Math.max(300, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
+    implicitWidth: Math.max(Tokens.sizes.bar.networkWidth, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
     spacing: Tokens.spacing.medium
 
-    StyledText {
-        Layout.topMargin: Tokens.padding.medium
-        Layout.leftMargin: Tokens.padding.small
+    PopoutHeader {
         text: Tr.tr("Travas do teclado")
-        font.weight: 500
     }
 
     Surface {
@@ -35,13 +33,46 @@ ColumnLayout {
             y: Tokens.padding.medium
             spacing: Tokens.spacing.small
 
-            StyledText {
-                text: Tr.tr("Caps Lock: %1").arg(Hypr.capsLock ? "Enabled" : "Disabled")
+            LockRow {
+                icon: "keyboard_capslock_badge"
+                label: Tr.tr("Caps Lock")
+                locked: Hypr.capsLock
             }
 
-            StyledText {
-                text: Tr.tr("Num Lock: %1").arg(Hypr.numLock ? "Enabled" : "Disabled")
+            LockRow {
+                icon: "looks_one"
+                label: Tr.tr("Num Lock")
+                locked: Hypr.numLock
             }
+        }
+    }
+
+    component LockRow: RowLayout {
+        id: row
+
+        required property string icon
+        required property string label
+        required property bool locked
+
+        Layout.fillWidth: true
+        spacing: Tokens.spacing.small
+
+        MaterialIcon {
+            text: row.icon
+            color: row.locked ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+            fill: row.locked ? 1 : 0
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            text: row.label
+            elide: Text.ElideRight
+        }
+
+        StyledText {
+            text: row.locked ? Tr.tr("ligado") : Tr.tr("desligado")
+            color: row.locked ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.label.medium
         }
     }
 }

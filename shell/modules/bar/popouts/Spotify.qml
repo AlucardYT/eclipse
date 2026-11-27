@@ -94,7 +94,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 14
+                    radius: Tokens.rounding.medium
                     color: "black"
                 }
             }

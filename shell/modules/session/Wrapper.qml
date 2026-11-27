@@ -13,7 +13,7 @@ Item {
 
     readonly property bool shouldBeActive: screenState.session && Config.session.enabled
     property real offsetScale: shouldBeActive ? 0 : 1
-    property real sidebarOffset: sidebarVisible ? 14 : 0
+    property real sidebarOffset: sidebarVisible ? Tokens.spacing.medium : 0
 
     visible: offsetScale < 1
     anchors.leftMargin: Config.bar.position === "right" ? (-implicitWidth - 5 - sidebarOffset) * offsetScale : 0

@@ -138,23 +138,6 @@ SurfaceClip {
             }
         }
 
-        Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            height: parent.height * 0.45
-            gradient: Gradient {
-                GradientStop {
-                    position: 0
-                    color: "transparent"
-                }
-                GradientStop {
-                    position: 1
-                    color: Qt.alpha(Colours.tPalette.m3surfaceContainer, 0.85)
-                }
-            }
-        }
-
         MaterialIcon {
             anchors.centerIn: parent
             visible: root.custom && root.customMoves && !root.cacheReady
@@ -163,37 +146,22 @@ SurfaceClip {
             fontStyle: Tokens.font.icon.large
         }
 
-        // trocar o banner
-        StyledRect {
+        IconButton {
+            id: bannerBtn
+
             anchors.top: parent.top
             anchors.right: parent.right
             anchors.margins: Tokens.padding.small
-            implicitWidth: 32
-            implicitHeight: 32
-            radius: Tokens.rounding.full
-            color: Qt.alpha(Colours.palette.m3surface, bannerMouse.containsMouse || editMouse.containsMouse ? 0.75 : 0)
+            type: IconButton.Tonal
+            icon: "wallpaper"
+            font: Tokens.font.icon.small
+            opacity: bannerMouse.containsMouse || bannerBtn.stateLayer.containsMouse || bannerMenu.expanded ? 1 : 0
+            onClicked: bannerMenu.expanded = !bannerMenu.expanded
 
-            MaterialIcon {
-                anchors.centerIn: parent
-                text: "wallpaper"
-                color: Colours.palette.m3onSurface
-                opacity: bannerMouse.containsMouse || editMouse.containsMouse ? 1 : 0
-                fontStyle: Tokens.font.icon.small
-
-                Behavior on opacity {
-                    Anim {
-                        type: Anim.DefaultEffects
-                    }
+            Behavior on opacity {
+                Anim {
+                    type: Anim.DefaultEffects
                 }
-            }
-
-            MouseArea {
-                id: editMouse
-
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: bannerMenu.visible = !bannerMenu.visible
             }
         }
 
@@ -207,86 +175,43 @@ SurfaceClip {
         }
     }
 
-    // menu simples: wallpaper / escolher arquivo
-    StyledRect {
+    Menu {
         id: bannerMenu
 
-        visible: false
-        z: 3
-        anchors.top: parent.top
-        anchors.right: parent.right
-        anchors.topMargin: 44
-        anchors.rightMargin: Tokens.padding.small
-        implicitWidth: menuCol.implicitWidth + Tokens.padding.small * 2
-        implicitHeight: menuCol.implicitHeight + Tokens.padding.small * 2
-        radius: Tokens.rounding.medium
-        color: Colours.palette.m3surfaceContainerHighest
+        attachTo: bannerBtn
+        marginY: Tokens.spacing.small
+        active: root.custom ? customItem : wallpaperItem
+        onExpandedChanged: if (expanded)
+            active = root.custom ? customItem : wallpaperItem
 
-        Column {
-            id: menuCol
+        items: [
+            MenuItem {
+                id: wallpaperItem
 
-            anchors.centerIn: parent
+                icon: "wallpaper"
+                text: Tr.tr("Usar o wallpaper")
+                onClicked: ShellExtras.sidebarBanner = "wallpaper"
+            },
+            MenuItem {
+                id: customItem
 
-            Repeater {
-                model: [
-                    {
-                        id: "wallpaper",
-                        icon: "wallpaper",
-                        text: Tr.tr("Usar o wallpaper")
-                    },
-                    {
-                        id: "custom",
-                        icon: "add_photo_alternate",
-                        text: Tr.tr("Escolher imagem, GIF ou vídeo…")
-                    }
-                ]
-
-                delegate: Item {
-                    id: menuItem
-
-                    required property var modelData
-
-                    implicitWidth: itemRow.implicitWidth + Tokens.padding.medium * 2
-                    implicitHeight: itemRow.implicitHeight + Tokens.padding.small * 2
-
-                    StateLayer {
-                        radius: Tokens.rounding.small
-                        color: Colours.palette.m3onSurface
-                        onClicked: {
-                            bannerMenu.visible = false;
-                            if (menuItem.modelData.id === "wallpaper") {
-                                ShellExtras.sidebarBanner = "wallpaper";
-                            } else {
-                                root.screenState.sidebar = false;
-                root.screenState.utilities = false;
-                                bannerPicker.open();
-                            }
-                        }
-                    }
-
-                    Row {
-                        id: itemRow
-
-                        anchors.verticalCenter: parent.verticalCenter
-                        x: Tokens.padding.medium
-                        spacing: Tokens.spacing.small
-
-                        MaterialIcon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: menuItem.modelData.icon
-                            color: Colours.palette.m3onSurfaceVariant
-                            fontStyle: Tokens.font.icon.small
-                            fill: (menuItem.modelData.id === "custom") === root.custom ? 1 : 0
-                        }
-
-                        StyledText {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: menuItem.modelData.text
-                            font: Tokens.font.label.large
-                        }
-                    }
+                icon: "add_photo_alternate"
+                text: Tr.tr("Escolher imagem, GIF ou vídeo…")
+                onClicked: {
+                    root.screenState.sidebar = false;
+                    root.screenState.utilities = false;
+                    bannerPicker.open();
                 }
             }
+        ]
+    }
+
+    Connections {
+        target: root
+
+        function onActiveChanged(): void {
+            if (!root.active)
+                bannerMenu.expanded = false;
         }
     }
 
