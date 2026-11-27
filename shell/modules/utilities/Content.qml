@@ -6,8 +6,11 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import Eclipse.Config
 import qs.components
+import qs.components.controls
 import qs.services
 import qs.modules.bar.popouts as BarPopouts
+import qs.modules.sidebar as SB
+import qs.i18n
 
 Item {
     id: root
@@ -20,13 +23,15 @@ Item {
     // O card de gravação só aparece gravando ou com uma gravação recém-terminada
     readonly property bool recordVisible: Recorder.running || Recorder.finishedPath !== ""
     readonly property bool mediaActive: recordVisible || QuickShare.isEnabled
-    readonly property int enabledCards: (idleInhibit.active ? 1 : 0) + (mediaActive ? 1 : 0) + (toggles.active ? 1 : 0)
+    readonly property int enabledCards: (calendario.active ? 1 : 0) + (idleInhibit.active ? 1 : 0) + (mediaActive ? 1 : 0) + (toggles.active ? 1 : 0)
     
     // Calculate nonAnimHeight
     // For mediaLoader, we take the nonAnimHeight of the active SwipeView page, or its implicitHeight, plus the indicator height
     readonly property real nonAnimHeight: {
         let h = 0;
-        if (idleInhibit.active) h += (idleInhibit.item as IdleInhibit)?.nonAnimHeight ?? 0;
+        if (calendario.active)
+            h += calendario.item?.implicitHeight ?? 0;
+        if (idleInhibit.active) h += (idleInhibit.item as Blocos)?.nonAnimHeight ?? 0;
         if (toggles.active) h += (toggles.item as Toggles)?.implicitHeight ?? 0;
         if (mediaActive && mediaLoader.item) {
             h += mediaLoader.item.nonAnimHeight;
@@ -45,15 +50,32 @@ Item {
         anchors.right: parent.right
         spacing: Tokens.spacing.medium
 
+        // perfil: banner, foto, tempo ligado e reiniciar shell / configurar / desligar
+        // (no lugar do calendário; é o cabeçalho que era da barra lateral)
+        Loader {
+            id: calendario
+
+            Layout.fillWidth: true
+            active: true
+            visible: active
+
+            sourceComponent: SB.Header {
+                screenState: root.screenState
+                active: root.screenState.utilities
+            }
+        }
+
+        // gravação, acordado, EasyEffects, modo jogo (botão direito: configuração de cada um)
         Loader {
             id: idleInhibit
 
             Layout.fillWidth: true
-            active: Config.utilities.cards.keepAwake && !ShellExtras.sidebarQuick // na barra lateral nova
+            active: Config.utilities.cards.keepAwake
             visible: active
 
-            sourceComponent: IdleInhibit {
+            sourceComponent: Blocos {
                 objectName: "utilitiesKeepAwake"
+                screenState: root.screenState
             }
         }
 
@@ -246,7 +268,7 @@ Item {
             id: toggles
 
             Layout.fillWidth: true
-            active: Config.utilities.cards.quickToggles && !ShellExtras.sidebarQuick
+            active: Config.utilities.cards.quickToggles
             visible: active
 
             sourceComponent: Toggles {

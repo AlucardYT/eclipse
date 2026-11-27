@@ -258,6 +258,7 @@ SurfaceClip {
                                 ShellExtras.sidebarBanner = "wallpaper";
                             } else {
                                 root.screenState.sidebar = false;
+                root.screenState.utilities = false;
                                 bannerPicker.open();
                             }
                         }
@@ -393,7 +394,7 @@ SurfaceClip {
             type: IconButton.Text
             icon: "restart_alt"
             font: Tokens.font.icon.small
-            onClicked: Quickshell.execDetached(["hyprctl", "reload"])
+            onClicked: Quickshell.execDetached(["systemctl", "--user", "restart", "eclipse-shell"]) // reinicia o shell (antes recarregava o Hyprland)
         }
 
         IconButton {
@@ -402,6 +403,7 @@ SurfaceClip {
             font: Tokens.font.icon.small
             onClicked: {
                 root.screenState.sidebar = false;
+                root.screenState.utilities = false;
                 Nexus.WindowFactory.create();
             }
         }
@@ -413,6 +415,7 @@ SurfaceClip {
             inactiveOnColour: Colours.palette.m3onErrorContainer
             onClicked: {
                 root.screenState.sidebar = false;
+                root.screenState.utilities = false;
                 root.screenState.session = true;
             }
         }

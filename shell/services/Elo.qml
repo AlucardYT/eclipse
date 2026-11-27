@@ -26,6 +26,15 @@ Singleton {
     property var transfers: []
     // o que toca no celular: { active, app, title, artist, playing, art_path, art_stamp }
     property var media: ({ active: false })
+    // recursos do app do celular (mic, ring, ...), webcam e microfone do celular no PC
+    property var caps: []
+    property var camera: ({ on: false })
+    property var mic: ({ on: false })
+
+    readonly property bool cameraOn: !!camera?.on
+    readonly property bool cameraStarting: !!camera?.starting
+    readonly property bool micOn: !!mic?.on
+    readonly property bool micStarting: !!mic?.starting
 
     readonly property string name: device?.name ?? ""
     readonly property string model: device?.model ?? ""
@@ -62,6 +71,15 @@ Singleton {
             action("show");
         else
             Quickshell.execDetached(["elo"]);
+    }
+
+    // janela nova do Elo (Quickshell); a do GTK continua em open()
+    signal appRequested
+
+    function openApp(): void {
+        if (!running)
+            start();
+        appRequested();
     }
 
     function start(): void {
@@ -104,6 +122,31 @@ Singleton {
         action("send-clip");
     }
 
+    function setCamera(on: bool): void {
+        action("camera", on ? "'start'" : "'stop'");
+    }
+
+    // front | back | flip
+    function cameraFacing(f: string): void {
+        action("camera-facing", `'${f}'`);
+    }
+
+    function setMic(on: bool): void {
+        action("mic", on ? "'start'" : "'stop'");
+    }
+
+    function mirrorStop(): void {
+        action("mirror-stop", "''");
+    }
+
+    function ring(): void {
+        action("ring", "''");
+    }
+
+    function pairQr(): void {
+        action("pair-qr");
+    }
+
     function cancelTransfer(id): void {
         action("cancel-transfer", `'${id}'`);
     }
@@ -126,6 +169,9 @@ Singleton {
                 root.devices = d.devices ?? [];
                 root.transfers = d.transfers ?? [];
                 root.media = d.media ?? { active: false };
+                root.caps = d.caps ?? [];
+                root.camera = d.camera ?? { on: false };
+                root.mic = d.mic ?? { on: false };
             } catch (e) {}
         }
         onLoadFailed: {
@@ -135,6 +181,8 @@ Singleton {
             root.notifs = [];
             root.pairing = [];
             root.transfers = [];
+            root.camera = { on: false };
+            root.mic = { on: false };
         }
     }
 
@@ -144,6 +192,11 @@ Singleton {
 
         function open(): void {
             root.open();
+        }
+
+        // app novo do Elo dentro do shell (modules/elo)
+        function app(): void {
+            root.openApp();
         }
     }
 }

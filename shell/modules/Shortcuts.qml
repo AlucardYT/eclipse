@@ -6,6 +6,7 @@ import Eclipse.Config
 import qs.components.misc
 import qs.services
 import qs.modules.nexus
+import qs.modules.elo
 
 Scope {
     id: root
@@ -135,7 +136,7 @@ Scope {
                 return;
             const screenState = ShellState.forActive();
             // gaveta vazia (atalhos na barra lateral nova): abre a barra lateral
-            if (ShellExtras.sidebarQuick && !Recorder.running && Recorder.finishedPath === "" && !QuickShare.isEnabled) {
+            if (ShellExtras.sidebarQuick && !ShellExtras.sidebarCalendar && !Recorder.running && Recorder.finishedPath === "" && !QuickShare.isEnabled) {
                 screenState.sidebar = !screenState.sidebar;
                 return;
             }
@@ -236,6 +237,15 @@ Scope {
                 return;
             const screenState = ShellState.forActive();
             screenState.workspaceDrawer = !screenState.workspaceDrawer;
+        }
+    }
+
+    // app novo do Elo (Elo.openApp() / ipc elo app)
+    Connections {
+        target: Elo
+
+        function onAppRequested(): void {
+            EloApp.open();
         }
     }
 

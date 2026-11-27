@@ -51,7 +51,7 @@ Singleton {
     // Paralaxe (Nexus › Elementos do plano de fundo › Paralaxe): zoom fixo e o wallpaper
     // desliza com o workspace (services/Parallax.qml). parallaxDirection = horizontal |
     // vertical (próximo workspace = vista para a direita / para baixo; parallaxInvert troca).
-    // parallaxWorkspaces 0 = o mesmo número de workspaces da barra. parallaxWidgets = relógio,
+    // parallaxWorkspaces 0 = Parallax.maxWorkspaces (20); trava no fim, não dá a volta. parallaxWidgets = relógio,
     // clima e letras andam junto (parallaxWidgetsFactor × o deslocamento do wallpaper)
     property alias parallax: adapter.parallax
     property alias parallaxZoom: adapter.parallaxZoom
@@ -83,6 +83,13 @@ Singleton {
     property alias sidebarBannerPath: adapter.sidebarBannerPath
     property alias sidebarQuick: adapter.sidebarQuick
     property alias sidebarCalendar: adapter.sidebarCalendar
+    // controles recolhidos (só o cabeçalho) e a página aberta (0 = blocos, 1 = atalhos)
+    property alias sidebarControlesRecolhido: adapter.sidebarControlesRecolhido
+    property alias sidebarControlesPagina: adapter.sidebarControlesPagina
+    property alias sidebarBannerBlur: adapter.sidebarBannerBlur
+    // mês aberto no cartão do calendário da gaveta de baixo (a agenda aparece sempre)
+    property alias utilitiesMes: adapter.utilitiesMes
+    property alias utilitiesPagina: adapter.utilitiesPagina
     // Clima: previsão por hora começa recolhida
     // Não salvo: segura o wallpaper escondido no começo da sessão até o Lock decidir
     // se é o primeiro boot, pra ele não aparecer antes da intro
@@ -136,7 +143,7 @@ Singleton {
             property real wallBeatIntensity: 1.0
             property bool wallBeatOnlyPlaying: true
             property bool parallax: false
-            property real parallaxZoom: 1.1
+            property real parallaxZoom: 1.3
             property string parallaxDirection: "horizontal"
             property bool parallaxInvert: false
             property bool parallaxWidgets: false
@@ -156,6 +163,11 @@ Singleton {
             property string sidebarBannerPath: ""
             property bool sidebarQuick: true
             property bool sidebarCalendar: true
+            property bool sidebarControlesRecolhido: false
+            property int sidebarControlesPagina: 0
+            property real sidebarBannerBlur: 0.6
+            property bool utilitiesMes: false
+            property int utilitiesPagina: 0
             property var soundGen: ({ estilo: "gota", tom: -7, eco: 0.4, cauda: 0.6, volume: 1.0, ritmo: 1.0 })
         }
     }
