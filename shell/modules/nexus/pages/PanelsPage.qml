@@ -2,6 +2,7 @@ import QtQuick.Layouts
 import Eclipse.Config
 import Eclipse.I18n
 import qs.services
+import qs.modules.nexus
 import qs.modules.nexus.common
 import qs.i18n
 
@@ -24,11 +25,15 @@ PageBase {
             onClicked: root.nState.openSubPage(1)
         }
 
+        // barra e dock ficam no editor do visual (modules/editor)
         NavRow {
-            icon: "dock_to_bottom"
-            text: Tr.tr("Barra de tarefas")
-            subtext: Config.bar.persistent ? Tr.tr("Sempre visível") : Config.bar.showOnHover ? Tr.tr("Mostrar ao passar o mouse") : Tr.tr("Mostrar ao arrastar")
-            onClicked: root.nState.openSubPage(2)
+            icon: "brush"
+            text: Tr.tr("Barra e dock")
+            subtext: Tr.tr("No editor do visual · Super+Alt+W")
+            onClicked: {
+                Editor.abrir("barra", "");
+                Qt.callLater(() => WindowFactory.close());
+            }
         }
 
         NavRow {
@@ -43,13 +48,6 @@ PageBase {
             text: Tr.tr("Barra lateral")
             subtext: Config.sidebar.enabled ? Tr.trCtx("Ativado", "panel status") : Tr.trCtx("Desativado", "panel status")
             onClicked: root.nState.openSubPage(4)
-        }
-
-        NavRow {
-            icon: "space_dashboard"
-            text: Tr.tr("Dock")
-            subtext: DockSettings.enabled ? Tr.trCtx("Ativado", "panel status") : Tr.trCtx("Desativado", "panel status")
-            onClicked: root.nState.openSubPage(15)
         }
 
         NavRow {

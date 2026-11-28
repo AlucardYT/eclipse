@@ -35,6 +35,9 @@ ColumnLayout {
                 readonly property var modelData: Weather.forecast[index]
 
                 Layout.fillWidth: true
+                // a quantidade vem da largura: o item não pode empurrar essa largura (laço que congelava)
+                Layout.preferredWidth: 0
+                Layout.minimumWidth: 0
                 implicitHeight: forecastItemColumn.implicitHeight + Tokens.padding.medium * 2
 
                 radius: Tokens.rounding.large

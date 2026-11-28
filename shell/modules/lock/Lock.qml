@@ -24,6 +24,12 @@ Scope {
         return lock.locked || bootLock.locked;
     }
 
+    Binding {
+        target: ShellState
+        property: "telaBloqueada"
+        value: lock.locked || bootLock.locked
+    }
+
     function lockNow(quiet: bool): void {
         if (anyLocked())
             return;

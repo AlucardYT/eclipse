@@ -37,6 +37,8 @@ Surface {
             spacing: Tokens.spacing.medium
 
             StyledRect {
+                id: promptBox
+
                 implicitWidth: prompt.implicitWidth + Tokens.padding.medium * 2
                 implicitHeight: prompt.implicitHeight + Tokens.padding.small * 2
 
@@ -58,10 +60,13 @@ Surface {
                 elide: Text.ElideRight
             }
 
+            // Lado fixo (a altura do prompt). Antes a largura vinha da própria altura numa linha
+            // que estica, e o ícone (implicitSize: height) devolvia essa altura para o layout:
+            // em certos tamanhos o layout oscilava sem parar e congelava o shell (polish loop)
             WrappedLoader {
-                Layout.fillHeight: true
-                Layout.preferredWidth: height
-                Layout.preferredHeight: 0
+                Layout.preferredWidth: promptBox.implicitHeight
+                Layout.preferredHeight: promptBox.implicitHeight
+                Layout.alignment: Qt.AlignVCenter
                 active: !iconLoader.active
 
                 sourceComponent: SysInfo.isDefaultLogo ? eclipseLogo : distroIcon
@@ -73,16 +78,24 @@ Surface {
             Layout.fillHeight: true
             spacing: Tokens.spacing.extraLarge
 
+            // Lado fixo = altura das linhas de texto ao lado, não a altura que o layout dá à linha
+            // (mesmo laço de cima: tamanho do logo → altura do fetch → altura da linha → logo)
             WrappedLoader {
                 id: iconLoader
 
-                Layout.fillHeight: true
+                readonly property real lado: infos.implicitHeight + infos.Layout.topMargin + infos.Layout.bottomMargin
+
+                Layout.preferredWidth: lado
+                Layout.preferredHeight: lado
+                Layout.alignment: Qt.AlignVCenter
                 active: root.width > Tokens.sizes.lock.largeLogoWidth
 
                 sourceComponent: SysInfo.isDefaultLogo ? eclipseLogo : distroIcon
             }
 
             ColumnLayout {
+                id: infos
+
                 Layout.fillWidth: true
                 Layout.topMargin: Tokens.padding.medium
                 Layout.bottomMargin: iconLoader.active || colourRowLoader.active ? Tokens.padding.medium : 0
@@ -136,22 +149,32 @@ Surface {
             Layout.topMargin: iconLoader.active ? Tokens.spacing.small : 0
             Layout.alignment: Qt.AlignHCenter
             active: root.rootHeight > Tokens.sizes.lock.showColourBoxRowHeight
+            // a quantidade de cores vem da largura: a fileira não pode empurrar essa largura
+            // (quantidade → largura → quantidade girava sem parar e congelava o shell)
+            Layout.fillWidth: true
+            Layout.preferredWidth: 0
+            Layout.minimumWidth: 0
 
-            sourceComponent: RowLayout {
-                id: coloursRow
+            sourceComponent: Item {
+                implicitHeight: coloursRow.implicitHeight
 
-                spacing: Tokens.spacing.largeIncreased
+                RowLayout {
+                    id: coloursRow
 
-                Repeater {
-                    model: CUtils.clamp(Math.floor((layout.width + coloursRow.spacing) / (root.cBoxSize + coloursRow.spacing)), 0, 8)
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: Tokens.spacing.largeIncreased
 
-                    StyledRect {
-                        required property int index
+                    Repeater {
+                        model: CUtils.clamp(Math.floor((layout.width + coloursRow.spacing) / (root.cBoxSize + coloursRow.spacing)), 0, 8)
 
-                        implicitWidth: implicitHeight
-                        implicitHeight: root.cBoxSize
-                        color: Colours.palette[`term${index}`]
-                        radius: Tokens.rounding.medium
+                        StyledRect {
+                            required property int index
+
+                            implicitWidth: implicitHeight
+                            implicitHeight: root.cBoxSize
+                            color: Colours.palette[`term${index}`]
+                            radius: Tokens.rounding.medium
+                        }
                     }
                 }
             }

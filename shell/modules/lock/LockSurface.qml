@@ -7,6 +7,7 @@ import Eclipse.Config
 import qs.components
 import qs.components.images
 import qs.services
+import qs.modules.widgets as WG
 
 WlSessionLockSurface {
     id: root
@@ -91,6 +92,12 @@ WlSessionLockSurface {
         id: initAnim
 
         running: true
+        // depois da entrada o cartão segue o tamanho-alvo (o centro do modo livre pode crescer
+        // quando as fontes e a foto terminam de carregar)
+        onFinished: {
+            lockContent.implicitWidth = Qt.binding(() => lockContent.alvoW);
+            lockContent.implicitHeight = Qt.binding(() => lockContent.alvoH);
+        }
 
         Anim {
             target: background
@@ -146,12 +153,12 @@ WlSessionLockSurface {
                 Anim {
                     target: lockContent
                     property: "implicitWidth"
-                    to: root.isPortrait ? lockContent.lockShort : lockContent.lockLong
+                    to: lockContent.alvoW
                 }
                 Anim {
                     target: lockContent
                     property: "implicitHeight"
-                    to: root.isPortrait ? lockContent.lockLong : lockContent.lockShort
+                    to: lockContent.alvoH
                 }
             }
         }
@@ -163,34 +170,17 @@ WlSessionLockSurface {
         anchors.fill: parent
         opacity: 0
 
-        layer.enabled: true
-        layer.effect: MultiEffect {
-            autoPaddingEnabled: false
-            blurEnabled: true
-            blur: 1
-            blurMax: 64
-            blurMultiplier: 1
-        }
-
-        Loader {
+        // fundo com zoom, desfoque, saturação, brilho e forma (services/Bloqueio.qml)
+        FundoBloqueio {
             anchors.fill: parent
-            sourceComponent: Config.lock.useWallpaper ? wallpaperBackground : screencopyBackground
+            usarTela: !Config.lock.useWallpaper
+            tela: root.screen
         }
-    }
 
-    Component {
-        id: screencopyBackground
-
-        ScreencopyView {
-            captureSource: root.screen
-        }
-    }
-
-    Component {
-        id: wallpaperBackground
-
-        CachingImage {
-            path: Wallpapers.current
+        // widgets postos na tela de bloqueio pelo editor (camada "bloqueio")
+        WG.WidgetsBloqueio {
+            anchors.fill: parent
+            tela: root.screen?.name ?? ""
         }
     }
 
@@ -204,6 +194,9 @@ WlSessionLockSurface {
         // Portrait swaps which axis maps to width/height.
         readonly property real lockLong: root.lockHeight * Tokens.sizes.lock.heightMult * Tokens.sizes.lock.ratio
         readonly property real lockShort: root.lockHeight * Tokens.sizes.lock.heightMult
+        // modo livre (Bloqueio.livre): só o centro (relógio, foto, senha); o resto vira widget
+        readonly property real alvoW: Bloqueio.livre ? content.livreW + Tokens.padding.extraLargeIncreased : (root.isPortrait ? lockShort : lockLong)
+        readonly property real alvoH: Bloqueio.livre ? content.livreH + Tokens.padding.extraLargeIncreased : (root.isPortrait ? lockLong : lockShort)
 
         anchors.centerIn: parent
         implicitWidth: size
@@ -243,10 +236,11 @@ WlSessionLockSurface {
 
             isPortrait: root.isPortrait
             lockHeight: root.lockHeight
+            livre: Bloqueio.livre
 
             anchors.centerIn: parent
-            width: (root.isPortrait ? lockContent.lockShort : lockContent.lockLong) - Tokens.padding.extraLargeIncreased
-            height: (root.isPortrait ? lockContent.lockLong : lockContent.lockShort) - Tokens.padding.extraLargeIncreased
+            width: lockContent.alvoW - Tokens.padding.extraLargeIncreased
+            height: lockContent.alvoH - Tokens.padding.extraLargeIncreased
 
             lock: root
             opacity: 0

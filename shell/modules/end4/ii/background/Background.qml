@@ -14,6 +14,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.services as C
+import qs.components.misc as EM
 
 import qs.modules.end4.ii.background.widgets
 import qs.modules.end4.ii.background.widgets.clock
@@ -78,6 +79,9 @@ Variants {
         WlrLayershell.layer: (GlobalStates.screenLocked && !scaleAnim.running) ? WlrLayer.Overlay : WlrLayer.Bottom
         // WlrLayershell.layer: WlrLayer.Bottom
         WlrLayershell.namespace: "quickshell:background"
+        // só desenho: os cliques na área de trabalho vão para a janela dos widgets do Eclipse
+        // (modules/widgets/Camada.qml), que abre o menu do botão direito
+        mask: Region {}
         anchors {
             top: true
             bottom: true
@@ -134,6 +138,10 @@ Variants {
                 }
             }
         }
+
+        // Editor do Eclipse aberto nesta tela: o relógio encolhe junto com o fundo
+        EM.CartaoEditor {
+            tela: bgRoot.modelData.name
 
         Item {
             anchors.fill: parent
@@ -336,6 +344,7 @@ Variants {
                     }
                 }
             }
+        }
         }
     }
 }

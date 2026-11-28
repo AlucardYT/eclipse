@@ -26,6 +26,9 @@ import qs.modules.end4 as End4
 import qs.modules.painel as PainelMod
 import qs.modules.osk as OskMod
 import qs.modules.avisos as AvisosMod
+import qs.modules.widgets as WidgetsMod
+import qs.modules.editor as EditorMod
+import qs.modules.menudesktop as MenuMod
 import Quickshell.Services.SystemTray
 
 ShellRoot {
@@ -51,6 +54,18 @@ ShellRoot {
     LazyLoader {
         active: Plugins.ativo("end4")
         End4.End4 {} // relógio do fundo
+    }
+    LazyLoader {
+        active: Plugins.ativo("widgets")
+        WidgetsMod.Camada {} // widgets da área de trabalho (editados no editor, Super + Alt + W)
+    }
+    LazyLoader {
+        active: MenuDesktop.aberto
+        MenuMod.JanelaMenuDesktop {} // menu do botão direito na área de trabalho
+    }
+    LazyLoader {
+        active: Editor.visivel
+        EditorMod.EditorRoot {} // editor do visual (Super + Alt + W)
     }
     LazyLoader {
         active: Plugins.ativo("painel")
@@ -97,4 +112,7 @@ ShellRoot {
     property var _oskInit: Plugins.ativo("osk") ? OskMod.Osk : null // atalho Super+Ctrl+/, IPC e o eclipse-osk
     property var _avisosInit: Plugins.ativo("avisos") ? AvisosMod.Avisos : null // IPC do eclipse-avisos (ilha do topo)
     property var _painelInit: Plugins.ativo("painel") ? PainelMod.Painel : null // atalho Super+G e o IPC
+    property var _widgetsInit: Plugins.ativo("widgets") ? Widgets : null // IPC "widgets" (editar, adicionar, pronto)
+    property var _editorInit: Editor // IPC "editor" (abrir, fechar, alternar)
+    property var _menuInit: MenuDesktop // IPC "menuDesktop"
 }

@@ -1,6 +1,7 @@
 import QtQuick.Layouts
 import Eclipse.Config
 import qs.services
+import qs.modules.nexus
 import qs.modules.nexus.common
 import qs.i18n
 
@@ -15,10 +16,23 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
+        // Widgets da área de trabalho (modules/widgets): abre o modo de edição com a galeria
+        NavRow {
+            first: true
+            visible: Plugins.ativo("widgets")
+            icon: "widgets"
+            text: Tr.tr("Widgets")
+            subtext: Widgets.instancias.length === 0 ? Tr.tr("Adicionar widgets à área de trabalho · Super+Alt+W") : Widgets.instancias.length === 1 ? Tr.tr("1 widget na área de trabalho · Super+Alt+W") : Tr.tr("%1 widgets na área de trabalho · Super+Alt+W").arg(Widgets.instancias.length)
+            onClicked: {
+                Widgets.abrirGaleria("");
+                Qt.callLater(() => WindowFactory.close());
+            }
+        }
+
         // Relógio único: estilos Eclipse, cookie e digital (página do end-4, índice 4).
         // A página antiga do relógio do Eclipse (índice 1) fica sem atalho
         NavRow {
-            first: true
+            first: !Plugins.ativo("widgets")
             icon: "schedule"
             text: Tr.tr("Relógio na área de trabalho")
             subtext: Tr.tr("Eclipse, cookie ou digital")

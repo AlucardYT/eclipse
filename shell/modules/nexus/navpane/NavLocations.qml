@@ -51,6 +51,24 @@ VerticalFadeFlickable {
         return out;
     }
 
+    // páginas que agora ficam no editor do visual (busca e lista levam para lá)
+    function secaoDoEditor(p: int, s: int): string {
+        if (p === 0)
+            return "estilo";
+        if (p === 1)
+            return "papel";
+        if (p === 6 && (s === 2 || (s >= 6 && s <= 14)))
+            return "barra";
+        if (p === 6 && s === 15)
+            return "dock";
+        return "";
+    }
+
+    function abrirEditor(secao: string): void {
+        Editor.abrir(secao, "");
+        Qt.callLater(() => WindowFactory.close());
+    }
+
     function norm(t: string): string {
         t = t.toLowerCase();
         try {
@@ -119,7 +137,13 @@ VerticalFadeFlickable {
                     bottomLeftRadius: parent.bottomLeftRadius
                     bottomRightRadius: parent.bottomRightRadius
 
-                    onClicked: root.nState.openSearchResult(result.modelData.p, result.modelData.s)
+                    onClicked: {
+                        const secao = root.secaoDoEditor(result.modelData.p, result.modelData.s);
+                        if (secao)
+                            root.abrirEditor(secao);
+                        else
+                            root.nState.openSearchResult(result.modelData.p, result.modelData.s);
+                    }
                 }
 
                 RowLayout {
@@ -187,7 +211,7 @@ VerticalFadeFlickable {
                 const arr = [];
                 for (let i = 0; i < PageRegistry.pages.length; i++) {
                     const page = PageRegistry.pages[i];
-                    if (!page.developerOnly || GlobalConfig.general.developerMode) {
+                    if ((!page.developerOnly || GlobalConfig.general.developerMode) && !page.oculta) {
                         arr.push({
                             originalIndex: i,
                             label: page.label,
@@ -197,6 +221,11 @@ VerticalFadeFlickable {
                             noFill: page.noFill ?? false
                         });
                     }
+                }
+                // "primeiro" vai para o topo da lista (sem mudar os índices)
+                for (const item of arr.filter(a => PageRegistry.pages[a.originalIndex].primeiro)) {
+                    arr.splice(arr.indexOf(item), 1);
+                    arr.unshift(item);
                 }
                 // páginas com "after" vão para logo depois da página indicada (sem mudar os índices)
                 for (const item of arr.filter(a => PageRegistry.pages[a.originalIndex].after !== undefined)) {
@@ -243,25 +272,21 @@ VerticalFadeFlickable {
                     onTriggered: item.isUnlocking = false
                 }
 
-                NumberAnimation {
+                Anim {
                     id: heightAnim
                     target: item
                     property: "animHeight"
                     to: 1
-                    duration: 320
-                    easing.type: Easing.OutBack
-                    easing.overshoot: 1.1
+                    type: Anim.DefaultSpatial
                     onFinished: root.nState.justUnlockedDevMode = false
                 }
 
-                NumberAnimation {
+                Anim {
                     id: slideAnim
                     target: item
                     property: "animSlide"
                     to: 1
-                    duration: 320
-                    easing.type: Easing.OutBack
-                    easing.overshoot: 1.2
+                    type: Anim.DefaultSpatial
                 }
 
                 Layout.fillWidth: true
@@ -298,7 +323,13 @@ VerticalFadeFlickable {
                     bottomLeftRadius: parent.bottomLeftRadius
                     bottomRightRadius: parent.bottomRightRadius
 
-                    onClicked: root.nState.currentPageIdx = item.modelData.originalIndex
+                    onClicked: {
+                        const pagina = PageRegistry.pages[item.modelData.originalIndex];
+                        if (pagina.editor)
+                            root.abrirEditor(pagina.editor);
+                        else
+                            root.nState.currentPageIdx = item.modelData.originalIndex;
+                    }
                 }
 
                 RowLayout {

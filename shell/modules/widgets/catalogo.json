@@ -1,0 +1,1076 @@
+[
+    {
+        "id": "blq_relogio",
+        "nome": "Relógio do bloqueio",
+        "categoria": "Lock",
+        "arquivo": "bloqueio/BlqRelogio.qml",
+        "icone": "schedule",
+        "descricao": "Relógio grande com a data, como no bloqueio."
+    },
+    {
+        "id": "blq_saudacao",
+        "nome": "Saudação",
+        "categoria": "Lock",
+        "arquivo": "bloqueio/BlqSaudacao.qml",
+        "icone": "waving_hand",
+        "descricao": "Bom dia / boa tarde / boa noite com seu nome."
+    },
+    {
+        "id": "blq_clima",
+        "nome": "Clima do bloqueio",
+        "categoria": "Lock",
+        "arquivo": "bloqueio/BlqClima.qml",
+        "icone": "partly_cloudy_day",
+        "descricao": "Clima de agora, do bloqueio."
+    },
+    {
+        "id": "blq_previsao",
+        "nome": "Previsão do bloqueio",
+        "categoria": "Lock",
+        "arquivo": "bloqueio/BlqPrevisao.qml",
+        "icone": "partly_cloudy_day",
+        "descricao": "Clima com a previsão por hora, do bloqueio."
+    },
+    {
+        "id": "blq_fetch",
+        "nome": "Fetch do bloqueio",
+        "categoria": "Lock",
+        "arquivo": "bloqueio/BlqFetch.qml",
+        "icone": "terminal",
+        "descricao": "Logo, sistema e cores, do bloqueio."
+    },
+    {
+        "id": "blq_midia",
+        "nome": "Mídia do bloqueio",
+        "categoria": "Lock",
+        "arquivo": "bloqueio/BlqMidia.qml",
+        "icone": "music_note",
+        "descricao": "Player do bloqueio (aceita clique).",
+        "interativoNoBloqueio": true
+    },
+    {
+        "id": "blq_recursos",
+        "nome": "Recursos do bloqueio",
+        "categoria": "Lock",
+        "arquivo": "bloqueio/BlqRecursos.qml",
+        "icone": "memory",
+        "descricao": "CPU, memória, disco, do bloqueio."
+    },
+    {
+        "id": "blq_notificacoes",
+        "nome": "Notificações",
+        "categoria": "Lock",
+        "arquivo": "bloqueio/BlqNotificacoes.qml",
+        "icone": "notifications",
+        "descricao": "Notificações (segue o 'esconder' do bloqueio)."
+    },
+    {
+        "id": "cael_fetch",
+        "nome": "Mini fetch",
+        "categoria": "System",
+        "arquivo": "caelestia/CaelFetch.qml",
+        "icone": "terminal",
+        "descricao": "Mini fastfetch: logo, distro, kernel, Hyprland e tempo ligado."
+    },
+    {
+        "id": "cael_calendario",
+        "nome": "Calendário",
+        "categoria": "Date",
+        "arquivo": "caelestia/CaelCalendario.qml",
+        "icone": "calendar_month",
+        "descricao": "O calendário do painel: setas trocam o mês, clique volta pra hoje."
+    },
+    {
+        "id": "cael_agenda",
+        "nome": "Agenda",
+        "categoria": "Date",
+        "arquivo": "caelestia/CaelAgenda.qml",
+        "icone": "event_upcoming",
+        "descricao": "Data de hoje e os próximos eventos do Google Agenda."
+    },
+    {
+        "id": "cael_data_minima",
+        "nome": "Data",
+        "categoria": "Date",
+        "arquivo": "caelestia/CaelDataMinima.qml",
+        "icone": "today",
+        "descricao": "Dia da semana, o dia grande e o mês."
+    },
+    {
+        "id": "cael_data_biscoito",
+        "nome": "Data no biscoito",
+        "categoria": "Date",
+        "arquivo": "caelestia/CaelDataBiscoito.qml",
+        "icone": "cookie",
+        "descricao": "O dia do mês num biscoito do Material 3."
+    },
+    {
+        "id": "cael_semana",
+        "nome": "Semana",
+        "categoria": "Date",
+        "arquivo": "caelestia/CaelSemana.qml",
+        "icone": "date_range",
+        "descricao": "Os 7 dias da semana, hoje em destaque."
+    },
+    {
+        "id": "cael_data_pilula",
+        "nome": "Data em pílula",
+        "categoria": "Date",
+        "arquivo": "caelestia/CaelDataPilula.qml",
+        "icone": "event",
+        "descricao": "Dia e mês numa pílula."
+    },
+    {
+        "id": "cael_clima",
+        "nome": "Clima",
+        "categoria": "Weather",
+        "arquivo": "caelestia/CaelClima.qml",
+        "icone": "partly_cloudy_day",
+        "descricao": "Temperatura e tempo agora, como no painel."
+    },
+    {
+        "id": "cael_previsao",
+        "nome": "Previsão",
+        "categoria": "Weather",
+        "arquivo": "caelestia/CaelPrevisao.qml",
+        "icone": "calendar_view_week",
+        "descricao": "Agora + os próximos 5 dias."
+    },
+    {
+        "id": "cael_midia",
+        "nome": "Mídia (vertical)",
+        "categoria": "Media",
+        "arquivo": "caelestia/CaelMidia.qml",
+        "icone": "music_note",
+        "descricao": "Capa com progresso, música e controles do player.",
+        "celula": [
+            240,
+            492
+        ]
+    },
+    {
+        "id": "cael_midia_h",
+        "nome": "Mídia (horizontal)",
+        "categoria": "Media",
+        "arquivo": "caelestia/CaelMidiaH.qml",
+        "icone": "music_note",
+        "descricao": "Capa com progresso, música e controles lado a lado."
+    },
+    {
+        "id": "cael_recursos",
+        "nome": "Recursos (vertical)",
+        "categoria": "Resources",
+        "arquivo": "caelestia/CaelRecursos.qml",
+        "icone": "donut_large",
+        "descricao": "Anéis de CPU, memória e disco."
+    },
+    {
+        "id": "cael_recursos_h",
+        "nome": "Recursos (horizontal)",
+        "categoria": "Resources",
+        "arquivo": "caelestia/CaelRecursosH.qml",
+        "icone": "donut_large",
+        "descricao": "Anéis de CPU, memória e disco, lado a lado."
+    },
+    {
+        "id": "cael_cpu",
+        "nome": "CPU",
+        "categoria": "Resources",
+        "arquivo": "caelestia/CaelCpu.qml",
+        "icone": "memory",
+        "descricao": "Uso e temperatura da CPU, como no Desempenho."
+    },
+    {
+        "id": "cael_gpu",
+        "nome": "GPU",
+        "categoria": "Resources",
+        "arquivo": "caelestia/CaelGpu.qml",
+        "icone": "desktop_windows",
+        "descricao": "Uso e temperatura da GPU, como no Desempenho."
+    },
+    {
+        "id": "cael_memoria",
+        "nome": "Memória",
+        "categoria": "Resources",
+        "arquivo": "caelestia/CaelMemoria.qml",
+        "icone": "memory_alt",
+        "descricao": "Memória usada, como no Desempenho."
+    },
+    {
+        "id": "cael_disco",
+        "nome": "Disco",
+        "categoria": "Resources",
+        "arquivo": "caelestia/CaelDisco.qml",
+        "icone": "hard_drive",
+        "descricao": "Espaço do disco (clique escolhe o disco)."
+    },
+    {
+        "id": "cael_rede",
+        "nome": "Rede",
+        "categoria": "Resources",
+        "arquivo": "caelestia/CaelRede.qml",
+        "icone": "network_check",
+        "descricao": "Download e upload com gráfico."
+    },
+    {
+        "id": "cael_elo",
+        "nome": "Celular (Elo)",
+        "categoria": "Devices",
+        "arquivo": "caelestia/CaelElo.qml",
+        "icone": "phonelink",
+        "descricao": "O celular do Elo: bateria, wallpaper; clique abre o app."
+    },
+    {
+        "id": "cael_pomodoro",
+        "nome": "Pomodoro",
+        "categoria": "Utility",
+        "arquivo": "caelestia/CaelPomodoro.qml",
+        "icone": "timer",
+        "descricao": "Timer de foco e pausa com ciclos."
+    },
+    {
+        "id": "cael_foto",
+        "nome": "Foto",
+        "categoria": "Photo",
+        "arquivo": "caelestia/CaelFoto.qml",
+        "icone": "image",
+        "descricao": "Uma foto num cartão (clique escolhe; sem foto mostra o wallpaper)."
+    },
+    {
+        "id": "eclipse_relogio_end4",
+        "nome": "Relógio end-4",
+        "categoria": "Clock",
+        "arquivo": "eclipse/RelogioEnd4Widget.qml",
+        "icone": "schedule",
+        "descricao": "O relógio do end-4 (cookie, mostrador, digital, frase) com todas as opções da página do Nexus.",
+        "nexus": [
+            1,
+            4
+        ]
+    },
+    {
+        "id": "eclipse_relogio_caelestia",
+        "nome": "Relógio Caelestia",
+        "categoria": "Clock",
+        "arquivo": "eclipse/RelogioCaelestiaWidget.qml",
+        "icone": "nest_clock_farsight_digital",
+        "descricao": "O relógio do Caelestia/Eclipse, com fundo, sombra e a frase do end-4.",
+        "nexus": [
+            1,
+            1
+        ]
+    },
+    {
+        "id": "cael_rel_digital",
+        "nome": "Relógio digital",
+        "categoria": "Clock",
+        "arquivo": "caelestia/CaelRelogioDigital.qml",
+        "icone": "schedule",
+        "descricao": "Horas grandes coloridas e a data."
+    },
+    {
+        "id": "cael_rel_empilhado",
+        "nome": "Relógio empilhado",
+        "categoria": "Clock",
+        "arquivo": "caelestia/CaelRelogioEmpilhado.qml",
+        "icone": "view_agenda",
+        "descricao": "Hora em cima, minuto embaixo, num quadrado."
+    },
+    {
+        "id": "cael_rel_analogico",
+        "nome": "Relógio analógico",
+        "categoria": "Clock",
+        "arquivo": "caelestia/CaelRelogioAnalogico.qml",
+        "icone": "nest_clock_farsight_analog",
+        "descricao": "Mostrador redondo com marcações e ponteiros."
+    },
+    {
+        "id": "cael_rel_biscoito",
+        "nome": "Relógio biscoito",
+        "categoria": "Clock",
+        "arquivo": "caelestia/CaelRelogioBiscoito.qml",
+        "icone": "cookie",
+        "descricao": "Ponteiros sobre um biscoito do Material 3 girando devagar."
+    },
+    {
+        "id": "cael_rel_anel",
+        "nome": "Relógio de anel",
+        "categoria": "Clock",
+        "arquivo": "caelestia/CaelRelogioAnel.qml",
+        "icone": "radio_button_unchecked",
+        "descricao": "A hora no meio e o anel enchendo com os minutos."
+    },
+    {
+        "id": "eclipse_letras",
+        "nome": "Letras (Lyrics)",
+        "categoria": "Media",
+        "arquivo": "eclipse/LetrasWidget.qml",
+        "icone": "lyrics",
+        "descricao": "A letra da música tocando, sincronizada, com as opções da página do Nexus.",
+        "nexus": [
+            1,
+            2
+        ]
+    },
+    {
+        "id": "cael_midia_compacta",
+        "nome": "Mídia compacta",
+        "categoria": "Media",
+        "arquivo": "caelestia/CaelMidiaCompacta.qml",
+        "icone": "music_note",
+        "descricao": "Pílula com capa, música e controles."
+    },
+    {
+        "id": "cael_midia_circular",
+        "nome": "Mídia circular",
+        "categoria": "Media",
+        "arquivo": "caelestia/CaelMidiaCircular.qml",
+        "icone": "album",
+        "descricao": "Capa num anel de progresso, tocar no meio."
+    },
+    {
+        "id": "cael_midia_capa",
+        "nome": "Mídia de capa",
+        "categoria": "Media",
+        "arquivo": "caelestia/CaelMidiaCapa.qml",
+        "icone": "image",
+        "descricao": "Capa grande, música e controles."
+    },
+    {
+        "id": "cael_midia_disco",
+        "nome": "Mídia de disco",
+        "categoria": "Media",
+        "arquivo": "caelestia/CaelMidiaDisco.qml",
+        "icone": "album",
+        "descricao": "A capa num CD que gira enquanto toca."
+    },
+    {
+        "id": "clock_cookie",
+        "nome": "Cookie Clock",
+        "categoria": "Clock",
+        "arquivo": "clock/CookieClockWidget.qml",
+        "icone": "schedule",
+        "descricao": "A beautiful analog clock with Material You shapes and customization.",
+        "config": "clock_cookie"
+    },
+    {
+        "id": "clock_digital",
+        "nome": "Digital Clock",
+        "categoria": "Clock",
+        "arquivo": "clock/DigitalClockWidget.qml",
+        "icone": "schedule",
+        "descricao": "A modern, resizable digital clock with date and adaptive alignment.",
+        "config": "clock_digital"
+    },
+    {
+        "id": "clock_nagasaki",
+        "nome": "Nagasaki Clock",
+        "categoria": "Clock",
+        "arquivo": "clock/NagasakiClockWidget.qml",
+        "icone": "schedule",
+        "descricao": "A classic Nagasaki styled clock widget.",
+        "config": "clock_nagasaki"
+    },
+    {
+        "id": "clock_flex",
+        "nome": "Flex Clock",
+        "categoria": "Clock",
+        "arquivo": "clock/FlexClock.qml",
+        "icone": "schedule",
+        "descricao": "A 1x1 2x2 grid clock with Google Sans Flex font, checkerboard diagonal colors, and die-cut sticker cutout effect.",
+        "config": "clock_flex"
+    },
+    {
+        "id": "clock_hori",
+        "nome": "Hori Clock",
+        "categoria": "Clock",
+        "arquivo": "clock/HoriClock.qml",
+        "icone": "schedule",
+        "descricao": "A 1x1 horizontal interlocking clock with HH:MM layout, colon separator, and Google Sans Flex font.",
+        "config": "clock_hori"
+    },
+    {
+        "id": "clock_ios",
+        "nome": "iOS Clock",
+        "categoria": "Clock",
+        "arquivo": "clock/IosClockWidget.qml",
+        "icone": "schedule",
+        "descricao": "An iOS lock screen styled clock with the date above, SF Pro typography, and the shell-wide 12/24h format.",
+        "config": "clock_ios"
+    },
+    {
+        "id": "clock_ios_tile",
+        "nome": "iOS Tile Clock",
+        "categoria": "Clock",
+        "arquivo": "clock/IosTileClockWidget.qml",
+        "icone": "schedule",
+        "descricao": "An iOS small-widget clock: condensed heavy digits and a minute track that follows the card's rounded outline.",
+        "config": "clock_ios_tile"
+    },
+    {
+        "id": "clock_ios_analog",
+        "nome": "iOS Analog Clock",
+        "categoria": "Clock",
+        "arquivo": "clock/IosAnalogClockWidget.qml",
+        "icone": "schedule",
+        "descricao": "An iOS analog widget with an inner dial, bar indices and Apple-style hands.",
+        "config": "clock_ios_analog"
+    },
+    {
+        "id": "clock_california",
+        "nome": "California Clock",
+        "categoria": "Clock",
+        "arquivo": "clock/CaliforniaClockWidget.qml",
+        "icone": "schedule",
+        "descricao": "Apple Watch California dial in its full-screen cut: Roman and Arabic numerals hugging the card's rounded outline, with an accent second hand.",
+        "config": "clock_california"
+    },
+    {
+        "id": "clock_nothing",
+        "nome": "Nothing Digital Clock",
+        "categoria": "Clock",
+        "arquivo": "clock/NothingDigitalClockWidget.qml",
+        "icone": "schedule",
+        "descricao": "A 1x1 Nothing OS styled digital clock widget with Ndot dot-matrix typography, stacked hours/minutes, AM/PM chip, and date.",
+        "config": "clock_nothing"
+    },
+    {
+        "id": "nothing_wheel_clock",
+        "nome": "Nothing Wheel Clock",
+        "categoria": "Clock",
+        "arquivo": "clock/NothingWheelClockWidget.qml",
+        "icone": "schedule",
+        "descricao": "NothingOS style clock widget with date header, big hours, 3-dot indicator, and minute wheel.",
+        "config": "nothing_wheel_clock"
+    },
+    {
+        "id": "nagasaki_text",
+        "nome": "Nagasaki Text Clock",
+        "categoria": "Clock",
+        "arquivo": "clock/NagasakiTextClock.qml",
+        "icone": "schedule",
+        "descricao": "A minimal 1x1 clock displaying time in Nagasaki font with solid color text.",
+        "config": "nagasaki_text"
+    },
+    {
+        "id": "clock_hour_shape",
+        "nome": "Hour Shape Clock (1x1)",
+        "categoria": "Clock",
+        "arquivo": "clock/HourShapeClockWidget.qml",
+        "icone": "interests",
+        "descricao": "1x1 card-less clock: every hour has its own shape and the body morphs when the hour turns; the minutes ride a moon on its rim.",
+        "config": "clock_hour_shape"
+    },
+    {
+        "id": "clock_type_weight",
+        "nome": "Weight Clock (1x1)",
+        "categoria": "Clock",
+        "arquivo": "clock/WeightClockWidget.qml",
+        "icone": "schedule",
+        "descricao": "1x1 type clock: heavy hours over minutes whose weight follows the hour, from a hairline at :00 to heavy at :59.",
+        "config": "clock_type_weight"
+    },
+    {
+        "id": "clock_type_width",
+        "nome": "Width Clock (2x1)",
+        "categoria": "Clock",
+        "arquivo": "clock/WidthClockWidget.qml",
+        "icone": "schedule",
+        "descricao": "2x1 type clock: the time on one line whose width axis trades from the hours to the minutes as the hour passes.",
+        "config": "clock_type_width"
+    },
+    {
+        "id": "grid_card_clock",
+        "nome": "Grid Card Clock",
+        "categoria": "Clock",
+        "arquivo": "clock/GridCardClockWidget.qml",
+        "icone": "schedule",
+        "descricao": "A stylized background clock with vertically stretched typography based on Material 3 cards.",
+        "config": "grid_card_clock"
+    },
+    {
+        "id": "clock_expressive_card",
+        "nome": "Expressive Card Clock",
+        "categoria": "Clock",
+        "arquivo": "clock/ExpressiveCardClockWidget.qml",
+        "icone": "schedule",
+        "descricao": "A 1x1 clock with big time, month/day, temp & weather icon and expressive background.",
+        "config": "clock_expressive_card"
+    },
+    {
+        "id": "circular_media",
+        "nome": "Circular Media (Watch)",
+        "categoria": "Media",
+        "arquivo": "media/CircularMediaWidget.qml",
+        "icone": "play_circle",
+        "descricao": "Circular media player widget styled like a smartwatch interface.",
+        "config": "circular_media"
+    },
+    {
+        "id": "media_circular",
+        "nome": "Circular Media",
+        "categoria": "Media",
+        "arquivo": "media/MediaWidget.qml",
+        "icone": "play_circle",
+        "descricao": "Circular media player widget with album art support.",
+        "config": "media"
+    },
+    {
+        "id": "media_expressive",
+        "nome": "Expressive Media",
+        "categoria": "Media",
+        "arquivo": "media/ExpressiveMediaWidget.qml",
+        "icone": "music_note",
+        "descricao": "Expressive and large media player widget with dynamic glow and lyrics.",
+        "config": "media"
+    },
+    {
+        "id": "media_android",
+        "nome": "Android Media",
+        "categoria": "Media",
+        "arquivo": "media/AndroidMediaWidget.qml",
+        "icone": "play_circle",
+        "descricao": "Beautiful Android style media player widget with dynamic colors, artwork, lyrics, and visualizer.",
+        "config": "media"
+    },
+    {
+        "id": "weather_default",
+        "nome": "Default Weather",
+        "categoria": "Weather",
+        "arquivo": "weather/WeatherWidget.qml",
+        "icone": "cloud",
+        "descricao": "Compact current weather status widget.",
+        "config": "weather"
+    },
+    {
+        "id": "weather_expressive",
+        "nome": "Expressive Weather",
+        "categoria": "Weather",
+        "arquivo": "weather/ExpressiveWeatherWidget.qml",
+        "icone": "sunny",
+        "descricao": "Detailed and stylized weather card with future forecast.",
+        "config": "weather"
+    },
+    {
+        "id": "weather_forecast",
+        "nome": "Forecast Weather 2x1",
+        "categoria": "Weather",
+        "arquivo": "weather/WeatherForecast2x1Widget.qml",
+        "icone": "partly_cloudy_day",
+        "descricao": "2x1 layout weather card with hero current weather and 3-day pill forecast.",
+        "config": "weather_forecast"
+    },
+    {
+        "id": "weather_card",
+        "nome": "Weather Card 1x1",
+        "categoria": "Weather",
+        "arquivo": "weather/WeatherCard1x1Widget.qml",
+        "icone": "cloud",
+        "descricao": "1x1 layout compact weather card with 3-day list forecast.",
+        "config": "weather_card"
+    },
+    {
+        "id": "weather_icon",
+        "nome": "Weather Icon Shape",
+        "categoria": "Weather",
+        "arquivo": "weather/WeatherIconWidget.qml",
+        "icone": "sunny",
+        "descricao": "1x1 Material Shape cookie weather icon widget.",
+        "config": "weather_icon"
+    },
+    {
+        "id": "weather_pill",
+        "nome": "Weather Pill 1x0.5",
+        "categoria": "Weather",
+        "arquivo": "weather/WeatherPillWidget.qml",
+        "icone": "cloud",
+        "descricao": "Compact 1x0.5 weather pill widget.",
+        "config": "weather_pill"
+    },
+    {
+        "id": "volume_mute_pill",
+        "nome": "Volume Mute Pill 1x0.5",
+        "categoria": "System",
+        "arquivo": "system/VolumeMutePillWidget.qml",
+        "icone": "volume_off",
+        "descricao": "1x0.5 system quick toggle pill widget for volume mute.",
+        "config": "volume_mute_pill"
+    },
+    {
+        "id": "wifi_pill",
+        "nome": "Wi-Fi Pill 1x0.5",
+        "categoria": "System",
+        "arquivo": "system/WifiPillWidget.qml",
+        "icone": "wifi",
+        "descricao": "1x0.5 system quick toggle pill widget for Wi-Fi.",
+        "config": "wifi_pill"
+    },
+    {
+        "id": "bluetooth_pill",
+        "nome": "Bluetooth Pill 1x0.5",
+        "categoria": "System",
+        "arquivo": "system/BluetoothPillWidget.qml",
+        "icone": "bluetooth",
+        "descricao": "1x0.5 system quick toggle pill widget for Bluetooth.",
+        "config": "bluetooth_pill"
+    },
+    {
+        "id": "mic_pill",
+        "nome": "Microphone Pill 1x0.5",
+        "categoria": "System",
+        "arquivo": "system/MicPillWidget.qml",
+        "icone": "mic",
+        "descricao": "1x0.5 system quick toggle pill widget for microphone mute.",
+        "config": "mic_pill"
+    },
+    {
+        "id": "dark_mode_pill",
+        "nome": "Dark Mode Pill 1x0.5",
+        "categoria": "System",
+        "arquivo": "system/DarkModePillWidget.qml",
+        "icone": "dark_mode",
+        "descricao": "1x0.5 system quick toggle pill widget for Dark Mode.",
+        "config": "dark_mode_pill"
+    },
+    {
+        "id": "screen_record_pill",
+        "nome": "Screen Record Pill 1x0.5",
+        "categoria": "System",
+        "arquivo": "system/ScreenRecordPillWidget.qml",
+        "icone": "videocam",
+        "descricao": "1x0.5 system quick toggle pill widget for screen recording.",
+        "config": "screen_record_pill"
+    },
+    {
+        "id": "easy_effects_pill",
+        "nome": "EasyEffects Pill 1x0.5",
+        "categoria": "System",
+        "arquivo": "system/EasyEffectsPillWidget.qml",
+        "icone": "graphic_eq",
+        "descricao": "1x0.5 system quick toggle pill widget for EasyEffects.",
+        "config": "easy_effects_pill"
+    },
+    {
+        "id": "weather_hourly",
+        "nome": "Weather Hourly 2x1",
+        "categoria": "Weather",
+        "arquivo": "weather/WeatherHourly2x1Widget.qml",
+        "icone": "sunny",
+        "descricao": "2x1 weather card with hourly forecast and multi-day list.",
+        "config": "weather_hourly"
+    },
+    {
+        "id": "weather_monolith",
+        "nome": "Weather Monolith",
+        "categoria": "Weather",
+        "arquivo": "weather/WeatherMonolithWidget.qml",
+        "icone": "partly_cloudy_day",
+        "descricao": "1x1 weather card where the temperature is the card: tall condensed square-cut digits, the sky in a slanted light line and its shape in the corner.",
+        "config": "weather_monolith"
+    },
+    {
+        "id": "weather_ranges",
+        "nome": "Weather Ranges",
+        "categoria": "Weather",
+        "arquivo": "weather/WeatherRangesWidget.qml",
+        "icone": "partly_cloudy_day",
+        "descricao": "1x2 weather card: now in an accent block, then five days as low-to-high bars on a scale shared by the week.",
+        "config": "weather_ranges"
+    },
+    {
+        "id": "weather_ribbon",
+        "nome": "Weather Ribbon",
+        "categoria": "Weather",
+        "arquivo": "weather/WeatherRibbonWidget.qml",
+        "icone": "partly_cloudy_day",
+        "descricao": "2x1 weather card with the next hours drawn as a temperature ridge, hairline and heavy type in contrast above it.",
+        "config": "weather_ribbon"
+    },
+    {
+        "id": "weather_collage",
+        "nome": "Weather Collage",
+        "categoria": "Weather",
+        "arquivo": "weather/WeatherCollageWidget.qml",
+        "icone": "partly_cloudy_day",
+        "descricao": "1x1 weather collage of overlapping shapes: the sky with the temperature, humidity, wind pointing downwind and UV.",
+        "config": "weather_collage"
+    },
+    {
+        "id": "weather_strip",
+        "nome": "Weather Strip",
+        "categoria": "Weather",
+        "arquivo": "weather/WeatherStripWidget.qml",
+        "icone": "partly_cloudy_day",
+        "descricao": "2x1 five-day forecast in columns, each day's sky shape floating at the height of its high.",
+        "config": "weather_strip"
+    },
+    {
+        "id": "calendar_minimal",
+        "nome": "Calendar Minimal 1x1",
+        "categoria": "Date",
+        "arquivo": "DateWidget/CalendarMinimalWidget.qml",
+        "icone": "calendar_month",
+        "descricao": "A clean 1x1 calendar widget with weekday, day number, and month name.",
+        "config": "calendar_minimal"
+    },
+    {
+        "id": "calendar_grid",
+        "nome": "Calendar Month Grid 2x1",
+        "categoria": "Date",
+        "arquivo": "DateWidget/CalendarGrid2x1Widget.qml",
+        "icone": "calendar_month",
+        "descricao": "A 2x1 calendar widget with date hero on left and full month grid on right.",
+        "config": "calendar_grid"
+    },
+    {
+        "id": "calendar_agenda",
+        "nome": "Calendar Agenda 1x1",
+        "categoria": "Date",
+        "arquivo": "DateWidget/CalendarAgendaWidget.qml",
+        "icone": "event",
+        "descricao": "A 1x1 agenda calendar widget displaying week strip, khal events list, and bottom vertical fade.",
+        "config": "calendar_agenda"
+    },
+    {
+        "id": "calendar_next_event",
+        "nome": "Calendar Next Event 2x1",
+        "categoria": "Date",
+        "arquivo": "DateWidget/CalendarNextEventWidget.qml",
+        "icone": "event",
+        "descricao": "A 2x1 calendar widget with day info, time until next event, event cards, and IPC floating add button.",
+        "config": "calendar_next_event"
+    },
+    {
+        "id": "calendar_pill",
+        "nome": "Calendar Pill 1x0.5",
+        "categoria": "Date",
+        "arquivo": "DateWidget/CalendarPillWidget.qml",
+        "icone": "calendar_today",
+        "descricao": "A 1x0.5 compact pill calendar widget displaying weekday name and day number in colPrimary circle.",
+        "config": "calendar_pill"
+    },
+    {
+        "id": "calendar_date_stack",
+        "nome": "Date Stack (1x1)",
+        "categoria": "Date",
+        "arquivo": "DateWidget/DateStackWidget.qml",
+        "icone": "today",
+        "descricao": "1x1 date: the day of the month, tall and condensed, on a morphing cookie, with the weekday and a month chip.",
+        "config": "calendar_date_stack"
+    },
+    {
+        "id": "calendar_week_strip",
+        "nome": "Week Strip (2x0.5)",
+        "categoria": "Date",
+        "arquivo": "DateWidget/WeekStripWidget.qml",
+        "icone": "view_week",
+        "descricao": "2x0.5 strip of this week's days as chips, today wide and filled, with event dots.",
+        "config": "calendar_week_strip"
+    },
+    {
+        "id": "calendar_week_agenda",
+        "nome": "Week Agenda (2x2)",
+        "categoria": "Date",
+        "arquivo": "DateWidget/WeekAgendaWidget.qml",
+        "icone": "calendar_view_week",
+        "descricao": "2x2 week agenda: one row per day with a condensed date block and the day's events as chips.",
+        "config": "calendar_week_agenda"
+    },
+    {
+        "id": "calendar_month_tall",
+        "nome": "Month Tall (1x2)",
+        "categoria": "Date",
+        "arquivo": "DateWidget/MonthTallWidget.qml",
+        "icone": "calendar_month",
+        "descricao": "1x2 month: the month's name huge on top and the month grid below, today as a sunny shape.",
+        "config": "calendar_month_tall"
+    },
+    {
+        "id": "calendar_date_shapes",
+        "nome": "Date Shapes (2x1)",
+        "categoria": "Date",
+        "arquivo": "DateWidget/DateShapesWidget.qml",
+        "icone": "interests",
+        "descricao": "2x1 expressive date: a heavy weekday, the month on a chip, the day on a big shape off the corner and the week as seven little shapes.",
+        "config": "calendar_date_shapes"
+    },
+    {
+        "id": "photo",
+        "nome": "Photo",
+        "categoria": "Photo",
+        "arquivo": "photo/PhotoWidget.qml",
+        "icone": "image",
+        "descricao": "Display a personal photo on your desktop.",
+        "config": "photo"
+    },
+    {
+        "id": "photo_plain_1x1",
+        "nome": "Plain Photo (1x1)",
+        "categoria": "Photo",
+        "arquivo": "photo/PlainPhoto1x1Widget.qml",
+        "icone": "image",
+        "descricao": "1x1 photo filling a rounded rectangle: no border, no text.",
+        "config": "photo_plain_1x1"
+    },
+    {
+        "id": "photo_plain_2x1",
+        "nome": "Plain Photo (2x1)",
+        "categoria": "Photo",
+        "arquivo": "photo/PlainPhoto2x1Widget.qml",
+        "icone": "image",
+        "descricao": "2x1 photo filling a rounded rectangle: no border, no text.",
+        "config": "photo_plain_2x1"
+    },
+    {
+        "id": "photo_plain_1x2",
+        "nome": "Plain Photo (1x2)",
+        "categoria": "Photo",
+        "arquivo": "photo/PlainPhoto1x2Widget.qml",
+        "icone": "image",
+        "descricao": "1x2 photo filling a rounded rectangle: no border, no text.",
+        "config": "photo_plain_1x2"
+    },
+    {
+        "id": "photo_1x1",
+        "nome": "Photo 1x1",
+        "categoria": "Photo",
+        "arquivo": "photo/Photo1x1Widget.qml",
+        "icone": "image",
+        "descricao": "Compact 1x1 Photo widget masked inside any customizable MaterialShape.",
+        "config": "photo_1x1"
+    },
+    {
+        "id": "photo_weather_2x1",
+        "nome": "Photo Weather (2x1)",
+        "categoria": "Photo",
+        "arquivo": "photo/PhotoWeather2x1Widget.qml",
+        "icone": "image",
+        "descricao": "2x1 Photo widget with weather condition description, location, temperature, and condition icon.",
+        "config": "photo_weather_2x1"
+    },
+    {
+        "id": "photo_pill_2x1",
+        "nome": "Photo Pill Badge (2x1)",
+        "categoria": "Photo",
+        "arquivo": "photo/PhotoPill2x1Widget.qml",
+        "icone": "image",
+        "descricao": "2x1 Photo widget with border and bottom-left Photos pill badge.",
+        "config": "photo_pill_2x1"
+    },
+    {
+        "id": "photo_minimal_temp_2x1",
+        "nome": "Photo Minimal Temp (2x1)",
+        "categoria": "Photo",
+        "arquivo": "photo/PhotoMinimalTemp2x1Widget.qml",
+        "icone": "image",
+        "descricao": "2x1 Photo widget with inner image container and bottom-right temperature badge.",
+        "config": "photo_minimal_temp_2x1"
+    },
+    {
+        "id": "bluetooth_battery",
+        "nome": "Bluetooth Device Battery",
+        "categoria": "Devices",
+        "arquivo": "bluetooth/BluetoothBatteryWidget.qml",
+        "icone": "earbuds",
+        "descricao": "1x1 widget displaying connected Bluetooth earbud battery percentage and visual.",
+        "config": "bluetooth_battery"
+    },
+    {
+        "id": "mobile_battery",
+        "nome": "Mobile Phone Battery",
+        "categoria": "Devices",
+        "arquivo": "bluetooth/MobileBatteryWidget.qml",
+        "icone": "smartphone",
+        "descricao": "1x1 widget displaying the paired phone's battery percentage and 3D device visual.",
+        "config": "mobile_battery"
+    },
+    {
+        "id": "bluetooth_fill_cards",
+        "nome": "Bluetooth Fill Cards",
+        "categoria": "Devices",
+        "arquivo": "bluetooth/BluetoothFillCardsWidget.qml",
+        "icone": "bluetooth",
+        "descricao": "Responsive multi-device cards widget scaling horizontally per connected Bluetooth device with liquid battery fill.",
+        "config": "bluetooth_fill_cards"
+    },
+    {
+        "id": "pc_battery_bars",
+        "nome": "PC Battery Bars",
+        "categoria": "Devices",
+        "arquivo": "bluetooth/PcBatteryBarsWidget.qml",
+        "icone": "battery_charging_full",
+        "descricao": "1x1 PC computer battery widget with 5 height-decreasing level bars and dynamic charging state styling.",
+        "config": "pc_battery_bars"
+    },
+    {
+        "id": "pc_battery_cable",
+        "nome": "PC Battery Cable",
+        "categoria": "Devices",
+        "arquivo": "bluetooth/PcBatteryCableWidget.qml",
+        "icone": "power",
+        "descricao": "1x1 PC computer battery widget with custom charger cable plug visual and percentage text.",
+        "config": "pc_battery_cable"
+    },
+    {
+        "id": "devices_battery_list",
+        "nome": "Connected Devices Battery List (2x1)",
+        "categoria": "Devices",
+        "arquivo": "bluetooth/DevicesBatteryListWidget.qml",
+        "icone": "battery_full",
+        "descricao": "2x1 widget featuring 4 fixed pill slots displaying PC laptop, phone, and Bluetooth device batteries.",
+        "config": "devices_battery_list"
+    },
+    {
+        "id": "devices_battery_list_1x1",
+        "nome": "Connected Devices Battery List (1x1)",
+        "categoria": "Devices",
+        "arquivo": "bluetooth/DevicesBatteryList1x1Widget.qml",
+        "icone": "battery_full",
+        "descricao": "Compact 1x1 widget featuring 4 fixed pill slots displaying PC laptop, phone, and Bluetooth device batteries.",
+        "config": "devices_battery_list_1x1"
+    },
+    {
+        "id": "media_poster",
+        "nome": "Poster Media (1x2)",
+        "categoria": "Media",
+        "arquivo": "media/PosterMediaWidget.qml",
+        "icone": "queue_music",
+        "descricao": "Tall 1x2 player: the cover cut to a Material shape, a big condensed title and a block of chunky transport controls.",
+        "config": "media_poster"
+    },
+    {
+        "id": "media_deck",
+        "nome": "Deck Media (2x1)",
+        "categoria": "Media",
+        "arquivo": "media/DeckMediaWidget.qml",
+        "icone": "album",
+        "descricao": "Wide 2x1 player: a cover slab with the player tag, title and artist, an inline wavy seek line and a wide play key.",
+        "config": "media_deck"
+    },
+    {
+        "id": "media_halo",
+        "nome": "Halo Media (1x1)",
+        "categoria": "Media",
+        "arquivo": "media/HaloMediaWidget.qml",
+        "icone": "motion_photos_on",
+        "descricao": "Square 1x1 player: the cover inside a wavy progress ring that morphs while music plays, with play and next keys.",
+        "config": "media_halo"
+    },
+    {
+        "id": "media_cover",
+        "nome": "Cover Media (1x2)",
+        "categoria": "Media",
+        "arquivo": "media/CoverMediaWidget.qml",
+        "icone": "photo_album",
+        "descricao": "Tall 1x2 player covered by the album art: a wide expressive title on top and the controls on a blurred band at the bottom.",
+        "config": "media_cover"
+    },
+    {
+        "id": "timer_pomodoro",
+        "nome": "Pomodoro (1x1)",
+        "categoria": "Utility",
+        "arquivo": "productivity/PomodoroWidget.qml",
+        "icone": "timer",
+        "descricao": "1x1 pomodoro with the phase's wavy ring, turning phase shape, cycle dots and start, reset and skip keys.",
+        "config": "timer_pomodoro"
+    },
+    {
+        "id": "timer_stopwatch",
+        "nome": "Stopwatch (1x1)",
+        "categoria": "Utility",
+        "arquivo": "productivity/StopwatchWidget.qml",
+        "icone": "timer_play",
+        "descricao": "1x1 stopwatch with tall digits and a scalloped start key that turns with the elapsed time; lap and reset.",
+        "config": "timer_stopwatch"
+    },
+    {
+        "id": "water_glass",
+        "nome": "Water Glass (2x1)",
+        "categoria": "Utility",
+        "arquivo": "productivity/WaterGlassWidget.qml",
+        "icone": "water_full",
+        "descricao": "2x1 hydration tracker on the Water Reminder's counter: a glass that fills, the week as bars, add and take back.",
+        "config": "water_glass"
+    },
+    {
+        "id": "phone_deck",
+        "nome": "Phone Deck (2x1)",
+        "categoria": "Devices",
+        "arquivo": "phone/PhoneDeckWidget.qml",
+        "icone": "phone_android",
+        "descricao": "2x1 phone card with its picture, battery cells and a button group: mirror, send file, send clipboard.",
+        "config": "phone_deck"
+    },
+    {
+        "id": "phone_tower",
+        "nome": "Phone Tower (1x2)",
+        "categoria": "Devices",
+        "arquivo": "phone/PhoneTowerWidget.qml",
+        "icone": "smartphone",
+        "descricao": "1x2 phone at full height with its battery badge and a grouped list: mirror, send file, send clipboard.",
+        "config": "phone_tower"
+    },
+    {
+        "id": "water_reminder",
+        "nome": "Water Reminder",
+        "categoria": "Utility",
+        "arquivo": "utility/WaterReminderWidget.qml",
+        "icone": "water_drop",
+        "descricao": "1x1 hydration tracker widget with a progress track, daily goal, and periodic water reminders.",
+        "config": "water_reminder"
+    },
+    {
+        "id": "resource_columns",
+        "nome": "Resource Columns",
+        "categoria": "Resources",
+        "arquivo": "utility/ResourceColumnsWidget.qml",
+        "icone": "bar_chart",
+        "descricao": "Pill bars that fill with each picked metric, its shape riding the fill. Two bars per grid cell, horizontal or vertical.",
+        "config": "resource_columns"
+    },
+    {
+        "id": "resource_tiles",
+        "nome": "Resource Tiles",
+        "categoria": "Resources",
+        "arquivo": "utility/ResourceTilesWidget.qml",
+        "icone": "grid_view",
+        "descricao": "One expressive 1x1 tile per picked metric with tall digits, a load-shaped badge and a wavy line, in a row or a column.",
+        "config": "resource_tiles"
+    },
+    {
+        "id": "resource_fill_cards",
+        "nome": "Resource Fill Cards",
+        "categoria": "Resources",
+        "arquivo": "utility/ResourceFillCardsWidget.qml",
+        "icone": "donut_large",
+        "descricao": "Dynamic 1x1 fill cards widget combining CPU Usage, RAM Memory, and Disk Storage. Scales horizontally or vertically per active toggle (1x1, 2x1, or 3x1).",
+        "config": "resource_fill_cards"
+    },
+    {
+        "id": "resource_nothing_disk",
+        "nome": "Nothing Storage Widget",
+        "categoria": "Resources",
+        "arquivo": "utility/NothingDiskWidget.qml",
+        "icone": "hard_drive",
+        "descricao": "Nothing OS styled 1x0.5 storage widget with segmented progress bar and Ndot font.",
+        "config": "resource_nothing_disk"
+    },
+    {
+        "id": "resource_nothing_cpu",
+        "nome": "Nothing CPU Widget",
+        "categoria": "Resources",
+        "arquivo": "utility/NothingCpuWidget.qml",
+        "icone": "memory",
+        "descricao": "Nothing OS styled 1x0.5 CPU usage widget with segmented progress bar and Ndot font.",
+        "config": "resource_nothing_cpu"
+    },
+    {
+        "id": "resource_nothing_ram",
+        "nome": "Nothing RAM Widget",
+        "categoria": "Resources",
+        "arquivo": "utility/NothingRamWidget.qml",
+        "icone": "memory_alt",
+        "descricao": "Nothing OS styled 1x0.5 RAM memory widget with segmented progress bar and Ndot font.",
+        "config": "resource_nothing_ram"
+    }
+]

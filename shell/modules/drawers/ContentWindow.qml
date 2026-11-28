@@ -9,6 +9,7 @@ import Quickshell.Wayland
 import Eclipse.Blobs
 import Eclipse.Config
 import qs.components
+import qs.components.misc
 import qs.components.containers
 import qs.services
 import qs.modules.bar
@@ -76,7 +77,8 @@ StyledWindow {
     // Teclado de emojis aberto não pega o teclado (o emoji é digitado no app focado), só a busca dele
     WlrLayershell.keyboardFocus: EmojiKb.searchFocus && panels.emojiKb.shouldBeActive ? WlrKeyboardFocus.Exclusive : panels.cheatsheet.shouldBeActive || screenState.launcher || screenState.session || screenState.dashboard || screenState.sidebar || screenState.assistant || panels.popouts.hasCurrent ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-    mask: hasFullscreen ? emptyRegion : regions
+    // no editor do visual a barra é só prévia: os cliques vão para o cartão (widgets/atalhos)
+    mask: hasFullscreen || cartaoEditor.encolhido ? emptyRegion : regions
 
     anchors.top: true
     anchors.bottom: true
@@ -165,425 +167,437 @@ StyledWindow {
         }
     }
 
-    StyledRect {
-        anchors.fill: parent
-        opacity: (root.screenState.session && Config.session.enabled) || panels.popouts.detachedMode !== "" ? 0.5 : 0
-        color: Colours.palette.m3scrim
+    // Editor do visual aberto nesta tela: a barra, a dock e os painéis encolhem junto com o
+    // fundo para o cartão do editor (services/Editor.qml)
+    CartaoEditor {
+        id: cartaoEditor
 
-        Behavior on opacity {
-            Anim {
-                type: Anim.SlowEffects
+        tela: root.screen.name
+
+        StyledRect {
+            anchors.fill: parent
+            opacity: (root.screenState.session && Config.session.enabled) || panels.popouts.detachedMode !== "" ? 0.5 : 0
+            color: Colours.palette.m3scrim
+
+            Behavior on opacity {
+                Anim {
+                    type: Anim.SlowEffects
+                }
             }
         }
-    }
 
-    Item {
-        id: layoutContainer
+        Item {
+            id: layoutContainer
 
-        Config.screen: root.screen.name
-        anchors.fill: parent
-        opacity: GlobalConfig.appearance.pitchBlack ? 1 : (Colours.transparency.enabled ? Colours.transparency.base : root.surfaceColour.a)
-        layer.enabled: true
-        layer.effect: MultiEffect {
-            shadowEnabled: true
-            blurMax: 15
-            shadowColor: Qt.alpha(Colours.palette.m3shadow, Math.max(0, root.shadowOpacity))
-        }
-
-        BlobGroup {
-            id: blobGroup
-
-            color: GlobalConfig.appearance.pitchBlack ? "#000000" : root.surfaceColour
-            smoothing: root.contentItem.Config.border.smoothing
-        }
-
-        BlobInvertedRect {
             Config.screen: root.screen.name
             anchors.fill: parent
-            anchors.margins: -50 // Make border thicker to smooth out bulge from closed drawers
-            group: GlobalConfig.appearance.islands ? null : blobGroup
-            visible: !GlobalConfig.appearance.islands
-            radius: root.borderRounding
-            borderLeft: (Config.bar.position === "left" ? bar.implicitWidth + root.screenState.assistantShift : root.borderThickness) - anchors.margins - root.sdfBorderOffset
-            borderRight: (Config.bar.position === "right" ? bar.implicitWidth : root.borderThickness) - anchors.margins - root.sdfBorderOffset
-            borderTop: (Config.bar.position === "top" ? bar.implicitHeight : root.borderThickness) - anchors.margins - root.sdfBorderOffset
-            borderBottom: (Config.bar.position === "bottom" ? bar.implicitHeight : root.borderThickness) - anchors.margins - root.sdfBorderOffset
-        }
-
-        BlobRect {
-            visible: GlobalConfig.appearance.islands
-            group: GlobalConfig.appearance.islands ? blobGroup : null
-            x: bar.x
-            y: bar.y
-            implicitWidth: bar.width
-            implicitHeight: bar.height
-            radius: Tokens.rounding.extraLarge
-            deformScale: (0.1 * Config.appearance.deformScale) / 10000
-        }
-
-        PanelBg {
-            id: dashBg
-
-            panel: panels.dashboard
-            deformAmount: 0.1
-        }
-
-        PanelBg {
-            id: launcherBg
-
-            panel: panels.launcher
-            deformAmount: 0.1
-        }
-
-        PanelBg {
-            id: emojiKbBg
-
-            panel: panels.emojiKb
-            deformAmount: 0.1
-        }
-
-        PanelBg {
-            id: cheatsheetBg
-
-            panel: panels.cheatsheet
-            deformAmount: 0.1
-        }
-
-        PanelBg {
-            id: dockBg
-
-            panel: panels.dock
-            deformAmount: 0.25
-        }
-
-        PanelBg {
-            id: sessionBg
-
-            panel: panels.sessionWrapper
-            deformAmount: 0.2
-            x: panels.sessionWrapper.x + panels.leftMargin
-            implicitWidth: panels.sessionWrapper.width
-        }
-
-        PanelBg {
-            id: sidebarBg
-
-            panel: panels.sidebar
-            deformAmount: 0.03
-            implicitHeight: panel.height * (1 / rawDeformMatrix.m22) + 2
-            
-            property bool connectedToPopout: (Config.bar.position === "top" || Config.bar.position === "bottom") && panels.popouts.sidebarOpen && panels.popouts.currentSection === "end" && panels.popouts.implicitWidth <= Tokens.sizes.sidebar.width + 1 && !panels.popouts.isDockPopout
-            
-            exclude: {
-                let arr = [];
-                if (panels.sidebar.offsetScale <= 0.08) arr.push(utilsBg);
-                if (connectedToPopout) arr.push(popoutBg);
-                return arr;
-            }
-            
-            topLeftRadius: GlobalConfig.appearance.islands ? radius : ((Config.bar.position === "top" && connectedToPopout) ? 0 : (Config.bar.position === "bottom" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : radius))
-            topRightRadius: GlobalConfig.appearance.islands ? radius : ((Config.bar.position === "top" && connectedToPopout) ? 0 : (Config.bar.position === "bottom" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : radius))
-            bottomLeftRadius: GlobalConfig.appearance.islands ? radius : ((Config.bar.position === "bottom" && connectedToPopout) ? 0 : (Config.bar.position === "right" ? radius : Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius))
-            bottomRightRadius: GlobalConfig.appearance.islands ? radius : ((Config.bar.position === "bottom" && connectedToPopout) ? 0 : (Config.bar.position === "right" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : radius))
-        }
-
-        PanelBg {
-            id: osdBg
-
-            panel: panels.osdWrapper
-            deformAmount: 0.25
-            x: panels.osdWrapper.x + panels.leftMargin
-            implicitWidth: panels.osdWrapper.width
-        }
-
-        PanelBg {
-            id: workspaceOverviewBg
-            
-            panel: panels.workspaceOverview
-            deformAmount: 0.03
-            
-            exclude: []
-            
-            property bool isAnchoredRight: Config.bar.position === "right"
-            topRightRadius: GlobalConfig.appearance.islands ? radius : (!isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.workspaceOverview.offsetScale / 0.3)) * radius)
-            bottomRightRadius: GlobalConfig.appearance.islands ? radius : (!isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.workspaceOverview.offsetScale / 0.3)) * radius)
-            topLeftRadius: GlobalConfig.appearance.islands ? radius : (isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.workspaceOverview.offsetScale / 0.3)) * radius)
-            bottomLeftRadius: GlobalConfig.appearance.islands ? radius : (isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.workspaceOverview.offsetScale / 0.3)) * radius)
-        }
-
-        PanelBg {
-            id: assistantBg
-
-            panel: panels.assistant
-            deformAmount: 0.03
-            // empurrando a barra o painel fica dentro da borda (borderLeft), sem blob próprio:
-            // o blob dele furava a borda na faixa da barra
-            visible: panel.visible && !panel.pushesBar
-            group: visible ? blobGroup : null
-
-            property bool isAnchoredRight: Config.bar.position === "right"
-            topRightRadius: GlobalConfig.appearance.islands ? radius : (!isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.assistant.offsetScale / 0.3)) * radius)
-            bottomRightRadius: GlobalConfig.appearance.islands ? radius : (!isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.assistant.offsetScale / 0.3)) * radius)
-            topLeftRadius: GlobalConfig.appearance.islands ? radius : (isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.assistant.offsetScale / 0.3)) * radius)
-            bottomLeftRadius: GlobalConfig.appearance.islands ? radius : (isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.assistant.offsetScale / 0.3)) * radius)
-        }
-
-        PanelBg {
-            id: notifsBg
-
-            panel: panels.notifications
-        }
-
-        PanelBg {
-            id: utilsBg
-
-            panel: panels.utilities
-            deformAmount: panels.sidebar.visible ? 0.1 : 0.15
-            exclude: panels.sidebar.offsetScale > 0.08 ? [] : [sidebarBg]
-            topLeftRadius: GlobalConfig.appearance.islands ? radius : (Config.bar.position === "right" ? radius : (Config.bar.position === "bottom" ? radius : Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius))
-            topRightRadius: GlobalConfig.appearance.islands ? radius : (Config.bar.position === "right" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : (Config.bar.position === "bottom" ? radius : Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius))
-            bottomLeftRadius: GlobalConfig.appearance.islands ? radius : (Config.bar.position === "bottom" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : radius)
-            bottomRightRadius: GlobalConfig.appearance.islands ? radius : (Config.bar.position === "bottom" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : radius)
-        }
-
-        PanelBg {
-            id: musicIslandBg
-
-            panel: panels.musicIsland
-            deformAmount: 0.15
-        }
-
-        PanelBg {
-            id: recordBg
-
-            panel: panels.recordBar
-            deformAmount: 0.15
-        }
-
-        PanelBg {
-            id: popoutBg
-
-            // Extra width/height to prevent dynamic movement deformation partially detaching panel from bar
-            property real extraShift: panels.popouts.isDetached ? 0 : 0.2
-            property bool connectedToSidebar: (bar.position === "top" || bar.position === "bottom") && panels.popouts.sidebarOpen && panels.popouts.currentSection === "end" && panels.popouts.implicitWidth <= Tokens.sizes.sidebar.width + 1 && !panels.popouts.isDockPopout
-
-            panel: panels.popoutsWrapper
-            deformAmount: connectedToSidebar ? 0.03 : (panels.popouts.isDetached ? 0.05 : panels.popouts.hasCurrent ? 0.15 : 0.1)
-            exclude: connectedToSidebar ? [sidebarBg] : []
-            
-            x: {
-                const baseX = panels.popoutsWrapper.x + panels.popouts.x + panels.leftMargin;
-                if (bar.position === "left")
-                    return baseX - panels.popouts.implicitWidth * extraShift;
-                return baseX;
-            }
-            implicitWidth: {
-                if (bar.position === "left" || bar.position === "right")
-                    return panels.popouts.implicitWidth * (1 + extraShift);
-                return panels.popouts.implicitWidth;
-            }
-            
-            bottomLeftRadius: GlobalConfig.appearance.islands ? radius : ((bar.position === "top" && connectedToSidebar) ? 0 : radius)
-            bottomRightRadius: GlobalConfig.appearance.islands ? radius : ((bar.position === "top" && connectedToSidebar) ? 0 : radius)
-            topLeftRadius: GlobalConfig.appearance.islands ? radius : ((bar.position === "bottom" && connectedToSidebar) ? 0 : radius)
-            topRightRadius: GlobalConfig.appearance.islands ? radius : ((bar.position === "bottom" && connectedToSidebar) ? 0 : radius)
-
-            y: {
-                const baseY = panels.popoutsWrapper.y + panels.popouts.y + panels.topMargin;
-                if (bar.position === "top")
-                    return baseY - panels.popouts.implicitHeight * extraShift;
-                if (bar.position === "bottom" && connectedToSidebar)
-                    return baseY - Tokens.spacing.medium - 10;
-                return baseY;
-            }
-            implicitHeight: {
-                if (bar.position === "top" || bar.position === "bottom") {
-                    let h = panels.popouts.implicitHeight * (1 + extraShift);
-                    if (connectedToSidebar) h += Tokens.spacing.medium + 10;
-                    return h;
-                }
-                return panels.popouts.implicitHeight;
+            opacity: GlobalConfig.appearance.pitchBlack ? 1 : (Colours.transparency.enabled ? Colours.transparency.base : root.surfaceColour.a)
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                blurMax: 15
+                shadowColor: Qt.alpha(Colours.palette.m3shadow, Math.max(0, root.shadowOpacity))
             }
 
-            Behavior on extraShift {
-                Anim {
-                    type: Anim.DefaultSpatial
-                }
+            BlobGroup {
+                id: blobGroup
+
+                color: GlobalConfig.appearance.pitchBlack ? "#000000" : root.surfaceColour
+                // Ilhas: suavização maior que o vão entre a ilha da barra e os painéis, para
+                // eles se ligarem à barra com uma "ponte" líquida (o modo fluido) ao abrir
+                smoothing: GlobalConfig.appearance.islands ? Math.max(root.contentItem.Config.border.smoothing, Tokens.spacing.extraLarge * 1.5) : root.contentItem.Config.border.smoothing
             }
-        }
-    }
 
-    Interactions {
-        id: interactions
-
-        screen: root.screen
-        popouts: panels.popouts
-        screenState: root.screenState
-        panels: panels
-        bar: bar
-        borderThickness: root.borderLayoutThickness
-        fullscreen: root.hasFullscreen
-
-        states: [
-            State {
-                name: "left"
+            BlobInvertedRect {
                 Config.screen: root.screen.name
-                when: Config.bar.position === "left"
+                anchors.fill: parent
+                anchors.margins: -50 // Make border thicker to smooth out bulge from closed drawers
+                group: GlobalConfig.appearance.islands ? null : blobGroup
+                visible: !GlobalConfig.appearance.islands
+                radius: root.borderRounding
+                borderLeft: (Config.bar.position === "left" ? bar.implicitWidth + root.screenState.assistantShift : root.borderThickness) - anchors.margins - root.sdfBorderOffset
+                borderRight: (Config.bar.position === "right" ? bar.implicitWidth : root.borderThickness) - anchors.margins - root.sdfBorderOffset
+                borderTop: (Config.bar.position === "top" ? bar.implicitHeight : root.borderThickness) - anchors.margins - root.sdfBorderOffset
+                borderBottom: (Config.bar.position === "bottom" ? bar.implicitHeight : root.borderThickness) - anchors.margins - root.sdfBorderOffset
+            }
 
-                AnchorChanges {
-                    target: bar
-                    anchors.left: parent.left
-                    anchors.right: undefined
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                }
-                PropertyChanges {
-                    target: bar
-                    width: bar.implicitWidth
-                    height: undefined
-                    anchors.topMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
-                    anchors.bottomMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
-                    anchors.leftMargin: (GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0) + root.screenState.assistantShift
-                    anchors.rightMargin: 0
-                }
-            },
+            BlobRect {
+                visible: GlobalConfig.appearance.islands
+                group: GlobalConfig.appearance.islands ? blobGroup : null
+                x: bar.x
+                y: bar.y
+                implicitWidth: bar.width
+                implicitHeight: bar.height
+                radius: Tokens.rounding.extraLarge
+                deformScale: (0.1 * Config.appearance.deformScale) / 10000
+            }
 
-            State {
-                name: "right"
-                Config.screen: root.screen.name
-                when: Config.bar.position === "right"
+            PanelBg {
+                id: dashBg
 
-                AnchorChanges {
-                    target: bar
-                    anchors.left: undefined
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                }
-                PropertyChanges {
-                    target: bar
-                    width: bar.implicitWidth
-                    height: undefined
-                    anchors.topMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
-                    anchors.bottomMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
-                    anchors.leftMargin: 0
-                    anchors.rightMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
-                }
-            },
+                panel: panels.dashboard
+                deformAmount: 0.1
+            }
 
-            State {
-                name: "top"
-                Config.screen: root.screen.name
-                when: Config.bar.position === "top"
+            PanelBg {
+                id: launcherBg
 
-                AnchorChanges {
-                    target: bar
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.bottom: undefined
-                }
-                PropertyChanges {
-                    target: bar
-                    width: undefined
-                    height: bar.implicitHeight
-                    anchors.leftMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
-                    anchors.rightMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
-                    anchors.topMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
-                    anchors.bottomMargin: 0
-                }
-            },
+                panel: panels.launcher
+                deformAmount: 0.1
+            }
 
-            State {
-                name: "bottom"
-                Config.screen: root.screen.name
-                when: Config.bar.position === "bottom"
+            PanelBg {
+                id: emojiKbBg
 
-                AnchorChanges {
-                    target: bar
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: undefined
-                    anchors.bottom: parent.bottom
+                panel: panels.emojiKb
+                deformAmount: 0.1
+            }
+
+            PanelBg {
+                id: cheatsheetBg
+
+                panel: panels.cheatsheet
+                deformAmount: 0.1
+            }
+
+            PanelBg {
+                id: dockBg
+
+                panel: panels.dock
+                deformAmount: 0.25
+            }
+
+            PanelBg {
+                id: sessionBg
+
+                panel: panels.sessionWrapper
+                deformAmount: 0.2
+                bx: panels.sessionWrapper.x + panels.leftMargin
+                bw: panels.sessionWrapper.width
+            }
+
+            PanelBg {
+                id: sidebarBg
+
+                panel: panels.sidebar
+                deformAmount: 0.03
+                bh: panel.height * (1 / rawDeformMatrix.m22) + 2
+            
+                property bool connectedToPopout: (Config.bar.position === "top" || Config.bar.position === "bottom") && panels.popouts.sidebarOpen && panels.popouts.currentSection === "end" && panels.popouts.implicitWidth <= Tokens.sizes.sidebar.width + 1 && !panels.popouts.isDockPopout
+            
+                exclude: {
+                    let arr = [];
+                    if (panels.sidebar.offsetScale <= 0.08) arr.push(utilsBg);
+                    if (connectedToPopout) arr.push(popoutBg);
+                    return arr;
                 }
-                PropertyChanges {
-                    target: bar
-                    width: undefined
-                    height: bar.implicitHeight
-                    anchors.leftMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
-                    anchors.rightMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
-                    anchors.bottomMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
-                    anchors.topMargin: 0
+            
+                topLeftRadius: GlobalConfig.appearance.islands ? radius : ((Config.bar.position === "top" && connectedToPopout) ? 0 : (Config.bar.position === "bottom" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : radius))
+                topRightRadius: GlobalConfig.appearance.islands ? radius : ((Config.bar.position === "top" && connectedToPopout) ? 0 : (Config.bar.position === "bottom" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : radius))
+                bottomLeftRadius: GlobalConfig.appearance.islands ? radius : ((Config.bar.position === "bottom" && connectedToPopout) ? 0 : (Config.bar.position === "right" ? radius : Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius))
+                bottomRightRadius: GlobalConfig.appearance.islands ? radius : ((Config.bar.position === "bottom" && connectedToPopout) ? 0 : (Config.bar.position === "right" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : radius))
+            }
+
+            PanelBg {
+                id: osdBg
+
+                panel: panels.osdWrapper
+                deformAmount: 0.25
+                bx: panels.osdWrapper.x + panels.leftMargin
+                bw: panels.osdWrapper.width
+            }
+
+            PanelBg {
+                id: workspaceOverviewBg
+            
+                panel: panels.workspaceOverview
+                deformAmount: 0.03
+            
+                exclude: []
+            
+                property bool isAnchoredRight: Config.bar.position === "right"
+                topRightRadius: GlobalConfig.appearance.islands ? radius : (!isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.workspaceOverview.offsetScale / 0.3)) * radius)
+                bottomRightRadius: GlobalConfig.appearance.islands ? radius : (!isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.workspaceOverview.offsetScale / 0.3)) * radius)
+                topLeftRadius: GlobalConfig.appearance.islands ? radius : (isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.workspaceOverview.offsetScale / 0.3)) * radius)
+                bottomLeftRadius: GlobalConfig.appearance.islands ? radius : (isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.workspaceOverview.offsetScale / 0.3)) * radius)
+            }
+
+            PanelBg {
+                id: assistantBg
+
+                panel: panels.assistant
+                deformAmount: 0.03
+                // empurrando a barra o painel fica dentro da borda (borderLeft), sem blob próprio:
+                // o blob dele furava a borda na faixa da barra
+                visible: panel.visible && !panel.pushesBar
+                group: visible ? blobGroup : null
+
+                property bool isAnchoredRight: Config.bar.position === "right"
+                topRightRadius: GlobalConfig.appearance.islands ? radius : (!isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.assistant.offsetScale / 0.3)) * radius)
+                bottomRightRadius: GlobalConfig.appearance.islands ? radius : (!isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.assistant.offsetScale / 0.3)) * radius)
+                topLeftRadius: GlobalConfig.appearance.islands ? radius : (isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.assistant.offsetScale / 0.3)) * radius)
+                bottomLeftRadius: GlobalConfig.appearance.islands ? radius : (isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.assistant.offsetScale / 0.3)) * radius)
+            }
+
+            PanelBg {
+                id: notifsBg
+
+                panel: panels.notifications
+            }
+
+            PanelBg {
+                id: utilsBg
+
+                panel: panels.utilities
+                deformAmount: panels.sidebar.visible ? 0.1 : 0.15
+                exclude: panels.sidebar.offsetScale > 0.08 ? [] : [sidebarBg]
+                topLeftRadius: GlobalConfig.appearance.islands ? radius : (Config.bar.position === "right" ? radius : (Config.bar.position === "bottom" ? radius : Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius))
+                topRightRadius: GlobalConfig.appearance.islands ? radius : (Config.bar.position === "right" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : (Config.bar.position === "bottom" ? radius : Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius))
+                bottomLeftRadius: GlobalConfig.appearance.islands ? radius : (Config.bar.position === "bottom" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : radius)
+                bottomRightRadius: GlobalConfig.appearance.islands ? radius : (Config.bar.position === "bottom" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : radius)
+            }
+
+            PanelBg {
+                id: musicIslandBg
+
+                panel: panels.musicIsland
+                deformAmount: 0.15
+            }
+
+            PanelBg {
+                id: recordBg
+
+                panel: panels.recordBar
+                deformAmount: 0.15
+            }
+
+            PanelBg {
+                id: popoutBg
+
+                // Extra width/height to prevent dynamic movement deformation partially detaching panel from bar
+                // nas ilhas o popout é uma ilha solta: sem a sobra, que puxava o fundo dele por
+                // baixo do vão até a barra e grudava os dois (o "calombo" e o conteúdo fora do lugar)
+                property real extraShift: panels.popouts.isDetached || GlobalConfig.appearance.islands ? 0 : 0.2
+                property bool connectedToSidebar: (bar.position === "top" || bar.position === "bottom") && panels.popouts.sidebarOpen && panels.popouts.currentSection === "end" && panels.popouts.implicitWidth <= Tokens.sizes.sidebar.width + 1 && !panels.popouts.isDockPopout
+
+                panel: panels.popoutsWrapper
+                deformAmount: connectedToSidebar ? 0.03 : (panels.popouts.isDetached ? 0.05 : panels.popouts.hasCurrent ? 0.15 : 0.1)
+                exclude: connectedToSidebar ? [sidebarBg] : []
+            
+                bx: {
+                    const baseX = panels.popoutsWrapper.x + panels.popouts.x + panels.leftMargin;
+                    if (bar.position === "left")
+                        return baseX - panels.popouts.implicitWidth * extraShift;
+                    return baseX;
+                }
+                bw: {
+                    if (bar.position === "left" || bar.position === "right")
+                        return panels.popouts.implicitWidth * (1 + extraShift);
+                    return panels.popouts.implicitWidth;
+                }
+            
+                bottomLeftRadius: GlobalConfig.appearance.islands ? radius : ((bar.position === "top" && connectedToSidebar) ? 0 : radius)
+                bottomRightRadius: GlobalConfig.appearance.islands ? radius : ((bar.position === "top" && connectedToSidebar) ? 0 : radius)
+                topLeftRadius: GlobalConfig.appearance.islands ? radius : ((bar.position === "bottom" && connectedToSidebar) ? 0 : radius)
+                topRightRadius: GlobalConfig.appearance.islands ? radius : ((bar.position === "bottom" && connectedToSidebar) ? 0 : radius)
+
+                by: {
+                    const baseY = panels.popoutsWrapper.y + panels.popouts.y + panels.topMargin;
+                    if (bar.position === "top")
+                        return baseY - panels.popouts.implicitHeight * extraShift;
+                    if (bar.position === "bottom" && connectedToSidebar)
+                        return baseY - Tokens.spacing.medium - 10;
+                    return baseY;
+                }
+                bh: {
+                    if (bar.position === "top" || bar.position === "bottom") {
+                        let h = panels.popouts.implicitHeight * (1 + extraShift);
+                        if (connectedToSidebar) h += Tokens.spacing.medium + 10;
+                        return h;
+                    }
+                    return panels.popouts.implicitHeight;
+                }
+
+                Behavior on extraShift {
+                    Anim {
+                        type: Anim.DefaultSpatial
+                    }
                 }
             }
-        ]
+        }
 
-        Panels {
-            id: panels
+        Interactions {
+            id: interactions
 
             screen: root.screen
-            screenState: root.screenState
-            bar: bar
-            borderThickness: root.borderThickness
-
-            utilities.horizontalStretch: (sidebarBg.rawDeformMatrix.m11 - 1) / 2 + 1
-            utilities.deformMatrix: utilsBg.rawDeformMatrix
-
-            dashboard.transform: Matrix4x4 {
-                matrix: dashBg.deformMatrix
-            }
-            launcher.transform: Matrix4x4 {
-                matrix: launcherBg.deformMatrix
-            }
-            dock.transform: Matrix4x4 {
-                matrix: dockBg.deformMatrix
-            }
-            emojiKb.transform: Matrix4x4 {
-                matrix: emojiKbBg.deformMatrix
-            }
-            cheatsheet.transform: Matrix4x4 {
-                matrix: cheatsheetBg.deformMatrix
-            }
-            session.transform: Matrix4x4 {
-                matrix: sessionBg.deformMatrix
-            }
-            sidebar.transform: Matrix4x4 {
-                matrix: sidebarBg.deformMatrix
-            }
-            osd.transform: Matrix4x4 {
-                matrix: osdBg.deformMatrix
-            }
-            notifications.transform: Matrix4x4 {
-                matrix: notifsBg.deformMatrix
-            }
-            workspaceOverview.transform: Matrix4x4 {
-                matrix: workspaceOverviewBg.deformMatrix
-            }
-            assistant.transform: Matrix4x4 {
-                matrix: assistantBg.deformMatrix
-            }
-            utilities.transform: Matrix4x4 {
-                matrix: utilsBg.deformMatrix
-            }
-            popouts.transform: Matrix4x4 {
-                matrix: popoutBg.deformMatrix
-            }
-            musicIsland.transform: Matrix4x4 {
-                matrix: musicIslandBg.deformMatrix
-            }
-            recordBar.transform: Matrix4x4 {
-                matrix: recordBg.deformMatrix
-            }
-        }
-
-        BarWrapper {
-            id: bar
-
-            screen: root.screen
-            screenState: root.screenState
             popouts: panels.popouts
-
+            screenState: root.screenState
+            panels: panels
+            bar: bar
+            borderThickness: root.borderLayoutThickness
             fullscreen: root.hasFullscreen
+
+            states: [
+                State {
+                    name: "left"
+                    Config.screen: root.screen.name
+                    when: Config.bar.position === "left"
+
+                    AnchorChanges {
+                        target: bar
+                        anchors.left: parent.left
+                        anchors.right: undefined
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                    }
+                    PropertyChanges {
+                        target: bar
+                        width: bar.implicitWidth
+                        height: undefined
+                        anchors.topMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
+                        anchors.bottomMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
+                        anchors.leftMargin: (GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0) + root.screenState.assistantShift
+                        anchors.rightMargin: 0
+                    }
+                },
+
+                State {
+                    name: "right"
+                    Config.screen: root.screen.name
+                    when: Config.bar.position === "right"
+
+                    AnchorChanges {
+                        target: bar
+                        anchors.left: undefined
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                    }
+                    PropertyChanges {
+                        target: bar
+                        width: bar.implicitWidth
+                        height: undefined
+                        anchors.topMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
+                        anchors.bottomMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
+                        anchors.leftMargin: 0
+                        anchors.rightMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
+                    }
+                },
+
+                State {
+                    name: "top"
+                    Config.screen: root.screen.name
+                    when: Config.bar.position === "top"
+
+                    AnchorChanges {
+                        target: bar
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.bottom: undefined
+                    }
+                    PropertyChanges {
+                        target: bar
+                        width: undefined
+                        height: bar.implicitHeight
+                        anchors.leftMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
+                        anchors.rightMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
+                        anchors.topMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
+                        anchors.bottomMargin: 0
+                    }
+                },
+
+                State {
+                    name: "bottom"
+                    Config.screen: root.screen.name
+                    when: Config.bar.position === "bottom"
+
+                    AnchorChanges {
+                        target: bar
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: undefined
+                        anchors.bottom: parent.bottom
+                    }
+                    PropertyChanges {
+                        target: bar
+                        width: undefined
+                        height: bar.implicitHeight
+                        anchors.leftMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
+                        anchors.rightMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
+                        anchors.bottomMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : 0
+                        anchors.topMargin: 0
+                    }
+                }
+            ]
+
+            Panels {
+                id: panels
+
+                screen: root.screen
+                screenState: root.screenState
+                bar: bar
+                borderThickness: root.borderThickness
+
+                utilities.horizontalStretch: (sidebarBg.rawDeformMatrix.m11 - 1) / 2 + 1
+                utilities.deformMatrix: utilsBg.rawDeformMatrix
+
+                dashboard.transform: Matrix4x4 {
+                    matrix: dashBg.deformMatrix
+                }
+                launcher.transform: Matrix4x4 {
+                    matrix: launcherBg.deformMatrix
+                }
+                dock.transform: Matrix4x4 {
+                    matrix: dockBg.deformMatrix
+                }
+                emojiKb.transform: Matrix4x4 {
+                    matrix: emojiKbBg.deformMatrix
+                }
+                cheatsheet.transform: Matrix4x4 {
+                    matrix: cheatsheetBg.deformMatrix
+                }
+                session.transform: Matrix4x4 {
+                    matrix: sessionBg.deformMatrix
+                }
+                sidebar.transform: Matrix4x4 {
+                    matrix: sidebarBg.deformMatrix
+                }
+                osd.transform: Matrix4x4 {
+                    matrix: osdBg.deformMatrix
+                }
+                notifications.transform: Matrix4x4 {
+                    matrix: notifsBg.deformMatrix
+                }
+                workspaceOverview.transform: Matrix4x4 {
+                    matrix: workspaceOverviewBg.deformMatrix
+                }
+                assistant.transform: Matrix4x4 {
+                    matrix: assistantBg.deformMatrix
+                }
+                utilities.transform: Matrix4x4 {
+                    matrix: utilsBg.deformMatrix
+                }
+                popouts.transform: Matrix4x4 {
+                    matrix: popoutBg.deformMatrix
+                }
+                musicIsland.transform: Matrix4x4 {
+                    matrix: musicIslandBg.deformMatrix
+                }
+                recordBar.transform: Matrix4x4 {
+                    matrix: recordBg.deformMatrix
+                }
+            }
+
+            BarWrapper {
+                id: bar
+
+                screen: root.screen
+                screenState: root.screenState
+                popouts: panels.popouts
+
+                fullscreen: root.hasFullscreen
+            }
         }
     }
 
@@ -612,16 +626,32 @@ StyledWindow {
     }
 
     component PanelBg: BlobRect {
+        id: fundoPainel
+
         required property Item panel
         property real deformAmount: 0.15
         Config.screen: root.screen.name
 
-        visible: panel.visible
-        group: panel.visible ? blobGroup : null
-        x: panel.x + panels.leftMargin
-        y: panel.y + panels.topMargin
-        implicitWidth: panel.width
-        implicitHeight: panel.height
+        // retângulo do painel (as instâncias mudam estes, não x/y/tamanho direto)
+        property real bx: panel.x + panels.leftMargin
+        property real by: panel.y + panels.topMargin
+        property real bw: panel.width
+        property real bh: panel.height
+        // Ilhas: o fundo não passa da margem das ilhas. Fechando, o painel desliza para trás
+        // da barra e sobrava um pedaço no vão entre a borda da tela e a ilha (a "sombra"
+        // grudada na barra); cortado na margem, ele some dentro da barra, que é o efeito fluido.
+        readonly property real margemIlha: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : -100000
+        readonly property real x1: Math.max(bx, margemIlha)
+        readonly property real y1: Math.max(by, margemIlha)
+        readonly property real x2: Math.min(bx + bw, root.width - margemIlha)
+        readonly property real y2: Math.min(by + bh, root.height - margemIlha)
+
+        visible: panel.visible && x2 - x1 > 1 && y2 - y1 > 1
+        group: visible ? blobGroup : null
+        x: x1
+        y: y1
+        implicitWidth: Math.max(0, x2 - x1)
+        implicitHeight: Math.max(0, y2 - y1)
         radius: Tokens.rounding.extraLarge
         deformScale: (deformAmount * Config.appearance.deformScale) / 10000
     }
