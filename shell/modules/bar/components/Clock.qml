@@ -42,7 +42,6 @@ StyledRect {
         spacing: Tokens.spacing.extraSmall
 
         Loader {
-            asynchronous: true
             active: Config.bar.clock.showIcon
             visible: active
 
@@ -68,14 +67,12 @@ StyledRect {
             color: root.colour
         }
 
-        Rectangle {
+        StyledRect {
             Layout.alignment: Qt.AlignVCenter
-            Layout.preferredWidth: 1
-            Layout.preferredHeight: 16
+            implicitWidth: 1
+            implicitHeight: Tokens.font.body.small.pointSize
             visible: Config.bar.clock.showDate
-
-            color: root.colour
-            opacity: 0.2
+            color: Colours.palette.m3outlineVariant
         }
 
         StyledText {
@@ -117,7 +114,6 @@ StyledRect {
 
         Loader {
             Layout.alignment: Qt.AlignVCenter
-            asynchronous: true
             active: Units.twelveHourClock
             visible: active
 
@@ -138,7 +134,6 @@ StyledRect {
 
         Loader {
             Layout.alignment: Qt.AlignHCenter
-            asynchronous: true
             active: Config.bar.clock.showIcon
             visible: active
 
@@ -150,12 +145,11 @@ StyledRect {
 
         Loader {
             Layout.alignment: Qt.AlignHCenter
-            asynchronous: true
             active: Config.bar.clock.showDate
             visible: active
 
             sourceComponent: ColumnLayout {
-                spacing: layout.spacing - 4
+                spacing: 0
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
@@ -175,7 +169,7 @@ StyledRect {
                     Layout.fillWidth: true
                     Layout.leftMargin: -Tokens.padding.extraSmall
                     Layout.rightMargin: -Tokens.padding.extraSmall
-                    Layout.topMargin: 4
+                    Layout.topMargin: Tokens.padding.extraSmall
                     Layout.bottomMargin: Tokens.padding.extraSmall / 2
                     implicitHeight: 1
                     color: Colours.palette.m3outlineVariant
@@ -222,7 +216,6 @@ StyledRect {
         Loader {
             Layout.topMargin: -parent.spacing - 4
             Layout.alignment: Qt.AlignHCenter
-            asynchronous: true
             active: Config.bar.clock.showSeconds && !root.isHorizontal
             visible: active
 
@@ -240,7 +233,6 @@ StyledRect {
         Loader {
             Layout.topMargin: -parent.spacing - 4
             Layout.alignment: Qt.AlignHCenter
-            asynchronous: true
             active: Units.twelveHourClock
             visible: active
 

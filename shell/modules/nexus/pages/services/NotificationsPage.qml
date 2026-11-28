@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Eclipse.Config
 import Eclipse.I18n
 import qs.components.controls
+import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
@@ -179,6 +180,64 @@ PageBase {
             onMoved: v => {
                 root.targetConfig.utilities.toasts.transparencyBase = v;
                 root.targetConfig.save();
+            }
+        }
+
+        // Lembretes do Google Agenda (services/GoogleCalendar.qml)
+        SectionHeader {
+            text: Tr.tr("Agenda")
+        }
+
+        ToggleRow {
+            first: true
+            last: !GoogleCalendar.lembretesAtivos
+            text: Tr.tr("Lembretes dos eventos")
+            subtext: Tr.tr("Avisar antes dos eventos do Google Agenda")
+            checked: GoogleCalendar.lembretesAtivos
+            onToggled: GoogleCalendar.definirLembrete("ativo", checked)
+        }
+
+        StepperRow {
+            visible: GoogleCalendar.lembretesAtivos
+            label: Tr.tr("Minutos antes")
+            subtext: Tr.tr("0 = só na hora do evento")
+            value: GoogleCalendar.minutosAntes
+            from: 0
+            to: 120
+            stepSize: 5
+            onMoved: v => GoogleCalendar.definirLembrete("minutosAntes", Math.round(v))
+        }
+
+        ToggleRow {
+            visible: GoogleCalendar.lembretesAtivos
+            text: Tr.tr("Avisar quando começar")
+            checked: GoogleCalendar.avisarNoInicio
+            onToggled: GoogleCalendar.definirLembrete("noInicio", checked)
+        }
+
+        ToggleRow {
+            visible: GoogleCalendar.lembretesAtivos
+            last: !GoogleCalendar.resumoDoDia
+            text: Tr.tr("Resumo do dia")
+            subtext: Tr.tr("Uma notificação com os eventos de hoje")
+            checked: GoogleCalendar.resumoDoDia
+            onToggled: GoogleCalendar.definirLembrete("resumoDoDia", checked)
+        }
+
+        TextFieldRow {
+            visible: GoogleCalendar.lembretesAtivos && GoogleCalendar.resumoDoDia
+            last: true
+            smallField: true
+            label: Tr.tr("Hora do resumo")
+            value: GoogleCalendar.horaResumo
+            placeholderText: "09:00"
+            maximumLength: 5
+            validator: RegularExpressionValidator {
+                regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
+            }
+            onEditingFinished: v => {
+                if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(v))
+                    GoogleCalendar.definirLembrete("horaResumo", v.padStart(5, "0"));
             }
         }
 

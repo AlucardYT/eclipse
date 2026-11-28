@@ -23,9 +23,8 @@ PageBase {
     title: Tr.tr("Selecionar wallpaper")
     isSubPage: true
 
-    property color sortColor: "transparent"
+    property string sortColor: ""
     property var colorDistances: ({})
-    property int sortVersion: 0
     property var wallpaperColors: ({})
 
     readonly property var sortColors: ["#e53935" // Red
@@ -43,9 +42,9 @@ PageBase {
         return Math.sqrt(dr * dr + dg * dg + db * db);
     }
 
-    function toggleSortColor(color: color) {
+    function toggleSortColor(color: string) {
         if (root.sortColor === color) {
-            root.sortColor = "transparent";
+            root.sortColor = "";
         } else {
             root.sortColor = color;
             root.analyzeColors();
@@ -58,17 +57,15 @@ PageBase {
         const newDistances = {};
 
         for (const w of walls) {
-            if (w.parentDir === baseDir) {
-                newDistances[w.path] = colorDistance(root.wallpaperColors[w.path] ?? "black", root.sortColor);
-            }
+            if (w.parentDir === baseDir && w.path in root.wallpaperColors)
+                newDistances[w.path] = colorDistance(root.wallpaperColors[w.path], root.sortColor);
         }
 
         root.colorDistances = newDistances;
-        root.sortVersion++;
     }
 
     onSortColorChanged: {
-        if (sortColor === "transparent") {
+        if (!sortColor) {
             wallpaperColors = ({});
             colorDistances = ({});
         }
@@ -79,6 +76,16 @@ PageBase {
         anchors.top: parent.top
         width: root.cappedWidth
         spacing: Tokens.spacing.small
+
+        Timer {
+            id: resortTimer
+
+            interval: 300
+            onTriggered: {
+                if (root.sortColor)
+                    root.analyzeColors();
+            }
+        }
 
         SectionHeader {
             first: true
@@ -122,7 +129,8 @@ PageBase {
                 verticalPadding: Tokens.padding.medium
                 type: IconTextButton.Tonal
                 disabled: !Config.background.wallpaperEnabled
-                onClicked: root.nState.openSubPage(4)
+                // abre o Eclipse Wallpapers (app próprio) na categoria certa
+                onClicked: Quickshell.execDetached(["eclipse-wallpapers", "--categoria", "konachan"])
             }
 
             IconTextButton {
@@ -135,7 +143,7 @@ PageBase {
                 verticalPadding: Tokens.padding.medium
                 type: IconTextButton.Tonal
                 disabled: !Config.background.wallpaperEnabled
-                onClicked: root.nState.openSubPage(5)
+                onClicked: Quickshell.execDetached(["eclipse-wallpapers", "--categoria", "oficina"])
             }
 
             IconTextButton {
@@ -230,143 +238,53 @@ PageBase {
             }
 
             Row {
-                spacing: Tokens.spacing.medium
+                spacing: Tokens.spacing.small
 
-                // Red button
-                Rectangle {
-                    width: 36
-                    height: 36
-                    radius: Tokens.rounding.full
-                    color: "#e53935"
+                Repeater {
+                    model: root.sortColors
 
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 36
-                        height: 36
-                        radius: parent.radius
-                        color: "transparent"
-                        border.width: root.sortColor === "#e53935" ? 3 : 0
-                        border.color: Colours.palette.m3onSurface
-                    }
+                    delegate: StyledRect {
+                        id: swatch
 
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: root.toggleSortColor("#e53935")
-                    }
-                }
+                        required property string modelData
+                        readonly property bool selected: root.sortColor === modelData
 
-                // Blue button
-                Rectangle {
-                    width: 36
-                    height: 36
-                    radius: Tokens.rounding.full
-                    color: "#1e88e5"
+                        implicitWidth: Tokens.padding.extraLargeIncreased
+                        implicitHeight: Tokens.padding.extraLargeIncreased
+                        radius: selected ? Tokens.rounding.medium : implicitHeight / 2
+                        color: modelData
 
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 36
-                        height: 36
-                        radius: parent.radius
-                        color: "transparent"
-                        border.width: root.sortColor === "#1e88e5" ? 3 : 0
-                        border.color: Colours.palette.m3onSurface
-                    }
+                        Behavior on radius {
+                            Anim {
+                                type: Anim.FastSpatial
+                            }
+                        }
 
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: root.toggleSortColor("#1e88e5")
-                    }
-                }
+                        MaterialIcon {
+                            anchors.centerIn: parent
+                            text: "check"
+                            color: Colours.on(swatch.modelData)
+                            fontStyle: Tokens.font.icon.medium
+                            opacity: swatch.selected ? 1 : 0
+                            scale: swatch.selected ? 1 : 0.5
 
-                // Green button
-                Rectangle {
-                    width: 36
-                    height: 36
-                    radius: Tokens.rounding.full
-                    color: "#43a047"
+                            Behavior on opacity {
+                                Anim {
+                                    type: Anim.FastEffects
+                                }
+                            }
 
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 36
-                        height: 36
-                        radius: parent.radius
-                        color: "transparent"
-                        border.width: root.sortColor === "#43a047" ? 3 : 0
-                        border.color: Colours.palette.m3onSurface
-                    }
+                            Behavior on scale {
+                                Anim {
+                                    type: Anim.FastSpatial
+                                }
+                            }
+                        }
 
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: root.toggleSortColor("#43a047")
-                    }
-                }
-
-                // Yellow button
-                Rectangle {
-                    width: 36
-                    height: 36
-                    radius: Tokens.rounding.full
-                    color: "#fdd835"
-
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 36
-                        height: 36
-                        radius: parent.radius
-                        color: "transparent"
-                        border.width: root.sortColor === "#fdd835" ? 3 : 0
-                        border.color: Colours.palette.m3onSurface
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: root.toggleSortColor("#fdd835")
-                    }
-                }
-
-                // Purple button
-                Rectangle {
-                    width: 36
-                    height: 36
-                    radius: Tokens.rounding.full
-                    color: "#8e24aa"
-
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 36
-                        height: 36
-                        radius: parent.radius
-                        color: "transparent"
-                        border.width: root.sortColor === "#8e24aa" ? 3 : 0
-                        border.color: Colours.palette.m3onSurface
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: root.toggleSortColor("#8e24aa")
-                    }
-                }
-
-                // Orange button
-                Rectangle {
-                    width: 36
-                    height: 36
-                    radius: Tokens.rounding.full
-                    color: "#fb8c00"
-
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 36
-                        height: 36
-                        radius: parent.radius
-                        color: "transparent"
-                        border.width: root.sortColor === "#fb8c00" ? 3 : 0
-                        border.color: Colours.palette.m3onSurface
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: root.toggleSortColor("#fb8c00")
+                        StateLayer {
+                            color: Colours.on(swatch.modelData)
+                            onClicked: root.toggleSortColor(swatch.modelData)
+                        }
                     }
                 }
             }
@@ -484,11 +402,12 @@ PageBase {
                     }
 
                     // Sort by color distance if sortColor is set
-                    if (root.sortColor !== "transparent") {
+                    if (root.sortColor) {
+                        const distances = root.colorDistances;
                         list.sort((a, b) => {
-                            const distA = root.colorDistances[a.path] ?? 999999;
-                            const distB = root.colorDistances[b.path] ?? 999999;
-                            return distA - distB;
+                            const distA = distances[a.path] ?? Infinity;
+                            const distB = distances[b.path] ?? Infinity;
+                            return distA === distB ? a.name.localeCompare(b.name) : distA - distB;
                         });
                     } else {
                         list.sort((a, b) => a.name.localeCompare(b.name));
@@ -529,26 +448,14 @@ PageBase {
                         }
                     }
 
-                    // Analyze color when image loads and sorting is active
-                    onSourceChanged: {
-                        if (root.sortColor !== "transparent" && modelData && modelData.parentDir === Paths.wallsdir) {
-                            colorAnalyzer.source = Wallpapers.getThumbnailPath(modelData.path);
-                        }
-                    }
-
                     ImageAnalyser {
-                        id: colorAnalyzer
-
                         rescaleSize: 64
+                        source: root.sortColor && wallItem.modelData && wallItem.modelData.parentDir === Paths.wallsdir && !(wallItem.modelData.path in root.wallpaperColors) ? Wallpapers.getThumbnailPath(wallItem.modelData.path) : ""
                         onDominantColourChanged: {
-                            if (modelData) {
-                                root.wallpaperColors[modelData.path] = dominantColour;
-                                // Update distance for this wallpaper
-                                if (root.sortColor !== "transparent") {
-                                    root.colorDistances[modelData.path] = root.colorDistance(dominantColour, root.sortColor);
-                                    root.sortVersion++;
-                                }
-                            }
+                            if (!source || !root.sortColor || !wallItem.modelData)
+                                return;
+                            root.wallpaperColors[wallItem.modelData.path] = dominantColour;
+                            resortTimer.restart();
                         }
                     }
                 }

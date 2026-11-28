@@ -22,7 +22,7 @@ PageBase {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         width: root.cappedWidth
-        spacing: Tokens.spacing.large
+        spacing: Tokens.spacing.extraSmall / 2
 
         SectionHeader {
             first: true
@@ -42,7 +42,6 @@ PageBase {
         }
 
         StepperRow {
-            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             last: true
             label: Tr.tr("Distância para arrastar")
@@ -81,7 +80,6 @@ PageBase {
         }
 
         ToggleRow {
-            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             text: Tr.tr("Controles rápidos")
             subtext: Tr.tr("Brilho, volume, rede, áudio, manter acordado e atalhos no topo do painel")
@@ -90,11 +88,10 @@ PageBase {
         }
 
         ToggleRow {
-            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             last: true
             text: Tr.tr("Calendário")
-            subtext: Tr.tr("Calendário recolhível embaixo das notificações")
+            subtext: Tr.tr("Calendário na gaveta do canto inferior direito")
             checked: ShellExtras.sidebarCalendar
             onToggled: ShellExtras.sidebarCalendar = checked
         }
@@ -139,7 +136,6 @@ PageBase {
         }
 
         ToggleRow {
-            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             text: Tr.tr("Permitir uso de ferramentas")
             subtext: Tr.tr("Permitir que o assistente pesquise na web, tire capturas de tela etc.")
@@ -249,7 +245,6 @@ PageBase {
         }
 
         SelectRow {
-            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             label: Tr.tr("Conexão")
             subtext: ClaudeConfig.useSubscription
@@ -265,7 +260,6 @@ PageBase {
         }
 
         TextFieldRow {
-            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             visible: !ClaudeConfig.useSubscription
             label: Tr.tr("Chave de API da Anthropic")
@@ -279,7 +273,6 @@ PageBase {
         }
 
         TextFieldRow {
-            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             label: Tr.tr("Modelo do Claude")
             subtext: Tr.tr("ID do modelo, ex.: claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5")
@@ -291,7 +284,6 @@ PageBase {
         SelectRow {
             id: claudeEffort
 
-            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             last: true
             label: Tr.tr("Esforço")

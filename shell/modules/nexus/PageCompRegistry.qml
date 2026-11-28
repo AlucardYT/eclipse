@@ -42,12 +42,7 @@ QtObject {
                 Component {
                     ColourSelect {}
                 }
-                Component {
-                    WallhavenPage {}
-                }
-                Component {
-                    WallpaperEnginePage {}
-                }
+                // Konachan/Wallhaven e Wallpaper Engine agora abrem o app Eclipse Wallpapers
             }
         },
         Component {
@@ -330,6 +325,14 @@ QtObject {
             StackPage {
                 Component {
                     AboutPage {}
+                }
+            }
+        },
+        // Início (índice 16): fica no topo da lista pelo "primeiro" do PageRegistry
+        Component {
+            StackPage {
+                Component {
+                    HomePage {}
                 }
             }
         }

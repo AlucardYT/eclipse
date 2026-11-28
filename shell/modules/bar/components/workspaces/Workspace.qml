@@ -82,6 +82,8 @@ GridLayout {
                 return root.activeWsId === root.ws ? activeLabel : root.isOccupied ? occupiedLabel : label;
             }
             color: Config.bar.workspaces.occupiedBg || root.isOccupied || root.activeWsId === root.ws ? Colours.palette.m3onSurface : Colours.layer(Colours.palette.m3outlineVariant, 2)
+            // no topo/embaixo o Loader tem largura fixa: sem isto o glifo fica grudado à esquerda da bolinha
+            horizontalAlignment: Qt.AlignHCenter
             verticalAlignment: Qt.AlignVCenter
             font.family: Tokens.font.workspaces
         }

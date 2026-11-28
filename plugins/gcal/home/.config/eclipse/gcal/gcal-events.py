@@ -4,7 +4,10 @@
 Config: ~/.config/eclipse/google-calendar.json
     {"calendars": ["https://calendar.google.com/calendar/ical/.../basic.ics", ...]}
 
-Saída: [{"day": "yyyy-MM-dd", "subject": "09:00 Reunião\\nAniversário da Ana"}, ...]
+Saída: [{"day": "yyyy-MM-dd", "subject": "09:00 Reunião\\nAniversário da Ana",
+          "events": [{"start": "2026-11-24T09:00:00-03:00", "end": "...", "title": "Reunião"}],
+          "allDay": ["Aniversário da Ana"]}, ...]
+(events/allDay alimentam os lembretes do shell; subject é o texto do calendário)
 Se uma agenda falhar (sem internet), usa a última cópia em ~/.cache/eclipse/gcal/.
 """
 import datetime as dt
@@ -46,6 +49,8 @@ def main() -> None:
     end = today + dt.timedelta(days=400)
 
     days: dict[str, list[tuple[str, str]]] = {}
+    timed: dict[str, set[tuple[str, str, str]]] = {}
+    allday: dict[str, set[str]] = {}
     for url in urls:
         data = fetch(url)
         if not data:
@@ -60,18 +65,27 @@ def main() -> None:
                 local = dtstart.astimezone() if dtstart.tzinfo else dtstart
                 key = local.strftime("%H:%M")
                 days.setdefault(local.date().isoformat(), []).append((key, f"{key} {summary}"))
+                fim = dtend.astimezone() if isinstance(dtend, dt.datetime) and dtend.tzinfo else dtend
+                timed.setdefault(local.date().isoformat(), set()).add(
+                    (local.isoformat(), fim.isoformat() if isinstance(fim, dt.datetime) else local.isoformat(), summary))
             else:
                 # Evento de dia inteiro: DTEND é exclusivo; marca todos os dias que ele cobre
                 d = dtstart
                 last = max(dtstart, dtend - dt.timedelta(days=1))
                 while d <= last:
                     days.setdefault(d.isoformat(), []).append(("", summary))
+                    allday.setdefault(d.isoformat(), set()).add(summary)
                     d += dt.timedelta(days=1)
 
     out = []
     for day in sorted(days):
         lines = [text for _, text in sorted(set(days[day]))]
-        out.append({"day": day, "subject": "\n".join(lines)})
+        out.append({
+            "day": day,
+            "subject": "\n".join(lines),
+            "events": [{"start": a, "end": b, "title": t} for a, b, t in sorted(timed.get(day, ()))],
+            "allDay": sorted(allday.get(day, ())),
+        })
     print(json.dumps(out, ensure_ascii=False))
 
 

@@ -10,7 +10,7 @@ import qs.components.effects
 import qs.services
 import qs.utils
 
-Surface {
+StyledRect {
     id: root
 
     required property string modelData
@@ -59,7 +59,6 @@ Surface {
     clip: true
     radius: Tokens.rounding.large
     color: Colours.layer(Colours.palette.m3surfaceContainer, 2)
-    accentRim: root.urgency === NotificationUrgency.Critical
 
     Behavior on implicitHeight {
         Anim {}

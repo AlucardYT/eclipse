@@ -176,11 +176,27 @@ PageBase {
             onPicked: v => Telas.setField(root.sel, { transform: v })
         }
 
+        // Ideia do caelestia-screens: só libera o que o EDID da tela diz que ela aguenta
+        ChipsRow {
+            visible: !!root.cfg && !root.cfg.disabled
+            label: Tr.tr("Cor")
+            subtext: Telas.edidSummary(root.sel)
+            values: ["8", "10", "hdr"]
+            labels: ["8-bit", "10-bit", "HDR"]
+            disabledValues: [!Telas.supports(root.sel, "10bit") ? "10" : "", !Telas.supports(root.sel, "hdr") ? "hdr" : ""]
+            current: root.cfg?.cm === "hdr" ? "hdr" : (root.cfg?.bitdepth === 10 ? "10" : "8")
+            onPicked: v => Telas.setField(root.sel, v === "hdr" ? { cm: "hdr", bitdepth: 10 } : { cm: "srgb", bitdepth: v === "10" ? 10 : 8 })
+        }
+
         SelectRow {
+            readonly property bool suportado: Telas.supports(root.sel, "vrr")
+
             visible: !!root.cfg && !root.cfg.disabled
             last: Telas.realMonitors.length <= 1
+            enabled: suportado || (root.cfg?.vrr ?? -1) > 0
+            opacity: enabled ? 1 : 0.5
             label: Tr.tr("VRR (FreeSync / G-Sync)")
-            subtext: Tr.tr("Taxa variável só nesta tela")
+            subtext: suportado ? Tr.tr("Taxa variável só nesta tela") : Tr.tr("O EDID desta tela não informa faixa de taxa variável")
             menuItems: vrrItems.instances
             active: menuItems.find(i => i.value === (root.cfg?.vrr ?? -1)) ?? null
             onSelected: item => Telas.setField(root.sel, { vrr: item.value })

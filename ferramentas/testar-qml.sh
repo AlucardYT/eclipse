@@ -64,7 +64,19 @@ if [[ ${1:-} == --build ]]; then
     export QML_IMPORT_PATH="$raiz/build/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
 fi
 
-saida=$(timeout 120 qs -p "$tmp/shell" 2>&1 || true)
+# o Qt.quit() não encerra o qs: espera a linha TOTAL e mata (antes ficava
+# preso até o timeout de 120 s)
+log="$tmp/saida.log"
+qs -p "$tmp/shell" >"$log" 2>&1 &
+pid=$!
+for ((i = 0; i < 1200; i++)); do
+    grep -qE 'TOTAL [0-9]+ ERROS' "$log" && break
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 0.25
+done
+kill "$pid" 2>/dev/null || true
+wait "$pid" 2>/dev/null || true
+saida=$(cat "$log")
 grep -E 'ERRO |ERROR' <<<"$saida" | sed 's/.*WARN[^:]*: *//' || true
 total=$(grep -oE 'TOTAL [0-9]+ ERROS [0-9]+' <<<"$saida" || true)
 if [[ -z $total ]]; then

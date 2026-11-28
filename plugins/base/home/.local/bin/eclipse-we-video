@@ -1,16 +1,28 @@
 #!/usr/bin/env python3
-"""Converte cenas do Wallpaper Engine em vídeo em loop (como o WE faz pro Android).
+"""Converte cenas do Wallpaper Engine em vídeo em loop, do jeito que o WE faz pro celular.
 
-A cena é renderizada pelo próprio Wallpaper Engine de Windows (Proton, -playInWindow)
-numa tela virtual do Hyprland (WEVID), gravada com wf-recorder e emendada num loop
-sem corte (crossfade do fim no começo). O Eclipse toca o vídeo no lugar da cena.
+Como o WE faz ("Alto desempenho / Pré-renderizado" no envio pro Android, wallpaperui.exe):
+renderiza a cena fora da tela, grava um trecho CURTO (5 s + 1 s de "blend") e mistura o
+fim no começo pra emendar o loop; um encode só, sem passar pela área de trabalho.
+
+Aqui é igual, trocando o renderizador interno dele (fechado) pelo WE inteiro rodando num
+gamescope sem tela (--backend headless): nada aparece no Hyprland, nenhum monitor virtual,
+nenhuma janela pra vigiar. Os quadros saem direto do nó PipeWire do gamescope e vão pro
+x264 ultrafast; depois um passe curto monta o loop.
 
   eclipse-we-video ID|PASTA...      converte essas cenas
   eclipse-we-video --lote           converte todas as cenas que ainda não têm vídeo
-  opções: --segundos N (30)  --fps N (taxa do monitor)  --aquecer N (12)  --forcar  --ver  --remover ID
-  --ver: abre e grava no workspace que você está olhando (padrão: tela virtual escondida)
+  opções: --segundos N (5)  --mistura N (1)  --fps N (taxa do monitor)  --altura N (tela)
+          --aquecer N (4)  --formato mp4|mkv  --forcar  --manter  --remover ID
+          --esconder ID,ID  esconde esses elementos (objetos da cena) na gravação
+          --sem-ajustes     ignora as propriedades e elementos escondidos salvos
 
-Saída: ~/.cache/eclipse/wevideo/<id>.mp4 + <id>.json
+Elementos de tela, como o WE (que grava com as propriedades que você deixou no wallpaper):
+  propriedades: ~/.config/eclipse/wenativo/<id>.json {"propriedades": {nome: valor}}  (as do app/shell)
+  escondidos:   ~/.config/eclipse/wevideo/<id>.json  {"esconder": [id do objeto, ...]}
+Esconder o relógio tira o bloqueio de "relógio congelado".
+
+Saída: ~/.cache/eclipse/wevideo/<id>.mp4 (ou .mkv) + <id>.json
 """
 import argparse
 import json
@@ -24,15 +36,19 @@ import tempfile
 import time
 from pathlib import Path
 
-VERSAO = 2
+VERSAO = 3
 STEAM = Path.home() / ".local/share/Steam"
 WORKSHOP = STEAM / "steamapps/workshop/content/431960"
 WE_DIR = STEAM / "steamapps/common/wallpaper_engine"
 PREFIXO = STEAM / "steamapps/compatdata/431960"
 PROTON = Path("/usr/share/steam/compatibilitytools.d/proton-cachyos-native")
-SAIDA = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "eclipse/wevideo"
-TELA = "WEVID"
-CLASSE = "steam_app_431960"
+CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
+SAIDA = CACHE / "eclipse/wevideo"
+TITULO = "WEVID"                 # título da janela da cena (-playInWindow)
+MARCA = "ECLIPSE_WEVIDEO"
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+PROPS = CONFIG / "eclipse/wenativo"       # propriedades da cena (mesmas do shell/app)
+ESCONDIDOS = CONFIG / "eclipse/wevideo"   # elementos escondidos na gravação        # variável que todo processo nosso herda (pra limpar tudo no fim)
 
 # Coisas que não fazem sentido congeladas num vídeo
 RELOGIO = [b"new Date", b"Date()", b"getHours", b"getMinutes", b"timeOfDay"]
@@ -43,27 +59,11 @@ def log(*a):
     print("[we-video]", *a, flush=True)
 
 
-def hypr(*args, json_=False):
-    r = subprocess.run(["hyprctl", *(["-j"] if json_ else []), *args], capture_output=True, text=True)
-    return json.loads(r.stdout) if json_ else r.stdout.strip()
+class Falha(RuntimeError):
+    pass
 
 
-def monitor_real() -> dict | None:
-    """O monitor físico (HEADLESS-* é o streaming do Hermes/celular, WEVID é a nossa)."""
-    mons = [m for m in hypr("monitors", json_=True)
-            if m["name"] != TELA and not m["name"].startswith("HEADLESS")]
-    return next((m for m in mons if m.get("focused")), mons[0] if mons else None)
-
-
-def tela_real() -> tuple[int, int]:
-    try:
-        m = monitor_real()
-        if m.get("transform", 0) % 2:
-            return m["height"], m["width"]
-        return m["width"], m["height"]
-    except Exception:
-        return 1920, 1080
-
+# ---------------------------------------------------------------- projeto
 
 def projeto(arg: str) -> Path:
     p = Path(arg).expanduser()
@@ -73,7 +73,7 @@ def projeto(arg: str) -> Path:
         p = WORKSHOP / arg
     if not (p / "project.json").is_file():
         sys.exit(f"projeto não encontrado: {arg}")
-    return p
+    return p.resolve()
 
 
 def info_projeto(p: Path) -> dict:
@@ -108,41 +108,85 @@ def ler_pkg(path: Path) -> dict[str, bytes]:
     return {n: d[p + o:p + o + t] for n, o, t in ent}
 
 
-def cena_json(p: Path) -> dict:
-    if (p / "scene.json").is_file():
-        return json.loads((p / "scene.json").read_text(encoding="utf-8", errors="replace"))
-    return json.loads(ler_pkg(p / "scene.pkg")["scene.json"].decode("utf-8", "replace"))
+def arquivos(p: Path) -> dict[str, bytes]:
+    """Arquivos da cena (do scene.pkg ou da pasta solta)."""
+    if (p / "scene.pkg").is_file():
+        return ler_pkg(p / "scene.pkg")
+    out = {}
+    for f in p.rglob("*"):
+        if f.is_file() and "shaders" not in f.relative_to(p).parts[:1]:
+            out[str(f.relative_to(p))] = f.read_bytes()
+    return out
 
 
-def visivel(o: dict) -> bool:
+def valores_props(p: Path, ajustes: dict) -> dict:
+    """Valor de cada propriedade do projeto: padrão do project.json + ajustes salvos."""
+    props = ((info_projeto(p).get("general") or {}).get("properties") or {})
+    out = {k: v.get("value") for k, v in props.items() if isinstance(v, dict)}
+    out.update(ajustes)
+    return out
+
+
+def visivel_proprio(o: dict, props: dict) -> bool:
+    """visible do WE: bool, {"user": nome, "value"} ou {"user": {"name", "condition"}, "value"}."""
     v = o.get("visible", True)
     if isinstance(v, dict):
-        v = v.get("value", True)
-    return v is not False
+        u = v.get("user")
+        if isinstance(u, str) and u in props:
+            v = props[u]
+        elif isinstance(u, dict) and u.get("name") in props:
+            atual = props[u["name"]]
+            cond = u.get("condition")
+            v = str(atual).lower() == str(cond).lower() if cond is not None else atual
+        else:
+            v = v.get("value", True)
+    return v not in (False, 0, "0", "false")
 
 
-def avisos(p: Path) -> tuple[list[str], list[str]]:
-    """(bloqueios, avisos). Só bloqueia se tiver texto visível com hora/data por script
-    (relógio na tela); script de dia/noite em cor/brilho só vira aviso."""
+def visiveis(cena: dict, props: dict) -> set:
+    """ids dos objetos que aparecem (o próprio e todos os pais visíveis)."""
+    objs = {o.get("id"): o for o in cena.get("objects", [])}
+    memo = {}
+
+    def ver(i, fundo=0):
+        if i in memo:
+            return memo[i]
+        o = objs.get(i)
+        r = bool(o) and fundo < 64 and visivel_proprio(o, props) and (o.get("parent") is None or ver(o.get("parent"), fundo + 1))
+        memo[i] = r
+        return r
+    return {i for i in objs if ver(i)}
+
+
+def e_som(o: dict) -> bool:
+    return "sound" in o and not any(k in o for k in ("image", "text", "particle", "model"))
+
+
+def midia(fs: dict[str, bytes]) -> tuple[list[str], list[str]]:
+    """(texturas de vídeo, arquivos de som). O WE toca os dois pelo Media Foundation, e no
+    Proton isso derruba o WE (o Wine não tem IMFMediaSourceEx: wallpaper64.exe+0xf178d)."""
+    videos = [n for n, b in fs.items() if n.endswith(".tex") and b"ftyp" in b[:4096]]
+    sons = [n for n in fs if n.lower().endswith((".mp3", ".ogg", ".wav", ".flac", ".m4a"))]
+    return videos, sons
+
+
+def avisos(cena: dict, fs: dict[str, bytes], props: dict) -> tuple[list[str], list[str]]:
+    """(bloqueios, avisos), já com as propriedades e os elementos escondidos aplicados."""
     bloq, av = [], []
-    try:
-        c = cena_json(p)
-    except Exception:
-        c = {}
-    for o in c.get("objects", []):
+    vis = visiveis(cena, props)
+    for o in cena.get("objects", []):
         t = o.get("text")
-        if isinstance(t, dict) and visivel(o) and any(k.decode() in (t.get("script") or "") for k in RELOGIO):
+        if isinstance(t, dict) and o.get("id") in vis and any(k.decode() in (t.get("script") or "") for k in RELOGIO):
             bloq.append(f"mostra relógio/data (\"{o.get('name', 'texto')}\" ficaria congelado no horário da gravação)")
             break
-    tudo = json.dumps(c)
-    if not bloq and any(k.decode() in tudo for k in RELOGIO):
+    _, sons = midia(fs)
+    if sons:
+        av.append("os sons da cena são tirados na gravação (no Proton o WE fecha ao tocar som)")
+    tudo = json.dumps(cena)
+    so_visiveis = json.dumps([o for o in cena.get("objects", []) if o.get("id") in vis])
+    if not bloq and any(k.decode() in so_visiveis for k in RELOGIO):
         av.append("muda com o horário (fica fixo no horário da gravação)")
-    dados = tudo.encode()
-    for f in p.glob("scripts/*.js"):
-        try:
-            dados += f.read_bytes()
-        except OSError:
-            pass
+    dados = tudo.encode() + b"".join(b for n, b in fs.items() if n.endswith(".js"))
     if any(k in dados for k in AUDIO):
         av.append("reage ao som (no vídeo fica sem reagir)")
     if b'"cameraparallax":true' in dados.replace(b" ", b""):
@@ -150,152 +194,316 @@ def avisos(p: Path) -> tuple[list[str], list[str]]:
     return bloq, av
 
 
-# ---------------------------------------------------------------- Wallpaper Engine
+def aplicar(cena: dict, esconder: set) -> dict:
+    """Cena sem os objetos de som e com os elementos escolhidos escondidos."""
+    cena = dict(cena)
+    objs = []
+    for o in cena.get("objects", []):
+        if e_som(o):
+            continue
+        if o.get("id") in esconder:
+            o = dict(o, visible=False)
+        objs.append(o)
+    cena["objects"] = objs
+    return cena
+
+
+def copia(p: Path, fs: dict[str, bytes], cena: dict, ajustes: dict, destino: Path) -> Path:
+    """Projeto solto (como os do editor do WE) com a cena já ajustada e as propriedades
+    salvas viradas padrão (numa pasta nova o WE não tem valores guardados: usa os do project.json)."""
+    for nome, b in fs.items():
+        if nome == "scene.json":
+            continue
+        f = destino / nome
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(b)
+    (destino / "scene.json").write_text(json.dumps(cena, ensure_ascii=False), encoding="utf-8")
+    proj = info_projeto(p)
+    proj["file"] = "scene.json"
+    for k, v in ajustes.items():
+        prop = ((proj.get("general") or {}).get("properties") or {}).get(k)
+        if isinstance(prop, dict):
+            prop["value"] = v
+    (destino / "project.json").write_text(json.dumps(proj, ensure_ascii=False), encoding="utf-8")
+    return destino
+
+
+# ---------------------------------------------------------------- tela e fps
+
+def monitor_real() -> dict | None:
+    try:
+        r = subprocess.run(["hyprctl", "-j", "monitors"], capture_output=True, text=True, timeout=5)
+        mons = [m for m in json.loads(r.stdout) if not m["name"].startswith("HEADLESS")]
+        return next((m for m in mons if m.get("focused")), mons[0] if mons else None)
+    except Exception:
+        return None
+
+
+def tela_real() -> tuple[int, int]:
+    m = monitor_real()
+    if not m:
+        return 1920, 1080
+    if m.get("transform", 0) % 2:
+        return m["height"], m["width"]
+    return m["width"], m["height"]
+
+
+# ---------------------------------------------------------------- Wallpaper Engine num gamescope sem tela
 
 def env_proton() -> dict:
     e = dict(os.environ)
     e.update(STEAM_COMPAT_DATA_PATH=str(PREFIXO), STEAM_COMPAT_CLIENT_INSTALL_PATH=str(STEAM),
-             SteamAppId="431960", SteamGameId="431960", WINEDEBUG="-all")
+             SteamAppId="431960", SteamGameId="431960", WINEDEBUG="-all", **{MARCA: "1"})
     # "Steam offline": sem a ponte lsteamclient o WE não fala com a Steam do Linux.
     # Com ela, o WE mandava a Steam baixar todo item assinado que faltava no disco.
     over = e.get("WINEDLLOVERRIDES", "")
     e["WINEDLLOVERRIDES"] = (over + ";" if over else "") + "lsteamclient=d"
+    e.pop("WAYLAND_DISPLAY", None)  # dentro do gamescope o Wine usa o Xwayland dele
     return e
 
 
-def matar_we():
+# filho do gamescope: anota o DISPLAY (pro xdotool) e vira o Proton
+FILHO = "import os,sys;open(sys.argv[1],'w').write(os.environ.get('DISPLAY',''));os.execv(sys.executable,[sys.executable]+sys.argv[2:])"
+
+
+def abrir(proj: Path, w: int, h: int, fps: int, tmp: Path, logf) -> subprocess.Popen:
+    arq = "Z:" + str(proj / "project.json").replace("/", "\\")
+    return subprocess.Popen(
+        ["gamescope", "--backend", "headless", "-W", str(w), "-H", str(h), "-w", str(w), "-h", str(h),
+         "-r", str(fps), "--force-windows-fullscreen", "--",
+         sys.executable, "-c", FILHO, str(tmp / "display"),
+         str(PROTON / "proton"), "run", str(WE_DIR / "wallpaper64.exe"),
+         "-control", "openWallpaper", "-file", arq, "-playInWindow", TITULO, "-width", str(w), "-height", str(h)],
+        cwd=WE_DIR, env=env_proton(), stdout=logf, stderr=logf, stdin=subprocess.DEVNULL, start_new_session=True)
+
+
+def _inicio(pid) -> int:
+    try:
+        return int(Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[19])
+    except (OSError, IndexError, ValueError):
+        return 0
+
+
+def nossos_processos() -> list[int]:
+    """Tudo que herdou a MARCA, e os filhos do CEF da interface do WE (nascem com ambiente limpo):
+    processos do wallpaper_engine que começaram depois deste script."""
+    out, eu = [], _inicio(os.getpid())
+    for d in Path("/proc").iterdir():
+        if not d.name.isdigit() or int(d.name) == os.getpid():
+            continue
+        try:
+            if f"{MARCA}=1".encode() in (d / "environ").read_bytes().split(b"\0"):
+                out.append(int(d.name))
+            elif b"wallpaper_engine" in (d / "cmdline").read_bytes() and _inicio(d.name) >= eu:
+                out.append(int(d.name))
+        except OSError:
+            pass
+    return out
+
+
+def limpar(gs: subprocess.Popen | None):
+    """Fecha o gamescope, o WE e qualquer processo do Wine que tenha nascido dele."""
+    if gs and gs.poll() is None:
+        try:
+            os.killpg(gs.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        try:
+            gs.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
     e = env_proton()
     e["WINEPREFIX"] = str(PREFIXO / "pfx")
     subprocess.run([str(PROTON / "files/bin/wineserver"), "-k"], env=e,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+    for pid in nossos_processos():
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
 
 
 def we_da_steam_rodando() -> bool:
-    r = subprocess.run(["pgrep", "-f", "SteamLaunch AppId=431960"], capture_output=True)
-    return r.returncode == 0
+    return subprocess.run(["pgrep", "-f", "SteamLaunch AppId=431960"], capture_output=True).returncode == 0
 
 
-def abrir_we(p: Path, w: int, h: int, logf) -> subprocess.Popen:
-    arq = "Z:" + str(p / "project.json").replace("/", "\\")
+def despejos() -> set[str]:
+    return {f.name for f in WE_DIR.glob("wallpaper64_*.mdmp")}
+
+
+class Sessao:
+    """O WE rodando no gamescope: janela da cena, nó PipeWire, quedas."""
+
+    def __init__(self, gs: subprocess.Popen, tmp: Path, log_gs: Path):
+        self.gs, self.tmp, self.log_gs = gs, tmp, log_gs
+        self.antes = despejos()
+        self.display = ""
+        self.serial = ""
+
+    def xdo(self, *args) -> list[str]:
+        r = subprocess.run(["xdotool", *args], env={**os.environ, "DISPLAY": self.display},
+                           capture_output=True, text=True, timeout=5)
+        return r.stdout.split()
+
+    def vigiar(self):
+        """Erro se o WE caiu; esconde qualquer janela que não seja a da cena (UI, avisos),
+        senão o gamescope mostraria ela por cima."""
+        if self.gs.poll() is not None:
+            raise Falha("o gamescope fechou")
+        novos = despejos() - self.antes
+        if novos:
+            raise Falha("o Wallpaper Engine fechou com erro ao rodar a cena (" + ", ".join(sorted(novos)) + ")")
+        if not self.display:
+            f = self.tmp / "display"
+            self.display = f.read_text().strip() if f.exists() else ""
+        if not self.serial:
+            self.serial = self._serial()
+        if self.display:
+            cena = set(self.xdo("search", "--name", f"^{TITULO}$"))
+            for w in self.xdo("search", "--onlyvisible", "--class", "steam_app_431960"):
+                if w not in cena:
+                    geo = self.xdo("getwindowgeometry", w)
+                    tam = next((x for x in geo if "x" in x and x.replace("x", "").isdigit()), "0x0")
+                    if min(int(v) for v in tam.split("x")) >= 100:
+                        self.xdo("windowunmap", w)
+            return bool(cena)
+        return False
+
+    def _serial(self) -> str:
+        try:
+            linhas = self.log_gs.read_text(errors="replace").splitlines()
+        except OSError:
+            return ""
+        ids = [l.rsplit(":", 1)[-1].strip() for l in linhas if "stream available on node ID" in l]
+        if not ids:
+            return ""
+        try:
+            dump = json.loads(subprocess.run(["pw-dump"], capture_output=True, text=True, timeout=10).stdout)
+        except Exception:
+            return ""
+        for o in dump:
+            if str(o.get("id")) == ids[-1]:
+                return str(o.get("info", {}).get("props", {}).get("object.serial", ""))
+        return ""
+
+    def quadro_cinza(self) -> bytes:
+        """Um quadro 64x36 em tons de cinza, direto do nó PipeWire."""
+        r = subprocess.run(["gst-launch-1.0", "-q", "pipewiresrc", f"target-object={self.serial}", "num-buffers=1", "!",
+                            "videoconvert", "!", "videoscale", "!", "video/x-raw,format=GRAY8,width=64,height=36", "!",
+                            "fdsink"], capture_output=True, timeout=10)
+        return r.stdout[-2304:] if len(r.stdout) >= 2304 else b""
+
+
+def variacao(q: bytes) -> float:
+    if not q:
+        return 0.0
+    m = sum(q) / len(q)
+    return (sum((b - m) ** 2 for b in q) / len(q)) ** 0.5
+
+
+def gravar(serial: str, arq: Path, logf) -> subprocess.Popen:
+    """Quadros do nó PipeWire do gamescope → x264 ultrafast quase sem perda (só o intermediário).
+    do-timestamp: o pipewiresrc entrega sem PTS e o muxer jogava fora (vídeo congelado).
+    videoconvert copia o quadro: segurar o buffer do PipeWire na fila trava o gamescope.
+    (vah264enc não serve: ~70 fps em 1080p.) Sai com fps variável; o passe do loop deixa constante."""
     return subprocess.Popen(
-        [sys.executable, str(PROTON / "proton"), "run", str(WE_DIR / "wallpaper64.exe"),
-         "-control", "openWallpaper", "-file", arq,
-         "-playInWindow", TELA, "-width", str(w), "-height", str(h)],
-        cwd=WE_DIR, env=env_proton(), stdout=logf, stderr=logf, stdin=subprocess.DEVNULL,
-        start_new_session=True)
-
-
-def janela() -> dict | None:
-    for c in hypr("clients", json_=True):
-        if c["class"] == CLASSE and c["title"] == TELA:
-            return c
-    return None
-
-
-# ---------------------------------------------------------------- tela virtual
-
-def tela_cheia(c: dict, ws: str):
-    """Leva a janela pro workspace e põe em tela cheia (cobre a barra do shell).
-    A regra fullscreen=true não pega nessa janela; o dispatch com window= pega e não mexe no foco."""
-    hypr("dispatch", f'hl.dsp.window.move({{ window = "address:{c["address"]}", workspace = "{ws}", follow = false }})')
-    time.sleep(0.3)
-    hypr("dispatch", f'hl.dsp.window.fullscreen({{ mode = "fullscreen", window = "address:{c["address"]}" }})')
-    time.sleep(0.3)
-
-
-def devolver_foco():
-    """O Hyprland às vezes passa o foco pra tela virtual (ao criar ela ou abrir a janela do WE);
-    aí suas janelas novas abririam lá dentro, invisíveis. Devolve pro monitor de verdade."""
-    mons = hypr("monitors", json_=True)
-    if any(m["name"] == TELA and m.get("focused") for m in mons):
-        real = monitor_real()
-        if real:
-            hypr("dispatch", f'hl.dsp.focus({{ monitor = "{real["name"]}" }})')
-
-
-def tela_limpa(ws: str) -> bool:
-    cs = [c for c in hypr("clients", json_=True) if str(c["workspace"].get("id")) == ws and c.get("mapped", True)]
-    cena = [c for c in cs if c["class"] == CLASSE and c["title"] == TELA]
-    outras = [c for c in cs if c not in cena and c["class"] != CLASSE]
-    return bool(cena) and bool(cena[0].get("fullscreen")) and not outras
-
-
-def area(c: dict) -> str:
-    return f"{c['at'][0]},{c['at'][1]} {c['size'][0]}x{c['size'][1]}"
-
-
-def criar_tela(w: int, h: int, fps: int) -> str:
-    if not any(m["name"] == TELA for m in hypr("monitors", json_=True)):
-        hypr("output", "create", "headless", TELA)
-    hypr("eval", f'hl.monitor({{ output = "{TELA}", mode = "{w}x{h}@{fps}", position = "20000x20000", scale = 1 }})')
-    for _ in range(20):
-        m = next((m for m in hypr("monitors", json_=True) if m["name"] == TELA), None)
-        if m:
-            break
-        time.sleep(0.25)
-    else:
-        raise RuntimeError("tela virtual não apareceu")
-    ws = str(m["activeWorkspace"]["id"])
-    # longe do monitor de verdade: o mouse não chega nela e nenhuma janela sua cai lá
-    # Toda janela do WE vai pra tela virtual, sem roubar foco; a da cena em tela cheia
-    hypr("eval", f'hl.window_rule({{ match = {{ class = "{CLASSE}" }}, workspace = "{ws} silent", no_initial_focus = true }})')
-    return ws
-
-
-def fechar_janelas():
-    for c in hypr("clients", json_=True):
-        if c["class"] == CLASSE:
-            hypr("dispatch", f'hl.dsp.window.close({{ window = "address:{c["address"]}" }})')
-
-
-def remover_tela():
-    # tira janelas que sobrarem antes, senão caem no monitor de verdade
-    fechar_janelas()
-    hypr("output", "remove", TELA)
-
-
-def brilho(png: Path) -> float:
-    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(png), "-vf", "scale=64:36,format=gray",
-                        "-f", "rawvideo", "-"], capture_output=True)
-    return sum(r.stdout) / max(1, len(r.stdout))
+        ["gst-launch-1.0", "-e", "pipewiresrc", f"target-object={serial}", "do-timestamp=true", "!",
+         "videoconvert", "n-threads=4", "!", "video/x-raw,format=I420", "!",
+         "queue", "max-size-time=3000000000", "max-size-buffers=0", "max-size-bytes=0", "!",
+         "x264enc", "speed-preset=ultrafast", "pass=quant", "quantizer=14", "key-int-max=60", "!",
+         "h264parse", "!", "matroskamux", "!", "filesink", f"location={arq}"],
+        stdout=logf, stderr=logf, stdin=subprocess.DEVNULL, start_new_session=True)
 
 
 # ---------------------------------------------------------------- vídeo
 
-def fazer_loop(bruto: Path, saida: Path, seg: float, fade: float, fps: int):
-    """saida = bruto[fade:seg] + crossfade(bruto[seg:seg+fade] → bruto[0:fade]).
-    O fim do crossfade é bruto[fade], que é o começo do vídeo: o loop não tem corte."""
-    # libx264 na CPU: o hevc_vaapi saía corrompido (verde/rosa) com esse filtro
+def duracao(arq: Path) -> float:
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(arq)],
+                       capture_output=True, text=True)
+    try:
+        return float(r.stdout.strip() or 0)
+    except ValueError:
+        return 0.0
+
+
+def checar_gravacao(arq: Path) -> str:
+    """'' se está ok; senão o motivo (preta / congelada)."""
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(arq), "-vf", "fps=2,scale=64:36,format=gray",
+                        "-f", "rawvideo", "-"], capture_output=True)
+    qs = [r.stdout[i:i + 2304] for i in range(0, len(r.stdout) - 2303, 2304)]
+    if not qs:
+        return "a gravação saiu vazia"
+    if max(variacao(q) for q in qs) < 2 and max(sum(q) / len(q) for q in qs) < 24:
+        return "a gravação saiu preta"
+    return ""
+
+
+def fazer_loop(bruto: Path, saida: Path, seg: float, mix: float, fps: int):
+    """Igual ao "blend" do WE: saida = bruto[mix:seg+mix] com o último trecho (bruto[seg:seg+mix])
+    misturado sobre o começo (bruto[0:mix]). O fim da mistura é bruto[mix], o 1º quadro: loop sem corte."""
     filtro = (
-        f"[0:v]format=yuv420p,fps={fps},split=3[a][b][c];"
-        f"[a]trim={fade}:{seg},setpts=PTS-STARTPTS[meio];"
-        f"[b]trim={seg}:{seg + fade},setpts=PTS-STARTPTS[fim];"
-        f"[c]trim=0:{fade},setpts=PTS-STARTPTS[ini];"
-        f"[fim][ini]xfade=transition=fade:duration={fade}:offset=0[x];"
+        f"[0:v]fps={fps},format=yuv420p,split=3[a][b][c];"
+        f"[a]trim={mix}:{seg},setpts=PTS-STARTPTS[meio];"
+        f"[b]trim={seg}:{seg + mix},setpts=PTS-STARTPTS[fim];"
+        f"[c]trim=0:{mix},setpts=PTS-STARTPTS[ini];"
+        f"[fim][ini]xfade=transition=fade:duration={mix}:offset=0[x];"
         f"[meio][x]concat=n=2:v=1:a=0,format=yuv420p[v]"
     )
-    tmp = saida.with_suffix(".tmp.mp4")
+    tmp = saida.with_suffix(".tmp" + saida.suffix)
+    extra = ["-movflags", "+faststart"] if saida.suffix == ".mp4" else []
     r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(bruto), "-filter_complex", filtro,
                         "-map", "[v]", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
                         "-pix_fmt", "yuv420p", "-color_range", "tv", "-g", str(fps * 2),
-                        "-an", "-movflags", "+faststart", str(tmp)])
+                        "-an", *extra, str(tmp)])
     if r.returncode != 0:
-        raise RuntimeError("ffmpeg falhou ao montar o loop")
+        tmp.unlink(missing_ok=True)
+        raise Falha("ffmpeg falhou ao montar o loop")
     tmp.replace(saida)
 
+
+# ---------------------------------------------------------------- conversão
 
 def converter(p: Path, a) -> bool:
     pid = p.name
     SAIDA.mkdir(parents=True, exist_ok=True)
-    mp4, meta = SAIDA / f"{pid}.mp4", SAIDA / f"{pid}.json"
+    video, meta = SAIDA / f"{pid}.{a.formato}", SAIDA / f"{pid}.json"
+    outro = SAIDA / f"{pid}.{'mkv' if a.formato == 'mp4' else 'mp4'}"
     titulo = info_projeto(p).get("title", pid)
     if not e_cena(p):
         log(f"{pid}: não é cena, pulando")
         return False
-    if mp4.exists() and not a.forcar:
-        log(f"{pid}: já convertido ({mp4})")
+    if (video.exists() or outro.exists()) and not a.forcar:
+        log(f"{pid}: já convertido ({video})")
         return True
-    bloq, av = avisos(p)
+    try:
+        fs = arquivos(p)
+        cena = json.loads(fs["scene.json"].decode("utf-8", "replace"))
+    except Exception as e:
+        log(f"{pid}: falhou: não consegui ler a cena ({e})")
+        return False
+    ajustes, esconder = {}, set(a.esconder or [])
+    if not a.sem_ajustes:
+        try:
+            ajustes = json.loads((PROPS / f"{pid}.json").read_text()).get("propriedades") or {}
+        except (OSError, ValueError):
+            pass
+        if a.esconder is None:
+            try:
+                esconder = set(json.loads((ESCONDIDOS / f"{pid}.json").read_text()).get("esconder") or [])
+            except (OSError, ValueError):
+                pass
+    cena = aplicar(cena, esconder)
+    props = valores_props(p, ajustes)
+    if ajustes or esconder:
+        log(f"{pid}: {len(ajustes)} propriedade(s) ajustada(s), {len(esconder)} elemento(s) escondido(s)")
+    videos, _ = midia(fs)
+    if videos:
+        # nem forçando: o WE cai (wallpaper64.exe+0xf178d). Com o patch de 2 bytes ele não cai, mas a
+        # textura de vídeo fica cinza (o Media Session do Wine nunca chama Start no source do WE).
+        log(f"{pid} ({titulo}): IMPOSSÍVEL: tem vídeo dentro da cena ({len(videos)} textura(s)) e o Wallpaper Engine "
+            "no Proton fecha ao tocar vídeo; use no WE ao vivo")
+        return False
+    bloq, av = avisos(cena, fs, props)
     for x in av:
         log(f"{pid}: aviso: {x}")
     if bloq and not a.forcar:
@@ -305,125 +513,124 @@ def converter(p: Path, a) -> bool:
         sys.exit("O Wallpaper Engine aberto pela Steam está rodando; feche ele antes.")
 
     w, h = tela_real()
-    fade = min(2.0, a.segundos / 4)
-    log(f"{pid} ({titulo}): {w}x{h} {a.fps} fps, {a.segundos}s")
-    tmpdir = Path(tempfile.mkdtemp(prefix="wevideo-"))
-    bruto = tmpdir / "bruto.mkv"
-    we = rec = None
+    if a.altura and a.altura != h:
+        w, h = round(w * a.altura / h / 2) * 2, a.altura
+    mix = max(0.0, min(a.mistura, a.segundos / 2))
+    total = a.segundos + mix
+    log(f"{pid} ({titulo}): {w}x{h} {a.fps} fps, {a.segundos:g}s + {mix:g}s de mistura")
+    tmp = Path(tempfile.mkdtemp(prefix="wevideo-", dir=SAIDA))
+    bruto = tmp / "bruto.mkv"
+    gs = rec = None
+    inicio = time.monotonic()
     try:
-        matar_we()
-        if a.ver:
-            # na tela física, no workspace que está aparecendo nela
-            ws = str(monitor_real()["activeWorkspace"]["id"])
-        else:
-            ws = criar_tela(w, h, a.fps)
-        with open(tmpdir / "we.log", "wb") as logf:
-            we = abrir_we(p, w, h, logf)
-        # espera a janela da cena
-        fim = time.time() + 90
-        while time.time() < fim and not janela():
-            devolver_foco()
-            time.sleep(1)
-        if not janela():
-            raise RuntimeError("o Wallpaper Engine não abriu a janela da cena")
-        time.sleep(1)
-        tela_cheia(janela(), ws)
-        for _ in range(20):
-            c = janela()
-            if c and c.get("fullscreen"):
-                break
+        limpar(None)
+        _, sons = midia(fs)
+        proj = copia(p, fs, cena, ajustes, tmp / "cena") if (sons or ajustes or esconder) else p
+        log_gs = tmp / "gamescope.log"
+        with open(log_gs, "wb") as lg:
+            gs = abrir(proj, w, h, a.fps, tmp, lg)
+        s = Sessao(gs, tmp, log_gs)
+        # espera a janela da cena e o nó do PipeWire
+        fim = time.monotonic() + 90
+        while time.monotonic() < fim and not (s.vigiar() and s.serial):
+            time.sleep(0.5)
+        if not s.serial:
+            raise Falha("o Wallpaper Engine não abriu a cena (sem janela ou sem imagem do gamescope)")
+        log(f"{pid}: janela em gamescope {w}x{h} (nó {s.serial})")
+        # aquece: carrega texturas, partículas enchem a tela; e não pode estar preta
+        fim = time.monotonic() + a.aquecer
+        limite = fim + 20
+        while True:
+            s.vigiar()
+            time.sleep(0.5)
+            if time.monotonic() >= fim:
+                if variacao(s.quadro_cinza()) >= 2:
+                    break
+                if time.monotonic() >= limite:
+                    raise Falha("a cena ficou preta (o WE não desenhou nada)")
+        log(f"{pid}: gravando {total:g}s")
+        with open(tmp / "gravacao.log", "wb") as lr:
+            rec = gravar(s.serial, bruto, lr)
+        fim = time.monotonic() + total + 0.6
+        while time.monotonic() < fim:
             time.sleep(0.25)
-        time.sleep(1)
-        c = janela()
-        log(f"{pid}: janela em {area(c)} ({c['workspace']['name']}, fullscreen={c.get('fullscreen')})")
-        # aquece (a cena carrega, partículas enchem a tela)
-        fim = time.time() + a.aquecer
-        while time.time() < fim:
-            devolver_foco()
-            time.sleep(0.5)
-        total = a.segundos + fade
-        log(f"{pid}: gravando {total:.0f}s")
-        rec = subprocess.Popen(
-            ["wf-recorder", "-y", *(["-g", area(janela() or c)] if a.ver else ["-o", TELA]), "-D", "-r", str(a.fps), "-x", "yuv420p", "-c", "libx264",
-             "-p", "preset=ultrafast", "-p", "crf=10", "-f", str(bruto)],
-            stdout=subprocess.DEVNULL, stderr=open(tmpdir / "rec.log", "wb"))
-        # vigia a gravação: a janela da cena tem que seguir em tela cheia e sozinha na tela
-        fim = time.time() + total + 1.5
-        while time.time() < fim:
-            time.sleep(0.5)
-            devolver_foco()
-            if not a.ver and not tela_limpa(ws):
-                raise RuntimeError("outra janela entrou na tela da gravação ou a cena saiu da tela cheia")
+            s.vigiar()
+            if rec.poll() is not None:
+                raise Falha("a gravação parou sozinha (veja gravacao.log com --manter)")
         rec.send_signal(signal.SIGINT)
         rec.wait(timeout=30)
         rec = None
-        dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                                    "-of", "csv=p=0", str(bruto)], capture_output=True, text=True).stdout or 0)
-        if dur < total - 0.5:
-            raise RuntimeError(f"gravação curta ({dur:.1f}s)")
+        limpar(gs)
+        gs = None
+        dur = duracao(bruto)
+        if dur < total - 0.3:
+            raise Falha(f"gravação curta ({dur:.1f}s de {total:g}s)")
+        motivo = checar_gravacao(bruto)
+        if motivo:
+            raise Falha(motivo)
         log(f"{pid}: montando o loop")
-        fazer_loop(bruto, mp4, a.segundos, fade, a.fps)
+        fazer_loop(bruto, video, a.segundos, mix, a.fps)
+        outro.unlink(missing_ok=True)  # um vídeo só por cena (mp4 OU mkv)
         meta.write_text(json.dumps({
             "versao": VERSAO, "id": pid, "titulo": titulo, "fonte": "wallpaper-engine-windows",
-            "largura": w, "altura": h, "fps": a.fps, "segundos": a.segundos,
-            "avisos": bloq + av, "criado": int(time.time()),
+            "motor": "gamescope", "largura": w, "altura": h, "fps": a.fps, "segundos": a.segundos,
+            "mistura": mix, "formato": a.formato, "avisos": bloq + av, "criado": int(time.time()),
+            "escondidos": sorted(esconder), "propriedades": ajustes,
+            "levou": round(time.monotonic() - inicio, 1),
         }, ensure_ascii=False, indent=1))
-        log(f"{pid}: pronto → {mp4}")
+        log(f"{pid}: pronto em {time.monotonic() - inicio:.0f}s → {video}")
         return True
     except Exception as e:
         log(f"{pid}: falhou: {e}")
         if a.manter:
-            log(f"arquivos em {tmpdir}")
+            log(f"arquivos em {tmp}")
         return False
     finally:
-        if rec:
+        if rec and rec.poll() is None:
             rec.kill()
-        matar_we()
-        if we:
-            try:
-                os.killpg(we.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-        if a.ver:
-            fechar_janelas()
-        else:
-            remover_tela()
+        limpar(gs)
         if not a.manter:
-            shutil.rmtree(tmpdir, ignore_errors=True)
+            shutil.rmtree(tmp, ignore_errors=True)
 
 
-def limite_fps(cfg: Path, fps: int):
-    """O WE renderiza no limite de fps da config dele (estava em 15: o vídeo saía a 15 fps
-    repetidos em 60). Durante a conversão sobe pro fps do vídeo."""
+def preparar_config(cfg: Path, fps: int):
+    """Durante a conversão: limite de fps do WE = fps do vídeo (estava em 15: saía 15 fps repetidos)
+    e sem o "Início seguro" (depois de qualquer queda ele abre a interface com um aviso)."""
     try:
         d = json.loads(cfg.read_text(encoding="utf-8"))
-        for chave, u in d.items():
+        for u in d.values():
             if isinstance(u, dict) and isinstance(u.get("general", {}).get("user"), dict):
                 u["general"]["user"]["fps"] = fps
+                u["general"]["user"]["safemode"] = False
         cfg.write_text(json.dumps(d, ensure_ascii=False, indent="\t"), encoding="utf-8")
     except Exception as e:
-        log(f"aviso: não consegui mudar o fps do WE ({e})")
+        log(f"aviso: não consegui ajustar a config do WE ({e})")
 
 
 def main():
+    # TERM (ex.: o app que pediu a conversão fechou) vira saída normal: o finally fecha tudo
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("projetos", nargs="*")
     ap.add_argument("--lote", action="store_true")
-    ap.add_argument("--segundos", type=float, default=30)
-    ap.add_argument("--fps", type=int, default=0, help="padrão: a taxa do seu monitor (144)")
-    ap.add_argument("--aquecer", type=float, default=12)
+    ap.add_argument("--segundos", type=float, default=5, help="duração do loop (o WE usa 5)")
+    ap.add_argument("--mistura", type=float, default=1, help="segundos de mistura fim→começo (o WE usa 1)")
+    ap.add_argument("--fps", type=int, default=0, help="padrão: a taxa do seu monitor")
+    ap.add_argument("--aquecer", type=float, default=4)
     ap.add_argument("--forcar", action="store_true")
-    ap.add_argument("--ver", action="store_true", help="abre e grava na tela que você está olhando")
-    ap.add_argument("--manter", action="store_true", help="não apaga a gravação bruta")
+    ap.add_argument("--manter", action="store_true", help="não apaga a gravação bruta e os logs")
     ap.add_argument("--remover", metavar="ID")
+    ap.add_argument("--formato", choices=["mp4", "mkv"], default="mp4")
+    ap.add_argument("--altura", type=int, default=0, help="altura do vídeo (padrão: a da tela)")
+    ap.add_argument("--esconder", type=lambda t: [int(x) for x in t.split(",") if x.strip()], default=None,
+                    help="ids dos objetos a esconder (padrão: os salvos para a cena)")
+    ap.add_argument("--sem-ajustes", action="store_true")
     a = ap.parse_args()
     if a.fps <= 0:
-        try:
-            a.fps = round(monitor_real()["refreshRate"])
-        except Exception:
-            a.fps = 60
+        m = monitor_real()
+        a.fps = round(m["refreshRate"]) if m else 60
     if a.remover:
-        for f in (SAIDA / f"{a.remover}.mp4", SAIDA / f"{a.remover}.json"):
+        for f in (SAIDA / f"{a.remover}.mp4", SAIDA / f"{a.remover}.mkv", SAIDA / f"{a.remover}.json"):
             f.unlink(missing_ok=True)
         log(f"{a.remover}: vídeo removido")
         return
@@ -437,10 +644,10 @@ def main():
     cfg = WE_DIR / "config.json"
     original = cfg.read_bytes() if cfg.exists() else None
     try:
-        limite_fps(cfg, a.fps)
+        preparar_config(cfg, a.fps)
         ok = sum(converter(p, a) for p in alvos)
     finally:
-        # devolve a config do WE como estava (o limite de fps dele é seu)
+        # devolve a config do WE como estava
         if original is not None:
             cfg.write_bytes(original)
     log(f"{ok}/{len(alvos)} convertidos")

@@ -1,0 +1,24 @@
+[Unit]
+Description=Eclipse (shell do Hyprland)
+Documentation=https://github.com/AlucardYT/eclipse
+PartOf=graphical-session.target
+After=graphical-session.target
+# 5 quedas em 2 min = desiste (evita ficar em laço se a config estiver quebrada)
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+Type=exec
+ExecStart=%h/.local/bin/eclipse-shell-servico
+ExecStopPost=%h/.local/bin/eclipse-shell-servico --limpar
+# Só volta sozinho se cair (crash/sinal/erro); `eclipse shell --kill` fecha de vez
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=10
+# Só o qs: os apps abertos pelo launcher/dock nascem como filhos dele (mesmo cgroup)
+# e não podem morrer junto quando o shell reinicia
+KillMode=process
+Slice=app-graphical.slice
+
+[Install]
+WantedBy=graphical-session.target

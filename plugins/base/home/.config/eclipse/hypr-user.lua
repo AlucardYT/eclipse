@@ -146,10 +146,10 @@ hl.window_rule({
     match = { class = "^(mpv|vlc|io\\.github\\.celluloid_player\\.Celluloid|org\\.gnome\\.Totem|com\\.github\\.rafostar\\.Clapper|org\\.kde\\.haruna)$" },
     opaque = true, no_blur = true,
 })
--- Jogos (tag game, Sober, Minecraft) já são opacos; sem sombra e sem animação de abrir/fechar
-hl.window_rule({ match = { tag = "game" }, no_shadow = true, no_anim = true })
+-- Jogos (tag game, Sober, Minecraft) já são opacos; sem sombra (as animações ficam)
+hl.window_rule({ match = { tag = "game" }, no_shadow = true })
 for _, class in ipairs({ "org.vinegarhq.Sober", "^[Mm]inecraft.*" }) do
-    hl.window_rule({ match = { class = class }, no_shadow = true, no_anim = true })
+    hl.window_rule({ match = { class = class }, no_shadow = true })
 end
 -- Wallpaper Engine sempre abaixo da janela de fundo do Caelestia (mesma camada; order MAIOR = mais embaixo):
 -- assim o shell cobre a troca de wallpaper com a captura da cena enquanto o WE sobe.
@@ -174,3 +174,6 @@ end, { description = "Utilitários: Travar/destravar atalhos (teclas vão pro ap
 
 -- Avisos remotos (eclipse-avisos)
 pcall(require, "hypr-avisos")
+
+-- Eclipse Wallpapers (biblioteca, Oficina, Wallhaven, Konachan, conversor): abre, ou foca se já estiver aberto
+hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("eclipse-wallpapers"), { description = "Apps: Eclipse Wallpapers" })

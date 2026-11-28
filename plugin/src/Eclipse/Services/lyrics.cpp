@@ -381,6 +381,13 @@ void Lyrics::doLoad() {
     setLoading(true);
     clearLines();
     clearCandidates();
+    // Recarregar a mesma faixa com a mesma escolha salva caía no "m_selected == value" do
+    // setSelectedCandidate, que volta sem buscar nada: loading ficava preso em true e o
+    // indicador de "carregando letra" animava pra sempre (a 144 Hz) no fundo
+    if (m_selected.isValid()) {
+        m_selected = LyricCandidate();
+        emit selectedCandidateChanged();
+    }
 
     // Restore per-track prefs (offset, last-selected backend/id)
     m_settingFromPrefs = true;
@@ -779,6 +786,8 @@ QNetworkReply* Lyrics::getJson(const QUrl& url, const QHash<QByteArray, QByteArr
     req.setRawHeader("Pragma"_ba, "no-cache"_ba);
     req.setRawHeader("Connection"_ba, "close"_ba);
     req.setRawHeader("Accept"_ba, "application/json"_ba);
+    // Sem prazo, um servidor que não responde deixava a busca (e o loading) pendurada
+    req.setTransferTimeout(15000);
     for (auto it = headers.constBegin(); it != headers.constEnd(); ++it) {
         req.setRawHeader(it.key(), it.value());
     }

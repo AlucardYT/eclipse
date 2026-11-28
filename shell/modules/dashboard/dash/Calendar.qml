@@ -173,6 +173,9 @@ CustomMouseArea {
             delegate: StyledText {
                 required property var model
 
+                // largura explícita: onde o polish do Qt não roda (gaveta de utilitários) a linha
+                // ficava encolhida à esquerda
+                width: (daysRow.width - daysRow.spacing * 6) / 7
                 horizontalAlignment: Text.AlignHCenter
                 text: model.shortName
                 font: Tokens.font.body.builders.small.weight(Font.Medium).build()
@@ -183,7 +186,17 @@ CustomMouseArea {
 
         Item {
             Layout.fillWidth: true
-            implicitHeight: grid.implicitHeight
+            // o MonthGrid estica as células para a própria altura e tira a altura delas: em alguns
+            // lugares (gaveta de utilitários) isso travava pequeno e as linhas se sobrepunham
+            implicitHeight: Math.max(grid.implicitHeight, (medidorDia.implicitHeight + Tokens.padding.small) * 6 + grid.spacing * 5)
+
+            StyledText {
+                id: medidorDia
+
+                visible: false
+                text: "30"
+                font: Tokens.font.body.small
+            }
 
             opacity: root.animOpacity
             transform: Translate {
@@ -207,6 +220,8 @@ CustomMouseArea {
                     required property var model
                     property var holiday: holidayIndicator.holiday
 
+                    width: Math.max(implicitWidth, (grid.width - grid.spacing * 6) / 7) // idem: preenche a largura
+                    height: Math.max(implicitHeight, (grid.height - grid.spacing * 5) / 6)
                     implicitWidth: implicitHeight
                     implicitHeight: text.implicitHeight + Tokens.padding.small
                     
@@ -231,7 +246,7 @@ CustomMouseArea {
                         renderType: Text.QtRendering
                     }
 
-                    Rectangle {
+                    StyledRect {
                         id: holidayIndicator
                         readonly property var holiday: {
                             if (!GoogleCalendar.events) return null;
@@ -247,10 +262,10 @@ CustomMouseArea {
                         anchors.top: text.bottom
                         anchors.topMargin: -2
                         anchors.horizontalCenter: parent.horizontalCenter
-                        width: 4
-                        height: 4
-                        radius: 2
-                        color: Colours.palette.m3primary
+                        width: Tokens.spacing.extraSmall
+                        height: Tokens.spacing.extraSmall
+                        radius: Tokens.rounding.full
+                        color: dayItem.model.today ? Colours.palette.m3onPrimary : Colours.palette.m3primary
                         visible: !!holiday
                     }
                     
@@ -321,20 +336,47 @@ CustomMouseArea {
         opacity: isActive ? 1 : 0
         z: 9999
         
-        x: targetCenterX - width / 2
+        readonly property real neckReach: pillSize / 2 + Tokens.rounding.medium + Tokens.rounding.large
+        readonly property real minWidth: neckReach * 2
+        readonly property real maxWidth: Math.max(minWidth, root.width)
+        readonly property real neckX: targetCenterX - x
+
+        x: {
+            const ideal = targetCenterX - width / 2;
+            const bounded = Math.min(Math.max(ideal, -Tokens.padding.large), root.width + Tokens.padding.large - width);
+            return Math.min(Math.max(bounded, targetCenterX + neckReach - width), targetCenterX - neckReach);
+        }
         y: targetCenterY - (height - br)
-        
-        width: Math.max(pillSize + 2 * (Tokens.rounding.medium + Tokens.rounding.large), holidayText.implicitWidth + Tokens.padding.large * 2)
+
+        width: Math.min(maxWidth, Math.max(minWidth, holidayMetrics.advanceWidth + Tokens.padding.large * 2))
         height: (holidayText.implicitHeight + Tokens.padding.medium * 2) + Tokens.rounding.medium + br
         
         scale: isActive ? 1 : 0.8
         transformOrigin: Item.Bottom
 
         Behavior on opacity {
-            NumberAnimation { duration: 150 * Sunrice.motion.spatialScale; easing.type: Easing.OutQuad }
+            Anim {
+                type: Anim.FastEffects
+            }
         }
         Behavior on scale {
-            NumberAnimation { duration: 250 * Sunrice.motion.spatialScale; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
+            Anim {
+                type: Anim.FastSpatial
+            }
+        }
+
+        TextMetrics {
+            id: holidayMetrics
+
+            font: holidayText.font
+            text: holidayText.text
+        }
+
+        Elevation {
+            width: parent.width
+            height: bgShape.tbh
+            radius: Tokens.rounding.large
+            level: 2
         }
 
         Shape {
@@ -342,19 +384,13 @@ CustomMouseArea {
             anchors.fill: parent
             layer.enabled: true
             layer.samples: 4
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowBlur: 1.0
-                shadowOpacity: 0.6
-                shadowColor: "black"
-                autoPaddingEnabled: true
-            }
-            
+
             readonly property real r: Tokens.rounding.large
             readonly property real ir: Tokens.rounding.medium
             readonly property real tbh: holidayText.implicitHeight + Tokens.padding.medium * 2
             readonly property real nw: customTooltip.pillSize
             readonly property real br: customTooltip.br
+            readonly property real cx: customTooltip.neckX
 
             ShapePath {
                 fillColor: Colours.palette.m3surfaceContainerHighest
@@ -368,15 +404,15 @@ CustomMouseArea {
                 PathLine { x: bgShape.width; y: bgShape.tbh - bgShape.r }
                 PathQuad { x: bgShape.width - bgShape.r; y: bgShape.tbh; controlX: bgShape.width; controlY: bgShape.tbh }
                 
-                PathLine { x: bgShape.width/2 + bgShape.nw/2 + bgShape.ir; y: bgShape.tbh }
-                PathQuad { x: bgShape.width/2 + bgShape.nw/2; y: bgShape.tbh + bgShape.ir; controlX: bgShape.width/2 + bgShape.nw/2; controlY: bgShape.tbh }
+                PathLine { x: bgShape.cx + bgShape.nw/2 + bgShape.ir; y: bgShape.tbh }
+                PathQuad { x: bgShape.cx + bgShape.nw/2; y: bgShape.tbh + bgShape.ir; controlX: bgShape.cx + bgShape.nw/2; controlY: bgShape.tbh }
                 
-                PathLine { x: bgShape.width/2 + bgShape.nw/2; y: bgShape.height - bgShape.br }
-                PathQuad { x: bgShape.width/2; y: bgShape.height; controlX: bgShape.width/2 + bgShape.nw/2; controlY: bgShape.height }
-                PathQuad { x: bgShape.width/2 - bgShape.nw/2; y: bgShape.height - bgShape.br; controlX: bgShape.width/2 - bgShape.nw/2; controlY: bgShape.height }
+                PathLine { x: bgShape.cx + bgShape.nw/2; y: bgShape.height - bgShape.br }
+                PathQuad { x: bgShape.cx; y: bgShape.height; controlX: bgShape.cx + bgShape.nw/2; controlY: bgShape.height }
+                PathQuad { x: bgShape.cx - bgShape.nw/2; y: bgShape.height - bgShape.br; controlX: bgShape.cx - bgShape.nw/2; controlY: bgShape.height }
                 
-                PathLine { x: bgShape.width/2 - bgShape.nw/2; y: bgShape.tbh + bgShape.ir }
-                PathQuad { x: bgShape.width/2 - bgShape.nw/2 - bgShape.ir; y: bgShape.tbh; controlX: bgShape.width/2 - bgShape.nw/2; controlY: bgShape.tbh }
+                PathLine { x: bgShape.cx - bgShape.nw/2; y: bgShape.tbh + bgShape.ir }
+                PathQuad { x: bgShape.cx - bgShape.nw/2 - bgShape.ir; y: bgShape.tbh; controlX: bgShape.cx - bgShape.nw/2; controlY: bgShape.tbh }
                 
                 PathLine { x: bgShape.r; y: bgShape.tbh }
                 PathQuad { x: 0; y: bgShape.tbh - bgShape.r; controlX: 0; controlY: bgShape.tbh }
@@ -393,6 +429,8 @@ CustomMouseArea {
             anchors.top: parent.top
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.topMargin: Tokens.padding.medium
+            width: parent.width - Tokens.padding.large * 2
+            wrapMode: Text.Wrap
             color: Colours.palette.m3onSurface
             font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
         }
@@ -429,13 +467,13 @@ CustomMouseArea {
                 renderType: Text.QtRendering
             }
 
-            Rectangle {
+            StyledRect {
                 anchors.top: dupText.bottom
                 anchors.topMargin: -2
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 4
-                height: 4
-                radius: 2
+                width: Tokens.spacing.extraSmall
+                height: Tokens.spacing.extraSmall
+                radius: Tokens.rounding.full
                 color: (root.lastHoveredModel && root.lastHoveredModel.today) ? Colours.palette.m3onPrimary : Colours.palette.m3primary
                 visible: root.lastHoveredHoliday !== null
             }

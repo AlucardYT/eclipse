@@ -26,8 +26,15 @@ Item {
     property int _activeError: _usePlayerA ? playerA.error : playerB.error
     property string _activeErrorString: _usePlayerA ? playerA.errorString : playerB.errorString
 
+    // true depois que o primeiro quadro de verdade chegou na tela (não só "playing").
+    // O Wallpaper.qml só revela a camada nova quando isso vira true — senão aparece a
+    // miniatura parada e o vídeo "engasga" ao começar.
+    property bool hasFrame: false
+
     // Prevent re-entrant swaps during load
     property bool _swapping: false
+    // troca interna A↔B: a saída nova só aparece quando tiver quadro (a antiga segue tocando)
+    property bool _awaitingFrame: false
     property bool forceFrameRenderA: false
     property bool forceFrameRenderB: false
 
@@ -69,6 +76,13 @@ Item {
         anchors.fill: parent
         fillMode: VideoOutput.PreserveAspectCrop
         visible: root._usePlayerA
+    }
+
+    Connections {
+        target: outputA.videoSink
+        function onVideoFrameChanged(): void {
+            root._frameArrived(true);
+        }
     }
 
     MediaPlayer {
@@ -122,6 +136,13 @@ Item {
         visible: !root._usePlayerA
     }
 
+    Connections {
+        target: outputB.videoSink
+        function onVideoFrameChanged(): void {
+            root._frameArrived(false);
+        }
+    }
+
     MediaPlayer {
         id: playerB
 
@@ -166,22 +187,56 @@ Item {
         onTriggered: root._executeDeferredSwap()
     }
 
+    // Se a saída nova nunca mandar quadro (vídeo quebrado), troca assim mesmo
+    Timer {
+        id: frameFallbackTimer
+        interval: 2000
+        repeat: false
+        onTriggered: if (root._awaitingFrame) root._finishSwap()
+    }
+
+    function _frameArrived(fromA: bool): void {
+        const player = fromA ? playerA : playerB;
+        if (player.source == "")
+            return;
+        if (_awaitingFrame) {
+            if (fromA === _pendingSwapToA)
+                _finishSwap();
+            return;
+        }
+        if (fromA === _usePlayerA && !hasFrame)
+            hasFrame = true;
+    }
+
     function _performSwap(swapToA) {
         _swapping = true;
         _pendingSwapToA = swapToA;
 
-        // Pause old player immediately (frees Vulkan resources, <1ms)
-        const oldPlayer = swapToA ? playerB : playerA;
-        oldPlayer.pause();
-
+        // O antigo continua tocando até o novo ter quadro (antes pausava → congelava)
         // Defer play() so picker UI gets time to render
         deferredPlayTimer.restart();
+    }
+
+    function _finishSwap(): void {
+        frameFallbackTimer.stop();
+        _awaitingFrame = false;
+        const swapToA = _pendingSwapToA;
+        const oldPlayer = swapToA ? playerB : playerA;
+        root._usePlayerA = swapToA;
+        hasFrame = true;
+        Qt.callLater(() => {
+            oldPlayer.source = "";
+            root._swapping = false;
+        });
     }
 
     function _executeDeferredSwap() {
         const swapToA = _pendingSwapToA;
         const newPlayer = swapToA ? playerA : playerB;
-        const oldPlayer = swapToA ? playerB : playerA;
+
+        // Visibilidade só troca no primeiro quadro do novo (_frameArrived → _finishSwap)
+        root._awaitingFrame = true;
+        frameFallbackTimer.restart();
 
         if (root.autoStart) {
             newPlayer.play();
@@ -192,15 +247,6 @@ Item {
                 root.forceFrameRenderB = true;
             newPlayer.play();
         }
-
-        // Swap visibility
-        root._usePlayerA = swapToA;
-
-        // Clean up old player source asynchronously
-        Qt.callLater(() => {
-            oldPlayer.source = "";
-            root._swapping = false;
-        });
     }
 
     onVideoSourceChanged: {

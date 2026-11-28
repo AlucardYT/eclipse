@@ -19,15 +19,8 @@ Item {
 
     required property Props props
     required property ScreenState screenState
+    property bool showTitle: true
     readonly property int notifCount: Notifs.list.reduce((acc, n) => n.closed ? acc : acc + 1, 0)
-    // false = a barra lateral nova mostra título/contagem/limpar no rodapé dela
-    property bool showHeader: true
-    // estado vazio menor (a barra lateral nova divide o espaço com o resto)
-    property bool compactEmpty: false
-
-    function clearAll(): void {
-        clearTimer.start();
-    }
 
     anchors.fill: parent
     anchors.margins: Tokens.padding.medium
@@ -37,14 +30,13 @@ Item {
     Item {
         id: title
 
-        visible: root.showHeader
-        height: root.showHeader ? implicitHeight : 0
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.margins: Tokens.padding.extraSmall
 
-        implicitHeight: Math.max(count.implicitHeight, titleText.implicitHeight)
+        visible: root.showTitle
+        implicitHeight: visible ? Math.max(count.implicitHeight, titleText.implicitHeight) : 0
 
         StyledText {
             id: count
@@ -90,9 +82,9 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: title.bottom
+        anchors.top: root.showTitle ? title.bottom : parent.top
         anchors.bottom: parent.bottom
-        anchors.topMargin: root.showHeader ? Tokens.spacing.medium : 0
+        anchors.topMargin: root.showTitle ? Tokens.spacing.medium : 0
 
         radius: Tokens.rounding.medium
         color: "transparent"
@@ -105,14 +97,13 @@ Item {
             opacity: root.notifCount > 0 ? 0 : 1
 
             sourceComponent: ColumnLayout {
-                spacing: root.compactEmpty ? Tokens.spacing.medium : Tokens.spacing.extraLarge
+                spacing: Tokens.spacing.extraLarge
 
                 Image {
                     asynchronous: true
                     source: Paths.absolutePath(Config.paths.noNotifsPic)
                     fillMode: Image.PreserveAspectFit
-                    Layout.alignment: Qt.AlignHCenter
-                    sourceSize.width: clipRect.width * (root.compactEmpty ? 0.5 : 0.8) * ((QsWindow.window as QsWindow)?.devicePixelRatio ?? 1)
+                    sourceSize.width: clipRect.width * 0.8 * ((QsWindow.window as QsWindow)?.devicePixelRatio ?? 1)
 
                     layer.enabled: true
                     layer.effect: Colouriser {
@@ -125,7 +116,7 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     text: Tr.tr("Tudo atualizado!")
                     color: Colours.palette.m3outlineVariant
-                    font: root.compactEmpty ? Tokens.font.title.medium : Tokens.font.headline.builders.small.width(90).build()
+                    font: Tokens.font.headline.builders.small.width(90).build()
                 }
             }
 
@@ -191,7 +182,6 @@ Item {
         anchors.bottom: parent.bottom
         anchors.margins: Tokens.padding.medium
 
-        visible: root.showHeader
         scale: root.notifCount > 0 ? 1 : 0.5
         opacity: root.notifCount > 0 ? 1 : 0
         active: opacity > 0

@@ -68,7 +68,7 @@
             "autoHide": true,
             "blur": true,
             "enabled": true,
-            "renderer": "cpu",
+            "renderer": "gpu",
             "rounding": 10,
             "spacing": 4.183028371710526
         },
@@ -94,10 +94,22 @@
             "center": [
                 {
                     "enabled": true,
+                    "id": "spacer"
+                },
+                {
+                    "enabled": true,
                     "id": "activeWindow"
+                },
+                {
+                    "enabled": true,
+                    "id": "spacer"
                 }
             ],
             "end": [
+                {
+                    "enabled": true,
+                    "id": "spacer"
+                },
                 {
                     "enabled": false,
                     "id": "github"
@@ -315,7 +327,7 @@
         "maxVolume": 1.15,
         "pipFollowFocus": true,
         "pipPaused": true,
-        "pipPosition": "embaixo à direita",
+        "pipPosition": "embaixo \u00e0 direita",
         "smartScheme": true,
         "visualiserBars": 24,
         "weatherLocation": "-23.5475,-46.6361"

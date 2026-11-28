@@ -112,10 +112,10 @@ PageBase {
             Layout.fillWidth: true
             enabled: ShellExtras.parallax
             label: Tr.tr("Zoom (mais zoom = desliza mais)")
-            // 0..1 no slider = 102%..140%
-            value: (ShellExtras.parallaxZoom - 1.02) / 0.38
+            // 0..1 no slider = 102%..200%
+            value: (ShellExtras.parallaxZoom - 1.02) / 0.98
             valueLabel: Math.round(ShellExtras.parallaxZoom * 100) + "%"
-            onMoved: v => ShellExtras.parallaxZoom = Math.round((1.02 + v * 0.38) * 100) / 100
+            onMoved: v => ShellExtras.parallaxZoom = Math.round((1.02 + v * 0.98) * 100) / 100
         }
 
         ChipRow {
@@ -141,12 +141,12 @@ PageBase {
         SliderRow {
             Layout.fillWidth: true
             enabled: ShellExtras.parallax
-            label: Tr.tr("Workspaces no percurso")
-            // 0 = automático, depois 2..10
-            value: ShellExtras.parallaxWorkspaces / 10
-            valueLabel: ShellExtras.parallaxWorkspaces > 0 ? String(ShellExtras.parallaxWorkspaces) : Tr.tr("Automático (%1)").arg(GlobalConfig.bar.workspaces.shown)
+            label: Tr.tr("Workspaces até o fim do wallpaper (depois trava)")
+            // 0 = automático (todos), depois 2..20
+            value: ShellExtras.parallaxWorkspaces / Parallax.maxWorkspaces
+            valueLabel: ShellExtras.parallaxWorkspaces > 0 ? String(ShellExtras.parallaxWorkspaces) : Tr.tr("Automático (%1)").arg(Parallax.maxWorkspaces)
             onMoved: v => {
-                const n = Math.round(v * 10);
+                const n = Math.round(v * Parallax.maxWorkspaces);
                 ShellExtras.parallaxWorkspaces = n < 2 ? 0 : n;
             }
         }

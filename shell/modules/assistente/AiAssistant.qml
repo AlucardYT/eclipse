@@ -302,30 +302,113 @@ Item {
     }
     property bool inAgentLoop: false
 
-    function runAgentCommand(cmd, type) {
-        var processQml = "import QtQuick\n" +
-                         "import Quickshell.Io\n" +
-                         "Process {\n" +
-                         "    id: proc\n" +
-                         "    command: [\"sh\", \"-c\", " + JSON.stringify(cmd) + "]\n" +
-                         "    property string outStr: \"\"\n" +
-                         "    property string errStr: \"\"\n" +
-                         "    property bool hasExited: false\n" +
-                                                  "    property int exitCode: 0\n" +
-                         "    property bool outFinished: false\n" +
-                         "    property bool errFinished: false\n" +
-                         "    function checkDone() {\n" +
-                         "        if (hasExited && outFinished && errFinished) {\n" +
-                         "            root.handleAgentProcessResult(" + JSON.stringify(type) + ", proc.outStr, proc.errStr, " + JSON.stringify(cmd) + ", proc.exitCode);\n" +
-                         "            proc.destroy();\n" +
-                         "        }\n" +
-                         "    }\n" +
-                         "    stdout: StdioCollector { onStreamFinished: { proc.outStr = text || \"\"; proc.outFinished = true; proc.checkDone(); } }\n" +
-                         "    stderr: StdioCollector { onStreamFinished: { proc.errStr = text || \"\"; proc.errFinished = true; proc.checkDone(); } }\n" +
-                         "    onExited: code => { proc.exitCode = code; proc.hasExited = true; proc.checkDone(); }\n" +
-                         "}";
-        var obj = Qt.createQmlObject(processQml, root, "agentProcess");
+    // As ferramentas do agente rodam como argv, sem shell: o texto que vem do modelo
+    // (que pode ter lido uma página maliciosa) nunca é interpretado pelo sh
+    function shellQuote(a) {
+        a = String(a);
+        return /^[\w@%+=:,.\/-]+$/.test(a) ? a : "'" + a.replace(/'/g, "'\\''") + "'";
+    }
+
+    function runAgentCommand(argv, type) {
+        var shown = argv.map(shellQuote).join(" ");
+        var obj = agentProcComp.createObject(root, {
+            "command": argv,
+            "toolType": type,
+            "shown": shown
+        });
         obj.running = true;
+    }
+
+    // Ferramenta resolvida na hora (sem processo): o laço de despacho chama o
+    // checkToolsFinished depois de todas, quando não sobrar nenhuma rodando
+    function finishAgentTool(toolName, text) {
+        recordToolResult(toolName, text);
+        runningToolsCount--;
+    }
+
+    // "a b 'c d'" -> ["a", "b", "c d"], sem expansão nenhuma
+    function splitArgs(str) {
+        var out = [];
+        var re = /"([^"]*)"|'([^']*)'|(\S+)/g;
+        var m;
+        while ((m = re.exec(String(str || ""))) !== null)
+            out.push(m[1] !== undefined ? m[1] : (m[2] !== undefined ? m[2] : m[3]));
+        return out;
+    }
+
+    function findDesktopEntry(name) {
+        var q = String(name || "").trim().toLowerCase();
+        if (!q)
+            return null;
+        var apps = DesktopEntries.applications.values.filter(e => !e.noDisplay);
+        return apps.find(e => e.name.toLowerCase() === q)
+            || apps.find(e => e.id.toLowerCase().replace(/\.desktop$/, "") === q)
+            || apps.find(e => e.name.toLowerCase().startsWith(q))
+            || apps.find(e => e.name.toLowerCase().includes(q))
+            || apps.find(e => e.id.toLowerCase().includes(q))
+            || null;
+    }
+
+    readonly property var agentEclipseSubcommands: ["shell", "toggle", "scheme", "search", "screenshot", "record", "clipboard", "emoji", "wallpaper", "resizer"]
+
+    Component {
+        id: agentProcComp
+
+        Process {
+            id: proc
+
+            property string toolType
+            property string shown
+            property string outStr: ""
+            property string errStr: ""
+            property bool hasExited: false
+            property int exitCode: 0
+            property bool outFinished: false
+            property bool errFinished: false
+
+            function checkDone() {
+                if (hasExited && outFinished && errFinished) {
+                    root.handleAgentProcessResult(toolType, outStr, errStr, shown, exitCode);
+                    proc.destroy();
+                }
+            }
+
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    proc.outStr = text || "";
+                    proc.outFinished = true;
+                    proc.checkDone();
+                }
+            }
+            stderr: StdioCollector {
+                onStreamFinished: {
+                    proc.errStr = text || "";
+                    proc.errFinished = true;
+                    proc.checkDone();
+                }
+            }
+            onExited: code => {
+                proc.exitCode = code;
+                proc.hasExited = true;
+                proc.checkDone();
+            }
+        }
+    }
+
+    Component {
+        id: agentTimerComp
+
+        Timer {
+            id: agentTimer
+
+            property string message
+
+            running: true
+            onTriggered: {
+                Quickshell.execDetached(["notify-send", "Orion Timer", message]);
+                agentTimer.destroy();
+            }
+        }
     }
 
     property int runningToolsCount: 0
@@ -1561,36 +1644,43 @@ Item {
                                     
                                     if (toolName === "web_search") {
                                         currentActionText = "Searching the web...";
-                                        var query = args.query;
-                                        var page = args.page || 1;
-                                        runAgentCommand('PYTHONIOENCODING=utf8 python3 "' + Quickshell.shellDir + '/assets/scripts/orion_search.py" --mode search --query "' + query.replace(new RegExp("\"", "g"), '\"') + '" --page ' + page, "exec_" + toolName);
+                                        runAgentCommand(["env", "PYTHONIOENCODING=utf8", "python3", Quickshell.shellDir + "/assets/scripts/orion_search.py",
+                                            "--mode", "search", "--query", String(args.query || ""), "--page", String(Math.max(1, parseInt(args.page) || 1))], "exec_" + toolName);
                                     } else if (toolName === "read_webpage") {
                                         currentActionText = "Reading webpage...";
-                                        var url = args.url;
-                                        runAgentCommand('PYTHONIOENCODING=utf8 python3 "' + Quickshell.shellDir + '/assets/scripts/orion_search.py" --mode read --url "' + url.replace(new RegExp("\"", "g"), '\"') + '"', "exec_" + toolName);
+                                        var url = String(args.url || "");
+                                        if (/^https?:\/\//i.test(url))
+                                            runAgentCommand(["env", "PYTHONIOENCODING=utf8", "python3", Quickshell.shellDir + "/assets/scripts/orion_search.py",
+                                                "--mode", "read", "--url", url], "exec_" + toolName);
+                                        else
+                                            finishAgentTool(toolName, "TOOL FAILED: only http:// and https:// URLs can be read. Do not retry this call.");
                                     } else if (toolName === "open_app") {
                                         currentActionText = "Opening app...";
-                                        var app = args.app_name;
-                                        runAgentCommand('grep -i -m 1 "^Exec=" $(find /usr/share/applications ~/.local/share/applications -name "*.desktop" -exec grep -il "Name=.*' + app.replace(new RegExp("\"", "g"), '\"') + '" {} \;) | cut -d "=" -f 2- | sed "s/ %[a-zA-Z]//g" | xargs -I {} sh -c "{} & disown"', "exec_" + toolName);
+                                        var entry = findDesktopEntry(args.app_name);
+                                        if (entry) {
+                                            entry.execute();
+                                            finishAgentTool(toolName, "Launched \"" + entry.name + "\" (" + entry.id + ").");
+                                        } else {
+                                            finishAgentTool(toolName, "TOOL FAILED: no installed application matches \"" + (args.app_name || "") + "\". Do not retry this call.");
+                                        }
                                     } else if (toolName === "set_timer") {
                                         currentActionText = "Setting timer...";
-                                        var secs = args.seconds || 5;
-                                        var msg = args.message || "Timer finished";
-                                        var safeMsg = msg.replace(new RegExp("\"", "g"), '\"');
-                                        var timerQml = "import QtQuick; Timer { interval: " + (secs * 1000) + "; running: true; onTriggered: { root.runAgentCommand('notify-send \"Orion Timer\" \"" + safeMsg + "\"', \"timer_trigger\"); destroy(); } }";
-                                        Qt.createQmlObject(timerQml, root, "timer_" + Date.now());
+                                        var secs = Math.min(Math.max(1, Number(args.seconds) || 5), 86400);
+                                        agentTimerComp.createObject(root, {
+                                            "interval": secs * 1000,
+                                            "message": String(args.message || "Timer finished")
+                                        });
                                         recordToolResult("set_timer", "Timer successfully set for " + secs + " seconds in the background.");
                                     } else if (toolName === "get_weather") {
                                         currentActionText = "Checking weather...";
-                                        var loc = args.location;
-                                        runAgentCommand('curl -s "wttr.in/' + loc.replace(new RegExp("\"", "g"), '\"') + '?0T"', "exec_" + toolName);
+                                        runAgentCommand(["curl", "-s", "--max-time", "15", "https://wttr.in/" + encodeURIComponent(String(args.location || "")) + "?0T"], "exec_" + toolName);
                                     } else if (toolName === "eclipse_command") {
                                         currentActionText = "Running eclipse...";
-                                        var subcmd = args.subcommand || "";
-                                        var subargs = args.args || "";
-                                        var cmd = "eclipse " + subcmd;
-                                        if (subargs) cmd += " " + subargs;
-                                        runAgentCommand(cmd, "exec_" + toolName);
+                                        var subcmd = String(args.subcommand || "").trim();
+                                        if (agentEclipseSubcommands.indexOf(subcmd) !== -1)
+                                            runAgentCommand(["eclipse", subcmd].concat(splitArgs(args.args)), "exec_" + toolName);
+                                        else
+                                            finishAgentTool(toolName, "TOOL FAILED: subcommand not allowed. Valid: " + agentEclipseSubcommands.join(", ") + ". Do not retry this call.");
                                     }
                                 }
                                 
@@ -1818,7 +1908,7 @@ Item {
                     "type": "function",
                     "function": {
                         "name": "eclipse_command",
-                        "description": "Execute a eclipse CLI command to manage the system. Valid subcommands: shell, toggle, scheme, search, screenshot, record, clipboard, emoji, wallpaper, resizer, install, update.",
+                        "description": "Execute a eclipse CLI command to manage the system. Valid subcommands: shell, toggle, scheme, search, screenshot, record, clipboard, emoji, wallpaper, resizer.",
                         "parameters": {
                             "type": "object",
                             "properties": {
@@ -1901,128 +1991,52 @@ Item {
         anchors.fill: parent
         anchors.margins: Tokens.padding.medium
 
-         // Mode Switcher Row (Chat / History)
          RowLayout {
              id: modeSwitcherRow
              anchors.top: parent.top
              anchors.left: parent.left
              anchors.right: parent.right
-             anchors.rightMargin: 0
              z: 10
              spacing: Tokens.spacing.small
 
-             StyledRect {
+             Surface {
                  id: modeSwitcherBg
-                 implicitWidth: modeRow.width
-                 implicitHeight: 32
+                 implicitWidth: modeRow.implicitWidth + Tokens.padding.small * 2
+                 implicitHeight: modeRow.implicitHeight + Tokens.padding.small * 2
                  radius: Tokens.rounding.full
-                 color: Colours.tPalette.m3surfaceContainer
-
-                 StyledClippingRect {
-                     z: -1
-                     anchors.fill: parent
-                     radius: Tokens.rounding.full
-                     ShaderEffectSource {
-                         id: switcherBlurSource
-                         sourceItem: contentStack
-                         sourceRect: {
-                             var p = parent.mapToItem(contentStack, 0, 0);
-                             return Qt.rect(p.x, p.y, parent.width, parent.height);
-                         }
-                     }
-                     MultiEffect {
-                         anchors.fill: parent
-                         source: switcherBlurSource
-                         blurEnabled: true
-                         blurMax: 32
-                     }
-                 }
 
                  StyledRect {
-                     width: isHistoryTab ? historyTab.width : chatTab.width
-                     height: parent.height
+                     x: modeRow.x + (root.isHistoryTab ? historyTab.x : chatTab.x)
+                     y: modeRow.y
+                     width: root.isHistoryTab ? historyTab.width : chatTab.width
+                     height: modeRow.height
                      radius: Tokens.rounding.full
                      color: Colours.palette.m3primary
-                     x: isHistoryTab ? historyTab.x : chatTab.x
-                     
-                     Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                     Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                  }
 
                  Row {
                      id: modeRow
-                     height: parent.height
+                     anchors.centerIn: parent
 
-                     Item {
+                     ModeTab {
                          id: chatTab
-                         height: parent.height
-                         width: !isHistoryTab ? 40 : chatContent.implicitWidth + Tokens.padding.medium * 2
-                         
-
-                         Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-
-                         StateLayer {
-                             radius: Tokens.rounding.full
-                             onClicked: isHistoryTab = false
-                         }
-
-                         Row {
-                             id: chatContent
-                             anchors.centerIn: parent
-                             spacing: Tokens.spacing.small
-                             MaterialIcon {
-                                 anchors.verticalCenter: parent.verticalCenter
-                                 text: "chat"
-                                 color: !isHistoryTab ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
-                                 font: Tokens.font.icon.small
-                             }
-                             Text {
-                                 anchors.verticalCenter: parent.verticalCenter
-                                 text: Tr.tr("Conversa")
-                                 color: !isHistoryTab ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
-                                 font: Tokens.font.body.small
-                                 visible: isHistoryTab
-                             }
-                         }
+                         icon: "chat"
+                         label: Tr.tr("Conversa")
+                         active: !root.isHistoryTab
+                         onClicked: root.isHistoryTab = false
                      }
 
-                     Item {
+                     ModeTab {
                          id: historyTab
-                         height: parent.height
-                         width: isHistoryTab ? 40 : historyContent.implicitWidth + Tokens.padding.medium * 2
-                         
-
-                         Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-
-                         StateLayer {
-                             radius: Tokens.rounding.full
-                             onClicked: isHistoryTab = true
-                         }
-
-                         Row {
-                             id: historyContent
-                             anchors.centerIn: parent
-                             spacing: Tokens.spacing.small
-                             MaterialIcon {
-                                 anchors.verticalCenter: parent.verticalCenter
-                                 text: "history"
-                                 color: isHistoryTab ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
-                                 font: Tokens.font.icon.small
-                             }
-                             Text {
-                                 anchors.verticalCenter: parent.verticalCenter
-                                 text: Tr.tr("Histórico")
-                                 color: isHistoryTab ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
-                                 font: Tokens.font.body.small
-                                 visible: !isHistoryTab
-                             }
-                         }
+                         icon: "history"
+                         label: Tr.tr("Histórico")
+                         active: root.isHistoryTab
+                         onClicked: root.isHistoryTab = true
                      }
                  }
              }
-
          }
-         
+
          Item {
              id: contentStack
              anchors.top: modeSwitcherRow.bottom
@@ -2036,7 +2050,7 @@ Item {
                  anchors.fill: parent
                  opacity: !isHistoryTab ? 1 : 0
                  visible: opacity > 0
-                 Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.InOutQuad } }
+                 Behavior on opacity { Anim { type: Anim.DefaultEffects } }
 
                  VerticalFadeListView {
                      id: listView
@@ -2053,7 +2067,7 @@ Item {
                          anchors.centerIn: parent
                          opacity: chatHistory.count === 0 && !isTyping && !isThinking ? 1.0 : 0.0
                          visible: opacity > 0
-                         Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.InOutQuad } }
+                         Behavior on opacity { Anim { type: Anim.DefaultEffects } }
                          spacing: Tokens.spacing.large
 
                          Item {
@@ -2084,22 +2098,23 @@ Item {
                              font: Tokens.font.title.medium
                              color: Colours.palette.m3onSurfaceVariant
 
-                             property var phrases: [
-                                 "Ask away, %1!",
-                                 "How can I help you today, %1?",
-                                 "What's on your mind, %1?",
-                                 "Ready when you are, %1!",
-                                 "Let's get started, %1.",
-                                 "What shall we explore today, %1?",
-                                 "I'm all ears, %1!"
+                             readonly property var phrases: [
+                                 Tr.tr("Pode perguntar, %1!"),
+                                 Tr.tr("Como posso ajudar hoje, %1?"),
+                                 Tr.tr("No que você está pensando, %1?"),
+                                 Tr.tr("Quando quiser, %1!"),
+                                 Tr.tr("Vamos começar, %1."),
+                                 Tr.tr("O que vamos explorar hoje, %1?"),
+                                 Tr.tr("Sou todo ouvidos, %1!")
                              ]
-
-                             Component.onCompleted: {
-                                 var user = Quickshell.env("USER") || "user";
-                                 var userCapitalized = user.charAt(0).toUpperCase() + user.slice(1);
-                                 var phrase = phrases[Math.floor(Math.random() * phrases.length)];
-                                 text = phrase.replace("%1", userCapitalized);
+                             readonly property int phraseIndex: Math.floor(Math.random() * phrases.length)
+                             readonly property string userName: {
+                                 const user = SysInfo.user || Quickshell.env("USER") || "";
+                                 return user.charAt(0).toUpperCase() + user.slice(1);
                              }
+
+                             text: phrases[phraseIndex].arg(userName)
+
                          }
                      }
 
@@ -2127,7 +2142,7 @@ Item {
                              // Asymmetric corners
                              topLeftRadius: Tokens.rounding.large
                              topRightRadius: Tokens.rounding.large
-                             bottomLeftRadius: 4
+                             bottomLeftRadius: Tokens.rounding.extraSmall
                              bottomRightRadius: Tokens.rounding.large
 
                              Column {
@@ -2150,7 +2165,7 @@ Item {
                                          width: mainText.implicitWidth
                                          height: mainText.implicitHeight
                                          // The bubble smoothly expands/shrinks as the text width changes
-                                         Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+                                         Behavior on width { Anim { type: Anim.StandardSmall } }
                                          
                                          StyledText {
                                              id: mainText
@@ -2213,9 +2228,9 @@ Item {
                                              MaterialIcon {
                                                  text: "expand_more"
                                                  color: Colours.palette.m3onSurfaceVariant
-                                                 font: Tokens.font.icon.small
+                                                 fontStyle: Tokens.font.icon.small
                                                  rotation: root.isThoughtExpanded ? 180 : 0
-                                                 Behavior on rotation { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
+                                                 Behavior on rotation { Anim { type: Anim.StandardSmall } }
                                              }
                                          }
                                          MouseArea {
@@ -2232,7 +2247,7 @@ Item {
                                      height: root.isThoughtExpanded ? footerThoughtContent.implicitHeight : 0
                                      clip: true
                                      
-                                     Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.InOutQuad } }
+                                     Behavior on height { Anim { type: Anim.StandardSmall } }
 
                                      TextEdit {
                                          id: footerThoughtContent
@@ -2312,8 +2327,8 @@ Item {
                              // Asymmetric corners
                              topLeftRadius: Tokens.rounding.large
                              topRightRadius: Tokens.rounding.large
-                             bottomLeftRadius: delegateItem.isUser ? Tokens.rounding.large : 4
-                             bottomRightRadius: delegateItem.isUser ? 4 : Tokens.rounding.large
+                             bottomLeftRadius: delegateItem.isUser ? Tokens.rounding.large : Tokens.rounding.extraSmall
+                             bottomRightRadius: delegateItem.isUser ? Tokens.rounding.extraSmall : Tokens.rounding.large
                              
                              Column {
                                  id: bubbleLayout
@@ -2334,7 +2349,7 @@ Item {
                                      Row {
                                          id: thoughtRow
                                          spacing: Tokens.spacing.small
-                                         Text {
+                                         StyledText {
                                              text: Tr.tr("Raciocínio")
                                              color: Colours.palette.m3onSurfaceVariant
                                              font: Tokens.font.body.small
@@ -2343,9 +2358,9 @@ Item {
                                              id: thoughtArrow
                                              text: "expand_more"
                                              color: Colours.palette.m3onSurfaceVariant
-                                             font: Tokens.font.icon.small
+                                             fontStyle: Tokens.font.icon.small
                                              rotation: bubbleLayout.isExpanded ? 180 : 0
-                                             Behavior on rotation { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
+                                             Behavior on rotation { Anim { type: Anim.StandardSmall } }
                                          }
                                      }
                                      MouseArea {
@@ -2361,7 +2376,7 @@ Item {
                                      height: bubbleLayout.isExpanded ? thoughtContent.implicitHeight : 0
                                      clip: true
                                      
-                                     Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.InOutQuad } }
+                                     Behavior on height { Anim { type: Anim.StandardSmall } }
 
                                      TextEdit {
                                          id: thoughtContent
@@ -2420,8 +2435,8 @@ Item {
                                      wrapMode: Text.Wrap
                                      readOnly: true
                                      selectByMouse: true
-                                     selectionColor: Colours.palette.m3primary
-                                     selectedTextColor: Colours.palette.m3onPrimary
+                                     selectionColor: delegateItem.isUser ? Colours.palette.m3onPrimary : Colours.palette.m3primary
+                                     selectedTextColor: delegateItem.isUser ? Colours.palette.m3primary : Colours.palette.m3onPrimary
 
                                      MouseArea {
                                          anchors.fill: parent
@@ -2445,32 +2460,12 @@ Item {
                      z: 10
                      implicitHeight: Math.max(48, inputArea.implicitHeight + Tokens.padding.medium * 2)
                      color: Colours.tPalette.m3surfaceContainer
-                     radius: 24
-
-                     StyledClippingRect {
-                         z: -1
-                         anchors.fill: parent
-                         radius: 24
-                         ShaderEffectSource {
-                             id: inputBlurSource
-                             sourceItem: contentStack
-                             sourceRect: {
-                                 var p = parent.mapToItem(contentStack, 0, 0);
-                                 return Qt.rect(p.x, p.y, parent.width, parent.height);
-                             }
-                         }
-                         MultiEffect {
-                             anchors.fill: parent
-                             source: inputBlurSource
-                             blurEnabled: true
-                             blurMax: 32
-                         }
-                     }
+                     radius: Tokens.rounding.extraLarge
 
                      StateLayer {
                          id: inputStateLayer
                          anchors.fill: parent
-                         radius: 24
+                         radius: Tokens.rounding.extraLarge
                          hoverEnabled: false
                          cursorShape: Qt.IBeamCursor
                          onClicked: inputArea.forceActiveFocus()
@@ -2489,14 +2484,14 @@ Item {
                               Layout.alignment: Qt.AlignVCenter
                               Layout.preferredHeight: 32
                               implicitWidth: chipMinimized ? 32 : chipLayout.implicitWidth + Tokens.padding.medium * 2
-                              radius: height / 2
+                              radius: Tokens.rounding.full
                               color: selectorOpen ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainerHigh
 
                               Behavior on color { CAnim {} }
-                              Behavior on implicitWidth { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                              Behavior on implicitWidth { Anim { type: Anim.StandardSmall } }
 
                               StateLayer {
-                                  radius: parent.height / 2
+                                  radius: Tokens.rounding.full
                                   onClicked: selectorOpen = !selectorOpen
                               }
 
@@ -2509,7 +2504,7 @@ Item {
                                       anchors.verticalCenter: parent.verticalCenter
                                       text: root.activeProviderIcon
                                       color: root.selectorOpen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
-                                      font: Tokens.font.icon.small
+                                      fontStyle: Tokens.font.icon.small
                                   }
 
                                   StyledText {
@@ -2522,20 +2517,20 @@ Item {
                                       opacity: chipMinimized ? 0 : 1
                                       visible: opacity > 0.01
 
-                                      Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
+                                      Behavior on opacity { Anim { type: Anim.DefaultEffects } }
                                   }
 
                                   MaterialIcon {
                                       anchors.verticalCenter: parent.verticalCenter
                                       text: "expand_more"
                                       color: root.selectorOpen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
-                                      font: Tokens.font.icon.small
+                                      fontStyle: Tokens.font.icon.small
                                       rotation: root.selectorOpen ? 180 : 0
                                       opacity: chipMinimized ? 0 : 1
                                       visible: opacity > 0.01
 
-                                      Behavior on rotation { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
-                                      Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
+                                      Behavior on rotation { Anim { type: Anim.StandardSmall } }
+                                      Behavior on opacity { Anim { type: Anim.DefaultEffects } }
                                   }
                               }
                           }
@@ -2547,13 +2542,25 @@ Item {
                              TextArea {
                                  id: inputArea
                                  verticalAlignment: TextInput.AlignVCenter
-                                 placeholderText: Tr.tr("Pergunte ao assistente...")
                                  color: Colours.palette.m3onSurface
-                                 placeholderTextColor: Colours.palette.m3outline
                                  font: Tokens.font.body.small
                                  wrapMode: Text.Wrap
                                  selectByMouse: true
                                  background: null
+
+                                 StyledText {
+                                     anchors.fill: parent
+                                     leftPadding: inputArea.leftPadding
+                                     rightPadding: inputArea.rightPadding
+                                     topPadding: inputArea.topPadding
+                                     bottomPadding: inputArea.bottomPadding
+                                     verticalAlignment: Text.AlignVCenter
+                                     text: Tr.tr("Pergunte ao assistente...")
+                                     color: Colours.palette.m3outline
+                                     font: inputArea.font
+                                     elide: Text.ElideRight
+                                     visible: inputArea.length === 0 && inputArea.preeditText === ""
+                                 }
 
                                  MouseArea {
                                      anchors.fill: parent
@@ -2631,7 +2638,7 @@ Item {
                       visible: opacity > 0
                       opacity: root.selectorOpen ? 1 : 0
 
-                      Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.InOutQuad } }
+                      Behavior on opacity { Anim { type: Anim.DefaultEffects } }
 
                       onClicked: root.selectorOpen = false
 
@@ -2656,7 +2663,7 @@ Item {
                               yScale: root.selectorOpen ? 1 : 0.85
                               origin.y: selectorPanel.height
 
-                              Behavior on yScale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                              Behavior on yScale { Anim { type: Anim.StandardSmall } }
                           }
 
                           MouseArea {
@@ -2737,7 +2744,7 @@ Item {
                                                           Layout.alignment: Qt.AlignVCenter
                                                           text: sectionItem.modelData.icon
                                                           color: sectionItem.isActiveSection ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
-                                                          font: Tokens.font.icon.small
+                                                          fontStyle: Tokens.font.icon.small
                                                       }
 
                                                       StyledText {
@@ -2766,10 +2773,10 @@ Item {
                                                           Layout.alignment: Qt.AlignVCenter
                                                           text: "expand_more"
                                                           color: Colours.palette.m3onSurfaceVariant
-                                                          font: Tokens.font.icon.small
+                                                          fontStyle: Tokens.font.icon.small
                                                           rotation: sectionItem.expanded ? 180 : 0
 
-                                                          Behavior on rotation { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
+                                                          Behavior on rotation { Anim { type: Anim.StandardSmall } }
                                                       }
                                                   }
                                               }
@@ -2781,8 +2788,8 @@ Item {
                                                   visible: implicitHeight > 0
                                                   opacity: sectionItem.expanded ? 1 : 0
 
-                                                  Behavior on implicitHeight { enabled: sectionItem.rows.length < 100; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-                                                  Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.InOutQuad } }
+                                                  Behavior on implicitHeight { enabled: sectionItem.rows.length < 100; Anim { type: Anim.StandardSmall } }
+                                                  Behavior on opacity { Anim { type: Anim.DefaultEffects } }
 
                                                   ColumnLayout {
                                                       id: rowsCol
@@ -2819,7 +2826,7 @@ Item {
                                                                   visible: sectionItem.modelData.id === "recent"
                                                                   text: root.providerIconForId(modelOption.modelData.providerId)
                                                                   color: modelOption.optionActive ? Colours.palette.m3onTertiaryContainer : Colours.palette.m3onSurfaceVariant
-                                                                  font: Tokens.font.icon.small
+                                                                  fontStyle: Tokens.font.icon.small
                                                               }
 
                                                               StyledText {
@@ -2882,7 +2889,7 @@ Item {
                  anchors.fill: parent
                  opacity: isHistoryTab ? 1 : 0
                  visible: opacity > 0
-                 Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.InOutQuad } }
+                 Behavior on opacity { Anim { type: Anim.DefaultEffects } }
 
                  GridView {
                      anchors.top: parent.top
@@ -2925,14 +2932,14 @@ Item {
                                  StyledRect {
                                      Layout.preferredWidth: 32
                                      Layout.preferredHeight: 32
-                                     radius: 16
+                                     radius: Tokens.rounding.full
                                      color: Colours.tPalette.m3surfaceContainerHighest
 
                                      MaterialIcon {
                                          anchors.centerIn: parent
                                          text: chatIcon
                                          color: Colours.palette.m3onSurfaceVariant
-                                         font: Tokens.font.icon.small
+                                         fontStyle: Tokens.font.icon.small
                                      }
                                  }
 
@@ -2940,7 +2947,7 @@ Item {
                                      Layout.fillWidth: true
                                      spacing: 2
                                  
-                                     Text {
+                                     StyledText {
                                          Layout.fillWidth: true
                                          text: chatTitle ? chatTitle : Tr.tr("Nova conversa")
                                          color: Colours.palette.m3onSurface
@@ -2948,7 +2955,7 @@ Item {
                                          elide: Text.ElideRight
                                      }
                                  
-                                     Text {
+                                     StyledText {
                                          Layout.fillWidth: true
                                          visible: chatPreview !== ""
                                          text: chatPreview
@@ -2958,7 +2965,7 @@ Item {
                                          maximumLineCount: 1
                                      }
                                  
-                                     Text {
+                                     StyledText {
                                          Layout.fillWidth: true
                                          visible: chatUpdated !== ""
                                          text: chatUpdated
@@ -2968,103 +2975,96 @@ Item {
                                      }
                                 }
 
-                                 Item {
+                                 IconButton {
                                      Layout.alignment: Qt.AlignTop | Qt.AlignRight
-                                     Layout.preferredWidth: 24
-                                     Layout.preferredHeight: 24
-                                     
-                                     StyledRect {
-                                         anchors.fill: parent
-                                         radius: 12
-                                         color: Colours.palette.m3onSurfaceVariant
-                                         opacity: deleteMouseArea.containsMouse ? 0.12 : 0.0
-                                         Behavior on opacity { NumberAnimation { duration: 150 } }
-                                     }
-
-                                     MaterialIcon {
-                                         anchors.centerIn: parent
-                                         text: "close"
-                                         font: Tokens.font.icon.small
-                                         color: Colours.palette.m3onSurfaceVariant
-                                     }
-
-                                     MouseArea {
-                                         id: deleteMouseArea
-                                         anchors.fill: parent
-                                         hoverEnabled: true
-                                         cursorShape: Qt.PointingHandCursor
-                                         onClicked: deleteChat(chatId)
-                                     }
+                                     type: ButtonBase.Text
+                                     icon: "close"
+                                     font: Tokens.font.icon.small
+                                     onClicked: deleteChat(chatId)
                                  }
                              }
                          }
                      }
                  }
 
-                 // "Clear All" button
-                 StyledRect {
+                 IconTextButton {
                      id: clearAllButton
                      anchors.bottom: parent.bottom
                      anchors.left: parent.left
-                     width: clearAllLayout.implicitWidth + Tokens.padding.large * 2
-                     height: 32
-                     radius: 16
-                     color: Colours.palette.m3errorContainer
-
-                     StateLayer {
-                         radius: 16
-                         onClicked: clearAllHistory()
-                     }
-
-                     RowLayout {
-                         id: clearAllLayout
-                         anchors.centerIn: parent
-                         spacing: Tokens.spacing.small
-                         MaterialIcon {
-                             text: "delete"
-                             color: Colours.palette.m3onErrorContainer
-                             font: Tokens.font.icon.small
-                         }
-                         Text {
-                             text: Tr.tr("Limpar tudo")
-                             color: Colours.palette.m3onErrorContainer
-                             font: Tokens.font.body.small
-                         }
-                     }
+                     type: ButtonBase.Tonal
+                     isRound: true
+                     icon: "delete"
+                     text: Tr.tr("Limpar tudo")
+                     inactiveColour: Colours.palette.m3errorContainer
+                     inactiveOnColour: Colours.palette.m3onErrorContainer
+                     onClicked: clearAllHistory()
                  }
 
-                 // "New Chat" button
-                 StyledRect {
+                 IconTextButton {
                      id: newChatButton
                      anchors.bottom: parent.bottom
                      anchors.right: parent.right
-                     width: newChatLayout.implicitWidth + Tokens.padding.large * 2
-                     height: 32
-                     radius: 16
-                     color: Colours.palette.m3primaryContainer
-
-                     StateLayer {
-                         radius: 16
-                         onClicked: createNewChat()
-                     }
-
-                     RowLayout {
-                         id: newChatLayout
-                         anchors.centerIn: parent
-                         spacing: Tokens.spacing.small
-                         MaterialIcon {
-                             text: "add"
-                             color: Colours.palette.m3onPrimaryContainer
-                             font: Tokens.font.icon.small
-                         }
-                         Text {
-                             text: Tr.tr("Nova conversa")
-                             color: Colours.palette.m3onPrimaryContainer
-                             font: Tokens.font.body.small
-                         }
-                     }
+                     type: ButtonBase.Filled
+                     isRound: true
+                     icon: "add"
+                     text: Tr.tr("Nova conversa")
+                     onClicked: createNewChat()
                  }
              }
          }
+    }
+
+    component ModeTab: Item {
+        id: modeTab
+
+        property string icon
+        property string label
+        property bool active
+
+        signal clicked
+
+        implicitWidth: modeTabContent.implicitWidth + Tokens.padding.large * 2
+        implicitHeight: modeTabContent.implicitHeight + Tokens.padding.small * 2
+        clip: true
+
+        Behavior on implicitWidth {
+            Anim {
+                type: Anim.Emphasized
+            }
+        }
+
+        StateLayer {
+            radius: Tokens.rounding.full
+            color: Colours.palette.m3onSurface
+            onClicked: modeTab.clicked()
+        }
+
+        Row {
+            id: modeTabContent
+            anchors.centerIn: parent
+            spacing: Tokens.spacing.small
+
+            MaterialIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: modeTab.icon
+                color: modeTab.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+                fontStyle: Tokens.font.icon.small
+                fill: modeTab.active ? 1 : 0
+
+                Behavior on fill {
+                    Anim {
+                        type: Anim.DefaultEffects
+                    }
+                }
+            }
+
+            StyledText {
+                anchors.verticalCenter: parent.verticalCenter
+                text: modeTab.label
+                color: Colours.palette.m3onPrimary
+                font: Tokens.font.label.medium
+                visible: modeTab.active
+            }
+        }
     }
 }

@@ -58,6 +58,9 @@ Item {
         required property string icon
 
         Layout.fillHeight: true
+        // o layout divide a altura por igual sem ler a altura natural (implicitSize: height
+        // devolve a própria altura: tamanho que depende de si mesmo é receita de laço de layout)
+        Layout.preferredHeight: 0
         implicitSize: height
         strokeWidth: Tokens.sizes.dashboard.resourceProgressThickness
 

@@ -7,6 +7,7 @@ import qs.components.misc
 import qs.services
 import qs.modules.nexus
 import qs.modules.elo
+import qs.modules.widgets as WidgetsMod
 
 Scope {
     id: root
@@ -237,6 +238,15 @@ Scope {
                 return;
             const screenState = ShellState.forActive();
             screenState.workspaceDrawer = !screenState.workspaceDrawer;
+        }
+    }
+
+    // "Tinder" dos widgets (modules/widgets/Triagem.qml)
+    IpcHandler {
+        target: "triagem"
+
+        function abrir(): void {
+            WidgetsMod.Triagem.abrir();
         }
     }
 

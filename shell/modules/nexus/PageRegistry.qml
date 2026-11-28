@@ -9,17 +9,23 @@ QtObject {
 
     readonly property list<var> pages: [
         // Appearance
+        // O visual (wallpaper, cores, presets, widgets, barra, dock) mora no editor do Eclipse
+        // (modules/editor): estas duas páginas não aparecem mais na lista; o item "Personalizar"
+        // abre o editor. As páginas continuam aqui porque o editor mostra elas por dentro.
         {
-            label: Tr.tr("Wallpaper e estilo"),
-            icon: "palette",
-            description: Tr.tr("Wallpaper, fontes, cores"),
-            category: "appearance"
+            label: Tr.tr("Personalizar"),
+            icon: "brush",
+            description: Tr.tr("Presets, wallpaper, cores, widgets, barra e dock"),
+            category: "appearance",
+            editor: "estilo"
         },
         {
             label: Tr.tr("Área de trabalho"),
             icon: "wallpaper",
             description: Tr.tr("Relógios, letras, visualizador"),
-            category: "appearance"
+            category: "appearance",
+            editor: "papel",
+            oculta: true
         },
         {
             label: Tr.tr("Tokens do shell"),
@@ -88,7 +94,7 @@ QtObject {
             icon: "desktop_windows",
             description: Tr.tr("Posição, escala, resolução, workspaces"),
             category: "appearance",
-            after: 1 // na lista aparece logo abaixo de "Área de trabalho" (o índice fica no fim)
+            after: 0 // na lista aparece logo abaixo de "Personalizar" (o índice fica no fim)
         },
         {
             label: Tr.tr("Plugins"),
@@ -116,5 +122,14 @@ QtObject {
             description: Tr.tr("Informações do sistema, créditos"),
             category: "about"
         },
+
+        // Início: o visual e atalhos (índice 16, aparece no topo da lista)
+        {
+            label: Tr.tr("Início"),
+            icon: "home",
+            description: Tr.tr("Visual, botões rápidos e atalhos"),
+            category: "home",
+            primeiro: true
+        }
     ]
 }

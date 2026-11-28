@@ -67,8 +67,9 @@ Item {
         if (!info || !info.cena)
             return info;
         const motor = Wallpapers.wallOpts(info.dir).motor;
-        const mp4 = weVideoCache + "/" + info.dir.substring(info.dir.lastIndexOf('/') + 1) + ".mp4";
-        info.video = (motor !== "nativo" && motor !== "we" && CUtils.fileExists(mp4)) ? mp4 : "";
+        const base = weVideoCache + "/" + info.dir.substring(info.dir.lastIndexOf('/') + 1);
+        const arq = CUtils.fileExists(base + ".mp4") ? base + ".mp4" : CUtils.fileExists(base + ".mkv") ? base + ".mkv" : "";
+        info.video = (motor !== "nativo" && motor !== "we" && arq) ? arq : "";
         return info;
     }
 
@@ -318,7 +319,9 @@ Item {
         readonly property bool maskRunning: maskAnim.running
         // 0 → 1 quando a camada nova já tem conteúdo; a antiga fica embaixo até lá
         property real reveal: 1
-        readonly property bool revealing: maskAnim.running || revealAnim.running || (state === "active" && reveal < 1)
+        readonly property bool revealing: maskAnim.running || revealAnim.running || (state === "active" && (reveal < 1 || maskPending))
+        // máscara esperando conteúdo pronto (vídeo: primeiro quadro) para começar a crescer
+        property bool maskPending: false
         readonly property bool useMask: animsEnabled && root.useMask
 
         NumberAnimation {
@@ -332,7 +335,13 @@ Item {
         }
 
         function startReveal(): void {
-            if (state === "active" && reveal < 1 && hasReadyContent && !revealAnim.running)
+            if (state !== "active" || !hasReadyContent)
+                return;
+            if (maskPending) {
+                maskPending = false;
+                maskAnim.restart();
+            }
+            if (reveal < 1 && !revealAnim.running)
                 revealAnim.restart();
         }
         onHasReadyContentChanged: startReveal()
@@ -352,19 +361,25 @@ Item {
 
         property bool renderActive: false
 
-        readonly property bool isPlayerPlaying: !!(videoChannelLoader.item && videoChannelLoader.item["playing"])
-        // Fica true no primeiro play: a miniatura some (com fade) e não volta ao pausar
+        // Primeiro quadro de verdade na tela (VideoSink), não o "playing" (que chega antes)
+        readonly property bool videoHasFrame: !!(videoChannelLoader.item && videoChannelLoader.item["hasFrame"])
+        // Fica true no primeiro quadro: a miniatura some e não volta ao pausar
         property bool videoStarted: false
-        onIsPlayerPlayingChanged: if (isPlayerPlaying) videoStartTimer.restart()
+        onVideoHasFrameChanged: if (videoHasFrame) videoStarted = true
         onPlaybackPathChanged: videoStarted = false
         onRenderActiveChanged: if (!renderActive) videoStarted = false
 
-        // "playing" chega um pouco antes do primeiro quadro na tela
+        // Como no Caelestia-Live-Wallpapers-Integration: a camada de vídeo só aparece quando o
+        // vídeo já está tocando (o wallpaper antigo segue na tela até lá). Se o vídeo demorar
+        // demais, revela com a miniatura para não ficar preso.
+        property bool videoWaitExpired: false
         Timer {
-            id: videoStartTimer
-            interval: 120
-            onTriggered: img.videoStarted = img.isPlayerPlaying || img.videoStarted
+            id: videoWaitTimer
+            interval: 2500
+            running: img.isVideo && img.state === "active" && !img.videoStarted && !img.videoWaitExpired
+            onTriggered: img.videoWaitExpired = true
         }
+        onPathChanged: videoWaitExpired = false
 
         anchors.fill: parent
         opacity: 0
@@ -426,15 +441,18 @@ Item {
             if (state === "active") {
                 cleanupTimer.stop();
                 revealAnim.stop();
+                videoWaitExpired = false;
                 reveal = (animsEnabled && root.completed && !useMask) ? 0 : 1;
-                startReveal();
                 if (useMask && root.completed) {
                     maskRadius = 0;
-                    maskAnim.restart();
+                    maskPending = true;
                 } else {
+                    maskPending = false;
                     maskRadius = maxRadius;
                 }
+                startReveal();
             } else if (state === "background") {
+                maskPending = false;
                 cleanupTimer.restart();
                 revealAnim.stop();
                 reveal = 1;
@@ -493,7 +511,9 @@ Item {
             }
         }
         
-        readonly property bool hasReadyContent: thumbImg.status === Image.Ready || isPlayerPlaying || gifImg.status === Image.Ready || (cenaLoader.item !== null && cenaLoader.item.pronta)
+        readonly property bool hasReadyContent: isVideo
+            ? (videoStarted || (videoWaitExpired && thumbImg.status === Image.Ready))
+            : (thumbImg.status === Image.Ready || gifImg.status === Image.Ready || (cenaLoader.item !== null && cenaLoader.item.pronta))
         readonly property bool needsMask: useMask && img.z === 1 && hasReadyContent && img.maskRadius < (img.maxRadius - 1.5) && !!maskLoader.item
 
         Component.onCompleted: maskRadius = maxRadius
@@ -501,7 +521,8 @@ Item {
         Item {
             id: contentItem
             anchors.fill: parent
-            opacity: img.reveal
+            // com máscara pendente a camada nova fica escondida (o antigo continua visível)
+            opacity: img.maskPending ? 0 : img.reveal
 
             layer.enabled: img.needsMask || (root.shouldRecolor && img.renderActive)
             layer.effect: MultiEffect {
@@ -611,7 +632,10 @@ Item {
                 source: "VideoWallpaper.qml"
                 opacity: img.videoStarted ? 1 : 0
 
+                // Só faz fade sobre a miniatura se ela já estava na tela (vídeo demorou);
+                // no caso normal a camada inteira revela já com o vídeo tocando
                 Behavior on opacity {
+                    enabled: img.state === "active" && !img.maskPending && img.reveal >= 1 && !img.maskRunning
                     NumberAnimation {
                         duration: 450
                         easing.type: Easing.OutCubic

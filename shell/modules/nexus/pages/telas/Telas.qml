@@ -55,7 +55,70 @@ Singleton {
         return live.find(m => m.name === name) ?? null;
     }
 
+    // ---------- EDID (ideia do caelestia-screens) ----------
+    // O que cada tela suporta de verdade, lido com edid-decode:
+    // { bits, hdr10, nits, bt2020, vrrMin, vrrMax, freesync, vrr }
+    property var edid: ({})
+
+    function parseEdid(txt: string): var {
+        const info = { bits: 8, hdr10: false, nits: 0, bt2020: false, vrrMin: 0, vrrMax: 0, freesync: false, vrr: false };
+        let m = txt.match(/Bits per primary color channel: (\d+)/);
+        if (m)
+            info.bits = Number(m[1]);
+        info.hdr10 = /SMPTE ST2084/.test(txt);
+        m = txt.match(/Desired content max luminance: \d+ \(([\d.]+) cd/);
+        if (m)
+            info.nits = Math.round(Number(m[1]));
+        info.bt2020 = /BT2020RGB/.test(txt);
+        m = txt.match(/Monitor ranges[^:]*: (\d+)-(\d+) Hz V/);
+        if (m) {
+            info.vrrMin = Number(m[1]);
+            info.vrrMax = Number(m[2]);
+        }
+        // bloco da AMD (FreeSync) também vale
+        m = txt.match(/AMD Vendor-Specific Data Block[\s\S]*?Minimum Refresh Rate: (\d+) Hz[\s\S]*?Maximum Refresh Rate: (\d+) Hz/);
+        if (m) {
+            info.freesync = true;
+            info.vrrMin = Number(m[1]);
+            info.vrrMax = Number(m[2]);
+        }
+        // mesmo teste do amdgpu: faixa contínua com mais de 10 Hz
+        info.vrr = info.freesync || (info.vrrMax - info.vrrMin > 10);
+        return info;
+    }
+
+    // "10-bit · HDR10 até 302 nits · BT.2020 · VRR 48–144 Hz"
+    function edidSummary(name: string): string {
+        const e = edid[name];
+        if (!e)
+            return "";
+        const parts = [`${e.bits}-bit`];
+        if (e.hdr10)
+            parts.push(e.nits ? Tr.tr("HDR10 até %1 nits").arg(e.nits) : "HDR10");
+        if (e.bt2020)
+            parts.push("BT.2020");
+        if (e.vrr)
+            parts.push(`VRR ${e.vrrMin}–${e.vrrMax} Hz`);
+        return parts.join(" · ");
+    }
+
+    // sem EDID lido: deixa tudo liberado
+    function supports(name: string, what: string): bool {
+        const e = edid[name];
+        if (!e)
+            return true;
+        if (what === "vrr")
+            return e.vrr;
+        if (what === "10bit")
+            return e.bits >= 10;
+        if (what === "hdr")
+            return e.hdr10;
+        return true;
+    }
+
     function refresh(): void {
+        if (!edidProc.running)
+            edidProc.running = true;
         if (!monProc.running)
             monProc.running = true;
     }
@@ -132,6 +195,9 @@ Singleton {
             transform: m.transform % 4,
             // durante o "Manter/Reverter" o Hyprland não informa o modo de VRR: vale o que foi aplicado
             vrr: (root.pending ? root.draft[m.name]?.vrr : undefined) ?? saved.vrr ?? -1,
+            // cor: o Hyprland informa o formato (2101010 = 10-bit) e o preset de cor
+            bitdepth: (root.pending ? root.draft[m.name]?.bitdepth : undefined) ?? saved.bitdepth ?? (/2101010/.test(m.currentFormat ?? "") ? 10 : 8),
+            cm: (root.pending ? root.draft[m.name]?.cm : undefined) ?? saved.cm ?? (m.colorManagementPreset || "srgb"),
             disabled: m.disabled,
             mirror: m.mirrorOf && m.mirrorOf !== "none" ? m.mirrorOf : ""
         };
@@ -283,6 +349,10 @@ Singleton {
             parts.push(`vrr = ${c.vrr}`);
         if (c.mirror)
             parts.push(`mirror = ${luaStr(c.mirror)}`);
+        if (c.bitdepth === 10 || c.cm === "hdr")
+            parts.push("bitdepth = 10");
+        if (c.cm && c.cm !== "srgb")
+            parts.push(`cm = ${luaStr(c.cm)}`);
         return `hl.monitor({ ${parts.join(", ")} })`;
     }
 
@@ -474,6 +544,25 @@ Singleton {
     }
 
     Process {
+        id: edidProc
+
+        // um bloco "== NOME" + saída do edid-decode por conector com EDID
+        command: ["sh", "-c", "for f in /sys/class/drm/card*-*/edid; do [ \"$(head -c 8 \"$f\" | wc -c)\" -gt 0 ] || continue; d=${f%/edid}; echo \"== ${d##*/card[0-9]-}\"; edid-decode \"$f\" 2>/dev/null; done"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const res = {};
+                for (const bloco of text.split(/^== /m)) {
+                    const nl = bloco.indexOf("\n");
+                    if (nl <= 0)
+                        continue;
+                    res[bloco.slice(0, nl).trim()] = root.parseEdid(bloco.slice(nl + 1));
+                }
+                root.edid = res;
+            }
+        }
+    }
+
+    Process {
         id: monProc
 
         command: ["hyprctl", "monitors", "all", "-j"]
@@ -576,7 +665,7 @@ Singleton {
 
                 implicitWidth: idCol.implicitWidth + 64
                 implicitHeight: idCol.implicitHeight + 40
-                radius: 28
+                radius: Tokens.rounding.extraLarge
                 color: Colours.palette.m3primaryContainer
 
                 Column {

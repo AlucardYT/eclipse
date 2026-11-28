@@ -27,10 +27,21 @@ import time
 import tty
 import unicodedata
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import termpal  # noqa: E402  (cores do tema como índices da paleta do terminal)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-SCHEME = os.path.expanduser("~/.local/state/eclipse/scheme.json")
+# o mais novo entre o do Eclipse e o do ii (ii-cores-para-apps grava em caelestia/)
+_cands = [os.path.expanduser(p) for p in ("~/.local/state/caelestia/scheme.json", "~/.local/state/eclipse/scheme.json")]
+_cands = [p for p in _cands if os.path.exists(p)]
+SCHEME = max(_cands, key=os.path.getmtime) if _cands else os.path.expanduser("~/.local/state/eclipse/scheme.json")
+II_COLORS = os.path.expanduser("~/.local/state/quickshell/user/generated/colors.json")
+if not os.path.exists(SCHEME) and os.path.exists(II_COLORS):
+    SCHEME = II_COLORS  # shell ii (end-4): mesmas chaves material, em snake_case
 INFO_CFG = os.path.join(HERE, "planet-info.jsonc")
 RUNDIR = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "planet-fetch")
+# prévia da roleta de wallpapers (termcores.py preview): vale enquanto existir
+PREVIEW = os.path.join(RUNDIR, "preview.json")
 
 W, H = 38, 16            # logo em células (cada célula = 2 "pixels" verticais)
 FPS = 15
@@ -65,6 +76,27 @@ def fg(c):
     return "\x1b[38;2;%d;%d;%dm" % tuple(int(v) for v in c)
 
 
+def ix(role):
+    """Cor de um papel do tema pelo índice da paleta (muda ao vivo com o tema)."""
+    return "\x1b[38;5;%dm" % termpal.ROLES[role][0]
+
+
+class Quant:
+    """Troca RGB pela receita indexada mais próxima (quadro congelado)."""
+
+    def __init__(self, P):
+        self.rec = termpal.receitas(P.roles)
+        self.cache = {}
+
+    def __call__(self, c):
+        k = tuple(int(v) for v in c)
+        i = self.cache.get(k)
+        if i is None:
+            i = min(self.rec, key=lambda r: sum((r[1][j] - k[j]) ** 2 for j in range(3)))[0]
+            self.cache[k] = i
+        return i
+
+
 class Palette:
     DEFAULT = {
         "primary": "c7c7c7", "primaryContainer": "474747", "primaryFixed": "e2e2e2",
@@ -80,10 +112,18 @@ class Palette:
 
     def load(self):
         c = dict(self.DEFAULT)
+        self.mode = "dark"
         try:
-            self.mtime = os.stat(SCHEME).st_mtime
-            with open(SCHEME) as f:
-                c.update(json.load(f).get("colours", {}))
+            self.mtime = self.stamp()
+            src = PREVIEW if os.path.exists(PREVIEW) else SCHEME
+            with open(src) as f:
+                d = json.load(f)
+            self.mode = d.get("mode", "dark")
+            if "colours" in d:
+                c.update(d["colours"])
+            else:
+                c.update({k.split("_")[0] + "".join(w.title() for w in k.split("_")[1:]): v
+                          for k, v in d.items() if isinstance(v, str)})
         except (OSError, ValueError):
             pass
 
@@ -102,10 +142,28 @@ class Palette:
         self.faint = h("outlineVariant")
         self.error = h("error")
         self.terms = [h(f"term{i}") for i in range(8)]
+        self.c = c
+        self.roles = {r: getattr(self, r) for r in termpal.ROLES}
+
+    def osc(self):
+        """Define no terminal as entradas da paleta reservadas (termpal)."""
+        try:
+            return termpal.osc({"colours": {k: v for k, v in self.c.items() if isinstance(v, str)},
+                                "mode": self.mode})
+        except Exception:
+            return ""
+
+    @staticmethod
+    def stamp():
+        try:
+            pv = os.stat(PREVIEW).st_mtime_ns
+        except OSError:
+            pv = None
+        return (os.stat(SCHEME).st_mtime_ns, pv)
 
     def changed(self):
         try:
-            return os.stat(SCHEME).st_mtime != self.mtime
+            return self.stamp() != self.mtime
         except OSError:
             return False
 
@@ -180,7 +238,7 @@ STARS = {(_rnd.randrange(W), _rnd.randrange(H)): (_rnd.uniform(0, math.tau), _rn
 STAR_CHARS = [" ", "·", "·", "+", "*", "✦"]
 
 
-def render_logo(P, t):
+def render_logo(P, t, q=None):
     px = pixels(P, t)
     shoot = None
     cycle = t % 7.0
@@ -203,14 +261,17 @@ def render_logo(P, t):
                     b = (math.sin(t * sp + ph) + 1) / 2
                     ch = STAR_CHARS[min(len(STAR_CHARS) - 1, int(b * len(STAR_CHARS)))]
                     c = scale(P.text, 0.35 + 0.65 * b)
-                seq = "\x1b[0m" if c is None else "\x1b[0m" + fg(c)
+                seq = "\x1b[0m" if c is None else "\x1b[0m" + (fg(c) if q is None else "\x1b[38;5;%dm" % q(c))
             elif top is not None and bot is not None:
                 ch = "▀"
-                seq = "\x1b[0;38;2;%d;%d;%d;48;2;%d;%d;%dm" % tuple(int(v) for v in (*top, *bot))
+                if q is None:
+                    seq = "\x1b[0;38;2;%d;%d;%d;48;2;%d;%d;%dm" % tuple(int(v) for v in (*top, *bot))
+                else:
+                    seq = "\x1b[0;38;5;%d;48;5;%dm" % (q(top), q(bot))
             elif top is not None:
-                ch, seq = "▀", "\x1b[0m" + fg(top)
+                ch, seq = "▀", "\x1b[0m" + (fg(top) if q is None else "\x1b[38;5;%dm" % q(top))
             else:
-                ch, seq = "▄", "\x1b[0m" + fg(bot)
+                ch, seq = "▄", "\x1b[0m" + (fg(bot) if q is None else "\x1b[38;5;%dm" % q(bot))
             if seq != last:
                 out.append(seq)
                 last = seq
@@ -316,8 +377,9 @@ def fetch_info():
 
 def render_info(P, sections, iw):
     """Caixa com bordas arredondadas; `iw` = largura interna visível."""
-    B, M, T, A, F = fg(P.border), fg(P.muted), fg(P.text), fg(P.accent), fg(P.faint)
-    HB = fg(P.base)
+    # índices da paleta: o painel muda de cor junto com o tema mesmo parado
+    B, M, T, A, F = ix("border"), ix("muted"), ix("text"), ix("accent"), ix("faint")
+    HB = ix("base")
     RST = "\x1b[0m"
 
     def header(left, right, title):
@@ -349,7 +411,7 @@ def render_info(P, sections, iw):
                 n = 8
                 filled = round(frac * n)
                 pc = f"{frac * 100:.0f}%"
-                barc = fg(P.error) if frac >= 0.85 else HB
+                barc = ix("error") if frac >= 0.85 else HB
                 bar_txt = "▰" * filled + "▱" * (n - filled)
                 if room - vis_len(val) >= n + len(pc) + 3:
                     pad = room - vis_len(val) - n - len(pc) - 2
@@ -362,7 +424,7 @@ def render_info(P, sections, iw):
             body = (f" {HB}{icon}{RST}  {M}{key:<6}{RST} {A}✦{RST} {val_s}{bar}{RST}")
             pad = iw - vis_len(body)
             lines.append(f"{B}│{RST}{body}{' ' * max(0, pad)}{B}│{RST}")
-    dots = " ".join(fg(c) + "●" for c in P.terms)
+    dots = " ".join("\x1b[3%dm●" % i for i in range(len(P.terms)))
     lab = f" {dots}{B} "
     fill = iw - 1 - vis_len(lab)
     lines.append(f"{B}╰─{lab}{'─' * fill}╯{RST}")
@@ -419,9 +481,9 @@ def stop(owner):
         pass
 
 
-def compose(P, sections, iw, t, show_logo=True):
+def compose(P, sections, iw, t, show_logo=True, q=None):
     info = render_info(P, sections, iw)
-    logo = render_logo(P, t) if show_logo else []
+    logo = render_logo(P, t, q) if show_logo else []
     rows = max(len(logo), len(info))
     lo, io = (rows - len(logo)) // 2, (rows - len(info)) // 2
     out = []
@@ -434,7 +496,23 @@ def compose(P, sections, iw, t, show_logo=True):
 
 def animate(fd, owner, top, size, P, sections, iw, t0):
     """Processo em segundo plano: redesenha o bloco no lugar sem tocar no prompt."""
-    signal.signal(signal.SIGTERM, lambda *_: os._exit(0))
+    def draw(lines):
+        buf = ["\x1b7\x1b[?25l"]
+        for i, l in enumerate(lines):
+            buf.append(f"\x1b[{top + i};1H{l}\x1b[K")
+        buf.append("\x1b8\x1b[?25h")
+        os.write(fd, "".join(buf).encode())
+
+    def congelar(*_):
+        # o fish parou a animação (vai rodar um comando): último quadro só com cores
+        # indexadas, para o planeta parado seguir as trocas de tema
+        try:
+            draw(compose(P, sections, iw, time.monotonic() - t0, q=Quant(P)))
+        except Exception:
+            pass
+        os._exit(0)
+
+    signal.signal(signal.SIGTERM, congelar)
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     signal.signal(signal.SIGHUP, lambda *_: os._exit(0))
     while True:
@@ -448,13 +526,8 @@ def animate(fd, owner, top, size, P, sections, iw, t0):
             break  # terminal encolheu: posições não são mais confiáveis
         if P.changed():
             P.load()
-        lines = compose(P, sections, iw, time.monotonic() - t0)
-        buf = ["\x1b7\x1b[?25l"]
-        for i, l in enumerate(lines):
-            buf.append(f"\x1b[{top + i};1H{l}\x1b[K")
-        buf.append("\x1b8\x1b[?25h")
         try:
-            os.write(fd, "".join(buf).encode())
+            draw(compose(P, sections, iw, time.monotonic() - t0))
         except OSError:
             break
     os._exit(0)
@@ -484,8 +557,9 @@ def main():
         once = True
 
     t0 = time.monotonic()
-    lines = compose(P, sections, iw, 0.0, show_logo)
-    sys.stdout.write("\n".join(lines) + "\n")
+    lines = compose(P, sections, iw, 0.0, show_logo,
+                    q=Quant(P) if once or not sys.stdin.isatty() else None)
+    sys.stdout.write(P.osc() + "\n".join(lines) + "\n")
     sys.stdout.flush()
 
     if once or not sys.stdin.isatty():

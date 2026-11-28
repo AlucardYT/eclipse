@@ -77,6 +77,8 @@ Singleton {
             root.previewFlavour = (scheme.flavour || "").trim();
             root.previewVariant = (scheme.variant || "").trim();
             root.previewLight = scheme.mode === "light";
+            // terminais abertos acompanham a prévia da roleta (~/.config/fastfetch/termcores.py)
+            Quickshell.execDetached(["python3", Paths.home + "/.config/fastfetch/termcores.py", "preview", data]);
         }
 
         for (const [name, colour] of Object.entries(scheme.colours)) {
@@ -84,6 +86,12 @@ Singleton {
             if (colours.hasOwnProperty(propName))
                 colours[propName] = `#${colour}`;
         }
+    }
+
+    // prévia acabou (cancelou ou aplicou): terminais voltam para o tema gravado
+    onShowPreviewChanged: {
+        if (!showPreview)
+            Quickshell.execDetached(["python3", Paths.home + "/.config/fastfetch/termcores.py", "restaurar"]);
     }
 
     function setMode(mode: string): void {
@@ -103,6 +111,9 @@ Singleton {
             messages.push(rule.arg("eclipse-polkit").arg("ignore_alpha").arg(ignoreAlpha));
             messages.push(rule.arg("eclipse-desktopLyricsOverlay").arg("blur").arg(trEnabled));
             messages.push(rule.arg("eclipse-desktopLyricsOverlay").arg("ignore_alpha").arg(ignoreAlpha));
+            // widgets com "vidro do sistema" (modules/widgets/Moldura.qml): o mesmo blur dos painéis
+            messages.push(rule.arg("eclipse-widgets").arg("blur").arg(trEnabled));
+            messages.push(rule.arg("eclipse-widgets").arg("ignore_alpha").arg(ignoreAlpha));
         } else {
             rule = "keyword layerrule %2 %3, match:namespace %1";
             trEnabled = transparency.enabled ? 1 : 0;
@@ -112,6 +123,8 @@ Singleton {
             messages.push(rule.arg("eclipse-polkit").arg("ignore_alpha").arg(ignoreAlpha));
             messages.push(rule.arg("eclipse-desktopLyricsOverlay").arg("blur").arg(trEnabled));
             messages.push(rule.arg("eclipse-desktopLyricsOverlay").arg("ignore_alpha").arg(ignoreAlpha));
+            messages.push(rule.arg("eclipse-widgets").arg("blur").arg(trEnabled));
+            messages.push(rule.arg("eclipse-widgets").arg("ignore_alpha").arg(ignoreAlpha));
         }
         Hypr.extras.batchMessage(messages);
     }

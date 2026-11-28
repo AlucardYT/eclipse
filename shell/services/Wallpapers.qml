@@ -485,7 +485,8 @@ Searcher {
 
         property string currentProcessingPath: ""
 
-        command: ["eclipse", "wallpaper", "-p", currentProcessingPath, ...root.smartArg]
+        // project.json do Wallpaper Engine: as cores saem da imagem de prévia dele
+        command: ["eclipse", "wallpaper", "-p", currentProcessingPath.endsWith("project.json") ? root.getThumbnailPath(currentProcessingPath) : currentProcessingPath, ...root.smartArg]
 
         function startFor(path) {
             if (!path) return;

@@ -33,11 +33,13 @@
     ".local/bin/eclipse-central",
     ".local/share/applications/eclipse-central.desktop",
     ".local/bin/eclipse-we-nativo",
-    ".local/share/eclipse/we-nativo"
+    ".local/share/eclipse/we-nativo",
+    ".local/bin/eclipse-shell-servico",
+    ".config/systemd/user/eclipse-shell.service"
   ],
   "etc": [],
   "shell": [],
-  "extra": "clona AlucardYT/eclipse em ~/.config/quickshell/eclipse (branches main + upstream)",
+  "extra": "clona AlucardYT/eclipse em ~/.config/quickshell/eclipse (branches main + upstream); o shell roda pelo eclipse-shell.service (volta sozinho se cair)",
   "preservar": [
     ".config/eclipse/shell.json",
     ".config/eclipse/i18n.json",

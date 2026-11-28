@@ -16,7 +16,7 @@ import qs.modules.bar.popouts as BarPopouts
 import "../../background"
 import qs.i18n
 
-StyledRect {
+Surface {
     id: root
 
     required property ScreenState screenState
@@ -53,7 +53,8 @@ StyledRect {
     implicitHeight: layout.implicitHeight + (embedded ? 0 : Tokens.padding.extraLargeIncreased)
 
     radius: Tokens.rounding.large
-    color: embedded ? "transparent" : Colours.tPalette.m3surfaceContainer
+    color: embedded ? "transparent" : levelColour(level)
+    rim: !embedded && Sunrice.rims
 
     // Os botões são criados junto com o painel e o ButtonRow só os distribui alguns quadros depois:
     // nesse meio-tempo apareciam empilhados por cima do título. O cartão só aparece já arrumado.
@@ -172,10 +173,11 @@ StyledRect {
                 }
                 DelegateChoice {
                     roleValue: "gameMode"
+                    // o modo jogo virou bloco na gaveta: aqui o atalho é a luz noturna (hyprsunset)
                     delegate: Toggle {
-                        icon: "gamepad"
-                        checked: GameMode.enabled
-                        onClicked: GameMode.enabled = !GameMode.enabled
+                        icon: "bedtime"
+                        checked: HyprSunset.active
+                        onClicked: HyprSunset.toggle(HyprSunset.temperature)
                     }
                 }
                 DelegateChoice {

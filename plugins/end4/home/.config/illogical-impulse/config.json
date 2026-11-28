@@ -83,7 +83,7 @@
         "wallpaperPath": "",
         "widgets": {
             "clock": {
-                "anchor": "left",
+                "anchor": "right",
                 "cookie": {
                     "aiStyling": false,
                     "constantlyRotate": true,
@@ -145,10 +145,10 @@
                     "text": "Calista 14/02"
                 },
                 "showOnlyWhenLocked": false,
-                "style": "digital",
+                "style": "cookie",
                 "styleLocked": "cookie",
-                "x": 192,
-                "y": 142
+                "x": 1245,
+                "y": 225
             },
             "weather": {
                 "anchor": "topRight",

@@ -16,6 +16,8 @@ ConnectedRect {
     property var values: []
     property var labels: []
     property var current
+    // valores que a tela não suporta: aparecem apagados e não clicam
+    property var disabledValues: []
     signal picked(var value)
 
     Layout.fillWidth: true
@@ -64,13 +66,16 @@ ConnectedRect {
                     required property string modelData
                     required property int index
                     readonly property bool selected: root.values[index] === root.current
+                    readonly property bool off: root.disabledValues.includes(root.values[index])
 
                     implicitWidth: chipText.implicitWidth + Tokens.padding.large * 2
                     implicitHeight: chipText.implicitHeight + Tokens.padding.small * 2
                     radius: selected ? Tokens.rounding.medium : implicitHeight / 2
                     color: selected ? Colours.palette.m3secondary : Colours.palette.m3secondaryContainer
+                    opacity: off && !selected ? 0.38 : 1
 
                     StateLayer {
+                        enabled: !chip.off
                         radius: chip.radius
                         color: chip.selected ? Colours.palette.m3onSecondary : Colours.palette.m3onSecondaryContainer
                         onClicked: root.picked(root.values[chip.index])

@@ -6,7 +6,8 @@ QtObject {
     property ShellScreen screen
     property bool isWindow
     property bool animatingContainer
-    property int currentPageIdx
+    // começa no Início (pages/HomePage.qml, índice 16)
+    property int currentPageIdx: 16
     property list<int> subPageIdxStack
     property bool searchOpen
     property string searchText

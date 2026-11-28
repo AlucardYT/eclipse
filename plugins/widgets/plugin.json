@@ -1,0 +1,14 @@
+{
+  "nome": "Widgets da área de trabalho",
+  "descricao": "Os widgets do ii (relógios, clima, mídia, calendário, recursos, tarefas…) na área de trabalho, com galeria para adicionar e modo de edição (Super+Shift+W)",
+  "tipo": "shell",
+  "padrao": true,
+  "obrigatorio": false,
+  "deps": ["base"],
+  "pacotes": [],
+  "servicos": [],
+  "home": [],
+  "etc": [],
+  "shell": ["widgets"],
+  "extra": "as posições ficam em ~/.config/eclipse/widgets.json e as opções dos widgets em ~/.config/eclipse/widgets-ii.json"
+}

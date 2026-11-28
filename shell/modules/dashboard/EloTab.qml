@@ -414,22 +414,28 @@ Item {
             radius: Tokens.rounding.large
             color: Colours.tPalette.m3surfaceContainer
 
-            RowLayout {
+            GridLayout {
                 id: emptyRow
+
+                // Estreito (painel do assistente): ilustração em cima, texto embaixo
+                readonly property bool narrow: width < 480
 
                 anchors.fill: parent
                 anchors.margins: Tokens.padding.extraLarge
-                spacing: Tokens.spacing.extraLarge
+                columns: narrow ? 1 : 2
+                rowSpacing: Tokens.spacing.large
+                columnSpacing: Tokens.spacing.extraLarge
 
                 // Celular apagado com ondas procurando o PC
                 Item {
+                    Layout.alignment: Qt.AlignHCenter
                     implicitWidth: 120
                     implicitHeight: 150
 
                     Repeater {
                         model: root.view === "empty" ? 3 : 0
 
-                        delegate: Rectangle {
+                        delegate: StyledRect {
                             id: wave
 
                             required property int index
@@ -479,27 +485,21 @@ Item {
                         }
                     }
 
-                    Rectangle {
+                    Surface {
                         anchors.centerIn: parent
                         width: 62
                         height: 118
-                        radius: 16
-                        gradient: Gradient {
-                            GradientStop {
-                                position: 0
-                                color: "#3a3f4a"
-                            }
-                            GradientStop {
-                                position: 1
-                                color: "#15171c"
-                            }
-                        }
+                        radius: Tokens.rounding.large
+                        level: Surface.Highest
+                        layered: false
 
-                        Rectangle {
+                        Surface {
                             anchors.fill: parent
-                            anchors.margins: 4
-                            radius: 12
-                            color: "#0b0c0e"
+                            anchors.margins: Tokens.padding.extraSmall
+                            radius: Tokens.rounding.medium
+                            level: Surface.Lowest
+                            layered: false
+                            rim: false
 
                             MaterialIcon {
                                 anchors.centerIn: parent
@@ -532,6 +532,7 @@ Item {
 
                     // Passos
                     ColumnLayout {
+                        Layout.fillWidth: true
                         Layout.topMargin: Tokens.spacing.small
                         visible: root.view === "empty"
                         spacing: Tokens.spacing.small
@@ -545,9 +546,11 @@ Item {
                                 required property string modelData
                                 required property int index
 
+                                Layout.fillWidth: true
                                 spacing: Tokens.spacing.medium
 
                                 StyledRect {
+                                    Layout.alignment: Qt.AlignTop
                                     implicitWidth: 24
                                     implicitHeight: 24
                                     radius: Tokens.rounding.full
@@ -562,8 +565,10 @@ Item {
                                 }
 
                                 StyledText {
+                                    Layout.fillWidth: true
                                     text: step.modelData
                                     font: Tokens.font.body.medium
+                                    wrapMode: Text.Wrap
                                 }
                             }
                         }
@@ -996,6 +1001,9 @@ Item {
 
             StyledText {
                 anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.min(implicitWidth, qa.width - Tokens.padding.small * 2)
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
                 text: qa.text
                 font: Tokens.font.label.medium
                 color: qa.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSecondaryContainer
@@ -1070,6 +1078,9 @@ Item {
 
             StyledText {
                 anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.min(implicitWidth, card.width - Tokens.padding.small * 2)
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
                 text: card.text
                 font: Tokens.font.label.large
                 color: Colours.palette.m3onSecondaryContainer

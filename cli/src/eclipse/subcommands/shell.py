@@ -58,7 +58,22 @@ class Command:
     def shell(self, *args: str) -> str:
         return subprocess.check_output(["qs", "-c", "eclipse", *args], text=True)
 
+    SERVICO = "eclipse-shell.service"
+
+    def usa_servico(self) -> bool:
+        """Com o eclipse-shell.service instalado, o shell em segundo plano roda sob o
+        systemd (volta sozinho se cair). ECLIPSE_SHELL_SEM_SERVICO=1 desliga."""
+        if os.environ.get("ECLIPSE_SHELL_SEM_SERVICO") == "1":
+            return False
+        unidade = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "systemd/user" / self.SERVICO
+        return unidade.exists()
+
     def start_shell(self) -> None:
+        if (self.args.daemon or self.args.restart) and not self.args.log_rules and self.usa_servico():
+            subprocess.run(["systemctl", "--user", "reset-failed", self.SERVICO], check=False, stderr=subprocess.DEVNULL)
+            subprocess.run(["systemctl", "--user", "start", self.SERVICO], check=False)
+            return
+
         args = ["qs", "-c", "eclipse", "-n"]
         if self.args.log_rules:
             args.extend(["--log-rules", self.args.log_rules])
@@ -102,6 +117,10 @@ class Command:
         return False
 
     def stop_instances(self) -> None:
+        # Parar pelo systemd primeiro: senão ele vê a saída e (se for forçada) sobe de novo
+        if self.usa_servico():
+            subprocess.run(["systemctl", "--user", "stop", self.SERVICO], check=False, stderr=subprocess.DEVNULL)
+
         pids = self.instance_pids()
         if not pids:
             return
