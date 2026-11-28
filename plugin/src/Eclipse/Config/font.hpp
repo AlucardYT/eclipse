@@ -74,6 +74,9 @@ protected:
     static QFont buildFont(const settings::ObjectNode* cfg, const QString& fallbackFamily, qreal scale);
 
     settings::ObjectNode* m_cfg = nullptr;
+    // Guardadas pra desconectar direto: disconnect(sender, nullptr, this, nullptr)
+    // varre todas as conexões do nó (milhares, um Tokens por item) a cada bind.
+    QList<QMetaObject::Connection> m_cfgConns;
     qreal m_scale = 1;
     QFont m_large;
     QFont m_medium;
@@ -117,6 +120,7 @@ protected:
 
 private:
     QFont m_extraLarge;
+    QMetaObject::Connection m_extraLargeConn;
     IconFontBuilders* m_builders;
 };
 
@@ -158,6 +162,7 @@ private:
     void rebuildScale();
 
     AppearanceFont* m_font = nullptr;
+    QList<QMetaObject::Connection> m_fontConns;
     AppearanceTokens* m_tokens = nullptr;
     FontStyle* m_headline;
     FontStyle* m_title;

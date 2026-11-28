@@ -58,20 +58,19 @@ void FontStyleBase::bind(settings::ObjectNode* cfg) {
     if (m_cfg == cfg)
         return;
 
-    if (m_cfg) {
-        disconnect(m_cfg, nullptr, this, nullptr);
-        disconnect(style(m_cfg, u"large"_s), nullptr, this, nullptr);
-        disconnect(style(m_cfg, u"medium"_s), nullptr, this, nullptr);
-        disconnect(style(m_cfg, u"small"_s), nullptr, this, nullptr);
-    }
+    for (const auto& c : std::as_const(m_cfgConns))
+        disconnect(c);
+    m_cfgConns.clear();
 
     m_cfg = cfg;
 
     if (cfg) {
-        connect(cfg, &settings::Node::optionChanged, this, &FontStyleBase::rebuild);
-        connect(style(cfg, u"large"_s), &settings::Node::optionChanged, this, &FontStyleBase::rebuild);
-        connect(style(cfg, u"medium"_s), &settings::Node::optionChanged, this, &FontStyleBase::rebuild);
-        connect(style(cfg, u"small"_s), &settings::Node::optionChanged, this, &FontStyleBase::rebuild);
+        m_cfgConns = {
+            connect(cfg, &settings::Node::optionChanged, this, &FontStyleBase::rebuild),
+            connect(style(cfg, u"large"_s), &settings::Node::optionChanged, this, &FontStyleBase::rebuild),
+            connect(style(cfg, u"medium"_s), &settings::Node::optionChanged, this, &FontStyleBase::rebuild),
+            connect(style(cfg, u"small"_s), &settings::Node::optionChanged, this, &FontStyleBase::rebuild),
+        };
     }
 
     rebuild();
@@ -122,13 +121,15 @@ void IconFontStyle::bind(settings::ObjectNode* cfg) {
     if (m_cfg == cfg)
         return;
 
-    if (m_cfg)
-        disconnect(style(m_cfg, u"extraLarge"_s), nullptr, this, nullptr);
+    if (m_extraLargeConn)
+        disconnect(m_extraLargeConn);
+    m_extraLargeConn = {};
 
     FontStyleBase::bind(cfg);
 
     if (cfg)
-        connect(style(cfg, u"extraLarge"_s), &settings::Node::optionChanged, this, &IconFontStyle::rebuild);
+        m_extraLargeConn =
+            connect(style(cfg, u"extraLarge"_s), &settings::Node::optionChanged, this, &IconFontStyle::rebuild);
 }
 
 QFont IconFontStyle::extraLarge() const {
@@ -225,8 +226,9 @@ void FontTokens::bindFont(AppearanceFont* font) {
     if (m_font == font)
         return;
 
-    if (m_font)
-        disconnect(m_font, nullptr, this, nullptr);
+    for (const auto& c : std::as_const(m_fontConns))
+        disconnect(c);
+    m_fontConns.clear();
 
     m_font = font;
 
@@ -239,9 +241,11 @@ void FontTokens::bindFont(AppearanceFont* font) {
         m_mono->bind(font->mono());
         m_icon->bind(font->icon());
 
-        connect(font, &AppearanceFont::clockChanged, this, &FontTokens::rebuildClock);
-        connect(font, &AppearanceFont::scaleChanged, this, &FontTokens::rebuildScale);
-        connect(font, &AppearanceFont::workspacesChanged, this, &FontTokens::workspacesChanged);
+        m_fontConns = {
+            connect(font, &AppearanceFont::clockChanged, this, &FontTokens::rebuildClock),
+            connect(font, &AppearanceFont::scaleChanged, this, &FontTokens::rebuildScale),
+            connect(font, &AppearanceFont::workspacesChanged, this, &FontTokens::workspacesChanged),
+        };
     } else {
         rebuildScale();
         m_headline->bind(nullptr);
