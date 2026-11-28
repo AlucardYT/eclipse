@@ -170,14 +170,27 @@ Item {
 
                         sourceComponent: modelData.component
 
+                        // Todas as abas ficam montadas (criadas em segundo plano quando a
+                        // shell inicia). Antes cada troca destruía e recriava as abas no
+                        // caminho, travando o painel. Fora da vista a aba fica invisível,
+                        // então timers/animações dela param.
+                        active: true
+                        asynchronous: true
 
-                        Component.onCompleted: active = Qt.binding(() => {
+                        readonly property bool emVista: {
                             if (index === view.currentIndex)
                                 return true;
                             const vx = Math.floor(view.visibleArea.xPosition * view.contentWidth);
                             const vex = Math.floor(vx + view.visibleArea.widthRatio * view.contentWidth);
                             return (vx >= x && vx <= x + implicitWidth) || (vex >= x && vex <= x + implicitWidth);
-                        })
+                        }
+
+                        Binding {
+                            target: paneLoader.item
+                            property: "visible"
+                            value: paneLoader.emVista
+                            when: paneLoader.item !== null
+                        }
                     }
                 }
             }
