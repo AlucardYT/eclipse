@@ -20,7 +20,11 @@ Item {
     property bool contextMenuOpen: false
     property real contextMenuHeight: 0
 
+    property bool loadedOnce: false
+
     onShouldBeActiveChanged: {
+        if (shouldBeActive)
+            loadedOnce = true;
         if (shouldBeActive)
             implicitHeight = Qt.binding(() => content.implicitHeight);
         else
@@ -44,7 +48,7 @@ Item {
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
 
-        active: root.shouldBeActive || root.visible
+        active: root.shouldBeActive || root.visible || root.loadedOnce
 
         sourceComponent: Content {
             screenState: root.screenState

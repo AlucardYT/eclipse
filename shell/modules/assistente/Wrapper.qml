@@ -37,6 +37,9 @@ Item {
 
     // a IA continua respondendo com o painel fechado
     property bool isStreaming: false
+    property bool loadedOnce: false
+
+    onShouldBeActiveChanged: if (shouldBeActive) loadedOnce = true
 
     Loader {
         id: content
@@ -44,7 +47,7 @@ Item {
         anchors.fill: parent
         anchors.margins: Tokens.padding.medium
 
-        active: root.shouldBeActive || root.visible || root.isStreaming
+        active: root.shouldBeActive || root.visible || root.isStreaming || root.loadedOnce
 
         sourceComponent: Content {
             screenState: root.screenState

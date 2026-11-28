@@ -24,7 +24,11 @@ Item {
 
     property real offsetScale: shouldBeActive ? 0 : 1
 
+    property bool loadedOnce: false
+
     onShouldBeActiveChanged: {
+        if (shouldBeActive)
+            loadedOnce = true;
         if (shouldBeActive)
             implicitHeight = Qt.binding(() => content.implicitHeight);
         else
@@ -51,7 +55,7 @@ Item {
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
 
-        active: root.shouldBeActive || root.visible
+        active: root.shouldBeActive || root.visible || root.loadedOnce
 
         sourceComponent: Content {
             screenState: root.screenState

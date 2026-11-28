@@ -192,44 +192,44 @@ Item {
             Page {
                 tabId: "ai"
 
-                AiAssistant {
-                    id: ai
-
-                    anchors.fill: parent
-                    onIsStreamingChanged: root.aiStreaming = isStreaming
+                body: Component {
+                    AiAssistant {
+                        onIsStreamingChanged: root.aiStreaming = isStreaming
+                    }
                 }
             }
 
             Page {
                 tabId: "tradutor"
+                bodyMargins: Tokens.padding.medium
 
-                Tradutor {
-                    anchors.fill: parent
-                    anchors.margins: Tokens.padding.medium
+                body: Component {
+                    Tradutor {}
                 }
             }
 
             Page {
                 tabId: "midia"
 
-                Midia {
-                    anchors.fill: parent
+                body: Component {
+                    Midia {}
                 }
             }
 
             Page {
                 tabId: "telefone"
+                bodyMargins: Tokens.padding.medium
 
-                StyledFlickable {
-                    anchors.fill: parent
-                    anchors.margins: Tokens.padding.medium
-                    contentHeight: elo.implicitHeight
-                    clip: true
+                body: Component {
+                    StyledFlickable {
+                        contentHeight: elo.implicitHeight
+                        clip: true
 
-                    Dashboard.EloTab {
-                        id: elo
+                        Dashboard.EloTab {
+                            id: elo
 
-                        width: parent.width
+                            width: parent.width
+                        }
                     }
                 }
             }
@@ -241,6 +241,9 @@ Item {
         id: page
 
         required property string tabId
+        required property Component body
+        property real bodyMargins: 0
+        property bool loaded: current
         readonly property int myIndex: root.tabs.findIndex(t => t.id === tabId)
         readonly property bool current: root.activeTab === tabId
 
@@ -251,6 +254,15 @@ Item {
         x: current ? 0 : (myIndex < root.activeIndex ? -width : width)
         opacity: current ? 1 : 0
         visible: myIndex >= 0 && opacity > 0
+
+        onCurrentChanged: if (current) loaded = true
+
+        Loader {
+            anchors.fill: parent
+            anchors.margins: page.bodyMargins
+            active: page.loaded && page.myIndex >= 0
+            sourceComponent: page.body
+        }
 
         Behavior on x {
             Anim {
