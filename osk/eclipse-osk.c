@@ -35,13 +35,11 @@ static struct zwp_virtual_keyboard_v1 *vk;
 static struct xkb_keymap *keymap;
 
 static uint32_t serial;
-static bool im_unavailable;
 
 static bool active, pending_active;
 static uint32_t purpose, hint, pending_purpose, pending_hint;
 static char *surrounding, *pending_surrounding;
 static uint32_t cursor_pos, pending_cursor;
-static bool surrounding_changed;
 static bool emitted_active;
 static uint32_t emitted_purpose = UINT32_MAX, emitted_hint = UINT32_MAX;
 
@@ -164,12 +162,10 @@ static void im_done(void *data, struct zwp_input_method_v2 *m) {
         emit_active();
     if (active && (text_changed || !was_active))
         emit_text();
-    surrounding_changed = false;
 }
 
 static void im_unavailable_ev(void *data, struct zwp_input_method_v2 *m) {
     (void)data; (void)m;
-    im_unavailable = true;
     active = false;
     emit_error("another input method (fcitx/ibus?) is active: text fields won't be detected");
 }

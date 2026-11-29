@@ -6,7 +6,6 @@ import Quickshell.Wayland
 import Eclipse.Config
 import qs.components
 import qs.components.containers
-import qs.services
 
 Scope {
     id: scope
