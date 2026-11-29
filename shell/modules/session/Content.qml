@@ -26,11 +26,17 @@ Column {
 
         SessionButton {
             id: topBtn
+
             required property var modelData
             required property int index
 
             icon: modelData.icon
             command: modelData.command
+
+            KeyNavigation.up: index > 0 ? topButtonsRepeater.itemAt(index - 1) : null
+            KeyNavigation.down: index < topButtonsRepeater.count - 1
+                ? topButtonsRepeater.itemAt(index + 1)
+                : (bottomButtonsRepeater.count > 0 ? bottomButtonsRepeater.itemAt(0) : null)
 
             Component.onCompleted: {
                 if (index === 0)
@@ -38,6 +44,8 @@ Column {
             }
 
             Connections {
+                target: root.screenState
+
                 function onLauncherChanged(): void {
                     if (index === 0 && !root.screenState.launcher)
                         topBtn.forceActiveFocus();
@@ -47,14 +55,7 @@ Column {
                     if (index === 0 && root.screenState.session)
                         topBtn.forceActiveFocus();
                 }
-
-                target: root.screenState
             }
-
-            KeyNavigation.up: index > 0 ? topButtonsRepeater.itemAt(index - 1) : null
-            KeyNavigation.down: index < topButtonsRepeater.count - 1
-                ? topButtonsRepeater.itemAt(index + 1)
-                : (bottomButtonsRepeater.count > 0 ? bottomButtonsRepeater.itemAt(0) : null)
         }
     }
 
@@ -97,19 +98,6 @@ Column {
 
         required property list<string> command
 
-        function exec(): void {
-            if (!SessionManager.exec(command)) {
-                if (command.length > 0) {
-                    let hasShellOp = command.some(arg => arg.includes(" ") || arg === "&&" || arg === "||" || arg === ";" || arg === "|" || arg === ">" || arg === "<");
-                    if (hasShellOp || command.length === 1) {
-                        Quickshell.execDetached(["sh", "-c", command.join(" ")]);
-                    } else {
-                        Quickshell.execDetached(command);
-                    }
-                }
-            }
-        }
-
         implicitWidth: Tokens.sizes.session.button
         implicitHeight: Tokens.sizes.session.button
 
@@ -117,6 +105,7 @@ Column {
         inactiveOnColour: activeFocus ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
         radius: pressed ? Tokens.rounding.medium : activeFocus ? Tokens.rounding.extraLarge : Tokens.rounding.largeIncreased
         font: Tokens.font.icon.builders.large.scale(1.3).build()
+
         onClicked: exec()
 
         Keys.onEnterPressed: exec()
@@ -141,6 +130,19 @@ Column {
                 if (KeyNavigation.up) {
                     KeyNavigation.up.focus = true;
                     event.accepted = true;
+                }
+            }
+        }
+
+        function exec(): void {
+            if (!SessionManager.exec(command)) {
+                if (command.length > 0) {
+                    let hasShellOp = command.some(arg => arg.includes(" ") || arg === "&&" || arg === "||" || arg === ";" || arg === "|" || arg === ">" || arg === "<");
+                    if (hasShellOp || command.length === 1) {
+                        Quickshell.execDetached(["sh", "-c", command.join(" ")]);
+                    } else {
+                        Quickshell.execDetached(command);
+                    }
                 }
             }
         }
