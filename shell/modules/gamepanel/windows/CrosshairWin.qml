@@ -6,13 +6,13 @@ import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
-import qs.modules.painel
+import qs.modules.gamepanel
 import qs.i18n
 
 ColumnLayout {
     id: root
 
-    readonly property var m: PainelConfig.mira ?? {}
+    readonly property var m: GamePanelConfig.mira ?? {}
     readonly property var styles: [
         { id: "cruz", label: Tr.tr("Cross") },
         { id: "cruzponto", label: Tr.tr("Cross + dot") },
@@ -48,8 +48,8 @@ ColumnLayout {
                 spacing: Tokens.spacing.small
 
                 StyledSwitch {
-                    checked: PainelConfig.button("mira")
-                    onToggled: PainelConfig.setButton("mira", checked)
+                    checked: GamePanelConfig.button("mira")
+                    onToggled: GamePanelConfig.setButton("mira", checked)
                 }
 
                 StyledText {
@@ -61,7 +61,7 @@ ColumnLayout {
     }
 
     Expander {
-        expanded: Painel.open && !!PainelConfig.win("mira").expanded
+        expanded: GamePanel.open && !!GamePanelConfig.win("mira").expanded
 
         Flow {
             Layout.fillWidth: true
@@ -79,7 +79,7 @@ ColumnLayout {
                     type: IconTextButton.Tonal
                     isToggle: true
                     checked: root.m.style === modelData.id
-                    onClicked: PainelConfig.setMira({ style: modelData.id })
+                    onClicked: GamePanelConfig.setMira({ style: modelData.id })
                 }
             }
         }
@@ -105,7 +105,7 @@ ColumnLayout {
                     StateLayer {
                         radius: sw.radius
                         color: Colours.on(sw.modelData)
-                        onClicked: PainelConfig.setMira({ color: sw.modelData })
+                        onClicked: GamePanelConfig.setMira({ color: sw.modelData })
                     }
                 }
             }
@@ -113,7 +113,7 @@ ColumnLayout {
             StyledSwitch {
                 Layout.leftMargin: Tokens.spacing.medium
                 checked: root.m.outline !== false
-                onToggled: PainelConfig.setMira({ outline: checked })
+                onToggled: GamePanelConfig.setMira({ outline: checked })
             }
 
             StyledText {
@@ -171,7 +171,7 @@ ColumnLayout {
             to: ms.to
             stepSize: 1
             value: root.m[ms.key] ?? ms.from
-            onInteraction: v => PainelConfig.setMira({ [ms.key]: Math.round(ms.from + v * (ms.to - ms.from)) })
+            onInteraction: v => GamePanelConfig.setMira({ [ms.key]: Math.round(ms.from + v * (ms.to - ms.from)) })
         }
 
         StyledText {

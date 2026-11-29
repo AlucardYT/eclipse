@@ -6,7 +6,7 @@ import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
-import qs.modules.painel
+import qs.modules.gamepanel
 import qs.i18n
 
 ColumnLayout {
@@ -130,7 +130,7 @@ ColumnLayout {
         icon: "tune"
         text: Tr.tr("Edit the MangoHud HUD (FPS)")
         type: IconTextButton.Tonal
-        onClicked: PainelConfig.setWin("mangohud", { open: true })
+        onClicked: GamePanelConfig.setWin("mangohud", { open: true })
     }
 
     component Stat: StyledRect {

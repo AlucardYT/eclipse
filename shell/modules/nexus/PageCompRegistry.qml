@@ -286,7 +286,7 @@ QtObject {
         Component {
             StackPage {
                 Component {
-                    PainelPage {}
+                    GamePanelPage {}
                 }
             }
         },

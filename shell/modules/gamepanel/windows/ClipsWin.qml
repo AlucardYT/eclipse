@@ -8,7 +8,7 @@ import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
-import qs.modules.painel
+import qs.modules.gamepanel
 import qs.i18n
 
 ColumnLayout {
@@ -36,7 +36,7 @@ ColumnLayout {
             }
 
             StyledText {
-                text: Vice.running ? Tr.tr("%1 clips · shortcut %2").arg(Vice.clips).arg(Vice.clipKey || "F8") : PainelConfig.autoClips ? Tr.tr("Starts by itself when a game opens") : Tr.tr("Turn on to keep the last seconds")
+                text: Vice.running ? Tr.tr("%1 clips · shortcut %2").arg(Vice.clips).arg(Vice.clipKey || "F8") : GamePanelConfig.autoClips ? Tr.tr("Starts by itself when a game opens") : Tr.tr("Turn on to keep the last seconds")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.label.medium
             }

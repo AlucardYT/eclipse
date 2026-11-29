@@ -23,7 +23,7 @@ import "modules/polkit"
 import qs.modules.emojikb
 import qs.modules.cheatsheet
 import qs.modules.end4 as End4
-import qs.modules.painel as PainelMod
+import qs.modules.gamepanel as PainelMod
 import qs.modules.osk as OskMod
 import qs.modules.avisos as AvisosMod
 import qs.modules.widgets as WidgetsMod
@@ -68,7 +68,7 @@ ShellRoot {
     }
     LazyLoader {
         active: Plugins.ativo("painel")
-        PainelMod.PainelRoot {}
+        PainelMod.GamePanelRoot {}
     }
     LazyLoader {
         active: Plugins.ativo("osk")
@@ -107,7 +107,7 @@ ShellRoot {
     property var _cheatsheetInit: Plugins.ativo("cheatsheet") ? Cheatsheet : null
     property var _oskInit: Plugins.ativo("osk") ? OskMod.Osk : null
     property var _avisosInit: Plugins.ativo("avisos") ? AvisosMod.Avisos : null
-    property var _painelInit: Plugins.ativo("painel") ? PainelMod.Painel : null
+    property var _painelInit: Plugins.ativo("painel") ? PainelMod.GamePanel : null
     property var _widgetsInit: Plugins.ativo("widgets") ? Widgets : null
     property var _editorInit: Editor
     property var _menuInit: MenuDesktop

@@ -5,7 +5,7 @@ import Quickshell
 import Eclipse.Config
 import qs.components
 import qs.services
-import qs.modules.painel
+import qs.modules.gamepanel
 import qs.modules.avisos as AvisosMod
 
 Item {
@@ -22,7 +22,7 @@ Item {
 
     function pop(): void {
         const p = Players.active;
-        if (!armed || !PainelConfig.button("musicaTopo") || !p?.trackTitle)
+        if (!armed || !GamePanelConfig.button("musicaTopo") || !p?.trackTitle)
             return;
         track = { title: p.trackTitle, artist: p.trackArtist ?? "", art: Players.getArtUrl(p), icon: "" };
         hideTimer.interval = 4500;

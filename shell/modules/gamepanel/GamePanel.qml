@@ -46,7 +46,7 @@ Singleton {
         mangohud: { title: Tr.tr("MangoHud overlay"), icon: "tune", fx: 0.3, fy: 0.12 }
     })
 
-    readonly property var gameRegexes: (PainelConfig.games ?? []).map(r => {
+    readonly property var gameRegexes: (GamePanelConfig.games ?? []).map(r => {
         try {
             return new RegExp(r);
         } catch (e) {
@@ -128,11 +128,11 @@ Singleton {
 
     function applyGameState(running: bool): void {
         if (running) {
-            if (PainelConfig.autoDnd && !Notifs.dnd) {
+            if (GamePanelConfig.autoDnd && !Notifs.dnd) {
                 Notifs.dnd = true;
                 dndByGame = true;
             }
-            if (PainelConfig.autoClips && !clipsByGame) {
+            if (GamePanelConfig.autoClips && !clipsByGame) {
                 wantClips = true;
                 Vice.refresh();
             }
@@ -144,7 +144,7 @@ Singleton {
             }
             if (clipsByGame) {
                 clipsByGame = false;
-                if (PainelConfig.stopClipsOnExit)
+                if (GamePanelConfig.stopClipsOnExit)
                     Vice.stop();
             }
         }
@@ -179,7 +179,7 @@ Singleton {
     }
 
     function show(): void {
-        if (open || !PainelConfig.enabled)
+        if (open || !GamePanelConfig.enabled)
             return;
         targetTop = Hypr.activeToplevel;
         if (!targetTop?.lastIpcObject?.pid)
@@ -198,7 +198,7 @@ Singleton {
     }
 
     function guide(): void {
-        if (!PainelConfig.guideButton)
+        if (!GamePanelConfig.guideButton)
             return;
         const now = Date.now();
         if (now - lastGuide < 300)
@@ -208,11 +208,11 @@ Singleton {
     }
 
     function winOpen(id: string): bool {
-        return !!PainelConfig.win(id).open;
+        return !!GamePanelConfig.win(id).open;
     }
 
     function toggleWin(id: string): void {
-        PainelConfig.setWin(id, { open: !winOpen(id) });
+        GamePanelConfig.setWin(id, { open: !winOpen(id) });
     }
 
     function tileOn(id: string): bool {
@@ -222,7 +222,7 @@ Singleton {
             return Notifs.dnd;
         if (windowDefs[id])
             return winOpen(id);
-        return PainelConfig.button(id);
+        return GamePanelConfig.button(id);
     }
 
     function toggleTile(id: string): void {
@@ -233,7 +233,7 @@ Singleton {
         else if (windowDefs[id])
             toggleWin(id);
         else
-            PainelConfig.setButton(id, !PainelConfig.button(id));
+            GamePanelConfig.setButton(id, !GamePanelConfig.button(id));
     }
 
     function killTarget(): void {
@@ -280,7 +280,7 @@ Singleton {
         }
 
         function status(): string {
-            return JSON.stringify({ open: root.open, target: root.target, pinned: PainelConfig.pinnedIds });
+            return JSON.stringify({ open: root.open, target: root.target, pinned: GamePanelConfig.pinnedIds });
         }
 
         function get(key: string): string {
@@ -288,10 +288,10 @@ Singleton {
             if (!key) {
                 const all = {};
                 for (const k of keys)
-                    all[k] = PainelConfig[k];
+                    all[k] = GamePanelConfig[k];
                 return JSON.stringify(all);
             }
-            return keys.includes(key) ? JSON.stringify(PainelConfig[key]) : "erro: chave desconhecida";
+            return keys.includes(key) ? JSON.stringify(GamePanelConfig[key]) : "erro: chave desconhecida";
         }
 
         function set(key: string, value: string): string {
@@ -304,7 +304,7 @@ Singleton {
             } catch (e) {
                 v = value;
             }
-            PainelConfig[key] = v;
+            GamePanelConfig[key] = v;
             return "ok";
         }
 
@@ -314,16 +314,16 @@ Singleton {
             if (action === "toggle")
                 root.toggleWin(id);
             else if (action === "open" || action === "close")
-                PainelConfig.setWin(id, { open: action === "open" });
+                GamePanelConfig.setWin(id, { open: action === "open" });
             else if (action === "pin" || action === "unpin")
-                PainelConfig.setWin(id, { pinned: action === "pin" });
+                GamePanelConfig.setWin(id, { pinned: action === "pin" });
             else
                 return "erro: ação desconhecida";
             return "ok";
         }
 
         function resetPositions(): void {
-            PainelConfig.resetPositions();
+            GamePanelConfig.resetPositions();
         }
     }
 }

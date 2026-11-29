@@ -42,16 +42,16 @@ Card {
 
             StyledText {
                 Layout.maximumWidth: 280
-                text: Painel.target ? (Painel.target.title || Painel.target.cls) : Tr.tr("No focused window")
+                text: GamePanel.target ? (GamePanel.target.title || GamePanel.target.cls) : Tr.tr("No focused window")
                 font: Tokens.font.body.medium
                 elide: Text.ElideRight
             }
 
             StyledText {
                 Layout.maximumWidth: 280
-                text: Painel.target ? `${Painel.target.cls} · PID ${Painel.target.pid}` : Tr.tr("Current game")
+                text: GamePanel.target ? `${GamePanel.target.cls} · PID ${GamePanel.target.pid}` : Tr.tr("Current game")
                 color: Colours.palette.m3onSurfaceVariant
-                font: Painel.target ? Tokens.font.mono.small : Tokens.font.label.small
+                font: GamePanel.target ? Tokens.font.mono.small : Tokens.font.label.small
                 elide: Text.ElideRight
             }
         }
@@ -79,13 +79,13 @@ Card {
             icon: "close"
             text: Tr.tr("Close")
             type: IconTextButton.Tonal
-            onClicked: Painel.hide()
+            onClicked: GamePanel.hide()
         }
 
         IconTextButton {
             icon: "power_settings_new"
             text: Tr.tr("End game")
-            disabled: !Painel.target
+            disabled: !GamePanel.target
             inactiveColour: Colours.palette.m3errorContainer
             inactiveOnColour: Colours.palette.m3onErrorContainer
             onClicked: root.killRequested()

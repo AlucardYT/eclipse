@@ -4,7 +4,7 @@ import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
-import qs.modules.painel
+import qs.modules.gamepanel
 import qs.i18n
 
 ColumnLayout {
@@ -136,7 +136,7 @@ ColumnLayout {
     }
 
     Expander {
-        expanded: Painel.open && !!PainelConfig.win("musica").expanded
+        expanded: GamePanel.open && !!GamePanelConfig.win("musica").expanded
 
         RowLayout {
             spacing: Tokens.spacing.small
@@ -146,8 +146,8 @@ ColumnLayout {
                 text: Tr.tr("Song alert")
                 type: IconTextButton.Tonal
                 isToggle: true
-                checked: PainelConfig.button("musicaTopo")
-                onClicked: PainelConfig.setButton("musicaTopo", !checked)
+                checked: GamePanelConfig.button("musicaTopo")
+                onClicked: GamePanelConfig.setButton("musicaTopo", !checked)
             }
 
             IconTextButton {
@@ -155,8 +155,8 @@ ColumnLayout {
                 text: Tr.tr("Lyrics")
                 type: IconTextButton.Tonal
                 isToggle: true
-                checked: PainelConfig.button("letras")
-                onClicked: PainelConfig.setButton("letras", !checked)
+                checked: GamePanelConfig.button("letras")
+                onClicked: GamePanelConfig.setButton("letras", !checked)
             }
         }
     }

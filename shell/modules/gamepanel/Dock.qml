@@ -15,7 +15,7 @@ Card {
     property Item hoverItem: null
 
     function subtitle(id: string): string {
-        const on = Painel.tileOn(id);
+        const on = GamePanel.tileOn(id);
         switch (id) {
         case "musica":
             return Players.active?.trackTitle || Tr.tr("Nothing playing");
@@ -28,9 +28,9 @@ Card {
         case "clipes":
             return Vice.ready ? Tr.tr("Keeping the replay") : Vice.running ? Tr.tr("Vice starting…") : Tr.tr("Vice off");
         case "mira":
-            return PainelConfig.button("mira") ? Tr.tr("Crosshair on screen") : Tr.tr("Crosshair off");
+            return GamePanelConfig.button("mira") ? Tr.tr("Crosshair on screen") : Tr.tr("Crosshair off");
         default:
-            return on ? (PainelConfig.win(id).pinned ? Tr.tr("Pinned") : Tr.trCtx("Open", "window state")) : Tr.tr("Closed");
+            return on ? (GamePanelConfig.win(id).pinned ? Tr.tr("Pinned") : Tr.trCtx("Open", "window state")) : Tr.tr("Closed");
         }
     }
 
@@ -45,7 +45,7 @@ Card {
         spacing: Tokens.spacing.small
 
         Repeater {
-            model: Painel.tiles
+            model: GamePanel.tiles
 
             delegate: IconButton {
                 id: btn
@@ -55,10 +55,10 @@ Card {
                 icon: modelData.icon
                 type: IconButton.Tonal
                 isToggle: true
-                checked: Painel.tileOn(modelData.id)
+                checked: GamePanel.tileOn(modelData.id)
                 font: Tokens.font.icon.large
                 padding: Tokens.padding.medium
-                onClicked: Painel.toggleTile(modelData.id)
+                onClicked: GamePanel.toggleTile(modelData.id)
                 onHoveredChanged: {
                     if (hovered) {
                         root.hoverTile = modelData;

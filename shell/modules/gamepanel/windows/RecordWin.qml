@@ -4,13 +4,13 @@ import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
-import qs.modules.painel
+import qs.modules.gamepanel
 import qs.i18n
 
 ColumnLayout {
     id: root
 
-    readonly property bool mic: PainelConfig.button("mic")
+    readonly property bool mic: GamePanelConfig.button("mic")
 
     function fmt(s: real): string {
         const t = Math.floor(s);
@@ -45,7 +45,7 @@ ColumnLayout {
             isToggle: true
             checked: root.mic
             disabled: Recorder.running
-            onClicked: PainelConfig.setButton("mic", !root.mic)
+            onClicked: GamePanelConfig.setButton("mic", !root.mic)
         }
 
         IconButton {

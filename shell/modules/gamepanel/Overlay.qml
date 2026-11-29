@@ -15,7 +15,7 @@ StyledWindow {
     id: win
 
     name: "painel"
-    screen: Quickshell.screens.find(s => s.name === Painel.screenName) ?? Quickshell.screens[0]
+    screen: Quickshell.screens.find(s => s.name === GamePanel.screenName) ?? Quickshell.screens[0]
     anchors.top: true
     anchors.left: true
     anchors.right: true
@@ -26,7 +26,7 @@ StyledWindow {
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     mask: shown ? null : emptyRegion
 
-    readonly property bool shown: Painel.open
+    readonly property bool shown: GamePanel.open
     property real prog: 0
     property Region emptyRegion: Region {}
 
@@ -47,7 +47,7 @@ StyledWindow {
         id: closeTimer
 
         interval: Tokens.anim.durations.expressiveDefaultSpatial + 60
-        onTriggered: Painel.closing = false
+        onTriggered: GamePanel.closing = false
     }
 
     DaemonLink {
@@ -57,13 +57,13 @@ StyledWindow {
     }
 
     Component.onCompleted: {
-        Painel.link = link;
+        GamePanel.link = link;
         Vice.refresh();
         prog = Qt.binding(() => win.shown ? 1 : 0);
     }
     Component.onDestruction: {
-        if (Painel.link === link)
-            Painel.link = null;
+        if (GamePanel.link === link)
+            GamePanel.link = null;
     }
 
     StyledRect {
@@ -71,7 +71,7 @@ StyledWindow {
 
         anchors.fill: parent
         color: Colours.palette.m3scrim
-        opacity: PainelConfig.dim * win.prog
+        opacity: GamePanelConfig.dim * win.prog
     }
 
     Item {
@@ -84,12 +84,12 @@ StyledWindow {
             if (confirm.shown)
                 confirm.shown = false;
             else
-                Painel.hide();
+                GamePanel.hide();
         }
 
         MouseArea {
             anchors.fill: parent
-            onClicked: Painel.hide()
+            onClicked: GamePanel.hide()
         }
 
         TopBar {
@@ -126,7 +126,7 @@ StyledWindow {
             anchors.bottom: dock.top
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottomMargin: Tokens.spacing.large
-            active: PainelConfig.button("letras") && !!Players.active
+            active: GamePanelConfig.button("letras") && !!Players.active
             opacity: win.prog
 
             sourceComponent: LyricsLine {
@@ -144,14 +144,14 @@ StyledWindow {
         }
 
         Repeater {
-            model: Object.keys(Painel.windowDefs)
+            model: Object.keys(GamePanel.windowDefs)
 
             delegate: Loader {
                 id: winLoader
 
                 required property string modelData
                 required property int index
-                readonly property bool want: Painel.winOpen(modelData)
+                readonly property bool want: GamePanel.winOpen(modelData)
                 property bool hold: false
 
                 active: want || hold
@@ -240,7 +240,7 @@ StyledWindow {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: Tr.tr("End %1?").arg(Painel.target?.title || Painel.target?.cls || "")
+                        text: Tr.tr("End %1?").arg(GamePanel.target?.title || GamePanel.target?.cls || "")
                         font: Tokens.font.title.medium
                         elide: Text.ElideRight
                     }
@@ -248,7 +248,7 @@ StyledWindow {
                     StyledText {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
-                        text: Tr.tr("Sends SIGTERM to PID %1, then SIGKILL after 3 seconds. Unsaved work is lost.").arg(Painel.target?.pid ?? "")
+                        text: Tr.tr("Sends SIGTERM to PID %1, then SIGKILL after 3 seconds. Unsaved work is lost.").arg(GamePanel.target?.pid ?? "")
                         color: Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.body.small
                     }
@@ -270,7 +270,7 @@ StyledWindow {
                             text: Tr.tr("End")
                             inactiveColour: Colours.palette.m3error
                             inactiveOnColour: Colours.palette.m3onError
-                            onClicked: Painel.killTarget()
+                            onClicked: GamePanel.killTarget()
                         }
                     }
                 }

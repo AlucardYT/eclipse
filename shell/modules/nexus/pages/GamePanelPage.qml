@@ -8,7 +8,7 @@ import Eclipse.Config
 import qs.components
 import qs.services
 import qs.modules.nexus.common
-import qs.modules.painel
+import qs.modules.gamepanel
 import qs.i18n
 
 PageBase {
@@ -113,17 +113,17 @@ PageBase {
             first: true
             Layout.fillWidth: true
             text: Tr.tr("Game panel")
-            subtext: PainelConfig.enabled ? Tr.tr("Super + G opens and closes; Esc also closes") : Tr.tr("Disabled: the shortcut does nothing")
-            checked: PainelConfig.enabled
-            onToggled: PainelConfig.enabled = checked
+            subtext: GamePanelConfig.enabled ? Tr.tr("Super + G opens and closes; Esc also closes") : Tr.tr("Disabled: the shortcut does nothing")
+            checked: GamePanelConfig.enabled
+            onToggled: GamePanelConfig.enabled = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
             text: Tr.tr("Controller Guide button")
             subtext: Tr.tr("Guide/PS/Xbox opens and closes the panel (needs painel-daemon)")
-            checked: PainelConfig.guideButton
-            onToggled: PainelConfig.guideButton = checked
+            checked: GamePanelConfig.guideButton
+            onToggled: GamePanelConfig.guideButton = checked
         }
 
         RowButton {
@@ -149,7 +149,7 @@ PageBase {
             Layout.fillWidth: true
             icon: "sports_esports"
             text: Tr.tr("Open the panel now")
-            onClicked: Painel.show()
+            onClicked: GamePanel.show()
         }
 
         SectionHeader {
@@ -162,11 +162,11 @@ PageBase {
             icon: "contrast"
             label: Tr.tr("Dim the game")
             property real live: -1
-            value: live >= 0 ? live : PainelConfig.dim / 0.9
-            valueLabel: Math.round((live >= 0 ? live * 0.9 : PainelConfig.dim) * 100) + "%"
+            value: live >= 0 ? live : GamePanelConfig.dim / 0.9
+            valueLabel: Math.round((live >= 0 ? live * 0.9 : GamePanelConfig.dim) * 100) + "%"
             onMoved: v => live = v
             onReleased: {
-                PainelConfig.dim = Math.round(live * 0.9 * 100) / 100;
+                GamePanelConfig.dim = Math.round(live * 0.9 * 100) / 100;
                 live = -1;
             }
         }
@@ -177,11 +177,11 @@ PageBase {
             icon: "gif_box"
             label: Tr.tr("GIF size")
             property real live: -1
-            value: live >= 0 ? live : (PainelConfig.gifScale - 0.1) / 2.9
-            valueLabel: Math.round((live >= 0 ? 0.1 + live * 2.9 : PainelConfig.gifScale) * 100) + "%"
+            value: live >= 0 ? live : (GamePanelConfig.gifScale - 0.1) / 2.9
+            valueLabel: Math.round((live >= 0 ? 0.1 + live * 2.9 : GamePanelConfig.gifScale) * 100) + "%"
             onMoved: v => live = v
             onReleased: {
-                PainelConfig.gifScale = Math.round((0.1 + live * 2.9) * 100) / 100;
+                GamePanelConfig.gifScale = Math.round((0.1 + live * 2.9) * 100) / 100;
                 live = -1;
             }
         }
@@ -196,8 +196,8 @@ PageBase {
             label: Tr.tr("Metrics interval (only while the window is visible)")
             values: ["250", "500", "1000", "2000"]
             labels: ["250 ms", "500 ms", "1 s", "2 s"]
-            current: String(PainelConfig.metricsInterval)
-            onPicked: v => PainelConfig.metricsInterval = parseInt(v)
+            current: String(GamePanelConfig.metricsInterval)
+            onPicked: v => GamePanelConfig.metricsInterval = parseInt(v)
         }
 
         SectionHeader {
@@ -207,38 +207,38 @@ PageBase {
         InfoRow {
             first: true
             Layout.fillWidth: true
-            icon: Painel.gameRunning ? "sports_esports" : "videogame_asset_off"
+            icon: GamePanel.gameRunning ? "sports_esports" : "videogame_asset_off"
             label: Tr.tr("Game now")
-            value: Painel.gameRunning ? (Painel.gameName || Tr.tr("registered in gamemode")) : Tr.tr("none")
+            value: GamePanel.gameRunning ? (GamePanel.gameName || Tr.tr("registered in gamemode")) : Tr.tr("none")
         }
 
         ToggleRow {
             Layout.fillWidth: true
             text: Tr.tr("Automatic do not disturb")
             subtext: Tr.tr("Turns on when the game opens and off when it closes")
-            checked: PainelConfig.autoDnd
-            onToggled: PainelConfig.autoDnd = checked
+            checked: GamePanelConfig.autoDnd
+            onToggled: GamePanelConfig.autoDnd = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
             text: Tr.tr("Automatic clips (Vice)")
             subtext: Tr.tr("Starts Vice's replay when the game opens")
-            checked: PainelConfig.autoClips
-            onToggled: PainelConfig.autoClips = checked
+            checked: GamePanelConfig.autoClips
+            onToggled: GamePanelConfig.autoClips = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
-            enabled: PainelConfig.autoClips
+            enabled: GamePanelConfig.autoClips
             text: Tr.tr("Stop Vice when the game closes")
             subtext: Tr.tr("Only if the panel started it")
-            checked: PainelConfig.stopClipsOnExit
-            onToggled: PainelConfig.stopClipsOnExit = checked
+            checked: GamePanelConfig.stopClipsOnExit
+            onToggled: GamePanelConfig.stopClipsOnExit = checked
         }
 
         Repeater {
-            model: PainelConfig.games ?? []
+            model: GamePanelConfig.games ?? []
 
             delegate: TextFieldRow {
                 id: gameRow
@@ -251,12 +251,12 @@ PageBase {
                 subtext: Tr.tr("Window class (regex); empty removes")
                 value: modelData
                 onEditingFinished: v => {
-                    const g = (PainelConfig.games ?? []).slice();
+                    const g = (GamePanelConfig.games ?? []).slice();
                     if (v.trim() === "")
                         g.splice(gameRow.index, 1);
                     else
                         g[gameRow.index] = v.trim();
-                    PainelConfig.games = g;
+                    GamePanelConfig.games = g;
                 }
             }
         }
@@ -266,12 +266,12 @@ PageBase {
             Layout.fillWidth: true
             icon: "add"
             text: Tr.tr("Add the focused app now")
-            subtext: Painel.lastClass ? Painel.lastClass : Tr.tr("Focus the game and come back here")
-            disabled: !Painel.lastClass
+            subtext: GamePanel.lastClass ? GamePanel.lastClass : Tr.tr("Focus the game and come back here")
+            disabled: !GamePanel.lastClass
             onClicked: {
-                const re = "^" + Painel.lastClass.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$";
-                if (!(PainelConfig.games ?? []).includes(re))
-                    PainelConfig.games = [...(PainelConfig.games ?? []), re];
+                const re = "^" + GamePanel.lastClass.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$";
+                if (!(GamePanelConfig.games ?? []).includes(re))
+                    GamePanelConfig.games = [...(GamePanelConfig.games ?? []), re];
             }
         }
 
@@ -280,7 +280,7 @@ PageBase {
         }
 
         Repeater {
-            model: Object.keys(Painel.windowDefs)
+            model: Object.keys(GamePanel.windowDefs)
 
             delegate: ToggleRow {
                 id: winRow
@@ -290,10 +290,10 @@ PageBase {
 
                 first: index === 0
                 Layout.fillWidth: true
-                text: Painel.windowDefs[modelData].title
-                subtext: PainelConfig.win(modelData).pinned ? Tr.tr("Open and pinned") : Tr.tr("Open in the panel")
-                checked: Painel.winOpen(modelData)
-                onToggled: PainelConfig.setWin(modelData, { open: checked })
+                text: GamePanel.windowDefs[modelData].title
+                subtext: GamePanelConfig.win(modelData).pinned ? Tr.tr("Open and pinned") : Tr.tr("Open in the panel")
+                checked: GamePanel.winOpen(modelData)
+                onToggled: GamePanelConfig.setWin(modelData, { open: checked })
             }
         }
 
@@ -303,7 +303,7 @@ PageBase {
             icon: "restart_alt"
             text: Tr.tr("Reset positions")
             subtext: Tr.tr("Moves every window back to its default place")
-            onClicked: PainelConfig.resetPositions()
+            onClicked: GamePanelConfig.resetPositions()
         }
     }
 }

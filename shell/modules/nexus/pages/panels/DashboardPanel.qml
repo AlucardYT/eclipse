@@ -8,7 +8,7 @@ import M3Shapes
 import qs.components
 import qs.components.controls
 import qs.modules.nexus.common
-import qs.modules.painel
+import qs.modules.gamepanel
 import qs.services
 import qs.i18n
 
@@ -430,8 +430,8 @@ PageBase {
             Layout.fillWidth: true
             text: Tr.tr("Song alert")
             subtext: Tr.tr("Show the song title when the track changes")
-            checked: PainelConfig.button("musicaTopo")
-            onToggled: PainelConfig.setButton("musicaTopo", checked)
+            checked: GamePanelConfig.button("musicaTopo")
+            onToggled: GamePanelConfig.setButton("musicaTopo", checked)
         }
 
         ToggleRow {

@@ -8,13 +8,13 @@ import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
-import qs.modules.painel
+import qs.modules.gamepanel
 import qs.i18n
 
 ColumnLayout {
     id: root
 
-    readonly property var h: PainelConfig.mangohud ?? {}
+    readonly property var h: GamePanelConfig.mangohud ?? {}
     readonly property var positions: ["top-left", "top-center", "top-right", "middle-left", "", "middle-right", "bottom-left", "bottom-center", "bottom-right"]
     readonly property var items: [
         { key: "fps", label: Tr.tr("FPS") },
@@ -27,7 +27,7 @@ ColumnLayout {
     ]
 
     function set(patch: var): void {
-        PainelConfig.setMangohud(patch);
+        GamePanelConfig.setMangohud(patch);
         apply.restart();
     }
 

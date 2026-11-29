@@ -8,19 +8,19 @@ import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
-import qs.modules.painel
+import qs.modules.gamepanel
 import qs.i18n
 
 ColumnLayout {
     id: root
 
-    readonly property var gifs: PainelConfig.gifs ?? []
-    readonly property int index: Math.max(0, Math.min(PainelConfig.gifIndex, gifs.length - 1))
+    readonly property var gifs: GamePanelConfig.gifs ?? []
+    readonly property int index: Math.max(0, Math.min(GamePanelConfig.gifIndex, gifs.length - 1))
     readonly property string src: gifs[index] ?? ""
     readonly property string cacheDir: `${Quickshell.env("HOME")}/.cache/eclipse/painel/gifs`
     property string shown: ""
     property bool failed: false
-    property real liveScale: PainelConfig.gifScale
+    property real liveScale: GamePanelConfig.gifScale
     readonly property real side: Math.round(300 * liveScale)
 
     function isLocal(s: string): bool {
@@ -54,15 +54,15 @@ ColumnLayout {
         s = s.trim();
         if (!s)
             return;
-        PainelConfig.gifs = [...gifs, s];
-        PainelConfig.gifIndex = PainelConfig.gifs.length - 1;
+        GamePanelConfig.gifs = [...gifs, s];
+        GamePanelConfig.gifIndex = GamePanelConfig.gifs.length - 1;
     }
 
     function removeCurrent(): void {
         const g = gifs.slice();
         g.splice(index, 1);
-        PainelConfig.gifs = g;
-        PainelConfig.gifIndex = Math.max(0, Math.min(index, g.length - 1));
+        GamePanelConfig.gifs = g;
+        GamePanelConfig.gifIndex = Math.max(0, Math.min(index, g.length - 1));
     }
 
     spacing: Tokens.spacing.small
@@ -84,7 +84,7 @@ ColumnLayout {
         id: saveScale
 
         interval: 400
-        onTriggered: PainelConfig.gifScale = Math.round(root.liveScale * 100) / 100
+        onTriggered: GamePanelConfig.gifScale = Math.round(root.liveScale * 100) / 100
     }
 
     Item {
@@ -113,7 +113,7 @@ ColumnLayout {
 
         StyledText {
             anchors.centerIn: parent
-            visible: Painel.open && gif.status !== AnimatedImage.Ready
+            visible: GamePanel.open && gif.status !== AnimatedImage.Ready
             text: !root.src ? Tr.tr("Add a GIF") : root.failed || gif.status === AnimatedImage.Error ? Tr.tr("Couldn't load the GIF") : Tr.tr("Loading…")
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.label.medium
@@ -129,7 +129,7 @@ ColumnLayout {
     }
 
     Expander {
-        expanded: Painel.open && !!PainelConfig.win("gif").expanded
+        expanded: GamePanel.open && !!GamePanelConfig.win("gif").expanded
 
         RowLayout {
             Layout.bottomMargin: Tokens.padding.small
@@ -174,7 +174,7 @@ ColumnLayout {
                     StateLayer {
                         radius: thumb.radius
                         color: Colours.palette.m3onSurface
-                        onClicked: PainelConfig.gifIndex = thumb.index
+                        onClicked: GamePanelConfig.gifIndex = thumb.index
                     }
                 }
             }

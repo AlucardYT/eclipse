@@ -21,6 +21,6 @@ StyledWindow {
         id: shape
 
         anchors.centerIn: parent
-        cfg: PainelConfig.mira
+        cfg: GamePanelConfig.mira
     }
 }

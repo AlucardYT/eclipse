@@ -19,8 +19,8 @@ Card {
     property real areaWidth: 1920
     property real areaHeight: 1080
 
-    readonly property var def: Painel.windowDefs[winId] ?? { title: winId, icon: "web_asset", fx: 0.5, fy: 0.5 }
-    readonly property var saved: PainelConfig.win(winId)
+    readonly property var def: GamePanel.windowDefs[winId] ?? { title: winId, icon: "web_asset", fx: 0.5, fy: 0.5 }
+    readonly property var saved: GamePanelConfig.win(winId)
     readonly property bool pinned: !!saved.pinned
     readonly property bool bare: pinnedView && !!def.bare
     readonly property bool centerAnchor: !!def.centerAnchor
@@ -120,7 +120,7 @@ Card {
             drag.threshold: 2
             onReleased: {
                 if (root.x !== root.homeX || root.y !== root.homeY)
-                    PainelConfig.setWin(root.winId, root.centerAnchor ? { cx: Math.round(root.x + root.width / 2), y: Math.round(root.y) } : { x: Math.round(root.x), y: Math.round(root.y) });
+                    GamePanelConfig.setWin(root.winId, root.centerAnchor ? { cx: Math.round(root.x + root.width / 2), y: Math.round(root.y) } : { x: Math.round(root.x), y: Math.round(root.y) });
                 root.rebind();
             }
         }
@@ -153,7 +153,7 @@ Card {
                 isToggle: true
                 checked: root.expanded
                 label.rotation: root.expanded ? 180 : 0
-                onClicked: PainelConfig.setWin(root.winId, { expanded: !root.expanded })
+                onClicked: GamePanelConfig.setWin(root.winId, { expanded: !root.expanded })
 
                 Behavior on label.rotation {
                     Anim {
@@ -168,14 +168,14 @@ Card {
                 type: IconButton.Text
                 isToggle: true
                 checked: root.pinned
-                onClicked: PainelConfig.setWin(root.winId, { pinned: !root.pinned })
+                onClicked: GamePanelConfig.setWin(root.winId, { pinned: !root.pinned })
             }
 
             IconButton {
                 visible: !root.pinnedView
                 icon: "close"
                 type: IconButton.Text
-                onClicked: PainelConfig.setWin(root.winId, { open: false, pinned: false })
+                onClicked: GamePanelConfig.setWin(root.winId, { open: false, pinned: false })
             }
         }
     }
@@ -187,6 +187,6 @@ Card {
         anchors.left: root.centerAnchor ? undefined : parent.left
         anchors.horizontalCenter: root.centerAnchor ? parent.horizontalCenter : undefined
         anchors.leftMargin: root.bare ? 0 : Tokens.padding.large
-        source: `windows/${root.winId.charAt(0).toUpperCase()}${root.winId.slice(1)}Win.qml`
+        source: `windows/${({ clipes: "Clips", desempenho: "Performance", gravar: "Record", mira: "Crosshair", musica: "Music", relogio: "Clock" })[root.winId] ?? root.winId.charAt(0).toUpperCase() + root.winId.slice(1)}Win.qml`
     }
 }

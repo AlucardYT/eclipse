@@ -9,7 +9,7 @@ StyledWindow {
     required property string winId
 
     name: "painel-pin"
-    screen: Quickshell.screens.find(s => s.name === Painel.screenName) ?? Quickshell.screens[0]
+    screen: Quickshell.screens.find(s => s.name === GamePanel.screenName) ?? Quickshell.screens[0]
     anchors.top: true
     anchors.left: true
     margins.left: Math.max(0, frame.homeX - 16)

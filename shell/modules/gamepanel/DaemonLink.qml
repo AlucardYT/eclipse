@@ -6,7 +6,7 @@ Socket {
     id: root
 
     property bool metrics: false
-    property int interval: PainelConfig.metricsInterval
+    property int interval: GamePanelConfig.metricsInterval
 
     signal metricsReceived(var m)
     signal killed(int pid, string how)
@@ -44,7 +44,7 @@ Socket {
             if (m.ev === "metrics")
                 root.metricsReceived(m);
             else if (m.ev === "guide")
-                Painel.guide();
+                GamePanel.guide();
             else if (m.ev === "killed")
                 root.killed(m.pid, m.how);
             else if (m.ev === "error")
