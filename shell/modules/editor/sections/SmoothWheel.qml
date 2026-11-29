@@ -4,32 +4,32 @@ import qs.services
 WheelHandler {
     id: root
 
-    required property Flickable alvo
+    required property Flickable goal
     property real destino: 0
 
-    function irPara(y: real, animar: bool): void {
-        const max = Math.max(0, alvo.contentHeight - alvo.height);
+    function goTo(y: real, animate: bool): void {
+        const max = Math.max(0, goal.contentHeight - goal.height);
         destino = Math.max(0, Math.min(max, y));
-        if (animar) {
+        if (animate) {
             anim.to = destino;
             anim.restart();
         } else {
             anim.stop();
-            alvo.contentY = destino;
+            goal.contentY = destino;
         }
     }
 
     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
     orientation: Qt.Vertical
     onWheel: event => {
-        const entalhe = event.angleDelta.y !== 0 && event.angleDelta.y % 120 === 0;
-        if (!entalhe && event.pixelDelta.y !== 0)
-            return irPara(alvo.contentY - event.pixelDelta.y, false);
-        irPara((anim.running ? destino : alvo.contentY) - event.angleDelta.y, true);
+        const notch = event.angleDelta.y !== 0 && event.angleDelta.y % 120 === 0;
+        if (!notch && event.pixelDelta.y !== 0)
+            return goTo(goal.contentY - event.pixelDelta.y, false);
+        goTo((anim.running ? destino : goal.contentY) - event.angleDelta.y, true);
     }
 
     property NumberAnimation anim: NumberAnimation {
-        target: root.alvo
+        target: root.goal
         property: "contentY"
         duration: Math.round(220 * Sunrice.motion.spatialScale)
         easing.type: Easing.OutCubic

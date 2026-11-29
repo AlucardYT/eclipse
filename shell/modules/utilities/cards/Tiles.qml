@@ -29,7 +29,7 @@ Surface {
         Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "nexus", "openPage", String(pagina), String(sub)]);
     }
 
-    function irPara(i: int): void {
+    function goTo(i: int): void {
         ShellExtras.utilitiesPagina = Math.max(0, Math.min(i, root.paginas - 1));
     }
 
@@ -48,7 +48,7 @@ Surface {
     Flickable {
         id: trilho
 
-        readonly property real passo: width + Tokens.spacing.large
+        readonly property real step: width + Tokens.spacing.large
 
         anchors.top: parent.top
         anchors.left: parent.left
@@ -60,7 +60,7 @@ Surface {
         contentHeight: linhaPaginas.height
         flickableDirection: Flickable.HorizontalFlick
         boundsBehavior: Flickable.DragOverBounds
-        contentX: root.pagina * passo
+        contentX: root.pagina * step
 
         Behavior on height {
             Anim {
@@ -76,12 +76,12 @@ Surface {
         }
 
         onDragEnded: {
-            const d = contentX - root.pagina * passo;
+            const d = contentX - root.pagina * step;
             if (d > width / 8)
-                root.irPara(root.pagina + 1);
+                root.goTo(root.pagina + 1);
             else if (d < -width / 8)
-                root.irPara(root.pagina - 1);
-            contentX = Qt.binding(() => root.pagina * trilho.passo);
+                root.goTo(root.pagina - 1);
+            contentX = Qt.binding(() => root.pagina * trilho.step);
         }
 
         WheelHandler {
@@ -90,7 +90,7 @@ Surface {
                 const d = Math.abs(ev.angleDelta.x) > Math.abs(ev.angleDelta.y) ? -ev.angleDelta.x : -ev.angleDelta.y;
                 if (Math.abs(d) < 60)
                     return;
-                root.irPara(root.pagina + (d > 0 ? 1 : -1));
+                root.goTo(root.pagina + (d > 0 ? 1 : -1));
             }
         }
 
@@ -518,7 +518,7 @@ Surface {
                     anchors.fill: parent
                     anchors.margins: -6
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.irPara(ponto.index)
+                    onClicked: root.goTo(ponto.index)
                 }
             }
         }

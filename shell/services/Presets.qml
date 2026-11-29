@@ -135,33 +135,33 @@ Singleton {
         }
     }
 
-    function salvar(nome: string, regiao: string): string {
+    function salvar(nome: string, region: string): string {
         nome = nome.trim() || "Preset";
         const id = _newId(nome);
         _schedule(() => {
             root._copyTo(id, nome);
             root._writeIndex([...root.lista.map(p => p.id).filter(i => i !== id && i !== root.idAnterior), id, ...(root.temAnterior ? [root.idAnterior] : [])]);
             root._markCurrent(id);
-            root._preview(id, regiao);
+            root._preview(id, region);
         });
         return id;
     }
 
-    function atualizar(id: string, regiao: string): void {
+    function atualizar(id: string, region: string): void {
         const p = lista.find(p => p.id === id);
         if (!p)
             return;
         _schedule(() => {
             root._copyTo(id, p.nome);
             root._markCurrent(id);
-            root._preview(id, regiao);
+            root._preview(id, region);
         });
     }
 
-    function _preview(id: string, regiao: string): void {
-        if (!regiao)
+    function _preview(id: string, region: string): void {
+        if (!region)
             return;
-        previewProc.command = ["grim", "-g", regiao, "-s", "0.5", "-t", "jpeg", "-q", "85", `${pasta}/${id}/previa.jpg`];
+        previewProc.command = ["grim", "-g", region, "-s", "0.5", "-t", "jpeg", "-q", "85", `${pasta}/${id}/previa.jpg`];
         previewProc.running = true;
     }
 

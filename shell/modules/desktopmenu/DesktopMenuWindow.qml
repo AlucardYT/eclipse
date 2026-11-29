@@ -294,7 +294,7 @@ Variants {
 
                         Dot {
                             cores: [Colours.palette.m3primary, Colours.palette.m3tertiary]
-                            marcada: Colours.scheme === "dynamic"
+                            chosen: Colours.scheme === "dynamic"
                             onClicado: janela.fazer(() => Quickshell.execDetached(["eclipse", "scheme", "set", "-n", "dynamic"]))
                         }
 
@@ -313,7 +313,7 @@ Variants {
                                 required property var modelData
 
                                 cores: [`#${modelData.colours?.primary ?? "888"}`, `#${modelData.colours?.tertiary ?? "666"}`]
-                                marcada: Colours.scheme === modelData.name
+                                chosen: Colours.scheme === modelData.name
                                 onClicado: janela.fazer(() => Quickshell.execDetached(["eclipse", "scheme", "set", "-n", modelData.name, "-f", modelData.flavour]))
                             }
                         }
@@ -482,7 +482,7 @@ Variants {
         id: bola
 
         property var cores: []
-        property bool marcada
+        property bool chosen
 
         signal clicado
 
@@ -493,7 +493,7 @@ Variants {
             anchors.fill: parent
             radius: width / 2
             color: bola.cores[0] ?? "gray"
-            border.width: bola.marcada ? 3 : 0
+            border.width: bola.chosen ? 3 : 0
             border.color: Colours.palette.m3onSurface
 
         }
@@ -518,8 +518,8 @@ Variants {
             anchors.fill: parent
             radius: width / 2
             color: "transparent"
-            border.width: bola.marcada ? 3 : 1
-            border.color: bola.marcada ? Colours.palette.m3onSurface : Colours.palette.m3outlineVariant
+            border.width: bola.chosen ? 3 : 1
+            border.color: bola.chosen ? Colours.palette.m3onSurface : Colours.palette.m3outlineVariant
         }
 
         StateLayer {

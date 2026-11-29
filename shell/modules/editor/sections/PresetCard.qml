@@ -12,9 +12,9 @@ StyledClippingRect {
     id: root
 
     required property var preset
-    property string regiao
+    property string region
     readonly property bool atual: Presets.atual === preset.id && (preset.esquema?.name ?? Colours.scheme) === Colours.scheme && (!preset.wallpaper || preset.wallpaper === Wallpapers.actualCurrent)
-    property bool confirmarApagar: false
+    property bool confirmDelete: false
 
     radius: atual ? Tokens.rounding.extraLarge : Tokens.rounding.large
     color: atual ? Colours.palette.m3primaryContainer : Colours.palette.m3surfaceContainerHigh
@@ -133,37 +133,37 @@ StyledClippingRect {
         anchors.left: parent.left
         anchors.margins: Tokens.padding.small + 4
         spacing: Tokens.spacing.extraSmall
-        visible: estado.containsMouse || hoverAcoes.hovered || root.confirmarApagar
+        visible: estado.containsMouse || hoverActions.hovered || root.confirmDelete
 
         HoverHandler {
-            id: hoverAcoes
+            id: hoverActions
         }
 
         IconButton {
             icon: "sync"
             type: IconButton.Tonal
             font: Tokens.font.icon.small
-            onClicked: Presets.atualizar(root.preset.id, root.regiao)
+            onClicked: Presets.atualizar(root.preset.id, root.region)
         }
 
         IconButton {
-            icon: root.confirmarApagar ? "delete_forever" : "delete"
+            icon: root.confirmDelete ? "delete_forever" : "delete"
             type: IconButton.Tonal
             font: Tokens.font.icon.small
-            inactiveColour: root.confirmarApagar ? Colours.palette.m3error : Colours.palette.m3errorContainer
-            inactiveOnColour: root.confirmarApagar ? Colours.palette.m3onError : Colours.palette.m3onErrorContainer
+            inactiveColour: root.confirmDelete ? Colours.palette.m3error : Colours.palette.m3errorContainer
+            inactiveOnColour: root.confirmDelete ? Colours.palette.m3onError : Colours.palette.m3onErrorContainer
             onClicked: {
-                if (root.confirmarApagar)
+                if (root.confirmDelete)
                     Presets.erase(root.preset.id);
                 else
-                    root.confirmarApagar = true;
+                    root.confirmDelete = true;
             }
         }
     }
 
     Timer {
-        running: root.confirmarApagar
+        running: root.confirmDelete
         interval: 3000
-        onTriggered: root.confirmarApagar = false
+        onTriggered: root.confirmDelete = false
     }
 }

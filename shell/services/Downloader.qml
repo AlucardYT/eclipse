@@ -202,7 +202,7 @@ Singleton {
                 proc.running = true;
             }
 
-            function cancelar(): void {
+            function cancel(): void {
                 if (ativo) {
                     status = "cancelado";
                     proc.signal(15);
@@ -217,8 +217,8 @@ Singleton {
             }
 
             function openFolder(): void {
-                const alvo = arquivo ? arquivo.slice(0, arquivo.lastIndexOf("/")) : root.pasta;
-                Quickshell.execDetached(["xdg-open", alvo]);
+                const goal = arquivo ? arquivo.slice(0, arquivo.lastIndexOf("/")) : root.pasta;
+                Quickshell.execDetached(["xdg-open", goal]);
             }
 
             function linha(l: string): void {

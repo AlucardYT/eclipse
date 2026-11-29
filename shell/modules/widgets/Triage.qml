@@ -265,7 +265,7 @@ Singleton {
                                 }
 
                                 Item {
-                                    id: palco
+                                    id: stage
 
                                     anchors.fill: parent
                                     anchors.margins: Tokens.padding.extraLarge
@@ -273,12 +273,12 @@ Singleton {
                                     Loader {
                                         id: previa
 
-                                        readonly property real caber: item ? Math.min(1.4, palco.width / Math.max(1, item.implicitWidth), palco.height / Math.max(1, item.implicitHeight)) : 1
+                                        readonly property real fit: item ? Math.min(1.4, stage.width / Math.max(1, item.implicitWidth), stage.height / Math.max(1, item.implicitHeight)) : 1
 
                                         anchors.centerIn: parent
                                         width: item?.implicitWidth ?? 0
                                         height: item?.implicitHeight ?? 0
-                                        scale: caber
+                                        scale: fit
                                         enabled: false
                                     }
 

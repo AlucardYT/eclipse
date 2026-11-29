@@ -18,11 +18,11 @@ Variants {
         required property ShellScreen modelData
         readonly property bool minha: Editor.monitor === modelData.name
         readonly property var g: Editor.geometry(modelData.name, width, height)
-        readonly property real larguraCartao: width * g.s
-        readonly property real alturaCartao: height * g.s
-        readonly property real pBarra: Math.max(0, Math.min(1, (Editor.openProgress - 0.15) / 0.85))
-        readonly property real pPainel: Math.max(0, Math.min(1, (Editor.openProgress - 0.25) / 0.75))
-        readonly property real pDicas: Math.max(0, Math.min(1, (Editor.openProgress - 0.45) / 0.55))
+        readonly property real cardWidth: width * g.s
+        readonly property real cardHeight: height * g.s
+        readonly property real pBar: Math.max(0, Math.min(1, (Editor.openProgress - 0.15) / 0.85))
+        readonly property real pPanel: Math.max(0, Math.min(1, (Editor.openProgress - 0.25) / 0.75))
+        readonly property real pHints: Math.max(0, Math.min(1, (Editor.openProgress - 0.45) / 0.55))
 
         screen: modelData
         visible: minha && Editor.shown
@@ -37,25 +37,25 @@ Variants {
         WlrLayershell.keyboardFocus: Editor.ativo && minha ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         mask: Region {
-            regions: [regFerramentas, regPainel, regDicas]
+            regions: [toolsReg, panelReg, hintsReg]
         }
 
         Region {
-            id: regFerramentas
+            id: toolsReg
 
-            item: ferramentas
+            item: tools
         }
 
         Region {
-            id: regPainel
+            id: panelReg
 
             item: Editor.panelOpen ? painel : null
         }
 
         Region {
-            id: regDicas
+            id: hintsReg
 
-            item: dicas
+            item: hints
         }
 
         Item {
@@ -69,7 +69,7 @@ Variants {
                 const shift = ev.modifiers & Qt.ShiftModifier;
                 const sel = Widgets.selectedId;
                 const ids = Widgets.selecao.length ? Widgets.selecao : (sel ? [sel] : []);
-                const empurrarTodos = (dx, dy) => {
+                const nudgeAll = (dx, dy) => {
                     if (ids.length === 1)
                         return Widgets.empurrar(sel, dx, dy, shift);
                     Widgets._store("empurrar:" + ids.join(","));
@@ -77,10 +77,10 @@ Variants {
                     ids.forEach(i => Widgets.empurrar(i, dx, dy, shift));
                     Widgets._batch = false;
                 };
-                const passo = 0.0025;
+                const step = 0.0025;
                 if (ev.key === Qt.Key_Escape) {
-                    if (painel.paginaNexus)
-                        painel.fecharNexus();
+                    if (painel.nexusPage)
+                        painel.closeNexus();
                     else if (sel)
                         Widgets.selectedId = "";
                     else
@@ -93,20 +93,20 @@ Variants {
                 } else if (ctrl && ev.key === Qt.Key_Y) {
                     Widgets.redo();
                 } else if (ctrl && ev.key === Qt.Key_A) {
-                    const daTela = Widgets.doMonitor(janela.modelData.name).map(i => i.id);
-                    Widgets.selecionar(daTela, sel);
+                    const ofScreen = Widgets.doMonitor(janela.modelData.name).map(i => i.id);
+                    Widgets.selecionar(ofScreen, sel);
                 } else if (ctrl && ev.key === Qt.Key_D && sel) {
                     Widgets.batched(() => ids.forEach(i => Widgets.duplicate(i)));
                 } else if ((ev.key === Qt.Key_Delete || ev.key === Qt.Key_Backspace) && sel) {
                     Widgets.batched(() => ids.forEach(i => Widgets.remover(i)));
                 } else if (ev.key === Qt.Key_Left && sel) {
-                    empurrarTodos(-passo, 0);
+                    nudgeAll(-step, 0);
                 } else if (ev.key === Qt.Key_Right && sel) {
-                    empurrarTodos(passo, 0);
+                    nudgeAll(step, 0);
                 } else if (ev.key === Qt.Key_Up && sel) {
-                    empurrarTodos(0, -passo * 16 / 9);
+                    nudgeAll(0, -step * 16 / 9);
                 } else if (ev.key === Qt.Key_Down && sel) {
-                    empurrarTodos(0, passo * 16 / 9);
+                    nudgeAll(0, step * 16 / 9);
                 } else if (ev.key === Qt.Key_G && !ctrl) {
                     Widgets.setGrid({
                         ativa: !Widgets.gridActive
@@ -123,24 +123,24 @@ Variants {
             }
 
             EditorTools {
-                id: ferramentas
+                id: tools
 
-                readonly property real livre: janela.width - (Editor.panelWidth + Editor.margin * 2) * Editor.openness
-                compacto: livre < 1180
-                x: Math.max(Tokens.padding.large, (livre - width) / 2)
+                readonly property real free: janela.width - (Editor.panelWidth + Editor.margin * 2) * Editor.openness
+                compact: free < 1180
+                x: Math.max(Tokens.padding.large, (free - width) / 2)
 
-                y: Math.max(Tokens.padding.large, janela.g.y - height - Tokens.padding.extraLarge) - (1 - janela.pBarra) * 72
-                opacity: janela.pBarra
-                scale: 0.92 + 0.08 * janela.pBarra
+                y: Math.max(Tokens.padding.large, janela.g.y - height - Tokens.padding.extraLarge) - (1 - janela.pBar) * 72
+                opacity: janela.pBar
+                scale: 0.92 + 0.08 * janela.pBar
             }
 
             RowLayout {
-                id: dicas
+                id: hints
 
-                x: janela.g.x + (janela.larguraCartao - width) / 2
-                y: janela.g.y + janela.alturaCartao + Tokens.padding.large + (1 - janela.pDicas) * 24
-                opacity: janela.pDicas
-                scale: Math.min(1, janela.larguraCartao / Math.max(1, implicitWidth))
+                x: janela.g.x + (janela.cardWidth - width) / 2
+                y: janela.g.y + janela.cardHeight + Tokens.padding.large + (1 - janela.pHints) * 24
+                opacity: janela.pHints
+                scale: Math.min(1, janela.cardWidth / Math.max(1, implicitWidth))
                 spacing: Tokens.spacing.small
 
                 Hint {
@@ -192,19 +192,19 @@ Variants {
                 id: painel
 
                 monitor: janela.modelData.name
-                cartao: janela.g
-                larguraTela: janela.width
-                alturaTela: janela.height
-                fantasmaPai: raiz
+                card: janela.g
+                screenWidth: janela.width
+                screenHeight: janela.height
+                ghostParent: raiz
 
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 anchors.topMargin: Editor.margin
                 anchors.bottomMargin: Editor.margin
                 width: Editor.panelWidth
-                x: janela.width - (width + Editor.margin) * (0.35 + 0.65 * janela.pPainel) * Editor.openness
-                opacity: janela.pPainel * Editor.openness
-                scale: 0.96 + 0.04 * janela.pPainel
+                x: janela.width - (width + Editor.margin) * (0.35 + 0.65 * janela.pPanel) * Editor.openness
+                opacity: janela.pPanel * Editor.openness
+                scale: 0.96 + 0.04 * janela.pPanel
                 transformOrigin: Item.Right
                 visible: opacity > 0
             }
@@ -212,7 +212,7 @@ Variants {
     }
 
     component Hint: StyledRect {
-        id: dica
+        id: hint
 
         property string tecla
         property string texto
@@ -230,22 +230,22 @@ Variants {
 
             StyledRect {
                 implicitHeight: 22
-                implicitWidth: teclaTexto.implicitWidth + 12
+                implicitWidth: keyText.implicitWidth + 12
                 radius: 6
                 color: Colours.palette.m3surfaceContainerHighest
 
                 StyledText {
-                    id: teclaTexto
+                    id: keyText
 
                     anchors.centerIn: parent
-                    text: dica.tecla
+                    text: hint.tecla
                     color: Colours.palette.m3onSurface
                     font: Tokens.font.label.small
                 }
             }
 
             StyledText {
-                text: dica.texto
+                text: hint.texto
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.label.medium
             }

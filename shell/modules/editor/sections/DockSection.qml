@@ -31,7 +31,7 @@ StyledFlickable {
     flickableDirection: Flickable.VerticalFlick
 
     SmoothWheel {
-        alvo: root
+        goal: root
     }
 
     ColumnLayout {
@@ -165,7 +165,7 @@ StyledFlickable {
             last: true
             icon: "add"
             text: Tr.tr("Pinned apps and more")
-            onClicked: root.painel.abrirNexus(6, 15)
+            onClicked: root.painel.openNexus(6, 15)
         }
     }
 

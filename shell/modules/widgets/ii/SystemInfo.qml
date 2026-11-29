@@ -8,7 +8,7 @@ Singleton {
     id: root
 
     property string distroId: "linux"
-    readonly property var icones: ({
+    readonly property var icons: ({
             arch: "arch-symbolic",
             cachyos: "cachyos-symbolic",
             debian: "debian-symbolic",
@@ -20,7 +20,7 @@ Singleton {
             nixos: "nixos-symbolic",
             ubuntu: "ubuntu-symbolic"
         })
-    readonly property string distroIcon: icones[distroId] ?? "linux-symbolic"
+    readonly property string distroIcon: icons[distroId] ?? "linux-symbolic"
 
     FileView {
         path: "/etc/os-release"

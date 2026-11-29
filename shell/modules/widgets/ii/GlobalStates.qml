@@ -37,9 +37,9 @@ Singleton {
         const s = ShellState.forActive();
         s.launcher = !s.launcher;
     }
-    function openAssistant(aba: string): void {
+    function openAssistant(tab: string): void {
         const s = ShellState.forActive();
-        s.assistantTab = aba;
+        s.assistantTab = tab;
         s.assistant = true;
     }
     function openWallpapers(): void {

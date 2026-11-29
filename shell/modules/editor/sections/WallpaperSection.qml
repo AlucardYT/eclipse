@@ -18,7 +18,7 @@ ColumnLayout {
 
     required property Item painel
 
-    property string aba: "imagens"
+    property string tab: "imagens"
     property string pasta: ""
 
     readonly property var lista: {
@@ -53,18 +53,18 @@ ColumnLayout {
             ]
 
             StyledRect {
-                id: abaItem
+                id: tabItem
 
                 required property var modelData
-                readonly property bool marcada: root.aba === modelData.id
+                readonly property bool chosen: root.tab === modelData.id
 
                 Layout.fillWidth: true
                 implicitHeight: 44
                 radius: Tokens.rounding.full
-                color: marcada ? Colours.palette.m3secondaryContainer : Colours.palette.m3surfaceContainerHigh
+                color: chosen ? Colours.palette.m3secondaryContainer : Colours.palette.m3surfaceContainerHigh
 
                 StateLayer {
-                    onClicked: root.aba = abaItem.modelData.id
+                    onClicked: root.tab = tabItem.modelData.id
                 }
 
                 RowLayout {
@@ -72,14 +72,14 @@ ColumnLayout {
                     spacing: Tokens.spacing.small
 
                     MaterialIcon {
-                        text: abaItem.modelData.icone
-                        fill: abaItem.marcada ? 1 : 0
-                        color: abaItem.marcada ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                        text: tabItem.modelData.icone
+                        fill: tabItem.chosen ? 1 : 0
+                        color: tabItem.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                     }
 
                     StyledText {
-                        text: abaItem.modelData.nome
-                        color: abaItem.marcada ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                        text: tabItem.modelData.nome
+                        color: tabItem.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.label.large
                     }
                 }
@@ -90,7 +90,7 @@ ColumnLayout {
     ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        visible: root.aba === "imagens"
+        visible: root.tab === "imagens"
         spacing: Tokens.spacing.medium
 
         RowLayout {
@@ -126,13 +126,13 @@ ColumnLayout {
                 id: chip
 
                 required property string modelData
-                readonly property bool marcado: root.pasta === modelData
+                readonly property bool selected: root.pasta === modelData
 
                 implicitHeight: 36
                 implicitWidth: caption.implicitWidth + Tokens.padding.large * 2
                 radius: Tokens.rounding.full
-                color: marcado ? Colours.palette.m3secondaryContainer : "transparent"
-                border.width: marcado ? 0 : 1
+                color: selected ? Colours.palette.m3secondaryContainer : "transparent"
+                border.width: selected ? 0 : 1
                 border.color: Colours.palette.m3outlineVariant
 
                 StateLayer {
@@ -147,7 +147,7 @@ ColumnLayout {
 
                     anchors.centerIn: parent
                     text: chip.modelData === "" ? Tr.trCtx("All", "feminine") : chip.modelData === "__animados" ? Tr.tr("Animated") : chip.modelData.charAt(0).toUpperCase() + chip.modelData.slice(1)
-                    color: chip.marcado ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                    color: chip.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.label.large
                 }
             }
@@ -165,7 +165,7 @@ ColumnLayout {
             boundsBehavior: Flickable.StopAtBounds
 
             SmoothWheel {
-                alvo: grade
+                goal: grade
             }
 
             delegate: Item {
@@ -178,7 +178,7 @@ ColumnLayout {
                 height: grade.cellHeight
 
                 StyledClippingRect {
-                    id: molde
+                    id: frame
 
                     anchors.fill: parent
                     anchors.margins: Tokens.spacing.extraSmall
@@ -214,7 +214,7 @@ ColumnLayout {
                         anchors.fill: parent
                         visible: wall.atual
                         color: "transparent"
-                        radius: molde.radius
+                        radius: frame.radius
                         border.width: 3
                         border.color: Colours.palette.m3primary
                     }
@@ -222,7 +222,7 @@ ColumnLayout {
                     StateLayer {
                         color: "white"
                         onClicked: {
-                            esperaPrevia.stop();
+                            previewDelay.stop();
                             Wallpapers.showPreview = false;
                             Wallpapers.setWallpaper(wall.modelData.path);
                         }
@@ -233,9 +233,9 @@ ColumnLayout {
 
                         onHoveredChanged: {
                             if (hovered && !Wallpapers.isVideo(wall.modelData.path) && !wall.modelData.path.endsWith("project.json") && !wall.atual) {
-                                esperaPrevia.restart();
+                                previewDelay.restart();
                             } else {
-                                esperaPrevia.stop();
+                                previewDelay.stop();
                                 if (Wallpapers.showPreview && Wallpapers.previewPath === wall.modelData.path)
                                     Wallpapers.showPreview = false;
                             }
@@ -243,7 +243,7 @@ ColumnLayout {
                     }
 
                     Timer {
-                        id: esperaPrevia
+                        id: previewDelay
 
                         interval: 350
                         onTriggered: {
@@ -265,14 +265,14 @@ ColumnLayout {
     }
 
     StyledFlickable {
-        id: listaElementos
+        id: elementList
 
         Layout.fillWidth: true
         Layout.fillHeight: true
-        visible: root.aba === "elementos"
+        visible: root.tab === "elementos"
 
         SmoothWheel {
-            alvo: listaElementos
+            goal: elementList
         }
 
         contentHeight: elementos.implicitHeight + Tokens.padding.large
@@ -296,7 +296,7 @@ ColumnLayout {
             NavRow {
                 icon: "schedule"
                 text: Tr.tr("Clock style and position")
-                onClicked: root.painel.abrirNexus(1, 4)
+                onClicked: root.painel.openNexus(1, 4)
             }
 
             ToggleRow {
@@ -312,7 +312,7 @@ ColumnLayout {
             NavRow {
                 icon: "lyrics"
                 text: Tr.tr("Lyrics settings")
-                onClicked: root.painel.abrirNexus(1, 2)
+                onClicked: root.painel.openNexus(1, 2)
             }
 
             ToggleRow {
@@ -328,7 +328,7 @@ ColumnLayout {
             NavRow {
                 icon: "equalizer"
                 text: Tr.tr("Visualizer settings")
-                onClicked: root.painel.abrirNexus(1, 3)
+                onClicked: root.painel.openNexus(1, 3)
             }
 
             ToggleRow {
@@ -341,7 +341,7 @@ ColumnLayout {
             NavRow {
                 icon: "graphic_eq"
                 text: Tr.tr("Beat settings")
-                onClicked: root.painel.abrirNexus(1, 5)
+                onClicked: root.painel.openNexus(1, 5)
             }
 
             ToggleRow {
@@ -354,7 +354,7 @@ ColumnLayout {
             NavRow {
                 icon: "3d_rotation"
                 text: Tr.tr("Parallax settings")
-                onClicked: root.painel.abrirNexus(1, 6)
+                onClicked: root.painel.openNexus(1, 6)
             }
 
             ToggleRow {
@@ -372,7 +372,7 @@ ColumnLayout {
                 icon: "tune"
                 text: Tr.tr("More wallpaper options")
                 subtext: Tr.tr("Video, pause behind windows, transition")
-                onClicked: root.painel.abrirNexus(0, 0)
+                onClicked: root.painel.openNexus(0, 0)
             }
         }
     }

@@ -78,9 +78,9 @@ Singleton {
 
         if (resumoDoDia && !feitos[`resumo|${todayDate}`]) {
             const [h, m] = horaResumo.split(":").map(n => parseInt(n) || 0);
-            const alvo = new Date(agora);
-            alvo.setHours(h, m, 0, 0);
-            const delay = agora.getTime() - alvo.getTime();
+            const goal = new Date(agora);
+            goal.setHours(h, m, 0, 0);
+            const delay = agora.getTime() - goal.getTime();
             if (delay >= 0) {
                 const dia = events.find(d => d.day === todayDate);
                 const linhas = [...(dia?.allDay ?? []), ...(dia?.events ?? []).map(e => `${_hhmm(new Date(e.start))} ${e.title}`)];

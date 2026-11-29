@@ -31,11 +31,11 @@ Singleton {
     readonly property int gridColumns: grade?.colunas ?? 60
     readonly property real snapGap: grade?.espaco ?? 3
 
-    function setGrid(campos: var): void {
+    function setGrid(fields: var): void {
         grade = Object.assign({
             ativa: false,
             colunas: 60
-        }, grade ?? {}, campos);
+        }, grade ?? {}, fields);
     }
 
     function snapToGrid(x: real, y: real, w: real, h: real): point {
@@ -209,8 +209,8 @@ Singleton {
         return id;
     }
 
-    function _change(id: string, campos: var): void {
-        instancias = instancias.map(i => i.id === id ? Object.assign({}, i, campos) : i);
+    function _change(id: string, fields: var): void {
+        instancias = instancias.map(i => i.id === id ? Object.assign({}, i, fields) : i);
     }
 
     function mover(id: string, x: real, y: real): void {
@@ -231,16 +231,16 @@ Singleton {
             return;
         const nova = Math.max(0.4, Math.min(3, escala));
         const t = sizes[id];
-        const campos = {
+        const fields = {
             escala: nova
         };
         if (t && t.tw > 0 && t.th > 0) {
             const d = nova - (i.escala ?? 1);
-            campos.x = Math.max(0, Math.min(0.98, i.x - t.w * d * px / t.tw));
-            campos.y = Math.max(0, Math.min(0.98, i.y - t.h * d * py / t.th));
+            fields.x = Math.max(0, Math.min(0.98, i.x - t.w * d * px / t.tw));
+            fields.y = Math.max(0, Math.min(0.98, i.y - t.h * d * py / t.th));
         }
         _store(`escalar:${id}`);
-        _change(id, campos);
+        _change(id, fields);
     }
 
     function setOption(id: string, chave: string, amount: var): void {
@@ -321,20 +321,20 @@ Singleton {
         _batch = true;
         lista.forEach((i, n) => {
             const c = cx[n];
-            const campos = {};
+            const fields = {};
             if (modo === "esquerda")
-                campos.x = x0;
+                fields.x = x0;
             else if (modo === "centroH")
-                campos.x = (x0 + x1) / 2 - c.w / 2;
+                fields.x = (x0 + x1) / 2 - c.w / 2;
             else if (modo === "direita")
-                campos.x = x1 - c.w;
+                fields.x = x1 - c.w;
             else if (modo === "topo")
-                campos.y = y0;
+                fields.y = y0;
             else if (modo === "centroV")
-                campos.y = (y0 + y1) / 2 - c.h / 2;
+                fields.y = (y0 + y1) / 2 - c.h / 2;
             else if (modo === "base")
-                campos.y = y1 - c.h;
-            _change(i.id, campos);
+                fields.y = y1 - c.h;
+            _change(i.id, fields);
         });
         _batch = false;
     }
@@ -371,14 +371,14 @@ Singleton {
         return instancias.find(i => i.id === id)?.opcoes?.aparencia ?? ({});
     }
 
-    function setAppearance(id: string, campos: var): void {
+    function setAppearance(id: string, fields: var): void {
         const i = instancias.find(i => i.id === id);
         if (!i)
             return;
-        _store(`aparencia:${id}:${Object.keys(campos).join(",")}`);
+        _store(`aparencia:${id}:${Object.keys(fields).join(",")}`);
         _change(id, {
             opcoes: Object.assign({}, i.opcoes ?? {}, {
-                aparencia: Object.assign({}, i.opcoes?.aparencia ?? {}, campos)
+                aparencia: Object.assign({}, i.opcoes?.aparencia ?? {}, fields)
             })
         });
     }

@@ -35,9 +35,9 @@ StyledRect {
             }
         })
 
-    property bool compacto: false
+    property bool compact: false
 
-    property Item abaMarcada: null
+    property Item tabSelected: null
 
     implicitWidth: linha.implicitWidth + Tokens.padding.small * 2
     implicitHeight: 60
@@ -47,11 +47,11 @@ StyledRect {
     border.color: Colours.palette.m3outlineVariant
 
     StyledRect {
-        visible: !!root.abaMarcada
-        x: linha.x + (root.abaMarcada?.x ?? 0)
-        y: linha.y + (root.abaMarcada?.y ?? 0)
-        width: root.abaMarcada?.width ?? 0
-        height: root.abaMarcada?.height ?? 0
+        visible: !!root.tabSelected
+        x: linha.x + (root.tabSelected?.x ?? 0)
+        y: linha.y + (root.tabSelected?.y ?? 0)
+        width: root.tabSelected?.width ?? 0
+        height: root.tabSelected?.height ?? 0
         radius: Tokens.rounding.full
         color: Colours.palette.m3secondaryContainer
 
@@ -78,46 +78,46 @@ StyledRect {
             model: Editor.sections
 
             StyledRect {
-                id: aba
+                id: tab
 
                 required property string modelData
-                readonly property bool marcada: Editor.secao === modelData
+                readonly property bool chosen: Editor.secao === modelData
 
                 implicitHeight: 48
-                implicitWidth: conteudoAba.implicitWidth + Tokens.padding.large * 2
+                implicitWidth: tabContent.implicitWidth + Tokens.padding.large * 2
                 radius: Tokens.rounding.full
                 color: "transparent"
-                onMarcadaChanged: if (marcada)
-                    root.abaMarcada = aba
-                Component.onCompleted: if (marcada)
-                    root.abaMarcada = aba
+                onChosenChanged: if (chosen)
+                    root.tabSelected = tab
+                Component.onCompleted: if (chosen)
+                    root.tabSelected = tab
 
 
                 StateLayer {
-                    color: aba.marcada ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+                    color: tab.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
                     onClicked: {
-                        Editor.secao = aba.modelData;
+                        Editor.secao = tab.modelData;
                         Editor.panelOpen = true;
                     }
                 }
 
                 RowLayout {
-                    id: conteudoAba
+                    id: tabContent
 
                     anchors.centerIn: parent
                     spacing: Tokens.spacing.small
 
                     MaterialIcon {
-                        text: root.info[aba.modelData].icone
-                        color: aba.marcada ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
-                        fill: aba.marcada ? 1 : 0
+                        text: root.info[tab.modelData].icone
+                        color: tab.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                        fill: tab.chosen ? 1 : 0
                         fontStyle: Tokens.font.icon.medium
                     }
 
                     StyledText {
-                        visible: !root.compacto || aba.marcada
-                        text: root.info[aba.modelData].nome
-                        color: aba.marcada ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                        visible: !root.compact || tab.chosen
+                        text: root.info[tab.modelData].nome
+                        color: tab.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.label.large
                     }
                 }

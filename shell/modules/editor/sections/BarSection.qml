@@ -15,14 +15,14 @@ StyledFlickable {
 
     required property Item painel
 
-    readonly property string posicao: GlobalConfig.bar.position
+    readonly property string placement: GlobalConfig.bar.position
 
     contentHeight: coluna.implicitHeight + Tokens.padding.extraLarge
     clip: true
     flickableDirection: Flickable.VerticalFlick
 
     SmoothWheel {
-        alvo: root
+        goal: root
     }
 
     ColumnLayout {
@@ -65,13 +65,13 @@ StyledFlickable {
                     id: lado
 
                     required property var modelData
-                    readonly property bool marcado: root.posicao === modelData.id
+                    readonly property bool selected: root.placement === modelData.id
                     readonly property bool vertical: modelData.id === "left" || modelData.id === "right"
 
                     Layout.fillWidth: true
                     implicitHeight: 92
                     radius: Tokens.rounding.large
-                    color: marcado ? Colours.palette.m3primaryContainer : Colours.palette.m3surfaceContainerHigh
+                    color: selected ? Colours.palette.m3primaryContainer : Colours.palette.m3surfaceContainerHigh
 
                     StateLayer {
                         onClicked: {
@@ -100,7 +100,7 @@ StyledFlickable {
                                 width: lado.vertical ? 7 : parent.width - 6
                                 height: lado.vertical ? parent.height - 6 : 7
                                 radius: 3
-                                color: lado.marcado ? Colours.palette.m3primary : Colours.palette.m3outline
+                                color: lado.selected ? Colours.palette.m3primary : Colours.palette.m3outline
                             }
                         }
 
@@ -108,7 +108,7 @@ StyledFlickable {
                             Layout.fillWidth: true
                             text: lado.modelData.nome
                             horizontalAlignment: Text.AlignHCenter
-                            color: lado.marcado ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurfaceVariant
+                            color: lado.selected ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurfaceVariant
                             font: Tokens.font.label.medium
                         }
                     }
@@ -169,39 +169,39 @@ StyledFlickable {
             icon: "drag_indicator"
             text: Tr.tr("Bar items")
             subtext: Tr.tr("Order and visibility")
-            onClicked: root.painel.abrirNexus(6, 6)
+            onClicked: root.painel.openNexus(6, 6)
         }
 
         NavRow {
             icon: "toggle_on"
             text: Tr.tr("Status icons")
             subtext: Tr.tr("Sound, mic, network, battery…")
-            onClicked: root.painel.abrirNexus(6, 10)
+            onClicked: root.painel.openNexus(6, 10)
         }
 
         NavRow {
             icon: "view_week"
             text: Tr.tr("Workspaces")
-            onClicked: root.painel.abrirNexus(6, 7)
+            onClicked: root.painel.openNexus(6, 7)
         }
 
         NavRow {
             icon: "schedule"
             text: Tr.tr("Clock")
-            onClicked: root.painel.abrirNexus(6, 11)
+            onClicked: root.painel.openNexus(6, 11)
         }
 
         NavRow {
             icon: "apps"
             text: Tr.tr("System tray")
-            onClicked: root.painel.abrirNexus(6, 9)
+            onClicked: root.painel.openNexus(6, 9)
         }
 
         NavRow {
             last: true
             icon: "tune"
             text: Tr.tr("More bar options")
-            onClicked: root.painel.abrirNexus(6, 2)
+            onClicked: root.painel.openNexus(6, 2)
         }
     }
 }

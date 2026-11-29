@@ -16,8 +16,8 @@ import QtQuick.Effects
 CaelCard {
     id: root
 
-    readonly property string escolhida: widgetInstance?.opcoes?.imagePath ?? ""
-    readonly property string fonte: escolhida || Wallpapers.getThumbnailPath(Wallpapers.actualCurrent)
+    readonly property string picked: widgetInstance?.opcoes?.imagePath ?? ""
+    readonly property string fonte: picked || Wallpapers.getThumbnailPath(Wallpapers.actualCurrent)
 
     implicitWidth: 300
     implicitHeight: 300

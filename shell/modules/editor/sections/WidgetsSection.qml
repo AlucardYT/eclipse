@@ -15,16 +15,16 @@ ColumnLayout {
     required property Item painel
 
     property string categoria: ""
-    readonly property string filtro: busca.text.trim().toLowerCase()
+    readonly property string filterText: busca.text.trim().toLowerCase()
     readonly property var lista: Widgets.catalog.filter(t => {
-        if (filtro)
-            return Tr.tr(t.nome).toLowerCase().includes(filtro) || t.nome.toLowerCase().includes(filtro) || (t.descricao ?? "").toLowerCase().includes(filtro) || (nomes[t.categoria] ?? "").toLowerCase().includes(filtro);
+        if (filterText)
+            return Tr.tr(t.nome).toLowerCase().includes(filterText) || t.nome.toLowerCase().includes(filterText) || (t.descricao ?? "").toLowerCase().includes(filterText) || (names[t.categoria] ?? "").toLowerCase().includes(filterText);
         return !categoria || t.categoria === categoria;
     })
-    readonly property int naTela: Widgets.doMonitor(painel.monitor).length
-    readonly property bool comSelecao: !!Widgets.selectedId && Widgets.instancias.some(i => i.id === Widgets.selectedId && i.monitor === painel.monitor)
+    readonly property int isOnScreen: Widgets.doMonitor(painel.monitor).length
+    readonly property bool withSelection: !!Widgets.selectedId && Widgets.instancias.some(i => i.id === Widgets.selectedId && i.monitor === painel.monitor)
 
-    readonly property var nomes: ({
+    readonly property var names: ({
             Clock: Tr.tr("Clocks"),
             Date: Tr.tr("Calendar"),
             Weather: Tr.tr("Weather"),
@@ -36,7 +36,7 @@ ColumnLayout {
             Devices: Tr.tr("Devices"),
             People: Tr.tr("People")
         })
-    readonly property var icones: ({
+    readonly property var icons: ({
             Clock: "schedule",
             Date: "calendar_month",
             Weather: "partly_cloudy_day",
@@ -49,23 +49,23 @@ ColumnLayout {
             People: "group"
         })
 
-    property var arrastado: null
-    property Item fonteArraste: null
-    property point posArraste
-    property size tamanhoNatural
-    readonly property bool arrastando: arrastado !== null
-    readonly property bool sobrePainel: arrastando && posArraste.x > painel.x
+    property var dragged: null
+    property Item dragSourceItem: null
+    property point dragPos
+    property size naturalSize
+    readonly property bool dragging: dragged !== null
+    readonly property bool overPanel: dragging && dragPos.x > painel.x
 
-    function adicionarNoMeio(tipo: var, w: real, h: real): void {
-        const W = painel.larguraTela, H = painel.alturaTela;
-        const n = naTela % 6;
+    function addCentered(tipo: var, w: real, h: real): void {
+        const W = painel.screenWidth, H = painel.screenHeight;
+        const n = isOnScreen % 6;
         Widgets.adicionar(tipo.id, painel.monitor, 0.5 - w / 2 / W + n * 0.02, 0.45 - h / 2 / H + n * 0.02);
     }
 
     function soltar(tipo: var, px: real, py: real): void {
-        const W = painel.larguraTela, H = painel.alturaTela;
+        const W = painel.screenWidth, H = painel.screenHeight;
         const f = Editor.toCard(painel.monitor, W, H, px, py);
-        Widgets.adicionar(tipo.id, painel.monitor, f.x - tamanhoNatural.width / 2 / W, f.y - tamanhoNatural.height / 2 / H);
+        Widgets.adicionar(tipo.id, painel.monitor, f.x - naturalSize.width / 2 / W, f.y - naturalSize.height / 2 / H);
     }
 
     spacing: Tokens.spacing.medium
@@ -73,19 +73,19 @@ ColumnLayout {
     WidgetAppearanceSection {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        visible: root.comSelecao
+        visible: root.withSelection
     }
 
     ColumnLayout {
         Layout.fillWidth: true
-        visible: !root.comSelecao
+        visible: !root.withSelection
         spacing: 2
 
         ToggleRow {
             first: true
             last: !Widgets.gridActive
             text: Tr.tr("Snap to grid")
-            subtext: Widgets.gridActive ? Tr.tr("%1 columns · %2 px cells").arg(Widgets.gridColumns).arg(Math.round(root.painel.larguraTela / Math.max(4, Widgets.gridColumns))) : Tr.tr("Widgets snap to the dots")
+            subtext: Widgets.gridActive ? Tr.tr("%1 columns · %2 px cells").arg(Widgets.gridColumns).arg(Math.round(root.painel.screenWidth / Math.max(4, Widgets.gridColumns))) : Tr.tr("Widgets snap to the dots")
             checked: Widgets.gridActive
             onToggled: Widgets.setGrid({
                     ativa: checked
@@ -95,7 +95,7 @@ ColumnLayout {
         SliderRow {
             visible: Widgets.gridActive
             label: Tr.tr("Cell size")
-            valueLabel: Math.round(root.painel.larguraTela / Math.max(4, Widgets.gridColumns)) + " px"
+            valueLabel: Math.round(root.painel.screenWidth / Math.max(4, Widgets.gridColumns)) + " px"
             value: (160 - Widgets.gridColumns) / 152
             onMoved: v => Widgets.setGrid({
                     colunas: Math.round(160 - v * 152)
@@ -116,7 +116,7 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        visible: !root.comSelecao
+        visible: !root.withSelection
         spacing: Tokens.spacing.small
 
         SearchBar {
@@ -128,15 +128,15 @@ ColumnLayout {
 
         StyledRect {
             implicitHeight: busca.implicitHeight
-            implicitWidth: contagem.implicitWidth + Tokens.padding.large * 2
+            implicitWidth: counter.implicitWidth + Tokens.padding.large * 2
             radius: Tokens.rounding.full
             color: Colours.palette.m3surfaceContainerHigh
 
             StyledText {
-                id: contagem
+                id: counter
 
                 anchors.centerIn: parent
-                text: Tr.tr("%1 on screen").arg(root.naTela)
+                text: Tr.tr("%1 on screen").arg(root.isOnScreen)
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.label.large
             }
@@ -144,24 +144,24 @@ ColumnLayout {
     }
 
     Flickable {
-        id: faixaCategorias
+        id: categoryStrip
 
         Layout.fillWidth: true
         implicitHeight: 34
-        visible: !root.comSelecao
-        opacity: root.filtro ? 0.4 : 1
-        enabled: !root.filtro
-        contentWidth: linhaCategorias.implicitWidth
+        visible: !root.withSelection
+        opacity: root.filterText ? 0.4 : 1
+        enabled: !root.filterText
+        contentWidth: categoryRow.implicitWidth
         flickableDirection: Flickable.HorizontalFlick
         clip: true
 
         WheelHandler {
             acceptedDevices: PointerDevice.Mouse
-            onWheel: e => faixaCategorias.contentX = Math.max(0, Math.min(faixaCategorias.contentWidth - faixaCategorias.width, faixaCategorias.contentX - e.angleDelta.y / 2))
+            onWheel: e => categoryStrip.contentX = Math.max(0, Math.min(categoryStrip.contentWidth - categoryStrip.width, categoryStrip.contentX - e.angleDelta.y / 2))
         }
 
         Row {
-            id: linhaCategorias
+            id: categoryRow
 
             spacing: Tokens.spacing.small
 
@@ -172,39 +172,39 @@ ColumnLayout {
                 id: chip
 
                 required property string modelData
-                readonly property bool marcado: root.categoria === modelData
+                readonly property bool selected: root.categoria === modelData
 
                 implicitHeight: 34
-                implicitWidth: linhaChip.implicitWidth + Tokens.padding.medium * 2
+                implicitWidth: chipRow.implicitWidth + Tokens.padding.medium * 2
                 radius: Tokens.rounding.full
-                color: marcado ? Colours.palette.m3secondaryContainer : "transparent"
-                border.width: marcado ? 0 : 1
+                color: selected ? Colours.palette.m3secondaryContainer : "transparent"
+                border.width: selected ? 0 : 1
                 border.color: Colours.palette.m3outlineVariant
 
                 StateLayer {
                     onClicked: {
                         root.categoria = chip.modelData;
-                        grade.rolarPara(grade.originY, false);
+                        grade.scrollTo(grade.originY, false);
                     }
                 }
 
                 Row {
-                    id: linhaChip
+                    id: chipRow
 
                     anchors.centerIn: parent
                     spacing: Tokens.spacing.extraSmall
 
                     MaterialIcon {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: chip.modelData ? root.icones[chip.modelData] ?? "widgets" : "apps"
-                        color: chip.marcado ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                        text: chip.modelData ? root.icons[chip.modelData] ?? "widgets" : "apps"
+                        color: chip.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                         fontStyle: Tokens.font.icon.small
                     }
 
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: chip.modelData ? (root.nomes[chip.modelData] ?? chip.modelData) : Tr.tr("All")
-                        color: chip.marcado ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                        text: chip.modelData ? (root.names[chip.modelData] ?? chip.modelData) : Tr.tr("All")
+                        color: chip.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.label.medium
                     }
                 }
@@ -218,7 +218,7 @@ ColumnLayout {
 
         Layout.fillWidth: true
         Layout.fillHeight: true
-        visible: !root.comSelecao
+        visible: !root.withSelection
         clip: true
         cellWidth: Math.floor(width / 2)
         cellHeight: Math.round(cellWidth * 0.95)
@@ -227,17 +227,17 @@ ColumnLayout {
         model: Editor.ativo ? root.lista : []
         bottomMargin: Tokens.padding.large
 
-        property real alvoY: 0
+        property real targetY: 0
         readonly property real maxY: Math.max(originY, contentHeight - height + originY + bottomMargin)
 
-        function rolarPara(y: real, animar: bool): void {
-            alvoY = Math.max(originY, Math.min(maxY, y));
-            if (animar) {
-                rolagem.to = alvoY;
+        function scrollTo(y: real, animate: bool): void {
+            targetY = Math.max(originY, Math.min(maxY, y));
+            if (animate) {
+                rolagem.to = targetY;
                 rolagem.restart();
             } else {
                 rolagem.stop();
-                contentY = alvoY;
+                contentY = targetY;
             }
         }
 
@@ -253,16 +253,16 @@ ColumnLayout {
         WheelHandler {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             onWheel: event => {
-                const entalhe = event.angleDelta.y !== 0 && event.angleDelta.y % 120 === 0;
-                if (!entalhe && event.pixelDelta.y !== 0)
-                    return grade.rolarPara(grade.contentY - event.pixelDelta.y, false);
-                const base = rolagem.running ? grade.alvoY : grade.contentY;
-                grade.rolarPara(base - event.angleDelta.y / 120 * grade.cellHeight, true);
+                const notch = event.angleDelta.y !== 0 && event.angleDelta.y % 120 === 0;
+                if (!notch && event.pixelDelta.y !== 0)
+                    return grade.scrollTo(grade.contentY - event.pixelDelta.y, false);
+                const base = rolagem.running ? grade.targetY : grade.contentY;
+                grade.scrollTo(base - event.angleDelta.y / 120 * grade.cellHeight, true);
             }
         }
 
         delegate: Item {
-            id: cartao
+            id: card
 
             required property var modelData
 
@@ -275,7 +275,7 @@ ColumnLayout {
                 radius: Tokens.rounding.large
                 color: pairar.hovered ? Colours.palette.m3surfaceContainerHighest : Colours.palette.m3surfaceContainerHigh
                 scale: tocar.pressed ? 0.97 : 1
-                opacity: root.fonteArraste === palco ? 0.4 : 1
+                opacity: root.dragSourceItem === stage ? 0.4 : 1
 
                 Behavior on color {
                     CAnim {}
@@ -289,13 +289,13 @@ ColumnLayout {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    anchors.bottom: rotulos.top
+                    anchors.bottom: captions.top
                     anchors.margins: Tokens.padding.small
                     radius: Tokens.rounding.medium
                     color: Colours.palette.m3surfaceContainerLowest
 
                     Item {
-                        id: palco
+                        id: stage
 
                         anchors.fill: parent
                         anchors.margins: Tokens.padding.small
@@ -303,26 +303,26 @@ ColumnLayout {
                         Loader {
                             id: previa
 
-                            readonly property var celula: cartao.modelData.celula ?? null
-                            readonly property real ajuste: celula && item ? Math.min(1, celula[0] / Math.max(1, item.implicitWidth), celula[1] / Math.max(1, item.implicitHeight)) : 1
+                            readonly property var celula: card.modelData.celula ?? null
+                            readonly property real adjust: celula && item ? Math.min(1, celula[0] / Math.max(1, item.implicitWidth), celula[1] / Math.max(1, item.implicitHeight)) : 1
                             readonly property real baseW: celula ? celula[0] : (item?.implicitWidth ?? 0)
                             readonly property real baseH: celula ? celula[1] : (item?.implicitHeight ?? 0)
-                            readonly property real caber: item ? Math.min(1, palco.width / Math.max(1, baseW), palco.height / Math.max(1, baseH)) : 1
+                            readonly property real fit: item ? Math.min(1, stage.width / Math.max(1, baseW), stage.height / Math.max(1, baseH)) : 1
 
                             anchors.centerIn: parent
-                            width: baseW / ajuste
-                            height: baseH / ajuste
-                            scale: caber * ajuste
+                            width: baseW / adjust
+                            height: baseH / adjust
+                            scale: fit * adjust
                             asynchronous: true
                             enabled: false
 
-                            Component.onCompleted: setSource(Qt.resolvedUrl(`../../widgets/types/${cartao.modelData.arquivo}`), {
+                            Component.onCompleted: setSource(Qt.resolvedUrl(`../../widgets/types/${card.modelData.arquivo}`), {
                                 isPreview: true
                             })
                         }
 
                         ShaderEffectSource {
-                            id: foto
+                            id: photo
 
                             anchors.centerIn: parent
                             width: previa.width
@@ -337,7 +337,7 @@ ColumnLayout {
                             Timer {
                                 running: previa.status === Loader.Ready
                                 interval: 450
-                                onTriggered: foto.scheduleUpdate()
+                                onTriggered: photo.scheduleUpdate()
                             }
                         }
 
@@ -350,7 +350,7 @@ ColumnLayout {
                 }
 
                 RowLayout {
-                    id: rotulos
+                    id: captions
 
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -361,22 +361,22 @@ ColumnLayout {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: Tr.tr(cartao.modelData.nome)
+                        text: Tr.tr(card.modelData.nome)
                         font: Tokens.font.label.medium
                         elide: Text.ElideRight
                     }
 
                     StyledRect {
-                        readonly property int n: Widgets.doMonitor(root.painel.monitor).filter(i => i.tipo === cartao.modelData.id).length
+                        readonly property int n: Widgets.doMonitor(root.painel.monitor).filter(i => i.tipo === card.modelData.id).length
 
                         visible: n > 0 && !pairar.hovered
                         implicitHeight: 20
-                        implicitWidth: rotuloN.implicitWidth + 12
+                        implicitWidth: captionN.implicitWidth + 12
                         radius: 10
                         color: Colours.palette.m3primaryContainer
 
                         StyledText {
-                            id: rotuloN
+                            id: captionN
 
                             anchors.centerIn: parent
                             text: "×" + parent.n
@@ -409,57 +409,57 @@ ColumnLayout {
                 id: tocar
 
                 gesturePolicy: TapHandler.ReleaseWithinBounds
-                onTapped: root.adicionarNoMeio(cartao.modelData, previa.item ? previa.baseW : 200, previa.item ? previa.baseH : 200)
+                onTapped: root.addCentered(card.modelData, previa.item ? previa.baseW : 200, previa.item ? previa.baseH : 200)
             }
 
             DragHandler {
                 id: pull
 
-                readonly property Item alvo: root.painel.fantasmaPai
+                readonly property Item goal: root.painel.ghostParent
 
                 target: null
                 dragThreshold: 8
                 onActiveChanged: {
                     if (active) {
-                        root.posArraste = alvo.mapFromItem(null, centroid.scenePosition.x, centroid.scenePosition.y);
-                        root.tamanhoNatural = Qt.size(previa.item ? previa.baseW : 200, previa.item ? previa.baseH : 200);
-                        root.fonteArraste = palco;
-                        root.arrastado = cartao.modelData;
-                    } else if (root.arrastado) {
-                        const tipo = root.arrastado;
-                        const cancelar = root.sobrePainel;
-                        const p = root.posArraste;
-                        root.arrastado = null;
-                        root.fonteArraste = null;
-                        if (!cancelar)
+                        root.dragPos = goal.mapFromItem(null, centroid.scenePosition.x, centroid.scenePosition.y);
+                        root.naturalSize = Qt.size(previa.item ? previa.baseW : 200, previa.item ? previa.baseH : 200);
+                        root.dragSourceItem = stage;
+                        root.dragged = card.modelData;
+                    } else if (root.dragged) {
+                        const tipo = root.dragged;
+                        const cancel = root.overPanel;
+                        const p = root.dragPos;
+                        root.dragged = null;
+                        root.dragSourceItem = null;
+                        if (!cancel)
                             root.soltar(tipo, p.x, p.y);
                     }
                 }
                 onCentroidChanged: {
                     if (active)
-                        root.posArraste = alvo.mapFromItem(null, centroid.scenePosition.x, centroid.scenePosition.y);
+                        root.dragPos = goal.mapFromItem(null, centroid.scenePosition.x, centroid.scenePosition.y);
                 }
             }
         }
     }
 
     Item {
-        id: fantasma
+        id: ghost
 
-        readonly property real escala: root.painel.cartao.s
+        readonly property real escala: root.painel.card.s
 
-        parent: root.painel.fantasmaPai
-        visible: root.arrastando
-        width: root.tamanhoNatural.width * escala
-        height: root.tamanhoNatural.height * escala
-        x: root.posArraste.x - width / 2
-        y: root.posArraste.y - height / 2
-        opacity: root.sobrePainel ? 0.45 : 0.95
+        parent: root.painel.ghostParent
+        visible: root.dragging
+        width: root.naturalSize.width * escala
+        height: root.naturalSize.height * escala
+        x: root.dragPos.x - width / 2
+        y: root.dragPos.y - height / 2
+        opacity: root.overPanel ? 0.45 : 0.95
         z: 100
 
         ShaderEffectSource {
             anchors.fill: parent
-            sourceItem: root.fonteArraste?.children[0] ?? null
+            sourceItem: root.dragSourceItem?.children[0] ?? null
             hideSource: false
             live: true
             smooth: true

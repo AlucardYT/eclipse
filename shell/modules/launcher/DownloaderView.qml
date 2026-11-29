@@ -45,18 +45,18 @@ Item {
         proximaQualidade(1);
     }
 
-    function proximoFormato(passo: int): void {
+    function proximoFormato(step: int): void {
         const fs = Downloader.formatos;
         const i = fs.findIndex(f => f.id === Downloader.formato);
-        Downloader.formato = fs[(i + passo + fs.length) % fs.length].id;
+        Downloader.formato = fs[(i + step + fs.length) % fs.length].id;
     }
 
-    function proximaQualidade(passo: int): void {
+    function proximaQualidade(step: int): void {
         if (!ehVideo)
             return;
         const qs = Downloader.qualities;
         const i = qs.findIndex(q => q.id === Downloader.quality);
-        Downloader.quality = qs[Math.max(0, Math.min(qs.length - 1, i + passo))].id;
+        Downloader.quality = qs[Math.max(0, Math.min(qs.length - 1, i + step))].id;
     }
 
     onUrlChanged: consulta.restart()
@@ -187,7 +187,7 @@ Item {
                         required property var modelData
 
                         texto: modelData.nome
-                        marcado: Downloader.formato === modelData.id
+                        selected: Downloader.formato === modelData.id
                         onClicado: Downloader.formato = modelData.id
                     }
                 }
@@ -208,7 +208,7 @@ Item {
                         required property var modelData
 
                         texto: modelData.nome
-                        marcado: Downloader.formato === modelData.id
+                        selected: Downloader.formato === modelData.id
                         onClicado: Downloader.formato = modelData.id
                     }
                 }
@@ -235,7 +235,7 @@ Item {
                         required property var modelData
 
                         texto: modelData.nome
-                        marcado: Downloader.quality === modelData.id
+                        selected: Downloader.quality === modelData.id
                         onClicado: Downloader.quality = modelData.id
                     }
                 }
@@ -411,7 +411,7 @@ Item {
                         IconButton {
                             type: IconButton.Text
                             icon: jobItem.job.ativo ? "stop" : "close"
-                            onClicked: jobItem.job.ativo ? jobItem.job.cancelar() : Downloader.remover(jobItem.job)
+                            onClicked: jobItem.job.ativo ? jobItem.job.cancel() : Downloader.remover(jobItem.job)
                         }
                     }
                 }
@@ -442,13 +442,13 @@ Item {
         id: chip
 
         property string texto
-        property bool marcado
+        property bool selected
         signal clicado
 
         implicitWidth: chipText.implicitWidth + Tokens.padding.medium * 2
         implicitHeight: chipText.implicitHeight + Tokens.padding.small * 2
         radius: Tokens.rounding.full
-        color: marcado ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainerHigh
+        color: selected ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainerHigh
 
         StateLayer {
             radius: Tokens.rounding.full
@@ -462,7 +462,7 @@ Item {
             anchors.centerIn: parent
             text: chip.texto
             font: Tokens.font.label.medium
-            color: chip.marcado ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+            color: chip.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
         }
     }
 }

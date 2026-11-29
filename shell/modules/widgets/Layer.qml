@@ -75,7 +75,7 @@ Variants {
         Region {
             id: wholeCard
 
-            item: cartao.area
+            item: card.area
         }
 
         Variants {
@@ -91,7 +91,7 @@ Variants {
         }
 
         EditorCard {
-            id: cartao
+            id: card
 
             tela: janela.modelData.name
             ocultarNoBloqueio: false
@@ -185,7 +185,7 @@ Variants {
                 secao: "barra"
                 caption: Tr.tr("Bar")
                 visible: Widgets.editando && !janela.bloqueio
-                escala: cartao.g.s
+                escala: card.g.s
                 x: pos === "right" ? parent.width - zona : 0
                 y: pos === "bottom" ? parent.height - zona : 0
                 width: pos === "left" || pos === "right" ? zona : parent.width
@@ -197,7 +197,7 @@ Variants {
 
                 secao: "dock"
                 caption: Tr.tr("Dock")
-                escala: cartao.g.s
+                escala: card.g.s
                 visible: janela.editando && DockSettings.enabled && !janela.bloqueio
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
@@ -225,9 +225,9 @@ Variants {
                         paraDy: janela.paraDy
                         editando: janela.editando
                         pausado: janela.pausado
-                        larguraTela: mesa.width
-                        alturaTela: mesa.height
-                        cardScale: cartao.g.s
+                        screenWidth: mesa.width
+                        screenHeight: mesa.height
+                        cardScale: card.g.s
                     }
                 }
 
@@ -235,7 +235,7 @@ Variants {
                     id: pontos
 
                     readonly property real celula: mesa.width / Math.max(4, Widgets.gridColumns)
-                    readonly property real dotRadius: (Widgets.gridActive ? 2.2 : 1.6) / Math.max(0.2, cartao.g.s)
+                    readonly property real dotRadius: (Widgets.gridActive ? 2.2 : 1.6) / Math.max(0.2, card.g.s)
                     readonly property color dotColor: Qt.alpha(Colours.palette.m3onSurface, Widgets.gridActive ? 0.55 : 0.22)
 
                     anchors.fill: parent
@@ -270,9 +270,9 @@ Variants {
                     width: Math.abs(lasso.ate.x - lasso.de.x)
                     height: Math.abs(lasso.ate.y - lasso.de.y)
                     z: 20
-                    radius: Tokens.rounding.small / Math.max(0.2, cartao.g.s)
+                    radius: Tokens.rounding.small / Math.max(0.2, card.g.s)
                     color: Qt.alpha(Colours.palette.m3primary, 0.14)
-                    border.width: 2 / Math.max(0.2, cartao.g.s)
+                    border.width: 2 / Math.max(0.2, card.g.s)
                     border.color: Colours.palette.m3primary
                 }
 
@@ -284,8 +284,8 @@ Variants {
 
                         required property var modelData
                         readonly property bool vertical: modelData.x1 === modelData.x2
-                        readonly property real esp: 2 / Math.max(0.2, cartao.g.s)
-                        readonly property real tip: 10 / Math.max(0.2, cartao.g.s)
+                        readonly property real esp: 2 / Math.max(0.2, card.g.s)
+                        readonly property real tip: 10 / Math.max(0.2, card.g.s)
 
                         x: vertical ? modelData.x1 - esp / 2 : modelData.x1
                         y: vertical ? modelData.y1 : modelData.y1 - esp / 2
@@ -315,7 +315,7 @@ Variants {
                         StyledRect {
                             visible: ruler.modelData.slack > 0
                             anchors.centerIn: parent
-                            scale: 1 / Math.max(0.2, cartao.g.s)
+                            scale: 1 / Math.max(0.2, card.g.s)
                             implicitWidth: measure.implicitWidth + 12
                             implicitHeight: 20
                             radius: 10
@@ -336,7 +336,7 @@ Variants {
                 Rectangle {
                     visible: janela.editando && Widgets.guideX >= 0
                     x: Widgets.guideX * mesa.width - width / 2
-                    width: 2 / cartao.g.s
+                    width: 2 / card.g.s
                     height: mesa.height
                     color: Colours.palette.m3primary
                     opacity: 0.8
@@ -346,7 +346,7 @@ Variants {
                     visible: janela.editando && Widgets.guideY >= 0
                     y: Widgets.guideY * mesa.height - height / 2
                     width: mesa.width
-                    height: 2 / cartao.g.s
+                    height: 2 / card.g.s
                     color: Colours.palette.m3primary
                     opacity: 0.8
                 }

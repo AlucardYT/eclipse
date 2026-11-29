@@ -17,7 +17,7 @@ StyledFlickable {
 
     required property Item painel
 
-    property bool salvando: false
+    property bool saving: false
 
     readonly property var variantes: [
         {
@@ -58,20 +58,20 @@ StyledFlickable {
         }
     ]
 
-    function regiaoCartao(): string {
+    function cardRegion(): string {
         const tela = Quickshell.screens.find(s => s.name === painel.monitor);
-        const g = painel.cartao;
+        const g = painel.card;
         if (!tela || !g || g.p < 0.99)
             return "";
-        const w = Math.round(painel.larguraTela * g.s), h = Math.round(painel.alturaTela * g.s);
+        const w = Math.round(painel.screenWidth * g.s), h = Math.round(painel.screenHeight * g.s);
         return `${Math.round(tela.x + g.x)},${Math.round(tela.y + g.y)} ${w}x${h}`;
     }
 
-    function definirEsquema(args: var): void {
+    function setScheme(args: var): void {
         Quickshell.execDetached(["eclipse", "scheme", "set", ...args]);
     }
 
-    readonly property var nomesTemas: ({
+    readonly property var themeNames: ({
             astra: "Astra",
             catppuccin: "Catppuccin",
             darkgreen: "Dark Green",
@@ -88,11 +88,11 @@ StyledFlickable {
             solarized: "Solarized",
             tokyonight: "Tokyo Night"
         })
-    readonly property bool dinamico: Colours.scheme === "dynamic"
-    readonly property string nomeAtual: dinamico ? Tr.tr("From the wallpaper") : (nomesTemas[Colours.scheme] ?? Colours.scheme)
-    readonly property string varianteAtual: variantes.find(v => v.nome === Colours.variant)?.caption ?? ""
+    readonly property bool dynamic: Colours.scheme === "dynamic"
+    readonly property string currentName: dynamic ? Tr.tr("From the wallpaper") : (themeNames[Colours.scheme] ?? Colours.scheme)
+    readonly property string currentVariant: variantes.find(v => v.nome === Colours.variant)?.caption ?? ""
 
-    readonly property var temas: {
+    readonly property var themes: {
         const porNome = {};
         for (const s of Schemes.list) {
             if (s.name === "dynamic")
@@ -107,7 +107,7 @@ StyledFlickable {
         return Object.values(porNome).map(v => v.s);
     }
 
-    function coresDe(s: var): var {
+    function colorsOf(s: var): var {
         return [s.colours?.primary, s.colours?.secondary, s.colours?.tertiary].map(c => c ? `#${String(c).replace("#", "")}` : "transparent");
     }
 
@@ -116,7 +116,7 @@ StyledFlickable {
     flickableDirection: Flickable.VerticalFlick
 
     SmoothWheel {
-        alvo: root
+        goal: root
     }
 
     ColumnLayout {
@@ -145,7 +145,7 @@ StyledFlickable {
                     Swatches {
                         cores: [Colours.palette.m3primary, Colours.palette.m3secondary, Colours.palette.m3tertiary]
                         tamanho: 44
-                        borda: Colours.palette.m3surfaceContainerHigh
+                        edge: Colours.palette.m3surfaceContainerHigh
                     }
 
                     ColumnLayout {
@@ -154,14 +154,14 @@ StyledFlickable {
 
                         StyledText {
                             Layout.fillWidth: true
-                            text: root.nomeAtual
+                            text: root.currentName
                             font: Tokens.font.title.medium
                             elide: Text.ElideRight
                         }
 
                         StyledText {
                             Layout.fillWidth: true
-                            text: (Colours.currentLight ? Tr.tr("Light") : Tr.tr("Dark")) + (root.dinamico && root.varianteAtual ? " · " + root.varianteAtual : "")
+                            text: (Colours.currentLight ? Tr.tr("Light") : Tr.tr("Dark")) + (root.dynamic && root.currentVariant ? " · " + root.currentVariant : "")
                             color: Colours.palette.m3onSurfaceVariant
                             font: Tokens.font.body.small
                             elide: Text.ElideRight
@@ -171,12 +171,12 @@ StyledFlickable {
                     IconButton {
                         icon: "casino"
                         type: IconButton.Tonal
-                        onClicked: root.definirEsquema(["-r"])
+                        onClicked: root.setScheme(["-r"])
                     }
                 }
 
                 StyledRect {
-                    id: seletorModo
+                    id: modePicker
 
                     Layout.fillWidth: true
                     implicitHeight: 48
@@ -184,10 +184,10 @@ StyledFlickable {
                     color: Colours.palette.m3surfaceContainer
 
                     StyledRect {
-                        width: (seletorModo.width - 8) / 2
-                        height: seletorModo.height - 8
+                        width: (modePicker.width - 8) / 2
+                        height: modePicker.height - 8
                         y: 4
-                        x: Colours.currentLight ? 4 : seletorModo.width / 2
+                        x: Colours.currentLight ? 4 : modePicker.width / 2
                         radius: Tokens.rounding.full
                         color: Colours.palette.m3primary
 
@@ -221,15 +221,15 @@ StyledFlickable {
                                 id: modo
 
                                 required property var modelData
-                                readonly property bool marcado: (modelData.modo === "light") === Colours.currentLight
+                                readonly property bool selected: (modelData.modo === "light") === Colours.currentLight
 
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
 
                                 StateLayer {
                                     radius: Tokens.rounding.full
-                                    color: modo.marcado ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
-                                    onClicked: root.definirEsquema(["-m", modo.modelData.modo])
+                                    color: modo.selected ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                                    onClicked: root.setScheme(["-m", modo.modelData.modo])
                                 }
 
                                 RowLayout {
@@ -238,13 +238,13 @@ StyledFlickable {
 
                                     MaterialIcon {
                                         text: modo.modelData.icone
-                                        fill: modo.marcado ? 1 : 0
-                                        color: modo.marcado ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+                                        fill: modo.selected ? 1 : 0
+                                        color: modo.selected ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
                                     }
 
                                     StyledText {
                                         text: modo.modelData.nome
-                                        color: modo.marcado ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                                        color: modo.selected ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
                                         font: Tokens.font.label.large
                                     }
                                 }
@@ -279,66 +279,66 @@ StyledFlickable {
             }
 
             IconTextButton {
-                icon: root.salvando ? "close" : "add"
-                text: root.salvando ? Tr.tr("Cancel") : Tr.tr("Save")
+                icon: root.saving ? "close" : "add"
+                text: root.saving ? Tr.tr("Cancel") : Tr.tr("Save")
                 type: IconTextButton.Tonal
                 onClicked: {
-                    root.salvando = !root.salvando;
-                    if (root.salvando)
-                        Qt.callLater(() => nomePreset.forceActiveFocus());
+                    root.saving = !root.saving;
+                    if (root.saving)
+                        Qt.callLater(() => presetName.forceActiveFocus());
                 }
             }
         }
 
         RowLayout {
             Layout.fillWidth: true
-            visible: root.salvando
+            visible: root.saving
             spacing: Tokens.spacing.small
 
             StyledTextField {
-                id: nomePreset
+                id: presetName
 
                 Layout.fillWidth: true
                 placeholderText: Tr.tr("Preset name")
-                onAccepted: botaoSalvar.clicked()
+                onAccepted: saveButton.clicked()
             }
 
             IconButton {
-                id: botaoSalvar
+                id: saveButton
 
                 icon: "check"
                 type: IconButton.Filled
                 onClicked: {
-                    Presets.salvar(nomePreset.text || Tr.tr("My look"), root.regiaoCartao());
-                    nomePreset.text = "";
-                    root.salvando = false;
+                    Presets.salvar(presetName.text || Tr.tr("My look"), root.cardRegion());
+                    presetName.text = "";
+                    root.saving = false;
                 }
             }
         }
 
         Flickable {
-            id: carrossel
+            id: carousel
 
             readonly property int linhas: Presets.visibleList.length > 2 ? 2 : 1
-            readonly property real cartaoL: Math.round(width * 0.47)
-            readonly property real cartaoA: Math.round(cartaoL * 0.75)
+            readonly property real cardL: Math.round(width * 0.47)
+            readonly property real cardA: Math.round(cardL * 0.75)
 
             Layout.fillWidth: true
-            implicitHeight: Presets.visibleList.length ? linhas * (cartaoA + Tokens.spacing.small) : vazio.implicitHeight
+            implicitHeight: Presets.visibleList.length ? linhas * (cardA + Tokens.spacing.small) : vazio.implicitHeight
             contentWidth: grade.width
             flickableDirection: Flickable.HorizontalFlick
             clip: true
 
             WheelHandler {
                 acceptedDevices: PointerDevice.Mouse
-                onWheel: e => carrossel.contentX = Math.max(0, Math.min(carrossel.contentWidth - carrossel.width, carrossel.contentX - e.angleDelta.y))
+                onWheel: e => carousel.contentX = Math.max(0, Math.min(carousel.contentWidth - carousel.width, carousel.contentX - e.angleDelta.y))
             }
 
             Grid {
                 id: grade
 
                 flow: Grid.TopToBottom
-                rows: carrossel.linhas
+                rows: carousel.linhas
                 spacing: Tokens.spacing.small
 
                 Repeater {
@@ -348,9 +348,9 @@ StyledFlickable {
                         required property var modelData
 
                         preset: modelData
-                        width: carrossel.cartaoL
-                        height: carrossel.cartaoA
-                        regiao: root.regiaoCartao()
+                        width: carousel.cardL
+                        height: carousel.cardA
+                        region: root.cardRegion()
                     }
                 }
             }
@@ -358,7 +358,7 @@ StyledFlickable {
             StyledText {
                 id: vazio
 
-                width: carrossel.width
+                width: carousel.width
                 visible: !Presets.visibleList.length
                 text: Tr.tr("No presets yet. Set things up and tap Save to keep wallpaper, colors, widgets, bar and dock.")
                 color: Colours.palette.m3onSurfaceVariant
@@ -375,16 +375,16 @@ StyledFlickable {
 
         StyledRect {
             Layout.fillWidth: true
-            implicitHeight: blocoDin.implicitHeight + Tokens.padding.medium * 2
+            implicitHeight: dynTile.implicitHeight + Tokens.padding.medium * 2
             radius: Tokens.rounding.large
-            color: root.dinamico ? Colours.palette.m3secondaryContainer : Colours.palette.m3surfaceContainerHigh
+            color: root.dynamic ? Colours.palette.m3secondaryContainer : Colours.palette.m3surfaceContainerHigh
 
             Behavior on color {
                 CAnim {}
             }
 
             ColumnLayout {
-                id: blocoDin
+                id: dynTile
 
                 anchors.fill: parent
                 anchors.margins: Tokens.padding.medium
@@ -392,16 +392,16 @@ StyledFlickable {
 
                 Item {
                     Layout.fillWidth: true
-                    implicitHeight: linhaDin.implicitHeight
+                    implicitHeight: dynRow.implicitHeight
 
                     StateLayer {
                         anchors.margins: -Tokens.padding.small
                         radius: Tokens.rounding.medium
-                        onClicked: root.definirEsquema(["-n", "dynamic"])
+                        onClicked: root.setScheme(["-n", "dynamic"])
                     }
 
                     RowLayout {
-                        id: linhaDin
+                        id: dynRow
 
                         anchors.left: parent.left
                         anchors.right: parent.right
@@ -409,7 +409,7 @@ StyledFlickable {
 
                         MaterialIcon {
                             text: "wallpaper"
-                            color: root.dinamico ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                            color: root.dynamic ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                             fontStyle: Tokens.font.icon.medium
                         }
 
@@ -418,22 +418,22 @@ StyledFlickable {
                             spacing: 0
 
                             StyledText {
-                                text: root.dinamico ? Tr.tr("Following wallpaper") : Tr.tr("Use wallpaper colors")
-                                color: root.dinamico ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+                                text: root.dynamic ? Tr.tr("Following wallpaper") : Tr.tr("Use wallpaper colors")
+                                color: root.dynamic ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
                                 font: Tokens.font.label.large
                             }
 
                             StyledText {
                                 Layout.fillWidth: true
                                 text: Tr.tr("Updates when the wallpaper changes")
-                                color: root.dinamico ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                                color: root.dynamic ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                                 font: Tokens.font.body.small
                                 wrapMode: Text.WordWrap
                             }
                         }
 
                         MaterialIcon {
-                            visible: root.dinamico
+                            visible: root.dynamic
                             text: "check_circle"
                             fill: 1
                             color: Colours.palette.m3primary
@@ -446,8 +446,8 @@ StyledFlickable {
 
                     Layout.fillWidth: true
                     implicitHeight: 36
-                    visible: root.dinamico
-                    contentWidth: linhaChips.implicitWidth
+                    visible: root.dynamic
+                    contentWidth: chipsRow.implicitWidth
                     flickableDirection: Flickable.HorizontalFlick
                     clip: true
 
@@ -457,7 +457,7 @@ StyledFlickable {
                     }
 
                     Row {
-                        id: linhaChips
+                        id: chipsRow
 
                         spacing: Tokens.spacing.small
 
@@ -468,26 +468,26 @@ StyledFlickable {
                                 id: chip
 
                                 required property var modelData
-                                readonly property bool marcado: Colours.variant === modelData.nome
+                                readonly property bool selected: Colours.variant === modelData.nome
 
                                 implicitHeight: 36
-                                implicitWidth: rotuloChip.implicitWidth + Tokens.padding.large * 2
+                                implicitWidth: chipLabel.implicitWidth + Tokens.padding.large * 2
                                 radius: Tokens.rounding.full
-                                color: marcado ? Colours.palette.m3primary : "transparent"
-                                border.width: marcado ? 0 : 1
+                                color: selected ? Colours.palette.m3primary : "transparent"
+                                border.width: selected ? 0 : 1
                                 border.color: Qt.alpha(Colours.palette.m3onSecondaryContainer, 0.3)
 
                                 StateLayer {
                                     radius: Tokens.rounding.full
-                                    onClicked: root.definirEsquema(["-v", chip.modelData.nome])
+                                    onClicked: root.setScheme(["-v", chip.modelData.nome])
                                 }
 
                                 StyledText {
-                                    id: rotuloChip
+                                    id: chipLabel
 
                                     anchors.centerIn: parent
                                     text: chip.modelData.caption
-                                    color: chip.marcado ? Colours.palette.m3onPrimary : Colours.palette.m3onSecondaryContainer
+                                    color: chip.selected ? Colours.palette.m3onPrimary : Colours.palette.m3onSecondaryContainer
                                     font: Tokens.font.label.large
                                 }
                             }
@@ -508,16 +508,16 @@ StyledFlickable {
             rowSpacing: Tokens.spacing.small
 
             Repeater {
-                model: root.temas
+                model: root.themes
 
                 ThemeOption {
                     required property var modelData
 
-                    nome: root.nomesTemas[modelData.name] ?? modelData.name
-                    cores: root.coresDe(modelData)
+                    nome: root.themeNames[modelData.name] ?? modelData.name
+                    cores: root.colorsOf(modelData)
                     fundo: modelData.colours?.surface ? `#${String(modelData.colours.surface).replace("#", "")}` : Colours.palette.m3surfaceContainerLowest
-                    marcada: Colours.scheme === modelData.name
-                    onEscolhida: root.definirEsquema(["-n", modelData.name, "-f", modelData.flavour])
+                    chosen: Colours.scheme === modelData.name
+                    onPicked: root.setScheme(["-n", modelData.name, "-f", modelData.flavour])
                 }
             }
         }
@@ -563,34 +563,34 @@ StyledFlickable {
             icon: "tune"
             text: Tr.tr("More appearance options")
             subtext: Tr.tr("Video decoder, islands, layer transparency")
-            onClicked: root.painel.abrirNexus(0, 0)
+            onClicked: root.painel.openNexus(0, 0)
         }
     }
 
     component Swatches: Item {
-        id: bolhas
+        id: swatches
 
         property var cores: []
         property real tamanho: 36
-        property color borda
+        property color edge
 
         implicitWidth: tamanho + (cores.length - 1) * tamanho * 0.32
         implicitHeight: tamanho
 
         Repeater {
-            model: bolhas.cores
+            model: swatches.cores
 
             Rectangle {
                 required property var modelData
                 required property int index
 
-                x: index * bolhas.tamanho * 0.32
-                width: bolhas.tamanho
-                height: bolhas.tamanho
-                radius: bolhas.tamanho / 2
+                x: index * swatches.tamanho * 0.32
+                width: swatches.tamanho
+                height: swatches.tamanho
+                radius: swatches.tamanho / 2
                 color: modelData
                 border.width: 2
-                border.color: bolhas.borda
+                border.color: swatches.edge
                 z: 3 - index
 
                 Behavior on color {
@@ -606,14 +606,14 @@ StyledFlickable {
         property string nome
         property var cores: []
         property color fundo
-        property bool marcada
+        property bool chosen
 
-        signal escolhida
+        signal picked
 
         Layout.fillWidth: true
         implicitHeight: 96
-        radius: marcada ? Tokens.rounding.extraLarge : Tokens.rounding.large
-        color: marcada ? Colours.palette.m3primaryContainer : Colours.palette.m3surfaceContainerHigh
+        radius: chosen ? Tokens.rounding.extraLarge : Tokens.rounding.large
+        color: chosen ? Colours.palette.m3primaryContainer : Colours.palette.m3surfaceContainerHigh
 
         Behavior on radius {
             Anim {}
@@ -621,7 +621,7 @@ StyledFlickable {
 
         StateLayer {
             radius: tema.radius
-            onClicked: tema.escolhida()
+            onClicked: tema.picked()
         }
 
         ColumnLayout {
@@ -658,7 +658,7 @@ StyledFlickable {
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.margins: 4
-                    visible: tema.marcada
+                    visible: tema.chosen
                     text: "check_circle"
                     fill: 1
                     color: Colours.palette.m3primary
@@ -670,7 +670,7 @@ StyledFlickable {
                 Layout.fillWidth: true
                 text: tema.nome
                 horizontalAlignment: Text.AlignHCenter
-                color: tema.marcada ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurface
+                color: tema.chosen ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurface
                 font: Tokens.font.label.medium
                 fontSizeMode: Text.HorizontalFit
                 minimumPointSize: 7

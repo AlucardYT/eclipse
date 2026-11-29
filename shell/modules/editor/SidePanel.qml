@@ -14,14 +14,14 @@ StyledRect {
     id: root
 
     property string monitor
-    property var cartao: ({ x: 0, y: 0, s: 1, p: 0 })
-    property real larguraTela
-    property real alturaTela
-    property Item fantasmaPai
+    property var card: ({ x: 0, y: 0, s: 1, p: 0 })
+    property real screenWidth
+    property real screenHeight
+    property Item ghostParent
 
-    property Item paginaNexus: null
-    onPaginaNexusChanged: Editor.panelWide = !!paginaNexus
-    property NexusState estadoNexus: null
+    property Item nexusPage: null
+    onNexusPageChanged: Editor.panelWide = !!nexusPage
+    property NexusState nexusState: null
 
     readonly property var cabecalhos: ({
             estilo: [Tr.tr("Style"), Tr.tr("Colors, mode and presets")],
@@ -31,7 +31,7 @@ StyledRect {
             dock: [Tr.tr("Dock"), Tr.tr("Floating dock and its apps")]
         })
 
-    readonly property var icones: ({
+    readonly property var icons: ({
             estilo: "palette",
             papel: "wallpaper",
             widgets: "widgets",
@@ -39,18 +39,18 @@ StyledRect {
             dock: "dock_to_bottom"
         })
 
-    function abrirNexus(p: int, s: int): void {
-        fecharNexus();
-        const estado = estadoComp.createObject(root);
+    function openNexus(p: int, s: int): void {
+        closeNexus();
+        const estado = stateComp.createObject(root);
         if (s > 0)
             estado.subPageIdxStack = [s];
-        const inc = PageCompRegistry.pageComps[p].incubateObject(hospedeNexus, {
+        const inc = PageCompRegistry.pageComps[p].incubateObject(nexusHost, {
             nState: estado
         });
         const pronto = () => {
-            inc.object.anchors.fill = hospedeNexus;
-            root.paginaNexus = inc.object;
-            root.estadoNexus = estado;
+            inc.object.anchors.fill = nexusHost;
+            root.nexusPage = inc.object;
+            root.nexusState = estado;
         };
         if (inc.status === Component.Ready)
             pronto();
@@ -61,37 +61,37 @@ StyledRect {
             };
     }
 
-    function fecharNexus(): void {
-        paginaNexus?.destroy();
-        estadoNexus?.destroy();
-        paginaNexus = null;
-        estadoNexus = null;
+    function closeNexus(): void {
+        nexusPage?.destroy();
+        nexusState?.destroy();
+        nexusPage = null;
+        nexusState = null;
     }
 
     Connections {
         target: Editor
 
         function onSecaoChanged(): void {
-            root.fecharNexus();
+            root.closeNexus();
             entrada.restart();
         }
 
         function onAtivoChanged(): void {
             if (!Editor.ativo)
-                root.fecharNexus();
+                root.closeNexus();
         }
     }
 
     Component {
-        id: estadoComp
+        id: stateComp
 
         NexusState {
             id: estado
 
-            onClose: Qt.callLater(root.fecharNexus)
+            onClose: Qt.callLater(root.closeNexus)
             onSubPageClosed: {
                 if (subPageIdxStack.length <= 1)
-                    Qt.callLater(root.fecharNexus);
+                    Qt.callLater(root.closeNexus);
             }
         }
     }
@@ -107,7 +107,7 @@ StyledRect {
         anchors.margins: Tokens.padding.extraLarge
         anchors.bottomMargin: 0
         spacing: Tokens.spacing.large
-        visible: !root.paginaNexus
+        visible: !root.nexusPage
 
         RowLayout {
             Layout.fillWidth: true
@@ -121,7 +121,7 @@ StyledRect {
 
                 MaterialIcon {
                     anchors.centerIn: parent
-                    text: root.icones[Editor.secao] ?? "palette"
+                    text: root.icons[Editor.secao] ?? "palette"
                     color: Colours.palette.m3onSecondaryContainer
                     fill: 1
                     fontStyle: Tokens.font.icon.medium
@@ -157,7 +157,7 @@ StyledRect {
             asynchronous: false
             active: Editor.shown
             transform: Translate {
-                id: deslize
+                id: slideAnim
             }
 
             ParallelAnimation {
@@ -172,7 +172,7 @@ StyledRect {
                 }
 
                 Anim {
-                    target: deslize
+                    target: slideAnim
                     property: "y"
                     from: 18
                     to: 0
@@ -183,22 +183,22 @@ StyledRect {
             sourceComponent: {
                 switch (Editor.secao) {
                 case "papel":
-                    return compPapel;
+                    return compWallpaper;
                 case "widgets":
                     return compWidgets;
                 case "barra":
-                    return compBarra;
+                    return compBar;
                 case "dock":
                     return compDock;
                 default:
-                    return compEstilo;
+                    return compStyle;
                 }
             }
         }
     }
 
     Component {
-        id: compEstilo
+        id: compStyle
 
         StyleSection {
             painel: root
@@ -206,7 +206,7 @@ StyledRect {
     }
 
     Component {
-        id: compPapel
+        id: compWallpaper
 
         WallpaperSection {
             painel: root
@@ -222,7 +222,7 @@ StyledRect {
     }
 
     Component {
-        id: compBarra
+        id: compBar
 
         BarSection {
             painel: root
@@ -239,11 +239,11 @@ StyledRect {
     }
 
     Item {
-        id: hospedeNexus
+        id: nexusHost
 
         anchors.fill: parent
         anchors.margins: Tokens.padding.large
-        visible: !!root.paginaNexus
+        visible: !!root.nexusPage
     }
 
     IconButton {
@@ -251,9 +251,9 @@ StyledRect {
         anchors.right: parent.right
         anchors.margins: Tokens.padding.large
         z: 2
-        visible: !!root.paginaNexus
+        visible: !!root.nexusPage
         icon: "close"
         type: IconButton.Tonal
-        onClicked: root.fecharNexus()
+        onClicked: root.closeNexus()
     }
 }

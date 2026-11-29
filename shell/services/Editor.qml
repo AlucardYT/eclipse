@@ -69,12 +69,12 @@ Singleton {
                 for (const w of Hyprland.workspaces.values)
                     if (w.monitor && w.monitor.name !== m)
                         occupiedList.add(w.id);
-                let livre = 0;
-                for (let i = 1; i <= 20 && !livre; i++)
+                let free = 0;
+                for (let i = 1; i <= 20 && !free; i++)
                     if (!occupiedList.has(i))
-                        livre = i;
-                if (livre)
-                    Hypr.focusWorkspace(livre);
+                        free = i;
+                if (free)
+                    Hypr.focusWorkspace(free);
                 else
                     wsAnterior = "";
             } else {
@@ -135,11 +135,11 @@ Singleton {
                 s: 1,
                 p: 0
             };
-        const livre = w - (root.panelWidth + root.margin * 2) * root.openness;
-        const lw = Math.max(100, livre - root.margin * 4);
+        const free = w - (root.panelWidth + root.margin * 2) * root.openness;
+        const lw = Math.max(100, free - root.margin * 4);
         const lh = Math.max(100, h - root.topStrip - root.bottomStrip);
         const s = Math.min(lw / w, lh / h);
-        const cx = (livre - w * s) / 2;
+        const cx = (free - w * s) / 2;
         const cy = root.topStrip + (lh - h * s) / 2;
         return {
             x: cx * p,

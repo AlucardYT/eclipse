@@ -105,11 +105,11 @@ FloatingWindow {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
-                contentHeight: aba.implicitHeight
+                contentHeight: tab.implicitHeight
                 boundsBehavior: Flickable.StopAtBounds
 
                 Dash.EloTab {
-                    id: aba
+                    id: tab
 
                     width: parent.width
                 }
