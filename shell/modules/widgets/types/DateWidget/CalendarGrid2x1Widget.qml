@@ -125,7 +125,7 @@ AbstractBackgroundWidget {
                 readonly property real cellHeight: (height - headerHeight) / totalRowsNeeded
 
                 Repeater {
-                    model: Translation.iniciaisDias(false)
+                    model: Translation.dayInitials(false)
                     delegate: Item {
                         required property int index
                         required property string modelData

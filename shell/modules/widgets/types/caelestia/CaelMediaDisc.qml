@@ -40,7 +40,7 @@ CaelCard {
                 id: disco
 
                 anchors.fill: parent
-                raio: width / 2
+                radiusValue: width / 2
 
                 RotationAnimation on rotation {
                     running: !root.paused && (Players.active?.isPlaying ?? false)

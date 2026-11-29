@@ -39,7 +39,7 @@ Singleton {
     readonly property int topStrip: 104
     readonly property int bottomStrip: 64
     readonly property int margin: 24
-    readonly property real raio: Tokens.rounding.extraLarge * 1.4
+    readonly property real radiusValue: Tokens.rounding.extraLarge * 1.4
     readonly property color bgColor: Colours.palette.m3surfaceContainerLow
 
     Behavior on openness {

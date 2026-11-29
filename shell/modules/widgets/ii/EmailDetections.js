@@ -126,7 +126,7 @@ function extractCodes(text) {
             continue;
         if (/(?:pedido|order|protocolo|protocol|ticket|fatura|invoice|nota|cpf|cnpj|cep|zip|tel|telefone|phone|celular|whatsapp|ramal|conta|account|ag[êe]ncia|cart[ãa]o|card|room|sala|ref)\b\.?:?\s*$/i.test(before))
             continue;
-        if (/^\s*(?:%|[,.]\d|reais|real|d[óo]lares|usd|brl|eur|kb|mb|gb|km|kg|min\b|minutos|minutes|horas|hours|segundos|seconds|dias|days|h\b|x\b)/i.test(after))
+        if (/^\s*(?:%|[,.]\d|reais|real|d[óo]lares|usd|brl|eur|kb|mb|gb|km|kg|min\b|minuteCount|minutes|horas|hours|segundos|seconds|dayCount|days|h\b|x\b)/i.test(after))
             continue;
         if (/\(\d{2}\)\s*$/.test(before) || /\d[:/]\s*$/.test(before) || /^\s*[:/]\d/.test(after))
             continue;

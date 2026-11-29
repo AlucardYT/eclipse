@@ -129,7 +129,7 @@ ColumnLayout {
                 readonly property bool marcado: root.pasta === modelData
 
                 implicitHeight: 36
-                implicitWidth: rotulo.implicitWidth + Tokens.padding.large * 2
+                implicitWidth: caption.implicitWidth + Tokens.padding.large * 2
                 radius: Tokens.rounding.full
                 color: marcado ? Colours.palette.m3secondaryContainer : "transparent"
                 border.width: marcado ? 0 : 1
@@ -143,7 +143,7 @@ ColumnLayout {
                 }
 
                 StyledText {
-                    id: rotulo
+                    id: caption
 
                     anchors.centerIn: parent
                     text: chip.modelData === "" ? Tr.trCtx("All", "feminine") : chip.modelData === "__animados" ? Tr.tr("Animated") : chip.modelData.charAt(0).toUpperCase() + chip.modelData.slice(1)

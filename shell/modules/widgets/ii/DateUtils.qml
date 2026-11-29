@@ -70,8 +70,8 @@ Singleton {
             day.setDate(day.getDate() + 1);
             text = text.replace(/\b(amanh[ãa]|tomorrow)\b/ig, " ");
             consumed = true;
-        } else if (/\b(hoje|today)\b/i.test(text)) {
-            text = text.replace(/\b(hoje|today)\b/ig, " ");
+        } else if (/\b(todayDate|today)\b/i.test(text)) {
+            text = text.replace(/\b(todayDate|today)\b/ig, " ");
             consumed = true;
         }
         const timeMatch = text.match(/(?:\b[àa]s?\s*)?(\d{1,2})(?::|h)(\d{2})?\b/i);
@@ -81,7 +81,7 @@ Singleton {
         const minutes = timeMatch ? Math.max(0, Math.min(59, Number(timeMatch[2] ?? 0))) : 0;
         if (timeMatch)
             text = text.replace(timeMatch[0], " ");
-        const durationMatch = text.match(/\b(?:por|for)\s+(\d+)\s*(m|min|mins|minuto|minutos|minute|minutes)\b/i);
+        const durationMatch = text.match(/\b(?:por|for)\s+(\d+)\s*(m|min|mins|minuto|minuteCount|minute|minutes)\b/i);
         const duration = durationMatch ? Math.max(5, Number(durationMatch[1])) : 30;
         if (durationMatch)
             text = text.replace(durationMatch[0], " ");

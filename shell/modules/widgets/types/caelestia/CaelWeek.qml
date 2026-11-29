@@ -19,13 +19,13 @@ import qs.i18n
 CaelCard {
     id: root
 
-    readonly property var dias: {
-        const hoje = Time.date;
-        const ini = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - hoje.getDay());
+    readonly property var dayCount: {
+        const todayDate = Time.date;
+        const ini = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() - todayDate.getDay());
         const r = [];
         for (let i = 0; i < 7; i++) {
             const d = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + i);
-            r.push({ letra: d.toLocaleDateString(Tr.locale, "ddd").replace(".", ""), dia: d.getDate(), hoje: d.toDateString() === hoje.toDateString() });
+            r.push({ letra: d.toLocaleDateString(Tr.locale, "ddd").replace(".", ""), dia: d.getDate(), todayDate: d.toDateString() === todayDate.toDateString() });
         }
         return r;
     }
@@ -45,17 +45,17 @@ CaelCard {
         spacing: Tokens.spacing.extraSmall
 
         Repeater {
-            model: root.dias
+            model: root.dayCount
 
             StyledRect {
                 id: chip
 
                 required property var modelData
 
-                width: modelData.hoje ? 92 : 48
+                width: modelData.todayDate ? 92 : 48
                 height: 56
                 radius: Tokens.rounding.full
-                color: modelData.hoje ? Colours.palette.m3primary : Colours.tPalette.m3surfaceContainerHigh
+                color: modelData.todayDate ? Colours.palette.m3primary : Colours.tPalette.m3surfaceContainerHigh
 
                 Column {
                     anchors.centerIn: parent
@@ -64,14 +64,14 @@ CaelCard {
                     StyledText {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: chip.modelData.letra
-                        color: chip.modelData.hoje ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+                        color: chip.modelData.todayDate ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.label.medium
                     }
 
                     StyledText {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: chip.modelData.dia
-                        color: chip.modelData.hoje ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                        color: chip.modelData.todayDate ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
                         font: Tokens.font.title.small
                     }
                 }

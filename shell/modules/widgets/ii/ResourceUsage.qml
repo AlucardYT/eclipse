@@ -8,7 +8,7 @@ import Eclipse.Services
 Singleton {
     id: root
 
-    property int pedidos: 0
+    property int requests: 0
     property bool gpu: false
     readonly property real cpuUsage: Cpu.percentage
     readonly property real cpuTemp: Cpu.temperature
@@ -25,8 +25,8 @@ Singleton {
     readonly property real gpuUsage: Gpu.percentage
     readonly property real gpuTemp: Gpu.temperature
 
-    function requestMetric(qual: string): void {
-        pedidos++;
+    function requestMetric(which: string): void {
+        requests++;
     }
 
     function requestGpuMonitoring(on: bool): void {

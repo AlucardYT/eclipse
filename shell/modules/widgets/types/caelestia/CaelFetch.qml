@@ -17,15 +17,15 @@ CaelCard {
 
     property string hyprland: ""
 
-    implicitWidth: conteudo.implicitWidth + Tokens.padding.large * 2
-    implicitHeight: conteudo.implicitHeight + Tokens.padding.large * 2
+    implicitWidth: content.implicitWidth + Tokens.padding.large * 2
+    implicitHeight: content.implicitHeight + Tokens.padding.large * 2
     radius: Tokens.rounding.extraLarge
 
     readonly property var linhas: [
-        { icone: "deployed_code", rotulo: "os", amount: SysInfo.osPrettyName || SysInfo.osName },
-        { icone: "settings", rotulo: "kernel", amount: SysInfo.kernel },
-        { icone: "web_asset", rotulo: "wm", amount: root.hyprland ? `Hyprland ${root.hyprland}` : (SysInfo.wm || "Hyprland") },
-        { icone: "schedule", rotulo: "uptime", amount: SysInfo.uptimeCompact || SysInfo.uptimeShort }
+        { icone: "deployed_code", caption: "os", amount: SysInfo.osPrettyName || SysInfo.osName },
+        { icone: "settings", caption: "kernel", amount: SysInfo.kernel },
+        { icone: "web_asset", caption: "wm", amount: root.hyprland ? `Hyprland ${root.hyprland}` : (SysInfo.wm || "Hyprland") },
+        { icone: "schedule", caption: "uptime", amount: SysInfo.uptimeCompact || SysInfo.uptimeShort }
     ]
 
     Process {
@@ -52,7 +52,7 @@ CaelCard {
     }
 
     RowLayout {
-        id: conteudo
+        id: content
 
         anchors.centerIn: parent
         spacing: Tokens.spacing.large

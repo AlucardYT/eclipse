@@ -181,8 +181,8 @@ AbstractBackgroundWidget {
     function getBarAmplitude(index) {
         if (!root.playing || root.visualizerPoints.length === 0)
             return 0.0;
-        let indices = [2, 5, 9, 14, 20, 26, 32, 38];
-        let idx = indices[index] || 0;
+        let indexes = [2, 5, 9, 14, 20, 26, 32, 38];
+        let idx = indexes[index] || 0;
         if (idx >= root.visualizerPoints.length) {
             idx = root.visualizerPoints.length - 1;
         }

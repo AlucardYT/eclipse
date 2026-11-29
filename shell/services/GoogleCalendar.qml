@@ -44,18 +44,18 @@ Singleton {
             return;
 
         const agora = new Date();
-        const hoje = Qt.formatDate(agora, "yyyy-MM-dd");
+        const todayDate = Qt.formatDate(agora, "yyyy-MM-dd");
         const feitos = Object.assign({}, avisados.feitos ?? {});
         let mudou = false;
 
-        const marcar = chave => {
+        const mark = chave => {
             feitos[chave] = Date.now();
             mudou = true;
         };
 
-        const amanha = Qt.formatDate(new Date(agora.getTime() + 86400000), "yyyy-MM-dd");
+        const tomorrow = Qt.formatDate(new Date(agora.getTime() + 86400000), "yyyy-MM-dd");
         for (const dia of events) {
-            if (dia.day !== hoje && dia.day !== amanha)
+            if (dia.day !== todayDate && dia.day !== tomorrow)
                 continue;
             for (const ev of dia.events ?? []) {
                 const inicio = new Date(ev.start);
@@ -67,33 +67,33 @@ Singleton {
                 if (minutosAntes > 0 && ms > 0 && ms <= minutosAntes * 60000 && !feitos[base + "|antes"]) {
                     const min = Math.max(1, Math.round(ms / 60000));
                     _notify(ev.title, Tr.tr("Starts at %1 (in %2 min)").arg(_hhmm(inicio)).arg(min));
-                    marcar(base + "|antes");
+                    mark(base + "|antes");
                 }
                 if (notifyAtStart && ms <= 0 && ms > -5 * 60000 && !feitos[base + "|inicio"]) {
                     _notify(ev.title, Tr.tr("Starting now (%1)").arg(_hhmm(inicio)));
-                    marcar(base + "|inicio");
+                    mark(base + "|inicio");
                 }
             }
         }
 
-        if (resumoDoDia && !feitos[`resumo|${hoje}`]) {
+        if (resumoDoDia && !feitos[`resumo|${todayDate}`]) {
             const [h, m] = horaResumo.split(":").map(n => parseInt(n) || 0);
             const alvo = new Date(agora);
             alvo.setHours(h, m, 0, 0);
             const delay = agora.getTime() - alvo.getTime();
             if (delay >= 0) {
-                const dia = events.find(d => d.day === hoje);
+                const dia = events.find(d => d.day === todayDate);
                 const linhas = [...(dia?.allDay ?? []), ...(dia?.events ?? []).map(e => `${_hhmm(new Date(e.start))} ${e.title}`)];
                 if (linhas.length)
                     _notify(linhas.length === 1 ? Tr.tr("Today's events") : Tr.tr("Today's events (%1)").arg(linhas.length), linhas.join("\n"));
-                marcar(`resumo|${hoje}`);
+                mark(`resumo|${todayDate}`);
             }
         }
 
         if (mudou) {
-            const limite = Date.now() - 3 * 86400000;
+            const limit = Date.now() - 3 * 86400000;
             for (const k of Object.keys(feitos))
-                if (feitos[k] < limite)
+                if (feitos[k] < limit)
                     delete feitos[k];
             avisados.feitos = feitos;
         }

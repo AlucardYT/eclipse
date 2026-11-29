@@ -19,12 +19,12 @@ import qs.i18n
 Item {
     id: root
 
-    property real raio: Tokens.rounding.large
+    property real radiusValue: Tokens.rounding.large
     readonly property string url: Players.active?.trackArtUrl ?? ""
 
     StyledRect {
         anchors.fill: parent
-        radius: root.raio
+        radius: root.radiusValue
         color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
 
         MaterialIcon {
@@ -51,7 +51,7 @@ Item {
         id: mascara
 
         anchors.fill: parent
-        radius: root.raio
+        radius: root.radiusValue
         visible: false
         layer.enabled: true
     }

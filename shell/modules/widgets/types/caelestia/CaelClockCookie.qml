@@ -57,17 +57,17 @@ Item {
     }
 
     CaelHand {
-        comprimento: root.tam * 0.24
-        espessura: 14
+        span: root.tam * 0.24
+        thickness: 14
         color: Colours.palette.m3primary
-        angulo: (Time.hours % 12) * 30 + Time.minutes * 0.5
+        angleDeg: (Time.hours % 12) * 30 + Time.minutes * 0.5
     }
 
     CaelHand {
-        comprimento: root.tam * 0.34
-        espessura: 10
+        span: root.tam * 0.34
+        thickness: 10
         color: Colours.palette.m3secondary
-        angulo: Time.minutes * 6
+        angleDeg: Time.minutes * 6
     }
 
     StyledRect {

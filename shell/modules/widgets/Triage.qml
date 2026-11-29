@@ -55,12 +55,12 @@ Singleton {
 
     readonly property var votos: dados.votos
     readonly property int sins: Object.values(dados.votos).filter(v => v === "sim").length
-    readonly property int naos: Object.values(dados.votos).filter(v => v === "nao").length
+    readonly property int noCount: Object.values(dados.votos).filter(v => v === "nao").length
 
-    function votar(id: string, voto: string): void {
+    function vote(id: string, ballot: string): void {
         const v = Object.assign({}, dados.votos);
-        if (voto)
-            v[id] = voto;
+        if (ballot)
+            v[id] = ballot;
         else
             delete v[id];
         dados.votos = v;
@@ -74,31 +74,31 @@ Singleton {
 
             readonly property var fila: Widgets.catalog
             property int indice: 0
-            Component.onCompleted: indice = proximo(0)
+            Component.onCompleted: indice = next(0)
             readonly property var atual: indice < fila.length ? fila[indice] : null
-            property var historico: []
+            property var history: []
 
-            function decidir(voto: string): void {
+            function decide(ballot: string): void {
                 if (!atual)
                     return;
-                historico = [...historico, indice];
-                root.votar(atual.id, voto);
-                indice = proximo(indice + 1);
+                history = [...history, indice];
+                root.vote(atual.id, ballot);
+                indice = next(indice + 1);
             }
 
-            function proximo(de: int): int {
+            function next(de: int): int {
                 for (let i = de; i < fila.length; i++)
                     if (!root.votos[fila[i].id])
                         return i;
                 return fila.length;
             }
 
-            function voltar(): void {
-                if (!historico.length)
+            function goBack(): void {
+                if (!history.length)
                     return;
-                const i = historico[historico.length - 1];
-                historico = historico.slice(0, -1);
-                root.votar(fila[i].id, "");
+                const i = history[history.length - 1];
+                history = history.slice(0, -1);
+                root.vote(fila[i].id, "");
                 indice = i;
             }
 
@@ -117,11 +117,11 @@ Singleton {
             Item {
                 anchors.fill: parent
                 focus: true
-                Keys.onLeftPressed: carta.jogar(-1)
-                Keys.onRightPressed: carta.jogar(1)
+                Keys.onLeftPressed: carta.launchGame(-1)
+                Keys.onRightPressed: carta.launchGame(1)
                 Keys.onPressed: ev => {
                     if (ev.key === Qt.Key_Backspace || ev.key === Qt.Key_Z)
-                        win.voltar();
+                        win.goBack();
                     else if (ev.key === Qt.Key_Escape)
                         root.fechar();
                 }
@@ -156,7 +156,7 @@ Singleton {
 
                     Chip {
                         icone: "close"
-                        texto: root.naos
+                        texto: root.noCount
                         cor: Colours.palette.m3error
                     }
                 }
@@ -168,7 +168,7 @@ Singleton {
                     color: Colours.tPalette.m3surfaceContainerHigh
 
                     StyledRect {
-                        width: parent.width * Math.min(1, (root.sins + root.naos) / Math.max(1, win.fila.length))
+                        width: parent.width * Math.min(1, (root.sins + root.noCount) / Math.max(1, win.fila.length))
                         height: parent.height
                         radius: 3
                         color: Colours.palette.m3primary
@@ -181,7 +181,7 @@ Singleton {
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Tr.tr("%1 of %2 · ← no · → yes · Backspace undo").arg(Math.min(root.sins + root.naos + 1, win.fila.length)).arg(win.fila.length)
+                    text: Tr.tr("%1 of %2 · ← no · → yes · Backspace undo").arg(Math.min(root.sins + root.noCount + 1, win.fila.length)).arg(win.fila.length)
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                 }
@@ -208,11 +208,11 @@ Singleton {
                                 previa.source = "";
                         }
 
-                        function jogar(lado: int): void {
-                            if (!win.atual || voo.running)
+                        function launchGame(lado: int): void {
+                            if (!win.atual || flight.running)
                                 return;
-                            voo.lado = lado;
-                            voo.start();
+                            flight.lado = lado;
+                            flight.start();
                         }
 
                         visible: !!win.atual
@@ -326,16 +326,16 @@ Singleton {
                         }
 
                         DragHandler {
-                            id: puxar
+                            id: pull
 
                             yAxis.enabled: false
                             onActiveChanged: {
                                 if (active)
                                     return;
                                 if (carta.arraste > 140)
-                                    carta.jogar(1);
+                                    carta.launchGame(1);
                                 else if (carta.arraste < -140)
-                                    carta.jogar(-1);
+                                    carta.launchGame(-1);
                                 else
                                     volta.start();
                             }
@@ -352,16 +352,16 @@ Singleton {
                         }
 
                         ParallelAnimation {
-                            id: voo
+                            id: flight
 
                             property int lado: 1
 
-                            onFinished: win.decidir(lado > 0 ? "sim" : "nao")
+                            onFinished: win.decide(lado > 0 ? "sim" : "nao")
 
                             NumberAnimation {
                                 target: carta
                                 property: "x"
-                                to: carta.baseX + voo.lado * 700
+                                to: carta.baseX + flight.lado * 700
                                 duration: 260
                                 easing.type: Easing.InCubic
                             }
@@ -389,7 +389,7 @@ Singleton {
 
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: Tr.tr("Done! %1 yes · %2 no").arg(root.sins).arg(root.naos)
+                            text: Tr.tr("Done! %1 yes · %2 no").arg(root.sins).arg(root.noCount)
                             font: Tokens.font.title.large
                         }
 
@@ -414,7 +414,7 @@ Singleton {
                         inactiveColour: Colours.palette.m3errorContainer
                         inactiveOnColour: Colours.palette.m3onErrorContainer
                         disabled: !win.atual
-                        onClicked: carta.jogar(-1)
+                        onClicked: carta.launchGame(-1)
                     }
 
                     IconButton {
@@ -422,8 +422,8 @@ Singleton {
                         icon: "undo"
                         isRound: true
                         shapeMorph: true
-                        disabled: win.historico.length === 0
-                        onClicked: win.voltar()
+                        disabled: win.history.length === 0
+                        onClicked: win.goBack()
                     }
 
                     IconButton {
@@ -433,7 +433,7 @@ Singleton {
                         font: Tokens.font.icon.large
                         padding: Tokens.padding.large
                         disabled: !win.atual
-                        onClicked: carta.jogar(1)
+                        onClicked: carta.launchGame(1)
                     }
                 }
             }

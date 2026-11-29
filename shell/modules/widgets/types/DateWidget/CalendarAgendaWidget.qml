@@ -133,7 +133,7 @@ AbstractBackgroundWidget {
                 readonly property real cellWidth: width / 7
 
                 Repeater {
-                    model: Translation.iniciaisDias(true)
+                    model: Translation.dayInitials(true)
                     delegate: Item {
                         required property int index
                         required property string modelData

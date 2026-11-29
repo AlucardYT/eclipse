@@ -71,11 +71,11 @@ AbstractBackgroundWidget {
                 focusIntent: "composer"
             });
         } else if (key === "translator") {
-            GlobalStates.abrirAssistente("tradutor");
+            GlobalStates.openAssistant("tradutor");
         } else if (key === "wallpapers") {
-            GlobalStates.abrirWallpapers();
+            GlobalStates.openWallpapers();
         } else if (key === "phone") {
-            GlobalStates.abrirAssistente("telefone");
+            GlobalStates.openAssistant("telefone");
         } else if (key === "cheatsheet") {
             cheatsheetIpc.running = true;
         } else if (key === "clipboard") {

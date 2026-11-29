@@ -46,7 +46,7 @@ QtObject {
             GlobalStates.openSearchPanel("fileBrowser", "", "");
             break;
         case "translator":
-            GlobalStates.abrirAssistente("tradutor");
+            GlobalStates.openAssistant("tradutor");
             break;
         case "screenshot":
             Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "picker", "open"]);
@@ -55,7 +55,7 @@ QtObject {
             Quickshell.execDetached(["hyprpicker", "-a"]);
             break;
         case "wallpapers":
-            GlobalStates.abrirWallpapers();
+            GlobalStates.openWallpapers();
             break;
         default:
             GlobalStates.toggleSearchOnly();

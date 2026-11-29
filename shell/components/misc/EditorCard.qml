@@ -13,7 +13,7 @@ Item {
     property string imagemFundo: ""
     property bool ocultarNoBloqueio: true
     readonly property bool oculto: ocultarNoBloqueio && Editor.noBloqueio && Editor.monitor === tela
-    default property alias conteudo: dentro.data
+    default property alias content: dentro.data
     readonly property alias dentro: dentro
     readonly property alias area: corte
     readonly property var g: Editor.geometry(tela, width, height)
@@ -64,7 +64,7 @@ Item {
                 y: corte.y
                 width: corte.width
                 height: corte.height
-                radius: Editor.raio
+                radius: Editor.radiusValue
                 level: 5
             }
         }
@@ -112,7 +112,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            radius: Editor.raio * root.g.p
+            radius: Editor.radiusValue * root.g.p
             color: "black"
         }
     }

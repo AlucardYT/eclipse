@@ -22,7 +22,7 @@ ColumnLayout {
         return !categoria || t.categoria === categoria;
     })
     readonly property int naTela: Widgets.doMonitor(painel.monitor).length
-    readonly property bool comSelecao: !!Widgets.selecionado && Widgets.instancias.some(i => i.id === Widgets.selecionado && i.monitor === painel.monitor)
+    readonly property bool comSelecao: !!Widgets.selectedId && Widgets.instancias.some(i => i.id === Widgets.selectedId && i.monitor === painel.monitor)
 
     readonly property var nomes: ({
             Clock: Tr.tr("Clocks"),
@@ -413,7 +413,7 @@ ColumnLayout {
             }
 
             DragHandler {
-                id: puxar
+                id: pull
 
                 readonly property Item alvo: root.painel.fantasmaPai
 

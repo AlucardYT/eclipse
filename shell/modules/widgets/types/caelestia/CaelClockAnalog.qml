@@ -58,24 +58,24 @@ CaelCard {
         }
 
         CaelHand {
-            comprimento: root.tam * 0.27
-            espessura: 8
+            span: root.tam * 0.27
+            thickness: 8
             color: Colours.palette.m3primary
-            angulo: (Time.hours % 12) * 30 + Time.minutes * 0.5
+            angleDeg: (Time.hours % 12) * 30 + Time.minutes * 0.5
         }
 
         CaelHand {
-            comprimento: root.tam * 0.38
-            espessura: 6
+            span: root.tam * 0.38
+            thickness: 6
             color: Colours.palette.m3secondary
-            angulo: Time.minutes * 6
+            angleDeg: Time.minutes * 6
         }
 
         CaelHand {
-            comprimento: root.tam * 0.42
-            espessura: 2
+            span: root.tam * 0.42
+            thickness: 2
             color: Colours.palette.m3tertiary
-            angulo: Time.seconds * 6
+            angleDeg: Time.seconds * 6
             visible: !root.paused
         }
 

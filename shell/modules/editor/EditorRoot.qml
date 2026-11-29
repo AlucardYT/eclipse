@@ -67,7 +67,7 @@ Variants {
             Keys.onPressed: ev => {
                 const ctrl = ev.modifiers & Qt.ControlModifier;
                 const shift = ev.modifiers & Qt.ShiftModifier;
-                const sel = Widgets.selecionado;
+                const sel = Widgets.selectedId;
                 const ids = Widgets.selecao.length ? Widgets.selecao : (sel ? [sel] : []);
                 const empurrarTodos = (dx, dy) => {
                     if (ids.length === 1)
@@ -82,7 +82,7 @@ Variants {
                     if (painel.paginaNexus)
                         painel.fecharNexus();
                     else if (sel)
-                        Widgets.selecionado = "";
+                        Widgets.selectedId = "";
                     else
                         Editor.fechar();
                 } else if (ctrl && ev.key === Qt.Key_Z) {
@@ -164,25 +164,25 @@ Variants {
                 }
 
                 Hint {
-                    visible: !!Widgets.selecionado
+                    visible: !!Widgets.selectedId
                     tecla: "Del"
                     texto: Tr.tr("remove widget")
                 }
 
                 Hint {
-                    visible: !!Widgets.selecionado
+                    visible: !!Widgets.selectedId
                     tecla: "← ↑ → ↓"
                     texto: Tr.tr("nudge")
                 }
 
                 Hint {
-                    visible: !Widgets.selecionado
+                    visible: !Widgets.selectedId
                     tecla: Tr.tr("drag")
                     texto: Tr.tr("select many")
                 }
 
                 Hint {
-                    visible: !Widgets.selecionado
+                    visible: !Widgets.selectedId
                     tecla: Tr.tr("double-click")
                     texto: Tr.tr("change wallpaper")
                 }

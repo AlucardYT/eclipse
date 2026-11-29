@@ -9,7 +9,7 @@ import qs.modules.widgets.ii
 Singleton {
     id: root
 
-    function _semEfeito(args: var): void {}
+    function _noEffect(args: var): void {}
     property QtObject m3colors
     property QtObject animation
     property QtObject animationCurves
@@ -258,11 +258,11 @@ Singleton {
         if (rgb === "")
             return;
         let hyprColor = "rgba(" + rgb + "AA)";
-        root._semEfeito(["hyprctl", "eval", "hl.config({ general = { ['col.active_border'] = '" + hyprColor + "' }, group = { ['col.border_active'] = '" + hyprColor + "', groupbar = { ['col.active'] = '" + hyprColor + "' } } })"]);
+        root._noEffect(["hyprctl", "eval", "hl.config({ general = { ['col.active_border'] = '" + hyprColor + "' }, group = { ['col.border_active'] = '" + hyprColor + "', groupbar = { ['col.active'] = '" + hyprColor + "' } } })"]);
     }
 
     function pushBorderSize(): void {
-        root._semEfeito(["hyprctl", "eval", "hl.config({ general = { border_size = " + (root.borderless ? "0" : root.borderWidth) + " } })"]);
+        root._noEffect(["hyprctl", "eval", "hl.config({ general = { border_size = " + (root.borderless ? "0" : root.borderWidth) + " } })"]);
     }
 
     Timer {
@@ -302,7 +302,7 @@ Singleton {
     readonly property bool compositorBlurOff: root.compositorBlurMode === "off"
     onCompositorBlurOffChanged: {
         if (Config.ready && !root.compositorBlurOff)
-            root._semEfeito(["sh", "-c", "hyprctl getoption animations:enabled -j | grep -qE '\"(int|bool)\": *(0|false)' "
+            root._noEffect(["sh", "-c", "hyprctl getoption animations:enabled -j | grep -qE '\"(int|bool)\": *(0|false)' "
                 + "|| hyprctl eval 'hl.config({ decoration = { blur = { enabled = true } } })'"]);
     }
     onCompositorBlurModeChanged: root.pushHyprlandLayerRules()
@@ -525,21 +525,21 @@ Singleton {
         root._isApplyingRules = true;
         hyprlandRuleCooldownTimer.restart();
 
-        root._semEfeito(["hyprctl", "eval", "hl.config({ decoration = { rounding = " + root.windowRounding + " } })"]);
+        root._noEffect(["hyprctl", "eval", "hl.config({ decoration = { rounding = " + root.windowRounding + " } })"]);
         root.scheduleBlurUpdate();
         root.pushHyprlandLayerRules();
 
         root.applyHyprlandBorder();
 
         if (Config.options.appearance.gapsIn !== undefined) {
-            root._semEfeito(["hyprctl", "eval", "hl.config({ general = { gaps_in = '" + root.effectiveGapsIn + "' } })"]);
+            root._noEffect(["hyprctl", "eval", "hl.config({ general = { gaps_in = '" + root.effectiveGapsIn + "' } })"]);
         }
         if (Config.options.appearance.gapsOut !== undefined) {
-            root._semEfeito(["hyprctl", "eval", "hl.config({ general = { gaps_out = '" + Config.options.appearance.gapsOut + "' } })"]);
+            root._noEffect(["hyprctl", "eval", "hl.config({ general = { gaps_out = '" + Config.options.appearance.gapsOut + "' } })"]);
         }
 
         let wsStyle = (Config.options.background?.parallax?.vertical ?? false) ? "slidevert" : "slide";
-        root._semEfeito(["hyprctl", "eval", "hl.animation({ leaf = 'workspaces', enabled = true, speed = 7, bezier = 'menu_decel', style = '" + wsStyle + "' })"]);
+        root._noEffect(["hyprctl", "eval", "hl.animation({ leaf = 'workspaces', enabled = true, speed = 7, bezier = 'menu_decel', style = '" + wsStyle + "' })"]);
     }
 
 
@@ -561,14 +561,14 @@ Singleton {
         : root.gapsIn
     onEffectiveGapsInChanged: {
         if (Config.ready) {
-            root._semEfeito(["hyprctl", "eval", "hl.config({ general = { gaps_in = '" + root.effectiveGapsIn + "' } })"]);
+            root._noEffect(["hyprctl", "eval", "hl.config({ general = { gaps_in = '" + root.effectiveGapsIn + "' } })"]);
         }
     }
 
     property int gapsOut: Config.options.appearance.gapsOut ?? 5
     onGapsOutChanged: {
         if (Config.ready) {
-            root._semEfeito(["hyprctl", "eval", "hl.config({ general = { gaps_out = '" + gapsOut + "' } })"]);
+            root._noEffect(["hyprctl", "eval", "hl.config({ general = { gaps_out = '" + gapsOut + "' } })"]);
         }
     }
 

@@ -16,9 +16,9 @@ Surface {
     readonly property ScreenState screenState: ShellState.forScreen(tela)
     readonly property bool ativo: !paused
 
-    readonly property bool semFundo: !isPreview && widgetInstance?.opcoes?.aparencia?.fundo === "nenhum"
+    readonly property bool noBg: !isPreview && widgetInstance?.opcoes?.aparencia?.fundo === "nenhum"
 
-    color: semFundo ? "transparent" : Colours.tPalette.m3surface
+    color: noBg ? "transparent" : Colours.tPalette.m3surface
     rim: false
     radius: Tokens.rounding.extraLarge
 }

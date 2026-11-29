@@ -46,10 +46,10 @@ Singleton {
     property string monitorEditando: ""
     property bool catalogOpen: false
     property string recente: ""
-    property string selecionado: ""
+    property string selectedId: ""
     property var selecao: []
-    onSelecionadoChanged: if (!selecao.includes(selecionado))
-        selecao = selecionado ? [selecionado] : []
+    onSelectedIdChanged: if (!selecao.includes(selectedId))
+        selecao = selectedId ? [selectedId] : []
     readonly property bool multiple: selecao.length > 1
     property string dragSource: ""
     property real dragDx: 0
@@ -57,13 +57,13 @@ Singleton {
 
     function selecionar(ids: var, principal: string): void {
         selecao = ids;
-        selecionado = ids.length ? (ids.includes(principal) ? principal : ids[ids.length - 1]) : "";
+        selectedId = ids.length ? (ids.includes(principal) ? principal : ids[ids.length - 1]) : "";
     }
 
     function toggleSelection(id: string): void {
         if (selecao.includes(id)) {
             const resto = selecao.filter(i => i !== id);
-            selecionar(resto, selecionado === id ? (resto[resto.length - 1] ?? "") : selecionado);
+            selecionar(resto, selectedId === id ? (resto[resto.length - 1] ?? "") : selectedId);
         } else {
             selecionar([...selecao, id], id);
         }
@@ -178,7 +178,7 @@ Singleton {
     }
 
     function stopEditing(): void {
-        selecionado = "";
+        selectedId = "";
         selecao = [];
         guideX = -1;
         guideY = -1;
@@ -204,7 +204,7 @@ Singleton {
                 local: currentPlace
             }];
         recente = id;
-        selecionado = id;
+        selectedId = id;
         clearRecent.restart();
         return id;
     }
@@ -258,8 +258,8 @@ Singleton {
         instancias = instancias.filter(i => i.id !== id);
         if (selecao.includes(id))
             selecao = selecao.filter(i => i !== id);
-        if (selecionado === id)
-            selecionado = selecao[selecao.length - 1] ?? "";
+        if (selectedId === id)
+            selectedId = selecao[selecao.length - 1] ?? "";
     }
 
     function empurrar(id: string, dx: real, dy: real, precise: bool): void {
@@ -436,7 +436,7 @@ Singleton {
         }
 
         function selecionar(id: string): void {
-            root.selecionado = id;
+            root.selectedId = id;
         }
 
         function aparencia(id: string, json: string): void {

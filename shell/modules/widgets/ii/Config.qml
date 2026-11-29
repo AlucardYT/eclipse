@@ -20,14 +20,14 @@ Singleton {
     }
 
     Timer {
-        id: gravarConfig
+        id: writeConfig
 
         interval: 300
-        onTriggered: arquivoConfig.writeAdapter()
+        onTriggered: configFile.writeAdapter()
     }
 
     FileView {
-        id: arquivoConfig
+        id: configFile
 
         path: `${Quickshell.env("HOME")}/.config/eclipse/widgets-ii.json`
         watchChanges: true
@@ -38,7 +38,7 @@ Singleton {
                 writeAdapter();
             root.ready = true;
         }
-        onAdapterUpdated: gravarConfig.restart()
+        onAdapterUpdated: writeConfig.restart()
 
             JsonAdapter {
             id: adaptador

@@ -432,7 +432,7 @@ Surface {
 
                             StyledText {
                                 Layout.fillWidth: true
-                                text: Clicker.estado !== "parado" && Clicker.detail ? Clicker.detail : Clicker.hoje.total === 0 ? Tr.tr("None today") : Tr.tr("Today: %1 sent · %2 delivered").arg(Clicker.hoje.total).arg(Clicker.hoje.chegaram)
+                                text: Clicker.estado !== "parado" && Clicker.detail ? Clicker.detail : Clicker.todayDate.total === 0 ? Tr.tr("None today") : Tr.tr("Today: %1 sent · %2 delivered").arg(Clicker.todayDate.total).arg(Clicker.todayDate.chegaram)
                                 color: Colours.palette.m3onSurfaceVariant
                                 font: Tokens.font.body.small
                                 elide: Text.ElideRight

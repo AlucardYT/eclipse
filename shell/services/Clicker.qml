@@ -9,7 +9,7 @@ Singleton {
 
     readonly property string dataDir: `${Quickshell.env("HOME")}/.local/share/eclipse/avisos`
 
-    property var dias: ({})
+    property var dayCount: ({})
     property var myTexts: []
     property var padrao: []
     readonly property var textos: padrao.concat(myTexts.filter(t => !t.r).map(t => t.m))
@@ -26,8 +26,8 @@ Singleton {
     signal chegou
     signal falhou
 
-    readonly property var hoje: {
-        const o = dias[Qt.formatDate(new Date(), "yyyy-MM-dd")] || {};
+    readonly property var todayDate: {
+        const o = dayCount[Qt.formatDate(new Date(), "yyyy-MM-dd")] || {};
         let e = 0, ch = 0;
         for (const ap in o) {
             e += o[ap][0];
@@ -45,7 +45,7 @@ Singleton {
         sending.createObject(root, { mine: seq, msg: msg || "" });
     }
 
-    function evento(ev, mine: int): void {
+    function event(ev, mine: int): void {
         if (mine !== seq)
             return;
         estado = ev.e;
@@ -80,7 +80,7 @@ Singleton {
             stdout: SplitParser {
                 onRead: data => {
                     try {
-                        root.evento(JSON.parse(data), p.mine);
+                        root.event(JSON.parse(data), p.mine);
                     } catch (e) {}
                 }
             }
@@ -99,7 +99,7 @@ Singleton {
         onLoaded: {
             try {
                 const d = JSON.parse(text());
-                root.dias = d.dias || {};
+                root.dayCount = d.dayCount || {};
                 root.myTexts = ((d.textos || {}).lista || []).filter(t => t && t.m && !t.x).sort((a, b) => (a.q || 0) - (b.q || 0));
             } catch (e) {}
         }

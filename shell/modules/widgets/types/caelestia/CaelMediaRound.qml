@@ -52,7 +52,7 @@ CaelCard {
         anchors.centerIn: parent
         width: root.width - 52
         height: width
-        raio: width / 2
+        radiusValue: width / 2
         opacity: 0.85
     }
 

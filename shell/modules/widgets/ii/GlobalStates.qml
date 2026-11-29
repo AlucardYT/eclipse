@@ -37,12 +37,12 @@ Singleton {
         const s = ShellState.forActive();
         s.launcher = !s.launcher;
     }
-    function abrirAssistente(aba: string): void {
+    function openAssistant(aba: string): void {
         const s = ShellState.forActive();
         s.assistantTab = aba;
         s.assistant = true;
     }
-    function abrirWallpapers(): void {
+    function openWallpapers(): void {
         Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "launcher", "openWallpapers"]);
     }
     function openSearchPanel(tipo) {

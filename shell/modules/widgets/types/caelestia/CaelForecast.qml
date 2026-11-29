@@ -88,12 +88,12 @@ CaelCard {
                     required property var modelData
 
                     Layout.fillWidth: true
-                    implicitHeight: diaCol.implicitHeight + Tokens.padding.medium * 2
+                    implicitHeight: dayCol.implicitHeight + Tokens.padding.medium * 2
                     radius: Tokens.rounding.large
                     level: Surface.High
 
                     ColumnLayout {
-                        id: diaCol
+                        id: dayCol
 
                         anchors.centerIn: parent
                         spacing: Tokens.spacing.extraSmall

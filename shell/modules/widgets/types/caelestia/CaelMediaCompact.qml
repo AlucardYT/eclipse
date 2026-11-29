@@ -36,7 +36,7 @@ CaelCard {
         RoundCover {
             implicitWidth: 52
             implicitHeight: 52
-            raio: 26
+            radiusValue: 26
         }
 
         ColumnLayout {

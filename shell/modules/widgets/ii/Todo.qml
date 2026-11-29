@@ -32,19 +32,19 @@ Singleton {
     }
 
     Timer {
-        id: gravarTodo
+        id: writeTodo
 
         interval: 300
-        onTriggered: arquivoTodo.writeAdapter()
+        onTriggered: todoFile.writeAdapter()
     }
 
     FileView {
-        id: arquivoTodo
+        id: todoFile
 
         path: `${Quickshell.env("HOME")}/.config/eclipse/tarefas.json`
         watchChanges: true
         onFileChanged: reload()
-        onAdapterUpdated: gravarTodo.restart()
+        onAdapterUpdated: writeTodo.restart()
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound)
                 writeAdapter();

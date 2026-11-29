@@ -35,7 +35,7 @@ CaelCard {
         RoundCover {
             Layout.fillWidth: true
             implicitHeight: width
-            raio: Tokens.rounding.large
+            radiusValue: Tokens.rounding.large
         }
 
         StyledText {

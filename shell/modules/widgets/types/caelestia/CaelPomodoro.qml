@@ -17,7 +17,7 @@ CaelCard {
     id: root
 
     readonly property int seg: II.TimerService.pomodoroSecondsLeft
-    readonly property string fase: II.TimerService.pomodoroLongBreak ? Tr.tr("Long break") : II.TimerService.pomodoroBreak ? Tr.tr("Break") : Tr.tr("Focus")
+    readonly property string phase: II.TimerService.pomodoroLongBreak ? Tr.tr("Long break") : II.TimerService.pomodoroBreak ? Tr.tr("Break") : Tr.tr("Focus")
 
     implicitWidth: 360
     implicitHeight: linha.implicitHeight + Tokens.padding.large * 2
@@ -49,7 +49,7 @@ CaelCard {
             spacing: Tokens.spacing.small
 
             StyledText {
-                text: root.fase
+                text: root.phase
                 color: II.TimerService.pomodoroBreak ? Colours.palette.m3tertiary : Colours.palette.m3primary
                 font: Tokens.font.title.medium
             }

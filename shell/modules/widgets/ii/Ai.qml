@@ -9,7 +9,7 @@ Singleton {
     readonly property string currentProvider: "claude"
     readonly property QtObject surfaceRouter: QtObject {
         function open(opcoes: var): void {
-            GlobalStates.abrirAssistente("ai");
+            GlobalStates.openAssistant("ai");
         }
     }
 }

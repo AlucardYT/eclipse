@@ -40,19 +40,19 @@ CaelCard {
                 anchors.right: parent.right
                 anchors.margins: Tokens.padding.medium
                 visible: Elo.mirroring || Elo.cameraOn || Elo.micOn
-                implicitWidth: aoVivo.implicitWidth + Tokens.padding.medium * 2
-                implicitHeight: aoVivo.implicitHeight + Tokens.padding.small
+                implicitWidth: live.implicitWidth + Tokens.padding.medium * 2
+                implicitHeight: live.implicitHeight + Tokens.padding.small
                 radius: Tokens.rounding.full
                 color: Colours.palette.m3error
 
                 Row {
-                    id: aoVivo
+                    id: live
 
                     anchors.centerIn: parent
                     spacing: Tokens.spacing.extraSmall
 
                     StyledRect {
-                        id: pontoVivo
+                        id: liveDot
 
                         anchors.verticalCenter: parent.verticalCenter
                         width: 8
@@ -61,7 +61,7 @@ CaelCard {
                         color: Colours.palette.m3onError
 
                         SequentialAnimation on opacity {
-                            running: pontoVivo.visible && !root.paused
+                            running: liveDot.visible && !root.paused
                             loops: Animation.Infinite
 
                             NumberAnimation {
@@ -92,14 +92,14 @@ CaelCard {
 
             ActionButton {
                 icone: Elo.mirroring ? "cast_connected" : "cast"
-                rotulo: Tr.tr("Display")
+                caption: Tr.tr("Display")
                 ligado: Elo.mirroring
                 onClicado: Elo.mirroring ? Elo.mirrorStop() : Elo.mirror()
             }
 
             ActionButton {
                 icone: Elo.cameraOn ? "videocam" : "videocam_off"
-                rotulo: Elo.cameraStarting ? "…" : Tr.tr("Camera")
+                caption: Elo.cameraStarting ? "…" : Tr.tr("Camera")
                 ligado: Elo.cameraOn || Elo.cameraStarting
                 apagado: !Elo.connected && !Elo.cameraOn
                 onClicado: Elo.setCamera(!(Elo.cameraOn || Elo.cameraStarting))
@@ -107,7 +107,7 @@ CaelCard {
 
             ActionButton {
                 icone: Elo.micOn ? "mic" : "mic_off"
-                rotulo: Elo.micStarting ? "…" : Tr.tr("Mic")
+                caption: Elo.micStarting ? "…" : Tr.tr("Mic")
                 ligado: Elo.micOn || Elo.micStarting
                 apagado: !Elo.connected && !Elo.micOn
                 onClicado: Elo.setMic(!(Elo.micOn || Elo.micStarting))
@@ -115,7 +115,7 @@ CaelCard {
 
             ActionButton {
                 icone: "upload_file"
-                rotulo: Elo.transfers.length > 0 ? `${Math.round((Elo.transfers[0].frac ?? 0) * 100)}%` : Tr.tr("File")
+                caption: Elo.transfers.length > 0 ? `${Math.round((Elo.transfers[0].frac ?? 0) * 100)}%` : Tr.tr("File")
                 ligado: Elo.transfers.some(t => t.state === "running")
                 onClicado: Elo.pickFiles()
             }
@@ -123,10 +123,10 @@ CaelCard {
     }
 
     component ActionButton: StyledRect {
-        id: botao
+        id: button
 
         property string icone
-        property string rotulo
+        property string caption
         property bool ligado
         property bool apagado: !Elo.connected
         signal clicado
@@ -144,10 +144,10 @@ CaelCard {
         }
 
         StateLayer {
-            radius: botao.radius
-            disabled: botao.apagado
-            color: botao.ligado ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
-            onClicked: botao.clicado()
+            radius: button.radius
+            disabled: button.apagado
+            color: button.ligado ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+            onClicked: button.clicado()
         }
 
         Row {
@@ -158,16 +158,16 @@ CaelCard {
 
             MaterialIcon {
                 anchors.verticalCenter: parent.verticalCenter
-                text: botao.icone
-                fill: botao.ligado ? 1 : 0
-                color: botao.ligado ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+                text: button.icone
+                fill: button.ligado ? 1 : 0
+                color: button.ligado ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
                 fontStyle: Tokens.font.icon.small
             }
 
             StyledText {
                 anchors.verticalCenter: parent.verticalCenter
-                text: botao.rotulo
-                color: botao.ligado ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                text: button.caption
+                color: button.ligado ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
                 font: Tokens.font.label.medium
             }
         }

@@ -17,11 +17,11 @@ CaelCard {
     id: root
 
     implicitWidth: Tokens.sizes.dashboard.weatherWidth
-    implicitHeight: clima.implicitHeight
+    implicitHeight: weather.implicitHeight
     radius: Tokens.rounding.extraLarge * 1.5
 
     Dash.SmallWeather {
-        id: clima
+        id: weather
 
     }
 }

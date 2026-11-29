@@ -22,39 +22,39 @@ StyledFlickable {
     readonly property var variantes: [
         {
             nome: "tonalspot",
-            rotulo: Tr.tr("Tonal Spot")
+            caption: Tr.tr("Tonal Spot")
         },
         {
             nome: "vibrant",
-            rotulo: Tr.tr("Vibrant")
+            caption: Tr.tr("Vibrant")
         },
         {
             nome: "expressive",
-            rotulo: Tr.tr("Expressive")
+            caption: Tr.tr("Expressive")
         },
         {
             nome: "fidelity",
-            rotulo: Tr.tr("Fidelity")
+            caption: Tr.tr("Fidelity")
         },
         {
             nome: "content",
-            rotulo: Tr.tr("Content")
+            caption: Tr.tr("Content")
         },
         {
             nome: "fruitsalad",
-            rotulo: Tr.tr("Fruit Salad")
+            caption: Tr.tr("Fruit Salad")
         },
         {
             nome: "rainbow",
-            rotulo: Tr.tr("Rainbow")
+            caption: Tr.tr("Rainbow")
         },
         {
             nome: "neutral",
-            rotulo: Tr.tr("Neutral")
+            caption: Tr.tr("Neutral")
         },
         {
             nome: "monochrome",
-            rotulo: Tr.tr("Monochrome")
+            caption: Tr.tr("Monochrome")
         }
     ]
 
@@ -90,7 +90,7 @@ StyledFlickable {
         })
     readonly property bool dinamico: Colours.scheme === "dynamic"
     readonly property string nomeAtual: dinamico ? Tr.tr("From the wallpaper") : (nomesTemas[Colours.scheme] ?? Colours.scheme)
-    readonly property string varianteAtual: variantes.find(v => v.nome === Colours.variant)?.rotulo ?? ""
+    readonly property string varianteAtual: variantes.find(v => v.nome === Colours.variant)?.caption ?? ""
 
     readonly property var temas: {
         const porNome = {};
@@ -486,7 +486,7 @@ StyledFlickable {
                                     id: rotuloChip
 
                                     anchors.centerIn: parent
-                                    text: chip.modelData.rotulo
+                                    text: chip.modelData.caption
                                     color: chip.marcado ? Colours.palette.m3onPrimary : Colours.palette.m3onSecondaryContainer
                                     font: Tokens.font.label.large
                                 }

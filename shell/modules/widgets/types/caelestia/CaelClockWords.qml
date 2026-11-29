@@ -19,19 +19,19 @@ import qs.i18n
 CaelCard {
     id: root
 
-    readonly property var numeros: ["zero", "uma", "duas", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez", "onze", "doze", "treze", "quatorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove"]
-    readonly property var dezenas: ["", "", "vinte", "trinta", "quarenta", "cinquenta"]
+    readonly property var numbers: ["zero", "uma", "duas", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez", "onze", "doze", "treze", "quatorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove"]
+    readonly property var tens: ["", "", "vinte", "trinta", "quarenta", "cinquenta"]
 
-    function minutos(m: int): string {
+    function minuteCount(m: int): string {
         if (m < 20)
-            return m === 1 ? "um" : m === 2 ? "dois" : numeros[m];
+            return m === 1 ? "um" : m === 2 ? "dois" : numbers[m];
         const u = m % 10;
-        return u === 0 ? dezenas[Math.floor(m / 10)] : `${dezenas[Math.floor(m / 10)]} e ${u === 1 ? "um" : u === 2 ? "dois" : numeros[u]}`;
+        return u === 0 ? tens[Math.floor(m / 10)] : `${tens[Math.floor(m / 10)]} e ${u === 1 ? "um" : u === 2 ? "dois" : numbers[u]}`;
     }
 
     readonly property int h12: Time.hours % 12 === 0 ? 12 : Time.hours % 12
-    readonly property string hora: Time.hours === 0 ? "meia-noite" : Time.hours === 12 ? "meio-dia" : numeros[h12] ?? "doze"
-    readonly property string resto: Time.minutes === 0 ? (Time.hours === 0 || Time.hours === 12 ? "em ponto" : (h12 === 1 ? "hora em ponto" : "horas em ponto")) : Time.minutes === 30 ? "e meia" : `e ${minutos(Time.minutes)}`
+    readonly property string hora: Time.hours === 0 ? "meia-noite" : Time.hours === 12 ? "meio-dia" : numbers[h12] ?? "doze"
+    readonly property string resto: Time.minutes === 0 ? (Time.hours === 0 || Time.hours === 12 ? "em ponto" : (h12 === 1 ? "hora em ponto" : "horas em ponto")) : Time.minutes === 30 ? "e meia" : `e ${minuteCount(Time.minutes)}`
 
     implicitWidth: 300
     implicitHeight: col.implicitHeight + Tokens.padding.large * 2

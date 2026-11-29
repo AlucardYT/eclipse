@@ -22,7 +22,7 @@ Variants {
 
         function widgetEm(p: point): bool {
             for (const o of mesa.children) {
-                if (o.idInstancia === undefined || !o.visible)
+                if (o.instanceId === undefined || !o.visible)
                     continue;
                 const l = mesa.mapToItem(o, p.x, p.y);
                 if (o.contains(l) || o.childAt(l.x, l.y))
@@ -69,11 +69,11 @@ Variants {
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
         mask: Region {
-            regions: janela.editando ? [cartaoInteiro] : [cartaoInteiro, ...areas.instances]
+            regions: janela.editando ? [wholeCard] : [wholeCard, ...areas.instances]
         }
 
         Region {
-            id: cartaoInteiro
+            id: wholeCard
 
             item: cartao.area
         }
@@ -103,49 +103,49 @@ Variants {
             }
 
             TapHandler {
-                id: toqueFundo
+                id: tapBg
 
-                function noFundo(pos: point): bool {
-                    const p = toqueFundo.parent.mapToItem(mesa, pos.x, pos.y);
-                    return !janela.widgetEm(p) && !atalhoBarra.pairado && !atalhoDock.pairado;
+                function inBackground(pos: point): bool {
+                    const p = tapBg.parent.mapToItem(mesa, pos.x, pos.y);
+                    return !janela.widgetEm(p) && !barShortcut.pairado && !dockShortcut.pairado;
                 }
 
                 enabled: janela.editando
                 onTapped: ev => {
-                    if (noFundo(ev.position))
-                        Widgets.selecionado = "";
+                    if (inBackground(ev.position))
+                        Widgets.selectedId = "";
                 }
                 onDoubleTapped: ev => {
-                    if (noFundo(ev.position) && !janela.bloqueio)
+                    if (inBackground(ev.position) && !janela.bloqueio)
                         Editor.secao = "papel";
                 }
             }
 
             DragHandler {
-                id: laco
+                id: lasso
 
-                property bool valendo: false
+                property bool armedOn: false
                 property point de
                 property point ate
                 property var antes: []
-                property bool somar: false
+                property bool accumulate: false
 
-                function noFundo(p: point): bool {
-                    return !janela.widgetEm(p) && !atalhoBarra.pairado && !atalhoDock.pairado;
+                function inBackground(p: point): bool {
+                    return !janela.widgetEm(p) && !barShortcut.pairado && !dockShortcut.pairado;
                 }
 
-                function marcar(): void {
+                function mark(): void {
                     const x1 = Math.min(de.x, ate.x), x2 = Math.max(de.x, ate.x);
                     const y1 = Math.min(de.y, ate.y), y2 = Math.max(de.y, ate.y);
                     const ids = [];
                     for (const o of mesa.children) {
-                        if (o.idInstancia === undefined || !o.visible || o.width <= 0)
+                        if (o.instanceId === undefined || !o.visible || o.width <= 0)
                             continue;
                         if (o.x < x2 && o.x + o.width > x1 && o.y < y2 && o.y + o.height > y1)
-                            ids.push(o.idInstancia);
+                            ids.push(o.instanceId);
                     }
-                    const tudo = somar ? [...antes, ...ids.filter(i => !antes.includes(i))] : ids;
-                    Widgets.selecionar(tudo, Widgets.selecionado);
+                    const tudo = accumulate ? [...antes, ...ids.filter(i => !antes.includes(i))] : ids;
+                    Widgets.selecionar(tudo, Widgets.selectedId);
                 }
 
                 enabled: janela.editando
@@ -155,35 +155,35 @@ Variants {
                 onActiveChanged: {
                     if (active) {
                         const p = parent.mapToItem(mesa, centroid.pressPosition.x, centroid.pressPosition.y);
-                        valendo = noFundo(p);
-                        if (!valendo)
+                        armedOn = inBackground(p);
+                        if (!armedOn)
                             return;
-                        somar = (centroid.modifiers & (Qt.ShiftModifier | Qt.ControlModifier)) !== 0;
-                        antes = somar ? Widgets.selecao : [];
+                        accumulate = (centroid.modifiers & (Qt.ShiftModifier | Qt.ControlModifier)) !== 0;
+                        antes = accumulate ? Widgets.selecao : [];
                         de = p;
                         ate = parent.mapToItem(mesa, centroid.position.x, centroid.position.y);
-                        marcar();
+                        mark();
                         Editor.secao = "widgets";
                     } else {
-                        valendo = false;
+                        armedOn = false;
                     }
                 }
                 onCentroidChanged: {
-                    if (!active || !valendo)
+                    if (!active || !armedOn)
                         return;
                     ate = parent.mapToItem(mesa, centroid.position.x, centroid.position.y);
-                    marcar();
+                    mark();
                 }
             }
 
             CardShortcut {
-                id: atalhoBarra
+                id: barShortcut
 
                 readonly property string pos: GlobalConfig.forScreen(janela.modelData.name).bar.position
                 readonly property real zona: Editor.barZone(janela.modelData.name)
 
                 secao: "barra"
-                rotulo: Tr.tr("Bar")
+                caption: Tr.tr("Bar")
                 visible: Widgets.editando && !janela.bloqueio
                 escala: cartao.g.s
                 x: pos === "right" ? parent.width - zona : 0
@@ -193,10 +193,10 @@ Variants {
             }
 
             CardShortcut {
-                id: atalhoDock
+                id: dockShortcut
 
                 secao: "dock"
-                rotulo: Tr.tr("Dock")
+                caption: Tr.tr("Dock")
                 escala: cartao.g.s
                 visible: janela.editando && DockSettings.enabled && !janela.bloqueio
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -220,14 +220,14 @@ Variants {
                     WidgetFrame {
                         required property string modelData
 
-                        idInstancia: modelData
+                        instanceId: modelData
                         paraDx: janela.paraDx
                         paraDy: janela.paraDy
                         editando: janela.editando
                         pausado: janela.pausado
                         larguraTela: mesa.width
                         alturaTela: mesa.height
-                        escalaCartao: cartao.g.s
+                        cardScale: cartao.g.s
                     }
                 }
 
@@ -235,8 +235,8 @@ Variants {
                     id: pontos
 
                     readonly property real celula: mesa.width / Math.max(4, Widgets.gridColumns)
-                    readonly property real raioPonto: (Widgets.gridActive ? 2.2 : 1.6) / Math.max(0.2, cartao.g.s)
-                    readonly property color corPonto: Qt.alpha(Colours.palette.m3onSurface, Widgets.gridActive ? 0.55 : 0.22)
+                    readonly property real dotRadius: (Widgets.gridActive ? 2.2 : 1.6) / Math.max(0.2, cartao.g.s)
+                    readonly property color dotColor: Qt.alpha(Colours.palette.m3onSurface, Widgets.gridActive ? 0.55 : 0.22)
 
                     anchors.fill: parent
                     visible: janela.editando
@@ -244,31 +244,31 @@ Variants {
                     renderStrategy: Canvas.Cooperative
 
                     onCelulaChanged: requestPaint()
-                    onRaioPontoChanged: requestPaint()
-                    onCorPontoChanged: requestPaint()
+                    onDotRadiusChanged: requestPaint()
+                    onDotColorChanged: requestPaint()
                     onVisibleChanged: if (visible)
                         requestPaint()
 
                     onPaint: {
                         const ctx = getContext("2d");
                         ctx.reset();
-                        ctx.fillStyle = corPonto;
+                        ctx.fillStyle = dotColor;
                         const c = celula;
                         for (let x = c; x < width; x += c)
                             for (let y = c; y < height; y += c) {
                                 ctx.beginPath();
-                                ctx.arc(x, y, raioPonto, 0, Math.PI * 2);
+                                ctx.arc(x, y, dotRadius, 0, Math.PI * 2);
                                 ctx.fill();
                             }
                     }
                 }
 
                 StyledRect {
-                    visible: laco.active && laco.valendo
-                    x: Math.min(laco.de.x, laco.ate.x)
-                    y: Math.min(laco.de.y, laco.ate.y)
-                    width: Math.abs(laco.ate.x - laco.de.x)
-                    height: Math.abs(laco.ate.y - laco.de.y)
+                    visible: lasso.active && lasso.armedOn
+                    x: Math.min(lasso.de.x, lasso.ate.x)
+                    y: Math.min(lasso.de.y, lasso.ate.y)
+                    width: Math.abs(lasso.ate.x - lasso.de.x)
+                    height: Math.abs(lasso.ate.y - lasso.de.y)
                     z: 20
                     radius: Tokens.rounding.small / Math.max(0.2, cartao.g.s)
                     color: Qt.alpha(Colours.palette.m3primary, 0.14)
@@ -280,12 +280,12 @@ Variants {
                     model: janela.editando ? Widgets.reguas : []
 
                     Item {
-                        id: regua
+                        id: ruler
 
                         required property var modelData
                         readonly property bool vertical: modelData.x1 === modelData.x2
                         readonly property real esp: 2 / Math.max(0.2, cartao.g.s)
-                        readonly property real ponta: 10 / Math.max(0.2, cartao.g.s)
+                        readonly property real tip: 10 / Math.max(0.2, cartao.g.s)
 
                         x: vertical ? modelData.x1 - esp / 2 : modelData.x1
                         y: vertical ? modelData.y1 : modelData.y1 - esp / 2
@@ -305,27 +305,27 @@ Variants {
                                 required property int index
 
                                 color: Colours.palette.m3tertiary
-                                width: regua.vertical ? regua.ponta : regua.esp
-                                height: regua.vertical ? regua.esp : regua.ponta
-                                x: regua.vertical ? (regua.esp - width) / 2 : (index ? regua.width - width : 0)
-                                y: regua.vertical ? (index ? regua.height - height : 0) : (regua.esp - height) / 2
+                                width: ruler.vertical ? ruler.tip : ruler.esp
+                                height: ruler.vertical ? ruler.esp : ruler.tip
+                                x: ruler.vertical ? (ruler.esp - width) / 2 : (index ? ruler.width - width : 0)
+                                y: ruler.vertical ? (index ? ruler.height - height : 0) : (ruler.esp - height) / 2
                             }
                         }
 
                         StyledRect {
-                            visible: regua.modelData.folga > 0
+                            visible: ruler.modelData.slack > 0
                             anchors.centerIn: parent
                             scale: 1 / Math.max(0.2, cartao.g.s)
-                            implicitWidth: medida.implicitWidth + 12
+                            implicitWidth: measure.implicitWidth + 12
                             implicitHeight: 20
                             radius: 10
                             color: Colours.palette.m3tertiary
 
                             StyledText {
-                                id: medida
+                                id: measure
 
                                 anchors.centerIn: parent
-                                text: `${Math.round(regua.modelData.folga)} px`
+                                text: `${Math.round(ruler.modelData.slack)} px`
                                 color: Colours.palette.m3onTertiary
                                 font.pointSize: 9
                             }
@@ -358,7 +358,7 @@ Variants {
         id: atalho
 
         required property string secao
-        property string rotulo
+        property string caption
         property real escala: 1
         readonly property bool pairado: pairar.hovered
 
@@ -389,16 +389,16 @@ Variants {
             anchors.centerIn: parent
             visible: pairar.hovered
             scale: 1 / Math.max(0.2, atalho.escala)
-            implicitWidth: textoAtalho.implicitWidth + 24
+            implicitWidth: shortcutText.implicitWidth + 24
             implicitHeight: 32
             radius: 16
             color: Colours.palette.m3primary
 
             StyledText {
-                id: textoAtalho
+                id: shortcutText
 
                 anchors.centerIn: parent
-                text: Tr.tr("%1 · click to edit").arg(atalho.rotulo)
+                text: Tr.tr("%1 · click to edit").arg(atalho.caption)
                 color: Colours.palette.m3onPrimary
                 font.pointSize: 10
             }

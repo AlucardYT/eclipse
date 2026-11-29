@@ -14,17 +14,17 @@ import qs.i18n
 CaelCard {
     id: root
 
-    property string armado: ""
+    property string armed: ""
 
     implicitWidth: linha.implicitWidth + Tokens.padding.large * 2
     implicitHeight: linha.implicitHeight + Tokens.padding.large * 2
     radius: Tokens.rounding.full
 
     Timer {
-        id: desarmar
+        id: disarm
 
         interval: 3000
-        onTriggered: root.armado = ""
+        onTriggered: root.armed = ""
     }
 
     Row {
@@ -48,7 +48,7 @@ CaelCard {
                 id: bt
 
                 required property var modelData
-                readonly property bool pronto: root.armado === modelData.key
+                readonly property bool pronto: root.armed === modelData.key
 
                 type: IconButton.Tonal
                 icon: modelData.icon
@@ -58,11 +58,11 @@ CaelCard {
                 inactiveOnColour: pronto ? Colours.palette.m3onError : Colours.palette.m3onSecondaryContainer
                 onClicked: {
                     if (!pronto) {
-                        root.armado = modelData.key;
-                        desarmar.restart();
+                        root.armed = modelData.key;
+                        disarm.restart();
                         return;
                     }
-                    root.armado = "";
+                    root.armed = "";
                     if (!SessionManager.exec(modelData.command))
                         Quickshell.execDetached(modelData.command);
                 }

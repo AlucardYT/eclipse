@@ -32,8 +32,8 @@ Canvas {
     property color colInnerShape:  WidgetColorScheme.innerShapeColor
     readonly property color tintedBgColor: WidgetColorScheme.tintBackground(root.colBg)
 
-    readonly property var fullMonthNames: Translation.nomesMeses()
-    readonly property var weekdayInitials: Translation.iniciaisDias(true)
+    readonly property var fullMonthNames: Translation.monthNames()
+    readonly property var weekdayInitials: Translation.dayInitials(true)
 
     contextType: "2d"
 

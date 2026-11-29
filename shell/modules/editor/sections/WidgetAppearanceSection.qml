@@ -14,7 +14,7 @@ import qs.i18n
 StyledFlickable {
     id: root
 
-    readonly property string id_: Widgets.selecionado
+    readonly property string id_: Widgets.selectedId
     readonly property var instancia: Widgets.instancias.find(i => i.id === id_) ?? null
     readonly property var tipo: instancia ? Widgets.byType[instancia.tipo] : null
     readonly property var ap: instancia?.opcoes?.aparencia ?? ({})
@@ -91,7 +91,7 @@ StyledFlickable {
             IconButton {
                 icon: "arrow_back"
                 type: IconButton.Tonal
-                onClicked: Widgets.selecionado = ""
+                onClicked: Widgets.selectedId = ""
             }
 
             ColumnLayout {
@@ -139,11 +139,11 @@ StyledFlickable {
             }
 
             ToolAction {
-                icone: (root.ap.travado ?? false) ? "lock" : "lock_open"
-                texto: (root.ap.travado ?? false) ? Tr.tr("Locked") : Tr.trCtx("Lock", "widget")
-                marcada: root.ap.travado ?? false
+                icone: (root.ap.locked ?? false) ? "lock" : "lock_open"
+                texto: (root.ap.locked ?? false) ? Tr.tr("Locked") : Tr.trCtx("Lock", "widget")
+                marcada: root.ap.locked ?? false
                 onClicado: root.definir({
-                        travado: !(root.ap.travado ?? false)
+                        locked: !(root.ap.locked ?? false)
                     })
             }
 
@@ -312,10 +312,10 @@ StyledFlickable {
             visible: root.ap.desfoque ?? false
             last: true
             label: Tr.tr("Rounding")
-            valueLabel: Math.round(root.ap.raio ?? Tokens.rounding.large) + " px"
-            value: (root.ap.raio ?? Tokens.rounding.large) / 64
+            valueLabel: Math.round(root.ap.radiusValue ?? Tokens.rounding.large) + " px"
+            value: (root.ap.radiusValue ?? Tokens.rounding.large) / 64
             onMoved: v => root.definir({
-                    raio: Math.round(v * 64)
+                    radiusValue: Math.round(v * 64)
                 })
         }
 

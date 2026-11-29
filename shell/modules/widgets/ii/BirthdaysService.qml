@@ -7,7 +7,7 @@ import Quickshell
 Singleton {
     readonly property var observedDate: new Date()
 
-    function ageOn(pessoa: var, d: var): int {
+    function ageOn(person: var, d: var): int {
         return 0;
     }
 }

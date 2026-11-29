@@ -19,20 +19,20 @@ import qs.i18n
 StyledRect {
     id: root
 
-    property real angulo
-    property real comprimento
-    property real espessura: 6
+    property real angleDeg
+    property real span
+    property real thickness: 6
 
     x: parent.width / 2 - width / 2
-    y: parent.height / 2 - comprimento
-    width: espessura
-    height: comprimento + espessura / 2
-    radius: espessura / 2
+    y: parent.height / 2 - span
+    width: thickness
+    height: span + thickness / 2
+    radius: thickness / 2
     transformOrigin: Item.Bottom
-    rotation: angulo
+    rotation: angleDeg
 
     Behavior on rotation {
-        enabled: root.angulo !== 0
+        enabled: root.angleDeg !== 0
         RotationAnimation {
             duration: 250
             direction: RotationAnimation.Clockwise
