@@ -19,8 +19,6 @@ import qs.modules.cheatsheet
 StyledWindow {
     id: root
 
-    Config.screen: screen.name
-
     readonly property alias bar: bar
     readonly property alias interactionWrapper: interactions
 
@@ -63,13 +61,7 @@ StyledWindow {
         return Math.max(...thresholds);
     }
 
-    onHasFullscreenChanged: {
-        screenState.launcher = false;
-        screenState.session = false;
-        screenState.dashboard = false;
-        screenState.assistant = false;
-        panels.popouts.close();
-    }
+    Config.screen: screen.name
 
     name: "drawers"
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
@@ -82,6 +74,14 @@ StyledWindow {
     anchors.bottom: true
     anchors.left: true
     anchors.right: true
+
+    onHasFullscreenChanged: {
+        screenState.launcher = false;
+        screenState.session = false;
+        screenState.dashboard = false;
+        screenState.assistant = false;
+        panels.popouts.close();
+    }
 
     Behavior on fsTransitionProg {
         Anim {}
@@ -181,8 +181,6 @@ StyledWindow {
         }
 
         Item {
-            id: layoutContainer
-
             Config.screen: root.screen.name
             anchors.fill: parent
             opacity: GlobalConfig.appearance.pitchBlack ? 1 : (Colours.transparency.enabled ? Colours.transparency.base : root.surfaceColour.a)
@@ -271,19 +269,19 @@ StyledWindow {
             PanelBg {
                 id: sidebarBg
 
+                property bool connectedToPopout: (Config.bar.position === "top" || Config.bar.position === "bottom") && panels.popouts.sidebarOpen && panels.popouts.currentSection === "end" && panels.popouts.implicitWidth <= Tokens.sizes.sidebar.width + 1 && !panels.popouts.isDockPopout
+
                 panel: panels.sidebar
                 deformAmount: 0.03
                 bh: panel.height * (1 / rawDeformMatrix.m22) + 2
-            
-                property bool connectedToPopout: (Config.bar.position === "top" || Config.bar.position === "bottom") && panels.popouts.sidebarOpen && panels.popouts.currentSection === "end" && panels.popouts.implicitWidth <= Tokens.sizes.sidebar.width + 1 && !panels.popouts.isDockPopout
-            
+
                 exclude: {
                     let arr = [];
                     if (panels.sidebar.offsetScale <= 0.08) arr.push(utilsBg);
                     if (connectedToPopout) arr.push(popoutBg);
                     return arr;
                 }
-            
+
                 topLeftRadius: GlobalConfig.appearance.islands ? radius : ((Config.bar.position === "top" && connectedToPopout) ? 0 : (Config.bar.position === "bottom" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : radius))
                 topRightRadius: GlobalConfig.appearance.islands ? radius : ((Config.bar.position === "top" && connectedToPopout) ? 0 : (Config.bar.position === "bottom" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : radius))
                 bottomLeftRadius: GlobalConfig.appearance.islands ? radius : ((Config.bar.position === "bottom" && connectedToPopout) ? 0 : (Config.bar.position === "right" ? radius : Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius))
@@ -301,13 +299,13 @@ StyledWindow {
 
             PanelBg {
                 id: workspaceOverviewBg
-            
+
+                property bool isAnchoredRight: Config.bar.position === "right"
+
                 panel: panels.workspaceOverview
                 deformAmount: 0.03
-            
+
                 exclude: []
-            
-                property bool isAnchoredRight: Config.bar.position === "right"
                 topRightRadius: GlobalConfig.appearance.islands ? radius : (!isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.workspaceOverview.offsetScale / 0.3)) * radius)
                 bottomRightRadius: GlobalConfig.appearance.islands ? radius : (!isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.workspaceOverview.offsetScale / 0.3)) * radius)
                 topLeftRadius: GlobalConfig.appearance.islands ? radius : (isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.workspaceOverview.offsetScale / 0.3)) * radius)
@@ -317,12 +315,12 @@ StyledWindow {
             PanelBg {
                 id: assistantBg
 
+                property bool isAnchoredRight: Config.bar.position === "right"
+
                 panel: panels.assistant
                 deformAmount: 0.03
                 visible: panel.visible && !panel.pushesBar
                 group: visible ? blobGroup : null
-
-                property bool isAnchoredRight: Config.bar.position === "right"
                 topRightRadius: GlobalConfig.appearance.islands ? radius : (!isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.assistant.offsetScale / 0.3)) * radius)
                 bottomRightRadius: GlobalConfig.appearance.islands ? radius : (!isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.assistant.offsetScale / 0.3)) * radius)
                 topLeftRadius: GlobalConfig.appearance.islands ? radius : (isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.assistant.offsetScale / 0.3)) * radius)
@@ -370,7 +368,7 @@ StyledWindow {
                 panel: panels.popoutsWrapper
                 deformAmount: connectedToSidebar ? 0.03 : (panels.popouts.isDetached ? 0.05 : panels.popouts.hasCurrent ? 0.15 : 0.1)
                 exclude: connectedToSidebar ? [sidebarBg] : []
-            
+
                 bx: {
                     const baseX = panels.popoutsWrapper.x + panels.popouts.x + panels.leftMargin;
                     if (bar.position === "left")
@@ -382,7 +380,7 @@ StyledWindow {
                         return panels.popouts.implicitWidth * (1 + extraShift);
                     return panels.popouts.implicitWidth;
                 }
-            
+
                 bottomLeftRadius: GlobalConfig.appearance.islands ? radius : ((bar.position === "top" && connectedToSidebar) ? 0 : radius)
                 bottomRightRadius: GlobalConfig.appearance.islands ? radius : ((bar.position === "top" && connectedToSidebar) ? 0 : radius)
                 topLeftRadius: GlobalConfig.appearance.islands ? radius : ((bar.position === "bottom" && connectedToSidebar) ? 0 : radius)
@@ -527,7 +525,6 @@ StyledWindow {
                 borderThickness: root.borderThickness
 
                 utilities.horizontalStretch: (sidebarBg.rawDeformMatrix.m11 - 1) / 2 + 1
-                utilities.deformMatrix: utilsBg.rawDeformMatrix
 
                 dashboard.transform: Matrix4x4 {
                     matrix: dashBg.deformMatrix
@@ -613,12 +610,8 @@ StyledWindow {
     }
 
     component PanelBg: BlobRect {
-        id: panelBg
-
         required property Item panel
         property real deformAmount: 0.15
-        Config.screen: root.screen.name
-
         property real bx: panel.x + panels.leftMargin
         property real by: panel.y + panels.topMargin
         property real bw: panel.width
@@ -628,6 +621,8 @@ StyledWindow {
         readonly property real y1: Math.max(by, islandMargin)
         readonly property real x2: Math.min(bx + bw, root.width - islandMargin)
         readonly property real y2: Math.min(by + bh, root.height - islandMargin)
+
+        Config.screen: root.screen.name
 
         visible: panel.visible && x2 - x1 > 1 && y2 - y1 > 1
         group: visible ? blobGroup : null

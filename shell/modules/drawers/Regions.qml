@@ -12,8 +12,6 @@ Region {
     required property Panels panels
     required property var win
 
-    Config.screen: win.screen.name
-
     readonly property real borderThickness: win.contentItem.Config.border.thickness
     readonly property real clampedThickness: win.contentItem.Config.border.clampedThickness
 
@@ -21,6 +19,8 @@ Region {
     readonly property real barRightWidth: Config.bar.position === "right" ? bar.clampedThickness : clampedThickness
     readonly property real barTopHeight: Config.bar.position === "top" ? bar.clampedThickness : clampedThickness
     readonly property real barBottomHeight: Config.bar.position === "bottom" ? bar.clampedThickness : clampedThickness
+
+    Config.screen: win.screen.name
 
     x: barLeftWidth + win.dragMaskPadding
     y: barTopHeight + win.dragMaskPadding
@@ -70,8 +70,6 @@ Region {
     }
 
     R {
-        id: workspaceOverviewRegion
-
         panel: root.panels.workspaceOverview
         width: panel.width * (1 - root.panels.workspaceOverview.offsetScale) + root.borderThickness
     }
@@ -132,9 +130,9 @@ Region {
     }
 
     component HandleRegion: Region {
-        Config.screen: win.screen.name
-
         required property Item handle
+
+        Config.screen: win.screen.name
 
         x: handle?.x ?? 0
         y: handle?.y ?? 0
@@ -144,9 +142,9 @@ Region {
     }
 
     component R: Region {
-        Config.screen: win.screen.name
-
         required property Item panel
+
+        Config.screen: win.screen.name
 
         x: panel.x + root.panels.leftMargin
         y: panel.y + root.panels.topMargin

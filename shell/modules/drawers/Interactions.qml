@@ -12,7 +12,6 @@ CustomMouseArea {
     id: root
 
     required property ShellScreen screen
-    Config.screen: screen.name
     required property BarPopouts.Wrapper popouts
     required property ScreenState screenState
     required property Panels panels
@@ -31,107 +30,9 @@ CustomMouseArea {
     readonly property alias sidebarHandle: sidebarHandle
     readonly property alias utilitiesHandle: utilitiesHandle
 
-    function inSidebarTrigger(x: real, y: real): bool {
-        const sidebarTriggerY = Math.max(Config.sidebar.minHoverThreshold, panels.notifications.y + panels.notifications.height + borderThickness);
-        const inStrip = x > Math.min(width - Config.border.minThickness, bar.implicitWidth + panels.sidebar.x) && y <= sidebarTriggerY;
-        return inStrip || (sidebarHandle.visible && sidebarHandle.contains(mapToItem(sidebarHandle, x, y)));
-    }
-
-    function inUtilitiesTrigger(x: real, y: real): bool {
-        if (popouts.hasCurrent || panels.popoutsWrapper.offsetScale <= 0.99)
-            return false;
-        if (inRecordBar(x, y))
-            return false;
-        if (ShellExtras.sidebarQuick && !ShellExtras.sidebarCalendar && !Recorder.running && Recorder.finishedPath === "" && !QuickShare.isEnabled)
-            return false;
-        const inStrip = Config.bar.position === "bottom" ? inTopPanel(panels.utilities, x, y) : inBottomPanel(panels.utilities, x, y, true);
-        return inStrip || (utilitiesHandle.visible && utilitiesHandle.contains(mapToItem(utilitiesHandle, x, y)));
-    }
-
-    function inRecordBar(x: real, y: real): bool {
-        const rb = panels.recordBar;
-        if (!rb.visible)
-            return false;
-        const left = rb.x + panels.leftMargin - Config.border.rounding;
-        const right = rb.x + panels.leftMargin + rb.width + Config.border.rounding;
-        if (x < left || x > right)
-            return false;
-        if (Config.bar.position === "bottom")
-            return y < rb.y + panels.topMargin + rb.height + Config.border.rounding;
-        return y > rb.y + panels.topMargin - Config.border.rounding;
-    }
-
-    Timer {
-        id: dockHideTimer
-        interval: 100
-        onTriggered: if (!root.panels.dock.editMode) root.screenState.dock = false
-    }
-
     readonly property bool isBarHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
 
-    function inBarArea(x: real, y: real): bool {
-        if (Config.bar.position === "left")
-            return x >= bar.x && x < bar.x + bar.implicitWidth;
-        if (Config.bar.position === "right")
-            return x > bar.x;
-        if (Config.bar.position === "top")
-            return y < bar.y + bar.implicitHeight;
-        if (Config.bar.position === "bottom")
-            return y > bar.y;
-        return false;
-    }
-
-    function withinPanelHeight(panel: Item, x: real, y: real): bool {
-        const panelY = panels.topMargin + panel.y;
-        const panelHeight = panel.content ? panel.content.nonAnimHeight : panel.height;
-        return y >= panelY - Config.border.rounding && y <= panelY + panelHeight + Config.border.rounding;
-    }
-
-    function withinPanelWidth(panel: Item, x: real, y: real): bool {
-        const panelX = panels.leftMargin + panel.x;
-        const panelWidth = panel.content ? panel.content.nonAnimWidth : panel.width;
-        return x >= panelX - Config.border.rounding && x <= panelX + panelWidth + Config.border.rounding;
-    }
-
-    function inLeftPanel(panel: Item, x: real, y: real): bool {
-        const panelWidth = panel.content ? panel.content.nonAnimWidth : panel.width;
-        const panelHeight = panel.content ? panel.content.nonAnimHeight : panel.height;
-
-        if (Config.bar.position === "left")
-            return x < panels.leftMargin + panel.x + panelWidth && withinPanelHeight(panel, x, y);
-        if (Config.bar.position === "right")
-            return x > screen.width - panels.rightMargin - panelWidth && withinPanelHeight(panel, x, y);
-        if (Config.bar.position === "top")
-            return y < panels.topMargin + panel.y + panelHeight && withinPanelWidth(panel, x, y);
-        if (Config.bar.position === "bottom")
-            return y > screen.height - panels.bottomMargin - panelHeight && withinPanelWidth(panel, x, y);
-        return false;
-    }
-
-    function inRightPanel(panel: Item, x: real, y: real): bool {
-        if (Config.bar.position === "right")
-            return x < Math.max(Config.border.minThickness, panels.leftMargin + panel.x + panel.width) && withinPanelHeight(panel, x, y);
-        return x > Math.min(screen.width - Config.border.minThickness, panels.leftMargin + panel.x) && withinPanelHeight(panel, x, y);
-    }
-
-    function inTopPanel(panel: Item, x: real, y: real): bool {
-        const panelHeight = panel.height * (1 - (panel.offsetScale ?? 0)); // qmllint disable missing-property
-        return y < Math.max(Config.border.minThickness, Config.border.thickness + panelHeight) && withinPanelWidth(panel, x, y);
-    }
-
-    function inBottomPanel(panel: Item, x: real, y: real, isCorner = false): bool {
-        const panelHeight = panel.height * (1 - (panel.offsetScale ?? 0)); // qmllint disable missing-property
-        return y > screen.height - Math.max(Config.border.minThickness, Config.border.thickness + panelHeight) - (isCorner ? Config.border.rounding : 0) && withinPanelWidth(panel, x, y);
-    }
-
-    function onWheel(event: WheelEvent): void {
-        if (fullscreen)
-            return;
-        if (inBarArea(event.x, event.y)) {
-            bar.handleWheel(isBarHorizontal ? event.x : event.y, event.angleDelta);
-        }
-    }
-
+    Config.screen: screen.name
     anchors.fill: parent
     acceptedButtons: fullscreen ? Qt.NoButton : Qt.AllButtons
     hoverEnabled: true
@@ -361,7 +262,108 @@ CustomMouseArea {
         }
     }
 
+    function inSidebarTrigger(x: real, y: real): bool {
+        const sidebarTriggerY = Math.max(Config.sidebar.minHoverThreshold, panels.notifications.y + panels.notifications.height + borderThickness);
+        const inStrip = x > Math.min(width - Config.border.minThickness, bar.implicitWidth + panels.sidebar.x) && y <= sidebarTriggerY;
+        return inStrip || (sidebarHandle.visible && sidebarHandle.contains(mapToItem(sidebarHandle, x, y)));
+    }
+
+    function inUtilitiesTrigger(x: real, y: real): bool {
+        if (popouts.hasCurrent || panels.popoutsWrapper.offsetScale <= 0.99)
+            return false;
+        if (inRecordBar(x, y))
+            return false;
+        if (ShellExtras.sidebarQuick && !ShellExtras.sidebarCalendar && !Recorder.running && Recorder.finishedPath === "" && !QuickShare.isEnabled)
+            return false;
+        const inStrip = Config.bar.position === "bottom" ? inTopPanel(panels.utilities, x, y) : inBottomPanel(panels.utilities, x, y, true);
+        return inStrip || (utilitiesHandle.visible && utilitiesHandle.contains(mapToItem(utilitiesHandle, x, y)));
+    }
+
+    function inRecordBar(x: real, y: real): bool {
+        const rb = panels.recordBar;
+        if (!rb.visible)
+            return false;
+        const left = rb.x + panels.leftMargin - Config.border.rounding;
+        const right = rb.x + panels.leftMargin + rb.width + Config.border.rounding;
+        if (x < left || x > right)
+            return false;
+        if (Config.bar.position === "bottom")
+            return y < rb.y + panels.topMargin + rb.height + Config.border.rounding;
+        return y > rb.y + panels.topMargin - Config.border.rounding;
+    }
+
+    function inBarArea(x: real, y: real): bool {
+        if (Config.bar.position === "left")
+            return x >= bar.x && x < bar.x + bar.implicitWidth;
+        if (Config.bar.position === "right")
+            return x > bar.x;
+        if (Config.bar.position === "top")
+            return y < bar.y + bar.implicitHeight;
+        if (Config.bar.position === "bottom")
+            return y > bar.y;
+        return false;
+    }
+
+    function withinPanelHeight(panel: Item, x: real, y: real): bool {
+        const panelY = panels.topMargin + panel.y;
+        const panelHeight = panel.content ? panel.content.nonAnimHeight : panel.height;
+        return y >= panelY - Config.border.rounding && y <= panelY + panelHeight + Config.border.rounding;
+    }
+
+    function withinPanelWidth(panel: Item, x: real, y: real): bool {
+        const panelX = panels.leftMargin + panel.x;
+        const panelWidth = panel.content ? panel.content.nonAnimWidth : panel.width;
+        return x >= panelX - Config.border.rounding && x <= panelX + panelWidth + Config.border.rounding;
+    }
+
+    function inLeftPanel(panel: Item, x: real, y: real): bool {
+        const panelWidth = panel.content ? panel.content.nonAnimWidth : panel.width;
+        const panelHeight = panel.content ? panel.content.nonAnimHeight : panel.height;
+
+        if (Config.bar.position === "left")
+            return x < panels.leftMargin + panel.x + panelWidth && withinPanelHeight(panel, x, y);
+        if (Config.bar.position === "right")
+            return x > screen.width - panels.rightMargin - panelWidth && withinPanelHeight(panel, x, y);
+        if (Config.bar.position === "top")
+            return y < panels.topMargin + panel.y + panelHeight && withinPanelWidth(panel, x, y);
+        if (Config.bar.position === "bottom")
+            return y > screen.height - panels.bottomMargin - panelHeight && withinPanelWidth(panel, x, y);
+        return false;
+    }
+
+    function inRightPanel(panel: Item, x: real, y: real): bool {
+        if (Config.bar.position === "right")
+            return x < Math.max(Config.border.minThickness, panels.leftMargin + panel.x + panel.width) && withinPanelHeight(panel, x, y);
+        return x > Math.min(screen.width - Config.border.minThickness, panels.leftMargin + panel.x) && withinPanelHeight(panel, x, y);
+    }
+
+    function inTopPanel(panel: Item, x: real, y: real): bool {
+        const panelHeight = panel.height * (1 - (panel.offsetScale ?? 0)); // qmllint disable missing-property
+        return y < Math.max(Config.border.minThickness, Config.border.thickness + panelHeight) && withinPanelWidth(panel, x, y);
+    }
+
+    function inBottomPanel(panel: Item, x: real, y: real, isCorner = false): bool {
+        const panelHeight = panel.height * (1 - (panel.offsetScale ?? 0)); // qmllint disable missing-property
+        return y > screen.height - Math.max(Config.border.minThickness, Config.border.thickness + panelHeight) - (isCorner ? Config.border.rounding : 0) && withinPanelWidth(panel, x, y);
+    }
+
+    function onWheel(event: WheelEvent): void {
+        if (fullscreen)
+            return;
+        if (inBarArea(event.x, event.y)) {
+            bar.handleWheel(isBarHorizontal ? event.x : event.y, event.angleDelta);
+        }
+    }
+
+    Timer {
+        id: dockHideTimer
+        interval: 100
+        onTriggered: if (!root.panels.dock.editMode) root.screenState.dock = false
+    }
+
     Connections {
+        target: root.screenState
+
         function onLauncherChanged() {
             if (!root.screenState.launcher) {
                 root.dashboardShortcutActive = false;
@@ -425,8 +427,6 @@ CustomMouseArea {
                 root.dockShortcutActive = false;
             }
         }
-
-        target: root.screenState
     }
 
     component EdgeHandle: Item {

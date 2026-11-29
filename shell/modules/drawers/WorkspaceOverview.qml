@@ -2,16 +2,12 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
-import QtQuick.Effects
 import Quickshell
-import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Widgets
 import Eclipse.Config
 import qs.components
 import qs.components.containers
-import qs.components.controls
 import qs.components.effects
 import qs.services
 import qs.utils
@@ -23,13 +19,13 @@ Item {
 
     readonly property ScreenState screenState: ShellState.forScreen(screen)
     property real offsetScale: screenState.workspaceDrawer ? 0 : 1
+    property real slideAmount: (-implicitWidth - Config.border.thickness - Tokens.spacing.medium) * offsetScale
 
     anchors.top: parent.top
     anchors.bottom: parent.bottom
-    property real slideAmount: (-implicitWidth - Config.border.thickness - Tokens.spacing.medium) * offsetScale
     anchors.leftMargin: slideAmount
     anchors.rightMargin: slideAmount
-    
+
     implicitWidth: 200
     visible: offsetScale < 0.999
     opacity: 1 - offsetScale
@@ -52,7 +48,6 @@ Item {
             }
 
             VerticalFadeListView {
-                id: wsList
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
@@ -62,14 +57,13 @@ Item {
 
                 delegate: Item {
                     id: wsDelegate
+
                     required property int index
                     readonly property int workspaceId: index + 1
                     readonly property int activeWsId: Hypr.monitorFor(root.screen)?.activeWorkspace?.id ?? Hyprland.activeWorkspace?.id ?? 1
                     readonly property bool isActive: activeWsId === workspaceId
-                    
+
                     property int activeDrags: 0
-                    z: activeDrags > 0 ? 100 : 0
-                    
                     property list<var> windows: Hyprland.toplevels.values.filter(t => {
                         if (!t.workspace || t.workspace.id !== workspaceId) return false;
                         const ipc = t.lastIpcObject;
@@ -79,7 +73,7 @@ Item {
                         }
                         return true;
                     })
-                    
+
                     property var hlMonitor: {
                         let ws = Hyprland.workspaces.values.find(w => w.id === workspaceId);
                         if (ws && ws.monitor) return ws.monitor.lastIpcObject;
@@ -90,7 +84,7 @@ Item {
                     property real mh: hlMonitor && hlMonitor.height ? (isPortrait ? hlMonitor.width : hlMonitor.height) : 1080
                     property real mx: hlMonitor && hlMonitor.x ? hlMonitor.x : 0
                     property real my: hlMonitor && hlMonitor.y ? hlMonitor.y : 0
-                    
+
                     property real inactiveOffsetX: {
                         if (isActive || windows.length === 0) return 0;
                         let firstWindow = windows[0].lastIpcObject;
@@ -106,7 +100,7 @@ Item {
                         return Math.floor(center / mh) * mh;
                         return Math.floor(center / mh) * mh;
                     }
-                    
+
                     property real contentMinX: {
                         if (windows.length === 0) return 0;
                         let min = mw;
@@ -155,7 +149,7 @@ Item {
                         }
                         return max > 0 ? max : mh;
                     }
-                    
+
                     property real targetMw: {
                         if (windows.length === 0) return mw;
                         let w = contentMaxX - contentMinX;
@@ -176,16 +170,20 @@ Item {
                     property real effectiveMinX: targetMinX
                     property real effectiveMinY: targetMinY
 
-                    Behavior on effectiveMw { Anim { type: Anim.DefaultSpatial } }
-                    Behavior on effectiveMh { Anim { type: Anim.DefaultSpatial } }
-                    Behavior on effectiveMinX { Anim { type: Anim.DefaultSpatial } }
-                    Behavior on effectiveMinY { Anim { type: Anim.DefaultSpatial } }
+                    z: activeDrags > 0 ? 100 : 0
 
                     width: ListView.view.width
                     implicitHeight: width * (effectiveMh / effectiveMw)
 
+                    Behavior on effectiveMw { Anim { type: Anim.DefaultSpatial } }
+
+                    Behavior on effectiveMh { Anim { type: Anim.DefaultSpatial } }
+
+                    Behavior on effectiveMinX { Anim { type: Anim.DefaultSpatial } }
+
+                    Behavior on effectiveMinY { Anim { type: Anim.DefaultSpatial } }
+
                     Item {
-                        id: bgContainer
                         anchors.fill: parent
                         clip: true
 
@@ -195,7 +193,6 @@ Item {
                         }
 
                         Image {
-                            id: wallpaperImage
                             width: (wsDelegate.mw / wsDelegate.effectiveMw) * parent.width
                             height: (wsDelegate.mh / wsDelegate.effectiveMh) * parent.height
                             x: -(wsDelegate.effectiveMinX / wsDelegate.effectiveMw) * parent.width
@@ -234,7 +231,7 @@ Item {
                         radius: Tokens.rounding.large
                         border.width: 1
                         border.color: isActive ? Colours.palette.m3primary : Colours.palette.m3outlineVariant
-                        
+
                         Behavior on border.color { CAnim {} }
                     }
 
@@ -266,47 +263,55 @@ Item {
                             model: wsDelegate.windows
                             delegate: Item {
                                 id: windowContainer
+
                                 required property var modelData
-                                
+
                                 property var ipc: modelData.lastIpcObject
-                                
+
                                 property real rawLogicalX: ipc && ipc.at ? (ipc.at[0] - wsDelegate.mx - wsDelegate.inactiveOffsetX) : 0
                                 property real rawLogicalY: ipc && ipc.at ? (ipc.at[1] - wsDelegate.my - wsDelegate.inactiveOffsetY) : 0
                                 property real rawLogicalW: ipc && ipc.size ? ipc.size[0] : 0
                                 property real rawLogicalH: ipc && ipc.size ? ipc.size[1] : 0
-                                
+
                                 property bool isDragging: dragArea.drag.active
-                                onIsDraggingChanged: {
-                                    if (isDragging) wsDelegate.activeDrags++;
-                                    else wsDelegate.activeDrags--;
-                                }
+
                                 z: dragArea.drag.active ? 100 : 0
 
-                                Behavior on rawLogicalX { Anim { type: Anim.DefaultSpatial } }
-                                Behavior on rawLogicalY { Anim { type: Anim.DefaultSpatial } }
-                                Behavior on rawLogicalW { Anim { type: Anim.DefaultSpatial } }
-                                Behavior on rawLogicalH { Anim { type: Anim.DefaultSpatial } }
-                                
                                 x: wsDelegate ? ((rawLogicalX - wsDelegate.effectiveMinX) / wsDelegate.effectiveMw * parent.width) : 0
                                 y: wsDelegate ? ((rawLogicalY - wsDelegate.effectiveMinY) / wsDelegate.effectiveMh * parent.height) : 0
                                 width: wsDelegate ? (rawLogicalW / wsDelegate.effectiveMw * parent.width) : 0
                                 height: wsDelegate ? (rawLogicalH / wsDelegate.effectiveMh * parent.height) : 0
 
+                                onIsDraggingChanged: {
+                                    if (isDragging) wsDelegate.activeDrags++;
+                                    else wsDelegate.activeDrags--;
+                                }
+
+                                Behavior on rawLogicalX { Anim { type: Anim.DefaultSpatial } }
+
+                                Behavior on rawLogicalY { Anim { type: Anim.DefaultSpatial } }
+
+                                Behavior on rawLogicalW { Anim { type: Anim.DefaultSpatial } }
+
+                                Behavior on rawLogicalH { Anim { type: Anim.DefaultSpatial } }
+
                                 Item {
                                     id: windowVisualProxy
+
                                     width: parent.width
                                     height: parent.height
-                                    
+
                                     opacity: dragArea.drag.active ? 0.8 : 1
                                     scale: dragArea.drag.active ? 1.05 : 1
-                                    Behavior on scale { Anim { type: Anim.FastSpatial } }
-                                    Behavior on opacity { Anim { type: Anim.FastEffects } }
-                                    
                                     Drag.active: dragArea.drag.active
                                     Drag.keys: ["window"]
                                     Drag.hotSpot.x: width / 2
                                     Drag.hotSpot.y: height / 2
                                     Drag.source: windowContainer.modelData
+
+                                    Behavior on scale { Anim { type: Anim.FastSpatial } }
+
+                                    Behavior on opacity { Anim { type: Anim.FastEffects } }
 
                                     StyledRect {
                                         id: windowBg
@@ -380,22 +385,23 @@ Item {
                                         border.width: 1
                                         border.color: dragArea.containsMouse ? Colours.palette.m3primary : Colours.palette.m3outlineVariant
                                         radius: Tokens.rounding.medium
-                                        
+
                                         Behavior on border.color { CAnim {} }
                                     }
                                 }
 
                                 MouseArea {
                                     id: dragArea
+
+                                    property bool wasDragged: false
+                                    property real pressX: 0
+                                    property real pressY: 0
+
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     drag.target: windowVisualProxy
                                     drag.axis: Drag.XAndYAxis
                                     cursorShape: Qt.PointingHandCursor
-                                    
-                                    property bool wasDragged: false
-                                    property real pressX: 0
-                                    property real pressY: 0
 
                                     onPressed: (mouse) => {
                                         wasDragged = false;
@@ -430,7 +436,6 @@ Item {
                     }
 
                     StyledText {
-                        id: wsIdText
                         visible: windowRepeater.count === 0
                         text: workspaceId.toString()
                         font: Tokens.font.title.large
