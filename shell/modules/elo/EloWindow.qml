@@ -134,7 +134,7 @@ FloatingWindow {
                 columnSpacing: Tokens.spacing.small
                 rowSpacing: Tokens.spacing.small
 
-                Bloco {
+                Tile {
                     icone: Elo.mirroring ? "cast_connected" : "cast"
                     titulo: Tr.tr("Display")
                     subtitulo: Elo.mirroring ? Tr.tr("Mirroring") : Tr.tr("Mirror")
@@ -143,7 +143,7 @@ FloatingWindow {
                     onClicado: Elo.mirroring ? Elo.mirrorStop() : Elo.mirror()
                 }
 
-                Bloco {
+                Tile {
                     icone: Elo.cameraOn ? "videocam" : "videocam_off"
                     titulo: Tr.tr("Camera")
                     subtitulo: Elo.camera?.error ? Elo.camera.error : Elo.cameraStarting ? Tr.tr("Starting…") : Elo.cameraOn ? Tr.tr("Webcam on") : Tr.tr("Off")
@@ -152,7 +152,7 @@ FloatingWindow {
                     onClicado: Elo.setCamera(!(Elo.cameraOn || Elo.cameraStarting))
                 }
 
-                Bloco {
+                Tile {
                     icone: Elo.micOn ? "mic" : "mic_off"
                     titulo: Tr.tr("Microphone")
                     subtitulo: Elo.mic?.error ? Elo.mic.error : Elo.micStarting ? Tr.tr("Starting…") : Elo.micOn ? Tr.tr("From phone") : Tr.tr("Off")
@@ -161,7 +161,7 @@ FloatingWindow {
                     onClicado: Elo.setMic(!(Elo.micOn || Elo.micStarting))
                 }
 
-                Bloco {
+                Tile {
                     icone: "ring_volume"
                     titulo: Tr.tr("Ring")
                     subtitulo: Tr.tr("Find phone")
@@ -169,7 +169,7 @@ FloatingWindow {
                     onClicado: Elo.ring()
                 }
 
-                Bloco {
+                Tile {
                     icone: "upload_file"
                     titulo: Tr.tr("File")
                     subtitulo: Tr.tr("Send to phone")
@@ -177,7 +177,7 @@ FloatingWindow {
                     onClicado: Elo.pickFiles()
                 }
 
-                Bloco {
+                Tile {
                     icone: "content_paste_go"
                     titulo: Tr.tr("Clipboard")
                     subtitulo: Tr.tr("Send clipboard")
@@ -185,7 +185,7 @@ FloatingWindow {
                     onClicado: Elo.sendClip()
                 }
 
-                Bloco {
+                Tile {
                     icone: "wallpaper"
                     titulo: Tr.tr("Wallpaper")
                     subtitulo: Tr.tr("Set as phone wallpaper")
@@ -193,7 +193,7 @@ FloatingWindow {
                     onClicado: Elo.wallToPhone()
                 }
 
-                Bloco {
+                Tile {
                     icone: "qr_code_2"
                     titulo: Tr.tr("Pair")
                     subtitulo: Tr.tr("New phone")
@@ -319,7 +319,7 @@ FloatingWindow {
         }
     }
 
-    component Bloco: StyledRect {
+    component Tile: StyledRect {
         id: bloco
 
         property string icone

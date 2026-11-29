@@ -19,9 +19,9 @@ Item {
     signal iniciado
 
     property bool playlist: false
-    readonly property bool linkOk: Baixador.ehLink(url)
-    readonly property bool temPlaylist: linkOk && Baixador.temPlaylist(url)
-    readonly property var formatoAtual: Baixador.formatos.find(f => f.id === Baixador.formato) ?? Baixador.formatos[0]
+    readonly property bool linkOk: Downloader.ehLink(url)
+    readonly property bool temPlaylist: linkOk && Downloader.temPlaylist(url)
+    readonly property var formatoAtual: Downloader.formatos.find(f => f.id === Downloader.formato) ?? Downloader.formatos[0]
     readonly property bool ehVideo: formatoAtual.tipo === "video"
 
     readonly property int count: 1
@@ -32,7 +32,7 @@ Item {
     function baixar(): void {
         if (!linkOk)
             return;
-        Baixador.baixar(url, temPlaylist && playlist);
+        Downloader.baixar(url, temPlaylist && playlist);
         playlist = false;
         iniciado();
     }
@@ -46,17 +46,17 @@ Item {
     }
 
     function proximoFormato(passo: int): void {
-        const fs = Baixador.formatos;
-        const i = fs.findIndex(f => f.id === Baixador.formato);
-        Baixador.formato = fs[(i + passo + fs.length) % fs.length].id;
+        const fs = Downloader.formatos;
+        const i = fs.findIndex(f => f.id === Downloader.formato);
+        Downloader.formato = fs[(i + passo + fs.length) % fs.length].id;
     }
 
     function proximaQualidade(passo: int): void {
         if (!ehVideo)
             return;
-        const qs = Baixador.qualidades;
-        const i = qs.findIndex(q => q.id === Baixador.qualidade);
-        Baixador.qualidade = qs[Math.max(0, Math.min(qs.length - 1, i + passo))].id;
+        const qs = Downloader.qualidades;
+        const i = qs.findIndex(q => q.id === Downloader.qualidade);
+        Downloader.qualidade = qs[Math.max(0, Math.min(qs.length - 1, i + passo))].id;
     }
 
     onUrlChanged: consulta.restart()
@@ -66,7 +66,7 @@ Item {
         id: consulta
 
         interval: 400
-        onTriggered: Baixador.consultar(root.url)
+        onTriggered: Downloader.consultar(root.url)
     }
 
     StyledFlickable {
@@ -105,7 +105,7 @@ Item {
                         MaterialIcon {
                             anchors.centerIn: parent
                             visible: capa.status !== Image.Ready
-                            text: !root.linkOk ? "link" : Baixador.infoCarregando ? "hourglass_top" : root.ehVideo ? "movie" : "music_note"
+                            text: !root.linkOk ? "link" : Downloader.infoCarregando ? "hourglass_top" : root.ehVideo ? "movie" : "music_note"
                             color: Colours.palette.m3onSurfaceVariant
                             fontStyle: Tokens.font.icon.large
                         }
@@ -116,7 +116,7 @@ Item {
                             anchors.fill: parent
                             asynchronous: true
                             fillMode: Image.PreserveAspectCrop
-                            source: root.linkOk && Baixador.infoUrl === root.url.trim() ? (Baixador.info?.thumbnail ?? "") : ""
+                            source: root.linkOk && Downloader.infoUrl === root.url.trim() ? (Downloader.info?.thumbnail ?? "") : ""
                             sourceSize.width: 288
                         }
                     }
@@ -130,11 +130,11 @@ Item {
                             text: {
                                 if (!root.linkOk)
                                     return Tr.tr("Paste a link to download");
-                                if (Baixador.info?.title)
-                                    return Baixador.info.title;
-                                if (Baixador.infoCarregando)
+                                if (Downloader.info?.title)
+                                    return Downloader.info.title;
+                                if (Downloader.infoCarregando)
                                     return Tr.tr("Looking up the video…");
-                                return Baixador.infoErro || root.url;
+                                return Downloader.infoErro || root.url;
                             }
                             font: Tokens.font.title.small
                             color: Colours.palette.m3onSurface
@@ -148,7 +148,7 @@ Item {
                             text: {
                                 if (!root.linkOk)
                                     return Tr.tr("YouTube, YouTube Music, TikTok, Instagram, X, Twitch, SoundCloud and over a thousand sites");
-                                const i = Baixador.info;
+                                const i = Downloader.info;
                                 if (!i)
                                     return "";
                                 return [i.uploader, i.duracao].filter(s => s).join(" · ");
@@ -163,7 +163,7 @@ Item {
 
                         StyledProgressBar {
                             Layout.fillWidth: true
-                            visible: Baixador.infoCarregando
+                            visible: Downloader.infoCarregando
                             implicitHeight: Tokens.rounding.extraSmall
                             indeterminate: true
                         }
@@ -175,20 +175,20 @@ Item {
                 Layout.fillWidth: true
                 spacing: Tokens.spacing.small
 
-                Rotulo {
+                FormatLabel {
                     icone: "music_note"
                     texto: Tr.tr("Audio")
                 }
 
                 Repeater {
-                    model: Baixador.formatos.filter(f => f.tipo === "audio")
+                    model: Downloader.formatos.filter(f => f.tipo === "audio")
 
                     delegate: Chip {
                         required property var modelData
 
                         texto: modelData.nome
-                        marcado: Baixador.formato === modelData.id
-                        onClicado: Baixador.formato = modelData.id
+                        marcado: Downloader.formato === modelData.id
+                        onClicado: Downloader.formato = modelData.id
                     }
                 }
 
@@ -196,20 +196,20 @@ Item {
                     Layout.preferredWidth: Tokens.spacing.medium
                 }
 
-                Rotulo {
+                FormatLabel {
                     icone: "movie"
                     texto: Tr.tr("Video")
                 }
 
                 Repeater {
-                    model: Baixador.formatos.filter(f => f.tipo === "video")
+                    model: Downloader.formatos.filter(f => f.tipo === "video")
 
                     delegate: Chip {
                         required property var modelData
 
                         texto: modelData.nome
-                        marcado: Baixador.formato === modelData.id
-                        onClicado: Baixador.formato = modelData.id
+                        marcado: Downloader.formato === modelData.id
+                        onClicado: Downloader.formato = modelData.id
                     }
                 }
 
@@ -223,20 +223,20 @@ Item {
                 spacing: Tokens.spacing.small
                 visible: root.ehVideo
 
-                Rotulo {
+                FormatLabel {
                     icone: "high_quality"
                     texto: Tr.tr("Quality")
                 }
 
                 Repeater {
-                    model: Baixador.qualidades
+                    model: Downloader.qualidades
 
                     delegate: Chip {
                         required property var modelData
 
                         texto: modelData.nome
-                        marcado: Baixador.qualidade === modelData.id
-                        onClicado: Baixador.qualidade = modelData.id
+                        marcado: Downloader.qualidade === modelData.id
+                        onClicado: Downloader.qualidade = modelData.id
                     }
                 }
 
@@ -262,10 +262,10 @@ Item {
                 IconTextButton {
                     type: IconTextButton.Text
                     icon: "folder_open"
-                    text: Paths.shortenHome(Baixador.pasta)
+                    text: Paths.shortenHome(Downloader.pasta)
                     onClicked: {
                         root.screenState.launcher = false;
-                        Quickshell.execDetached(["xdg-open", Baixador.pasta]);
+                        Quickshell.execDetached(["xdg-open", Downloader.pasta]);
                     }
                 }
 
@@ -291,26 +291,26 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 Layout.topMargin: Tokens.spacing.small
-                visible: Baixador.jobs.length > 0
+                visible: Downloader.jobs.length > 0
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Baixador.ativos > 0 ? Tr.tr("Downloading %1").arg(Baixador.ativos) : Tr.tr("Downloads")
+                    text: Downloader.ativos > 0 ? Tr.tr("Downloading %1").arg(Downloader.ativos) : Tr.tr("Downloads")
                     font: Tokens.font.label.large
                     color: Colours.palette.m3onSurfaceVariant
                 }
 
                 IconTextButton {
-                    visible: Baixador.jobs.length > Baixador.ativos
+                    visible: Downloader.jobs.length > Downloader.ativos
                     type: IconTextButton.Text
                     icon: "clear_all"
                     text: Tr.tr("Clear")
-                    onClicked: Baixador.limparTerminados()
+                    onClicked: Downloader.limparTerminados()
                 }
             }
 
             Repeater {
-                model: Baixador.jobs.slice(0, 4)
+                model: Downloader.jobs.slice(0, 4)
 
                 delegate: Surface {
                     id: jobItem
@@ -411,7 +411,7 @@ Item {
                         IconButton {
                             type: IconButton.Text
                             icon: jobItem.job.ativo ? "stop" : "close"
-                            onClicked: jobItem.job.ativo ? jobItem.job.cancelar() : Baixador.remover(jobItem.job)
+                            onClicked: jobItem.job.ativo ? jobItem.job.cancelar() : Downloader.remover(jobItem.job)
                         }
                     }
                 }
@@ -419,7 +419,7 @@ Item {
         }
     }
 
-    component Rotulo: RowLayout {
+    component FormatLabel: RowLayout {
         property string icone
         property string texto
 

@@ -28,7 +28,7 @@ Item {
         let h = 0;
         if (calendario.active)
             h += calendario.item?.implicitHeight ?? 0;
-        if (idleInhibit.active) h += (idleInhibit.item as Blocos)?.nonAnimHeight ?? 0;
+        if (idleInhibit.active) h += (idleInhibit.item as Tiles)?.nonAnimHeight ?? 0;
         if (toggles.active) h += (toggles.item as Toggles)?.implicitHeight ?? 0;
         if (mediaActive && mediaLoader.item) {
             h += mediaLoader.item.nonAnimHeight;
@@ -67,7 +67,7 @@ Item {
             active: Config.utilities.cards.keepAwake
             visible: active
 
-            sourceComponent: Blocos {
+            sourceComponent: Tiles {
                 objectName: "utilitiesKeepAwake"
                 screenState: root.screenState
             }

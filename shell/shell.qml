@@ -25,10 +25,10 @@ import qs.modules.cheatsheet
 import qs.modules.end4 as End4
 import qs.modules.gamepanel as PainelMod
 import qs.modules.osk as OskMod
-import qs.modules.avisos as AvisosMod
+import qs.modules.alerts as AvisosMod
 import qs.modules.widgets as WidgetsMod
 import qs.modules.editor as EditorMod
-import qs.modules.menudesktop as MenuMod
+import qs.modules.desktopmenu as MenuMod
 import Quickshell.Services.SystemTray
 
 ShellRoot {
@@ -60,7 +60,7 @@ ShellRoot {
     }
     LazyLoader {
         active: MenuDesktop.aberto
-        MenuMod.JanelaMenuDesktop {}
+        MenuMod.DesktopMenuWindow {}
     }
     LazyLoader {
         active: Editor.visivel
@@ -106,7 +106,7 @@ ShellRoot {
     property var _emojiKbInit: Plugins.ativo("emojikb") ? EmojiKb : null
     property var _cheatsheetInit: Plugins.ativo("cheatsheet") ? Cheatsheet : null
     property var _oskInit: Plugins.ativo("osk") ? OskMod.Osk : null
-    property var _avisosInit: Plugins.ativo("avisos") ? AvisosMod.Avisos : null
+    property var _avisosInit: Plugins.ativo("avisos") ? AvisosMod.Alerts : null
     property var _painelInit: Plugins.ativo("painel") ? PainelMod.GamePanel : null
     property var _widgetsInit: Plugins.ativo("widgets") ? Widgets : null
     property var _editorInit: Editor

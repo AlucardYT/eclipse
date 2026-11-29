@@ -631,7 +631,7 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
 
-        sourceComponent: BaixadorView {
+        sourceComponent: DownloaderView {
             url: root.downloaderUrl
             screenState: root.screenState
             onIniciado: root.search.text = `${GlobalConfig.launcher.actionPrefix}yt `

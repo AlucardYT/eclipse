@@ -368,9 +368,9 @@ Scope {
         }
 
         function baixar(link: string, formato: string): void {
-            if (formato && Baixador.formatos.some(f => f.id === formato))
-                Baixador.formato = formato;
-            Baixador.baixar(link, false);
+            if (formato && Downloader.formatos.some(f => f.id === formato))
+                Downloader.formato = formato;
+            Downloader.baixar(link, false);
         }
 
         target: "launcher"

@@ -17,7 +17,7 @@ import qs.modules.recordbar as RecordBar
 import qs.modules.emojikb as EmojiKb
 import qs.modules.cheatsheet as Cheatsheet
 import qs.modules.musicisland as MusicIsland
-import qs.modules.assistente as Assistente
+import qs.modules.assistant as Assistente
 
 Item {
     id: root

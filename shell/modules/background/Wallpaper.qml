@@ -582,7 +582,7 @@ Item {
                         easing.type: Easing.OutCubic
                     }
                 }
-                sourceComponent: CenaNativa {
+                sourceComponent: NativeScene {
                     pasta: img.cenaPath
                     versao: root.nativoGeracao
                     pausado: img.shouldPause || img.state !== "active"

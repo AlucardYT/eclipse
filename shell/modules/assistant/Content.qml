@@ -197,7 +197,7 @@ Item {
                 bodyMargins: Tokens.padding.medium
 
                 body: Component {
-                    Tradutor {}
+                    Translator {}
                 }
             }
 
@@ -205,7 +205,7 @@ Item {
                 tabId: "midia"
 
                 body: Component {
-                    Midia {}
+                    AssistantMedia {}
                 }
             }
 

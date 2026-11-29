@@ -161,7 +161,7 @@ PageBase {
             Layout.fillWidth: true
             spacing: Tokens.spacing.small
 
-            Bloco {
+            Tile {
                 Layout.fillWidth: true
                 icone: Colours.currentLight ? "light_mode" : "dark_mode"
                 titulo: Colours.currentLight ? Tr.tr("Light mode") : Tr.tr("Dark mode")
@@ -169,7 +169,7 @@ PageBase {
                 onClicado: Quickshell.execDetached(["eclipse", "scheme", "set", "-m", Colours.currentLight ? "dark" : "light"])
             }
 
-            Bloco {
+            Tile {
                 Layout.fillWidth: true
                 icone: "palette"
                 titulo: Colours.scheme === "dynamic" ? Tr.tr("Wallpaper colors") : Colours.scheme.charAt(0).toUpperCase() + Colours.scheme.slice(1)
@@ -178,7 +178,7 @@ PageBase {
                 onClicado: root.editor("estilo")
             }
 
-            Bloco {
+            Tile {
                 Layout.fillWidth: true
                 icone: "widgets"
                 titulo: Tr.tr("Widgets")
@@ -264,28 +264,28 @@ PageBase {
             columnSpacing: Tokens.spacing.small
             rowSpacing: Tokens.spacing.small
 
-            Rapido {
+            QuickTile {
                 icone: "do_not_disturb_on"
                 nome: Tr.tr("Do not disturb")
                 ligado: Notifs.dnd
                 onClicado: Notifs.dnd = !Notifs.dnd
             }
 
-            Rapido {
+            QuickTile {
                 icone: "sports_esports"
                 nome: Tr.tr("Game mode")
                 ligado: GameMode.enabled
                 onClicado: GameMode.enabled = !GameMode.enabled
             }
 
-            Rapido {
+            QuickTile {
                 icone: "coffee"
                 nome: Tr.tr("Keep awake")
                 ligado: IdleInhibitor.enabled
                 onClicado: IdleInhibitor.enabled = !IdleInhibitor.enabled
             }
 
-            Rapido {
+            QuickTile {
                 icone: "nightlight"
                 nome: Tr.tr("Night Light")
                 ligado: HyprSunset.active
@@ -412,7 +412,7 @@ PageBase {
         }
     }
 
-    component Bloco: Surface {
+    component Tile: Surface {
         id: bloco
 
         property string icone
@@ -489,7 +489,7 @@ PageBase {
         }
     }
 
-    component Rapido: Surface {
+    component QuickTile: Surface {
         id: rapido
 
         property string icone

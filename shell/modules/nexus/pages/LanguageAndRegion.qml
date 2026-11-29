@@ -239,15 +239,15 @@ PageBase {
 
         ListEditor {
             function labelFor(item: var): string {
-                return Teclado.nameFor(item);
+                return KeyboardLayouts.nameFor(item);
             }
 
             z: 1
             first: true
             showToggle: false
-            values: Teclado.layouts
-            onItemMoved: (from, to) => Teclado.move(from, to)
-            onItemRemoved: index => Teclado.remove(index)
+            values: KeyboardLayouts.layouts
+            onItemMoved: (from, to) => KeyboardLayouts.move(from, to)
+            onItemRemoved: index => KeyboardLayouts.remove(index)
         }
 
         DialogSelectButton {
@@ -256,7 +256,7 @@ PageBase {
             label: Tr.tr("Add layout")
             header: Tr.tr("Add keyboard layout")
             acceptLabel: Tr.trCtx("Add", "button")
-            model: Teclado.presets.filter(p => !Teclado.layouts.some(l => l.layout === p.layout && (l.variant ?? "") === p.variant)).map(p => ({
+            model: KeyboardLayouts.presets.filter(p => !KeyboardLayouts.layouts.some(l => l.layout === p.layout && (l.variant ?? "") === p.variant)).map(p => ({
                         id: `${p.layout}|${p.variant}`,
                         label: p.name
                     }))
@@ -264,7 +264,7 @@ PageBase {
                 if (!selectedItem)
                     return;
                 const [layout, variant] = selectedItem.split("|");
-                Teclado.add(layout, variant);
+                KeyboardLayouts.add(layout, variant);
             }
         }
 
@@ -272,18 +272,18 @@ PageBase {
             label: Tr.tr("Switch shortcut")
             subtext: Tr.tr("Cycles through the layouts in the list (the first one is the default)")
             menuItems: root.switchKeyItems
-            active: root.switchKeyItems.find(i => i.value === Teclado.switchKey) ?? root.switchKeyItems[0]
-            onSelected: item => Teclado.setSwitchKey(item.value)
+            active: root.switchKeyItems.find(i => i.value === KeyboardLayouts.switchKey) ?? root.switchKeyItems[0]
+            onSelected: item => KeyboardLayouts.setSwitchKey(item.value)
         }
 
         RowButton {
             last: true
             icon: "keyboard"
             text: Tr.tr("Current layout")
-            subtext: Teclado.active || Tr.tr("Loading…")
-            trailingIcon: Teclado.layouts.length > 1 ? "swap_horiz" : ""
-            disabled: Teclado.layouts.length < 2
-            onClicked: Teclado.next()
+            subtext: KeyboardLayouts.active || Tr.tr("Loading…")
+            trailingIcon: KeyboardLayouts.layouts.length > 1 ? "swap_horiz" : ""
+            disabled: KeyboardLayouts.layouts.length < 2
+            onClicked: KeyboardLayouts.next()
         }
 
         SectionHeader {

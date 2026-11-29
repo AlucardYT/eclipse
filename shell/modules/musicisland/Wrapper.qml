@@ -6,7 +6,7 @@ import Eclipse.Config
 import qs.components
 import qs.services
 import qs.modules.gamepanel
-import qs.modules.avisos as AvisosMod
+import qs.modules.alerts as AvisosMod
 
 Item {
     id: root
@@ -68,7 +68,7 @@ Item {
     }
 
     Connections {
-        target: Plugins.ativo("avisos") ? AvisosMod.Avisos : null
+        target: Plugins.ativo("avisos") ? AvisosMod.Alerts : null
         ignoreUnknownSignals: true
 
         function onRecebido(titulo: string, texto: string, icone: string): void {

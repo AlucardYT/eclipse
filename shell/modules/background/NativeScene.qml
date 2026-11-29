@@ -31,7 +31,7 @@ Item {
         transformOrigin: Item.TopLeft
         scale: escala
 
-        onStatusChanged: if (status === Loader.Error) console.warn("CenaNativa: falha ao carregar", source)
+        onStatusChanged: if (status === Loader.Error) console.warn("NativeScene: falha ao carregar", source)
     }
 
     property real tempo: 0

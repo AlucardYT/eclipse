@@ -107,7 +107,7 @@ Surface {
                 columnSpacing: Tokens.spacing.small
                 rowSpacing: Tokens.spacing.small
 
-                Bloco {
+                Tile {
                     icone: Recorder.running ? (Recorder.paused ? "pause_circle" : "stop_circle") : "radio_button_checked"
                     titulo: Recorder.running ? Tr.trCtx("Recording", "recorder state") : Tr.tr("Recording")
                     subtitulo: Recorder.running ? `${Math.floor(Math.floor(Recorder.elapsed) / 60)}:${String(Math.floor(Recorder.elapsed) % 60).padStart(2, "0")}` : Tr.tr("Record screen")
@@ -118,7 +118,7 @@ Surface {
                     onDireito: root.nexus(5, 0)
                 }
 
-                Bloco {
+                Tile {
                     icone: "coffee"
                     titulo: Tr.tr("Awake")
                     subtitulo: IdleInhibitor.enabled ? Tr.tr("since %1").arg(Qt.formatTime(IdleInhibitor.enabledSince, "hh:mm")) : Tr.tr("Off")
@@ -127,7 +127,7 @@ Surface {
                     onDireito: root.nexus(10, 0)
                 }
 
-                Bloco {
+                Tile {
                     icone: "graphic_eq"
                     titulo: "EasyEffects"
                     subtitulo: !EasyEffects.running ? Tr.tr("Off") : EasyEffects.bypass ? Tr.tr("Ignored") : (EasyEffects.activePreset || Tr.tr("On"))
@@ -145,7 +145,7 @@ Surface {
                     }
                 }
 
-                Bloco {
+                Tile {
                     icone: "sports_esports"
                     titulo: Tr.tr("Game mode")
                     subtitulo: GameMode.enabled ? Tr.tr("On") : Tr.tr("Off")
@@ -163,7 +163,7 @@ Surface {
                 columnSpacing: Tokens.spacing.small
                 rowSpacing: Tokens.spacing.small
 
-                Bloco {
+                Tile {
                     icone: "phonelink"
                     titulo: "Elo"
                     subtitulo: Elo.connected ? (Elo.name || Tr.tr("Connected")) : Elo.running ? Tr.tr("No phone") : Tr.tr("Off")
@@ -172,7 +172,7 @@ Surface {
                     onDireito: Elo.open()
                 }
 
-                Bloco {
+                Tile {
                     icone: Elo.mirroring ? "cast_connected" : "cast"
                     titulo: Tr.tr("Display")
                     subtitulo: !Elo.connected ? Tr.tr("No phone") : Elo.mirroring ? Tr.tr("Mirroring") : Tr.tr("Mirror phone")
@@ -191,7 +191,7 @@ Surface {
                     onDireito: root.abrirElo()
                 }
 
-                Bloco {
+                Tile {
                     icone: Elo.cameraOn ? "videocam" : "videocam_off"
                     titulo: Tr.tr("Camera")
                     subtitulo: {
@@ -210,7 +210,7 @@ Surface {
                     onDireito: Elo.cameraFacing("flip")
                 }
 
-                Bloco {
+                Tile {
                     icone: Elo.micOn ? "mic" : "mic_off"
                     titulo: Tr.tr("Microphone")
                     subtitulo: {
@@ -524,7 +524,7 @@ Surface {
         }
     }
 
-    component Bloco: StyledRect {
+    component Tile: StyledRect {
         id: bloco
 
         property string icone

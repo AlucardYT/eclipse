@@ -179,7 +179,7 @@ Variants {
                         }
                     }
 
-                    Linha {
+                    MenuRow {
 
                         principal: true
 
@@ -189,7 +189,7 @@ Variants {
                         submenu: "cores"
                     }
 
-                    Linha {
+                    MenuRow {
 
                         principal: true
 
@@ -199,7 +199,7 @@ Variants {
                         submenu: "presets"
                     }
 
-                    Linha {
+                    MenuRow {
 
                         principal: true
 
@@ -209,7 +209,7 @@ Variants {
                         onClicado: janela.editor("widgets")
                     }
 
-                    Linha {
+                    MenuRow {
 
                         principal: true
 
@@ -219,7 +219,7 @@ Variants {
                         submenu: "abrir"
                     }
 
-                    Linha {
+                    MenuRow {
 
                         principal: true
 
@@ -229,7 +229,7 @@ Variants {
                         onClicado: janela.fazer(() => Wallpapers.setRandom())
                     }
 
-                    Linha {
+                    MenuRow {
 
                         principal: true
 
@@ -276,7 +276,7 @@ Variants {
                     anchors.margins: Tokens.padding.small
                     spacing: 2
 
-                    Linha {
+                    MenuRow {
                         menuJanela: janela
                         visible: janela.sub === "cores"
                         icone: Colours.currentLight ? "dark_mode" : "light_mode"
@@ -292,7 +292,7 @@ Variants {
                         rowSpacing: Tokens.spacing.small
                         columnSpacing: Tokens.spacing.small
 
-                        Bolinha {
+                        Dot {
                             cores: [Colours.palette.m3primary, Colours.palette.m3tertiary]
                             marcada: Colours.scheme === "dynamic"
                             onClicado: janela.fazer(() => Quickshell.execDetached(["eclipse", "scheme", "set", "-n", "dynamic"]))
@@ -309,7 +309,7 @@ Variants {
                                 return Object.values(porNome).slice(0, 14);
                             }
 
-                            Bolinha {
+                            Dot {
                                 required property var modelData
 
                                 cores: [`#${modelData.colours?.primary ?? "888"}`, `#${modelData.colours?.tertiary ?? "666"}`]
@@ -319,7 +319,7 @@ Variants {
                         }
                     }
 
-                    Linha {
+                    MenuRow {
 
                         menuJanela: janela
                         visible: janela.sub === "cores"
@@ -331,7 +331,7 @@ Variants {
                     Repeater {
                         model: janela.sub === "presets" ? Presets.visiveis : []
 
-                        Linha {
+                        MenuRow {
 
                             menuJanela: janela
                             required property var modelData
@@ -342,7 +342,7 @@ Variants {
                         }
                     }
 
-                    Linha {
+                    MenuRow {
 
                         menuJanela: janela
                         visible: janela.sub === "presets"
@@ -351,7 +351,7 @@ Variants {
                         onClicado: janela.editor("estilo")
                     }
 
-                    Linha {
+                    MenuRow {
                         menuJanela: janela
                         visible: janela.sub === "abrir"
                         icone: "terminal"
@@ -359,7 +359,7 @@ Variants {
                         onClicado: janela.fazer(() => Quickshell.execDetached([...GlobalConfig.general.apps.terminal]))
                     }
 
-                    Linha {
+                    MenuRow {
 
                         menuJanela: janela
                         visible: janela.sub === "abrir"
@@ -371,7 +371,7 @@ Variants {
                     Repeater {
                         model: janela.sub === "abrir" ? (GlobalConfig.launcher.favouriteApps ?? []).filter(id => !!DesktopEntries.heuristicLookup(id)).slice(0, 8) : []
 
-                        Linha {
+                        MenuRow {
 
                             menuJanela: janela
                             required property string modelData
@@ -383,7 +383,7 @@ Variants {
                         }
                     }
 
-                    Linha {
+                    MenuRow {
 
                         menuJanela: janela
                         visible: janela.sub === "abrir"
@@ -396,7 +396,7 @@ Variants {
         }
     }
 
-    component Linha: StyledRect {
+    component MenuRow: StyledRect {
         id: linha
 
         property string icone
@@ -478,7 +478,7 @@ Variants {
         }
     }
 
-    component Bolinha: Item {
+    component Dot: Item {
         id: bola
 
         property var cores: []
