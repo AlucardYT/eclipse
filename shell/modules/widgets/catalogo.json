@@ -1,7 +1,7 @@
 [
     {
         "id": "blq_relogio",
-        "nome": "Relógio grande",
+        "nome": "Big clock",
         "categoria": "Clock",
         "arquivo": "bloqueio/BlqRelogio.qml",
         "icone": "schedule",
@@ -9,7 +9,7 @@
     },
     {
         "id": "blq_clima",
-        "nome": "Clima agora",
+        "nome": "Weather now",
         "categoria": "Weather",
         "arquivo": "bloqueio/BlqClima.qml",
         "icone": "partly_cloudy_day",
@@ -17,7 +17,7 @@
     },
     {
         "id": "blq_previsao",
-        "nome": "Clima com previsão",
+        "nome": "Weather and forecast",
         "categoria": "Weather",
         "arquivo": "bloqueio/BlqPrevisao.qml",
         "icone": "partly_cloudy_day",
@@ -33,7 +33,7 @@
     },
     {
         "id": "cael_calendario",
-        "nome": "Calendário",
+        "nome": "Calendar",
         "categoria": "Date",
         "arquivo": "caelestia/CaelCalendario.qml",
         "icone": "calendar_month",
@@ -49,7 +49,7 @@
     },
     {
         "id": "cael_data_minima",
-        "nome": "Data",
+        "nome": "Date",
         "categoria": "Date",
         "arquivo": "caelestia/CaelDataMinima.qml",
         "icone": "today",
@@ -57,7 +57,7 @@
     },
     {
         "id": "cael_data_biscoito",
-        "nome": "Data no biscoito",
+        "nome": "Date cookie",
         "categoria": "Date",
         "arquivo": "caelestia/CaelDataBiscoito.qml",
         "icone": "cookie",
@@ -65,7 +65,7 @@
     },
     {
         "id": "cael_semana",
-        "nome": "Semana",
+        "nome": "Week",
         "categoria": "Date",
         "arquivo": "caelestia/CaelSemana.qml",
         "icone": "date_range",
@@ -73,7 +73,7 @@
     },
     {
         "id": "cael_data_pilula",
-        "nome": "Data em pílula",
+        "nome": "Date pill",
         "categoria": "Date",
         "arquivo": "caelestia/CaelDataPilula.qml",
         "icone": "event",
@@ -81,7 +81,7 @@
     },
     {
         "id": "cael_clima",
-        "nome": "Clima",
+        "nome": "Weather",
         "categoria": "Weather",
         "arquivo": "caelestia/CaelClima.qml",
         "icone": "partly_cloudy_day",
@@ -89,7 +89,7 @@
     },
     {
         "id": "cael_previsao",
-        "nome": "Previsão",
+        "nome": "Forecast",
         "categoria": "Weather",
         "arquivo": "caelestia/CaelPrevisao.qml",
         "icone": "calendar_view_week",
@@ -97,7 +97,7 @@
     },
     {
         "id": "cael_midia",
-        "nome": "Mídia (vertical)",
+        "nome": "Media (vertical)",
         "categoria": "Media",
         "arquivo": "caelestia/CaelMidia.qml",
         "icone": "music_note",
@@ -109,7 +109,7 @@
     },
     {
         "id": "cael_midia_h",
-        "nome": "Mídia (horizontal)",
+        "nome": "Media (horizontal)",
         "categoria": "Media",
         "arquivo": "caelestia/CaelMidiaH.qml",
         "icone": "music_note",
@@ -117,7 +117,7 @@
     },
     {
         "id": "cael_recursos",
-        "nome": "Recursos (vertical)",
+        "nome": "Resources (vertical)",
         "categoria": "Resources",
         "arquivo": "caelestia/CaelRecursos.qml",
         "icone": "donut_large",
@@ -125,7 +125,7 @@
     },
     {
         "id": "cael_recursos_h",
-        "nome": "Recursos (horizontal)",
+        "nome": "Resources (horizontal)",
         "categoria": "Resources",
         "arquivo": "caelestia/CaelRecursosH.qml",
         "icone": "donut_large",
@@ -149,7 +149,7 @@
     },
     {
         "id": "cael_memoria",
-        "nome": "Memória",
+        "nome": "Memory",
         "categoria": "Resources",
         "arquivo": "caelestia/CaelMemoria.qml",
         "icone": "memory_alt",
@@ -157,7 +157,7 @@
     },
     {
         "id": "cael_disco",
-        "nome": "Disco",
+        "nome": "Disk",
         "categoria": "Resources",
         "arquivo": "caelestia/CaelDisco.qml",
         "icone": "hard_drive",
@@ -165,7 +165,7 @@
     },
     {
         "id": "cael_rede",
-        "nome": "Rede",
+        "nome": "Network",
         "categoria": "Resources",
         "arquivo": "caelestia/CaelRede.qml",
         "icone": "network_check",
@@ -173,7 +173,7 @@
     },
     {
         "id": "cael_elo",
-        "nome": "Celular (Elo)",
+        "nome": "Phone (Elo)",
         "categoria": "Devices",
         "arquivo": "caelestia/CaelElo.qml",
         "icone": "phonelink",
@@ -189,7 +189,7 @@
     },
     {
         "id": "cael_foto",
-        "nome": "Foto",
+        "nome": "Photo frame",
         "categoria": "Photo",
         "arquivo": "caelestia/CaelFoto.qml",
         "icone": "image",
@@ -197,7 +197,7 @@
     },
     {
         "id": "eclipse_relogio_end4",
-        "nome": "Relógio end-4",
+        "nome": "end-4 clock",
         "categoria": "Clock",
         "arquivo": "eclipse/RelogioEnd4Widget.qml",
         "icone": "schedule",
@@ -209,7 +209,7 @@
     },
     {
         "id": "eclipse_relogio_caelestia",
-        "nome": "Relógio Caelestia",
+        "nome": "Caelestia clock",
         "categoria": "Clock",
         "arquivo": "eclipse/RelogioCaelestiaWidget.qml",
         "icone": "nest_clock_farsight_digital",
@@ -221,7 +221,7 @@
     },
     {
         "id": "cael_rel_digital",
-        "nome": "Relógio digital",
+        "nome": "Plain digital clock",
         "categoria": "Clock",
         "arquivo": "caelestia/CaelRelogioDigital.qml",
         "icone": "schedule",
@@ -229,7 +229,7 @@
     },
     {
         "id": "cael_rel_empilhado",
-        "nome": "Relógio empilhado",
+        "nome": "Stacked clock",
         "categoria": "Clock",
         "arquivo": "caelestia/CaelRelogioEmpilhado.qml",
         "icone": "view_agenda",
@@ -237,7 +237,7 @@
     },
     {
         "id": "cael_rel_analogico",
-        "nome": "Relógio analógico",
+        "nome": "Analog clock",
         "categoria": "Clock",
         "arquivo": "caelestia/CaelRelogioAnalogico.qml",
         "icone": "nest_clock_farsight_analog",
@@ -245,7 +245,7 @@
     },
     {
         "id": "cael_rel_biscoito",
-        "nome": "Relógio biscoito",
+        "nome": "Biscuit clock",
         "categoria": "Clock",
         "arquivo": "caelestia/CaelRelogioBiscoito.qml",
         "icone": "cookie",
@@ -253,7 +253,7 @@
     },
     {
         "id": "cael_rel_anel",
-        "nome": "Relógio de anel",
+        "nome": "Ring clock",
         "categoria": "Clock",
         "arquivo": "caelestia/CaelRelogioAnel.qml",
         "icone": "radio_button_unchecked",
@@ -261,7 +261,7 @@
     },
     {
         "id": "eclipse_letras",
-        "nome": "Letras (Lyrics)",
+        "nome": "Lyrics",
         "categoria": "Media",
         "arquivo": "eclipse/LetrasWidget.qml",
         "icone": "lyrics",
@@ -273,7 +273,7 @@
     },
     {
         "id": "cael_midia_compacta",
-        "nome": "Mídia compacta",
+        "nome": "Compact media",
         "categoria": "Media",
         "arquivo": "caelestia/CaelMidiaCompacta.qml",
         "icone": "music_note",
@@ -281,7 +281,7 @@
     },
     {
         "id": "cael_midia_circular",
-        "nome": "Mídia circular",
+        "nome": "Round media",
         "categoria": "Media",
         "arquivo": "caelestia/CaelMidiaCircular.qml",
         "icone": "album",
@@ -289,7 +289,7 @@
     },
     {
         "id": "cael_midia_capa",
-        "nome": "Mídia de capa",
+        "nome": "Cover media",
         "categoria": "Media",
         "arquivo": "caelestia/CaelMidiaCapa.qml",
         "icone": "image",
@@ -297,7 +297,7 @@
     },
     {
         "id": "cael_midia_disco",
-        "nome": "Mídia de disco",
+        "nome": "Disc media",
         "categoria": "Media",
         "arquivo": "caelestia/CaelMidiaDisco.qml",
         "icone": "album",
