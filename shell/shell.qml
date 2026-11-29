@@ -106,8 +106,8 @@ ShellRoot {
     property var _emojiKbInit: Plugins.ativo("emojikb") ? EmojiKb : null
     property var _cheatsheetInit: Plugins.ativo("cheatsheet") ? Cheatsheet : null
     property var _oskInit: Plugins.ativo("osk") ? OskMod.Osk : null
-    property var _avisosInit: Plugins.ativo("avisos") ? AvisosMod.Alerts : null
-    property var _painelInit: Plugins.ativo("painel") ? PainelMod.GamePanel : null
+    property var _alertsInit: Plugins.ativo("avisos") ? AvisosMod.Alerts : null
+    property var _panelInit: Plugins.ativo("painel") ? PainelMod.GamePanel : null
     property var _widgetsInit: Plugins.ativo("widgets") ? Widgets : null
     property var _editorInit: Editor
     property var _menuInit: MenuDesktop

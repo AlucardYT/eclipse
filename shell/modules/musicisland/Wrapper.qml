@@ -31,11 +31,11 @@ Item {
     }
 
     property int combo: 0
-    property string avisoTitulo
+    property string alertTitle
 
     function aviso(titulo: string, texto: string, icone: string): void {
-        combo = showing && track.aviso && avisoTitulo === titulo ? combo + 1 : 1;
-        avisoTitulo = titulo;
+        combo = showing && track.aviso && alertTitle === titulo ? combo + 1 : 1;
+        alertTitle = titulo;
         track = { title: combo > 1 ? `${titulo} x${combo}` : titulo, artist: texto, art: "", icon: icone || "notifications", aviso: true };
         hideTimer.interval = 5000;
         showing = true;
@@ -71,7 +71,7 @@ Item {
         target: Plugins.ativo("avisos") ? AvisosMod.Alerts : null
         ignoreUnknownSignals: true
 
-        function onRecebido(titulo: string, texto: string, icone: string): void {
+        function onReceived(titulo: string, texto: string, icone: string): void {
             root.aviso(titulo, texto, icone);
         }
     }

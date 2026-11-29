@@ -76,7 +76,7 @@ StyledWindow {
     WlrLayershell.layer: (fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (hasSpecialWorkspace && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top
     WlrLayershell.keyboardFocus: EmojiKb.searchFocus && panels.emojiKb.shouldBeActive ? WlrKeyboardFocus.Exclusive : panels.cheatsheet.shouldBeActive || screenState.launcher || screenState.session || screenState.dashboard || screenState.sidebar || screenState.assistant || panels.popouts.hasCurrent ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-    mask: hasFullscreen || cartaoEditor.shrunk ? emptyRegion : regions
+    mask: hasFullscreen || editorCard.shrunk ? emptyRegion : regions
 
     anchors.top: true
     anchors.bottom: true
@@ -164,7 +164,7 @@ StyledWindow {
     }
 
     EditorCard {
-        id: cartaoEditor
+        id: editorCard
 
         tela: root.screen.name
 
@@ -613,7 +613,7 @@ StyledWindow {
     }
 
     component PanelBg: BlobRect {
-        id: fundoPainel
+        id: panelBg
 
         required property Item panel
         property real deformAmount: 0.15
@@ -623,11 +623,11 @@ StyledWindow {
         property real by: panel.y + panels.topMargin
         property real bw: panel.width
         property real bh: panel.height
-        readonly property real margemIlha: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : -100000
-        readonly property real x1: Math.max(bx, margemIlha)
-        readonly property real y1: Math.max(by, margemIlha)
-        readonly property real x2: Math.min(bx + bw, root.width - margemIlha)
-        readonly property real y2: Math.min(by + bh, root.height - margemIlha)
+        readonly property real islandMargin: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : -100000
+        readonly property real x1: Math.max(bx, islandMargin)
+        readonly property real y1: Math.max(by, islandMargin)
+        readonly property real x2: Math.min(bx + bw, root.width - islandMargin)
+        readonly property real y2: Math.min(by + bh, root.height - islandMargin)
 
         visible: panel.visible && x2 - x1 > 1 && y2 - y1 > 1
         group: visible ? blobGroup : null

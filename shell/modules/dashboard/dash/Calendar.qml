@@ -184,10 +184,10 @@ CustomMouseArea {
 
         Item {
             Layout.fillWidth: true
-            implicitHeight: Math.max(grid.implicitHeight, (medidorDia.implicitHeight + Tokens.padding.small) * 6 + grid.spacing * 5)
+            implicitHeight: Math.max(grid.implicitHeight, (dayMeter.implicitHeight + Tokens.padding.small) * 6 + grid.spacing * 5)
 
             StyledText {
-                id: medidorDia
+                id: dayMeter
 
                 visible: false
                 text: "30"

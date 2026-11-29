@@ -61,13 +61,13 @@ FloatingWindow {
                 }
 
                 StyledRect {
-                    implicitWidth: estadoRow.implicitWidth + Tokens.padding.medium * 2
-                    implicitHeight: estadoRow.implicitHeight + Tokens.padding.small
+                    implicitWidth: stateRow.implicitWidth + Tokens.padding.medium * 2
+                    implicitHeight: stateRow.implicitHeight + Tokens.padding.small
                     radius: Tokens.rounding.full
                     color: Elo.connected ? Colours.palette.m3primaryContainer : Colours.tPalette.m3surfaceContainerHigh
 
                     Row {
-                        id: estadoRow
+                        id: stateRow
 
                         anchors.centerIn: parent
                         spacing: Tokens.spacing.extraSmall
