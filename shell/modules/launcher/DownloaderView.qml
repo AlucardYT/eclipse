@@ -16,13 +16,13 @@ Item {
 
     required property string url
     required property ScreenState screenState
-    signal iniciado
+    signal started
 
     property bool playlist: false
     readonly property bool linkOk: Downloader.ehLink(url)
     readonly property bool temPlaylist: linkOk && Downloader.temPlaylist(url)
-    readonly property var formatoAtual: Downloader.formatos.find(f => f.id === Downloader.formato) ?? Downloader.formatos[0]
-    readonly property bool ehVideo: formatoAtual.tipo === "video"
+    readonly property var currentFormat: Downloader.formatos.find(f => f.id === Downloader.formato) ?? Downloader.formatos[0]
+    readonly property bool ehVideo: currentFormat.tipo === "video"
 
     readonly property int count: 1
     readonly property var currentItem: null
@@ -34,24 +34,24 @@ Item {
             return;
         Downloader.baixar(url, temPlaylist && playlist);
         playlist = false;
-        iniciado();
+        started();
     }
 
     function decrementCurrentIndex(): void {
-        proximaQualidade(-1);
+        nextQuality(-1);
     }
 
     function incrementCurrentIndex(): void {
-        proximaQualidade(1);
+        nextQuality(1);
     }
 
-    function proximoFormato(step: int): void {
+    function nextFormat(step: int): void {
         const fs = Downloader.formatos;
         const i = fs.findIndex(f => f.id === Downloader.formato);
         Downloader.formato = fs[(i + step + fs.length) % fs.length].id;
     }
 
-    function proximaQualidade(step: int): void {
+    function nextQuality(step: int): void {
         if (!ehVideo)
             return;
         const qs = Downloader.qualities;
@@ -59,11 +59,11 @@ Item {
         Downloader.quality = qs[Math.max(0, Math.min(qs.length - 1, i + step))].id;
     }
 
-    onUrlChanged: consulta.restart()
-    Component.onCompleted: consulta.restart()
+    onUrlChanged: query.restart()
+    Component.onCompleted: query.restart()
 
     Timer {
-        id: consulta
+        id: query
 
         interval: 400
         onTriggered: Downloader.fetchInfo(root.url)
@@ -104,14 +104,14 @@ Item {
 
                         MaterialIcon {
                             anchors.centerIn: parent
-                            visible: capa.status !== Image.Ready
+                            visible: cover.status !== Image.Ready
                             text: !root.linkOk ? "link" : Downloader.infoLoading ? "hourglass_top" : root.ehVideo ? "movie" : "music_note"
                             color: Colours.palette.m3onSurfaceVariant
                             fontStyle: Tokens.font.icon.large
                         }
 
                         Image {
-                            id: capa
+                            id: cover
 
                             anchors.fill: parent
                             asynchronous: true
@@ -283,7 +283,7 @@ Item {
                 IconTextButton {
                     disabled: !root.linkOk
                     icon: "download"
-                    text: Tr.tr("Download %1").arg(root.formatoAtual.nome)
+                    text: Tr.tr("Download %1").arg(root.currentFormat.nome)
                     onClicked: root.baixar()
                 }
             }

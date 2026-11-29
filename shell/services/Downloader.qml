@@ -76,7 +76,7 @@ Singleton {
         if (jobs.some(j => j.ativo && j.url === url && j.formato === f.id && j.quality === q))
             return;
         const titulo = info && infoUrl === url ? (info.title ?? "") : "";
-        const capa = info && infoUrl === url ? (info.thumbnail ?? "") : "";
+        const cover = info && infoUrl === url ? (info.thumbnail ?? "") : "";
         const job = jobComp.createObject(root, {
             url,
             formato: f.id,
@@ -84,7 +84,7 @@ Singleton {
             quality: q,
             playlist,
             titulo: titulo || url,
-            capa
+            cover
         });
         jobs = [job].concat(Array.from(jobs));
         job.begin();
@@ -187,7 +187,7 @@ Singleton {
             property string quality
             property bool playlist
             property string titulo
-            property string capa
+            property string cover
             property string status: "baixando"
             property real openProgress: 0
             property string velocidade: ""

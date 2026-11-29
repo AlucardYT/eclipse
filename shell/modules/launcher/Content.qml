@@ -95,7 +95,7 @@ Item {
 
         Keys.onPressed: event => {
             if (list.showDownloader && (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)) {
-                list.currentList?.proximoFormato(event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier) ? -1 : 1);
+                list.currentList?.nextFormat(event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier) ? -1 : 1);
                 event.accepted = true;
                 return;
             }

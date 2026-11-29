@@ -15,7 +15,7 @@ import qs.modules.dashboard.dash as Dash
 CaelCard {
     id: root
 
-    readonly property int capa: 112
+    readonly property int cover: 112
     readonly property real arcCoverGap: Tokens.spacing.extraSmall
     property real playerProgress: {
         const active = Players.active;
@@ -24,7 +24,7 @@ CaelCard {
     }
 
     implicitWidth: 520
-    implicitHeight: capa + prog.thickness * 2 + arcCoverGap * 2 + Tokens.padding.large * 2
+    implicitHeight: cover + prog.thickness * 2 + arcCoverGap * 2 + Tokens.padding.large * 2
     radius: Tokens.rounding.extraLarge
 
     Behavior on playerProgress {
@@ -58,7 +58,7 @@ CaelCard {
                 id: prog
 
                 anchors.centerIn: parent
-                implicitSize: root.capa + root.arcCoverGap * 2 + thickness * 2
+                implicitSize: root.cover + root.arcCoverGap * 2 + thickness * 2
                 fgColour: Colours.palette.m3primary
                 strokeWidth: Tokens.sizes.dashboard.mediaProgressThickness
                 startAngle: -90 - sweepAngle / 2
@@ -73,8 +73,8 @@ CaelCard {
 
             CoverArt {
                 anchors.centerIn: parent
-                width: root.capa
-                implicitHeight: root.capa
+                width: root.cover
+                implicitHeight: root.cover
             }
         }
 

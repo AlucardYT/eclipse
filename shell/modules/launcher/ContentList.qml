@@ -507,17 +507,17 @@ Item {
                 implicitWidth: 26
                 implicitHeight: 26
                 radius: Tokens.rounding.full
-                color: oficinaState.containsMouse ? Colours.palette.m3secondaryContainer : "transparent"
+                color: workshopState.containsMouse ? Colours.palette.m3secondaryContainer : "transparent"
 
                 MaterialIcon {
                     anchors.centerIn: parent
                     text: "storefront"
                     fontStyle: Tokens.font.icon.small
-                    color: oficinaState.containsMouse ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                    color: workshopState.containsMouse ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                 }
 
                 StateLayer {
-                    id: oficinaState
+                    id: workshopState
 
                     radius: parent.radius
                     onClicked: {
@@ -634,7 +634,7 @@ Item {
         sourceComponent: DownloaderView {
             url: root.downloaderUrl
             screenState: root.screenState
-            onIniciado: root.search.text = `${GlobalConfig.launcher.actionPrefix}yt `
+            onStarted: root.search.text = `${GlobalConfig.launcher.actionPrefix}yt `
         }
     }
 
