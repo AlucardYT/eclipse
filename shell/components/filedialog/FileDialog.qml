@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Eclipse.I18n
 import qs.components
 import qs.services
 import qs.i18n
@@ -19,6 +18,9 @@ LazyLoader {
     signal accepted(path: string)
     signal rejected
 
+    onAccepted: activeAsync = false
+    onRejected: activeAsync = false
+
     function open(): void {
         activeAsync = true;
     }
@@ -26,9 +28,6 @@ LazyLoader {
     function close(): void {
         rejected();
     }
-
-    onAccepted: activeAsync = false
-    onRejected: activeAsync = false
 
     FloatingWindow {
         id: root
@@ -42,14 +41,6 @@ LazyLoader {
             return (file && !file.isDir && (filters.includes("*") || filters.some(filter => filter.toLowerCase() === file.suffix.toLowerCase()))) ?? false;
         }
 
-        function accepted(path: string): void {
-            loader.accepted(path);
-        }
-
-        function rejected(): void {
-            loader.rejected();
-        }
-
         implicitWidth: 1000
         implicitHeight: 600
         minimumSize.width: 400
@@ -61,6 +52,14 @@ LazyLoader {
         onVisibleChanged: {
             if (!visible)
                 rejected();
+        }
+
+        function accepted(path: string): void {
+            loader.accepted(path);
+        }
+
+        function rejected(): void {
+            loader.rejected();
         }
 
         RowLayout {

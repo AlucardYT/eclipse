@@ -18,6 +18,22 @@ Item {
     readonly property real period: 60000 / Math.min(Math.max(bpm, 50), 220)
     property bool leftSide: true
 
+    transformOrigin: Item.Bottom
+
+    layer.enabled: colorizar
+    layer.smooth: true
+    layer.effect: MultiEffect {
+        colorization: 1
+        colorizationColor: root.cor
+    }
+
+    onTocandoChanged: {
+        if (!tocando && frames === 3) {
+            drop.stop();
+            gif.currentFrame = 0;
+        }
+    }
+
     function hit(): void {
         if (frames === 3) {
             gif.currentFrame = leftSide ? 1 : 2;
@@ -28,22 +44,6 @@ Item {
             gif.currentFrame = gif.currentFrame === 0 ? 1 : 0;
         }
         hop.restart();
-    }
-
-    onTocandoChanged: {
-        if (!tocando && frames === 3) {
-            drop.stop();
-            gif.currentFrame = 0;
-        }
-    }
-
-    transformOrigin: Item.Bottom
-
-    layer.enabled: colorizar
-    layer.smooth: true
-    layer.effect: MultiEffect {
-        colorization: 1
-        colorizationColor: root.cor
     }
 
     AnimatedImage {

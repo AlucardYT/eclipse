@@ -28,6 +28,18 @@ ProgressBar {
 
     property int indeterminateAnimState: StyledProgressBar.Stopped
 
+    implicitWidth: 200
+    implicitHeight: 4
+
+    contentItem: Loader {
+        anchors.fill: parent
+        asynchronous: true
+        sourceComponent: root.indeterminate || root.indeterminateAnimState !== StyledProgressBar.Stopped ? indeterminateComp : determinateComp
+    }
+
+    onIndeterminateChanged: updateIAnimState()
+    Component.onCompleted: updateIAnimState()
+
     function toBounds(startFrac: real, endFrac: real, gapSize: real): point {
         startFrac = CUtils.clamp(startFrac, 0, 1);
         endFrac = CUtils.clamp(endFrac, 0, 1);
@@ -49,18 +61,6 @@ ProgressBar {
         } else if (indeterminateAnimState === StyledProgressBar.Running) {
             indeterminateAnimState = StyledProgressBar.Completing;
         }
-    }
-
-    onIndeterminateChanged: updateIAnimState()
-    Component.onCompleted: updateIAnimState()
-
-    implicitWidth: 200
-    implicitHeight: 4
-
-    contentItem: Loader {
-        anchors.fill: parent
-        asynchronous: true
-        sourceComponent: root.indeterminate || root.indeterminateAnimState !== StyledProgressBar.Stopped ? indeterminateComp : determinateComp
     }
 
     LinearIndicatorManager {
@@ -102,8 +102,6 @@ ProgressBar {
             Line {
                 property real implicitSize
 
-                Component.onCompleted: implicitSize = Qt.binding(() => parent.width - wave.implicitWidth < parent.height ? parent.height : 4)
-
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.rightMargin: (parent.height - implicitHeight) / 2
@@ -113,6 +111,8 @@ ProgressBar {
 
                 radius: Tokens.rounding.full
                 color: root.fgColour
+
+                Component.onCompleted: implicitSize = Qt.binding(() => parent.width - wave.implicitWidth < parent.height ? parent.height : 4)
 
                 Behavior on implicitSize {
                     Anim {

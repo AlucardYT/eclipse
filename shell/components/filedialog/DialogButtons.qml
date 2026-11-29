@@ -1,6 +1,5 @@
 import QtQuick.Layouts
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.services
 import qs.i18n
@@ -59,8 +58,6 @@ StyledRect {
             }
 
             StyledText {
-                id: selectText
-
                 anchors.centerIn: parent
                 anchors.margins: Tokens.padding.medium
 

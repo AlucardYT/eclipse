@@ -107,8 +107,6 @@ Row {
         implicitHeight: expandIcon.implicitHeight + root.verticalPadding * 2
 
         StateLayer {
-            id: expandStateLayer
-
             rect.topLeftRadius: parent.topLeftRadius
             rect.bottomLeftRadius: parent.bottomLeftRadius
             color: root.textColour

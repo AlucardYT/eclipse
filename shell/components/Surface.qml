@@ -17,6 +17,10 @@ StyledRect {
     property bool rim: Sunrice.rims
     property bool accentRim: false
 
+    color: levelColour(level)
+    border.width: rim || accentRim ? Sunrice.rim.width : 0
+    border.color: accentRim ? Sunrice.rim.accent : Sunrice.rim.color
+
     function levelColour(l: int): color {
         const p = layered ? Colours.tPalette : Colours.palette;
         switch (l) {
@@ -32,8 +36,4 @@ StyledRect {
             return p.m3surfaceContainer;
         }
     }
-
-    color: levelColour(level)
-    border.width: rim || accentRim ? Sunrice.rim.width : 0
-    border.color: accentRim ? Sunrice.rim.accent : Sunrice.rim.color
 }

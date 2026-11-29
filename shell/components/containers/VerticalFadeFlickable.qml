@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.components
 import qs.components.effects
-import QtQuick.Effects
 
 StyledFlickable {
     id: root
@@ -12,15 +11,6 @@ StyledFlickable {
 
     property real topFadeOpacity: fadeShouldBeActive(true) ? 0 : 1
     property real bottomFadeOpacity: fadeShouldBeActive(false) ? 0 : 1
-
-    function fadeShouldBeActive(isStart: bool): bool {
-        if (contentHeight + topMargin + bottomMargin < height && rebound.running && ((isStart ? verticalOvershoot > 0 : verticalOvershoot < 0)))
-            return false;
-
-        if (isStart)
-            return visibleArea.yPosition > 0;
-        return visibleArea.yPosition + visibleArea.heightRatio < 1;
-    }
 
     flickableDirection: Flickable.VerticalFlick
 
@@ -56,6 +46,15 @@ StyledFlickable {
                 }
             }
         }
+    }
+
+    function fadeShouldBeActive(isStart: bool): bool {
+        if (contentHeight + topMargin + bottomMargin < height && rebound.running && ((isStart ? verticalOvershoot > 0 : verticalOvershoot < 0)))
+            return false;
+
+        if (isStart)
+            return visibleArea.yPosition > 0;
+        return visibleArea.yPosition + visibleArea.heightRatio < 1;
     }
 
     Behavior on topFadeOpacity {

@@ -8,7 +8,6 @@ Item {
     id: root
 
     readonly property int status: loader.item?.status ?? Image.Null // qmllint disable missing-property
-    readonly property real actualSize: Math.min(width, height)
     property real implicitSize
     property url source
 

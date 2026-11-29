@@ -8,7 +8,6 @@ MouseArea {
     id: root
 
     property bool disabled
-    property bool showHoverBackground: true
     property bool manualPressOverride
     property bool manualHoverOverride
     readonly property alias rect: base
@@ -48,26 +47,6 @@ MouseArea {
     }
     property real endRadiusAtPress
 
-    function distSq(x: real, y: real): real {
-        return (pressX - x) ** 2 + (pressY - y) ** 2;
-    }
-
-    function clamp(r: real): real {
-        return Math.max(0, Math.min(r, width / 2, height / 2));
-    }
-
-    function press(x: real, y: real): void {
-        if (!Sunrice.motion.ripple)
-            return;
-        pressX = x;
-        pressY = y;
-        fadeAnim.complete();
-        circleRadius = 0;
-        circleOpacity = 0.1;
-        rippleAnim.restart();
-        endRadiusAtPress = endRadius;
-    }
-
     anchors.fill: parent
     enabled: !disabled
     cursorShape: disabled ? undefined : Qt.PointingHandCursor
@@ -88,6 +67,26 @@ MouseArea {
     onCircleRadiusChanged: {
         if (!(pressed || manualPressOverride) && circleRadius > endRadiusAtPress * 0.99 && !fadeAnim.running)
             fadeAnim.start();
+    }
+
+    function distSq(x: real, y: real): real {
+        return (pressX - x) ** 2 + (pressY - y) ** 2;
+    }
+
+    function clamp(r: real): real {
+        return Math.max(0, Math.min(r, width / 2, height / 2));
+    }
+
+    function press(x: real, y: real): void {
+        if (!Sunrice.motion.ripple)
+            return;
+        pressX = x;
+        pressY = y;
+        fadeAnim.complete();
+        circleRadius = 0;
+        circleOpacity = 0.1;
+        rippleAnim.restart();
+        endRadiusAtPress = endRadius;
     }
 
     Anim {

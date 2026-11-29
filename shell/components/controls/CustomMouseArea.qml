@@ -3,9 +3,6 @@ import QtQuick
 MouseArea {
     property int scrollAccumulatedY: 0
 
-    function onWheel(event: WheelEvent): void {
-    }
-
     onWheel: event => {
         if (Math.sign(event.angleDelta.y) !== Math.sign(scrollAccumulatedY))
             scrollAccumulatedY = 0;
@@ -15,5 +12,8 @@ MouseArea {
             onWheel(event);
             scrollAccumulatedY = 0;
         }
+    }
+
+    function onWheel(event: WheelEvent): void {
     }
 }

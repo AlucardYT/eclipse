@@ -12,13 +12,6 @@ Image {
     property int fadeInAnim: Anim.DefaultEffects
     property int fadeInLargeAnim: Anim.StandardLarge
 
-    function maybeStartInAnim(): void {
-        if (!preventInit && !opacityInAnim.running && status === Image.Ready) {
-            opacityInAnim.type = hadPrevious ? fadeInAnim : fadeInLargeAnim;
-            opacityInAnim.start();
-        }
-    }
-
     asynchronous: true
     fillMode: Image.PreserveAspectCrop
 
@@ -32,6 +25,13 @@ Image {
 
     onStatusChanged: maybeStartInAnim()
     onPreventInitChanged: maybeStartInAnim()
+
+    function maybeStartInAnim(): void {
+        if (!preventInit && !opacityInAnim.running && status === Image.Ready) {
+            opacityInAnim.type = hadPrevious ? fadeInAnim : fadeInLargeAnim;
+            opacityInAnim.start();
+        }
+    }
 
     Anim on opacity {
         id: opacityInAnim

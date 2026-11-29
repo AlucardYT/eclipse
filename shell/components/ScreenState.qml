@@ -17,6 +17,12 @@ PersistentProperties {
 
     property var launcherPickCallback: undefined
 
+    property string assistantTab: "ai"
+    property real assistantShift
+
+    property int dashboardTab
+    property date dashboardDate: new Date()
+
     onLauncherChanged: {
         if (launcher)
             dock = false;
@@ -24,10 +30,4 @@ PersistentProperties {
             launcherPickCallback = undefined;
 
     }
-
-    property string assistantTab: "ai"
-    property real assistantShift
-
-    property int dashboardTab
-    property date dashboardDate: new Date()
 }

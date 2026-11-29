@@ -16,6 +16,45 @@ ScrollBar {
 
     readonly property bool isVertical: root.orientation === Qt.Vertical
 
+    implicitWidth: isVertical ? Tokens.padding.extraSmall : 0
+    implicitHeight: isVertical ? 0 : Tokens.padding.extraSmall
+
+    contentItem: StyledRect {
+        anchors.left: isVertical ? parent.left : undefined
+        anchors.right: isVertical ? parent.right : undefined
+        anchors.top: isVertical ? undefined : parent.top
+        anchors.bottom: isVertical ? undefined : parent.bottom
+
+        opacity: {
+            if (root.size === 1)
+                return 0;
+            if (fullMouse.pressed)
+                return 1;
+            if (mouse.containsMouse)
+                return 0.8;
+            if (root.policy === ScrollBar.AlwaysOn || root.shouldBeActive)
+                return 0.6;
+            return 0;
+        }
+        radius: Tokens.rounding.full
+        color: Colours.palette.m3secondary
+
+        MouseArea {
+            id: mouse
+
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            hoverEnabled: true
+            acceptedButtons: Qt.NoButton
+        }
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
+    }
+
     onHoveredChanged: {
         if (hovered)
             shouldBeActive = true;
@@ -47,48 +86,12 @@ ScrollBar {
             }
         }
     }
-    
-    implicitWidth: isVertical ? Tokens.padding.extraSmall : 0
-    implicitHeight: isVertical ? 0 : Tokens.padding.extraSmall
-
-    contentItem: StyledRect {
-        anchors.left: isVertical ? parent.left : undefined
-        anchors.right: isVertical ? parent.right : undefined
-        anchors.top: isVertical ? undefined : parent.top
-        anchors.bottom: isVertical ? undefined : parent.bottom
-        
-        opacity: {
-            if (root.size === 1)
-                return 0;
-            if (fullMouse.pressed)
-                return 1;
-            if (mouse.containsMouse)
-                return 0.8;
-            if (root.policy === ScrollBar.AlwaysOn || root.shouldBeActive)
-                return 0.6;
-            return 0;
-        }
-        radius: Tokens.rounding.full
-        color: Colours.palette.m3secondary
-
-        MouseArea {
-            id: mouse
-
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            hoverEnabled: true
-            acceptedButtons: Qt.NoButton
-        }
-
-        Behavior on opacity {
-            Anim {
-                type: Anim.DefaultEffects
-            }
-        }
-    }
 
     Connections {
+        target: root.flickable
+
         function onContentYChanged() { if (root.isVertical) updatePos(); }
+
         function onContentXChanged() { if (!root.isVertical) updatePos(); }
 
         function updatePos() {
@@ -105,19 +108,17 @@ ScrollBar {
                 root._updatingFromFlickable = false;
             }
         }
-
-        target: root.flickable
     }
 
     Connections {
+        target: root.flickable
+
         function onMovingChanged(): void {
             if (root.flickable.moving)
                 root.shouldBeActive = true;
             else
                 hideDelay.restart();
         }
-
-        target: root.flickable
     }
 
     Timer {
@@ -129,6 +130,28 @@ ScrollBar {
 
     CustomMouseArea {
         id: fullMouse
+
+        anchors.fill: parent
+        preventStealing: true
+
+        onPressed: event => {
+            root.animating = true;
+            root._updatingFromUser = true;
+            const evPos = root.isVertical ? event.y : event.x;
+            const rLen = root.isVertical ? root.height : root.width;
+            const newPos = Math.max(0, Math.min(1 - root.size, evPos / rLen - root.size / 2));
+            root.nonAnimPosition = newPos;
+            updateFlickable(newPos);
+        }
+
+        onPositionChanged: event => {
+            root._updatingFromUser = true;
+            const evPos = root.isVertical ? event.y : event.x;
+            const rLen = root.isVertical ? root.height : root.width;
+            const newPos = Math.max(0, Math.min(1 - root.size, evPos / rLen - root.size / 2));
+            root.nonAnimPosition = newPos;
+            updateFlickable(newPos);
+        }
 
         function onWheel(event: WheelEvent): void {
             root.animating = true;
@@ -158,28 +181,6 @@ ScrollBar {
                         root.flickable.contentX = finalPos;
                 }
             }
-        }
-
-        anchors.fill: parent
-        preventStealing: true
-
-        onPressed: event => {
-            root.animating = true;
-            root._updatingFromUser = true;
-            const evPos = root.isVertical ? event.y : event.x;
-            const rLen = root.isVertical ? root.height : root.width;
-            const newPos = Math.max(0, Math.min(1 - root.size, evPos / rLen - root.size / 2));
-            root.nonAnimPosition = newPos;
-            updateFlickable(newPos);
-        }
-
-        onPositionChanged: event => {
-            root._updatingFromUser = true;
-            const evPos = root.isVertical ? event.y : event.x;
-            const rLen = root.isVertical ? root.height : root.width;
-            const newPos = Math.max(0, Math.min(1 - root.size, evPos / rLen - root.size / 2));
-            root.nonAnimPosition = newPos;
-            updateFlickable(newPos);
         }
     }
 

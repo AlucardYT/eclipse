@@ -44,6 +44,8 @@ TextField {
         radius: Tokens.rounding.large
 
         Connections {
+            target: root
+
             function onCursorPositionChanged(): void {
                 if (root.activeFocus && root.cursorVisible) {
                     cursor.opacity = 1;
@@ -51,8 +53,6 @@ TextField {
                     enableBlink.restart();
                 }
             }
-
-            target: root
         }
 
         Timer {

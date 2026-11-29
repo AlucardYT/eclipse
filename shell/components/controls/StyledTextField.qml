@@ -45,19 +45,6 @@ TextFieldBase {
     topPadding: verticalPadding + filledOffset
     bottomPadding: verticalPadding + supportingTextOffset - filledOffset
 
-    onPressed: {
-        if (!stateLayer.disabled)
-            stateLayer.press(stateLayer.mouseX, stateLayer.mouseY);
-    }
-    onTextEdited: {
-        if (isError)
-            isError = false;
-    }
-    onEditingFinished: {
-        if (!valid)
-            isError = true;
-    }
-
     background: Loader {
         anchors.fill: parent
         anchors.bottomMargin: root.supportingTextOffset
@@ -76,6 +63,19 @@ TextFieldBase {
             manualPressOverride: tapHandler.pressed
             onClicked: root.focus = true
         }
+    }
+
+    onPressed: {
+        if (!stateLayer.disabled)
+            stateLayer.press(stateLayer.mouseX, stateLayer.mouseY);
+    }
+    onTextEdited: {
+        if (isError)
+            isError = false;
+    }
+    onEditingFinished: {
+        if (!valid)
+            isError = true;
     }
 
     Item {

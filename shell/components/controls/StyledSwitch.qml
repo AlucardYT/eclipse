@@ -16,10 +16,6 @@ Switch {
     implicitWidth: implicitIndicatorWidth
     implicitHeight: implicitIndicatorHeight
 
-    onToggled: {
-        Audio.playEffectTick();
-    }
-
     indicator: StyledRect {
         radius: Tokens.rounding.full
         color: {
@@ -161,6 +157,10 @@ Switch {
                 }
             }
         }
+    }
+
+    onToggled: {
+        Audio.playEffectTick();
     }
 
     MouseArea {

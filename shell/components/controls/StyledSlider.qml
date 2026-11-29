@@ -28,8 +28,6 @@ Slider {
     signal interaction(v: real)
     signal released(v: real)
 
-    Component.onCompleted: filledWidth = Qt.binding(() => (width - handle.implicitWidth - handle.anchors.leftMargin) * pos)
-
     implicitWidth: 200
     implicitHeight: 12
 
@@ -143,6 +141,8 @@ Slider {
             }
         }
     }
+
+    Component.onCompleted: filledWidth = Qt.binding(() => (width - handle.implicitWidth - handle.anchors.leftMargin) * pos)
 
     Binding {
         id: posBinding

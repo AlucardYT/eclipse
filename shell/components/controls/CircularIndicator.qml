@@ -34,23 +34,6 @@ BusyIndicator {
     implicitWidth: implicitSize
     implicitHeight: implicitSize
 
-    Component.onCompleted: {
-        if (running) {
-            running = false;
-            running = true;
-        }
-    }
-
-    onRunningChanged: {
-        if (running) {
-            manager.completeEndProgress = 0;
-            animState = CircularIndicator.Running;
-        } else {
-            if (animState == CircularIndicator.Running)
-                animState = CircularIndicator.Completing;
-        }
-    }
-
     states: State {
         name: "stopped"
         when: !root.running
@@ -79,6 +62,23 @@ BusyIndicator {
         startAngle: manager.startFraction * 360
         value: manager.endFraction - manager.startFraction
         hasEndIndicator: false
+    }
+
+    Component.onCompleted: {
+        if (running) {
+            running = false;
+            running = true;
+        }
+    }
+
+    onRunningChanged: {
+        if (running) {
+            manager.completeEndProgress = 0;
+            animState = CircularIndicator.Running;
+        } else {
+            if (animState == CircularIndicator.Running)
+                animState = CircularIndicator.Completing;
+        }
     }
 
     CircularIndicatorManager {

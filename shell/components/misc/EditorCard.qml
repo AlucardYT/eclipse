@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Effects
-import Eclipse.Config
 import qs.components
 import qs.components.effects
 import qs.services

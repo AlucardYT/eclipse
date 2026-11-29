@@ -91,11 +91,11 @@ StyledRect {
                                 anchors.fill: parent
                                 active: folder.index < root.dialog.cwd.length - 1
                                 sourceComponent: StateLayer {
+                                    radius: Tokens.rounding.medium
+
                                     onClicked: {
                                         root.dialog.cwd = root.dialog.cwd.slice(0, folder.index + 1);
                                     }
-
-                                    radius: Tokens.rounding.medium
                                 }
                             }
 

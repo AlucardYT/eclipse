@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Eclipse.Config
-import Eclipse.I18n
 import Eclipse.Models
 import qs.components
 import qs.components.controls
@@ -87,17 +86,6 @@ Item {
         clip: true
         focus: true
         currentIndex: -1
-        Keys.onEscapePressed: currentIndex = -1
-
-        Keys.onReturnPressed: {
-            if (root.dialog.selectionValid)
-                root.dialog.accepted((currentItem as FileEntry).modelData.path);
-        }
-        Keys.onEnterPressed: {
-            if (root.dialog.selectionValid)
-                root.dialog.accepted((currentItem as FileEntry).modelData.path);
-        }
-
         StyledScrollBar.vertical: StyledScrollBar {
             flickable: view
         }
@@ -144,6 +132,17 @@ Item {
             Anim {
                 properties: "x,y"
             }
+        }
+
+        Keys.onEscapePressed: currentIndex = -1
+
+        Keys.onReturnPressed: {
+            if (root.dialog.selectionValid)
+                root.dialog.accepted((currentItem as FileEntry).modelData.path);
+        }
+        Keys.onEnterPressed: {
+            if (root.dialog.selectionValid)
+                root.dialog.accepted((currentItem as FileEntry).modelData.path);
         }
     }
 

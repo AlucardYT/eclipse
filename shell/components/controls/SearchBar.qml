@@ -15,11 +15,6 @@ TextFieldBase {
     topPadding: Tokens.padding.large
     bottomPadding: Tokens.padding.large
 
-    onPressed: {
-        if (!stateLayer.disabled)
-            stateLayer.press(stateLayer.mouseX, stateLayer.mouseY);
-    }
-
     background: StyledRect {
         id: bg
 
@@ -35,6 +30,11 @@ TextFieldBase {
             manualPressOverride: tapHandler.pressed
             onClicked: root.focus = true
         }
+    }
+
+    onPressed: {
+        if (!stateLayer.disabled)
+            stateLayer.press(stateLayer.mouseX, stateLayer.mouseY);
     }
 
     StyledText {
@@ -82,9 +82,9 @@ TextFieldBase {
         radiusMorph: false
         enabled: root.text
         stateLayer.hoverEnabled: enabled
-        onClicked: root.clear()
-
         opacity: root.text ? 1 : 0
+
+        onClicked: root.clear()
 
         Behavior on opacity {
             Anim {

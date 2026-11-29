@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.services
 import qs.i18n
@@ -82,12 +81,12 @@ Item {
             anchors.bottomMargin: Tokens.padding.medium - Tokens.padding.extraSmall
 
             Connections {
+                target: root
+
                 function onCurrentItemChanged(): void {
                     if (root.currentItem)
                         content.text = Tr.trCtx('"%1" selected', "selected file").arg(root.currentItem.modelData.name);
                 }
-
-                target: root
             }
         }
     }

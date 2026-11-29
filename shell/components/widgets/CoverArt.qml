@@ -16,7 +16,6 @@ Item {
     readonly property alias shape: shape
     property bool rotate: true
 
-    property bool hadPrevious
     property color fallbackColour: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
 
     layer.enabled: true

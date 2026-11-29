@@ -9,7 +9,6 @@ import qs.components
 import qs.components.controls
 import qs.components.effects
 import qs.services
-import qs.modules.drawers
 
 MouseArea {
     id: root
@@ -39,7 +38,7 @@ MouseArea {
     parent: {
         let node = root.attachTo;
         let interactionsNode = null;
-        
+
         while (node && node.parent) {
             if (node.utilitiesShortcutActive !== undefined) {
                 interactionsNode = node;
@@ -58,10 +57,10 @@ MouseArea {
     enabled: expanded
     hoverEnabled: expanded
     cursorShape: expanded ? Qt.ArrowCursor : undefined
-    onClicked: expanded = false
-
     opacity: expanded ? 1 : 0
     visible: opacity > 0
+
+    onClicked: expanded = false
 
     Behavior on opacity {
         Anim {

@@ -11,22 +11,6 @@ DoubleSpinBox {
     property int repeatDecay: 50
     property int cLayer: 1
 
-    function increase(): void {
-        let newValue = Math.min(to, value + stepSize);
-        const decimals = stepSize < 1 ? Math.max(1, Math.ceil(-Math.log10(stepSize))) : 0;
-        newValue = Math.round(newValue * Math.pow(10, decimals)) / Math.pow(10, decimals);
-        value = newValue;
-        valueModified();
-    }
-
-    function decrease(): void {
-        let newValue = Math.max(from, value - stepSize);
-        const decimals = stepSize < 1 ? Math.max(1, Math.ceil(-Math.log10(stepSize))) : 0;
-        newValue = Math.round(newValue * Math.pow(10, decimals)) / Math.pow(10, decimals);
-        value = newValue;
-        valueModified();
-    }
-
     editable: true
     decimals: stepSize < 1 ? Math.max(1, Math.ceil(-Math.log10(stepSize))) : 0
     spacing: Tokens.spacing.small
@@ -126,18 +110,34 @@ DoubleSpinBox {
         }
     }
 
+    function increase(): void {
+        let newValue = Math.min(to, value + stepSize);
+        const decimals = stepSize < 1 ? Math.max(1, Math.ceil(-Math.log10(stepSize))) : 0;
+        newValue = Math.round(newValue * Math.pow(10, decimals)) / Math.pow(10, decimals);
+        value = newValue;
+        valueModified();
+    }
+
+    function decrease(): void {
+        let newValue = Math.max(from, value - stepSize);
+        const decimals = stepSize < 1 ? Math.max(1, Math.ceil(-Math.log10(stepSize))) : 0;
+        newValue = Math.round(newValue * Math.pow(10, decimals)) / Math.pow(10, decimals);
+        value = newValue;
+        valueModified();
+    }
+
     Timer {
         id: timer
 
         running: upButton.pressed || downButton.pressed
+        interval: root.repeatRate
+        repeat: true
+        triggeredOnStart: true
+
         onRunningChanged: {
             if (!running)
                 interval = root.repeatRate;
         }
-
-        interval: root.repeatRate
-        repeat: true
-        triggeredOnStart: true
         onTriggered: {
             if (upButton.pressed)
                 root.increase();

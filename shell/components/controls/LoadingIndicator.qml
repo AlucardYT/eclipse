@@ -22,7 +22,6 @@ MaterialShape {
     readonly property bool animating: animated && visible
     property int morphAnimRotation: 60
     property real morphScale: 0.14
-    property alias rotateAnimDuration: rotateAnim.duration
 
     property real stiffness: 180
     property real dampingRatio: 0.6
@@ -41,6 +40,10 @@ MaterialShape {
     }
     property bool springSettled: true
 
+    implicitSize: 38
+    color: Colours.palette.m3primary
+    toShape: shapes[0]
+
     function spring(t: real): var {
         const wn = Math.sqrt(stiffness);
         const za = dampingRatio * wn;
@@ -52,10 +55,6 @@ MaterialShape {
 
         return [pos, vel];
     }
-
-    implicitSize: 38
-    color: Colours.palette.m3primary
-    toShape: shapes[0]
 
     ElapsedTimer {
         id: timer
@@ -101,8 +100,6 @@ MaterialShape {
     }
 
     RotationAnimation on cRotation {
-        id: rotateAnim
-
         running: root.animating
         from: 0
         to: 360
