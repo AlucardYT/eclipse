@@ -50,14 +50,14 @@ Surface {
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
         preventStealing: true
 
+        drag.target: parent
+        drag.axis: Drag.XAxis
+
         onEntered: root.modelData?.timer.stop()
         onExited: {
             if (!pressed)
                 root.modelData?.timer.start();
         }
-
-        drag.target: parent
-        drag.axis: Drag.XAxis
 
         onPressed: event => {
             root.modelData?.timer.stop();
@@ -204,8 +204,6 @@ Surface {
                     strokeColor: Colours.palette.m3primary
 
                     PathAngleArc {
-                        id: progressArc
-
                         radiusX: progressIndicator.width / 2 - root.Tokens.padding.extraSmall / 2
                         centerX: progressIndicator.width / 2
                         radiusY: progressIndicator.height / 2 - root.Tokens.padding.extraSmall / 2
@@ -435,6 +433,8 @@ Surface {
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 height: text ? implicitHeight : 0
 
+                opacity: root.expanded ? 1 : 0
+
                 onLinkActivated: link => {
                     if (!root.expanded)
                         return;
@@ -442,8 +442,6 @@ Surface {
                     Qt.openUrlExternally(link);
                     if (root.modelData) root.modelData.popup = false;
                 }
-
-                opacity: root.expanded ? 1 : 0
 
                 Behavior on opacity {
                     Anim {
@@ -492,8 +490,6 @@ Surface {
                         inactiveColour: root.modelData?.urgency === NotificationUrgency.Critical ? Colours.palette.m3secondary : Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
                         inactiveOnColour: root.modelData?.urgency === NotificationUrgency.Critical ? Colours.palette.m3onSecondary : Colours.palette.m3onSurfaceVariant
                         text: modelData.text
-                        onClicked: modelData.invoke()
-
                         label.horizontalAlignment: Text.AlignHCenter
                         label.anchors.left: left
                         label.anchors.right: right
@@ -501,6 +497,8 @@ Surface {
                         label.anchors.centerIn: undefined
                         label.anchors.margins: Tokens.padding.medium
                         label.elide: Text.ElideRight
+
+                        onClicked: modelData.invoke()
                     }
                 }
 
@@ -512,11 +510,12 @@ Surface {
                     inactiveOnColour: root.modelData?.urgency === NotificationUrgency.Critical ? Colours.palette.m3onSecondary : Colours.palette.m3onSurfaceVariant
                     icon: copyTimer.running ? "inventory" : "content_copy"
                     padding: Tokens.padding.extraSmall
+                    label.animate: true
+
                     onClicked: {
                         Quickshell.clipboardText = root.modelData?.body ?? "";
                         copyTimer.restart();
                     }
-                    label.animate: true
 
                     Timer {
                         id: copyTimer

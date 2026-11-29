@@ -149,13 +149,13 @@ Item {
         readonly property alias nonAnimHeight: notif.nonAnimHeight
         property int idx
 
+        implicitWidth: notif.implicitWidth
+        implicitHeight: notif.implicitHeight + (idx === 0 ? 0 : Tokens.spacing.medium)
+
         onIndexChanged: {
             if (index !== -1)
                 idx = index;
         }
-
-        implicitWidth: notif.implicitWidth
-        implicitHeight: notif.implicitHeight + (idx === 0 ? 0 : Tokens.spacing.medium)
 
         ListView.onRemove: removeAnim.start()
 
