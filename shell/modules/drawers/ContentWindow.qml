@@ -76,7 +76,7 @@ StyledWindow {
     WlrLayershell.layer: (fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (hasSpecialWorkspace && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top
     WlrLayershell.keyboardFocus: EmojiKb.searchFocus && panels.emojiKb.shouldBeActive ? WlrKeyboardFocus.Exclusive : panels.cheatsheet.shouldBeActive || screenState.launcher || screenState.session || screenState.dashboard || screenState.sidebar || screenState.assistant || panels.popouts.hasCurrent ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-    mask: hasFullscreen || cartaoEditor.encolhido ? emptyRegion : regions
+    mask: hasFullscreen || cartaoEditor.shrunk ? emptyRegion : regions
 
     anchors.top: true
     anchors.bottom: true

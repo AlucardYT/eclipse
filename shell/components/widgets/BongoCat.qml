@@ -12,27 +12,27 @@ Item {
     property color cor: Colours.palette.m3primary
 
     readonly property bool tocando: visible && (Players.active?.isPlaying ?? false)
-    readonly property int quadros: gif.frameCount
-    readonly property bool porBatida: quadros === 2 || quadros === 3
+    readonly property int frames: gif.frameCount
+    readonly property bool perBeat: frames === 2 || frames === 3
     readonly property real bpm: Audio.beatTracker.bpm > 0 ? Audio.beatTracker.bpm : 120 // qmllint disable unresolved-type
-    readonly property real intervalo: 60000 / Math.min(Math.max(bpm, 50), 220)
-    property bool ladoEsquerdo: true
+    readonly property real period: 60000 / Math.min(Math.max(bpm, 50), 220)
+    property bool leftSide: true
 
-    function bater(): void {
-        if (quadros === 3) {
-            gif.currentFrame = ladoEsquerdo ? 1 : 2;
-            ladoEsquerdo = !ladoEsquerdo;
-            soltar.interval = Math.max(70, Math.min(140, intervalo * 0.4));
-            soltar.restart();
+    function hit(): void {
+        if (frames === 3) {
+            gif.currentFrame = leftSide ? 1 : 2;
+            leftSide = !leftSide;
+            drop.interval = Math.max(70, Math.min(140, period * 0.4));
+            drop.restart();
         } else {
             gif.currentFrame = gif.currentFrame === 0 ? 1 : 0;
         }
-        pulo.restart();
+        hop.restart();
     }
 
     onTocandoChanged: {
-        if (!tocando && quadros === 3) {
-            soltar.stop();
+        if (!tocando && frames === 3) {
+            drop.stop();
             gif.currentFrame = 0;
         }
     }
@@ -55,11 +55,11 @@ Item {
         fillMode: AnimatedImage.PreserveAspectFit
         smooth: true
         mipmap: true
-        playing: root.tocando && root.quadros > 3
+        playing: root.tocando && root.frames > 3
         speed: root.bpm / Config.general.mediaGifSpeedAdjustment
 
         onStatusChanged: {
-            if (status === AnimatedImage.Ready && root.porBatida)
+            if (status === AnimatedImage.Ready && root.perBeat)
                 currentFrame = 0;
         }
     }
@@ -70,21 +70,21 @@ Item {
 
     Connections {
         target: Audio.beatTracker
-        enabled: root.tocando && root.porBatida
+        enabled: root.tocando && root.perBeat
 
         function onBeat(bpm: real): void {
-            root.bater();
+            root.hit();
         }
     }
 
     Timer {
-        id: soltar
+        id: drop
 
         onTriggered: gif.currentFrame = 0
     }
 
     SequentialAnimation {
-        id: pulo
+        id: hop
 
         NumberAnimation {
             target: root

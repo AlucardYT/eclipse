@@ -62,7 +62,7 @@ ColumnLayout {
         Widgets.adicionar(tipo.id, painel.monitor, 0.5 - w / 2 / W + n * 0.02, 0.45 - h / 2 / H + n * 0.02);
     }
 
-    function soltar(tipo: var, px: real, py: real): void {
+    function drop(tipo: var, px: real, py: real): void {
         const W = painel.screenWidth, H = painel.screenHeight;
         const f = Editor.toCard(painel.monitor, W, H, px, py);
         Widgets.adicionar(tipo.id, painel.monitor, f.x - naturalSize.width / 2 / W, f.y - naturalSize.height / 2 / H);
@@ -432,7 +432,7 @@ ColumnLayout {
                         root.dragged = null;
                         root.dragSourceItem = null;
                         if (!cancel)
-                            root.soltar(tipo, p.x, p.y);
+                            root.drop(tipo, p.x, p.y);
                     }
                 }
                 onCentroidChanged: {

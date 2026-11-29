@@ -94,7 +94,7 @@ Variants {
             id: card
 
             tela: janela.modelData.name
-            ocultarNoBloqueio: false
+            hideOnLock: false
 
             TapHandler {
                 enabled: !janela.editando

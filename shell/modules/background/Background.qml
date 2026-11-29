@@ -42,8 +42,8 @@ Variants {
 
         EditorCard {
             tela: win.modelData.name
-            pintarFundo: true
-            imagemFundo: Wallpapers.actualCurrent ? `file://${Wallpapers.getThumbnailPath(Wallpapers.actualCurrent)}` : ""
+            paintBg: true
+            bgImage: Wallpapers.actualCurrent ? `file://${Wallpapers.getThumbnailPath(Wallpapers.actualCurrent)}` : ""
 
             Item {
                 id: behindClock

@@ -9,21 +9,21 @@ Item {
     id: root
 
     required property string tela
-    property bool pintarFundo: false
-    property string imagemFundo: ""
-    property bool ocultarNoBloqueio: true
-    readonly property bool oculto: ocultarNoBloqueio && Editor.noBloqueio && Editor.monitor === tela
+    property bool paintBg: false
+    property string bgImage: ""
+    property bool hideOnLock: true
+    readonly property bool oculto: hideOnLock && Editor.noBloqueio && Editor.monitor === tela
     default property alias content: dentro.data
     readonly property alias dentro: dentro
-    readonly property alias area: corte
+    readonly property alias area: cutoff
     readonly property var g: Editor.geometry(tela, width, height)
-    readonly property bool encolhido: g.p > 0
+    readonly property bool shrunk: g.p > 0
 
     anchors.fill: parent
 
     Loader {
         anchors.fill: parent
-        active: root.pintarFundo && root.encolhido
+        active: root.paintBg && root.shrunk
         opacity: root.g.p
 
         sourceComponent: Item {
@@ -36,7 +36,7 @@ Item {
                 id: fundo
 
                 anchors.fill: parent
-                source: root.imagemFundo
+                source: root.bgImage
                 fillMode: Image.PreserveAspectCrop
                 sourceSize.width: 960
                 asynchronous: true
@@ -60,10 +60,10 @@ Item {
             }
 
             Elevation {
-                x: corte.x
-                y: corte.y
-                width: corte.width
-                height: corte.height
+                x: cutoff.x
+                y: cutoff.y
+                width: cutoff.width
+                height: cutoff.height
                 radius: Editor.radiusValue
                 level: 5
             }
@@ -71,13 +71,13 @@ Item {
     }
 
     Item {
-        id: corte
+        id: cutoff
 
         x: root.g.x
         y: root.g.y
         width: root.width * root.g.s
         height: root.height * root.g.s
-        layer.enabled: root.encolhido
+        layer.enabled: root.shrunk
         layer.effect: Mask {
             maskSource: mascara
         }
@@ -103,12 +103,12 @@ Item {
     Item {
         id: mascara
 
-        x: corte.x
-        y: corte.y
-        width: corte.width
-        height: corte.height
+        x: cutoff.x
+        y: cutoff.y
+        width: cutoff.width
+        height: cutoff.height
         visible: false
-        layer.enabled: root.encolhido
+        layer.enabled: root.shrunk
 
         Rectangle {
             anchors.fill: parent
