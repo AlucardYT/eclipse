@@ -16,7 +16,7 @@ Variants {
         id: janela
 
         required property ShellScreen modelData
-        readonly property bool minha: Editor.monitor === modelData.name
+        readonly property bool own: Editor.monitor === modelData.name
         readonly property var g: Editor.geometry(modelData.name, width, height)
         readonly property real cardWidth: width * g.s
         readonly property real cardHeight: height * g.s
@@ -25,7 +25,7 @@ Variants {
         readonly property real pHints: Math.max(0, Math.min(1, (Editor.openProgress - 0.45) / 0.55))
 
         screen: modelData
-        visible: minha && Editor.shown
+        visible: own && Editor.shown
         color: "transparent"
         anchors.top: true
         anchors.bottom: true
@@ -34,7 +34,7 @@ Variants {
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "eclipse-editor"
-        WlrLayershell.keyboardFocus: Editor.ativo && minha ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: Editor.ativo && own ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         mask: Region {
             regions: [toolsReg, panelReg, hintsReg]
@@ -59,7 +59,7 @@ Variants {
         }
 
         Item {
-            id: raiz
+            id: rootDir
 
             anchors.fill: parent
             focus: true
@@ -195,7 +195,7 @@ Variants {
                 card: janela.g
                 screenWidth: janela.width
                 screenHeight: janela.height
-                ghostParent: raiz
+                ghostParent: rootDir
 
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom

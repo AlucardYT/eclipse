@@ -274,10 +274,10 @@ Singleton {
             readonly property Process notif: Process {
                 stdout: StdioCollector {
                     onStreamFinished: {
-                        const acao = text.trim();
-                        if (acao === "abrir")
+                        const act = text.trim();
+                        if (act === "abrir")
                             job.abrir();
-                        else if (acao === "pasta")
+                        else if (act === "pasta")
                             job.openFolder();
                     }
                 }

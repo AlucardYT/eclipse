@@ -20,27 +20,27 @@ Variants {
         id: janela
 
         required property ShellScreen modelData
-        readonly property bool minha: MenuDesktop.monitor === modelData.name
+        readonly property bool own: MenuDesktop.monitor === modelData.name
 
         property string sub: ""
         property real subY: 0
 
-        function fazer(acao: var): void {
+        function doIt(act: var): void {
             MenuDesktop.fechar();
-            acao();
+            act();
         }
 
         function editor(secao: string): void {
-            fazer(() => Editor.abrir(secao, janela.modelData.name));
+            doIt(() => Editor.abrir(secao, janela.modelData.name));
         }
 
-        function abrirSub(nome: string, linha: Item): void {
+        function openSub(nome: string, linha: Item): void {
             sub = nome;
             subY = linha.mapToItem(menu, 0, 0).y;
         }
 
         screen: modelData
-        visible: minha && MenuDesktop.aberto
+        visible: own && MenuDesktop.aberto
         color: "transparent"
         anchors.top: true
         anchors.bottom: true
@@ -54,7 +54,7 @@ Variants {
         onVisibleChanged: sub = ""
 
         Item {
-            id: raiz
+            id: rootDir
 
             anchors.fill: parent
             focus: true
@@ -125,9 +125,9 @@ Variants {
                             const todos = (Wallpapers.list ?? []).filter(w => !Wallpapers.isVideo(w.path) && !w.path.endsWith("project.json"));
                             const atual = todos.find(w => w.path === Wallpapers.actualCurrent);
                             const pasta = atual ? Wallpapers.colorFolderFor(atual) : "";
-                            const outros = todos.filter(w => w !== atual);
-                            outros.sort((a, b) => (Wallpapers.colorFolderFor(b) === pasta) - (Wallpapers.colorFolderFor(a) === pasta));
-                            return [...(atual ? [atual] : []), ...outros].slice(0, 24);
+                            const others = todos.filter(w => w !== atual);
+                            others.sort((a, b) => (Wallpapers.colorFolderFor(b) === pasta) - (Wallpapers.colorFolderFor(a) === pasta));
+                            return [...(atual ? [atual] : []), ...others].slice(0, 24);
                         }
 
                         WheelHandler {
@@ -183,7 +183,7 @@ Variants {
 
                         principal: true
 
-                        menuJanela: janela
+                        windowMenu: janela
                         icone: "palette"
                         texto: Tr.tr("Colors and themes")
                         submenu: "cores"
@@ -193,7 +193,7 @@ Variants {
 
                         principal: true
 
-                        menuJanela: janela
+                        windowMenu: janela
                         icone: "style"
                         texto: Tr.tr("Presets")
                         submenu: "presets"
@@ -203,7 +203,7 @@ Variants {
 
                         principal: true
 
-                        menuJanela: janela
+                        windowMenu: janela
                         icone: "edit"
                         texto: Tr.tr("Edit layout")
                         onClicado: janela.editor("widgets")
@@ -213,7 +213,7 @@ Variants {
 
                         principal: true
 
-                        menuJanela: janela
+                        windowMenu: janela
                         icone: "add"
                         texto: Tr.tr("Open")
                         submenu: "abrir"
@@ -223,20 +223,20 @@ Variants {
 
                         principal: true
 
-                        menuJanela: janela
+                        windowMenu: janela
                         icone: "shuffle"
                         texto: Tr.tr("Random wallpaper")
-                        onClicado: janela.fazer(() => Wallpapers.setRandom())
+                        onClicado: janela.doIt(() => Wallpapers.setRandom())
                     }
 
                     MenuRow {
 
                         principal: true
 
-                        menuJanela: janela
+                        windowMenu: janela
                         icone: "settings"
                         texto: Tr.tr("Settings")
-                        onClicado: janela.fazer(() => Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "nexus", "open"]))
+                        onClicado: janela.doIt(() => Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "nexus", "open"]))
                     }
                 }
             }
@@ -251,10 +251,10 @@ Variants {
             StyledRect {
                 id: submenu
 
-                readonly property bool cabeDireita: menu.x + menu.width + width + 8 < janela.width
+                readonly property bool fitsRight: menu.x + menu.width + width + 8 < janela.width
 
                 visible: janela.sub !== "" && janela.visible
-                x: cabeDireita ? menu.x + menu.width + 6 : menu.x - width - 6
+                x: fitsRight ? menu.x + menu.width + 6 : menu.x - width - 6
                 y: Math.max(12, Math.min(menu.y + janela.subY - Tokens.padding.small, janela.height - height - 12))
                 implicitWidth: 260
                 implicitHeight: colSub.implicitHeight + Tokens.padding.small * 2
@@ -277,11 +277,11 @@ Variants {
                     spacing: 2
 
                     MenuRow {
-                        menuJanela: janela
+                        windowMenu: janela
                         visible: janela.sub === "cores"
                         icone: Colours.currentLight ? "dark_mode" : "light_mode"
                         texto: Colours.currentLight ? Tr.tr("Dark mode") : Tr.tr("Light mode")
-                        onClicado: janela.fazer(() => Quickshell.execDetached(["eclipse", "scheme", "set", "-m", Colours.currentLight ? "dark" : "light"]))
+                        onClicado: janela.doIt(() => Quickshell.execDetached(["eclipse", "scheme", "set", "-m", Colours.currentLight ? "dark" : "light"]))
                     }
 
                     GridLayout {
@@ -295,18 +295,18 @@ Variants {
                         Dot {
                             cores: [Colours.palette.m3primary, Colours.palette.m3tertiary]
                             chosen: Colours.scheme === "dynamic"
-                            onClicado: janela.fazer(() => Quickshell.execDetached(["eclipse", "scheme", "set", "-n", "dynamic"]))
+                            onClicado: janela.doIt(() => Quickshell.execDetached(["eclipse", "scheme", "set", "-n", "dynamic"]))
                         }
 
                         Repeater {
                             model: {
                                 if (janela.sub !== "cores")
                                     return [];
-                                const porNome = {};
+                                const byName = {};
                                 for (const s of Schemes.list)
-                                    if (s.name !== "dynamic" && !porNome[s.name])
-                                        porNome[s.name] = s;
-                                return Object.values(porNome).slice(0, 14);
+                                    if (s.name !== "dynamic" && !byName[s.name])
+                                        byName[s.name] = s;
+                                return Object.values(byName).slice(0, 14);
                             }
 
                             Dot {
@@ -314,14 +314,14 @@ Variants {
 
                                 cores: [`#${modelData.colours?.primary ?? "888"}`, `#${modelData.colours?.tertiary ?? "666"}`]
                                 chosen: Colours.scheme === modelData.name
-                                onClicado: janela.fazer(() => Quickshell.execDetached(["eclipse", "scheme", "set", "-n", modelData.name, "-f", modelData.flavour]))
+                                onClicado: janela.doIt(() => Quickshell.execDetached(["eclipse", "scheme", "set", "-n", modelData.name, "-f", modelData.flavour]))
                             }
                         }
                     }
 
                     MenuRow {
 
-                        menuJanela: janela
+                        windowMenu: janela
                         visible: janela.sub === "cores"
                         icone: "tune"
                         texto: Tr.tr("More in editor")
@@ -333,18 +333,18 @@ Variants {
 
                         MenuRow {
 
-                            menuJanela: janela
+                            windowMenu: janela
                             required property var modelData
 
                             icone: Presets.atual === modelData.id ? "check" : "style"
                             texto: modelData.nome
-                            onClicado: janela.fazer(() => Presets.aplicar(modelData.id, true))
+                            onClicado: janela.doIt(() => Presets.aplicar(modelData.id, true))
                         }
                     }
 
                     MenuRow {
 
-                        menuJanela: janela
+                        windowMenu: janela
                         visible: janela.sub === "presets"
                         icone: "add"
                         texto: Tr.tr("Save current look")
@@ -352,20 +352,20 @@ Variants {
                     }
 
                     MenuRow {
-                        menuJanela: janela
+                        windowMenu: janela
                         visible: janela.sub === "abrir"
                         icone: "terminal"
                         texto: Tr.tr("Terminal")
-                        onClicado: janela.fazer(() => Quickshell.execDetached([...GlobalConfig.general.apps.terminal]))
+                        onClicado: janela.doIt(() => Quickshell.execDetached([...GlobalConfig.general.apps.terminal]))
                     }
 
                     MenuRow {
 
-                        menuJanela: janela
+                        windowMenu: janela
                         visible: janela.sub === "abrir"
                         icone: "folder"
                         texto: Tr.tr("Files")
-                        onClicado: janela.fazer(() => Quickshell.execDetached([...GlobalConfig.general.apps.explorer]))
+                        onClicado: janela.doIt(() => Quickshell.execDetached([...GlobalConfig.general.apps.explorer]))
                     }
 
                     Repeater {
@@ -373,19 +373,19 @@ Variants {
 
                         MenuRow {
 
-                            menuJanela: janela
+                            windowMenu: janela
                             required property string modelData
                             readonly property var entrada: DesktopEntries.heuristicLookup(modelData)
 
                             imagem: Quickshell.iconPath(entrada?.icon ?? "", "application-x-executable")
                             texto: entrada?.name ?? modelData
-                            onClicado: janela.fazer(() => entrada?.execute())
+                            onClicado: janela.doIt(() => entrada?.execute())
                         }
                     }
 
                     MenuRow {
 
-                        menuJanela: janela
+                        windowMenu: janela
                         visible: janela.sub === "abrir"
                         icone: "widgets"
                         texto: Tr.tr("Widget")
@@ -406,19 +406,19 @@ Variants {
 
         signal clicado
 
-        property var menuJanela: null
+        property var windowMenu: null
         property bool principal: false
-        readonly property var janelaMenu: menuJanela
+        readonly property var menuWindow: windowMenu
 
         Layout.fillWidth: true
         implicitHeight: 52
         radius: Tokens.rounding.large
-        color: submenu && janelaMenu?.sub === submenu ? Colours.palette.m3surfaceContainerHigh : "transparent"
+        color: submenu && menuWindow?.sub === submenu ? Colours.palette.m3surfaceContainerHigh : "transparent"
 
         StateLayer {
             onClicked: {
                 if (linha.submenu)
-                    linha.janelaMenu?.abrirSub(linha.submenu, linha);
+                    linha.menuWindow?.openSub(linha.submenu, linha);
                 else
                     linha.clicado();
             }
@@ -426,12 +426,12 @@ Variants {
 
         HoverHandler {
             onHoveredChanged: {
-                if (!hovered || !linha.janelaMenu || !linha.principal)
+                if (!hovered || !linha.menuWindow || !linha.principal)
                     return;
                 if (linha.submenu)
-                    linha.janelaMenu.abrirSub(linha.submenu, linha);
+                    linha.menuWindow.openSub(linha.submenu, linha);
                 else
-                    linha.janelaMenu.sub = "";
+                    linha.menuWindow.sub = "";
             }
         }
 
@@ -479,7 +479,7 @@ Variants {
     }
 
     component Dot: Item {
-        id: bola
+        id: ball
 
         property var cores: []
         property bool chosen
@@ -492,8 +492,8 @@ Variants {
         Rectangle {
             anchors.fill: parent
             radius: width / 2
-            color: bola.cores[0] ?? "gray"
-            border.width: bola.chosen ? 3 : 0
+            color: ball.cores[0] ?? "gray"
+            border.width: ball.chosen ? 3 : 0
             border.color: Colours.palette.m3onSurface
 
         }
@@ -507,10 +507,10 @@ Variants {
 
             Rectangle {
                 x: -parent.x
-                width: bola.width
-                height: bola.height
+                width: ball.width
+                height: ball.height
                 radius: width / 2
-                color: bola.cores[1] ?? "gray"
+                color: ball.cores[1] ?? "gray"
             }
         }
 
@@ -518,13 +518,13 @@ Variants {
             anchors.fill: parent
             radius: width / 2
             color: "transparent"
-            border.width: bola.chosen ? 3 : 1
-            border.color: bola.chosen ? Colours.palette.m3onSurface : Colours.palette.m3outlineVariant
+            border.width: ball.chosen ? 3 : 1
+            border.color: ball.chosen ? Colours.palette.m3onSurface : Colours.palette.m3outlineVariant
         }
 
         StateLayer {
             radius: width / 2
-            onClicked: bola.clicado()
+            onClicked: ball.clicado()
         }
     }
 }

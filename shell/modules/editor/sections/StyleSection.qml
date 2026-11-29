@@ -93,18 +93,18 @@ StyledFlickable {
     readonly property string currentVariant: variantes.find(v => v.nome === Colours.variant)?.caption ?? ""
 
     readonly property var themes: {
-        const porNome = {};
+        const byName = {};
         for (const s of Schemes.list) {
             if (s.name === "dynamic")
                 continue;
             const claro = /light|latte|dawn|day/i.test(s.flavour);
-            if (!porNome[s.name] || claro === Colours.currentLight && !porNome[s.name].combina)
-                porNome[s.name] = {
+            if (!byName[s.name] || claro === Colours.currentLight && !byName[s.name].combina)
+                byName[s.name] = {
                     s,
                     combina: claro === Colours.currentLight
                 };
         }
-        return Object.values(porNome).map(v => v.s);
+        return Object.values(byName).map(v => v.s);
     }
 
     function colorsOf(s: var): var {

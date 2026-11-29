@@ -430,7 +430,7 @@ StyledFlickable {
     }
 
     component ToolAction: StyledRect {
-        id: acao
+        id: act
 
         property string icone
         property string texto
@@ -449,8 +449,8 @@ StyledFlickable {
         }
 
         StateLayer {
-            color: acao.erro ? Colours.palette.m3onErrorContainer : Colours.palette.m3onSurface
-            onClicked: acao.clicado()
+            color: act.erro ? Colours.palette.m3onErrorContainer : Colours.palette.m3onSurface
+            onClicked: act.clicado()
         }
 
         ColumnLayout {
@@ -459,15 +459,15 @@ StyledFlickable {
 
             MaterialIcon {
                 Layout.alignment: Qt.AlignHCenter
-                text: acao.icone
-                color: acao.erro ? Colours.palette.m3onErrorContainer : acao.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
-                fill: acao.chosen ? 1 : 0
+                text: act.icone
+                color: act.erro ? Colours.palette.m3onErrorContainer : act.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                fill: act.chosen ? 1 : 0
             }
 
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
-                text: acao.texto
-                color: acao.erro ? Colours.palette.m3onErrorContainer : Colours.palette.m3onSurface
+                text: act.texto
+                color: act.erro ? Colours.palette.m3onErrorContainer : Colours.palette.m3onSurface
                 font: Tokens.font.label.small
             }
         }
