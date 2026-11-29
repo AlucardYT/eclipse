@@ -4,12 +4,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Eclipse.Config
 import qs.components
 import qs.components.containers
-import qs.components.misc
 import qs.services
-import "components"
 
 Scope {
     id: root

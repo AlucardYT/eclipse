@@ -5,7 +5,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import qs.services
-import qs.i18n
 
 Singleton {
     id: root
@@ -14,12 +13,6 @@ Singleton {
     property string searchQuery: ""
     property int selectedCardIndex: 0
     property int selectedWindowIndex: 0
-
-    readonly property list<string> tabNames: [
-        Tr.tr("Workspaces"),
-        Tr.tr("Special"),
-        Tr.tr("All windows")
-    ]
 
     function reset(): void {
         searchQuery = "";
@@ -135,18 +128,5 @@ Singleton {
                 ? `hl.dsp.window.move({ window = "address:0x${addr}", workspace = "${wsId}", follow = false })`
                 : `movetoworkspacesilent ${wsId},address:0x${addr}`);
         }
-    }
-
-    function createNewWorkspace(callback: var): void {
-        const normalWs = Hypr.workspaces.values.filter(ws => ws && !ws.name.startsWith("special:"));
-        let nextId = 1;
-        if (normalWs.length > 0) {
-            const maxId = Math.max(...normalWs.map(w => w.id));
-            nextId = maxId + 1;
-        }
-        Hypr.dispatch(Hypr.usingLua
-            ? `hl.dsp.focus({ workspace = "${nextId}" })`
-            : `workspace ${nextId}`);
-        if (callback) callback();
     }
 }

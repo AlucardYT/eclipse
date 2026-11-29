@@ -41,15 +41,18 @@ Item {
     width: targetW
     height: targetH
 
-    Behavior on x { Anim {} }
-    Behavior on y { Anim {} }
-    Behavior on width { Anim {} }
-    Behavior on height { Anim {} }
-
     Drag.active: dragArea.drag.active
     Drag.source: root.modelData
     Drag.hotSpot.x: width / 2
     Drag.hotSpot.y: height / 2
+
+    Behavior on x { Anim {} }
+
+    Behavior on y { Anim {} }
+
+    Behavior on width { Anim {} }
+
+    Behavior on height { Anim {} }
 
     StyledRect {
         id: bg

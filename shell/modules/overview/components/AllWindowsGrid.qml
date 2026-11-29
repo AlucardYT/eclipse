@@ -18,11 +18,11 @@ Item {
     id: root
 
     required property HyprlandMonitor monitor
-    signal closeRequested
-
     readonly property var toplevels: OverviewState.getAllToplevels("")
     readonly property real cardWidth: 300
     readonly property real cardHeight: 180
+
+    signal closeRequested
 
     Flickable {
         id: flickable

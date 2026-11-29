@@ -6,9 +6,7 @@ import Quickshell.Hyprland
 import Quickshell.Widgets
 import Eclipse.Config
 import qs.components
-import qs.components.controls
 import qs.services
-import qs.utils
 import ".."
 import qs.i18n
 
@@ -129,8 +127,6 @@ Item {
     }
 
     StyledRect {
-        id: cardBody
-
         anchors.top: header.bottom
         anchors.topMargin: Tokens.padding.extraSmall
         anchors.left: parent.left
@@ -164,7 +160,6 @@ Item {
                 anchors.fill: parent
 
                 Image {
-                    id: wallPreview
                     anchors.fill: parent
                     source: Wallpapers.current ? `file://${Wallpapers.current}` : ""
                     fillMode: Image.PreserveAspectCrop

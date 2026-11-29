@@ -12,9 +12,9 @@ Item {
     id: root
 
     required property ShellScreen screen
-    signal closeRequested
-
     readonly property HyprlandMonitor monitor: Hypr.monitorFor(screen)
+
+    signal closeRequested
 
     focus: true
 

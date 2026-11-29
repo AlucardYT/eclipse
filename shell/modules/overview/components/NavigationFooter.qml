@@ -9,6 +9,9 @@ import qs.i18n
 Item {
     id: root
 
+    implicitWidth: parent.width
+    implicitHeight: flow.implicitHeight + Tokens.padding.small * 2
+
     component Hint: Row {
         id: hint
 
@@ -39,9 +42,6 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
         }
     }
-
-    implicitWidth: parent.width
-    implicitHeight: flow.implicitHeight + Tokens.padding.small * 2
 
     Flow {
         id: flow

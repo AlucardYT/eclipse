@@ -1,11 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 import Quickshell.Hyprland
 import Eclipse.Config
 import qs.components
-import qs.components.controls
 import qs.services
 import ".."
 import qs.i18n
@@ -14,12 +12,12 @@ Item {
     id: root
 
     required property HyprlandMonitor monitor
-    signal closeRequested
-
     readonly property var specialWorkspaces: OverviewState.getSpecialWorkspaces()
     readonly property real cardWidth: 420
     readonly property real cardSpacing: Tokens.spacing.large
     readonly property real sidePadding: Math.max(Tokens.padding.large, (root.width - cardWidth) / 2)
+
+    signal closeRequested
 
     implicitWidth: parent.width
     implicitHeight: 360
