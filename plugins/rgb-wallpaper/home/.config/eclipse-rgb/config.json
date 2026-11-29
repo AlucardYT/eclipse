@@ -1,88 +1,88 @@
 {
-  "enabled": false,
-  "mode": "dynamic",
-  "speed": 5,
-  "color": "2C00FF",
-  "effectColor": "wallpaper",
-  "brightness": 71,
-  "saturation": 100,
-  "dualColors": [
-    "FF008B",
-    "FF4000"
-  ],
-  "dualRing": "b",
-  "fanLeds": 16,
-  "fanRing": 4,
-  "argbSize": 120,
-  "pattern": {
-    "ENE DRAM/DRAM": [
-      "2671FF",
-      "2671FF",
-      "2671FF",
-      "2671FF",
-      "2671FF",
-      "7B26FF",
-      "7B26FF",
-      "7B26FF"
+    "enabled": true,
+    "mode": "wave",
+    "speed": 10,
+    "color": "2C00FF",
+    "effectColor": "wallpaper",
+    "brightness": 100,
+    "saturation": 74,
+    "dualColors": [
+        "FF3C9A",
+        "FFFFFF"
     ],
-    "ASUS TUF GAMING A520M-PLUS II/Aura Mainboard": [
-      "7B26FF",
-      "7B26FF",
-      "7B26FF",
-      "7B26FF"
-    ],
-    "ASUS TUF GAMING A520M-PLUS II/Addressable RGB Header 1": [
-      [
-        "2671FF",
-        "267FFF",
-        "267FFF",
-        "267FFF",
-        "FF2651",
-        "FF2651",
-        "FF2651",
-        "FF2651",
-        "FF2651",
-        "FF2651",
-        "267FFF",
-        "267FFF",
-        "267FFF",
-        "2671FF",
-        "267FFF",
-        "2671FF"
-      ]
-    ],
-    "ASUS TUF GAMING A520M-PLUS II/Addressable RGB Header 2": [
-      [
-        "7B26FF",
-        "7B26FF",
-        "7B26FF",
-        "7B26FF",
-        "7B26FF",
-        "7B26FF",
-        "FFC800",
-        "FFC800",
-        "FFC800",
-        "FFC800",
-        "FFC800",
-        "7B26FF",
-        "7B26FF",
-        "7B26FF",
-        "7B26FF",
-        "7B26FF"
-      ]
-    ]
-  },
-  "dualSource": "custom",
-  "dualSwap": false,
-  "dualMap": {
-    "ASUS TUF GAMING A520M-PLUS II/Addressable RGB Header 2": {
-      "a": [
-        6,
-        7,
-        8,
-        9,
-        10
-      ]
+    "dualRing": "b",
+    "fanLeds": 16,
+    "fanRing": 4,
+    "argbSize": 120,
+    "pattern": {
+        "ENE DRAM/DRAM": [
+            "2671FF",
+            "2671FF",
+            "2671FF",
+            "2671FF",
+            "2671FF",
+            "7B26FF",
+            "7B26FF",
+            "7B26FF"
+        ],
+        "ASUS TUF GAMING A520M-PLUS II/Aura Mainboard": [
+            "7B26FF",
+            "7B26FF",
+            "7B26FF",
+            "7B26FF"
+        ],
+        "ASUS TUF GAMING A520M-PLUS II/Addressable RGB Header 1": [
+            [
+                "2671FF",
+                "267FFF",
+                "267FFF",
+                "267FFF",
+                "FF2651",
+                "FF2651",
+                "FF2651",
+                "FF2651",
+                "FF2651",
+                "FF2651",
+                "267FFF",
+                "267FFF",
+                "267FFF",
+                "2671FF",
+                "267FFF",
+                "2671FF"
+            ]
+        ],
+        "ASUS TUF GAMING A520M-PLUS II/Addressable RGB Header 2": [
+            [
+                "7B26FF",
+                "7B26FF",
+                "7B26FF",
+                "7B26FF",
+                "7B26FF",
+                "7B26FF",
+                "FFC800",
+                "FFC800",
+                "FFC800",
+                "FFC800",
+                "FFC800",
+                "7B26FF",
+                "7B26FF",
+                "7B26FF",
+                "7B26FF",
+                "7B26FF"
+            ]
+        ]
+    },
+    "dualSource": "wallpaper",
+    "dualSwap": true,
+    "dualMap": {
+        "ASUS TUF GAMING A520M-PLUS II/Addressable RGB Header 2": {
+            "a": [
+                6,
+                7,
+                8,
+                9,
+                10
+            ]
+        }
     }
-  }
 }

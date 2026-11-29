@@ -28,7 +28,7 @@ import tty
 import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import termpal  # noqa: E402
+import termpal  # noqa: E402  (cores do tema como índices da paleta do terminal)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _cands = [os.path.expanduser(p) for p in ("~/.local/state/caelestia/scheme.json", "~/.local/state/eclipse/scheme.json")]
@@ -36,12 +36,12 @@ _cands = [p for p in _cands if os.path.exists(p)]
 SCHEME = max(_cands, key=os.path.getmtime) if _cands else os.path.expanduser("~/.local/state/eclipse/scheme.json")
 II_COLORS = os.path.expanduser("~/.local/state/quickshell/user/generated/colors.json")
 if not os.path.exists(SCHEME) and os.path.exists(II_COLORS):
-    SCHEME = II_COLORS
+    SCHEME = II_COLORS  # shell ii (end-4): mesmas chaves material, em snake_case
 INFO_CFG = os.path.join(HERE, "planet-info.jsonc")
 RUNDIR = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "planet-fetch")
 PREVIEW = os.path.join(RUNDIR, "preview.json")
 
-W, H = 38, 16
+W, H = 38, 16            # logo em células (cada célula = 2 "pixels" verticais)
 FPS = 15
 GAP = 6
 INFO_MAX, INFO_MIN = 54, 34
@@ -58,6 +58,7 @@ _n = math.sqrt(sum(c * c for c in _L))
 LIGHT = tuple(c / _n for c in _L)
 
 ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+
 
 
 def mix(a, b, t):
@@ -164,6 +165,7 @@ class Palette:
             return False
 
 
+
 def planet_color(P, dx, dy, t):
     if dx * dx + dy * dy > R * R:
         return None
@@ -191,7 +193,7 @@ def ring_color(P, dx, dy):
     if not (RING_IN <= rr <= RING_OUT):
         return None, False
     k = (rr - RING_IN) / (RING_OUT - RING_IN)
-    if 0.55 < k < 0.62:
+    if 0.55 < k < 0.62:  # divisão de Cassini
         return None, False
     stripe = 0.85 + 0.15 * math.sin(k * 22)
     return scale(mix(P.light, P.base, k), stripe), v > 0
@@ -273,6 +275,7 @@ def render_logo(P, t, q=None):
         out.append("\x1b[0m")
         lines.append("".join(out))
     return lines
+
 
 
 def vis_len(s):
@@ -359,7 +362,8 @@ def fetch_info():
         hw.append(("\U000f035b", "mem", f"{gib(used):.1f} / {gib(tot):.1f} GiB", used / tot))
     if "Disk" in r and r["Disk"]:
         dk = r["Disk"][0]["bytes"]
-        tot, used = dk.get("total") or 1, dk.get("used") or 0
+        tot = dk.get("total") or 1
+        used = dk.get("used") or max(0, tot - (dk.get("free") or dk.get("available") or tot))
         hw.append(("\U000f02ca", "disk", f"{gib(used):.0f} / {gib(tot):.0f} GiB", used / tot))
     sections.append(("hardware", hw))
     return sections
@@ -416,6 +420,7 @@ def render_info(P, sections, iw):
     fill = iw - 1 - vis_len(lab)
     lines.append(f"{B}╰─{lab}{'─' * fill}╯{RST}")
     return lines
+
 
 
 def term_size(fd):
@@ -506,7 +511,7 @@ def animate(fd, owner, top, size, P, sections, iw, t0):
             break
         cur = term_size(fd)
         if cur is None or cur[0] < size[0] or cur[1] < size[1]:
-            break
+            break  # terminal encolheu: posições não são mais confiáveis
         if P.changed():
             P.load()
         try:

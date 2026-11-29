@@ -4,5 +4,8 @@
     "regionAction": "save",
     "copyOnSave": true,
     "saveDir": "~/Imagens/Screenshots"
+  },
+  "theme": {
+    "enableDiscord": false
   }
 }

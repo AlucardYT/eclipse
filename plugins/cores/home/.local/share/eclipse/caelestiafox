@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 export LC_ALL=C
 
-state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/eclipse"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/caelestia"
+[ -f "$state_dir/scheme.json" ] || state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/eclipse"
+state_dir=$(readlink -f "$state_dir")
 scheme="$state_dir/scheme.json"
 
 message() {

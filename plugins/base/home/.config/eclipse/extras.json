@@ -7,11 +7,6 @@
         },
         {
             "enabled": true,
-            "id": "vesktop",
-            "name": "Vesktop"
-        },
-        {
-            "enabled": true,
             "id": "io.github.mroz59.Hermes",
             "name": "Hermes"
         },
@@ -56,7 +51,23 @@
     "mediaWavyProgress": true,
     "modernSounds": true,
     "notifSound": true,
+    "parallax": true,
+    "parallaxDirection": "horizontal",
+    "parallaxDuration": 400,
+    "parallaxInvert": false,
+    "parallaxSidebar": true,
+    "parallaxWidgets": false,
+    "parallaxWidgetsFactor": 1.2,
+    "parallaxWorkspaces": 0,
+    "parallaxZoom": 1.03,
     "pluginTailscale": true,
+    "sidebarBanner": "wallpaper",
+    "sidebarBannerBlur": 0.6,
+    "sidebarBannerPath": "",
+    "sidebarCalendar": true,
+    "sidebarControlesPagina": 0,
+    "sidebarControlesRecolhido": false,
+    "sidebarQuick": false,
     "soundGen": {
         "cauda": 0.6,
         "eco": 0.3,
@@ -66,10 +77,10 @@
         "volume": 1
     },
     "soundTheme": "",
-    "wallBeat": true,
+    "utilitiesMes": true,
+    "utilitiesPagina": 1,
+    "wallBeat": false,
     "wallBeatApps": [
-        "Spotify",
-        "Firefox"
     ],
     "wallBeatIntensity": 0.2,
     "wallBeatMode": "ambos",

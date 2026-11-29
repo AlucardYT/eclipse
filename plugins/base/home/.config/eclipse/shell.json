@@ -6,19 +6,24 @@
         "enableOllama": true,
         "enableOpenRouter": false,
         "recentModels": [
-            "anthropic|claude-opus-5-5",
             "anthropic|claude-haiku-5-5",
+            "anthropic|claude-opus-5-5",
             "anthropic|claude-fable-5-1",
             "anthropic|claude-sonnet-5-5"
         ]
     },
     "appearance": {
+        "anim": {
+            "durations": {
+                "scale": 1
+            }
+        },
         "islands": false,
         "pitchBlack": false,
         "transparency": {
-            "base": 0.8,
+            "base": 0.7006740663109757,
             "enabled": true,
-            "layers": 0.49587273848684216
+            "layers": 0.3031407309110846
         }
     },
     "audio": {
@@ -35,28 +40,32 @@
     "background": {
         "desktopClock": {
             "background": {
-                "enabled": true,
-                "opacity": 0.7148129111842105
+                "enabled": false,
+                "opacity": 0
             },
             "enabled": false,
+            "invertColors": false,
             "position": "middle-center",
-            "scale": 0.7835629111842106,
+            "scale": 0.7222945601851851,
             "shadow": {
                 "blur": 0.32691200657894737,
                 "enabled": true,
-                "opacity": 0.2418379934210526
+                "opacity": 1
             }
         },
         "desktopLyrics": {
             "autoHideFullscreen": true,
+            "autoHideTiled": true,
             "background": {
-                "enabled": false
+                "blur": true,
+                "enabled": false,
+                "opacity": 0.5490285773026315
             },
             "enabled": true,
-            "invertColors": false,
+            "invertColors": true,
             "overlay": false,
             "position": "bottom-center",
-            "scale": 0.8362844366776316,
+            "scale": 0.9592028166118419,
             "shadow": {
                 "blur": 0.37632606907894744,
                 "enabled": true,
@@ -73,7 +82,7 @@
             "spacing": 4.183028371710526
         },
         "wallpaperEnabled": true,
-        "wallpaperRecolor": false,
+        "wallpaperRecolor": true,
         "wallpaperRecolorStrength": 1
     },
     "bar": {
@@ -83,7 +92,9 @@
         },
         "clock": {
             "background": true,
-            "showDate": false
+            "showDate": true,
+            "showIcon": true,
+            "showSeconds": false
         },
         "dock": {
             "monitorCenter": true,
@@ -107,24 +118,20 @@
             ],
             "end": [
                 {
-                    "enabled": true,
-                    "id": "spacer"
-                },
-                {
-                    "enabled": false,
-                    "id": "github"
-                },
-                {
                     "enabled": false,
                     "id": "spotify"
                 },
                 {
                     "enabled": true,
-                    "id": "tray"
+                    "id": "clima"
                 },
                 {
                     "enabled": true,
                     "id": "clock"
+                },
+                {
+                    "enabled": true,
+                    "id": "tray"
                 },
                 {
                     "enabled": true,
@@ -146,7 +153,7 @@
                 },
                 {
                     "enabled": false,
-                    "id": "dock"
+                    "id": "spotify"
                 }
             ]
         },
@@ -156,7 +163,8 @@
         },
         "persistent": true,
         "popouts": {
-            "statusIcons": true
+            "statusIcons": true,
+            "tray": true
         },
         "position": "left",
         "scrollActions": {
@@ -189,7 +197,7 @@
                 "id": "network"
             },
             {
-                "enabled": true,
+                "enabled": false,
                 "id": "bluetooth"
             },
             {
@@ -225,7 +233,7 @@
     "dashboard": {
         "colorizeMediaGif": true,
         "enabled": true,
-        "profilePicShape": 17,
+        "profilePicShape": 8,
         "randomizeMediaShapeColors": false,
         "replaceMediaLyricsWithVisuals": false,
         "showClockSeconds": true,
@@ -237,6 +245,9 @@
     },
     "general": {
         "apps": {
+            "audio": [
+                "@HOME@/.local/bin/mpv-unico"
+            ],
             "explorer": [
                 "dolphin"
             ],
@@ -248,7 +259,6 @@
     "launcher": {
         "enabled": true,
         "favouriteApps": [
-            "vesktop",
             "org.kde.dolphin",
             "wine-Programs-AULA-F75-AULA F75",
             "aula-f75-linux",
@@ -258,11 +268,10 @@
             "eclipse-nexus",
             "io.github.alucky.WallpaperEngine",
             "io.github.alucky.Elo",
-            "org.vinegarhq.Sober"
+            "org.vinegarhq.Sober",
+            "equibop"
         ],
         "hiddenApps": [
-            "Alacritty",
-            "appimagelaunchersettings",
             "btrfs-assistant",
             "cachyos-hello",
             "org.cachyos.KernelManager",
@@ -272,9 +281,6 @@
             "lstopo",
             "org.gnome.Meld",
             "micro",
-            "bssh",
-            "bvnc",
-            "avahi-discover",
             "nvim",
             "com.saivert.pwvucontrol",
             "qvidcap",
@@ -283,17 +289,15 @@
             "acegeek-cryodash",
             "winetricks",
             "org.openrgb.OpenRGB",
-            "wine-Programs-7-Zip-7-Zip File Manager",
-            "wine-Programs-7-Zip-7-Zip Help",
             "protontricks",
             "org.kde.ark",
-            "Wallpaper Engine",
             "consertar-rgb",
-            "uuctl",
             "vim",
-            "org.pulseaudio.pavucontrol",
-            "Lossless Scaling",
-            "dev.zed.Zed"
+            "jconsole-java-openjdk",
+            "jshell-java-openjdk",
+            "jconsole-java21-openjdk",
+            "jshell-java21-openjdk",
+            "scrcpy-console"
         ],
         "maxShown": 4,
         "maxWallpapers": 5,
@@ -306,7 +310,11 @@
         "vimKeybinds": true
     },
     "lock": {
-        "profilePicShape": 13
+        "enableSessionControls": true,
+        "hideNotifs": false,
+        "profilePicShape": 12,
+        "recolourLogo": true,
+        "useWallpaper": true
     },
     "services": {
         "arpcAppName": "Caelestia Shell",
@@ -318,7 +326,7 @@
         "arpcState": "ss",
         "arpcSteamAutoDetect": true,
         "arpcTargetWindows": [
-            "vesktop",
+            "equibop",
             "foot"
         ],
         "clockFormat": "TwentyFourHour",
@@ -326,10 +334,10 @@
         "maxVolume": 1.15,
         "pipFollowFocus": true,
         "pipPaused": true,
-        "pipPosition": "embaixo \u00e0 direita",
+        "pipPosition": "embaixo à direita",
         "smartScheme": true,
         "visualiserBars": 24,
-        "weatherLocation": "-23.5475,-46.6361"
+        "weatherLocation": ""
     },
     "sidebar": {
         "dragThreshold": 200,
@@ -343,6 +351,7 @@
         "enabled": true,
         "gameMode": {
             "autoEnable": true,
+            "disableHyprlandAnimations": false,
             "disableHyprlandGaps": true
         },
         "quickToggles": [

@@ -1,5 +1,5 @@
 [Unit]
-Description=Avisos remotos do Eclipse (recebe e mostra)
+Description=Avisos remotos
 After=network-online.target pipewire.service
 
 [Service]

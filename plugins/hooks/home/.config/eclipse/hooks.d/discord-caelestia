@@ -1,0 +1,14 @@
+#!/bin/sh
+# Tema caelestia.theme.css do Discord (Vesktop/Vencord…) com as cores do ii, pelo mesmo gerador do Eclipse.
+# Equibop fica de fora: o plugin WallpaperColors lê o scheme.json direto, sem recarregar o tema.
+exec /usr/bin/python3 -c '
+import json, subprocess, sys, tempfile
+from pathlib import Path
+from eclipse.utils.theme import gen_scss, templates_dir, config_dir, atomic_write
+c = json.load(open(sys.argv[1]))["colours"]
+with tempfile.TemporaryDirectory() as tmp:
+    (Path(tmp) / "_colours.scss").write_text(gen_scss(c))
+    css = subprocess.check_output(["sass", "-I", tmp, templates_dir / "discord.scss"], text=True)
+for client in "BetterDiscord", "legcord":
+    atomic_write(config_dir / client / "themes/caelestia.theme.css", css)
+' "$1"

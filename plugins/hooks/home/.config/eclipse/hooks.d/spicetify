@@ -1,4 +1,20 @@
 #!/bin/sh
 command -v spicetify >/dev/null || exit 0
+SCHEME="${1:-$HOME/.local/state/caelestia/scheme.json}"
+/usr/bin/python3 - "$SCHEME" <<'PY' || exit 0
+import json, re, sys, os
+d = json.load(open(sys.argv[1])); c = d["colours"]
+modo = "light" if d.get("mode") == "light" else "dark"
+t = open(os.path.expanduser(f"~/.config/eclipse/templates/spicetify-{modo}.ini")).read()
+c.setdefault("shadow", "000000")
+saida = re.sub(r"\{\{ \$(\w+) \}\}", lambda m: c.get(m.group(1), "ff00ff"), t)
+p = os.path.expanduser("~/.config/spicetify/Themes/caelestia/color.ini")
+if os.path.exists(p) and open(p).read() == saida:
+    sys.exit(1)  # nada mudou
+open(p, "w").write(saida)
+PY
 grep -q '^version *= *[0-9]' "$HOME/.config/spicetify/config-xpui.ini" 2>/dev/null || exit 0
+"$HOME/.local/bin/spotify-cores-vivo" >/dev/null 2>&1
+spicetify config current_theme caelestia color_scheme eclipse >/dev/null 2>&1
 spicetify -q refresh -s >/dev/null 2>&1
+exit 0

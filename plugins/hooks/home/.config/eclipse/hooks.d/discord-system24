@@ -88,7 +88,7 @@ colors = f""":root {{
 """
 
 css = template.replace("@@COLORS@@", colors)
-for app in ("vesktop", "Vencord", "equibop", "Equicord", "BetterDiscord"):
+for app in ("BetterDiscord",):  # Equibop usa o plugin WallpaperColors
     d = cfg / app / "themes"
     if d.is_dir():
         tmp = d / ".system24-caelestia.theme.css.tmp"

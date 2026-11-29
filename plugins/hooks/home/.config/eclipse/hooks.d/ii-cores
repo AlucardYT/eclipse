@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Leva as cores do Eclipse para a sessão ii (fork do end-4) em ~/end4-home:
+- colors.json que o MaterialThemeLoader do ii observa (chaves camelCase viram m3<Chave>);
+- bordas do Hyprland do ii (o Hyprland relê o arquivo sozinho quando ele muda).
+Fora de ~/end4-home só escreve ~/.local/state/quickshell/user/generated (o Eclipse não usa)."""
+import json, os, sys, tempfile
+from pathlib import Path
+
+H = Path("@HOME@/end4-home")
+if not H.is_dir():
+    sys.exit(0)
+
+scheme = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("@HOME@/.local/state/eclipse/scheme.json")
+d = json.loads(scheme.read_text())
+c = d["colours"]
+
+
+def escrever(path: Path, texto: str):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists() and path.read_text() == texto:
+        return
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".tmp-")
+    with os.fdopen(fd, "w") as f:
+        f.write(texto)
+    os.replace(tmp, path)
+
+
+cores = {k: "#" + v for k, v in c.items() if isinstance(v, str) and len(v) == 6}
+cores["darkmode"] = d.get("mode", "dark") != "light"
+escrever(H / ".local/state/quickshell/user/generated/colors.json", json.dumps(cores, indent=2) + "\n")
+# com o tapes (ii inserido no ~/.config de verdade) o ii lê do HOME real
+escrever(Path("@HOME@/.local/state/quickshell/user/generated/colors.json"), json.dumps(cores, indent=2) + "\n")
+
+hypr = H / ".config/hypr/hyprland/colors.lua"
+if hypr.parent.is_dir():
+    p, s, bg = c["primary"], c["outlineVariant"], c["background"]
+    escrever(hypr, f"""-- Gerado por ~/.config/eclipse/hooks.d/ii-cores (cores do Eclipse). Não edite.
+hl.config({{
+    general = {{
+        col = {{
+            active_border   = "rgba({s}77)",
+            inactive_border = "rgba({bg}33)",
+        }},
+    }},
+    misc = {{
+        background_color = "rgba({bg}FF)",
+    }},
+}})
+
+hl.window_rule({{
+    match        = {{ pin = 1 }},
+    border_color = "rgba({p}AA) rgba({p}77)",
+}})
+""")

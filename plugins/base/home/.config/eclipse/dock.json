@@ -4,11 +4,11 @@
     "maxSlots": 8,
     "pinnedApps": [
         "firefox",
-        "vesktop",
         "org.vinegarhq.Sober",
         "steam",
         "spotify",
         "io.github.alucky.Elo",
+        "equibop",
         "foot"
     ],
     "showOnHover": true

@@ -4,9 +4,11 @@ function __planet_start
     set -l info (fastfetch -c ~/.config/fastfetch/planet-info.jsonc --format json 2>/dev/null | string collect)
     PLANET_INFO=$info python3 ~/.config/fastfetch/planet.py
     set -g __planet_skip_prompt 1
+    set -g __planet_vivo 1
 end
 
 function __planet_stop
+    set -e __planet_vivo
     set -l f $XDG_RUNTIME_DIR/planet-fetch/$fish_pid
     test -e $f; or return
     set -l pid (cat $f)
@@ -32,6 +34,21 @@ end
 
 function __planet_on_exit --on-event fish_exit
     __planet_stop
+end
+
+function __planet_on_winch --on-signal WINCH
+    set -q __planet_vivo; or return
+    status is-interactive; or return
+    set -l agora (date +%s%N)
+    set -g __planet_winch_em $agora
+    sleep 0.15
+    test "$__planet_winch_em" = "$agora"; or return
+    __planet_stop
+    printf '\e[H\e[2J\e[3J'
+    __planet_start
+    set -e __planet_skip_prompt
+    printf '\n'
+    commandline -f repaint
 end
 
 function fish_user_key_bindings

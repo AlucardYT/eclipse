@@ -11,6 +11,36 @@ import json, os, sys, time
 from pathlib import Path
 
 c = json.loads(Path(sys.argv[1]).read_text())["colours"]
+
+def alfas():
+    try:
+        t = json.loads((Path.home() / ".config/eclipse/shell.json").read_text())["appearance"]["transparency"]
+        if not t.get("enabled", True):
+            return 1.0, 1.0
+        b = float(t.get("base", 0.85))
+        return max(0.0, min(1.0, b)), max(0.0, min(1.0, b - 0.1))
+    except Exception:
+        return 0.85, 0.75
+alfa_escuro, alfa_claro = alfas()
+try:
+    modo = json.loads(Path(sys.argv[1]).read_text()).get("mode", "dark")
+except Exception:
+    modo = "dark"
+alfa = alfa_claro if modo == "light" else alfa_escuro
+
+ini = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "foot" / "foot.ini"
+try:
+    linhas, secao = ini.read_text().splitlines(), None
+    for i, l in enumerate(linhas):
+        if l.startswith("["):
+            secao = l.strip()
+        elif l.startswith("alpha=") and secao in ("[colors-dark]", "[colors-light]"):
+            linhas[i] = f"alpha={alfa_escuro if secao == '[colors-dark]' else alfa_claro:.2f}"
+    novo = "\n".join(linhas) + "\n"
+    if novo != ini.read_text():
+        ini.write_text(novo)
+except OSError:
+    pass
 cfg = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "foot"
 pal = "\n".join(
     [f"foreground={c['onSurface']}", f"background={c['surface']}",
@@ -25,15 +55,38 @@ cfg.mkdir(parents=True, exist_ok=True)
     f"[colors-dark]\n{pal}\n\n[colors-light]\n{pal}\n"
 )
 
-time.sleep(0.5)  # garante que o foot já trocou de tema antes de reenviar
-seq = (Path.home() / ".local/state/eclipse/sequences.txt").read_bytes()
-for pt in Path("/dev/pts").iterdir():
-    if pt.name.isdigit():
-        try:
-            fd = os.open(pt, os.O_WRONLY | os.O_NONBLOCK | os.O_NOCTTY)
+def osc(cor, *i):
+    return f"\x1b]{';'.join(map(str, i))};rgb:{cor[0:2]}/{cor[2:4]}/{cor[4:6]}\x1b\\"
+
+texto = (osc(c["onSurface"], 10)
+         + f"\x1b]11;[{round(alfa * 100)}]#{c['surface']}\x1b\\"
+         + osc(c["secondary"], 12) + osc(c["secondary"], 17)
+         + "".join(osc(c[f"term{i}"], 4, i) for i in range(16))
+         + osc(c["primary"], 4, 16) + osc(c["secondary"], 4, 17) + osc(c["tertiary"], 4, 18))
+try:
+    sys.path.insert(0, str(Path.home() / ".config/fastfetch"))
+    import termpal
+    texto += termpal.osc(json.loads(Path(sys.argv[1]).read_text()))
+except Exception as e:
+    print("termpal:", e, file=sys.stderr)
+estado = Path.home() / ".local/state/eclipse/sequences.txt"
+estado.parent.mkdir(parents=True, exist_ok=True)
+estado.write_text(texto)
+seq = texto.encode()
+
+def enviar():
+    for pt in Path("/dev/pts").iterdir():
+        if pt.name.isdigit():
             try:
-                os.write(fd, seq)
-            finally:
-                os.close(fd)
-        except OSError:
-            pass
+                fd = os.open(pt, os.O_WRONLY | os.O_NONBLOCK | os.O_NOCTTY)
+                try:
+                    os.write(fd, seq)
+                finally:
+                    os.close(fd)
+            except OSError:
+                pass
+
+enviar()          # na hora
+time.sleep(0.6)   # e de novo depois que o foot trocar claro/escuro (ele reseta a paleta)
+enviar()
+sys.exit(0)

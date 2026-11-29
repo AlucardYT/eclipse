@@ -83,72 +83,72 @@
         "wallpaperPath": "",
         "widgets": {
             "clock": {
-                "anchor": "right",
+                "anchor": "center",
                 "cookie": {
                     "aiStyling": false,
                     "constantlyRotate": true,
-                    "dateInClock": false,
+                    "dateInClock": true,
                     "dateStyle": "bubble",
                     "dialNumberStyle": "full",
-                    "hourHandStyle": "hollow",
+                    "hourHandStyle": "fill",
                     "hourMarks": false,
-                    "minuteHandStyle": "bold",
+                    "minuteHandStyle": "medium",
                     "secondHandStyle": "dot",
                     "shadow": true,
                     "shadowSize": 8,
-                    "sides": 12,
-                    "timeIndicators": false,
-                    "useSineCookie": true
+                    "sides": 14,
+                    "timeIndicators": true,
+                    "useSineCookie": false
                 },
                 "digital": {
                     "adaptiveAlignment": true,
                     "animateChange": true,
-                    "colorMode": "light",
+                    "colorMode": "split",
                     "font": {
-                        "family": "Nunito",
+                        "family": "Google Sans Flex",
                         "italic": false,
-                        "roundness": 6,
-                        "size": 118,
-                        "weight": 571,
-                        "width": 59
+                        "roundness": 92,
+                        "size": 131,
+                        "weight": 525,
+                        "width": 86
                     },
                     "gradient": {
-                        "direction": "vertical",
-                        "from": "primaryContainer@light",
-                        "to": "secondary@light"
+                        "direction": "horizontal",
+                        "from": "primary@light",
+                        "to": "tertiary@light"
                     },
-                    "shadowAngle": 270,
-                    "shadowColor": "onSurface@dark",
-                    "shadowColorMode": "custom",
-                    "shadowDistance": 0,
-                    "shadowOpacity": 1,
-                    "shadowSize": 8,
+                    "shadowAngle": 90,
+                    "shadowColor": "#000000",
+                    "shadowColorMode": "auto",
+                    "shadowDistance": 1,
+                    "shadowOpacity": 0.24,
+                    "shadowSize": 12,
                     "shadowSpread": 0,
                     "shadowStyle": "soft",
-                    "showDate": false,
-                    "solidColor": "#c5ae4f",
+                    "showDate": true,
+                    "solidColor": "primary@light",
                     "split": {
-                        "date": "primaryContainer@light",
-                        "hours": "tertiary@light",
-                        "minutes": "primary@light",
-                        "quote": "primaryContainer@light"
+                        "date": "auto",
+                        "hours": "primaryContainer@light",
+                        "minutes": "tertiary@light",
+                        "quote": "auto"
                     },
                     "vertical": false
                 },
-                "enable": true,
-                "margin": 52,
+                "enable": false,
+                "margin": 48,
                 "placementStrategy": "anchored",
                 "quote": {
                     "background": false,
                     "enable": false,
-                    "icon": "none",
-                    "text": "Calista 14/02"
+                    "icon": "random",
+                    "text": ""
                 },
                 "showOnlyWhenLocked": false,
-                "style": "cookie",
+                "style": "digital",
                 "styleLocked": "cookie",
-                "x": 1245,
-                "y": 225
+                "x": 842.5,
+                "y": 443
             },
             "weather": {
                 "anchor": "topRight",
@@ -186,7 +186,8 @@
             "memoryWarningThreshold": 95,
             "swapWarningThreshold": 85
         },
-        "screenList": [],
+        "screenList": [
+        ],
         "showBackground": true,
         "tooltips": {
             "clickToShow": false
@@ -256,11 +257,13 @@
         "height": 60,
         "hoverRegionHeight": 2,
         "hoverToReveal": true,
-        "ignoredAppRegexes": [],
+        "ignoredAppRegexes": [
+        ],
         "monochromeIcons": true,
         "pinnedApps": [
             "org.kde.dolphin",
-            "kitty"
+            "kitty",
+            "foot"
         ],
         "pinnedOnStartup": false
     },
@@ -341,7 +344,7 @@
         "timeout": 1000
     },
     "osk": {
-        "layout": "qwerty_full",
+        "layout": "auto",
         "pinnedOnStartup": false
     },
     "overlay": {
@@ -356,7 +359,7 @@
     "overview": {
         "centerIcons": true,
         "columns": 5,
-        "enable": true,
+        "enable": false,
         "orderBottomUp": false,
         "orderRightLeft": false,
         "rows": 2,

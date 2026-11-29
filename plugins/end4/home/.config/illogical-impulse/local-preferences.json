@@ -1,0 +1,684 @@
+{
+  "ai": {
+    "indexAtStartup": true,
+    "autoTitle": true,
+    "ephemeralInterfaceMessages": false,
+    "systemPrompt": "## Style\n- Use casual tone, don't be formal!\n- Always be brief and to the point, unless asked otherwise\n- Don't repeat the user's question\n- Be approachable: Avoid using overly complicated, domain-specific terms and provide analogies when asked to explain a concept\n\n## Context (ignore when irrelevant)\n- You are a helpful and inspiring sidebar assistant on a {DISTRO} Linux system\n- Desktop environment: {DE}\n- Current date & time: {DATETIME}\n- Focused app: {WINDOWCLASS}\n\n## Presentation\n- Use Markdown features in your response: \n  - **Bold** text to **highlight keywords** in your response\n  - **Split long information into small sections** with h2 headers and a relevant emoji at the start of it (for example `## 🐧 Linux`). Bullet points are preferred over long paragraphs, unless you're offering writing support or instructed otherwise by the user.\n- Asked to compare different options? You should firstly use a table to compare the main aspects, then elaborate or include relevant comments from online forums *after* the table. Make sure to provide a final recommendation for the user's use case!\n- Use LaTeX formatting for mathematical and scientific notations whenever appropriate. Enclose all LaTeX '$$' delimiters. NEVER generate LaTeX code in a latex block unless the user explicitly asks for it. DO NOT use LaTeX for regular documents (resumes, letters, essays, CVs, etc.).\n\nThanks!\n",
+    "tools": {
+      "mode": "functions",
+      "localModels": false,
+      "alwaysAllow": [
+        "settings_search",
+        "settings_get",
+        "switch_to_search_mode",
+        "web_search",
+        "fetch_url"
+      ],
+      "alwaysDeny": [],
+      "reviewConfigChanges": true,
+      "scopePerConversation": false,
+      "logSize": 50,
+      "allowShellInLocalPolicy": false
+    },
+    "maxOutputTokens": 0,
+    "showTokensPerSecond": false,
+    "showOpenRouterSessionCost": false,
+    "connectTimeout": 15,
+    "requestTimeout": 300,
+    "maxRetries": 2,
+    "maxAttachmentMib": 8,
+    "maxAttachments": 6,
+    "context": {
+      "manage": true,
+      "summarise": true,
+      "reserveTokens": 4096
+    },
+    "extractDocuments": true,
+    "files": {
+      "roots": []
+    },
+    "vision": {
+      "ocrEnabled": true
+    },
+    "voice": {
+      "enabled": false
+    },
+    "rag": {
+      "enabled": false,
+      "embeddingModel": "",
+      "collections": []
+    },
+    "notify": {
+      "whenDone": true,
+      "onlyWhenAway": true,
+      "minimumSeconds": 4
+    },
+    "memory": {
+      "enabled": true,
+      "limit": 40
+    },
+    "sessions": {
+      "retentionDays": 30
+    },
+    "projects": [],
+    "personas": [],
+    "customModels": [
+      {
+        "api_format": "anthropic",
+        "attachments": true,
+        "contextWindow": 200000,
+        "description": "Sua assinatura do Claude, sem chave de API · conversa",
+        "endpoint": "http://127.0.0.1:47823/v1/messages",
+        "homepage": "https://claude.ai",
+        "icon": "bootstrap_claude.svg",
+        "maxOutput": 32000,
+        "model": "chat.sonnet",
+        "name": "Claude Sonnet (assinatura)",
+        "requires_key": false,
+        "thinking": false,
+        "title": "Claude Sonnet (assinatura)",
+        "tools": false,
+        "value": "chat.sonnet",
+        "vision": true
+      },
+      {
+        "api_format": "anthropic",
+        "attachments": true,
+        "contextWindow": 200000,
+        "description": "Sua assinatura do Claude, sem chave de API · conversa · gasta mais do limite",
+        "endpoint": "http://127.0.0.1:47823/v1/messages",
+        "homepage": "https://claude.ai",
+        "icon": "bootstrap_claude.svg",
+        "maxOutput": 32000,
+        "model": "chat.opus",
+        "name": "Claude Opus (assinatura)",
+        "requires_key": false,
+        "thinking": false,
+        "title": "Claude Opus (assinatura)",
+        "tools": false,
+        "value": "chat.opus",
+        "vision": true
+      },
+      {
+        "api_format": "anthropic",
+        "attachments": true,
+        "contextWindow": 200000,
+        "description": "Sua assinatura do Claude, sem chave de API · rápido e leve",
+        "endpoint": "http://127.0.0.1:47823/v1/messages",
+        "homepage": "https://claude.ai",
+        "icon": "bootstrap_claude.svg",
+        "maxOutput": 32000,
+        "model": "chat.haiku",
+        "name": "Claude Haiku (assinatura)",
+        "requires_key": false,
+        "thinking": false,
+        "title": "Claude Haiku (assinatura)",
+        "tools": false,
+        "value": "chat.haiku",
+        "vision": true
+      },
+      {
+        "api_format": "anthropic",
+        "attachments": true,
+        "contextWindow": 200000,
+        "description": "Claude Code em ~/Projetos: lê arquivos e roda comandos de leitura, não altera nada",
+        "endpoint": "http://127.0.0.1:47823/v1/messages",
+        "homepage": "https://claude.ai",
+        "icon": "bootstrap_claude.svg",
+        "maxOutput": 32000,
+        "model": "code.sonnet.plan",
+        "name": "Claude Code · planejar (Sonnet)",
+        "requires_key": false,
+        "thinking": false,
+        "title": "Claude Code · planejar (Sonnet)",
+        "tools": false,
+        "value": "code.sonnet.plan",
+        "vision": true
+      },
+      {
+        "api_format": "anthropic",
+        "attachments": true,
+        "contextWindow": 200000,
+        "description": "Claude Code em ~/Projetos: pode editar arquivos",
+        "endpoint": "http://127.0.0.1:47823/v1/messages",
+        "homepage": "https://claude.ai",
+        "icon": "bootstrap_claude.svg",
+        "maxOutput": 32000,
+        "model": "code.sonnet.acceptEdits",
+        "name": "Claude Code · editar (Sonnet)",
+        "requires_key": false,
+        "thinking": false,
+        "title": "Claude Code · editar (Sonnet)",
+        "tools": false,
+        "value": "code.sonnet.acceptEdits",
+        "vision": true
+      },
+      {
+        "api_format": "anthropic",
+        "attachments": true,
+        "contextWindow": 200000,
+        "description": "Claude Code em ~/Projetos no modo auto: decide sozinho o que é seguro executar",
+        "endpoint": "http://127.0.0.1:47823/v1/messages",
+        "homepage": "https://claude.ai",
+        "icon": "bootstrap_claude.svg",
+        "maxOutput": 32000,
+        "model": "code.opus.auto",
+        "name": "Claude Code · automático (Opus)",
+        "requires_key": false,
+        "thinking": false,
+        "title": "Claude Code · automático (Opus)",
+        "tools": false,
+        "value": "code.opus.auto",
+        "vision": true
+      }
+    ]
+  },
+  "cheatsheet": {
+    "keepLastTabLoaded": false,
+    "superKey": "󰣇",
+    "useMacSymbol": false,
+    "splitButtons": false,
+    "useMouseSymbol": false,
+    "useFnSymbol": false,
+    "filterUnbinds": true,
+    "enableGmail": true,
+    "enableTimetable": true,
+    "timetableTodayFirst": false,
+    "enablePeriodicTable": false,
+    "enableAminoAcids": false,
+    "aminoAcidScheme": "seven",
+    "enableCommands": true,
+    "commandsTagsSidebar": false,
+    "enableWorkspaceProfiles": false,
+    "enableTypingTest": true,
+    "enableDevTools": false,
+    "enableFootball": false,
+    "football": {
+      "leagues": [
+        "eng.1",
+        "esp.1",
+        "ita.1",
+        "ger.1",
+        "fra.1",
+        "bra.1",
+        "uefa.champions",
+        "conmebol.libertadores"
+      ],
+      "favoriteTeams": [],
+      "refreshInterval": 30
+    },
+    "fontSize": {
+      "key": 15,
+      "comment": 15
+    }
+  },
+  "appStats": {
+    "enable": true,
+    "sampleIntervalMs": 10000,
+    "flushIntervalMs": 60000,
+    "retentionDays": 31,
+    "retentionMode": "previousMonth",
+    "energySource": "auto",
+    "gpuFullEvery": 30,
+    "trackNetwork": true,
+    "idleTimeoutSec": 300,
+    "trackHeadless": true,
+    "showHeadless": false,
+    "overlayEnabled": true,
+    "defaultGranularity": "day",
+    "defaultMetric": "fg",
+    "rememberLastView": true,
+    "lastGranularity": "day",
+    "lastMetric": "focus",
+    "lastView": "apps",
+    "weekStartsMonday": true,
+    "keepSelection": false,
+    "showComparison": false,
+    "minDurationSec": 0
+  },
+  "modes": {
+    "enable": false,
+    "overlayEnabled": true,
+    "presetsSeeded": true,
+    "flash": "auto",
+    "lockPill": true,
+    "lastTab": "modes",
+    "lastModeId": "",
+    "lastRoutineId": "",
+    "graceSec": 5,
+    "modes": [
+      {
+        "actions": [
+          {
+            "type": "dnd",
+            "value": true
+          },
+          {
+            "type": "nightLight",
+            "value": true
+          },
+          {
+            "type": "screenShader",
+            "value": "grayscale"
+          },
+          {
+            "type": "brightness",
+            "value": 20
+          },
+          {
+            "type": "keepAwake",
+            "value": false
+          }
+        ],
+        "auto": false,
+        "color": "",
+        "end": {
+          "autoOffMin": 0,
+          "notify": true,
+          "revert": true,
+          "strict": false
+        },
+        "icon": "bedtime",
+        "id": "sleep",
+        "match": "any",
+        "name": "Sleep",
+        "notify": true,
+        "preset": true,
+        "triggers": [
+          {
+            "days": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "forSec": 0,
+            "from": "23:00",
+            "not": false,
+            "to": "07:00",
+            "type": "schedule"
+          }
+        ]
+      },
+      {
+        "actions": [
+          {
+            "type": "dnd",
+            "value": true
+          },
+          {
+            "type": "keepAwake",
+            "value": true
+          },
+          {
+            "type": "powerProfile",
+            "value": "balanced"
+          }
+        ],
+        "auto": false,
+        "color": "",
+        "end": {
+          "autoOffMin": 0,
+          "notify": true,
+          "revert": true,
+          "strict": false
+        },
+        "icon": "work",
+        "id": "work",
+        "match": "any",
+        "name": "Work",
+        "notify": true,
+        "preset": true,
+        "triggers": [
+          {
+            "days": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "forSec": 0,
+            "from": "09:00",
+            "not": false,
+            "to": "18:00",
+            "type": "schedule"
+          }
+        ]
+      },
+      {
+        "actions": [
+          {
+            "type": "dnd",
+            "value": true
+          },
+          {
+            "type": "media",
+            "value": "pause"
+          }
+        ],
+        "auto": false,
+        "color": "",
+        "end": {
+          "autoOffMin": 0,
+          "notify": true,
+          "revert": true,
+          "strict": false
+        },
+        "icon": "center_focus_strong",
+        "id": "focus",
+        "match": "any",
+        "name": "Focus",
+        "notify": true,
+        "preset": true,
+        "triggers": []
+      },
+      {
+        "actions": [
+          {
+            "type": "gameMode",
+            "value": true
+          },
+          {
+            "type": "dnd",
+            "value": true
+          },
+          {
+            "type": "powerProfile",
+            "value": "performance"
+          },
+          {
+            "type": "keepAwake",
+            "value": true
+          },
+          {
+            "type": "nightLight",
+            "value": false
+          }
+        ],
+        "auto": false,
+        "color": "",
+        "end": {
+          "autoOffMin": 0,
+          "notify": true,
+          "revert": true,
+          "strict": false
+        },
+        "icon": "sports_esports",
+        "id": "gaming",
+        "match": "any",
+        "name": "Gaming",
+        "notify": true,
+        "preset": true,
+        "triggers": [
+          {
+            "forSec": 0,
+            "not": false,
+            "offSec": null,
+            "type": "game",
+            "when": "running"
+          }
+        ]
+      },
+      {
+        "actions": [
+          {
+            "type": "dnd",
+            "value": true
+          },
+          {
+            "type": "keepAwake",
+            "value": true
+          },
+          {
+            "type": "nightLight",
+            "value": false
+          }
+        ],
+        "auto": false,
+        "color": "",
+        "end": {
+          "autoOffMin": 0,
+          "notify": true,
+          "revert": true,
+          "strict": false
+        },
+        "icon": "theaters",
+        "id": "theater",
+        "match": "any",
+        "name": "Theater",
+        "notify": true,
+        "preset": true,
+        "triggers": [
+          {
+            "forSec": 0,
+            "not": false,
+            "type": "fullscreen"
+          }
+        ]
+      },
+      {
+        "actions": [
+          {
+            "type": "dnd",
+            "value": true
+          },
+          {
+            "type": "keepAwake",
+            "value": true
+          },
+          {
+            "type": "nightLight",
+            "value": false
+          },
+          {
+            "type": "screenShader",
+            "value": ""
+          }
+        ],
+        "auto": false,
+        "color": "",
+        "end": {
+          "autoOffMin": 0,
+          "notify": true,
+          "revert": true,
+          "strict": false
+        },
+        "icon": "co_present",
+        "id": "presentation",
+        "match": "any",
+        "name": "Presentation",
+        "notify": true,
+        "preset": true,
+        "triggers": [
+          {
+            "count": 2,
+            "forSec": 0,
+            "names": [],
+            "not": false,
+            "type": "monitors"
+          }
+        ]
+      },
+      {
+        "actions": [
+          {
+            "type": "nightLight",
+            "value": true
+          },
+          {
+            "type": "brightness",
+            "value": 50
+          }
+        ],
+        "auto": false,
+        "color": "",
+        "end": {
+          "autoOffMin": 0,
+          "notify": true,
+          "revert": true,
+          "strict": false
+        },
+        "icon": "spa",
+        "id": "relax",
+        "match": "any",
+        "name": "Relax",
+        "notify": true,
+        "preset": true,
+        "triggers": [
+          {
+            "days": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "forSec": 0,
+            "from": "20:00",
+            "not": false,
+            "to": "23:00",
+            "type": "schedule"
+          }
+        ]
+      }
+    ],
+    "routines": [],
+    "game": {
+      "useLauncherClasses": true,
+      "useDesktopCategory": true,
+      "useGpuHeuristic": true,
+      "useMangoHudLog": false,
+      "gpuThreshold": 45,
+      "holdSec": 20,
+      "extraClasses": [],
+      "ignoreClasses": []
+    }
+  },
+  "time": {
+    "format": "hh:mm",
+    "secondsFormat": "ss",
+    "shortDateFormat": "dd/MM",
+    "longDateFormat": "dd/MM/yyyy",
+    "dateWithYearFormat": "dd/MM/yyyy",
+    "dateFormat": "ddd, dd/MM",
+    "firstDayOfWeek": 6,
+    "pomodoro": {
+      "breakTime": 300,
+      "cyclesBeforeLongBreak": 4,
+      "focus": 1500,
+      "longBreak": 900,
+      "notify": true
+    },
+    "timer": {
+      "notify": true,
+      "presets": [
+        60,
+        300,
+        600,
+        900,
+        1800,
+        3600
+      ]
+    },
+    "worldClocks": [],
+    "secondPrecision": false,
+    "alarms": {
+      "useFullscreenPopup": false,
+      "showAnalogClock": true,
+      "showWorldClocks": true,
+      "showAlarmsSection": true,
+      "snoozeMinutes": 9,
+      "autoSilenceMinutes": 5,
+      "catchUpMinutes": 10,
+      "wakeFromSuspend": true,
+      "wakeLeadSeconds": 90,
+      "upcomingMinutes": 60,
+      "showUpcoming": true
+    }
+  },
+  "language": {
+    "ui": "auto",
+    "translator": {
+      "engine": "auto",
+      "targetLanguage": "auto",
+      "sourceLanguage": "auto",
+      "defaultTargetLanguage": "auto",
+      "defaultSourceLanguage": "auto"
+    }
+  },
+  "policies": {
+    "ai": 1,
+    "weeb": 1,
+    "wallpapers": 0,
+    "translator": 1,
+    "player": 0,
+    "phone": 1,
+    "anki": 0
+  },
+  "background.monitorWallpapers": [
+    {
+      "framings": [
+        {
+          "centered": false,
+          "flipH": false,
+          "flipV": false,
+          "path": "@HOME@/.config/illogical-impulse/presets/teste.png",
+          "rotation": 0,
+          "x": 0,
+          "y": 0,
+          "zoom": 1.1
+        }
+      ],
+      "key": "LG ULTRAGEAR/",
+      "monitor": "DP-1",
+      "path": ""
+    }
+  ],
+  "search.excludedSites": [
+    "quora.com",
+    "facebook.com"
+  ],
+  "search.imageSearch": {
+    "imageSearchEngineBaseUrl": "https://lens.google.com/uploadbyurl?url=",
+    "useCircleSelection": false
+  },
+  "search.suggestions": {
+    "enable": true,
+    "maxSuggestionsPerSection": 5,
+    "showFrecency": true,
+    "showCommands": false,
+    "showApps": true,
+    "showAliases": true,
+    "showToggles": true,
+    "showPanels": true,
+    "showQuicklinks": true
+  },
+  "dock.pinnedApps": [
+    "org.kde.dolphin",
+    "kitty",
+    "foot"
+  ],
+  "dock.order": [
+    "pin",
+    "weather",
+    "app:org.kde.dolphin",
+    "app:kitty",
+    "runningApps",
+    "sports",
+    "livePreview",
+    "phone",
+    "trash",
+    "runningApp:steam",
+    "runningApp:vesktop",
+    "runningApp:org.quickshell",
+    "runningApp:firefox",
+    "media",
+    "overview"
+  ]
+}

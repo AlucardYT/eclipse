@@ -5,8 +5,12 @@ secreto que só os dois PCs conhecem.
 
   eclipse-avisos parear              (quem manda) cria o tópico e mostra o código
   eclipse-avisos parear <código>     (quem recebe) grava o código e liga o serviço
-  eclipse-avisos enviar              manda um aviso e espera a confirmação
-  eclipse-avisos ouvir               fica escutando (o serviço systemd roda isto)
+  eclipse-avisos enviar [--msg T] [--json]   manda um aviso e espera a confirmação
+  eclipse-avisos ouvir               fica escutando (o serviço systemd roda isto): quem recebe
+                                     mostra os avisos; quem manda sincroniza o histórico/textos
+  eclipse-avisos janela              abre/fecha a janela (qs -c clicker)
+  eclipse-avisos textos [add T [--rara] | rm T]   textos extras do sorteio
+  eclipse-avisos dados               histórico por dia (json)
   eclipse-avisos tecla "SUPER + bracketright"   troca o atalho de quem manda
   eclipse-avisos som <arquivo>       troca o som do aviso
   eclipse-avisos enable-secret true|false
@@ -15,6 +19,7 @@ secreto que só os dois PCs conhecem.
 """
 
 import base64
+import fcntl
 import json
 import os
 import random
@@ -26,10 +31,16 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import zlib
 
 HOME = os.path.expanduser("~")
-CONF = os.path.join(HOME, ".config/eclipse/avisos.json")
-DADOS = os.path.join(HOME, ".local/share/eclipse/avisos")
+CONF = os.environ.get("AVISOS_CONF") or os.path.join(HOME, ".config/eclipse/avisos.json")
+DADOS = os.environ.get("AVISOS_DADOS") or os.path.join(HOME, ".local/share/eclipse/avisos")
+ARQ_DADOS = os.path.join(DADOS, "dados.json")
+ESQUEMA = os.path.join(HOME, ".local/state/eclipse/scheme.json")
+EU = "pc"
+DIAS_SYNC = 90      # dias mandados em cada sincronização (o resto fica guardado em cada lado)
+MAX_TEXTOS = 50
 LUA = os.path.join(HOME, ".config/eclipse/hypr-avisos.lua")
 HYPR_USER = os.path.join(HOME, ".config/eclipse/hypr-user.lua")
 SERVICO = "eclipse-avisos.service"
@@ -105,17 +116,150 @@ def tocar():
 
 
 def sortear(extra=True):
+    extras = textos_visiveis()
     if extra and random.random() < CHANCE_EXTRA:
-        return random.choice(_P["s"])
-    return random.choice(_P["m"])
+        return random.choice(_P["s"] + [t["m"] for t in extras if t.get("r")])
+    return random.choice(_P["m"] + [t["m"] for t in extras if not t.get("r")])
+
+
+
+def _trava():
+    os.makedirs(DADOS, exist_ok=True)
+    f = open(os.path.join(DADOS, ".trava"), "w")
+    fcntl.flock(f, fcntl.LOCK_EX)
+    return f
+
+
+def ler_dados():
+    try:
+        with open(ARQ_DADOS) as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        d = {}
+    if not isinstance(d.get("dias"), dict):
+        d["dias"] = {}
+    if not isinstance(d.get("textos"), dict) or not isinstance(d["textos"].get("lista"), list):
+        d["textos"] = {"lista": [], "quando": 0}
+    return d
+
+
+def mudar_dados(fn):
+    """lê, muda e grava com trava (o serviço e o `enviar` mexem ao mesmo tempo)"""
+    with _trava():
+        d = ler_dados()
+        fn(d)
+        tmp = ARQ_DADOS + ".tmp"
+        with open(tmp, "w") as f:
+            json.dump(d, f, ensure_ascii=False, indent=1, sort_keys=True)
+        os.replace(tmp, ARQ_DADOS)
+        return d
+
+
+def hoje():
+    return time.strftime("%Y-%m-%d")
+
+
+def contar(chegou):
+    def f(d):
+        dia = d["dias"].setdefault(hoje(), {})
+        e, c = dia.get(EU, [0, 0])
+        dia[EU] = [e, c + 1] if chegou else [e + 1, c]
+    mudar_dados(f)
+
+
+def _texto_ok(t):
+    return isinstance(t, dict) and isinstance(t.get("m"), str) and 0 < len(t["m"].strip()) <= 60
+
+
+def mesclar(d, r):
+    """maior contagem por dia/aparelho; nos textos vence a lista mais nova"""
+    for dia, aps in (r.get("dias") or {}).items():
+        if not (isinstance(dia, str) and len(dia) == 10 and isinstance(aps, dict)):
+            continue
+        for ap, v in aps.items():
+            if not (isinstance(v, list) and len(v) == 2 and all(isinstance(x, int) for x in v)):
+                continue
+            atual = d["dias"].setdefault(dia, {}).get(ap, [0, 0])
+            d["dias"][dia][ap] = [max(atual[0], v[0]), max(atual[1], v[1])]
+    rt = r.get("textos")
+    if isinstance(rt, dict) and isinstance(rt.get("lista"), list):
+        base = int(rt.get("quando") or 0)
+        meus = {t["m"]: t for t in d["textos"]["lista"] if _texto_ok(t)}
+        for t in rt["lista"]:
+            if not _texto_ok(t):
+                continue
+            novo = {"m": t["m"].strip(), "r": bool(t.get("r")), "q": int(t.get("q") or base)}
+            if t.get("x"):
+                novo["x"] = True
+            atual = meus.get(novo["m"])
+            if atual is None or novo["q"] > int(atual.get("q") or 0):
+                meus[novo["m"]] = novo
+        d["textos"] = {"lista": _podar(list(meus.values())),
+                       "quando": max([int(t.get("q") or 0) for t in meus.values()] + [0])}
+
+
+def _podar(lista):
+    lista.sort(key=lambda t: int(t.get("q") or 0))
+    vivos = [t for t in lista if not t.get("x")][-MAX_TEXTOS:]
+    mortos = [t for t in lista if t.get("x")][-(2 * MAX_TEXTOS - len(vivos)):]
+    return sorted(vivos + mortos, key=lambda t: int(t.get("q") or 0))
+
+
+def textos_visiveis(d=None):
+    return [t for t in (d or ler_dados())["textos"]["lista"] if _texto_ok(t) and not t.get("x")]
+
+
+def recorte(d):
+    corte = time.strftime("%Y-%m-%d", time.localtime(time.time() - DIAS_SYNC * 86400))
+    return {"dias": {k: v for k, v in d["dias"].items() if k >= corte}, "textos": d["textos"]}
+
+
+def chave(d):
+    return json.dumps(recorte(d), sort_keys=True, ensure_ascii=False)
+
+
+def cor_pc():
+    try:
+        with open(ESQUEMA) as f:
+            return json.load(f)["colours"]["primary"]
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def empacotar(d):
+    r = recorte(d)
+    r.update(v=1, de=EU)
+    if cor_pc():
+        r["cor"] = cor_pc()
+    return "dados z " + base64.b64encode(zlib.compress(json.dumps(r, ensure_ascii=False).encode())).decode()
+
+
+def desempacotar(texto):
+    p = texto.split()
+    if len(p) != 3 or p[:2] != ["dados", "z"]:
+        return None
+    try:
+        r = json.loads(zlib.decompress(base64.b64decode(p[2])))
+    except (ValueError, zlib.error):
+        return None
+    return r if isinstance(r, dict) else None
 
 
 def mostrar(aviso):
-    """Ilha do topo do Eclipse (modules/avisos → musicisland)."""
-    if shutil.which("qs"):
-        subprocess.Popen(["qs", "-c", "eclipse", "ipc", "call", "avisos", "mostrar",
-                          aviso.get("t", ""), aviso.get("m", ""), aviso.get("i", "")],
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    """Mostra no shell que estiver rodando: ii (pílula do OSD/ilha) ou o Eclipse antigo."""
+    if not shutil.which("qs"):
+        return
+    t, m, i = aviso.get("t", ""), aviso.get("m", ""), aviso.get("i", "") or "favorite"
+    if os.path.isdir(os.path.join(HOME, ".config/quickshell/ii")):
+        cmd = ["qs", "-c", "ii", "ipc", "call", "osd", "pill", i, f"{t} · {m}" if m else t, ""]
+    else:
+        cmd = ["qs", "-c", "eclipse", "ipc", "call", "avisos", "mostrar", t, m, i]
+    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    try:
+        while os.waitpid(-1, os.WNOHANG)[0] > 0:
+            pass
+    except ChildProcessError:
+        pass
 
 
 def novo_aviso(c, msg=None):
@@ -131,19 +275,45 @@ def precisa_conf():
     return c
 
 
-# ---------- quem manda ----------
 
-def enviar():
+def enviar(args=()):
+    args = list(args)
+    desconhecidas = [x for i, x in enumerate(args) if x.startswith("-") and x not in ("--json", "--msg")
+                     and not (i > 0 and args[i - 1] == "--msg")]
+    if desconhecidas:
+        print("uso: eclipse-avisos enviar [--json] [--msg TEXTO]", file=sys.stderr)
+        return 2
+    saida_json = "--json" in args
+    msg = args[args.index("--msg") + 1].strip()[:60] if "--msg" in args and args.index("--msg") + 1 < len(args) else None
+
+    def ev(**k):
+        if saida_json:
+            print(json.dumps(k, ensure_ascii=False), flush=True)
+
+    def notif(*a):
+        if not saida_json:
+            avisar(*a)
+
     c = precisa_conf()
     id_ = secrets.token_hex(4)
     inicio = int(time.time())
+    aviso = novo_aviso(c, msg or None)
+    ev(e="mandando", m=aviso["m"])
     try:
-        publicar(c, "", f"aviso {id_} {codificar(novo_aviso(c))}")
-    except (urllib.error.URLError, OSError) as e:
-        avisar("Aviso não saiu", f"Sem conexão com o servidor ({e})", "dialog-error")
+        publicar(c, "", f"aviso {id_} {codificar(aviso)}")
+    except urllib.error.HTTPError as e:
+        ev(e="erro", t="Calma aí" if e.code == 429 else "Não saiu",
+           d="O servidor pediu um tempinho" if e.code == 429 else f"Erro do servidor ({e.code})", m=aviso["m"])
+        notif("Aviso não saiu", f"Erro do servidor ({e.code})", "dialog-error")
         return 1
+    except (urllib.error.URLError, OSError) as e:
+        ev(e="erro", t="Não saiu", d="Sem conexão com o servidor", m=aviso["m"])
+        notif("Aviso não saiu", f"Sem conexão com o servidor ({e})", "dialog-error")
+        return 1
+    contar(False)
     threading.Thread(target=tocar, daemon=True).start()   # toca aqui também
-    avisar("Enviado", "Esperando confirmação…", "mail-send")
+    ev(e="esperando", m=aviso["m"])
+    notif("Enviado", "Esperando confirmação…", "mail-send")
     fim = time.time() + ESPERA_VOLTA
     while time.time() < fim:
         try:
@@ -152,22 +322,26 @@ def enviar():
                 for linha in r:
                     m = json.loads(linha)
                     if m.get("event") == "message" and m.get("message", "").split()[:2] == ["ok", id_]:
-                        avisar(*_P["ok"])
+                        contar(True)
+                        ev(e="chegou", t=_P["ok"][0], d=_P["ok"][1], m=aviso["m"])
+                        notif(*_P["ok"])
                         return 0
         except (urllib.error.URLError, OSError, ValueError):
             pass
         time.sleep(1.5)
-    avisar("Sem resposta", "O outro PC pode estar desligado ou sem internet", "dialog-warning")
+    ev(e="sem_resposta", t="Sem resposta", d="O PC dela pode estar desligado ou sem internet", m=aviso["m"])
+    notif("Sem resposta", "O outro PC pode estar desligado ou sem internet", "dialog-warning")
     return 2
 
 
-# ---------- quem recebe ----------
 
 def ouvir():
     c = ler_conf()
-    if c.get("papel") != "recebe" or not c.get("topico"):
-        print("Este PC não está como 'recebe'; nada a escutar.")
+    if not c.get("topico"):
+        print("Não pareado; nada a escutar.")
         return 0
+    if c.get("papel") != "recebe":
+        return sincronizar(c)
     desde = str(int(time.time()))
     espera = 2
     while True:
@@ -198,13 +372,118 @@ def ouvir():
             espera = min(espera * 2, 60)
 
 
-# ---------- configuração ----------
+
+def sincronizar(c):
+    publicado = {"chave": None, "quando": 0}
+
+    def receber(texto):
+        r = desempacotar(texto)
+        if not r or r.get("de") == EU:
+            return
+        d = mudar_dados(lambda d: mesclar(d, r))
+        remoto = {"dias": r.get("dias") or {}, "textos": r.get("textos") or {"lista": [], "quando": 0}}
+        if recorte(d) == recorte(remoto):
+            publicado["chave"] = chave(d)   # o outro lado já sabe de tudo
+
+    agora = str(int(time.time()))
+    try:
+        req = urllib.request.Request(url(c, "-dados/json?poll=1&since=12h"), headers=UA)
+        with urllib.request.urlopen(req, timeout=15) as r:
+            for linha in r:
+                m = json.loads(linha)
+                if m.get("event") == "message":
+                    receber(m.get("message", ""))
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        print(f"sem cache: {e}", flush=True)
+
+    def publicadora():
+        while True:
+            time.sleep(5)
+            try:
+                mt = os.path.getmtime(ARQ_DADOS)
+            except OSError:
+                continue
+            d = ler_dados()
+            k = chave(d)
+            mudou = k != publicado["chave"] and time.time() - mt > 10
+            velho = time.time() - publicado["quando"] > 6 * 3600   # mantém no cache p/ o celular
+            if not (mudou or velho):
+                continue
+            try:
+                publicar(c, "-dados", empacotar(d))
+                publicado.update(chave=k, quando=time.time())
+            except (urllib.error.URLError, OSError) as e:
+                print(f"não publicou: {e}", flush=True)
+                time.sleep(30)
+
+    threading.Thread(target=publicadora, daemon=True).start()
+
+    desde, espera = agora, 2
+    while True:
+        try:
+            req = urllib.request.Request(url(c, f"-dados/json?since={desde}"), headers=UA)
+            with urllib.request.urlopen(req, timeout=90) as r:
+                espera = 2
+                for linha in r:
+                    m = json.loads(linha)
+                    if m.get("event") == "message":
+                        desde = m["id"]
+                        receber(m.get("message", ""))
+        except (urllib.error.URLError, OSError, ValueError) as e:
+            print(f"conexão caiu: {e}; tentando de novo em {espera}s", flush=True)
+            time.sleep(espera)
+            espera = min(espera * 2, 60)
+
+
+def textos(a):
+    if not a:
+        print(json.dumps(textos_visiveis(), ensure_ascii=False))
+        return 0
+    if a[0] == "padrao":
+        print(json.dumps(_P["m"], ensure_ascii=False))
+        return 0
+
+    def gravar(texto, **campos):
+        agora = int(time.time() * 1000)
+
+        def f(d):
+            lista = [x for x in d["textos"]["lista"] if x.get("m") != texto]
+            lista.append({"m": texto, "q": agora, **campos})
+            d["textos"] = {"lista": _podar(lista), "quando": agora}
+        mudar_dados(f)
+
+    if a[0] == "add" and len(a) > 1 and a[1].strip():
+        gravar(a[1].strip()[:60], r="--rara" in a[2:])
+        return 0
+    if a[0] == "rm" and len(a) > 1:
+        gravar(a[1], r=False, x=True)
+        return 0
+    print("uso: eclipse-avisos textos [add TEXTO [--rara] | rm TEXTO]", file=sys.stderr)
+    return 1
+
+
+def janela():
+    ipc = subprocess.run(["qs", "-c", "clicker", "ipc", "call", "clicker", "alternar"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if ipc.returncode != 0:
+        subprocess.Popen(["qs", "-c", "clicker", "-n", "-d"], stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True)
+    return 0
+
+
+
+def janela_tecla(tecla):
+    partes = [p.strip() for p in tecla.split("+")]
+    return " + ".join(partes[:-1] + (["SHIFT"] if "SHIFT" not in [p.upper() for p in partes] else []) + partes[-1:])
+
 
 def escrever_atalho(tecla):
     texto = (
         "-- Gerado por eclipse-avisos. Troque com: eclipse-avisos tecla \"SUPER + bracketright\"\n"
         f'hl.bind("{tecla}", function() hl.exec_cmd("eclipse-avisos enviar") end,'
         ' { description = "Utilitários: Enviar aviso remoto" })\n'
+        f'hl.bind("{janela_tecla(tecla)}", function() hl.exec_cmd("eclipse-avisos janela") end,'
+        ' { description = "Utilitários: Janela dos avisos remotos" })\n'
     )
     with open(LUA, "w") as f:
         f.write(texto)
@@ -266,7 +545,14 @@ def status():
 def main(a):
     cmd = a[0] if a else "status"
     if cmd == "enviar":
-        return enviar()
+        return enviar(a[1:])
+    if cmd == "janela":
+        return janela()
+    if cmd == "textos":
+        return textos(a[1:])
+    if cmd == "dados":
+        print(json.dumps(ler_dados(), ensure_ascii=False, indent=1, sort_keys=True))
+        return 0
     if cmd == "ouvir":
         return ouvir()
     if cmd == "parear":
@@ -281,6 +567,15 @@ def main(a):
         c["secreto"] = a[1].lower() == "true"
         gravar_conf(c)
         print("secret:", "on" if c["secreto"] else "off")
+        return 0
+    if cmd == "servidor":
+        c = ler_conf()
+        if len(a) > 1:
+            c["servidor"] = a[1].strip().rstrip("/")
+            gravar_conf(c)
+            if c.get("topico"):
+                systemctl("restart", SERVICO)
+        print(c.get("servidor", "https://ntfy.sh"))
         return 0
     if cmd == "tecla" and len(a) > 1:
         c = precisa_conf()

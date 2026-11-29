@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Cores das bordas/fundo do Hyprland aplicadas na hora com `hyprctl eval` (sem recarregar a
+config: recarregar fazia todas as janelas mudarem de tamanho por um instante)."""
+import json, os, subprocess, sys
+# só no ii (fita inserida); no Eclipse as bordas vêm de ~/.config/hypr/scheme/current.lua
+if not os.path.isdir(os.path.expanduser("~/.config/quickshell/ii")):
+    sys.exit(0)
+c = json.load(open(sys.argv[1]))["colours"]
+lua = f'''hl.config({{
+    general = {{ col = {{
+        active_border   = "rgba({c['outlineVariant']}77)",
+        inactive_border = "rgba({c['surfaceContainerLow']}33)",
+    }} }},
+    misc = {{ background_color = "rgba({c['surface']}FF)" }},
+}})
+hl.window_rule({{
+    name         = "ii-pin-borda",
+    match        = {{ pin = 1 }},
+    border_color = "rgba({c['primary']}AA) rgba({c['primary']}77)",
+}})
+'''
+p = os.path.expanduser("~/.local/state/quickshell/user/generated/hypr-colors.lua")
+open(p + ".tmp", "w").write(lua)
+os.replace(p + ".tmp", p)
+subprocess.run(["hyprctl", "eval", lua], capture_output=True, timeout=5)

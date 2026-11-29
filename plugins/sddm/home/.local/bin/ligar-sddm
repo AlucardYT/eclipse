@@ -1,6 +1,6 @@
 #!/bin/sh
 set -e
-[ -f "$HOME/.config/eclipse/autologin.conf.bak" ] || cp /etc/systemd/system/getty@tty1.service.d/autologin.conf "$HOME/.config/eclipse/autologin.conf.bak" 2>/dev/null || true
+[ -f "$HOME/.config/caelestia/autologin.conf.bak" ] || cp /etc/systemd/system/getty@tty1.service.d/autologin.conf "$HOME/.config/caelestia/autologin.conf.bak" 2>/dev/null || true
 printf '[Service]\n' > "${XDG_RUNTIME_DIR:-/tmp}/autologin-vazio.conf"
 sudo install -m644 "${XDG_RUNTIME_DIR:-/tmp}/autologin-vazio.conf" /etc/systemd/system/getty@tty1.service.d/autologin.conf
 sudo systemctl daemon-reload

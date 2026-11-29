@@ -1,5 +1,5 @@
 {
-    "autoClips": true,
+    "autoClips": false,
     "autoDnd": true,
     "buttons": {
         "clipes": true,
@@ -18,7 +18,7 @@
         "^gamescope$"
     ],
     "gifIndex": 0,
-    "gifScale": 1.65,
+    "gifScale": 0.42,
     "gifs": [
         "https://media.tenor.com/H5U5bJzj3oAAAAAi/kukuru.gif",
         "https://media.tenor.com/BTQrs8KFkz8AAAAi/sparxie-lonely-lonely-dance.gif",
@@ -53,8 +53,8 @@
         "clipes": {
             "open": true,
             "pinned": false,
-            "x": 87,
-            "y": 489
+            "x": 86,
+            "y": 581
         },
         "desempenho": {
             "open": true,
@@ -63,18 +63,18 @@
             "y": 23
         },
         "elo": {
-            "open": true,
-            "pinned": false,
-            "x": 1361,
-            "y": 714
-        },
-        "gif": {
-            "cx": 1780,
-            "expanded": false,
             "open": false,
             "pinned": false,
+            "x": 955,
+            "y": 571
+        },
+        "gif": {
+            "cx": 1797,
+            "expanded": false,
+            "open": true,
+            "pinned": true,
             "x": 589,
-            "y": 771
+            "y": 894
         },
         "gravar": {
             "open": true,
@@ -96,14 +96,14 @@
             "y": 397
         },
         "musica": {
-            "expanded": false,
+            "expanded": true,
             "open": true,
             "pinned": false,
-            "x": 101,
-            "y": 37
+            "x": 80,
+            "y": 23
         },
         "relogio": {
-            "open": true,
+            "open": false,
             "pinned": false,
             "x": 112,
             "y": 302

@@ -1,5 +1,5 @@
 [Unit]
-Description=RGB do OpenRGB seguindo as cores do wallpaper (Eclipse)
+Description=RGB do OpenRGB seguindo as cores do wallpaper (ii, como no Eclipse)
 Requires=openrgb-server.service
 After=openrgb-server.service graphical-session.target
 PartOf=graphical-session.target

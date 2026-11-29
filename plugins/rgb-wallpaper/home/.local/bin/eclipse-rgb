@@ -45,6 +45,8 @@ from openrgb import OpenRGBClient
 from openrgb.utils import RGBColor
 
 STATE_DIR = os.path.expanduser("~/.local/state/eclipse")
+if not os.path.exists(os.path.join(STATE_DIR, "scheme.json")):
+    STATE_DIR = os.path.expanduser("~/.local/state/caelestia")
 SCHEME = os.path.join(STATE_DIR, "scheme.json")
 LAST = os.path.expanduser("~/.cache/eclipse-rgb-last")
 LAYOUT = os.path.expanduser("~/.cache/eclipse-rgb-layout.json")
@@ -236,7 +238,7 @@ def effect_frame(mode: str, phase: float, hue: float, base: tuple[float, float] 
     if mode == "swirl":
         def swirl(i: int, n: int):
             arms = 2 if n >= 12 else 1
-            behind = (phase * arms - i * arms / n) % 1
+            behind = (phase * arms - i * arms / n) % 1  # 0 = cabeça do braço
             v = SWIRL_BASE + (1 - SWIRL_BASE) * max(0.0, 1 - behind / SWIRL_TAIL) ** 2
             return (*colour(i, n), v)
         return swirl
@@ -558,13 +560,13 @@ def watch(leds: Leds, duration: float) -> None:
 
     cfg = load_config()
     leds.configure(cfg)
-    pending = True
+    pending = True  # aplica o modo atual ao iniciar
     slept = sleep_offset()
     resume_at: list[float] = []
     phase = hue = 0.0
     anim_mode = None
     base = None
-    shown = None
+    shown = None  # modo estático aceso agora (pra saber se é edição do padrão)
     last_frame = last_resync = time.monotonic()
 
     def relevant(ev: set[str]) -> bool:
