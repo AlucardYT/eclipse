@@ -1,11 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Controls
 import Quickshell
-import Eclipse
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.components.containers
@@ -27,12 +24,6 @@ Item {
     required property int rounding
 
     readonly property bool showWallpapers: search.text.startsWith(`${GlobalConfig.launcher.actionPrefix}wallpaper `) || search.text === `${GlobalConfig.launcher.actionPrefix}wallpaper`
-    onShowWallpapersChanged: {
-        if (showWallpapers) {
-            currentWallpaperTab = "Todos";
-            currentColor = "";
-        }
-    }
     readonly property bool showWindowSwitcher: search.text.startsWith(`${GlobalConfig.launcher.actionPrefix}windows `) || search.text === `${GlobalConfig.launcher.actionPrefix}windows`
     readonly property bool showKeybinds: search.text.startsWith(`${GlobalConfig.launcher.actionPrefix}keybinds `) || search.text === `${GlobalConfig.launcher.actionPrefix}keybinds`
     readonly property bool showAnimations: search.text.startsWith(`${GlobalConfig.launcher.actionPrefix}animations `) || search.text === `${GlobalConfig.launcher.actionPrefix}animations`
@@ -49,47 +40,7 @@ Item {
     property string currentColor: ""
     readonly property var wallpaperModes: ["Todos", "Main", "Wallpaper Engine"]
 
-    function cycleWallpaperMode(step: int): void {
-        const i = wallpaperModes.indexOf(currentWallpaperTab);
-        currentWallpaperTab = wallpaperModes[(i + step + wallpaperModes.length) % wallpaperModes.length];
-    }
-
-    function selectColor(folder: string): void {
-        currentColor = currentColor === folder ? "" : folder;
-        if (currentColor && currentWallpaperTab === "Wallpaper Engine")
-            currentWallpaperTab = "Main";
-    }
-
-    function cycleColor(): void {
-        const opts = [""].concat(Wallpapers.colorFolders);
-        currentColor = opts[(opts.indexOf(currentColor) + 1) % opts.length];
-        if (currentColor && currentWallpaperTab === "Wallpaper Engine")
-            currentWallpaperTab = "Main";
-    }
-
     property real lastRandomTime: 0
-
-    function randomWallpaper(): void {
-        const list = wallpaperList.item;
-        const now = Date.now();
-        if (!list || list.count < 2 || now - lastRandomTime < 80)
-            return;
-        lastRandomTime = now;
-        let idx = list.currentIndex;
-        while (idx === list.currentIndex)
-            idx = Math.floor(Math.random() * list.count);
-        list.currentIndex = idx;
-    }
-
-    function refreshWallpapers(): void {
-        if (!refreshProc.running)
-            refreshProc.running = true;
-    }
-
-    Process {
-        id: refreshProc
-        command: ["eclipse-we-capas"]
-    }
 
     readonly property var colorAliases: ({
         "black and white": ["preto e branco", "preto", "branco", "cinza", "black and white", "black", "white", "gray", "grey", "bw", "pb"],
@@ -115,11 +66,6 @@ Item {
         return "";
     }
     readonly property string activeColor: currentWallpaperTab !== "Wallpaper Engine" ? (searchColor || currentColor) : ""
-    onSearchColorChanged: {
-        if (searchColor && currentWallpaperTab === "Wallpaper Engine")
-            currentWallpaperTab = "Main";
-    }
-
     readonly property var colorSwatches: ({
         "black and white": "bw",
         "blue": "#3b82f6",
@@ -142,39 +88,6 @@ Item {
     clip: true
     state: animState
 
-    Behavior on animState {
-        SequentialAnimation {
-            Anim {
-                target: root
-                property: "opacity"
-                from: 1
-                to: 0
-                type: Anim.DefaultEffects
-            }
-            PropertyAction {}
-            Anim {
-                target: root
-                property: "opacity"
-                from: 0
-                to: 1
-                type: Anim.DefaultEffects
-            }
-        }
-    }
-
-    onStateChanged: {
-        if (state === "keybinds") {
-            keybindsList.active = true;
-        } else {
-            keybindsList.active = false;
-        }
-        if (state === "animations") {
-            animationsList.active = true;
-        } else {
-            animationsList.active = false;
-        }
-    }
-
     states: [
         State {
             name: "apps"
@@ -188,7 +101,6 @@ Item {
                 target: appList
                 active: true
             }
-
         },
         State {
             name: "wallpapers"
@@ -228,7 +140,6 @@ Item {
                 target: keybindsList
                 active: true
             }
-
         },
         State {
             name: "baixador"
@@ -255,13 +166,94 @@ Item {
                 target: animationsList
                 active: true
             }
-
         }
     ]
 
-    Timer {
-        id: keybindsTimer
+    onShowWallpapersChanged: {
+        if (showWallpapers) {
+            currentWallpaperTab = "Todos";
+            currentColor = "";
+        }
+    }
+    onSearchColorChanged: {
+        if (searchColor && currentWallpaperTab === "Wallpaper Engine")
+            currentWallpaperTab = "Main";
+    }
 
+    onStateChanged: {
+        if (state === "keybinds") {
+            keybindsList.active = true;
+        } else {
+            keybindsList.active = false;
+        }
+        if (state === "animations") {
+            animationsList.active = true;
+        } else {
+            animationsList.active = false;
+        }
+    }
+
+    function cycleWallpaperMode(step: int): void {
+        const i = wallpaperModes.indexOf(currentWallpaperTab);
+        currentWallpaperTab = wallpaperModes[(i + step + wallpaperModes.length) % wallpaperModes.length];
+    }
+
+    function selectColor(folder: string): void {
+        currentColor = currentColor === folder ? "" : folder;
+        if (currentColor && currentWallpaperTab === "Wallpaper Engine")
+            currentWallpaperTab = "Main";
+    }
+
+    function cycleColor(): void {
+        const opts = [""].concat(Wallpapers.colorFolders);
+        currentColor = opts[(opts.indexOf(currentColor) + 1) % opts.length];
+        if (currentColor && currentWallpaperTab === "Wallpaper Engine")
+            currentWallpaperTab = "Main";
+    }
+
+    function randomWallpaper(): void {
+        const list = wallpaperList.item;
+        const now = Date.now();
+        if (!list || list.count < 2 || now - lastRandomTime < 80)
+            return;
+        lastRandomTime = now;
+        let idx = list.currentIndex;
+        while (idx === list.currentIndex)
+            idx = Math.floor(Math.random() * list.count);
+        list.currentIndex = idx;
+    }
+
+    function refreshWallpapers(): void {
+        if (!refreshProc.running)
+            refreshProc.running = true;
+    }
+
+    Process {
+        id: refreshProc
+        command: ["eclipse-we-capas"]
+    }
+
+    Behavior on animState {
+        SequentialAnimation {
+            Anim {
+                target: root
+                property: "opacity"
+                from: 1
+                to: 0
+                type: Anim.DefaultEffects
+            }
+            PropertyAction {}
+            Anim {
+                target: root
+                property: "opacity"
+                from: 0
+                to: 1
+                type: Anim.DefaultEffects
+            }
+        }
+    }
+
+    Timer {
         interval: 50
         onTriggered: {
             if (state === "keybinds" && keybindsList.item) {
@@ -568,13 +560,14 @@ Item {
         IconTextButton {
             id: refreshBtn
 
-            inactiveColour: Colours.tPalette.m3surfaceContainerHigh
-            inactiveOnColour: Colours.palette.m3onSurface
             property int phase: 0
             readonly property var frames: ["hourglass_empty", "hourglass_top", "hourglass_bottom", "hourglass_full"]
 
+            inactiveColour: Colours.tPalette.m3surfaceContainerHigh
+            inactiveOnColour: Colours.palette.m3onSurface
             icon: refreshProc.running ? frames[phase] : "refresh"
             text: refreshProc.running ? Tr.tr("Refreshing") : Tr.tr("Refresh")
+
             onClicked: root.refreshWallpapers()
 
             Timer {

@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Eclipse
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
@@ -152,6 +151,8 @@ Item {
         }
 
         Connections {
+            target: root.screenState
+
             function onLauncherChanged(): void {
                 if (root.screenState.launcher) {
                     search.forceActiveFocus();
@@ -168,8 +169,6 @@ Item {
                 if (!root.screenState.session)
                     search.forceActiveFocus();
             }
-
-            target: root.screenState
         }
     }
 }

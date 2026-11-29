@@ -58,6 +58,18 @@ Searcher {
         });
     }
 
+    readonly property var favourites: appDb.apps.map(a => a.entry).filter(e => e && isFavourite(e.id)).sort((a, b) => a.name.localeCompare(b.name))
+
+    readonly property var hiddenEntries: DesktopEntries.applications.values.filter(a => Strings.testRegexList(GlobalConfig.launcher.hiddenApps, a.id)).sort((a, b) => a.name.localeCompare(b.name))
+
+    list: appDb.apps
+    useFuzzy: GlobalConfig.launcher.useFuzzy.apps
+
+    onTabsChanged: {
+        if (!tabs.some(t => t.id === tab))
+            tab = tabs.length > 0 ? tabs[0].id : "recentes";
+    }
+
     function tabFromAlias(text: string): string {
         const q = text.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace("–", "-").toLowerCase();
         if (!q)
@@ -68,15 +80,6 @@ Searcher {
 
     function isFavourite(id: string): bool {
         return !!id && Strings.testRegexList(GlobalConfig.launcher.favouriteApps, id);
-    }
-
-    readonly property var favourites: appDb.apps.map(a => a.entry).filter(e => e && isFavourite(e.id)).sort((a, b) => a.name.localeCompare(b.name))
-
-    readonly property var hiddenEntries: DesktopEntries.applications.values.filter(a => Strings.testRegexList(GlobalConfig.launcher.hiddenApps, a.id)).sort((a, b) => a.name.localeCompare(b.name))
-
-    onTabsChanged: {
-        if (!tabs.some(t => t.id === tab))
-            tab = tabs.length > 0 ? tabs[0].id : "recentes";
     }
 
     function searchTab(text: string): var {
@@ -146,9 +149,6 @@ Searcher {
     function selector(item: var): string {
         return keys.map(k => item[k]).join(" ");
     }
-
-    list: appDb.apps
-    useFuzzy: GlobalConfig.launcher.useFuzzy.apps
 
     AppDb {
         id: appDb

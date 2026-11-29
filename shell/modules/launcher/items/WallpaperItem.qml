@@ -17,15 +17,6 @@ Item {
     required property FileSystemEntry modelData
     required property ScreenState screenState
 
-    scale: 0.5
-    opacity: 0
-    z: PathView.z ?? 0 // qmllint disable missing-property
-
-    Component.onCompleted: {
-        scale = Qt.binding(() => PathView.isCurrentItem ? 1 : PathView.onPath ? 0.8 : 0);
-        opacity = Qt.binding(() => PathView.onPath ? 1 : 0);
-    }
-
     readonly property var weProject: {
         if (modelData.name !== "project.json") return null;
         try {
@@ -55,8 +46,17 @@ Item {
         return { icon: ext === "GIF" ? "gif_box" : "image", text: ext };
     }
 
+    scale: 0.5
+    opacity: 0
+    z: PathView.z ?? 0 // qmllint disable missing-property
+
     implicitWidth: image.width + Tokens.padding.medium * 2
     implicitHeight: image.height + (label.visible ? label.height + Tokens.spacing.extraSmall : 0) + Tokens.padding.large + Tokens.padding.medium
+
+    Component.onCompleted: {
+        scale = Qt.binding(() => PathView.isCurrentItem ? 1 : PathView.onPath ? 0.8 : 0);
+        opacity = Qt.binding(() => PathView.onPath ? 1 : 0);
+    }
 
     Process {
         id: thumbGenerator

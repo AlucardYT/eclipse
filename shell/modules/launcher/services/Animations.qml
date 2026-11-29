@@ -3,7 +3,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Eclipse.Config
 import qs.utils
 
 QtObject {
@@ -11,8 +10,6 @@ QtObject {
 
     property var animations: []
     property bool initialized: false
-
-    signal loaded
 
     property Process reader: Process {
         running: false
@@ -50,6 +47,10 @@ QtObject {
             }
         }
     }
+
+    signal loaded
+
+    Component.onCompleted: loadAnimations()
 
     function loadAnimations() {
         if (initialized && animations.length > 0) {
@@ -90,6 +91,4 @@ QtObject {
         const queryText = searchText.toLowerCase().trim();
         return animations.filter(a => a.name.toLowerCase().includes(queryText));
     }
-
-    Component.onCompleted: loadAnimations()
 }

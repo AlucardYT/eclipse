@@ -13,6 +13,11 @@ Item {
     required property var modelData
     required property var list
 
+    implicitHeight: Tokens.sizes.launcher.itemHeight
+
+    anchors.left: parent?.left
+    anchors.right: parent?.right
+
     function clicked() {
         if (!root.modelData)
             return;
@@ -21,11 +26,6 @@ Item {
         Emojis.recordUsage(root.modelData.char);
         Toaster.toast(Tr.tr("Copied to clipboard"), root.modelData.char + " " + root.modelData.name, "emoji_emotions");
     }
-
-    implicitHeight: Tokens.sizes.launcher.itemHeight
-
-    anchors.left: parent?.left
-    anchors.right: parent?.right
 
     StateLayer {
         radius: Tokens.rounding.large

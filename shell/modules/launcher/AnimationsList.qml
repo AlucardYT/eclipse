@@ -8,7 +8,6 @@ import qs.components
 import qs.components.containers
 import qs.components.controls
 import qs.services
-import "items"
 import "services"
 import qs.i18n
 
@@ -22,33 +21,11 @@ StyledListView {
         ? search.text.slice((GlobalConfig.launcher.actionPrefix + "animations ").length).toLowerCase().trim()
         : ""
 
-    function refreshModel() {
-        if (!search)
-            return;
-        const results = Animations.query(searchQuery);
-        model.values = results;
-    }
-
-    function handleSearchTextChanged() {
-        refreshModel();
-    }
-
-    Component.onCompleted: {
-        Animations.loadAnimations();
-        refreshModel();
-    }
-
     model: ScriptModel {
         id: model
 
         values: []
         onValuesChanged: root.currentIndex = 0
-    }
-
-    onVisibleChanged: {
-        if (visible) {
-            refreshModel();
-        }
     }
 
     add: Transition {
@@ -145,19 +122,41 @@ StyledListView {
         }
     }
 
-    Connections {
-        function onTextChanged() {
-            handleSearchTextChanged();
-        }
+    Component.onCompleted: {
+        Animations.loadAnimations();
+        refreshModel();
+    }
 
-        target: search
+    onVisibleChanged: {
+        if (visible) {
+            refreshModel();
+        }
+    }
+
+    function refreshModel() {
+        if (!search)
+            return;
+        const results = Animations.query(searchQuery);
+        model.values = results;
+    }
+
+    function handleSearchTextChanged() {
+        refreshModel();
     }
 
     Connections {
+        target: search
+
+        function onTextChanged() {
+            handleSearchTextChanged();
+        }
+    }
+
+    Connections {
+        target: Animations
+
         function onLoaded() {
             refreshModel();
         }
-
-        target: Animations
     }
 }

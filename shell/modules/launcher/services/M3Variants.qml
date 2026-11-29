@@ -5,33 +5,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Eclipse.Config
-import Eclipse.I18n
 import qs.services
 import qs.utils
 import qs.i18n
 
 Searcher {
     id: root
-
-    function transformSearch(search: string): string {
-        return search.slice(`${GlobalConfig.launcher.actionPrefix}variant `.length);
-    }
-
-    function previewVariant(variant: string): void {
-        const cmd = `import json\nfrom eclipse import tweaks\ntweaks.install()\nfrom eclipse.utils.scheme import get_scheme\nscheme = get_scheme()\nscheme.variant = "${variant}"\nscheme.update_colours()\nprint(json.dumps({"name": scheme.name, "flavour": scheme.flavour, "mode": scheme.mode, "variant": scheme.variant, "colours": scheme.colours}))`;
-        getPreviewColoursProc.command = ["python3", "-c", cmd];
-        getPreviewColoursProc.running = true;
-    }
-
-    Process {
-        id: getPreviewColoursProc
-        stdout: StdioCollector {
-            onStreamFinished: {
-                Colours.load(text, true);
-                Colours.showPreview = true;
-            }
-        }
-    }
 
     list: [
         Variant {
@@ -90,6 +69,26 @@ Searcher {
         }
     ]
     useFuzzy: GlobalConfig.launcher.useFuzzy.variants
+
+    function transformSearch(search: string): string {
+        return search.slice(`${GlobalConfig.launcher.actionPrefix}variant `.length);
+    }
+
+    function previewVariant(variant: string): void {
+        const cmd = `import json\nfrom eclipse import tweaks\ntweaks.install()\nfrom eclipse.utils.scheme import get_scheme\nscheme = get_scheme()\nscheme.variant = "${variant}"\nscheme.update_colours()\nprint(json.dumps({"name": scheme.name, "flavour": scheme.flavour, "mode": scheme.mode, "variant": scheme.variant, "colours": scheme.colours}))`;
+        getPreviewColoursProc.command = ["python3", "-c", cmd];
+        getPreviewColoursProc.running = true;
+    }
+
+    Process {
+        id: getPreviewColoursProc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                Colours.load(text, true);
+                Colours.showPreview = true;
+            }
+        }
+    }
 
     component Variant: QtObject {
         required property string variant

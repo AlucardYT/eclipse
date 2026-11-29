@@ -1,10 +1,8 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Eclipse
 import Eclipse.Config
 import qs.components
-import qs.components.images
 import qs.services
 import qs.modules.launcher.services
 import qs.i18n
@@ -15,6 +13,11 @@ Item {
     required property var modelData
     required property var list
 
+    implicitHeight: (root.modelData?.isImage ?? false) ? Tokens.sizes.launcher.itemHeight * 2 : Tokens.sizes.launcher.itemHeight
+
+    anchors.left: parent?.left
+    anchors.right: parent?.right
+
     function clicked() {
         if (!root.modelData)
             return;
@@ -23,11 +26,6 @@ Item {
         Quickshell.execDetached(["sh", "-c", 'cliphist decode "$1" | wl-copy', "sh", String(root.modelData.id)]);
         Toaster.toast(Tr.tr("Copied to clipboard"), preview, "content_paste");
     }
-
-    implicitHeight: (root.modelData?.isImage ?? false) ? Tokens.sizes.launcher.itemHeight * 2 : Tokens.sizes.launcher.itemHeight
-
-    anchors.left: parent?.left
-    anchors.right: parent?.right
 
     StateLayer {
         radius: Tokens.rounding.large

@@ -16,8 +16,6 @@ Item {
 
     required property string url
     required property ScreenState screenState
-    signal started
-
     property bool playlist: false
     readonly property bool linkOk: Downloader.ehLink(url)
     readonly property bool temPlaylist: linkOk && Downloader.temPlaylist(url)
@@ -27,7 +25,12 @@ Item {
     readonly property int count: 1
     readonly property var currentItem: null
 
+    signal started
+
     implicitHeight: col.implicitHeight
+
+    onUrlChanged: query.restart()
+    Component.onCompleted: query.restart()
 
     function baixar(): void {
         if (!linkOk)
@@ -58,9 +61,6 @@ Item {
         const i = qs.findIndex(q => q.id === Downloader.quality);
         Downloader.quality = qs[Math.max(0, Math.min(qs.length - 1, i + step))].id;
     }
-
-    onUrlChanged: query.restart()
-    Component.onCompleted: query.restart()
 
     Timer {
         id: query

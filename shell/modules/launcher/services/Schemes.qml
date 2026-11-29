@@ -13,6 +13,11 @@ Searcher {
     property string currentScheme
     property string currentVariant
 
+    list: schemes.instances
+    useFuzzy: GlobalConfig.launcher.useFuzzy.schemes
+    keys: ["name", "flavour"]
+    weights: [0.9, 0.1]
+
     function transformSearch(search: string): string {
         return search.slice(`${GlobalConfig.launcher.actionPrefix}scheme `.length);
     }
@@ -25,11 +30,6 @@ Searcher {
         getCurrent.running = true;
     }
 
-    list: schemes.instances
-    useFuzzy: GlobalConfig.launcher.useFuzzy.schemes
-    keys: ["name", "flavour"]
-    weights: [0.9, 0.1]
-
     Variants {
         id: schemes
 
@@ -37,8 +37,6 @@ Searcher {
     }
 
     Process {
-        id: getSchemes
-
         running: true
         command: ["eclipse", "scheme", "list"]
         stdout: StdioCollector {

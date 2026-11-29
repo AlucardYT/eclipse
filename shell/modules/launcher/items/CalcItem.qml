@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import Eclipse
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.services
 import qs.i18n
@@ -14,20 +13,20 @@ Item {
     required property var list
     readonly property string math: list.search.text.slice(`${GlobalConfig.launcher.actionPrefix}calc `.length)
 
-    function onClicked(): void {
-        Quickshell.execDetached(["wl-copy", Qalculator.rawResult]);
-        root.list.screenState.launcher = false;
-    }
+    implicitHeight: Tokens.sizes.launcher.itemHeight
+
+    anchors.left: parent?.left
+    anchors.right: parent?.right
 
     onMathChanged: {
         if (math.length > 0)
             Qalculator.evalAsync(math);
     }
 
-    implicitHeight: Tokens.sizes.launcher.itemHeight
-
-    anchors.left: parent?.left
-    anchors.right: parent?.right
+    function onClicked(): void {
+        Quickshell.execDetached(["wl-copy", Qalculator.rawResult]);
+        root.list.screenState.launcher = false;
+    }
 
     StateLayer {
         radius: Tokens.rounding.large
@@ -79,12 +78,12 @@ Item {
             StateLayer {
                 id: stateLayer
 
+                color: Colours.palette.m3onTertiary
+
                 onClicked: {
                     Quickshell.execDetached([...GlobalConfig.general.apps.terminal, "fish", "-C", `exec qalc -i '${root.math}'`]);
                     root.list.screenState.launcher = false;
                 }
-
-                color: Colours.palette.m3onTertiary
             }
 
             StyledText {

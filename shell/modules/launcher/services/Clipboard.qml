@@ -3,9 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Eclipse
 import Eclipse.Config
-import Eclipse.Images
 
 QtObject {
     id: root

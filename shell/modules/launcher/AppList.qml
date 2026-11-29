@@ -21,60 +21,8 @@ StyledListView {
 
     readonly property string requestedState: stateForText(search.text)
     readonly property string displayState: stateForText(displayText)
-
-    function syncDisplayText(): void {
-        if (screenState.launcher && requestedState === displayState)
-            displayText = search.text;
-    }
-
-    function stateForText(text: string): string {
-        const prefix = GlobalConfig.launcher.actionPrefix;
-        if (text.startsWith(prefix)) {
-            const actionPrefixes = ["calc", "scheme", "variant", "emoji", "clipboard", "windows"];
-            for (const action of actionPrefixes)
-                if (text.startsWith(`${prefix}${action} `))
-                    return action;
-
-            return "actions";
-        }
-
-        return "apps";
-    }
-
-    function resultsForText(text: string): var {
-        switch (stateForText(text)) {
-        case "actions":
-            return Actions.query(text);
-        case "calc":
-            return [0];
-        case "scheme":
-            return Schemes.query(text);
-        case "variant":
-            return M3Variants.query(text);
-        case "emoji": {
-            const prefix = GlobalConfig.launcher.actionPrefix;
-            const queryText = text.slice((prefix + "emoji ").length).toLowerCase();
-            if (!queryText)
-                return Emojis.getSortedItems();
-            return Emojis.items.filter(function (item) {
-                return item.name.toLowerCase().includes(queryText);
-            });
-        }
-        case "clipboard": {
-            const prefix = GlobalConfig.launcher.actionPrefix;
-            const queryText = text.slice((prefix + "clipboard ").length).toLowerCase();
-            if (!queryText)
-                return Clipboard.getSortedItems();
-            return Clipboard.items.filter(function (item) {
-                return item.preview.toLowerCase().includes(queryText);
-            });
-        }
-        case "windows":
-            return Windows.items;
-        default:
-            return Apps.searchTab(text);
-        }
-    }
+    readonly property bool favGridShown: state === "apps" && Apps.tab === "recentes" && !displayText.trim() && Apps.favourites.length > 0
+    readonly property real favGridHeight: favGridShown && headerItem ? headerItem.implicitHeight : 0
 
     model: ScriptModel {
         values: {
@@ -90,9 +38,6 @@ StyledListView {
 
     spacing: Tokens.spacing.small
     orientation: Qt.Vertical
-    readonly property bool favGridShown: state === "apps" && Apps.tab === "recentes" && !displayText.trim() && Apps.favourites.length > 0
-    readonly property real favGridHeight: favGridShown && headerItem ? headerItem.implicitHeight : 0
-
     implicitHeight: favGridHeight + Math.max(0, (Tokens.sizes.launcher.itemHeight + spacing) * Math.min(Config.launcher.maxShown, count) - spacing)
 
     header: Component {
@@ -112,14 +57,6 @@ StyledListView {
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 model: root.favGridShown ? Apps.favourites : []
-
-                WheelHandler {
-                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                    onWheel: e => {
-                        const d = e.angleDelta.y !== 0 ? e.angleDelta.y : e.angleDelta.x;
-                        favRow.contentX = Math.max(favRow.originX, Math.min(favRow.originX + favRow.contentWidth - favRow.width, favRow.contentX - d));
-                    }
-                }
 
                 delegate: Item {
                     id: tile
@@ -155,6 +92,14 @@ StyledListView {
                         anchors.centerIn: parent
                     }
                 }
+
+                WheelHandler {
+                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                    onWheel: e => {
+                        const d = e.angleDelta.y !== 0 ? e.angleDelta.y : e.angleDelta.x;
+                        favRow.contentX = Math.max(favRow.originX, Math.min(favRow.originX + favRow.contentWidth - favRow.width, favRow.contentX - d));
+                    }
+                }
             }
         }
     }
@@ -162,17 +107,6 @@ StyledListView {
     preferredHighlightBegin: 0
     preferredHighlightEnd: height
     highlightRangeMode: favGridShown ? ListView.NoHighlightRange : ListView.ApplyRange
-
-    onCurrentIndexChanged: {
-        if (favGridShown) {
-            if (currentIndex <= 0)
-                positionViewAtBeginning();
-            else
-                positionViewAtIndex(currentIndex, ListView.Contain);
-        }
-    }
-
-    onFavGridShownChanged: if (favGridShown) Qt.callLater(positionViewAtBeginning)
 
     highlightFollowsCurrentItem: false
     highlight: SelectionHighlight {
@@ -187,48 +121,6 @@ StyledListView {
     }
 
     state: screenState.launcher ? requestedState : displayState
-
-    onStateChanged: {
-        if (state === "scheme" || state === "variant")
-            Schemes.reload();
-        if (state === "emoji")
-            Emojis.reload();
-        if (state === "clipboard")
-            Clipboard.reload();
-            
-        if (state !== "scheme" && state !== "variant") {
-            Colours.showPreview = false;
-        }
-    }
-
-    onCurrentItemChanged: {
-        if (state === "scheme" || state === "variant") {
-            if (currentItem && currentItem.modelData)
-                previewTimer.restart();
-        }
-    }
-
-    Component.onDestruction: {
-        Colours.showPreview = false;
-    }
-
-    Timer {
-        id: previewTimer
-        interval: 100
-        onTriggered: {
-            if (!root.currentItem || !root.currentItem.modelData) return;
-            if (root.state === "scheme") {
-                const schemeData = root.currentItem.modelData;
-                Colours.load(JSON.stringify({ name: schemeData.name, flavour: schemeData.flavour, variant: Colours.variant, mode: Colours.light ? "light" : "dark", colours: schemeData.colours }), true);
-                Colours.showPreview = true;
-            } else if (root.state === "variant") {
-                const variantData = root.currentItem.modelData;
-                M3Variants.previewVariant(variantData.variant);
-            }
-        }
-    }
-
-    Component.onCompleted: displayText = search.text
 
     states: [
         State {
@@ -407,6 +299,113 @@ StyledListView {
         }
     }
 
+    onCurrentIndexChanged: {
+        if (favGridShown) {
+            if (currentIndex <= 0)
+                positionViewAtBeginning();
+            else
+                positionViewAtIndex(currentIndex, ListView.Contain);
+        }
+    }
+
+    onFavGridShownChanged: if (favGridShown) Qt.callLater(positionViewAtBeginning)
+
+    onStateChanged: {
+        if (state === "scheme" || state === "variant")
+            Schemes.reload();
+        if (state === "emoji")
+            Emojis.reload();
+        if (state === "clipboard")
+            Clipboard.reload();
+
+        if (state !== "scheme" && state !== "variant") {
+            Colours.showPreview = false;
+        }
+    }
+
+    onCurrentItemChanged: {
+        if (state === "scheme" || state === "variant") {
+            if (currentItem && currentItem.modelData)
+                previewTimer.restart();
+        }
+    }
+
+    Component.onDestruction: {
+        Colours.showPreview = false;
+    }
+
+    Component.onCompleted: displayText = search.text
+
+    function syncDisplayText(): void {
+        if (screenState.launcher && requestedState === displayState)
+            displayText = search.text;
+    }
+
+    function stateForText(text: string): string {
+        const prefix = GlobalConfig.launcher.actionPrefix;
+        if (text.startsWith(prefix)) {
+            const actionPrefixes = ["calc", "scheme", "variant", "emoji", "clipboard", "windows"];
+            for (const action of actionPrefixes)
+                if (text.startsWith(`${prefix}${action} `))
+                    return action;
+
+            return "actions";
+        }
+
+        return "apps";
+    }
+
+    function resultsForText(text: string): var {
+        switch (stateForText(text)) {
+        case "actions":
+            return Actions.query(text);
+        case "calc":
+            return [0];
+        case "scheme":
+            return Schemes.query(text);
+        case "variant":
+            return M3Variants.query(text);
+        case "emoji": {
+            const prefix = GlobalConfig.launcher.actionPrefix;
+            const queryText = text.slice((prefix + "emoji ").length).toLowerCase();
+            if (!queryText)
+                return Emojis.getSortedItems();
+            return Emojis.items.filter(function (item) {
+                return item.name.toLowerCase().includes(queryText);
+            });
+        }
+        case "clipboard": {
+            const prefix = GlobalConfig.launcher.actionPrefix;
+            const queryText = text.slice((prefix + "clipboard ").length).toLowerCase();
+            if (!queryText)
+                return Clipboard.getSortedItems();
+            return Clipboard.items.filter(function (item) {
+                return item.preview.toLowerCase().includes(queryText);
+            });
+        }
+        case "windows":
+            return Windows.items;
+        default:
+            return Apps.searchTab(text);
+        }
+    }
+
+    Timer {
+        id: previewTimer
+        interval: 100
+        onTriggered: {
+            if (!root.currentItem || !root.currentItem.modelData) return;
+            if (root.state === "scheme") {
+                const schemeData = root.currentItem.modelData;
+                Colours.load(JSON.stringify({ name: schemeData.name, flavour: schemeData.flavour, variant: Colours.variant, mode: Colours.light ? "light" : "dark", colours: schemeData.colours }), true);
+                Colours.showPreview = true;
+            } else if (root.state === "variant") {
+                const variantData = root.currentItem.modelData;
+                M3Variants.previewVariant(variantData.variant);
+            }
+        }
+    }
+
     Component {
         id: appItem
 
@@ -472,6 +471,8 @@ StyledListView {
     }
 
     Connections {
+        target: root.search
+
         function onTextChanged() {
             const prefix = GlobalConfig.launcher.actionPrefix;
             const t = root.search.text;
@@ -485,15 +486,13 @@ StyledListView {
             }
             root.syncDisplayText();
         }
-
-        target: root.search
     }
 
     Connections {
+        target: root.screenState
+
         function onLauncherChanged() {
             root.syncDisplayText();
         }
-
-        target: root.screenState
     }
 }

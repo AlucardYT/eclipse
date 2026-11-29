@@ -13,15 +13,15 @@ Item {
     required property var list
     required property var modelData
 
+    implicitHeight: Tokens.sizes.launcher.itemHeight
+    width: root.list ? root.list.width : (parent ? parent.width : 0)
+
     function clicked() {
         if (!root.modelData || (!root.modelData.action && !root.modelData.cmd && !root.modelData.lua))
             return;
         root.list.screenState.launcher = false;
         Keybinds.execute(root.modelData);
     }
-
-    implicitHeight: Tokens.sizes.launcher.itemHeight
-    width: root.list ? root.list.width : (parent ? parent.width : 0)
 
     StateLayer {
         radius: Tokens.rounding.large

@@ -26,6 +26,14 @@ Item {
 
     property bool loadedOnce: false
 
+    clip: Config.bar.position === "bottom"
+    visible: offsetScale < 1
+    anchors.bottomMargin: (Config.bar.position === "bottom" ? 0 : -implicitHeight - 5) * offsetScale
+    height: Config.bar.position === "bottom" ? implicitHeight * (1 - offsetScale) : implicitHeight
+    implicitHeight: content.implicitHeight
+    implicitWidth: content.implicitWidth || 630
+    opacity: 1 - offsetScale
+
     onShouldBeActiveChanged: {
         if (shouldBeActive)
             loadedOnce = true;
@@ -34,14 +42,6 @@ Item {
         else
             implicitHeight = implicitHeight;
     }
-
-    clip: Config.bar.position === "bottom"
-    visible: offsetScale < 1
-    anchors.bottomMargin: (Config.bar.position === "bottom" ? 0 : -implicitHeight - 5) * offsetScale
-    height: Config.bar.position === "bottom" ? implicitHeight * (1 - offsetScale) : implicitHeight
-    implicitHeight: content.implicitHeight
-    implicitWidth: content.implicitWidth || 630
-    opacity: 1 - offsetScale
 
     Component.onCompleted: Qt.callLater(() => Apps)
 

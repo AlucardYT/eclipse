@@ -4,7 +4,6 @@ import ".."
 import QtQuick
 import Quickshell
 import Eclipse.Config
-import Eclipse.I18n
 import Eclipse.Services
 import qs.services
 import qs.utils
@@ -13,12 +12,12 @@ import qs.i18n
 Searcher {
     id: root
 
+    list: Array.from(variants.instances).concat(Array.from(extras.instances))
+    useFuzzy: GlobalConfig.launcher.useFuzzy.actions
+
     function transformSearch(search: string): string {
         return search.slice(GlobalConfig.launcher.actionPrefix.length);
     }
-
-    list: Array.from(variants.instances).concat(Array.from(extras.instances))
-    useFuzzy: GlobalConfig.launcher.useFuzzy.actions
 
     Variants {
         id: variants

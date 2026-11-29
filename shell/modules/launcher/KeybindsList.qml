@@ -6,7 +6,6 @@ import Eclipse.Config
 import qs.components
 import qs.components.containers
 import qs.components.controls
-import qs.services
 import "items"
 import "services"
 
@@ -20,42 +19,11 @@ StyledListView {
         ? search.text.slice((GlobalConfig.launcher.actionPrefix + "keybinds ").length).toLowerCase()
         : ""
 
-    function refreshModel() {
-        if (!search)
-            return;
-        const results = Keybinds.query(searchQuery);
-        model.values = results;
-    }
-
-    function handleKeybindsLoaded() {
-        refreshModel();
-    }
-
-    function handleSearchTextChanged() {
-        refreshModel();
-    }
-
-    Component.onCompleted: {
-        refreshModel();
-    }
-
     model: ScriptModel {
         id: model
 
         values: []
         onValuesChanged: root.currentIndex = 0
-    }
-
-    onVisibleChanged: {
-        if (visible) {
-            refreshModel();
-        }
-    }
-
-    onStateChanged: {
-        if (state === "keybinds") {
-            refreshModel();
-        }
     }
 
     add: Transition {
@@ -136,19 +104,50 @@ StyledListView {
         list: root
     }
 
-    Connections {
-        function onLoaded() {
-            handleKeybindsLoaded();
-        }
+    Component.onCompleted: {
+        refreshModel();
+    }
 
-        target: Keybinds
+    onVisibleChanged: {
+        if (visible) {
+            refreshModel();
+        }
+    }
+
+    onStateChanged: {
+        if (state === "keybinds") {
+            refreshModel();
+        }
+    }
+
+    function refreshModel() {
+        if (!search)
+            return;
+        const results = Keybinds.query(searchQuery);
+        model.values = results;
+    }
+
+    function handleKeybindsLoaded() {
+        refreshModel();
+    }
+
+    function handleSearchTextChanged() {
+        refreshModel();
     }
 
     Connections {
+        target: Keybinds
+
+        function onLoaded() {
+            handleKeybindsLoaded();
+        }
+    }
+
+    Connections {
+        target: search
+
         function onTextChanged() {
             handleSearchTextChanged();
         }
-
-        target: search
     }
 }

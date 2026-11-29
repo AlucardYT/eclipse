@@ -5,7 +5,6 @@ import Quickshell
 import Eclipse.Config
 import qs.components
 import qs.components.controls
-import qs.services
 import "items"
 import "services"
 
@@ -56,13 +55,6 @@ PathView {
         onValuesChanged: root.currentIndex = 0
     }
 
-    Component.onCompleted: Windows.reload()
-    Component.onDestruction: {}
-
-    onCurrentItemChanged: {
-        if (currentItem) {}
-    }
-
     implicitWidth: Math.min(numItems, count) * itemWidth
     pathItemCount: numItems
     cacheItemCount: 4
@@ -95,6 +87,13 @@ PathView {
 
     delegate: WindowSwitcherItem {
         list: root
+    }
+
+    Component.onCompleted: Windows.reload()
+    Component.onDestruction: {}
+
+    onCurrentItemChanged: {
+        if (currentItem) {}
     }
 
     MouseArea {

@@ -4,10 +4,8 @@ import "items"
 import QtQuick
 import Quickshell
 import Eclipse.Config
-import Eclipse
 import qs.components.controls
 import qs.services
-import qs.utils
 
 PathView {
     id: root
@@ -115,23 +113,6 @@ PathView {
         }
     }
 
-    Component.onCompleted: currentIndex = Wallpapers.list.findIndex(w => w.path === Wallpapers.actualCurrent)
-    Component.onDestruction: Wallpapers.stopPreview()
-
-    Timer {
-        id: previewTimer
-        interval: 100
-        onTriggered: {
-            if (root.currentItem)
-                Wallpapers.preview((root.currentItem as WallpaperItem).modelData.path);
-        }
-    }
-
-    onCurrentItemChanged: {
-        if (currentItem)
-            previewTimer.restart();
-    }
-
     implicitWidth: Math.min(numItems, count) * itemWidth
     pathItemCount: numItems
     cacheItemCount: 4
@@ -163,6 +144,23 @@ PathView {
         PathLine {
             x: root.width
             relativeY: 0
+        }
+    }
+
+    Component.onCompleted: currentIndex = Wallpapers.list.findIndex(w => w.path === Wallpapers.actualCurrent)
+    Component.onDestruction: Wallpapers.stopPreview()
+
+    onCurrentItemChanged: {
+        if (currentItem)
+            previewTimer.restart();
+    }
+
+    Timer {
+        id: previewTimer
+        interval: 100
+        onTriggered: {
+            if (root.currentItem)
+                Wallpapers.preview((root.currentItem as WallpaperItem).modelData.path);
         }
     }
 

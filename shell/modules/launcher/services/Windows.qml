@@ -9,6 +9,11 @@ QtObject {
 
     property var items: []
 
+    Component.onCompleted: {
+        updateItems();
+        Hyprland.toplevels.onValuesChanged.connect(updateItems);
+    }
+
     function reload(): void {
         updateItems();
     }
@@ -48,7 +53,7 @@ QtObject {
                 }
             }
         }
-        
+
         if (!search)
             return results;
         const lower = search.toLowerCase();
@@ -57,10 +62,5 @@ QtObject {
 
     function focusWindow(address: string): void {
         Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ window = "address:0x${address}" })` : `focuswindow address:0x${address}`);
-    }
-
-    Component.onCompleted: {
-        updateItems();
-        Hyprland.toplevels.onValuesChanged.connect(updateItems);
     }
 }
