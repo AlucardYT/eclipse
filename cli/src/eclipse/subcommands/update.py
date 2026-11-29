@@ -1,5 +1,3 @@
-import shutil
-import subprocess
 import sys
 from argparse import Namespace
 from pathlib import Path
@@ -67,7 +65,7 @@ class Command:
 
         run_hooks(manifest, "post_update")
 
-        _update_shell_with_pkgit(installer, self.args.noconfirm)
+        _update_shell(installer)
 
         state.applied_rev = tip
         state.enabled_components = manifest.enabled_components
@@ -216,7 +214,6 @@ class Command:
     def outdated_local_packages(
         self, installer: PackageInstaller, source: DotsSource, current: dict[str, list[str]], desired: list[str]
     ) -> list[str]:
-        """Repo paths whose installed packages are older than what the repo would build (skipped when off Arch)."""
 
         outdated = []
         for path in desired:
@@ -255,7 +252,7 @@ class Command:
                 info(f"  {path}")
 
 
-def _update_shell_with_pkgit(installer: PackageInstaller, noconfirm: bool) -> None:
+def _update_shell(installer: PackageInstaller) -> None:
     print()
     log("Updating Eclipse Shell...")
 

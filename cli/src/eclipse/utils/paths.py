@@ -15,7 +15,6 @@ pictures_dir: Path = Path(os.getenv("XDG_PICTURES_DIR", Path.home() / "Pictures"
 videos_dir: Path = Path(os.getenv("XDG_VIDEOS_DIR", Path.home() / "Videos"))
 
 c_config_dir: Path = config_dir / "eclipse"
-c_data_dir: Path = data_dir / "eclipse"
 c_state_dir: Path = state_dir / "eclipse"
 c_cache_dir: Path = cache_dir / "eclipse"
 

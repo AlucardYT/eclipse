@@ -62,8 +62,6 @@ def detect_legacy_repo() -> Path | None:
 
 
 def legacy_config_symlinks(base: Path, legacy_dir: Path | None) -> list[Path]:
-    """Config-relative links install.fish created, resolved under `base` (the live config or a backup of it)."""
-
     if not legacy_dir:
         return []
 
@@ -72,8 +70,6 @@ def legacy_config_symlinks(base: Path, legacy_dir: Path | None) -> list[Path]:
 
 
 def legacy_symlinks(legacy_dir: Path | None) -> list[Path]:
-    """All paths symlinked into the legacy repo (the links install.fish created)."""
-
     if not legacy_dir:
         return []
 

@@ -6,7 +6,6 @@ TARGET = "eclipse.utils.material.generator"
 THEME = "eclipse.utils.theme"
 CAVA_STOPS = ("primaryDim", "primary", "primaryPaletteKeyColor", "secondaryPaletteKeyColor", "secondary")
 GRADIENT = ("green", "teal", "sky", "sapphire", "blue", "lavender", "mauve", "maroon")
-OTHER_NAMED = ("rosewater", "flamingo", "pink", "red", "peach", "yellow")
 LOW, HIGH = 6.0, 30.0
 TERM_KEEP = 0.3
 

@@ -12,12 +12,10 @@ AUR_HELPERS = DEFAULT_AUR_HELPER, "yay"
 
 
 class PackageError(Exception):
-    """Raised when a package operation (install/remove/build/update) fails."""
+    pass
 
 
 def _try_run(cmd: list[str], error_msg: str, **kwargs) -> None:
-    """Run a subprocess, raising `PackageError` if it fails."""
-
     try:
         subprocess.run(cmd, check=True, **kwargs)
     except (subprocess.CalledProcessError, FileNotFoundError) as e:
@@ -25,8 +23,6 @@ def _try_run(cmd: list[str], error_msg: str, **kwargs) -> None:
 
 
 def _read_srcinfo(directory: Path) -> dict[str, list[str]]:
-    """Run `makepkg --printsrcinfo` in `directory`, grouping each key to its list of values."""
-
     try:
         srcinfo = subprocess.check_output(["makepkg", "--printsrcinfo"], cwd=directory, text=True)
     except (subprocess.CalledProcessError, FileNotFoundError) as e:
@@ -42,8 +38,6 @@ def _read_srcinfo(directory: Path) -> dict[str, list[str]]:
 
 
 def _srcinfo_version(fields: dict[str, list[str]]) -> str | None:
-    """Build the `[epoch:]pkgver-pkgrel` version string from parsed .SRCINFO fields, or None if absent."""
-
     pkgver = next(iter(fields.get("pkgver", [])), None)
     pkgrel = next(iter(fields.get("pkgrel", [])), None)
     if pkgver is None or pkgrel is None:
@@ -55,8 +49,6 @@ def _srcinfo_version(fields: dict[str, list[str]]) -> str | None:
 
 
 def _vercmp(a: str, b: str) -> int:
-    """Use pacman's `vercmp` to compare to package versions."""
-
     try:
         return int(subprocess.check_output(["vercmp", a, b], text=True).strip())
     except (subprocess.CalledProcessError, FileNotFoundError, ValueError) as e:
@@ -92,8 +84,6 @@ def _install_aur_helper(helper: str, noconfirm: bool = False) -> None:
 class PackageInstaller(ABC):
     @staticmethod
     def get(helper: str | None = None, noconfirm: bool = False) -> "PackageInstaller":
-        """Pick a package installer: the requested/detected AUR helper on Arch, else a no-op."""
-
         if shutil.which("pacman") is None:
             return NoopInstaller()
 
@@ -116,33 +106,31 @@ class PackageInstaller(ABC):
 
     @abstractmethod
     def install(self, packages: list[str]) -> list[str]:
-        """Install `packages`, returning their real installed names (resolving provides, e.g. awk -> gawk)."""
+        pass
 
     @abstractmethod
     def remove(self, packages: list[str]) -> None: ...
 
     @abstractmethod
     def build_install(self, directory: Path) -> list[str]:
-        """Build and install the PKGBUILD in `directory`, returning the installed package names."""
+        pass
 
     @abstractmethod
     def installed_version(self, package: str) -> str | None:
-        """Return the installed version of `package`, or None if it is not installed."""
+        pass
 
     def is_installed(self, package: str) -> bool:
         return self.installed_version(package) is not None
 
     @abstractmethod
     def needs_rebuild(self, directory: Path, packages: list[str]) -> bool:
-        """Whether the PKGBUILD in `directory` would build a version differing from the installed `packages`."""
+        pass
 
     @abstractmethod
     def system_update(self) -> None: ...
 
 
 class NoopInstaller(PackageInstaller):
-    """Used off Arch, where the dots' packages are not available via pacman/AUR."""
-
     def install(self, packages: list[str]) -> list[str]:
         if packages:
             info(f"Skipping package install (not on Arch): {', '.join(packages)}")
@@ -223,8 +211,6 @@ class ArchInstaller(PackageInstaller):
         return names
 
     def query(self, package: str) -> tuple[str, str] | None:
-        """Return the installed (name, version) of `package`, resolving `provides` (e.g. awk -> gawk), or None."""
-
         result = subprocess.run(
             ["pacman", "-Q", package],
             stdout=subprocess.PIPE,
@@ -238,8 +224,6 @@ class ArchInstaller(PackageInstaller):
         return (parts[0], parts[1]) if len(parts) >= 2 else None
 
     def _installed_name(self, package: str) -> str:
-        """Resolve `package` to its real installed name (handles provides), falling back to the given name."""
-
         query = self.query(package)
         return query[0] if query else package
 

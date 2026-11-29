@@ -16,12 +16,6 @@ def disable_input() -> None:
 
 
 def log_exception(func):
-    """Log exceptions to stderr instead of raising.
-
-    Used by the `apply_()` functions so that an exception, when applying
-    a theme, does not prevent the other themes from being applied.
-    """
-
     def wrapper(*args, **kwargs):
         try:
             func(*args, **kwargs)
@@ -81,12 +75,6 @@ def confirm(msg: str, prefix: bool = True, default: bool = True) -> bool:
 
 
 def prompt_selection(items: list[str], header: str) -> list[str]:
-    """Prompt the user to pick from a numbered list, returning the selected items.
-
-    Accepts `[A]ll`/`a`, single indices, ranges (`1-3`) and exclusions (`^4`).
-    Empty input selects nothing. Re-prompts until the input parses.
-    """
-
     print(format_msg(PROMPT_COLOUR, True, header))
     max_idx_w = len(str(len(items)))
     for i, item in enumerate(items):

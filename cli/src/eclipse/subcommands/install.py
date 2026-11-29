@@ -1,5 +1,4 @@
 import shutil
-import subprocess
 import textwrap
 from argparse import Namespace
 from pathlib import Path
@@ -31,8 +30,6 @@ def _parse_list_arg(value: str | None) -> list[str] | None:
 
 
 def _deref_symlink(link: Path, target: Path) -> None:
-    """Replace symlink `link` with a real copy of `target`'s content."""
-
     bak = link.rename(link.parent / f"{link.name}.bak")
     try:
         if target.is_dir():
@@ -45,15 +42,7 @@ def _deref_symlink(link: Path, target: Path) -> None:
     bak.unlink()
 
 
-def _install_shell_with_pkgit(installer: PackageInstaller, noconfirm: bool) -> None:
-    """Install Eclipse Shell via pkgit, with fallback support for external package managers.
-
-    This function handles shell installation with the following priority:
-    1. If CLI was installed via AUR (primary)
-    2. If shell is managed by pacman (AUR)
-    3. Manual-install marker
-    4. Otherwise attempt pkgit if present; else skip.
-    """
+def _install_shell(installer: PackageInstaller) -> None:
     print()
     log("Installing Eclipse Shell...")
 
@@ -105,7 +94,7 @@ class Command:
         deployed = self.deploy_configs(source, manifest)
         run_hooks(manifest, "post_install")
 
-        _install_shell_with_pkgit(installer, self.args.noconfirm)
+        _install_shell(installer)
 
         DotsState(
             aur_helper=getattr(installer, "helper", DEFAULT_AUR_HELPER),
@@ -233,8 +222,6 @@ class Command:
         return installer, packages, local_packages
 
     def dereference_legacy(self, legacy_dir: Path | None) -> None:
-        """Replace legacy symlinks with real copies of their targets."""
-
         symlinks = legacy_symlinks(legacy_dir)
         if not symlinks:
             return
@@ -253,8 +240,6 @@ class Command:
                 warn(f"failed to preserve {path}: {e}")
 
     def deref_backup_syms(self, legacy_dir: Path | None) -> None:
-        """Deref the backup's legacy symlinks before the repo is cleared, so the backup keeps real content."""
-
         if not config_backup_dir.is_dir():
             return
 
@@ -269,8 +254,6 @@ class Command:
                 warn(f"failed to preserve {link} in backup: {e}")
 
     def migrate_legacy(self, installer: PackageInstaller, legacy_dir: Path | None) -> None:
-        """Clean up a previous install.fish setup (repo, symlinks and metapackage)."""
-
         to_delete = legacy_to_delete(legacy_dir)
         meta_installed = installer.is_installed(LEGACY_META_PKG)
         if not to_delete and not meta_installed:

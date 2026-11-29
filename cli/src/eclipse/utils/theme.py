@@ -76,21 +76,10 @@ def gen_replace_dynamic(colours: dict[str, str], template: Path, mode: str) -> s
 
 
 def hex_to_ansi(c: str, *i: int) -> str:
-    """Hex to ANSI sequence (e.g. ffffff, 11 -> \x1b]11;rgb:ff/ff/ff\x1b\\)"""
     return f"\x1b]{';'.join(map(str, i))};rgb:{c[0:2]}/{c[2:4]}/{c[4:6]}\x1b\\"
 
 
 def gen_sequences(colours: dict[str, str]) -> str:
-    """
-    10: foreground
-    11: background
-    12: cursor
-    17: selection
-    4:
-        0 - 7: normal colours
-        8 - 15: bright colours
-        16+: 256 colours
-    """
     return (
         hex_to_ansi(colours["onSurface"], 10)
         + hex_to_ansi(colours["surface"], 11)
@@ -195,7 +184,6 @@ def apply_htop(colours: dict[str, str]) -> None:
 
 
 def sync_papirus_colors(hex_color: str) -> None:
-    """Sync Papirus folder icon colors using hue/saturation analysis"""
     try:
         result = subprocess.run(["which", "papirus-folders"], capture_output=True, check=False)
         if result.returncode != 0:

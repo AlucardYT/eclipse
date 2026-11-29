@@ -8,22 +8,16 @@ _PROTECTED_DIRS = frozenset({Path.home(), config_dir, data_dir, state_dir, cache
 
 
 class Deployer:
-    """Places files from the dots clone into their destinations."""
-
     def __init__(self):
         self.deployed_files: dict[str, str] = {}
 
     def place(self, src: Path, dest: Path) -> None:
-        """Place a whole entry (file or directory tree), replacing any existing dest."""
-
         if src.is_dir():
             self.place_dir(src, dest)
         else:
             self.place_file(src, dest)
 
     def place_dir(self, src: Path, dest: Path) -> None:
-        """Place a directory tree recursively, overwriting any existing dest files."""
-
         if dest.is_symlink() or dest.is_file():
             self.remove(dest)
 
@@ -35,8 +29,6 @@ class Deployer:
                 (dest / path.relative_to(src)).mkdir(parents=True, exist_ok=True)
 
     def place_file(self, src: Path, dest: Path, record: bool = True) -> None:
-        """Atomically place a single file, replacing any existing dest."""
-
         if dest.is_dir() and not dest.is_symlink():
             self.remove(dest)
 
@@ -55,8 +47,6 @@ class Deployer:
             self.deployed_files[str(dest)] = str(src.relative_to(dots_dir))
 
     def write_new(self, src: Path, dest: Path) -> Path:
-        """Write the upstream version alongside dest as <dest>.new and return that path."""
-
         new_path = dest.parent / f"{dest.name}.new"
         self.place_file(src, new_path, record=False)
         return new_path
@@ -68,11 +58,6 @@ class Deployer:
             shutil.rmtree(path)
 
     def prune_empty_dirs(self, start: Path, stop: Path) -> None:
-        """Removes dirs recursively from start to stop.
-
-        Will never prune protected dirs (home, config, cache, etc).
-        """
-
         parent = start.parent
         while parent != stop and stop in parent.parents and parent not in _PROTECTED_DIRS:
             try:

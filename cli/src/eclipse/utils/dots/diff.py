@@ -7,12 +7,10 @@ from eclipse.utils.io import warn
 
 
 class _Continue(Exception):
-    """Signals the deployed-files loop to skip to the next entry."""
+    pass
 
 
 def _read_local(path: Path) -> bytes | None:
-    """Read a local file, returning None if it can't be read (perms, is a dir, etc.)."""
-
     try:
         return path.read_bytes()
     except OSError:
@@ -40,7 +38,6 @@ class Changeset:
         entries: list[ManifestEntry],
         deployed: dict[str, str],
     ) -> "Changeset":
-        """Collect all file changes needed into a Changeset."""
 
         has_base = source.has_rev(applied_rev)
         if not has_base:
