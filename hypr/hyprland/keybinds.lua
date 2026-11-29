@@ -2,7 +2,6 @@ local vars = require("variables")
 local fn   = require("utils.functions")
 
 
--- Flags
 local locked           = { locked = true }
 local mouse            = { mouse = true }
 local release          = { release = true }
@@ -49,7 +48,6 @@ local function extend_keybind(base, suffix)
     return valid_keybind(base) and base .. " + " .. suffix or nil
 end
 
--- Launcher
 local launcher_default = normalise_keybind("SUPER + SUPER_L")
 create_bind(
     vars.kbLauncher,
@@ -59,7 +57,6 @@ create_bind(
     end
 )
 
--- Misc
 create_bind(vars.kbSession, hl.dsp.global("eclipse:session"))
 create_bind(vars.kbShowSidebar, hl.dsp.global("eclipse:sidebar"))
 create_bind(vars.kbShowAssistant, hl.dsp.global("eclipse:assistant"))
@@ -67,13 +64,11 @@ create_bind(vars.kbClearNotifs, hl.dsp.global("eclipse:clearNotifs"), locked)
 create_bind(vars.kbShowPanels, hl.dsp.global("eclipse:showall"))
 create_bind(vars.kbLock, hl.dsp.global("eclipse:lock"))
 
--- Restore lock
 create_bind(vars.kbRestoreLock, function()
     hl.dispatch(hl.dsp.exec_cmd("eclipse shell -d"))
     hl.dispatch(hl.dsp.global("eclipse:lock"))
 end)
 
--- Kill/restart
 create_bind("CTRL + SUPER + SHIFT + R", hl.dsp.exec_cmd("qs -c eclipse kill"), release)
 create_bind(
     "CTRL + SUPER + ALT + R",
@@ -82,30 +77,25 @@ create_bind(
 )
 
 for i = 1, 10 do
-    local key = i % 10 -- 10 maps to key 0
+    local key = i % 10
     create_bind(extend_keybind(vars.kbGoToWs, key), fn.wsaction("focus", "", i))
     create_bind(extend_keybind(vars.kbMoveWinToWs, key), fn.wsaction("move", "", i))
     create_bind(extend_keybind(vars.kbGoToWsGroup, key), fn.wsaction("focus", "group", i))
     create_bind(extend_keybind(vars.kbMoveWinToWsGroup, key), fn.wsaction("move", "group", i))
 end
 
--- Go to workspace -1/+1
 create_bind(vars.kbPrevWs, hl.dsp.focus({ workspace = "-1" }), repeating_unless_mouse)
 create_bind(vars.kbNextWs, hl.dsp.focus({ workspace = "+1" }), repeating_unless_mouse)
 
--- Go to workspace group -1/+1
 create_bind(vars.kbPrevWsGroup, hl.dsp.focus({ workspace = "-10" }), repeating_unless_mouse)
 create_bind(vars.kbNextWsGroup, hl.dsp.focus({ workspace = "+10" }), repeating_unless_mouse)
 
--- Move window to workspace -1/+1
 create_bind(vars.kbMoveWinToWsNext, hl.dsp.window.move({ workspace = "+1" }), repeating_unless_mouse)
 create_bind(vars.kbMoveWinToWsPrev, hl.dsp.window.move({ workspace = "-1" }), repeating_unless_mouse)
 
--- Move window to/from special workspace
 create_bind(vars.kbMoveWinToWsSpecial, hl.dsp.window.move({ workspace = "special:special" }))
 create_bind(vars.kbMoveWinFromWsSpecial, hl.dsp.window.move({ workspace = "e+0" }))
 
--- Window groups
 create_bind(vars.kbWindowCycleNext, hl.dsp.window.cycle_next(), repeating)
 create_bind(vars.kbWindowCyclePrev, hl.dsp.window.cycle_next({ next = false }), repeating)
 create_bind(vars.kbWindowGroupCycleNext, hl.dsp.group.next(), repeating)
@@ -114,7 +104,6 @@ create_bind(vars.kbToggleGroup, hl.dsp.group.toggle())
 create_bind(vars.kbUngroup, hl.dsp.window.move({ out_of_group = true }))
 create_bind(vars.kbGroupLockActive, hl.dsp.group.lock_active())
 
--- Window actions
 for _, dir in ipairs({ "left", "right", "up", "down" }) do
     create_bind("SUPER + " .. dir, hl.dsp.focus({ direction = dir }))
     create_bind("SUPER + SHIFT + " .. dir, hl.dsp.window.move({ direction = dir }))
@@ -150,20 +139,17 @@ create_bind(vars.kbWindowBorderedFullscreen, hl.dsp.window.fullscreen({ mode = "
 create_bind(vars.kbToggleWindowFloating, hl.dsp.window.float())
 create_bind(vars.kbCloseWindow, hl.dsp.window.close())
 
--- Special workspace toggles
 create_bind(vars.kbSpecialWs, fn.toggle("specialws"))
 create_bind(vars.kbSystemMonitorWs, fn.toggle("sysmon"))
 create_bind(vars.kbMusicWs, fn.toggle("music"))
 create_bind(vars.kbCommunicationWs, fn.toggle("communication"))
 
--- Apps
 create_bind(vars.kbTerminal, hl.dsp.exec_cmd(vars.terminal))
 create_bind(vars.kbBrowser, hl.dsp.exec_cmd(vars.browser))
 create_bind(vars.kbEditor, hl.dsp.exec_cmd(vars.editor))
 create_bind(vars.kbFileExplorer, hl.dsp.exec_cmd(vars.fileExplorer))
 create_bind(vars.kbAudioSettings, hl.dsp.exec_cmd(vars.audioSettings))
 
--- Utilities
 create_bind(vars.kbScreenshot, hl.dsp.exec_cmd("eclipse screenshot"), locked)
 create_bind(vars.kbScreenshotFreeze, hl.dsp.global("eclipse:screenshotFreeze"))
 create_bind(vars.kbScreenshotRegion, hl.dsp.global("eclipse:screenshot"))
@@ -172,17 +158,14 @@ create_bind(vars.kbRecordSound, hl.dsp.exec_cmd("eclipse record -s"))
 create_bind(vars.kbRecordRegion, hl.dsp.exec_cmd("eclipse record -r"))
 create_bind(vars.kbColorPicker, hl.dsp.exec_cmd("hyprpicker -a"))
 
--- Brightness
 create_bind("XF86MonBrightnessUp", hl.dsp.global("eclipse:brightnessUp"), locked)
 create_bind("XF86MonBrightnessDown", hl.dsp.global("eclipse:brightnessDown"), locked)
 
--- Media
 create_bind({ vars.kbMediaToggle, "XF86AudioPlay", "XF86AudioPause" }, hl.dsp.global("eclipse:mediaToggle"), locked)
 create_bind({ vars.kbMediaNext, "XF86AudioNext" }, hl.dsp.global("eclipse:mediaNext"), locked)
 create_bind({ vars.kbMediaPrev, "XF86AudioPrev" }, hl.dsp.global("eclipse:mediaPrev"), locked)
 create_bind({ vars.kbMediaStop, "XF86AudioStop" }, hl.dsp.global("eclipse:mediaStop"), locked)
 
--- Volume
 create_bind({ vars.kbVolumeMute, "XF86AudioMute" }, hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), locked)
 create_bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), locked)
 create_bind(
@@ -201,10 +184,8 @@ create_bind(
     locked_repeating
 )
 
--- Sleep
 create_bind(vars.kbSleep, hl.dsp.exec_cmd(vars.sleepGestureCmd), locked)
 
--- Clipboard and emoji picker
 create_bind(vars.kbClipboard, hl.dsp.exec_cmd("pkill fuzzel || eclipse clipboard"))
 create_bind(vars.kbClipboardDel, hl.dsp.exec_cmd("pkill fuzzel || eclipse clipboard -d"))
 create_bind(vars.kbEmoji, hl.dsp.exec_cmd("pkill fuzzel || eclipse emoji -p"))
@@ -214,7 +195,6 @@ create_bind(
     locked
 )
 
--- Testing
 create_bind(
     "SUPER + ALT + F12",
     hl.dsp.exec_cmd(

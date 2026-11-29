@@ -16,12 +16,10 @@ const update = async () => {
         return;
     }
 
-    // Update theme colours with scheme
     const scheme = JSON.parse(await readFile(schemePath, "utf-8"));
     const colours = Object.fromEntries(Object.entries(scheme.colours).map(([n, c]) => [n, `#${c}`]));
     await writeFile(join(__dirname, "..", "themes", "caelestia.json"), JSON.stringify(theme(colours)));
 
-    // Sync icon theme
     const workbench = workspace.getConfiguration("workbench");
     if (
         workbench.get("colorTheme") === "Caelestia" &&

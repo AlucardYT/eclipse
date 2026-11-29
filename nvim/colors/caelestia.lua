@@ -1,11 +1,8 @@
--- Colorscheme built from caelestia's scheme.json, reloaded on wallpaper change
-
 local state_home = vim.env.XDG_STATE_HOME or ((vim.env.HOME or vim.fn.expand("~")) .. "/.local/state")
 local scheme_dir = state_home .. "/caelestia"
 local scheme_path = scheme_dir .. "/scheme.json"
 local uv = vim.uv or vim.loop
 
--- blend() indexes these, so reject the scheme rather than half applying it
 local required = {
     "surface", "surfaceContainer", "surfaceContainerLow", "surfaceContainerHigh",
     "surfaceContainerHighest", "onSurface", "onSurfaceVariant", "outline", "outlineVariant",
@@ -41,8 +38,6 @@ end
 local function apply(p, mode)
     if not p then return end
 
-    -- Clear first, else groups set below leak in from the previous colorscheme.
-    -- background before colors_name: nvim re-sources the colorscheme on change.
     vim.cmd("highlight clear")
     if vim.fn.exists("syntax_on") == 1 then vim.cmd("syntax reset") end
     vim.o.background = mode or "dark"
@@ -54,7 +49,6 @@ local function apply(p, mode)
     local container_low_bg = transparent and "NONE" or p.surfaceContainerLow
     local hl = function(g, s) vim.api.nvim_set_hl(0, g, s) end
 
-    -- Editor UI
     hl("Normal",        { fg = p.onSurface, bg = bg })
     hl("NormalNC",      { fg = p.onSurface, bg = bg })
     hl("NormalFloat",   { fg = p.onSurface, bg = container_bg })
@@ -73,49 +67,40 @@ local function apply(p, mode)
     hl("Folded",        { fg = p.onSurfaceVariant, bg = p.surfaceContainer })
     hl("Conceal",       { fg = p.onSurfaceVariant })
 
-    -- Selection / search. primaryContainer for Visual: surfaceContainerHighest
-    -- is too close to surface and vanishes on light backgrounds.
     hl("Visual",        { fg = p.onPrimaryContainer, bg = p.primaryContainer })
     hl("VisualNOS",     { fg = p.onPrimaryContainer, bg = p.primaryContainer })
     hl("Search",        { fg = p.onTertiaryContainer, bg = p.tertiaryContainer })
     hl("IncSearch",     { fg = p.onPrimary, bg = p.primary })
     hl("CurSearch",     { fg = p.onPrimary, bg = p.primary })
 
-    -- Completion menu
     hl("Pmenu",         { fg = p.onSurface, bg = p.surfaceContainerHigh })
     hl("PmenuSel",      { fg = p.onPrimaryContainer, bg = p.primaryContainer, bold = true })
     hl("PmenuSbar",     { bg = p.surfaceContainerHighest })
     hl("PmenuThumb",    { bg = p.outline })
 
-    -- Statusline / tabline
     hl("StatusLine",    { fg = p.onSurface, bg = container_bg })
     hl("StatusLineNC",  { fg = p.onSurfaceVariant, bg = container_low_bg })
     hl("TabLineSel",    { fg = p.primary, bg = bg, bold = true })
     hl("WinBar",        { fg = p.onSurfaceVariant, bg = bg })
 
-    -- Spell
     hl("SpellBad",      { sp = p.error, undercurl = true })
     hl("SpellCap",      { sp = p.term3, undercurl = true })
     hl("SpellRare",     { sp = p.term5, undercurl = true })
     hl("SpellLocal",    { sp = p.term6, undercurl = true })
 
-    -- Diff (blended so it sits subtly over surface)
     hl("DiffAdd",       { bg = blend(p.term2, p.surface, 0.25) })
     hl("DiffChange",    { bg = blend(p.term3, p.surface, 0.20) })
     hl("DiffDelete",    { bg = blend(p.term1, p.surface, 0.25) })
     hl("DiffText",      { bg = blend(p.term3, p.surface, 0.45) })
 
-    -- Syntax. Only term1..6 are used: term8..15 are the bright ANSI variants and
-    -- lose contrast on light backgrounds. Chrome text uses the Material keys,
-    -- which caelestia already tunes per mode.
     hl("Comment",       { fg = p.onSurfaceVariant, italic = true })
     hl("String",        { fg = p.term2 })
     hl("Number",        { fg = p.term3 })
     hl("Boolean",       { fg = p.term3 })
     hl("Constant",      { fg = p.term3 })
     hl("Function",      { fg = p.term4 })
-    hl("Statement",     { fg = p.term5 })  -- Keyword, Conditional, Repeat etc link to this
-    hl("Operator",      { fg = p.term6 })  -- overrides default Statement link
+    hl("Statement",     { fg = p.term5 })
+    hl("Operator",      { fg = p.term6 })
     hl("Type",          { fg = p.term3 })
     hl("PreProc",       { fg = p.term1 })
     hl("Special",       { fg = p.term6 })
@@ -123,9 +108,8 @@ local function apply(p, mode)
     hl("Error",         { fg = p.error })
     hl("Todo",          { fg = p.onTertiary, bg = p.tertiary, bold = true })
     hl("Title",         { fg = p.primary, bold = true })
-    hl("Identifier",    { fg = p.onSurface })  -- clears the default cyan
+    hl("Identifier",    { fg = p.onSurface })
 
-    -- Treesitter
     hl("@variable",            { fg = p.onSurface })
     hl("@variable.builtin",    { fg = p.term5 })
     hl("@variable.parameter",  { fg = p.onSurface })
@@ -148,7 +132,6 @@ local function apply(p, mode)
     hl("@diff.plus",           { fg = p.term2 })
     hl("@diff.minus",          { fg = p.term1 })
 
-    -- LSP semantic tokens
     hl("@lsp.type.namespace",  { link = "@namespace" })
     hl("@lsp.type.type",       { link = "@type" })
     hl("@lsp.type.class",      { link = "@type" })
@@ -160,7 +143,6 @@ local function apply(p, mode)
     hl("@lsp.type.macro",      { link = "@function.macro" })
     hl("@lsp.typemod.variable.readonly", { fg = p.term3 })
 
-    -- Diagnostics
     hl("DiagnosticError",   { fg = p.error })
     hl("DiagnosticWarn",    { fg = p.term3 })
     hl("DiagnosticInfo",    { fg = p.term4 })
@@ -177,7 +159,6 @@ local function apply(p, mode)
     hl("DiagnosticVirtualTextHint",  { fg = p.term6,  bg = blend(p.term6,  p.surface, 0.15) })
     hl("DiagnosticVirtualTextOk",    { fg = p.term2,  bg = blend(p.term2,  p.surface, 0.15) })
 
-    -- Common plugin groups (transparent-friendly)
     for _, g in ipairs({
         "NeoTreeNormal", "NeoTreeNormalNC", "NeoTreeEndOfBuffer",
         "TelescopeNormal", "TelescopePromptNormal", "TelescopeResultsNormal",
@@ -196,7 +177,6 @@ local function apply(p, mode)
     hl("TelescopeMatching",     { fg = p.primary, bold = true })
     hl("TelescopePromptPrefix", { fg = p.primary })
 
-    -- Directory is used by neo-tree, oil, fzf-lua and the completion menus
     hl("Directory",             { fg = p.term4 })
     hl("NeoTreeDirectoryName",  { fg = p.term4 })
     hl("NeoTreeDirectoryIcon",  { fg = p.term4 })
@@ -221,8 +201,6 @@ local function apply(p, mode)
     hl("GitSignsChange",        { fg = p.term3 })
     hl("GitSignsDelete",        { fg = p.term1 })
 
-    -- mini.icons sets these with default = true on ColorScheme, which usually
-    -- fires before it lazy loads, so set them here instead
     hl("MiniIconsAzure",  { fg = p.term4 })
     hl("MiniIconsBlue",   { fg = p.term4 })
     hl("MiniIconsCyan",   { fg = p.term6 })
@@ -234,34 +212,23 @@ local function apply(p, mode)
     hl("MiniIconsYellow", { fg = p.term3 })
 end
 
--- Watch the directory, not the file: caelestia writes scheme.json by atomic
--- rename, which kills an fs_event bound to the old inode, and the file may not
--- exist yet on a fresh install.
---
--- Apply immediately on an event, then once more after 250ms. The second pass
--- catches partial reads, the second of two writes in one wallpaper change, and
--- plugins whose ColorScheme handlers run after ours and re-set from defaults.
-
 local verify_timer
 
 local function read_apply()
-    -- Nothing tears the watcher down, so bail if the user switched away
     if vim.g.colors_name ~= "caelestia" then return true end
     local p, mode = read_scheme()
-    if not p then return false end  -- partial / corrupt; verify pass will retry
+    if not p then return false end
     apply(p, mode)
     pcall(vim.api.nvim_exec_autocmds, "ColorScheme", { pattern = "caelestia", modeline = false })
     return true
 end
 
 local function trigger()
-    pcall(read_apply)  -- immediate; may no-op if file is mid-write
+    pcall(read_apply)
     if verify_timer and not verify_timer:is_closing() then
         verify_timer:stop()
         verify_timer:close()
     end
-    -- Local, not the upvalue: the callback must close its own timer, which may
-    -- not be the current one by the time it runs
     local timer = uv.new_timer()
     verify_timer = timer
     timer:start(250, 0, vim.schedule_wrap(function()
@@ -272,8 +239,6 @@ local function trigger()
 end
 
 local function watch()
-    -- Guard lives outside the chunk: nvim re-sources this file on every
-    -- :colorscheme caelestia, leaking a handle each time otherwise
     if vim.g.caelestia_watching then return end
     local handle = uv.new_fs_event()
     if not handle then return end
@@ -292,7 +257,6 @@ local palette, scheme_mode = read_scheme()
 if palette then
     apply(palette, scheme_mode)
 else
-    -- No usable scheme yet; claim the name anyway so the watcher can fill in
     vim.cmd("highlight clear")
     if vim.fn.exists("syntax_on") == 1 then vim.cmd("syntax reset") end
     vim.g.colors_name = "caelestia"
