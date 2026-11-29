@@ -16,18 +16,18 @@ import qs.i18n
 ColumnLayout {
     id: root
 
-    required property Item painel
+    required property Item panel
 
-    property string tab: "imagens"
-    property string pasta: ""
+    property string tab: "images"
+    property string folder: ""
 
-    readonly property var lista: {
-        const todos = Wallpapers.list ?? [];
-        if (pasta === "__animados")
-            return todos.filter(w => Wallpapers.isVideo(w.path) || w.path.endsWith("project.json"));
-        if (!pasta)
-            return todos.filter(w => !w.path.endsWith("project.json"));
-        return todos.filter(w => Wallpapers.colorFolderFor(w) === pasta);
+    readonly property var wallpapers: {
+        const all = Wallpapers.list ?? [];
+        if (folder === "__animados")
+            return all.filter(w => Wallpapers.isVideo(w.path) || w.path.endsWith("project.json"));
+        if (!folder)
+            return all.filter(w => !w.path.endsWith("project.json"));
+        return all.filter(w => Wallpapers.colorFolderFor(w) === folder);
     }
 
     spacing: Tokens.spacing.medium
@@ -41,14 +41,14 @@ ColumnLayout {
         Repeater {
             model: [
                 {
-                    id: "imagens",
-                    nome: Tr.tr("Images"),
-                    icone: "image"
+                    id: "images",
+                    label: Tr.tr("Images"),
+                    icon: "image"
                 },
                 {
-                    id: "elementos",
-                    nome: Tr.tr("Elements"),
-                    icone: "auto_awesome"
+                    id: "elements",
+                    label: Tr.tr("Elements"),
+                    icon: "auto_awesome"
                 }
             ]
 
@@ -72,13 +72,13 @@ ColumnLayout {
                     spacing: Tokens.spacing.small
 
                     MaterialIcon {
-                        text: tabItem.modelData.icone
+                        text: tabItem.modelData.icon
                         fill: tabItem.chosen ? 1 : 0
                         color: tabItem.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                     }
 
                     StyledText {
-                        text: tabItem.modelData.nome
+                        text: tabItem.modelData.label
                         color: tabItem.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.label.large
                     }
@@ -90,7 +90,7 @@ ColumnLayout {
     ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        visible: root.tab === "imagens"
+        visible: root.tab === "images"
         spacing: Tokens.spacing.medium
 
         RowLayout {
@@ -126,7 +126,7 @@ ColumnLayout {
                 id: chip
 
                 required property string modelData
-                readonly property bool selected: root.pasta === modelData
+                readonly property bool selected: root.folder === modelData
 
                 implicitHeight: 36
                 implicitWidth: caption.implicitWidth + Tokens.padding.large * 2
@@ -137,8 +137,8 @@ ColumnLayout {
 
                 StateLayer {
                     onClicked: {
-                        root.pasta = chip.modelData;
-                        grade.contentY = 0;
+                        root.folder = chip.modelData;
+                        grid.contentY = 0;
                     }
                 }
 
@@ -154,35 +154,35 @@ ColumnLayout {
         }
 
         GridView {
-            id: grade
+            id: grid
 
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
             cellWidth: Math.floor(width / 2)
             cellHeight: Math.round(cellWidth * 0.62)
-            model: root.lista
+            model: root.wallpapers
             boundsBehavior: Flickable.StopAtBounds
 
             SmoothWheel {
-                goal: grade
+                goal: grid
             }
 
             delegate: Item {
                 id: wall
 
                 required property var modelData
-                readonly property bool atual: Wallpapers.actualCurrent === modelData.path
+                readonly property bool current: Wallpapers.actualCurrent === modelData.path
 
-                width: grade.cellWidth
-                height: grade.cellHeight
+                width: grid.cellWidth
+                height: grid.cellHeight
 
                 StyledClippingRect {
                     id: frame
 
                     anchors.fill: parent
                     anchors.margins: Tokens.spacing.extraSmall
-                    radius: wall.atual ? Tokens.rounding.extraLarge : Tokens.rounding.medium
+                    radius: wall.current ? Tokens.rounding.extraLarge : Tokens.rounding.medium
                     color: Colours.palette.m3surfaceContainerHigh
 
                     Behavior on radius {
@@ -212,7 +212,7 @@ ColumnLayout {
 
                     StyledRect {
                         anchors.fill: parent
-                        visible: wall.atual
+                        visible: wall.current
                         color: "transparent"
                         radius: frame.radius
                         border.width: 3
@@ -229,10 +229,8 @@ ColumnLayout {
                     }
 
                     HoverHandler {
-                        id: pairarWall
-
                         onHoveredChanged: {
-                            if (hovered && !Wallpapers.isVideo(wall.modelData.path) && !wall.modelData.path.endsWith("project.json") && !wall.atual) {
+                            if (hovered && !Wallpapers.isVideo(wall.modelData.path) && !wall.modelData.path.endsWith("project.json") && !wall.current) {
                                 previewDelay.restart();
                             } else {
                                 previewDelay.stop();
@@ -256,7 +254,7 @@ ColumnLayout {
 
             StyledText {
                 anchors.centerIn: parent
-                visible: grade.count === 0
+                visible: grid.count === 0
                 text: Tr.tr("No images here")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.medium
@@ -269,18 +267,18 @@ ColumnLayout {
 
         Layout.fillWidth: true
         Layout.fillHeight: true
-        visible: root.tab === "elementos"
+        visible: root.tab === "elements"
 
         SmoothWheel {
             goal: elementList
         }
 
-        contentHeight: elementos.implicitHeight + Tokens.padding.large
+        contentHeight: elements.implicitHeight + Tokens.padding.large
         clip: true
         flickableDirection: Flickable.VerticalFlick
 
         ColumnLayout {
-            id: elementos
+            id: elements
 
             width: parent.width
             spacing: Tokens.spacing.extraSmall / 2
@@ -296,7 +294,7 @@ ColumnLayout {
             NavRow {
                 icon: "schedule"
                 text: Tr.tr("Clock style and position")
-                onClicked: root.painel.openNexus(1, 4)
+                onClicked: root.panel.openNexus(1, 4)
             }
 
             ToggleRow {
@@ -312,7 +310,7 @@ ColumnLayout {
             NavRow {
                 icon: "lyrics"
                 text: Tr.tr("Lyrics settings")
-                onClicked: root.painel.openNexus(1, 2)
+                onClicked: root.panel.openNexus(1, 2)
             }
 
             ToggleRow {
@@ -328,7 +326,7 @@ ColumnLayout {
             NavRow {
                 icon: "equalizer"
                 text: Tr.tr("Visualizer settings")
-                onClicked: root.painel.openNexus(1, 3)
+                onClicked: root.panel.openNexus(1, 3)
             }
 
             ToggleRow {
@@ -341,7 +339,7 @@ ColumnLayout {
             NavRow {
                 icon: "graphic_eq"
                 text: Tr.tr("Beat settings")
-                onClicked: root.painel.openNexus(1, 5)
+                onClicked: root.panel.openNexus(1, 5)
             }
 
             ToggleRow {
@@ -354,7 +352,7 @@ ColumnLayout {
             NavRow {
                 icon: "3d_rotation"
                 text: Tr.tr("Parallax settings")
-                onClicked: root.painel.openNexus(1, 6)
+                onClicked: root.panel.openNexus(1, 6)
             }
 
             ToggleRow {
@@ -372,7 +370,7 @@ ColumnLayout {
                 icon: "tune"
                 text: Tr.tr("More wallpaper options")
                 subtext: Tr.tr("Video, pause behind windows, transition")
-                onClicked: root.painel.openNexus(0, 0)
+                onClicked: root.panel.openNexus(0, 0)
             }
         }
     }

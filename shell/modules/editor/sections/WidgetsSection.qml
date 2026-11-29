@@ -12,17 +12,17 @@ import qs.i18n
 ColumnLayout {
     id: root
 
-    required property Item painel
+    required property Item panel
 
-    property string categoria: ""
-    readonly property string filterText: busca.text.trim().toLowerCase()
-    readonly property var lista: Widgets.catalog.filter(t => {
+    property string category: ""
+    readonly property string filterText: searchField.text.trim().toLowerCase()
+    readonly property var entries: Widgets.catalog.filter(t => {
         if (filterText)
             return Tr.tr(t.nome).toLowerCase().includes(filterText) || t.nome.toLowerCase().includes(filterText) || (t.descricao ?? "").toLowerCase().includes(filterText) || (names[t.categoria] ?? "").toLowerCase().includes(filterText);
-        return !categoria || t.categoria === categoria;
+        return !category || t.categoria === category;
     })
-    readonly property int isOnScreen: Widgets.doMonitor(painel.monitor).length
-    readonly property bool withSelection: !!Widgets.selectedId && Widgets.instancias.some(i => i.id === Widgets.selectedId && i.monitor === painel.monitor)
+    readonly property int isOnScreen: Widgets.doMonitor(panel.monitor).length
+    readonly property bool withSelection: !!Widgets.selectedId && Widgets.instancias.some(i => i.id === Widgets.selectedId && i.monitor === panel.monitor)
 
     readonly property var names: ({
             Clock: Tr.tr("Clocks"),
@@ -54,18 +54,18 @@ ColumnLayout {
     property point dragPos
     property size naturalSize
     readonly property bool dragging: dragged !== null
-    readonly property bool overPanel: dragging && dragPos.x > painel.x
+    readonly property bool overPanel: dragging && dragPos.x > panel.x
 
-    function addCentered(tipo: var, w: real, h: real): void {
-        const W = painel.screenWidth, H = painel.screenHeight;
+    function addCentered(entry: var, w: real, h: real): void {
+        const W = panel.screenWidth, H = panel.screenHeight;
         const n = isOnScreen % 6;
-        Widgets.adicionar(tipo.id, painel.monitor, 0.5 - w / 2 / W + n * 0.02, 0.45 - h / 2 / H + n * 0.02);
+        Widgets.adicionar(entry.id, panel.monitor, 0.5 - w / 2 / W + n * 0.02, 0.45 - h / 2 / H + n * 0.02);
     }
 
-    function drop(tipo: var, px: real, py: real): void {
-        const W = painel.screenWidth, H = painel.screenHeight;
-        const f = Editor.toCard(painel.monitor, W, H, px, py);
-        Widgets.adicionar(tipo.id, painel.monitor, f.x - naturalSize.width / 2 / W, f.y - naturalSize.height / 2 / H);
+    function drop(entry: var, px: real, py: real): void {
+        const W = panel.screenWidth, H = panel.screenHeight;
+        const f = Editor.toCard(panel.monitor, W, H, px, py);
+        Widgets.adicionar(entry.id, panel.monitor, f.x - naturalSize.width / 2 / W, f.y - naturalSize.height / 2 / H);
     }
 
     spacing: Tokens.spacing.medium
@@ -85,7 +85,7 @@ ColumnLayout {
             first: true
             last: !Widgets.gridActive
             text: Tr.tr("Snap to grid")
-            subtext: Widgets.gridActive ? Tr.tr("%1 columns · %2 px cells").arg(Widgets.gridColumns).arg(Math.round(root.painel.screenWidth / Math.max(4, Widgets.gridColumns))) : Tr.tr("Widgets snap to the dots")
+            subtext: Widgets.gridActive ? Tr.tr("%1 columns · %2 px cells").arg(Widgets.gridColumns).arg(Math.round(root.panel.screenWidth / Math.max(4, Widgets.gridColumns))) : Tr.tr("Widgets snap to the dots")
             checked: Widgets.gridActive
             onToggled: Widgets.setGrid({
                     ativa: checked
@@ -95,7 +95,7 @@ ColumnLayout {
         SliderRow {
             visible: Widgets.gridActive
             label: Tr.tr("Cell size")
-            valueLabel: Math.round(root.painel.screenWidth / Math.max(4, Widgets.gridColumns)) + " px"
+            valueLabel: Math.round(root.panel.screenWidth / Math.max(4, Widgets.gridColumns)) + " px"
             value: (160 - Widgets.gridColumns) / 152
             onMoved: v => Widgets.setGrid({
                     colunas: Math.round(160 - v * 152)
@@ -120,14 +120,14 @@ ColumnLayout {
         spacing: Tokens.spacing.small
 
         SearchBar {
-            id: busca
+            id: searchField
 
             Layout.fillWidth: true
             placeholderText: Tr.tr("Search %1 widgets").arg(Widgets.catalog.length)
         }
 
         StyledRect {
-            implicitHeight: busca.implicitHeight
+            implicitHeight: searchField.implicitHeight
             implicitWidth: counter.implicitWidth + Tokens.padding.large * 2
             radius: Tokens.rounding.full
             color: Colours.palette.m3surfaceContainerHigh
@@ -172,7 +172,7 @@ ColumnLayout {
                 id: chip
 
                 required property string modelData
-                readonly property bool selected: root.categoria === modelData
+                readonly property bool selected: root.category === modelData
 
                 implicitHeight: 34
                 implicitWidth: chipRow.implicitWidth + Tokens.padding.medium * 2
@@ -183,8 +183,8 @@ ColumnLayout {
 
                 StateLayer {
                     onClicked: {
-                        root.categoria = chip.modelData;
-                        grade.scrollTo(grade.originY, false);
+                        root.category = chip.modelData;
+                        grid.scrollTo(grid.originY, false);
                     }
                 }
 
@@ -214,7 +214,7 @@ ColumnLayout {
     }
 
     GridView {
-        id: grade
+        id: grid
 
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -224,7 +224,7 @@ ColumnLayout {
         cellHeight: Math.round(cellWidth * 0.95)
         interactive: false
         cacheBuffer: Math.max(0, height)
-        model: Editor.ativo ? root.lista : []
+        model: Editor.ativo ? root.entries : []
         bottomMargin: Tokens.padding.large
 
         property real targetY: 0
@@ -233,18 +233,18 @@ ColumnLayout {
         function scrollTo(y: real, animate: bool): void {
             targetY = Math.max(originY, Math.min(maxY, y));
             if (animate) {
-                rolagem.to = targetY;
-                rolagem.restart();
+                scrollAnim.to = targetY;
+                scrollAnim.restart();
             } else {
-                rolagem.stop();
+                scrollAnim.stop();
                 contentY = targetY;
             }
         }
 
         NumberAnimation {
-            id: rolagem
+            id: scrollAnim
 
-            target: grade
+            target: grid
             property: "contentY"
             duration: Math.round(220 * Sunrice.motion.spatialScale)
             easing.type: Easing.OutCubic
@@ -255,9 +255,9 @@ ColumnLayout {
             onWheel: event => {
                 const notch = event.angleDelta.y !== 0 && event.angleDelta.y % 120 === 0;
                 if (!notch && event.pixelDelta.y !== 0)
-                    return grade.scrollTo(grade.contentY - event.pixelDelta.y, false);
-                const base = rolagem.running ? grade.targetY : grade.contentY;
-                grade.scrollTo(base - event.angleDelta.y / 120 * grade.cellHeight, true);
+                    return grid.scrollTo(grid.contentY - event.pixelDelta.y, false);
+                const base = scrollAnim.running ? grid.targetY : grid.contentY;
+                grid.scrollTo(base - event.angleDelta.y / 120 * grid.cellHeight, true);
             }
         }
 
@@ -266,15 +266,15 @@ ColumnLayout {
 
             required property var modelData
 
-            width: grade.cellWidth
-            height: grade.cellHeight
+            width: grid.cellWidth
+            height: grid.cellHeight
 
             StyledRect {
                 anchors.fill: parent
                 anchors.margins: Tokens.spacing.extraSmall
                 radius: Tokens.rounding.large
-                color: pairar.hovered ? Colours.palette.m3surfaceContainerHighest : Colours.palette.m3surfaceContainerHigh
-                scale: tocar.pressed ? 0.97 : 1
+                color: hover.hovered ? Colours.palette.m3surfaceContainerHighest : Colours.palette.m3surfaceContainerHigh
+                scale: tap.pressed ? 0.97 : 1
                 opacity: root.dragSourceItem === stage ? 0.4 : 1
 
                 Behavior on color {
@@ -301,12 +301,12 @@ ColumnLayout {
                         anchors.margins: Tokens.padding.small
 
                         Loader {
-                            id: previa
+                            id: preview
 
-                            readonly property var celula: card.modelData.celula ?? null
-                            readonly property real adjust: celula && item ? Math.min(1, celula[0] / Math.max(1, item.implicitWidth), celula[1] / Math.max(1, item.implicitHeight)) : 1
-                            readonly property real baseW: celula ? celula[0] : (item?.implicitWidth ?? 0)
-                            readonly property real baseH: celula ? celula[1] : (item?.implicitHeight ?? 0)
+                            readonly property var cell: card.modelData.celula ?? null
+                            readonly property real adjust: cell && item ? Math.min(1, cell[0] / Math.max(1, item.implicitWidth), cell[1] / Math.max(1, item.implicitHeight)) : 1
+                            readonly property real baseW: cell ? cell[0] : (item?.implicitWidth ?? 0)
+                            readonly property real baseH: cell ? cell[1] : (item?.implicitHeight ?? 0)
                             readonly property real fit: item ? Math.min(1, stage.width / Math.max(1, baseW), stage.height / Math.max(1, baseH)) : 1
 
                             anchors.centerIn: parent
@@ -325,17 +325,17 @@ ColumnLayout {
                             id: photo
 
                             anchors.centerIn: parent
-                            width: previa.width
-                            height: previa.height
-                            scale: previa.scale
-                            sourceItem: previa.status === Loader.Ready ? previa : null
+                            width: preview.width
+                            height: preview.height
+                            scale: preview.scale
+                            sourceItem: preview.status === Loader.Ready ? preview : null
                             hideSource: true
-                            live: pairar.hovered
+                            live: hover.hovered
                             smooth: true
-                            textureSize: Qt.size(Math.ceil(previa.width * previa.scale * 2), Math.ceil(previa.height * previa.scale * 2))
+                            textureSize: Qt.size(Math.ceil(preview.width * preview.scale * 2), Math.ceil(preview.height * preview.scale * 2))
 
                             Timer {
-                                running: previa.status === Loader.Ready
+                                running: preview.status === Loader.Ready
                                 interval: 450
                                 onTriggered: photo.scheduleUpdate()
                             }
@@ -343,7 +343,7 @@ ColumnLayout {
 
                         LoadingIndicator {
                             anchors.centerIn: parent
-                            visible: previa.status === Loader.Loading
+                            visible: preview.status === Loader.Loading
                             implicitSize: 28
                         }
                     }
@@ -367,9 +367,9 @@ ColumnLayout {
                     }
 
                     StyledRect {
-                        readonly property int n: Widgets.doMonitor(root.painel.monitor).filter(i => i.tipo === card.modelData.id).length
+                        readonly property int n: Widgets.doMonitor(root.panel.monitor).filter(i => i.tipo === card.modelData.id).length
 
-                        visible: n > 0 && !pairar.hovered
+                        visible: n > 0 && !hover.hovered
                         implicitHeight: 20
                         implicitWidth: captionN.implicitWidth + 12
                         radius: 10
@@ -386,11 +386,11 @@ ColumnLayout {
                     }
 
                     MaterialIcon {
-                        visible: pairar.hovered
+                        visible: hover.hovered
                         text: "add_circle"
                         fill: 1
                         color: Colours.palette.m3primary
-                        opacity: pairar.hovered ? 1 : 0
+                        opacity: hover.hovered ? 1 : 0
 
                         Behavior on opacity {
                             Anim {}
@@ -400,39 +400,39 @@ ColumnLayout {
             }
 
             HoverHandler {
-                id: pairar
+                id: hover
 
                 cursorShape: Qt.PointingHandCursor
             }
 
             TapHandler {
-                id: tocar
+                id: tap
 
                 gesturePolicy: TapHandler.ReleaseWithinBounds
-                onTapped: root.addCentered(card.modelData, previa.item ? previa.baseW : 200, previa.item ? previa.baseH : 200)
+                onTapped: root.addCentered(card.modelData, preview.item ? preview.baseW : 200, preview.item ? preview.baseH : 200)
             }
 
             DragHandler {
                 id: pull
 
-                readonly property Item goal: root.painel.ghostParent
+                readonly property Item goal: root.panel.ghostParent
 
                 target: null
                 dragThreshold: 8
                 onActiveChanged: {
                     if (active) {
                         root.dragPos = goal.mapFromItem(null, centroid.scenePosition.x, centroid.scenePosition.y);
-                        root.naturalSize = Qt.size(previa.item ? previa.baseW : 200, previa.item ? previa.baseH : 200);
+                        root.naturalSize = Qt.size(preview.item ? preview.baseW : 200, preview.item ? preview.baseH : 200);
                         root.dragSourceItem = stage;
                         root.dragged = card.modelData;
                     } else if (root.dragged) {
-                        const tipo = root.dragged;
+                        const entry = root.dragged;
                         const cancel = root.overPanel;
                         const p = root.dragPos;
                         root.dragged = null;
                         root.dragSourceItem = null;
                         if (!cancel)
-                            root.drop(tipo, p.x, p.y);
+                            root.drop(entry, p.x, p.y);
                     }
                 }
                 onCentroidChanged: {
@@ -446,12 +446,12 @@ ColumnLayout {
     Item {
         id: ghost
 
-        readonly property real escala: root.painel.card.s
+        readonly property real scaleFactor: root.panel.card.s
 
-        parent: root.painel.ghostParent
+        parent: root.panel.ghostParent
         visible: root.dragging
-        width: root.naturalSize.width * escala
-        height: root.naturalSize.height * escala
+        width: root.naturalSize.width * scaleFactor
+        height: root.naturalSize.height * scaleFactor
         x: root.dragPos.x - width / 2
         y: root.dragPos.y - height / 2
         opacity: root.overPanel ? 0.45 : 0.95

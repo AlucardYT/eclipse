@@ -5,17 +5,17 @@ WheelHandler {
     id: root
 
     required property Flickable goal
-    property real destino: 0
+    property real goalY: 0
 
     function goTo(y: real, animate: bool): void {
         const max = Math.max(0, goal.contentHeight - goal.height);
-        destino = Math.max(0, Math.min(max, y));
+        goalY = Math.max(0, Math.min(max, y));
         if (animate) {
-            anim.to = destino;
+            anim.to = goalY;
             anim.restart();
         } else {
             anim.stop();
-            goal.contentY = destino;
+            goal.contentY = goalY;
         }
     }
 
@@ -25,7 +25,7 @@ WheelHandler {
         const notch = event.angleDelta.y !== 0 && event.angleDelta.y % 120 === 0;
         if (!notch && event.pixelDelta.y !== 0)
             return goTo(goal.contentY - event.pixelDelta.y, false);
-        goTo((anim.running ? destino : goal.contentY) - event.angleDelta.y, true);
+        goTo((anim.running ? goalY : goal.contentY) - event.angleDelta.y, true);
     }
 
     property NumberAnimation anim: NumberAnimation {

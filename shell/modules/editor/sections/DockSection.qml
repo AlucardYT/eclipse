@@ -7,7 +7,6 @@ import Quickshell.Widgets
 import Eclipse.Config
 import qs.components
 import qs.components.containers
-import qs.components.controls
 import qs.services
 import qs.modules.nexus.common
 import qs.i18n
@@ -15,9 +14,9 @@ import qs.i18n
 StyledFlickable {
     id: root
 
-    required property Item painel
+    required property Item panel
 
-    function mover(i: int, d: int): void {
+    function move(i: int, d: int): void {
         const l = [...DockSettings.pinnedApps];
         const j = i + d;
         if (j < 0 || j >= l.length)
@@ -26,7 +25,7 @@ StyledFlickable {
         DockSettings.pinnedApps = l;
     }
 
-    contentHeight: coluna.implicitHeight + Tokens.padding.extraLarge
+    contentHeight: column.implicitHeight + Tokens.padding.extraLarge
     clip: true
     flickableDirection: Flickable.VerticalFlick
 
@@ -35,7 +34,7 @@ StyledFlickable {
     }
 
     ColumnLayout {
-        id: coluna
+        id: column
 
         width: root.width
         spacing: Tokens.spacing.extraSmall / 2
@@ -74,13 +73,13 @@ StyledFlickable {
 
         StyledRect {
             Layout.fillWidth: true
-            implicitHeight: fixados.implicitHeight + Tokens.padding.large * 2
+            implicitHeight: pinnedApps.implicitHeight + Tokens.padding.large * 2
             radius: Tokens.rounding.extraLarge
             color: Colours.palette.m3surfaceContainerHigh
             opacity: DockSettings.enabled ? 1 : 0.5
 
             Flow {
-                id: fixados
+                id: pinnedApps
 
                 anchors.left: parent.left
                 anchors.right: parent.right
@@ -96,13 +95,13 @@ StyledFlickable {
 
                         required property string modelData
                         required property int index
-                        readonly property var entrada: DesktopEntries.heuristicLookup(modelData)
+                        readonly property var entry: DesktopEntries.heuristicLookup(modelData)
 
                         width: 64
                         height: 78
 
                         HoverHandler {
-                            id: pairarApp
+                            id: appHover
                         }
 
                         StyledRect {
@@ -110,19 +109,19 @@ StyledFlickable {
                             width: 52
                             height: 52
                             radius: Tokens.rounding.large
-                            color: pairarApp.hovered ? Colours.palette.m3surfaceContainerHighest : "transparent"
+                            color: appHover.hovered ? Colours.palette.m3surfaceContainerHighest : "transparent"
 
                             IconImage {
                                 anchors.centerIn: parent
                                 implicitSize: 40
-                                source: Quickshell.iconPath(app.entrada?.icon ?? app.modelData, "application-x-executable")
+                                source: Quickshell.iconPath(app.entry?.icon ?? app.modelData, "application-x-executable")
                             }
                         }
 
                         StyledText {
                             anchors.bottom: parent.bottom
                             width: parent.width
-                            text: app.entrada?.name ?? app.modelData
+                            text: app.entry?.name ?? app.modelData
                             horizontalAlignment: Text.AlignHCenter
                             elide: Text.ElideRight
                             color: Colours.palette.m3onSurfaceVariant
@@ -133,25 +132,25 @@ StyledFlickable {
                             anchors.top: parent.top
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.topMargin: -6
-                            visible: pairarApp.hovered
+                            visible: appHover.hovered
                             spacing: 0
 
                             SmallButton {
-                                icone: "chevron_left"
+                                icon: "chevron_left"
                                 visible: app.index > 0
-                                onClicado: root.mover(app.index, -1)
+                                onActivated: root.move(app.index, -1)
                             }
 
                             SmallButton {
-                                icone: "close"
-                                erro: true
-                                onClicado: DockSettings.pinnedApps = DockSettings.pinnedApps.filter(a => a !== app.modelData)
+                                icon: "close"
+                                danger: true
+                                onActivated: DockSettings.pinnedApps = DockSettings.pinnedApps.filter(a => a !== app.modelData)
                             }
 
                             SmallButton {
-                                icone: "chevron_right"
+                                icon: "chevron_right"
                                 visible: app.index < DockSettings.pinnedApps.length - 1
-                                onClicado: root.mover(app.index, 1)
+                                onActivated: root.move(app.index, 1)
                             }
                         }
                     }
@@ -165,31 +164,31 @@ StyledFlickable {
             last: true
             icon: "add"
             text: Tr.tr("Pinned apps and more")
-            onClicked: root.painel.openNexus(6, 15)
+            onClicked: root.panel.openNexus(6, 15)
         }
     }
 
     component SmallButton: StyledRect {
         id: b
 
-        property string icone
-        property bool erro
+        property string icon
+        property bool danger
 
-        signal clicado
+        signal activated
 
         implicitWidth: 22
         implicitHeight: 22
         radius: 11
-        color: erro ? Colours.palette.m3errorContainer : Colours.palette.m3secondaryContainer
+        color: danger ? Colours.palette.m3errorContainer : Colours.palette.m3secondaryContainer
 
         StateLayer {
-            onClicked: b.clicado()
+            onClicked: b.activated()
         }
 
         MaterialIcon {
             anchors.centerIn: parent
-            text: b.icone
-            color: b.erro ? Colours.palette.m3onErrorContainer : Colours.palette.m3onSecondaryContainer
+            text: b.icon
+            color: b.danger ? Colours.palette.m3onErrorContainer : Colours.palette.m3onSecondaryContainer
             font.pointSize: 10
         }
     }
