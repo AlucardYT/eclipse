@@ -5,7 +5,6 @@ ACTION_TIMEOUT = 30 * 60
 
 
 def notify(*args: str, timeout: float | None = None) -> str:
-    """Mostra uma notificação. Com ações, devolve a escolhida ou "" se ninguém clicar em `timeout` s."""
     try:
         return subprocess.run(
             ["notify-send", "-a", "eclipse-cli", *args], stdout=subprocess.PIPE, text=True, check=True, timeout=timeout
