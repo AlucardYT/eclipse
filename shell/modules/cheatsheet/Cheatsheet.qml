@@ -178,7 +178,7 @@ Singleton {
                 try {
                     root.parse(JSON.parse(text));
                 } catch (e) {
-                    console.error("[Cheatsheet] erro lendo os atalhos:", e);
+                    console.error("[Cheatsheet] failed to read keybinds:", e);
                 }
             }
         }
@@ -196,7 +196,7 @@ Singleton {
     CustomShortcut {
         // qmllint enable unresolved-type
         name: "cheatsheet"
-        description: "Abrir/fechar o cheatsheet de atalhos"
+        description: "Toggle the keybind cheatsheet"
         onPressed: root.toggle()
     }
 
