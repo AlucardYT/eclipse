@@ -11,6 +11,8 @@ Scope {
 
     property ShellScreen targetScreen: Quickshell.screens[0]
 
+    Component.onCompleted: targetScreen = focusedScreen()
+
     function focusedScreen(): ShellScreen {
         return Quickshell.screens.find(s => s.name === Hypr.focusedMonitor?.name) ?? Quickshell.screens[0];
     }
@@ -19,8 +21,6 @@ Scope {
         if (!dialog.visible)
             targetScreen = focusedScreen();
     }
-
-    Component.onCompleted: targetScreen = focusedScreen()
 
     PolkitAgent {
         id: agent
@@ -34,19 +34,19 @@ Scope {
     }
 
     Connections {
+        target: Hypr
+
         function onFocusedMonitorChanged(): void {
             root.updateScreen();
         }
-
-        target: Hypr
     }
 
     Connections {
+        target: Quickshell
+
         function onScreensChanged(): void {
             if (!Quickshell.screens.includes(root.targetScreen))
                 root.targetScreen = root.focusedScreen();
         }
-
-        target: Quickshell
     }
 }
