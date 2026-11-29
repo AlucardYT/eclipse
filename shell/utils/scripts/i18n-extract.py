@@ -5,8 +5,8 @@ O português é o idioma-fonte: as chaves do catálogo são os textos em pt, os 
 Formato: "texto" ou "contexto\\u0004texto" -> "tradução"; plurais -> [singular, plural].
 Traduções existentes são mantidas; chaves que sumiram do código são removidas.
 
-    python utils/scripts/i18n-extrair.py            # atualiza i18n/en.json e lista o que falta
-    python utils/scripts/i18n-extrair.py --check    # só confere (faltando, placeholders), sai 1 se tiver erro
+    python utils/scripts/i18n-extract.py            # atualiza i18n/pt_BR.json e lista o que falta
+    python utils/scripts/i18n-extract.py --check    # só confere (faltando, placeholders), sai 1 se tiver erro
 """
 import json, re, sys
 from pathlib import Path

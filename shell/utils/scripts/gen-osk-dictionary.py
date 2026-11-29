@@ -4,7 +4,7 @@
 Fonte: listas de frequência do OpenSubtitles (github.com/hermitdave/FrequencyWords,
 CC-BY-SA 4.0), por exemplo content/2018/pt_br/pt_br_50k.txt.
 
-    gerar-dicionario-osk.py pt_br_50k.txt pt   [máximo de palavras]
+    gen-osk-dictionary.py pt_br_50k.txt pt   [máximo de palavras]
 
 Saída: {"n": [chave sem acento, ordenada], "w": [palavra], "r": [posição na frequência]}
 O teclado faz busca binária no prefixo em "n" e mostra as de menor "r".

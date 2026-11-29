@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gera modules/nexus/SearchIndex.js: todos os textos (qsTr/Tr.tr) de cada página do Nexus,
 com o índice da página e da subpágina, para a busca das configurações.
-Rode de novo depois de adicionar/editar páginas: python utils/scripts/gerar-busca-nexus.py"""
+Rode de novo depois de adicionar/editar páginas: python utils/scripts/gen-nexus-search.py"""
 import json, re, unicodedata
 from pathlib import Path
 
@@ -50,6 +50,6 @@ for p, subs in enumerate(pages):
             entries.append({"p": p, "s": target, "t": t, "n": norm(t)})
 
 out = nexus / "SearchIndex.js"
-out.write_text(".pragma library\n\n// Gerado por utils/scripts/gerar-busca-nexus.py — não edite à mão.\n"
+out.write_text(".pragma library\n\n"
                f"var entries = {json.dumps(entries, ensure_ascii=False, separators=(',', ':'))};\n")
 print(f"{len(entries)} textos em {len(pages)} páginas -> {out}")
