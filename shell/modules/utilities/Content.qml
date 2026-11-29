@@ -22,12 +22,12 @@ Item {
 
     readonly property bool recordVisible: Recorder.running || Recorder.finishedPath !== ""
     readonly property bool mediaActive: recordVisible || QuickShare.isEnabled
-    readonly property int enabledCards: (calendario.active ? 1 : 0) + (idleInhibit.active ? 1 : 0) + (mediaActive ? 1 : 0) + (toggles.active ? 1 : 0)
+    readonly property int enabledCards: (calendar.active ? 1 : 0) + (idleInhibit.active ? 1 : 0) + (mediaActive ? 1 : 0) + (toggles.active ? 1 : 0)
     
     readonly property real nonAnimHeight: {
         let h = 0;
-        if (calendario.active)
-            h += calendario.item?.implicitHeight ?? 0;
+        if (calendar.active)
+            h += calendar.item?.implicitHeight ?? 0;
         if (idleInhibit.active) h += (idleInhibit.item as Tiles)?.nonAnimHeight ?? 0;
         if (toggles.active) h += (toggles.item as Toggles)?.implicitHeight ?? 0;
         if (mediaActive && mediaLoader.item) {
@@ -48,7 +48,7 @@ Item {
         spacing: Tokens.spacing.medium
 
         Loader {
-            id: calendario
+            id: calendar
 
             Layout.fillWidth: true
             active: true

@@ -158,17 +158,17 @@ Item {
     }
 
     function imantar(px: real, py: real): var {
-        const alcance = 24, slack = Widgets.snapGap;
+        const reach = 24, slack = Widgets.snapGap;
         const w = width, h = height;
-        let bestX = null, distX = alcance, melhorY = null, distY = alcance, reguaX = null, reguaY = null;
+        let bestX = null, distX = reach, melhorY = null, distY = reach, reguaX = null, reguaY = null;
         for (const o of parent.children) {
             if (o === root || o.instanceId === undefined || !o.visible || o.width <= 0)
                 continue;
             if (root.inSelection && o.inSelection)
                 continue;
             const ox = o.baseX, oy = o.baseY, ow = o.width, oh = o.height;
-            const crossesY = py < oy + oh + alcance && py + h > oy - alcance;
-            const crossesX = px < ox + ow + alcance && px + w > ox - alcance;
+            const crossesY = py < oy + oh + reach && py + h > oy - reach;
+            const crossesX = px < ox + ow + reach && px + w > ox - reach;
             const candX = crossesY ? [[ox + ow + slack, ox + ow, slack], [ox - slack - w, ox, slack], [ox, ox, 0], [ox + ow - w, ox + ow, 0]] : [];
             const candY = crossesX ? [[oy + oh + slack, oy + oh, slack], [oy - slack - h, oy, slack], [oy, oy, 0], [oy + oh - h, oy + oh, 0]] : [];
             for (const c of candX)

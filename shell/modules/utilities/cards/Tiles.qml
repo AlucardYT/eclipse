@@ -15,10 +15,10 @@ Surface {
 
     required property ScreenState screenState
 
-    readonly property int paginas: 3
-    readonly property int pagina: Math.max(0, Math.min(ShellExtras.utilitiesPagina, paginas - 1))
-    readonly property real alturaPagina: [pg1.implicitHeight, pg2.implicitHeight, pg3.implicitHeight][pagina]
-    readonly property real nonAnimHeight: alturaPagina + pontos.height + Tokens.spacing.medium + Tokens.padding.large * 2
+    readonly property int pages: 3
+    readonly property int pagina: Math.max(0, Math.min(ShellExtras.utilitiesPagina, pages - 1))
+    readonly property real pageHeight: [pg1.implicitHeight, pg2.implicitHeight, pg3.implicitHeight][pagina]
+    readonly property real nonAnimHeight: pageHeight + pontos.height + Tokens.spacing.medium + Tokens.padding.large * 2
 
     implicitHeight: nonAnimHeight
     radius: Tokens.rounding.large
@@ -30,10 +30,10 @@ Surface {
     }
 
     function goTo(i: int): void {
-        ShellExtras.utilitiesPagina = Math.max(0, Math.min(i, root.paginas - 1));
+        ShellExtras.utilitiesPagina = Math.max(0, Math.min(i, root.pages - 1));
     }
 
-    function abrirElo(): void {
+    function openElo(): void {
         root.screenState.utilities = false;
         root.screenState.sidebar = false;
         Elo.openApp();
@@ -54,10 +54,10 @@ Surface {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.margins: Tokens.padding.large
-        height: root.alturaPagina
+        height: root.pageHeight
         clip: true
-        contentWidth: linhaPaginas.width
-        contentHeight: linhaPaginas.height
+        contentWidth: pageRow.width
+        contentHeight: pageRow.height
         flickableDirection: Flickable.HorizontalFlick
         boundsBehavior: Flickable.DragOverBounds
         contentX: root.pagina * step
@@ -95,7 +95,7 @@ Surface {
         }
 
         Row {
-            id: linhaPaginas
+            id: pageRow
 
             spacing: Tokens.spacing.large
 
@@ -112,8 +112,8 @@ Surface {
                     titulo: Recorder.running ? Tr.trCtx("Recording", "recorder state") : Tr.tr("Recording")
                     subtitulo: Recorder.running ? `${Math.floor(Math.floor(Recorder.elapsed) / 60)}:${String(Math.floor(Recorder.elapsed) % 60).padStart(2, "0")}` : Tr.tr("Record screen")
                     ligado: Recorder.running
-                    corLigado: Colours.palette.m3error
-                    corTextoLigado: Colours.palette.m3onError
+                    activeColor: Colours.palette.m3error
+                    activeTextColor: Colours.palette.m3onError
                     onClicado: Recorder.running ? Recorder.stop() : Recorder.start()
                     onDireito: root.nexus(5, 0)
                 }
@@ -168,7 +168,7 @@ Surface {
                     titulo: "Elo"
                     subtitulo: Elo.connected ? (Elo.name || Tr.tr("Connected")) : Elo.running ? Tr.tr("No phone") : Tr.tr("Off")
                     ligado: Elo.connected
-                    onClicado: root.abrirElo()
+                    onClicado: root.openElo()
                     onDireito: Elo.open()
                 }
 
@@ -180,7 +180,7 @@ Surface {
                     apagado: !Elo.connected
                     onClicado: {
                         if (!Elo.connected)
-                            return root.abrirElo();
+                            return root.openElo();
                         if (Elo.mirroring)
                             Elo.mirrorStop();
                         else {
@@ -188,7 +188,7 @@ Surface {
                             Elo.mirror();
                         }
                     }
-                    onDireito: root.abrirElo()
+                    onDireito: root.openElo()
                 }
 
                 Tile {
@@ -206,7 +206,7 @@ Surface {
                     }
                     ligado: Elo.cameraOn || Elo.cameraStarting
                     apagado: !Elo.connected && !Elo.cameraOn
-                    onClicado: Elo.connected || Elo.cameraOn ? Elo.setCamera(!(Elo.cameraOn || Elo.cameraStarting)) : root.abrirElo()
+                    onClicado: Elo.connected || Elo.cameraOn ? Elo.setCamera(!(Elo.cameraOn || Elo.cameraStarting)) : root.openElo()
                     onDireito: Elo.cameraFacing("flip")
                 }
 
@@ -224,8 +224,8 @@ Surface {
                     }
                     ligado: Elo.micOn || Elo.micStarting
                     apagado: !Elo.connected && !Elo.micOn
-                    onClicado: Elo.connected || Elo.micOn ? Elo.setMic(!(Elo.micOn || Elo.micStarting)) : root.abrirElo()
-                    onDireito: root.abrirElo()
+                    onClicado: Elo.connected || Elo.micOn ? Elo.setMic(!(Elo.micOn || Elo.micStarting)) : root.openElo()
+                    onDireito: root.openElo()
                 }
             }
 
@@ -252,18 +252,18 @@ Surface {
 
                             Repeater {
                                 model: ListModel {
-                                    id: ondas
+                                    id: waves
                                 }
 
                                 StyledRect {
-                                    id: onda
+                                    id: wave
 
                                     required property color cor
-                                    required property real alcance
+                                    required property real reach
                                     property real f: 0
 
                                     anchors.centerIn: parent
-                                    width: coracao.width + 2 * alcance * f
+                                    width: heart.width + 2 * reach * f
                                     height: width
                                     radius: width / 2
                                     color: "transparent"
@@ -282,14 +282,14 @@ Surface {
                             }
 
                             Timer {
-                                id: limparOndas
+                                id: clearWaves
 
                                 interval: 1000
-                                onTriggered: ondas.clear()
+                                onTriggered: waves.clear()
                             }
 
                             StyledRect {
-                                id: coracao
+                                id: heart
 
                                 anchors.centerIn: parent
                                 width: 76
@@ -312,17 +312,17 @@ Surface {
                                 }
 
                                 SequentialAnimation {
-                                    id: aperto
+                                    id: squeeze
 
                                     NumberAnimation {
-                                        target: coracao
+                                        target: heart
                                         property: "scale"
                                         to: 0.88
                                         duration: 60
                                     }
 
                                     NumberAnimation {
-                                        target: coracao
+                                        target: heart
                                         property: "scale"
                                         to: 1
                                         duration: 380
@@ -332,24 +332,24 @@ Surface {
                                 }
 
                                 SequentialAnimation {
-                                    id: tremer
+                                    id: shake
 
                                     NumberAnimation {
-                                        target: coracao
+                                        target: heart
                                         property: "anchors.horizontalCenterOffset"
                                         to: -8
                                         duration: 70
                                     }
 
                                     NumberAnimation {
-                                        target: coracao
+                                        target: heart
                                         property: "anchors.horizontalCenterOffset"
                                         to: 6
                                         duration: 80
                                     }
 
                                     NumberAnimation {
-                                        target: coracao
+                                        target: heart
                                         property: "anchors.horizontalCenterOffset"
                                         to: 0
                                         duration: 90
@@ -358,7 +358,7 @@ Surface {
                             }
 
                             StyledRect {
-                                id: pilulaCombo
+                                id: comboPill
 
                                 anchors.right: parent.right
                                 anchors.top: parent.top
@@ -390,7 +390,7 @@ Surface {
                                     id: someCombo
 
                                     interval: 5000
-                                    onTriggered: pilulaCombo.opacity = 0
+                                    onTriggered: comboPill.opacity = 0
                                 }
                             }
 
@@ -398,22 +398,22 @@ Surface {
                                 target: Clicker
 
                                 function onSent(msg: string): void {
-                                    aperto.restart();
-                                    ondas.append({ cor: Colours.palette.m3primary, alcance: 26 });
-                                    limparOndas.restart();
+                                    squeeze.restart();
+                                    waves.append({ cor: Colours.palette.m3primary, reach: 26 });
+                                    clearWaves.restart();
                                     if (Clicker.combo > 1) {
-                                        pilulaCombo.opacity = 1;
+                                        comboPill.opacity = 1;
                                         someCombo.restart();
                                     }
                                 }
 
                                 function onChegou(): void {
-                                    ondas.append({ cor: Colours.palette.m3tertiary, alcance: 60 });
-                                    limparOndas.restart();
+                                    waves.append({ cor: Colours.palette.m3tertiary, reach: 60 });
+                                    clearWaves.restart();
                                 }
 
                                 function onFalhou(): void {
-                                    tremer.restart();
+                                    shake.restart();
                                 }
                             }
                         }
@@ -498,7 +498,7 @@ Surface {
         spacing: Tokens.spacing.small
 
         Repeater {
-            model: root.paginas
+            model: root.pages
 
             StyledRect {
                 id: ponto
@@ -532,8 +532,8 @@ Surface {
         property string subtitulo
         property bool ligado
         property bool apagado
-        property color corLigado: Colours.palette.m3primary
-        property color corTextoLigado: Colours.palette.m3onPrimary
+        property color activeColor: Colours.palette.m3primary
+        property color activeTextColor: Colours.palette.m3onPrimary
         signal clicado
         signal direito
 
@@ -541,7 +541,7 @@ Surface {
         Layout.preferredWidth: 1
         implicitHeight: linha.implicitHeight + Tokens.padding.medium * 2
         radius: Tokens.rounding.large
-        color: ligado ? corLigado : Colours.tPalette.m3surfaceContainerHigh
+        color: ligado ? activeColor : Colours.tPalette.m3surfaceContainerHigh
         opacity: apagado ? 0.6 : 1
 
         Behavior on color {
@@ -550,7 +550,7 @@ Surface {
 
         StateLayer {
             radius: bloco.radius
-            color: bloco.ligado ? bloco.corTextoLigado : Colours.palette.m3onSurface
+            color: bloco.ligado ? bloco.activeTextColor : Colours.palette.m3onSurface
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onClicked: ev => ev.button === Qt.RightButton ? bloco.direito() : bloco.clicado()
         }
@@ -568,7 +568,7 @@ Surface {
             MaterialIcon {
                 text: bloco.icone
                 fill: bloco.ligado ? 1 : 0
-                color: bloco.ligado ? bloco.corTextoLigado : Colours.palette.m3onSurfaceVariant
+                color: bloco.ligado ? bloco.activeTextColor : Colours.palette.m3onSurfaceVariant
                 fontStyle: Tokens.font.icon.medium
             }
 
@@ -579,7 +579,7 @@ Surface {
                 StyledText {
                     Layout.fillWidth: true
                     text: bloco.titulo
-                    color: bloco.ligado ? bloco.corTextoLigado : Colours.palette.m3onSurface
+                    color: bloco.ligado ? bloco.activeTextColor : Colours.palette.m3onSurface
                     font: Tokens.font.label.large
                     elide: Text.ElideRight
                 }
@@ -587,7 +587,7 @@ Surface {
                 StyledText {
                     Layout.fillWidth: true
                     text: bloco.subtitulo
-                    color: bloco.ligado ? Qt.alpha(bloco.corTextoLigado, 0.75) : Colours.palette.m3onSurfaceVariant
+                    color: bloco.ligado ? Qt.alpha(bloco.activeTextColor, 0.75) : Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     elide: Text.ElideRight
                 }
