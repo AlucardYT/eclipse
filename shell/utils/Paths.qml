@@ -21,7 +21,6 @@ Singleton {
     readonly property string notifimagecache: `${imagecache}/notifs`
     readonly property string wallsdir: Quickshell.env("ECLIPSE_WALLPAPERS_DIR") || absolutePath(GlobalConfig.paths.wallpaperDir)
     readonly property string recsdir: Quickshell.env("ECLIPSE_RECORDINGS_DIR") || `${videos}/Recordings`
-    readonly property string libdir: Quickshell.env("ECLIPSE_LIB_DIR") || "/usr/lib/eclipse"
 
     function toLocalFile(path: url): string {
         path = Qt.resolvedUrl(path);

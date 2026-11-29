@@ -35,7 +35,7 @@ PageBase {
                 walls = walls.filter(w => {
                     const isVid = Images.isVideo(w.name);
                     const isGif = w.name.toLowerCase().endsWith(".gif");
-                    const isImg = Images.isValidImageByName(w.name) && !isGif;
+                    const isImg = Images.isImage(w.name) && !isGif;
 
                     if (filter === "all") return true;
                     if (filter === "video") return isVid;

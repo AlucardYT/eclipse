@@ -4,7 +4,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Eclipse.Config
-import Eclipse.I18n
 import qs.utils
 import qs.i18n
 
@@ -30,16 +29,6 @@ Singleton {
     property string firmware
     property string hyprlandSplashText: ""
 
-    Process {
-        running: true
-        command: ["hyprctl", "splash"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.hyprlandSplashText = text.trim();
-            }
-        }
-    }
-
     property string boardVendor
     property string boardName
     readonly property string device: {
@@ -54,6 +43,16 @@ Singleton {
         const t = s.trim();
         const junk = ["to be filled by o.e.m.", "system product name", "system manufacturer", "system version", "default string", "o.e.m.", "not specified", "not applicable", "unknown", "none", ""];
         return junk.includes(t.toLowerCase()) ? "" : t;
+    }
+
+    Process {
+        running: true
+        command: ["hyprctl", "splash"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.hyprlandSplashText = text.trim();
+            }
+        }
     }
 
     FileView {
@@ -85,11 +84,11 @@ Singleton {
     }
 
     Connections {
+        target: GlobalConfig.general
+
         function onLogoChanged(): void {
             osRelease.reload();
         }
-
-        target: GlobalConfig.general
     }
 
     FileView {
@@ -128,11 +127,11 @@ Singleton {
     }
 
     Connections {
+        target: Tr
+
         function onRevChanged(): void {
             fileUptime.reload();
         }
-
-        target: Tr
     }
 
     FileView {

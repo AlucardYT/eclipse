@@ -27,7 +27,7 @@ SurfaceClip {
 
     readonly property bool custom: ShellExtras.sidebarBanner === "custom" && ShellExtras.sidebarBannerPath !== ""
     readonly property string customPath: ShellExtras.sidebarBannerPath
-    readonly property bool customMoves: custom && (Images.isValidVideoByName(customPath.toLowerCase()) || customPath.toLowerCase().endsWith(".gif"))
+    readonly property bool customMoves: custom && (Images.isVideo(customPath.toLowerCase()) || customPath.toLowerCase().endsWith(".gif"))
     readonly property string cacheDir: `${Paths.cache}/banner`
     readonly property string cacheFile: customMoves ? `${cacheDir}/${Qt.md5(customPath)}.mp4` : ""
     property bool cacheReady: false
