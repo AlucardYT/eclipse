@@ -30,6 +30,34 @@ Item {
     property bool forceFrameRenderA: false
     property bool forceFrameRenderB: false
 
+    property bool _pendingSwapToA: true
+
+    anchors.fill: parent
+
+    onVideoSourceChanged: {
+        if (videoSource == "" || videoSource.toString() === "") {
+            playerA.source = "";
+            playerB.source = "";
+            return;
+        }
+
+        if (playerA.source == "" && playerB.source == "") {
+            playerA.source = videoSource;
+            _usePlayerA = true;
+            return;
+        }
+
+        const inactivePlayer = _usePlayerA ? playerB : playerA;
+        inactivePlayer.source = videoSource;
+    }
+
+    Component.onCompleted: {
+        if (videoSource != "" && videoSource.toString() !== "") {
+            playerA.source = videoSource;
+            _usePlayerA = true;
+        }
+    }
+
     function play() {
         const active = _swapping ? (_pendingSwapToA ? playerA : playerB) : (_usePlayerA ? playerA : playerB);
         if (videoSource != "" && videoSource.toString() !== "")
@@ -44,7 +72,56 @@ Item {
     function stop() {
     }
 
-    anchors.fill: parent
+    function _frameArrived(fromA: bool): void {
+        const player = fromA ? playerA : playerB;
+        if (player.source == "")
+            return;
+        if (_awaitingFrame) {
+            if (fromA === _pendingSwapToA)
+                _finishSwap();
+            return;
+        }
+        if (fromA === _usePlayerA && !hasFrame)
+            hasFrame = true;
+    }
+
+    function _performSwap(swapToA) {
+        _swapping = true;
+        _pendingSwapToA = swapToA;
+
+        deferredPlayTimer.restart();
+    }
+
+    function _finishSwap(): void {
+        frameFallbackTimer.stop();
+        _awaitingFrame = false;
+        const swapToA = _pendingSwapToA;
+        const oldPlayer = swapToA ? playerB : playerA;
+        root._usePlayerA = swapToA;
+        hasFrame = true;
+        Qt.callLater(() => {
+            oldPlayer.source = "";
+            root._swapping = false;
+        });
+    }
+
+    function _executeDeferredSwap() {
+        const swapToA = _pendingSwapToA;
+        const newPlayer = swapToA ? playerA : playerB;
+
+        root._awaitingFrame = true;
+        frameFallbackTimer.restart();
+
+        if (root.autoStart) {
+            newPlayer.play();
+        } else {
+            if (swapToA)
+                root.forceFrameRenderA = true;
+            else
+                root.forceFrameRenderB = true;
+            newPlayer.play();
+        }
+    }
 
     AudioOutput {
         id: audioA
@@ -155,8 +232,6 @@ Item {
         }
     }
 
-    property bool _pendingSwapToA: true
-
     Timer {
         id: deferredPlayTimer
         interval: 100
@@ -169,80 +244,5 @@ Item {
         interval: 2000
         repeat: false
         onTriggered: if (root._awaitingFrame) root._finishSwap()
-    }
-
-    function _frameArrived(fromA: bool): void {
-        const player = fromA ? playerA : playerB;
-        if (player.source == "")
-            return;
-        if (_awaitingFrame) {
-            if (fromA === _pendingSwapToA)
-                _finishSwap();
-            return;
-        }
-        if (fromA === _usePlayerA && !hasFrame)
-            hasFrame = true;
-    }
-
-    function _performSwap(swapToA) {
-        _swapping = true;
-        _pendingSwapToA = swapToA;
-
-        deferredPlayTimer.restart();
-    }
-
-    function _finishSwap(): void {
-        frameFallbackTimer.stop();
-        _awaitingFrame = false;
-        const swapToA = _pendingSwapToA;
-        const oldPlayer = swapToA ? playerB : playerA;
-        root._usePlayerA = swapToA;
-        hasFrame = true;
-        Qt.callLater(() => {
-            oldPlayer.source = "";
-            root._swapping = false;
-        });
-    }
-
-    function _executeDeferredSwap() {
-        const swapToA = _pendingSwapToA;
-        const newPlayer = swapToA ? playerA : playerB;
-
-        root._awaitingFrame = true;
-        frameFallbackTimer.restart();
-
-        if (root.autoStart) {
-            newPlayer.play();
-        } else {
-            if (swapToA)
-                root.forceFrameRenderA = true;
-            else
-                root.forceFrameRenderB = true;
-            newPlayer.play();
-        }
-    }
-
-    onVideoSourceChanged: {
-        if (videoSource == "" || videoSource.toString() === "") {
-            playerA.source = "";
-            playerB.source = "";
-            return;
-        }
-
-        if (playerA.source == "" && playerB.source == "") {
-            playerA.source = videoSource;
-            _usePlayerA = true;
-            return;
-        }
-
-        const inactivePlayer = _usePlayerA ? playerB : playerA;
-        inactivePlayer.source = videoSource;
-    }
-
-    Component.onCompleted: {
-        if (videoSource != "" && videoSource.toString() !== "") {
-            playerA.source = videoSource;
-            _usePlayerA = true;
-        }
     }
 }

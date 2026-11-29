@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Hyprland
 import Eclipse.Config
 import Eclipse.Services
 import qs.components
@@ -33,7 +32,7 @@ Item {
     readonly property int alignment: Config.background.desktopLyrics.alignment
     readonly property bool autoHideFullscreen: Config.background.desktopLyrics.autoHideFullscreen
     readonly property bool autoHideTiled: Config.background.desktopLyrics.autoHideTiled
-    
+
     readonly property bool hasFullscreen: Hypr.monitorFor(screen)?.activeWorkspace?.toplevels?.values.some(t => t.lastIpcObject?.fullscreen !== 0) ?? false
     readonly property bool hasTiled: Hypr.monitorFor(screen)?.activeWorkspace?.toplevels?.values.some(t => !t.lastIpcObject?.floating && t.lastIpcObject?.fullscreen === 0) ?? false
 
@@ -54,6 +53,35 @@ Item {
     property real targetPrevY: targetCenterY - prevLyricItem.height - lyricSpacing
     property real targetNextY: targetCenterY + lyricContainer.height + lyricSpacing
     property real startNextY: targetNextY + nextLyricItem.height + lyricSpacing
+
+    implicitWidth: 350 * root.lyricsScale
+    implicitHeight: 180 * root.lyricsScale
+
+    opacity: (((root.hasLyrics && root.hasText) || Lyrics.loading) && !root.shouldHide) ? 1 : 0
+    visible: opacity > 0
+
+    onCurrentLyricIndexChanged: {
+        if (Lyrics.hasLyrics) {
+            if (currentLyricIndex >= 0) {
+                displayedLyric = (Lyrics.lyrics[currentLyricIndex] ?? "").replace(/\u00A0/g, " ");
+                previousLyricText = currentLyricIndex > 0 ? (Lyrics.lyrics[currentLyricIndex - 1] ?? "").replace(/\u00A0/g, " ") : "";
+                nextLyricText = currentLyricIndex < Lyrics.lyrics.length - 1 ? (Lyrics.lyrics[currentLyricIndex + 1] ?? "").replace(/\u00A0/g, " ") : "";
+            } else {
+                displayedLyric = "";
+                previousLyricText = "";
+                nextLyricText = (Lyrics.lyrics[0] ?? "").replace(/\u00A0/g, " ");
+            }
+            lyricSlide.running = true;
+        } else {
+            displayedLyric = "";
+            previousLyricText = "";
+            nextLyricText = "";
+        }
+    }
+
+    Component.onCompleted: {
+        root.reloadTrack();
+    }
 
     function reloadTrack() {
         const p = Players.active;
@@ -84,35 +112,6 @@ Item {
             nextLyricText = "";
         }
     }
-
-    onCurrentLyricIndexChanged: {
-        if (Lyrics.hasLyrics) {
-            if (currentLyricIndex >= 0) {
-                displayedLyric = (Lyrics.lyrics[currentLyricIndex] ?? "").replace(/\u00A0/g, " ");
-                previousLyricText = currentLyricIndex > 0 ? (Lyrics.lyrics[currentLyricIndex - 1] ?? "").replace(/\u00A0/g, " ") : "";
-                nextLyricText = currentLyricIndex < Lyrics.lyrics.length - 1 ? (Lyrics.lyrics[currentLyricIndex + 1] ?? "").replace(/\u00A0/g, " ") : "";
-            } else {
-                displayedLyric = "";
-                previousLyricText = "";
-                nextLyricText = (Lyrics.lyrics[0] ?? "").replace(/\u00A0/g, " ");
-            }
-            lyricSlide.running = true;
-        } else {
-            displayedLyric = "";
-            previousLyricText = "";
-            nextLyricText = "";
-        }
-    }
-
-    Component.onCompleted: {
-        root.reloadTrack();
-    }
-
-    implicitWidth: 350 * root.lyricsScale
-    implicitHeight: 180 * root.lyricsScale
-
-    opacity: (((root.hasLyrics && root.hasText) || Lyrics.loading) && !root.shouldHide) ? 1 : 0
-    visible: opacity > 0
 
     Behavior on opacity {
         Anim {}
@@ -186,30 +185,30 @@ Item {
     }
 
     Connections {
+        target: Players
+
         function onActiveChanged() {
             root.reloadTrack();
         }
-
-        target: Players
     }
 
     Connections {
-        function onPostTrackChanged() {
-            root.reloadTrack();
-        }
-
         ignoreUnknownSignals: true
 
         target: Players.active
+
+        function onPostTrackChanged() {
+            root.reloadTrack();
+        }
     }
 
     Connections {
+        target: Lyrics
+
         function onHasLyricsChanged() {
             root.hasLyrics = Lyrics.hasLyrics;
             root.forceUpdate();
         }
-
-        target: Lyrics
     }
 
     Item {
@@ -392,8 +391,6 @@ Item {
                 visible: root.isCurrentActive
 
                 MultiEffect {
-                    id: lyricGlow
-
                     anchors.fill: currentLyricLabel
                     source: currentLyricLabel
                     scale: currentLyricLabel.scale

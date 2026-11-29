@@ -30,6 +30,43 @@ Item {
     property var _weCache: ({})
     property var _coverRequested: ({})
 
+    readonly property string weVideoCache: Paths.cache + "/wevideo"
+
+    readonly property string nativeCache: Paths.cache + "/wenativo"
+    property var _nativeFailed: ({})
+    property int nativeGeneration: 0
+    readonly property int nativeVersion: 4
+
+    readonly property string currentSchemeName: (Colours.showPreview ? Colours["previewScheme"] : Colours.scheme) || ""
+    readonly property string currentVariantName: (Colours.showPreview ? Colours["previewVariant"] : Colours.variant) || ""
+    readonly property string currentFlavourName: (Colours.showPreview ? Colours["previewFlavour"] : Colours.flavour) || ""
+    readonly property bool isDynamicScheme: root.currentSchemeName.startsWith("dynamic")
+    readonly property bool isDynamicMonochrome: root.isDynamicScheme && root.currentVariantName === "monochrome"
+    readonly property bool shouldRecolor: !!(Config.background && Config.background["wallpaperRecolor"]) && (!root.isDynamicScheme || root.isDynamicMonochrome)
+
+    readonly property var shapes: [MaterialShape.Circle, MaterialShape.Square, MaterialShape.Diamond, MaterialShape.ClamShell, MaterialShape.Pentagon, MaterialShape.Gem, MaterialShape.Clover4Leaf, MaterialShape.SoftBurst, MaterialShape.Cookie6Sided]
+
+    onSourceChanged: {
+        checkWE(source);
+        coalesceTimer.restart();
+    }
+
+    Component.onCompleted: {
+        if (source) {
+            checkWE(source);
+            settledSource = source;
+            one.videoPath = weVideoFor(settledSource);
+            one.scenePath = nativeDir(settledSource);
+            one.coverPath = weCoverFor(settledSource);
+            one.path = settledSource;
+            one.state = "active";
+            root.current = one;
+            completed = true;
+        } else {
+            completed = true;
+        }
+    }
+
     function weProject(path: string): var {
         if (!path)
             return null;
@@ -47,14 +84,12 @@ Item {
                     info.video = file;
                 info.cena = String(json.type || "").toLowerCase() === "scene";
             } catch (e) {
-                console.warn("Wallpaper: project.json inválido:", projJson, e);
+                console.warn("Wallpaper: invalid project.json:", projJson, e);
             }
         }
         _weCache[dir] = info;
         return weSceneVideo(info);
     }
-
-    readonly property string weVideoCache: Paths.cache + "/wevideo"
 
     function weSceneVideo(info): var {
         if (!info || !info.cena)
@@ -84,11 +119,6 @@ Item {
         }
         return "";
     }
-
-    readonly property string nativeCache: Paths.cache + "/wenativo"
-    property var _nativeFailed: ({})
-    property int nativeGeneration: 0
-    readonly property int nativeVersion: 4
 
     function nativeWants(info): bool {
         return !!info && info.cena && Wallpapers.weNative && Wallpapers.wallOpts(info.dir).motor !== "we" && !_nativeFailed[info.dir];
@@ -129,41 +159,6 @@ Item {
         }
     }
 
-    Process {
-        id: converter
-        property string dir: ""
-        command: ["eclipse-we-nativo", dir]
-        stdout: StdioCollector {}
-        stderr: StdioCollector {}
-        onExited: code => {
-            const pasta = root.nativeCache + "/" + dir.substring(dir.lastIndexOf('/') + 1);
-            if (code !== 0 || !CUtils.fileExists(pasta + "/cena.qml")) {
-                console.warn("Wallpaper: conversão nativa falhou, usando linux-wallpaperengine:", dir, stderr.text);
-                const f = root._nativeFailed;
-                f[dir] = true;
-                root._nativeFailed = f;
-            }
-            root.nativeGeneration++;
-            if (root.weDir === dir) {
-                root.checkWE(root.source);
-                root.settledSource = "";
-                root.applySourceChange();
-            }
-        }
-    }
-
-    Connections {
-        target: Wallpapers
-        function onNativeChanged(dir: string): void {
-            const d = dir.replace(/\/+$/, "");
-            if (root.weDir !== d && !root.weDir.endsWith("/" + d))
-                return;
-            root.nativeGeneration++;
-            root.settledSource = "";
-            root.applySourceChange();
-        }
-    }
-
     function nativeError(dir: string): void {
         const f = _nativeFailed;
         f[dir] = true;
@@ -172,15 +167,6 @@ Item {
         if (weDir === dir)
             checkWE(source);
     }
-
-    readonly property string currentSchemeName: (Colours.showPreview ? Colours["previewScheme"] : Colours.scheme) || ""
-    readonly property string currentVariantName: (Colours.showPreview ? Colours["previewVariant"] : Colours.variant) || ""
-    readonly property string currentFlavourName: (Colours.showPreview ? Colours["previewFlavour"] : Colours.flavour) || ""
-    readonly property bool isDynamicScheme: root.currentSchemeName.startsWith("dynamic")
-    readonly property bool isDynamicMonochrome: root.isDynamicScheme && root.currentVariantName === "monochrome"
-    readonly property bool shouldRecolor: !!(Config.background && Config.background["wallpaperRecolor"]) && (!root.isDynamicScheme || root.isDynamicMonochrome)
-
-    readonly property var shapes: [MaterialShape.Circle, MaterialShape.Square, MaterialShape.Diamond, MaterialShape.ClamShell, MaterialShape.Pentagon, MaterialShape.Gem, MaterialShape.Clover4Leaf, MaterialShape.SoftBurst, MaterialShape.Cookie6Sided]
 
     function toFileUrl(path) {
         if (!path)
@@ -191,18 +177,6 @@ Item {
         if (clean[0] === "/")
             return "file://" + clean;
         return Qt.resolvedUrl(clean);
-    }
-
-    Timer {
-        id: coalesceTimer
-        interval: 80
-        repeat: false
-        onTriggered: root.applySourceChange()
-    }
-
-    onSourceChanged: {
-        checkWE(source);
-        coalesceTimer.restart();
     }
 
     function applySourceChange() {
@@ -249,20 +223,46 @@ Item {
         root.current = nextLayer;
     }
 
-    Component.onCompleted: {
-        if (source) {
-            checkWE(source);
-            settledSource = source;
-            one.videoPath = weVideoFor(settledSource);
-            one.scenePath = nativeDir(settledSource);
-            one.coverPath = weCoverFor(settledSource);
-            one.path = settledSource;
-            one.state = "active";
-            root.current = one;
-            completed = true;
-        } else {
-            completed = true;
+    Process {
+        id: converter
+        property string dir: ""
+        command: ["eclipse-we-nativo", dir]
+        stdout: StdioCollector {}
+        stderr: StdioCollector {}
+        onExited: code => {
+            const pasta = root.nativeCache + "/" + dir.substring(dir.lastIndexOf('/') + 1);
+            if (code !== 0 || !CUtils.fileExists(pasta + "/cena.qml")) {
+                console.warn("Wallpaper: native conversion failed, falling back to linux-wallpaperengine:", dir, stderr.text);
+                const f = root._nativeFailed;
+                f[dir] = true;
+                root._nativeFailed = f;
+            }
+            root.nativeGeneration++;
+            if (root.weDir === dir) {
+                root.checkWE(root.source);
+                root.settledSource = "";
+                root.applySourceChange();
+            }
         }
+    }
+
+    Connections {
+        target: Wallpapers
+        function onNativeChanged(dir: string): void {
+            const d = dir.replace(/\/+$/, "");
+            if (root.weDir !== d && !root.weDir.endsWith("/" + d))
+                return;
+            root.nativeGeneration++;
+            root.settledSource = "";
+            root.applySourceChange();
+        }
+    }
+
+    Timer {
+        id: coalesceTimer
+        interval: 80
+        repeat: false
+        onTriggered: root.applySourceChange()
     }
 
     Loader {
@@ -277,6 +277,7 @@ Item {
     Img {
         id: one
     }
+
     Img {
         id: two
     }
@@ -288,8 +289,6 @@ Item {
         property string videoPath: ""
         property string coverPath: ""
         property string scenePath: ""
-        state: "inactive"
-
         readonly property bool isWeVideo: videoPath !== ""
         readonly property bool isGif: !isWeVideo && !coverPath && img.verifiedPath.toLowerCase().endsWith(".gif")
         readonly property bool isVideo: isWeVideo || Wallpapers.isVideo(path)
@@ -302,27 +301,6 @@ Item {
         readonly property bool revealing: maskAnim.running || revealAnim.running || (state === "active" && (reveal < 1 || maskPending))
         property bool maskPending: false
         readonly property bool useMask: animsEnabled && root.useMask
-
-        NumberAnimation {
-            id: revealAnim
-            target: img
-            property: "reveal"
-            to: 1
-            duration: root.transitionMs
-            easing.type: Easing.OutCubic
-        }
-
-        function startReveal(): void {
-            if (state !== "active" || !hasReadyContent)
-                return;
-            if (maskPending) {
-                maskPending = false;
-                maskAnim.restart();
-            }
-            if (reveal < 1 && !revealAnim.running)
-                revealAnim.restart();
-        }
-        onHasReadyContentChanged: startReveal()
         readonly property bool shouldPause: {
             if (WallpaperPauser.manualPause || WallpaperPauser.cfgVideoPaused)
                 return true;
@@ -339,33 +317,20 @@ Item {
 
         readonly property bool videoHasFrame: !!(videoChannelLoader.item && videoChannelLoader.item["hasFrame"])
         property bool videoStarted: false
-        onVideoHasFrameChanged: if (videoHasFrame) videoStarted = true
-        onPlaybackPathChanged: videoStarted = false
-        onRenderActiveChanged: if (!renderActive) videoStarted = false
-
         property bool videoWaitExpired: false
-        Timer {
-            id: videoWaitTimer
-            interval: 2500
-            running: img.isVideo && img.state === "active" && !img.videoStarted && !img.videoWaitExpired
-            onTriggered: img.videoWaitExpired = true
-        }
-        onPathChanged: videoWaitExpired = false
+        readonly property real maxRadius: Math.sqrt(width * width + height * height)
+        property real maskRadius: 0
+        property int currentShape: MaterialShape.Circle
+
+        readonly property bool hasReadyContent: isVideo
+            ? (videoStarted || (videoWaitExpired && thumbImg.status === Image.Ready))
+            : (thumbImg.status === Image.Ready || gifImg.status === Image.Ready || (sceneLoader.item !== null && sceneLoader.item.ready))
+        readonly property bool needsMask: useMask && img.z === 1 && hasReadyContent && img.maskRadius < (img.maxRadius - 1.5) && !!maskLoader.item
+
+        state: "inactive"
 
         anchors.fill: parent
         opacity: 0
-
-        Timer {
-            id: cleanupTimer
-            interval: root.transitionMs + 100
-            repeat: false
-            onTriggered: {
-                if (root.current && root.current !== img && root.current.revealing)
-                    restart();
-                else
-                    img.state = "inactive";
-            }
-        }
 
         states: [
             State {
@@ -407,6 +372,12 @@ Item {
             }
         ]
 
+        onHasReadyContentChanged: startReveal()
+        onVideoHasFrameChanged: if (videoHasFrame) videoStarted = true
+        onPlaybackPathChanged: videoStarted = false
+        onRenderActiveChanged: if (!renderActive) videoStarted = false
+        onPathChanged: videoWaitExpired = false
+
         onStateChanged: {
             if (state === "active") {
                 cleanupTimer.stop();
@@ -435,16 +406,61 @@ Item {
             }
         }
 
+        onMaxRadiusChanged: {
+            if (!root.completed || (!maskAnim.running && (state === "active" || state === "background"))) {
+                maskRadius = maxRadius;
+            }
+        }
+
+        Component.onCompleted: maskRadius = maxRadius
+
+        function startReveal(): void {
+            if (state !== "active" || !hasReadyContent)
+                return;
+            if (maskPending) {
+                maskPending = false;
+                maskAnim.restart();
+            }
+            if (reveal < 1 && !revealAnim.running)
+                revealAnim.restart();
+        }
+
+        NumberAnimation {
+            id: revealAnim
+            target: img
+            property: "reveal"
+            to: 1
+            duration: root.transitionMs
+            easing.type: Easing.OutCubic
+        }
+
+        Timer {
+            interval: 2500
+            running: img.isVideo && img.state === "active" && !img.videoStarted && !img.videoWaitExpired
+            onTriggered: img.videoWaitExpired = true
+        }
+
+        Timer {
+            id: cleanupTimer
+            interval: root.transitionMs + 100
+            repeat: false
+            onTriggered: {
+                if (root.current && root.current !== img && root.current.revealing)
+                    restart();
+                else
+                    img.state = "inactive";
+            }
+        }
+
         Loader {
             id: maskLoader
             anchors.fill: parent
             active: img.useMask
 
             sourceComponent: Item {
-                id: maskContainer
-                anchors.fill: parent
-
                 readonly property Item maskSource: maskSourceItem
+
+                anchors.fill: parent
 
                 Item {
                     id: maskWrapper
@@ -471,23 +487,6 @@ Item {
             }
         }
 
-        readonly property real maxRadius: Math.sqrt(width * width + height * height)
-        property real maskRadius: 0
-        property int currentShape: MaterialShape.Circle
-
-        onMaxRadiusChanged: {
-            if (!root.completed || (!maskAnim.running && (state === "active" || state === "background"))) {
-                maskRadius = maxRadius;
-            }
-        }
-        
-        readonly property bool hasReadyContent: isVideo
-            ? (videoStarted || (videoWaitExpired && thumbImg.status === Image.Ready))
-            : (thumbImg.status === Image.Ready || gifImg.status === Image.Ready || (sceneLoader.item !== null && sceneLoader.item.ready))
-        readonly property bool needsMask: useMask && img.z === 1 && hasReadyContent && img.maskRadius < (img.maxRadius - 1.5) && !!maskLoader.item
-
-        Component.onCompleted: maskRadius = maxRadius
-
         Item {
             id: contentItem
             anchors.fill: parent
@@ -498,7 +497,6 @@ Item {
                 maskEnabled: img.needsMask
 
                 maskSource: maskLoader.item ? maskLoader.item.maskSource : null
-
 
                 saturation: (root.shouldRecolor && root.isDynamicMonochrome) ? -1 : 0
                 colorization: (root.shouldRecolor && !root.isDynamicMonochrome) ? (Config.background ? Config.background["wallpaperRecolorStrength"] : 0) : 0
@@ -573,31 +571,41 @@ Item {
 
             Loader {
                 id: sceneLoader
+
                 anchors.fill: parent
                 active: img.scenePath !== "" && img.renderActive
                 opacity: item && item.ready ? 1 : 0
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: 450
-                        easing.type: Easing.OutCubic
-                    }
-                }
                 sourceComponent: NativeScene {
                     pasta: img.scenePath
                     versao: root.nativeGeneration
                     pausado: img.shouldPause || img.state !== "active"
                     onFalhouChanged: if (falhou) root.nativeError(root.weProject(img.path)?.dir ?? "")
                 }
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 450
+                        easing.type: Easing.OutCubic
+                    }
+                }
             }
 
             Loader {
                 id: videoChannelLoader
+
                 anchors.fill: parent
                 asynchronous: true
 
                 active: img.isVideo && img.verifiedPath !== "" && img.renderActive
                 source: "VideoWallpaper.qml"
                 opacity: img.videoStarted ? 1 : 0
+
+                onLoaded: {
+                    if (item && img.playSource !== "") {
+                        item.videoSource = root.toFileUrl(img.playSource);
+                        item.autoStart = !img.shouldPause;
+                    }
+                }
 
                 Behavior on opacity {
                     enabled: img.state === "active" && !img.maskPending && img.reveal >= 1 && !img.maskRunning
@@ -643,6 +651,7 @@ Item {
                     property: "audioMuted"
                     value: !img.isWeVideo || Wallpapers.weSilent || img.state !== "active"
                 }
+
                 Binding {
                     when: videoChannelLoader.item !== null
                     target: videoChannelLoader.item
@@ -656,19 +665,13 @@ Item {
                     property: "playbackRate"
                     value: img.playbackRate
                 }
+
                 Connections {
                     target: img
                     enabled: videoChannelLoader.item !== null
                     function onPlaySourceChanged() {
                         if (img.playSource !== "")
                             videoChannelLoader.item.videoSource = root.toFileUrl(img.playSource);
-                    }
-                }
-
-                onLoaded: {
-                    if (item && img.playSource !== "") {
-                        item.videoSource = root.toFileUrl(img.playSource);
-                        item.autoStart = !img.shouldPause;
                     }
                 }
             }

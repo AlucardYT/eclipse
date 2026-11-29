@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 import Eclipse.Services
 import qs.services
 
@@ -16,16 +15,19 @@ Item {
     readonly property bool falhou: loader.status === Loader.Error
     readonly property var cena: loader.item
 
+    property real tempo: 0
+    readonly property bool wantsAudio: root.ready && !!root.cena && !!root.cena.usaAudio && !root.pausado
+
     clip: true
 
     Loader {
         id: loader
 
+        readonly property real escala: item ? Math.max(root.width / item.width, root.height / item.height) : 1
+
         asynchronous: true
         active: root.pasta !== "" && root.ativo
         source: root.pasta !== "" ? "file://" + root.pasta + "/cena.qml?v=" + root.versao : ""
-
-        readonly property real escala: item ? Math.max(root.width / item.width, root.height / item.height) : 1
         x: item ? (root.width - item.width * escala) / 2 : 0
         y: item ? (root.height - item.height * escala) / 2 : 0
         transformOrigin: Item.TopLeft
@@ -34,7 +36,6 @@ Item {
         onStatusChanged: if (status === Loader.Error) console.warn("NativeScene: falha ao carregar", source)
     }
 
-    property real tempo: 0
     FrameAnimation {
         id: relogio
         running: root.ready && !!root.cena && root.visible && !root.pausado && root.cena.usaTempo
@@ -47,6 +48,7 @@ Item {
                 root.cena.tickScripts();
         }
     }
+
     Timer {
         running: root.ready && !!root.cena && root.visible && !root.pausado && !root.cena.usaTempo && root.cena.usaScripts
         interval: 250
@@ -65,18 +67,21 @@ Item {
         property: "rodando"
         value: !root.pausado && root.visible
     }
+
     Binding {
         when: root.ready && !!root.cena
         target: root.cena
         property: "resolucao"
         value: Math.min(1, loader.escala * (root.Window.window ? root.Window.window.devicePixelRatio : 1))
     }
+
     Binding {
         when: root.ready
         target: root.cena
         property: "volume"
         value: Wallpapers.weGain
     }
+
     Binding {
         when: root.ready
         target: root.cena
@@ -84,10 +89,10 @@ Item {
         value: Wallpapers.weSilent || root.pausado
     }
 
-    readonly property bool wantsAudio: root.ready && !!root.cena && !!root.cena.usaAudio && !root.pausado
     ServiceRef {
         service: root.wantsAudio ? Audio.cava : null
     }
+
     Binding {
         when: root.wantsAudio
         target: root.cena

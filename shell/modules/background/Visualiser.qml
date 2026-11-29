@@ -20,7 +20,6 @@ Item {
     property real offset: shouldBeActive ? 0 : screen.height * 0.2
 
     readonly property int barExclusiveZone: Visibilities.barFor(root.screen.name)?.exclusiveZone ?? (Tokens.sizes.bar.innerWidth + Math.max(Tokens.padding.small, Config.border.thickness))
-    readonly property real visualiserSpacing: Tokens.spacing.small * Config.background.visualiser.spacing
     readonly property real fallbackMargin: Tokens.padding.large + Tokens.spacing.small
 
     opacity: shouldBeActive ? 1 : 0
@@ -75,8 +74,6 @@ Item {
 
                 VisualiserBars {
                     id: bars
-
-                    readonly property real baseMargin: root.barExclusiveZone + root.visualiserSpacing
 
                     anchors.fill: parent
                     anchors.margins: Config.border.thickness
@@ -154,8 +151,6 @@ Item {
                         }
 
                         ShaderEffect {
-                            anchors.fill: parent
-
                             property variant dataTex: dataTexSource
                             property real itemWidth: width
                             property real itemHeight: height
@@ -165,6 +160,8 @@ Item {
                             property color primaryColor: bars.primaryColor
                             property color secondaryColor: bars.secondaryColor
                             property real dpr: root.screen.devicePixelRatio
+
+                            anchors.fill: parent
 
                             fragmentShader: "qrc:/shaders/visualiser.frag.qsb"
                         }
