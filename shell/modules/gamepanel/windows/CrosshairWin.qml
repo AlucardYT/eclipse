@@ -12,7 +12,7 @@ import qs.i18n
 ColumnLayout {
     id: root
 
-    readonly property var m: GamePanelConfig.mira ?? {}
+    readonly property var m: GamePanelConfig.crosshair ?? {}
     readonly property var styles: [
         { id: "cruz", label: Tr.tr("Cross") },
         { id: "cruzponto", label: Tr.tr("Cross + dot") },
@@ -122,21 +122,21 @@ ColumnLayout {
             }
         }
 
-        MiraSlider {
+        CrosshairSlider {
             label: Tr.tr("Size")
             key: "size"
             from: 6
             to: 60
         }
 
-        MiraSlider {
+        CrosshairSlider {
             label: Tr.tr("Thickness")
             key: "thickness"
             from: 1
             to: 8
         }
 
-        MiraSlider {
+        CrosshairSlider {
             label: Tr.tr("Center gap")
             key: "gap"
             from: 0
@@ -148,7 +148,7 @@ ColumnLayout {
         implicitHeight: 1
     }
 
-    component MiraSlider: RowLayout {
+    component CrosshairSlider: RowLayout {
         id: ms
 
         property string label

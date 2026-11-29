@@ -35,15 +35,15 @@ Singleton {
     ]
 
     readonly property var windowDefs: ({
-        elo: { title: Tr.tr("Elo · Device Link"), icon: "smartphone", fx: 0.04, fy: 0.02 },
-        relogio: { title: Tr.tr("Clock"), icon: "schedule", fx: 0.04, fy: 0.43 },
-        musica: { title: Tr.tr("Mini player"), icon: "music_note", fx: 0.04, fy: 0.79, expandable: true },
-        desempenho: { title: Tr.tr("Performance"), icon: "speed", fx: 0.8, fy: 0.02 },
-        gravar: { title: Tr.tr("Recording"), icon: "radio_button_checked", fx: 0.62, fy: 0.12 },
-        gif: { title: Tr.tr("GIF"), icon: "gif_box", fx: 0.85, fy: 0.8, bare: true, expandable: true, centerAnchor: true },
-        clipes: { title: Tr.tr("Clips"), icon: "movie", fx: 0.62, fy: 0.36 },
-        mira: { title: Tr.tr("Crosshair"), icon: "my_location", fx: 0.62, fy: 0.56, expandable: true },
-        mangohud: { title: Tr.tr("MangoHud overlay"), icon: "tune", fx: 0.3, fy: 0.12 }
+        elo: { title: Tr.tr("Elo · Device Link"), page: "Elo", icon: "smartphone", fx: 0.04, fy: 0.02 },
+        relogio: { title: Tr.tr("Clock"), page: "Clock", icon: "schedule", fx: 0.04, fy: 0.43 },
+        musica: { title: Tr.tr("Mini player"), page: "Music", icon: "music_note", fx: 0.04, fy: 0.79, expandable: true },
+        desempenho: { title: Tr.tr("Performance"), page: "Performance", icon: "speed", fx: 0.8, fy: 0.02 },
+        gravar: { title: Tr.tr("Recording"), page: "Record", icon: "radio_button_checked", fx: 0.62, fy: 0.12 },
+        gif: { title: Tr.tr("GIF"), page: "Gif", icon: "gif_box", fx: 0.85, fy: 0.8, bare: true, expandable: true, centerAnchor: true },
+        clipes: { title: Tr.tr("Clips"), page: "Clips", icon: "movie", fx: 0.62, fy: 0.36 },
+        mira: { title: Tr.tr("Crosshair"), page: "Crosshair", icon: "my_location", fx: 0.62, fy: 0.56, expandable: true },
+        mangohud: { title: Tr.tr("MangoHud overlay"), page: "Mangohud", icon: "tune", fx: 0.3, fy: 0.12 }
     })
 
     readonly property var gameRegexes: (GamePanelConfig.games ?? []).map(r => {
@@ -252,7 +252,7 @@ Singleton {
     CustomShortcut {
         // qmllint enable unresolved-type
         name: "painel"
-        description: "Abrir/fechar o painel de jogo"
+        description: "Toggle the game panel"
         onPressed: root.toggle()
     }
 
@@ -284,20 +284,18 @@ Singleton {
         }
 
         function get(key: string): string {
-            const keys = ["enabled", "dim", "metricsInterval", "guideButton", "buttons", "windows", "gifs", "gifIndex", "gifScale"];
             if (!key) {
                 const all = {};
-                for (const k of keys)
+                for (const k of root.ipcKeys)
                     all[k] = GamePanelConfig[k];
                 return JSON.stringify(all);
             }
-            return keys.includes(key) ? JSON.stringify(GamePanelConfig[key]) : "erro: chave desconhecida";
+            return root.ipcKeys.includes(key) ? JSON.stringify(GamePanelConfig[key]) : "error: unknown key";
         }
 
         function set(key: string, value: string): string {
-            const keys = ["enabled", "dim", "metricsInterval", "guideButton", "buttons", "windows", "gifs", "gifIndex", "gifScale"];
-            if (!keys.includes(key))
-                return "erro: chave desconhecida";
+            if (!root.ipcKeys.includes(key))
+                return "error: unknown key";
             let v;
             try {
                 v = JSON.parse(value);
@@ -310,7 +308,7 @@ Singleton {
 
         function window(id: string, action: string): string {
             if (!root.windowDefs[id])
-                return "erro: janela desconhecida";
+                return "error: unknown window";
             if (action === "toggle")
                 root.toggleWin(id);
             else if (action === "open" || action === "close")
@@ -318,7 +316,7 @@ Singleton {
             else if (action === "pin" || action === "unpin")
                 GamePanelConfig.setWin(id, { pinned: action === "pin" });
             else
-                return "erro: ação desconhecida";
+                return "error: unknown action";
             return "ok";
         }
 

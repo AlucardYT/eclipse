@@ -21,6 +21,6 @@ StyledWindow {
         id: shape
 
         anchors.centerIn: parent
-        cfg: GamePanelConfig.mira
+        cfg: GamePanelConfig.crosshair
     }
 }

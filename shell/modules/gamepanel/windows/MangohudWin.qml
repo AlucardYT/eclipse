@@ -85,18 +85,18 @@ ColumnLayout {
                     id: pos
 
                     required property string modelData
-                    readonly property bool sel: root.h.position === modelData
+                    readonly property bool selected: root.h.position === modelData
 
                     implicitWidth: 34
                     implicitHeight: 22
                     radius: Tokens.rounding.small
                     opacity: modelData ? 1 : 0
-                    color: sel ? Colours.palette.m3primary : Colours.layer(Colours.palette.m3surfaceContainer, 2)
+                    color: selected ? Colours.palette.m3primary : Colours.layer(Colours.palette.m3surfaceContainer, 2)
 
                     StateLayer {
                         visible: pos.modelData !== ""
                         radius: pos.radius
-                        color: pos.sel ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                        color: pos.selected ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
                         onClicked: root.set({ position: pos.modelData })
                     }
                 }

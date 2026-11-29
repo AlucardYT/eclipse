@@ -4,7 +4,6 @@ import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
-import qs.i18n
 
 Card {
     id: root
@@ -19,7 +18,7 @@ Card {
     property real areaWidth: 1920
     property real areaHeight: 1080
 
-    readonly property var def: GamePanel.windowDefs[winId] ?? { title: winId, icon: "web_asset", fx: 0.5, fy: 0.5 }
+    readonly property var def: GamePanel.windowDefs[winId] ?? { title: winId, page: winId, icon: "web_asset", fx: 0.5, fy: 0.5 }
     readonly property var saved: GamePanelConfig.win(winId)
     readonly property bool pinned: !!saved.pinned
     readonly property bool bare: pinnedView && !!def.bare
@@ -187,6 +186,6 @@ Card {
         anchors.left: root.centerAnchor ? undefined : parent.left
         anchors.horizontalCenter: root.centerAnchor ? parent.horizontalCenter : undefined
         anchors.leftMargin: root.bare ? 0 : Tokens.padding.large
-        source: `windows/${({ clipes: "Clips", desempenho: "Performance", gravar: "Record", mira: "Crosshair", musica: "Music", relogio: "Clock" })[root.winId] ?? root.winId.charAt(0).toUpperCase() + root.winId.slice(1)}Win.qml`
+        source: `windows/${root.def.page}Win.qml`
     }
 }
