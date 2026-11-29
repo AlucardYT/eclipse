@@ -62,9 +62,6 @@ LazyListView {
 
             property int startY
 
-            Component.onCompleted: modelData?.lock(this)
-            Component.onDestruction: modelData?.unlock(this)
-
             LazyListView.preferredHeight: modelData?.closed || LazyListView.removing ? 0 : notifInner.nonAnimHeight
             LazyListView.visibleHeight: modelData?.closed || LazyListView.removing ? 0 : notifInner.implicitHeight
             implicitHeight: notifInner.implicitHeight
@@ -80,6 +77,9 @@ LazyListView {
 
             drag.target: this
             drag.axis: Drag.XAxis
+
+            Component.onCompleted: modelData?.lock(this)
+            Component.onDestruction: modelData?.unlock(this)
 
             onPressed: event => {
                 startY = event.y;

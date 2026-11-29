@@ -23,13 +23,6 @@ LazyListView {
     cacheBuffer: 400
     asynchronous: true
 
-    onViewportAdjustNeeded: d => {
-        if (contentYAnim.running)
-            contentYAnim.complete();
-        contentYAnim.to = Math.max(0, container.contentY + d);
-        contentYAnim.start();
-    }
-
     useCustomViewport: true
     viewport: Qt.rect(0, container.contentY, width, container.height)
 
@@ -55,10 +48,6 @@ LazyListView {
 
             readonly property bool closed: notifInner.notifCount === 0
             property int startY
-
-            function closeAll(): void {
-                clearTimer.start();
-            }
 
             LazyListView.trackViewport: !notifInner.expanded && notifInner.nonAnimHeight < notifInner.implicitHeight
             LazyListView.preferredHeight: closed ? 0 : notifInner.nonAnimHeight
@@ -96,6 +85,10 @@ LazyListView {
                     x = 0;
                 else
                     closeAll();
+            }
+
+            function closeAll(): void {
+                clearTimer.start();
             }
 
             Timer {
@@ -145,6 +138,13 @@ LazyListView {
                 Anim {}
             }
         }
+    }
+
+    onViewportAdjustNeeded: d => {
+        if (contentYAnim.running)
+            contentYAnim.complete();
+        contentYAnim.to = Math.max(0, container.contentY + d);
+        contentYAnim.start();
     }
 
     Anim {

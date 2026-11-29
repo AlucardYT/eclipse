@@ -38,6 +38,19 @@ StyledRect {
     }
     readonly property bool expanded: props.expandedNotifs.includes(modelData)
 
+    anchors.left: parent?.left
+    anchors.right: parent?.right
+    implicitHeight: nonAnimHeight
+
+    clip: true
+    radius: Tokens.rounding.large
+    color: Colours.layer(Colours.palette.m3surfaceContainer, 2)
+
+    Component.onDestruction: {
+        if (notifCount === 0 && expanded)
+            props.expandedNotifs.splice(props.expandedNotifs.indexOf(modelData), 1);
+    }
+
     function toggleExpand(expand: bool): void {
         if (expand) {
             if (!expanded)
@@ -46,19 +59,6 @@ StyledRect {
             props.expandedNotifs.splice(props.expandedNotifs.indexOf(modelData), 1);
         }
     }
-
-    Component.onDestruction: {
-        if (notifCount === 0 && expanded)
-            props.expandedNotifs.splice(props.expandedNotifs.indexOf(modelData), 1);
-    }
-
-    anchors.left: parent?.left
-    anchors.right: parent?.right
-    implicitHeight: nonAnimHeight
-
-    clip: true
-    radius: Tokens.rounding.large
-    color: Colours.layer(Colours.palette.m3surfaceContainer, 2)
 
     Behavior on implicitHeight {
         Anim {}

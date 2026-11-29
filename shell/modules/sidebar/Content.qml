@@ -44,6 +44,18 @@ Item {
     }
     readonly property int activeIndex: Math.max(0, tabs.findIndex(t => t.id === activeTab))
 
+    Component.onCompleted: checkTabs()
+
+    function checkTabs() {
+        if (root.activeTab !== "notifications" && root.activeTab !== "news")
+            root.activeTab = "notifications";
+        if (GlobalConfig.sidebar.showNews === false) {
+            if (root.activeTab === "news") {
+                root.activeTab = "notifications";
+            }
+        }
+    }
+
     Connections {
         target: GlobalConfig.sidebar
         function onShowNewsChanged() { checkTabs(); }
@@ -58,18 +70,6 @@ Item {
             }
         }
     }
-
-    function checkTabs() {
-        if (root.activeTab !== "notifications" && root.activeTab !== "news")
-            root.activeTab = "notifications";
-        if (GlobalConfig.sidebar.showNews === false) {
-            if (root.activeTab === "news") {
-                root.activeTab = "notifications";
-            }
-        }
-    }
-
-    Component.onCompleted: checkTabs()
 
     GridLayout {
         id: layout
@@ -108,8 +108,6 @@ Item {
                         anchors.topMargin: Tokens.padding.medium
 
                         currentIndex: root.activeIndex
-                        onCurrentIndexChanged: if (root.tabs[currentIndex])
-                            root.activeTab = root.tabs[currentIndex].id
                         implicitHeight: contentHeight
                         background: null
                         contentItem: RowLayout {
@@ -119,6 +117,9 @@ Item {
                                 model: tabBar.contentModel
                             }
                         }
+
+                        onCurrentIndexChanged: if (root.tabs[currentIndex])
+                            root.activeTab = root.tabs[currentIndex].id
 
                         Repeater {
                             model: ScriptModel {
@@ -213,7 +214,7 @@ Item {
                         x: root.activeTab === "news" ? 0 : width
                         opacity: root.activeTab === "news" ? 1 : 0
                         visible: opacity > 0
-                        
+
                         Behavior on x { Anim { type: Anim.DefaultSpatial } }
                         Behavior on opacity { Anim { type: Anim.DefaultSpatial } }
                     }
@@ -260,13 +261,6 @@ Item {
         contentItem: CustomMouseArea {
             id: mouse
 
-            function onWheel(event: WheelEvent): void {
-                const i = root.activeIndex + (event.angleDelta.y < 0 ? 1 : event.angleDelta.y > 0 ? -1 : 0);
-                const next = root.tabs[Math.max(0, Math.min(i, root.tabs.length - 1))];
-                if (next)
-                    root.activeTab = next.id;
-            }
-
             implicitWidth: Math.max(icon.width, label.width)
             implicitHeight: icon.height + label.height
 
@@ -274,6 +268,13 @@ Item {
             cursorShape: Qt.PointingHandCursor
 
             onPressed: root.activeTab = tab.tabId
+
+            function onWheel(event: WheelEvent): void {
+                const i = root.activeIndex + (event.angleDelta.y < 0 ? 1 : event.angleDelta.y > 0 ? -1 : 0);
+                const next = root.tabs[Math.max(0, Math.min(i, root.tabs.length - 1))];
+                if (next)
+                    root.activeTab = next.id;
+            }
 
             StateLayer {
                 anchors.fill: undefined

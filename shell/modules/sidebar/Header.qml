@@ -42,18 +42,18 @@ SurfaceClip {
         return "";
     }
 
+    implicitHeight: bannerHeight + infoRow.implicitHeight + Tokens.padding.medium * 2
+    radius: Tokens.rounding.large
+
+    onCacheFileChanged: prepareCache()
+    Component.onCompleted: prepareCache()
+
     function prepareCache(): void {
         cacheReady = false;
         if (!customMoves)
             return;
         checkProc.exec(["test", "-s", cacheFile]);
     }
-
-    onCacheFileChanged: prepareCache()
-    Component.onCompleted: prepareCache()
-
-    implicitHeight: bannerHeight + infoRow.implicitHeight + Tokens.padding.medium * 2
-    radius: Tokens.rounding.large
 
     Process {
         id: checkProc
@@ -72,7 +72,7 @@ SurfaceClip {
         onExited: code => { // qmllint disable signal-handler-parameters
             root.cacheReady = code === 0;
             if (code !== 0)
-                console.warn("[sidebar] banner: ffmpeg falhou para", root.customPath);
+                console.warn("[sidebar] banner: ffmpeg failed for", root.customPath);
         }
     }
 
@@ -178,9 +178,6 @@ SurfaceClip {
         attachTo: bannerBtn
         marginY: Tokens.spacing.small
         active: root.custom ? customItem : wallpaperItem
-        onExpandedChanged: if (expanded)
-            active = root.custom ? customItem : wallpaperItem
-
         items: [
             MenuItem {
                 id: wallpaperItem
@@ -201,6 +198,9 @@ SurfaceClip {
                 }
             }
         ]
+
+        onExpandedChanged: if (expanded)
+            active = root.custom ? customItem : wallpaperItem
     }
 
     Connections {
