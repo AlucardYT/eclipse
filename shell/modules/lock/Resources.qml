@@ -5,14 +5,12 @@ import QtQuick.Layouts
 import Quickshell
 import M3Shapes
 import Eclipse.Config
-import Eclipse.I18n
 import Eclipse.Services
 import qs.components
 import qs.components.controls
 import qs.components.effects
 import qs.components.widgets
 import qs.services
-import qs.utils
 import qs.i18n
 
 Surface {
@@ -143,8 +141,6 @@ Surface {
         }
 
         RowLayout {
-            id: buttonsLayout
-
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
@@ -176,6 +172,16 @@ Surface {
 
         required property list<string> command
 
+        Layout.fillWidth: true
+        Layout.preferredHeight: width
+
+        inactiveColour: activeFocus ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainerHigh
+        inactiveOnColour: activeFocus ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+        radius: pressed ? Tokens.rounding.medium : activeFocus ? Tokens.rounding.extraLarge : Tokens.rounding.largeIncreased
+        font: Tokens.font.icon.builders.large.scale(root.fontScale * 1.3).build()
+
+        onClicked: exec()
+
         function exec(): void {
             if (!SessionManager.exec(command)) {
                 if (command.length > 0) {
@@ -188,15 +194,6 @@ Surface {
                 }
             }
         }
-
-        Layout.fillWidth: true
-        Layout.preferredHeight: width
-
-        inactiveColour: activeFocus ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainerHigh
-        inactiveOnColour: activeFocus ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
-        radius: pressed ? Tokens.rounding.medium : activeFocus ? Tokens.rounding.extraLarge : Tokens.rounding.largeIncreased
-        font: Tokens.font.icon.builders.large.scale(root.fontScale * 1.3).build()
-        onClicked: exec()
     }
 
     component Resource: Item {
@@ -228,8 +225,6 @@ Surface {
         }
 
         Loader {
-            id: fillLoader
-
             anchors.fill: shape
             active: res.fillValue >= 0
             asynchronous: true

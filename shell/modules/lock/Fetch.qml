@@ -5,7 +5,6 @@ import QtQuick.Layouts
 import Quickshell.Services.UPower
 import Eclipse
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.effects
 import qs.services

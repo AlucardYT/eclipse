@@ -140,15 +140,17 @@ Scope {
     }
 
     Connections {
+        target: SessionManager
+
         function onResumed(): void {
             if (howdy.canAttempt && !howdy.active && GlobalConfig.lock.triggerHowdyOnWake)
                 howdy.start();
         }
-
-        target: SessionManager
     }
 
     Connections {
+        target: root.lock
+
         function onSecureChanged(): void {
             if (root.lock.secure) {
                 fprint.checkAvailable();
@@ -166,11 +168,11 @@ Scope {
             howdy.abort();
             passwd.abort();
         }
-
-        target: root.lock
     }
 
     Connections {
+        target: GlobalConfig.lock
+
         function onEnableFprintChanged(): void {
             root.restartFprint();
         }
@@ -179,8 +181,6 @@ Scope {
             if (!GlobalConfig.lock.enableHowdy && howdy.active)
                 howdy.abort();
         }
-
-        target: GlobalConfig.lock
     }
 
     component ManualPamContext: Scope {

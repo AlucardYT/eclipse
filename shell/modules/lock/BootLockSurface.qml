@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import QtQuick.Shapes
 import Quickshell
@@ -12,7 +11,6 @@ import Eclipse.Config
 import Eclipse.Services
 import qs.components
 import qs.components.effects
-import qs.components.images
 import qs.services
 import qs.utils
 import "center"
@@ -54,19 +52,17 @@ WlSessionLockSurface {
     readonly property color cOnAccent: Colours.palette.m3onPrimaryFixed
     readonly property color cError: "#f2b8b5"
 
+    property real starsIn: playIntro ? 0 : 1
+    property real planetIn: playIntro ? 0 : 1
+    property real ringIn: playIntro ? 0 : 1
+    property real moonIn: playIntro ? 0 : 1
+    property real words: 0
+    property real phase: playIntro ? 0 : 1
+
     contentItem.Config.screen: screen?.name ?? ""
     contentItem.Tokens.screen: screen?.name ?? ""
 
     color: "transparent"
-
-    Connections {
-        function onUnlock(): void {
-            introAnim.stop();
-            unlockAnim.start();
-        }
-
-        target: root.lock
-    }
 
     Component.onCompleted: {
         if (playIntro) {
@@ -78,12 +74,14 @@ WlSessionLockSurface {
         }
     }
 
-    property real starsIn: playIntro ? 0 : 1
-    property real planetIn: playIntro ? 0 : 1
-    property real ringIn: playIntro ? 0 : 1
-    property real moonIn: playIntro ? 0 : 1
-    property real words: 0
-    property real phase: playIntro ? 0 : 1
+    Connections {
+        target: root.lock
+
+        function onUnlock(): void {
+            introAnim.stop();
+            unlockAnim.start();
+        }
+    }
 
     ParallelAnimation {
         id: enterAnim
@@ -468,7 +466,6 @@ WlSessionLockSurface {
             font: Tokens.font.title.builders.medium.scale(root.sc).build()
         }
     }
-
 
     Item {
         id: ui
@@ -909,12 +906,12 @@ WlSessionLockSurface {
                 }
 
                 Connections {
+                    target: root.pam
+
                     function onStateChanged(): void {
                         if (root.pam.state === Pam.Failed || root.pam.state === Pam.MaxTries)
                             shakeAnim.restart();
                     }
-
-                    target: root.pam
                 }
 
                 MouseArea {

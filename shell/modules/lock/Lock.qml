@@ -17,14 +17,10 @@ Scope {
     property bool introActive: false
     property bool lockQueued: false
 
+    Component.onCompleted: startupLockProc.running = true
+
     function anyLocked(): bool {
         return lock.locked || bootLock.locked;
-    }
-
-    Binding {
-        target: ShellState
-        property: "telaBloqueada"
-        value: lock.locked || bootLock.locked
     }
 
     function lockNow(quiet: bool): void {
@@ -53,17 +49,16 @@ Scope {
             lock.unlock();
     }
 
+    Binding {
+        target: ShellState
+        property: "telaBloqueada"
+        value: lock.locked || bootLock.locked
+    }
+
     WlSessionLock {
         id: lock
 
         signal unlock
-
-        onUnlock: Audio.playUnlock()
-
-        onLockedChanged: {
-            if (locked)
-                ShellExtras.bootHold = false;
-        }
 
         surface: Component {
             LockSurface {
@@ -71,12 +66,27 @@ Scope {
                 pam: pam
             }
         }
+
+        onUnlock: Audio.playUnlock()
+
+        onLockedChanged: {
+            if (locked)
+                ShellExtras.bootHold = false;
+        }
     }
 
     WlSessionLock {
         id: bootLock
 
         signal unlock
+
+        surface: Component {
+            BootLockSurface {
+                lock: bootLock
+                pam: bootPam
+                playIntro: scope.introActive
+            }
+        }
 
         onUnlock: Audio.playBootUnlock()
 
@@ -88,14 +98,6 @@ Scope {
                     scope.specialActive = false;
                     scope.introActive = false;
                 });
-        }
-
-        surface: Component {
-            BootLockSurface {
-                lock: bootLock
-                pam: bootPam
-                playIntro: scope.introActive
-            }
         }
     }
 
@@ -114,11 +116,11 @@ Scope {
     Loader {
         asynchronous: true
         active: true
-        onLoaded: active = false
-
         sourceComponent: ScreencopyView {
             captureSource: Quickshell.screens[0]
         }
+
+        onLoaded: active = false
     }
 
     // qmllint disable unresolved-type
@@ -138,6 +140,8 @@ Scope {
     }
 
     IpcHandler {
+        target: "lock"
+
         function lock(): void {
             scope.lockNow(false);
         }
@@ -156,8 +160,6 @@ Scope {
         function isLocked(): bool {
             return scope.anyLocked();
         }
-
-        target: "lock"
     }
 
     Timer {
@@ -194,8 +196,6 @@ Scope {
             }
         }
     }
-
-    Component.onCompleted: startupLockProc.running = true
 
     Timer {
         running: scope.introPending

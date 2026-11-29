@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.services
 import qs.i18n
@@ -12,12 +11,12 @@ Item {
 
     required property real centerScale
 
+    implicitWidth: hours.implicitWidth + minutes.implicitWidth + Tokens.spacing.small
+    implicitHeight: hourMetrics.tightBoundingRect.height
+
     function calcTopOff(metrics: TextMetrics): real {
         return metrics.tightBoundingRect.y - metrics.boundingRect.y;
     }
-
-    implicitWidth: hours.implicitWidth + minutes.implicitWidth + Tokens.spacing.small
-    implicitHeight: hourMetrics.tightBoundingRect.height
 
     StyledText {
         id: hours

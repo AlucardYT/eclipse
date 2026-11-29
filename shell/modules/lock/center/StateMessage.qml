@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.services
 import qs.modules.lock
@@ -84,6 +83,8 @@ Item {
 
     property bool stateMsgShouldBeVisible
 
+    implicitHeight: Math.max(message.implicitHeight, stateMessage.implicitHeight)
+
     onMsgChanged: {
         if (msg) {
             if (message.opacity > 0) {
@@ -122,8 +123,6 @@ Item {
             stateMsgShouldBeVisible = false;
         }
     }
-
-    implicitHeight: Math.max(message.implicitHeight, stateMessage.implicitHeight)
 
     Behavior on implicitHeight {
         Anim {}
@@ -170,6 +169,8 @@ Item {
         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
 
         Connections {
+            target: root.pam
+
             function onFlashMsg(): void {
                 exitAnim.stop();
                 if (message.scale < 1)
@@ -177,8 +178,6 @@ Item {
                 else
                     flashAnim.restart();
             }
-
-            target: root.pam
         }
 
         Anim {

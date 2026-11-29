@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import Eclipse.Components
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.components.images
@@ -95,8 +94,9 @@ SurfaceClip {
                 shapeMorph: true
                 checked: Players.active?.isPlaying ?? false
                 disabled: !Players.active?.canTogglePlaying
-                onClicked: Players.active?.togglePlaying()
                 implicitWidth: implicitHeight + Tokens.padding.largeIncreased * 2
+
+                onClicked: Players.active?.togglePlaying()
             }
 
             IconButton {

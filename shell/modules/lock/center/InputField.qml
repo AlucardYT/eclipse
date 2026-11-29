@@ -4,7 +4,6 @@ import QtQuick
 import Quickshell
 import M3Shapes
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.services
 import qs.modules.lock
@@ -31,6 +30,8 @@ Item {
     clip: true
 
     Connections {
+        target: root.pam
+
         function onBufferChanged(): void {
             if (root.pam.buffer.length > root.buffer.length) {
                 charList.bindImWidth();
@@ -42,8 +43,6 @@ Item {
 
             root.buffer = root.pam.buffer;
         }
-
-        target: root.pam
     }
 
     TextMetrics {
@@ -92,12 +91,6 @@ Item {
             return w + implicitHeight;
         }
 
-        function bindImWidth(): void {
-            imWidthBehavior.enabled = false;
-            implicitWidth = Qt.binding(() => fullWidth);
-            imWidthBehavior.enabled = true;
-        }
-
         anchors.centerIn: parent
         anchors.horizontalCenterOffset: implicitWidth > root.width ? -(implicitWidth - root.width) / 2 : 0
 
@@ -113,6 +106,12 @@ Item {
         }
 
         delegate: CharItem {}
+
+        function bindImWidth(): void {
+            imWidthBehavior.enabled = false;
+            implicitWidth = Qt.binding(() => fullWidth);
+            imWidthBehavior.enabled = true;
+        }
 
         Behavior on implicitWidth {
             id: imWidthBehavior
@@ -245,8 +244,6 @@ Item {
         }
 
         Loader {
-            id: textLoader
-
             anchors.centerIn: parent
 
             opacity: root.showPassword ? 1 : 0

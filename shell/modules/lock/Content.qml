@@ -2,8 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Eclipse.Config
 import qs.components
-import qs.services
-import "weather"
 
 Item {
     id: root
