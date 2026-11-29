@@ -171,7 +171,7 @@ static void im_unavailable_ev(void *data, struct zwp_input_method_v2 *m) {
     (void)data; (void)m;
     im_unavailable = true;
     active = false;
-    emit_error("outro método de entrada (fcitx/ibus?) já está ativo: sem detectar campos de texto");
+    emit_error("another input method (fcitx/ibus?) is active: text fields won't be detected");
 }
 
 static const struct zwp_input_method_v2_listener im_listener = {
@@ -368,7 +368,7 @@ int main(void) {
 
     display = wl_display_connect(NULL);
     if (!display) {
-        emit_error("sem conexão com o Wayland");
+        emit_error("can't connect to Wayland");
         return 1;
     }
     struct wl_registry *reg = wl_display_get_registry(display);
@@ -382,10 +382,10 @@ int main(void) {
         im = zwp_input_method_manager_v2_get_input_method(im_manager, seat);
         zwp_input_method_v2_add_listener(im, &im_listener, NULL);
     } else {
-        emit_error("o compositor não tem zwp_input_method_manager_v2: sem detectar campos de texto");
+        emit_error("the compositor lacks zwp_input_method_manager_v2: text fields won't be detected");
     }
     if (!setup_vk())
-        emit_error("sem teclado virtual: teclas especiais vão pelo wtype");
+        emit_error("no virtual keyboard: special keys go through wtype");
     wl_display_roundtrip(display);
 
     int sock = socket(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
@@ -393,7 +393,7 @@ int main(void) {
     snprintf(addr.sun_path, sizeof addr.sun_path, "%s", sock_path);
     unlink(sock_path);
     if (sock < 0 || bind(sock, (struct sockaddr *)&addr, sizeof addr) < 0) {
-        emit_error("não deu pra abrir o socket do controle");
+        emit_error("can't open the control socket");
         if (sock >= 0)
             close(sock);
         sock = -1;

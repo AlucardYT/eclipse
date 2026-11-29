@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-raiz=$(cd "$(dirname "$0")/.." && pwd)
+root=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/eclipse-qmltest.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 
-cp -r "$raiz/shell" "$tmp/shell"
+cp -r "$root/shell" "$tmp/shell"
 cp "$tmp/shell/shell.qml" "$tmp/shell/ShellOriginal.qml"
 cat > "$tmp/shell/components/misc/CustomShortcut.qml" <<'EOF'
 import QtQuick
@@ -22,33 +22,33 @@ EOF
 python3 - "$tmp/shell" <<'EOF'
 import json, os, re, sys
 os.chdir(sys.argv[1])
-arquivos, pastas = [], set()
+files, dirs = [], set()
 for d, _, ff in os.walk('.'):
     if 'assets' in d:
         continue
     for f in ff:
         if f.endswith('.qml') and not (d == '.' and f == 'shell.qml'):
-            arquivos.append(os.path.relpath(os.path.join(d, f)))
+            files.append(os.path.relpath(os.path.join(d, f)))
             if d != '.':
-                pastas.add(os.path.relpath(d))
+                dirs.add(os.path.relpath(d))
 imports = '\n'.join(f'import qs.{p.replace("/", ".")} as M{i}'
-                    for i, p in enumerate(sorted(pastas)) if re.fullmatch(r'[A-Za-z0-9_/]+', p))
+                    for i, p in enumerate(sorted(dirs)) if re.fullmatch(r'[A-Za-z0-9_/]+', p))
 open('shell.qml', 'w').write(f'''import Quickshell
 import QtQuick
 {imports}
 
 ShellRoot {{
     Component.onCompleted: {{
-        const arquivos = {json.dumps(sorted(arquivos))};
-        let erros = 0;
-        for (const f of arquivos) {{
+        const files = {json.dumps(sorted(files))};
+        let errors = 0;
+        for (const f of files) {{
             const c = Qt.createComponent(Qt.resolvedUrl(f));
             if (c.status === Component.Error) {{
-                console.warn("ERRO " + f + ": " + c.errorString());
-                erros++;
+                console.warn("ERROR " + f + ": " + c.errorString());
+                errors++;
             }}
         }}
-        console.warn("TOTAL " + arquivos.length + " ERROS " + erros);
+        console.warn("TOTAL " + files.length + " ERRORS " + errors);
         Qt.quit();
     }}
 }}
@@ -56,25 +56,25 @@ ShellRoot {{
 EOF
 
 if [[ ${1:-} == --build ]]; then
-    export QML_IMPORT_PATH="$raiz/build/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
+    export QML_IMPORT_PATH="$root/build/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
 fi
 
-log="$tmp/saida.log"
+log="$tmp/out.log"
 qs -p "$tmp/shell" >"$log" 2>&1 &
 pid=$!
 for ((i = 0; i < 1200; i++)); do
-    grep -qE 'TOTAL [0-9]+ ERROS' "$log" && break
+    grep -qE 'TOTAL [0-9]+ ERRORS' "$log" && break
     kill -0 "$pid" 2>/dev/null || break
     sleep 0.25
 done
 kill "$pid" 2>/dev/null || true
 wait "$pid" 2>/dev/null || true
-saida=$(cat "$log")
-grep -E 'ERRO |ERROR' <<<"$saida" | sed 's/.*WARN[^:]*: *//' || true
-total=$(grep -oE 'TOTAL [0-9]+ ERROS [0-9]+' <<<"$saida" || true)
+out=$(cat "$log")
+grep -E 'ERROR' <<<"$out" | grep -vE 'TOTAL [0-9]+ ERRORS' | sed 's/.*WARN[^:]*: *//' || true
+total=$(grep -oE 'TOTAL [0-9]+ ERRORS [0-9]+' <<<"$out" || true)
 if [[ -z $total ]]; then
-    echo "O shell de teste nem carregou." >&2
+    echo "The test shell didn't load." >&2
     exit 1
 fi
 echo "$total"
-[[ $total == *"ERROS 0" ]]
+[[ $total == *"ERRORS 0" ]]

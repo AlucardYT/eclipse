@@ -1,71 +1,71 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-GUARDA="$HOME/.local/share/eclipse-migracao"
-TESTE="${ECLIPSE_MIGRAR_TESTE:-0}"
+STASH="$HOME/.local/share/eclipse-migracao"
+DRY_RUN="${ECLIPSE_MIGRAR_TESTE:-0}"
 
-sis() {
-    if [ "$TESTE" = 1 ]; then echo "   [teste] $*"; else "$@"; fi
+run() {
+    if [ "$DRY_RUN" = 1 ]; then echo "   [dry run] $*"; else "$@"; fi
 }
 
-[ -f "$GUARDA/quando" ] || { echo "Nada para desfazer: a migração não rodou ($GUARDA/quando)." >&2; exit 1; }
+[ -f "$STASH/quando" ] || { echo "Nothing to undo: the migration never ran ($STASH/quando)." >&2; exit 1; }
 
-echo ":: Parando o Eclipse"
-sis qs -c eclipse kill >/dev/null 2>&1 || true
-sis systemctl --user disable --now eclipse-hooks.path eclipse-rgb.service 2>/dev/null || true
+echo ":: Stopping Eclipse"
+run qs -c eclipse kill >/dev/null 2>&1 || true
+run systemctl --user disable --now eclipse-hooks.path eclipse-rgb.service 2>/dev/null || true
 
-echo ":: Pacote antigo"
-pacote="$(compgen -G "$GUARDA/pacote/*.pkg.tar.zst" | head -1 || true)"
-if [ -n "$pacote" ]; then
-    sis sudo pacman -U --noconfirm "$pacote"
+echo ":: Old package"
+package="$(compgen -G "$STASH/pacote/*.pkg.tar.zst" | head -1 || true)"
+if [ -n "$package" ]; then
+    run sudo pacman -U --noconfirm "$package"
 else
-    echo "   sem pacote de volta guardado: instale midnight-shell-git e midnight-cli-git pelo AUR"
+    echo "   no saved revert package: install midnight-shell-git and midnight-cli-git from the AUR"
 fi
 
-echo ":: Pastas"
-if [ -f "$GUARDA/pastas.txt" ]; then
-    tac "$GUARDA/pastas.txt" | while read -r de para; do
-        if [ -L "$HOME/$de" ] && [ -d "$HOME/$para" ]; then
-            rm "$HOME/$de"
-            mv "$HOME/$para" "$HOME/$de"
-            echo "   ~/$para → ~/$de"
+echo ":: Folders"
+if [ -f "$STASH/pastas.txt" ]; then
+    tac "$STASH/pastas.txt" | while read -r from to; do
+        if [ -L "$HOME/$from" ] && [ -d "$HOME/$to" ]; then
+            rm "$HOME/$from"
+            mv "$HOME/$to" "$HOME/$from"
+            echo "   ~/$to → ~/$from"
         fi
     done
 fi
 
-echo ":: Arquivos editados (Hyprland, esquema de cores, estado dos dots)"
-if [ -d "$GUARDA/copia" ]; then
-    (cd "$GUARDA/copia" && find . -type f -o -type l) | while read -r rel; do
+echo ":: Edited files (Hyprland, colour scheme, dots state)"
+if [ -d "$STASH/copia" ]; then
+    (cd "$STASH/copia" && find . -type f -o -type l) | while read -r rel; do
         rel="${rel#./}"
-        destino="$rel"
+        dest="$rel"
         case "$rel" in
-            .config/eclipse/*) destino=".config/caelestia/${rel#.config/eclipse/}" ;;
-            .local/state/eclipse/*) destino=".local/state/caelestia/${rel#.local/state/eclipse/}" ;;
+            .config/eclipse/*) dest=".config/caelestia/${rel#.config/eclipse/}" ;;
+            .local/state/eclipse/*) dest=".local/state/caelestia/${rel#.local/state/eclipse/}" ;;
         esac
-        mkdir -p "$(dirname "$HOME/$destino")"
-        cp -a "$GUARDA/copia/$rel" "$HOME/$destino"
+        mkdir -p "$(dirname "$HOME/$dest")"
+        cp -a "$STASH/copia/$rel" "$HOME/$dest"
     done
 fi
 
-echo ":: Arquivos que tinham saído do lugar"
-if [ -f "$GUARDA/guardados.txt" ]; then
+echo ":: Files that were moved aside"
+if [ -f "$STASH/guardados.txt" ]; then
     while read -r rel; do
-        [ -e "$GUARDA/home/$rel" ] || [ -L "$GUARDA/home/$rel" ] || continue
+        [ -e "$STASH/home/$rel" ] || [ -L "$STASH/home/$rel" ] || continue
         if [ -e "$HOME/$rel" ] || [ -L "$HOME/$rel" ]; then
             rm -rf "${HOME:?}/${rel:?}"
         fi
         mkdir -p "$(dirname "$HOME/$rel")"
-        mv "$GUARDA/home/$rel" "$HOME/$rel"
-    done < "$GUARDA/guardados.txt"
+        mv "$STASH/home/$rel" "$HOME/$rel"
+    done < "$STASH/guardados.txt"
 fi
 rm -f "$HOME/.config/fish/conf.d/eclipse-repaint.fish"
 [ -L "$HOME/.config/quickshell/eclipse" ] && rm "$HOME/.config/quickshell/eclipse"
 
-echo ":: Serviços e shell"
-sis systemctl --user daemon-reload
-sis systemctl --user enable --now caelestia-hooks.path caelestia-rgb.service 2>/dev/null || true
-sis hyprctl reload >/dev/null 2>&1 || true
-sis setsid -f caelestia shell -d >/dev/null 2>&1 || true
+echo ":: Services and shell"
+run systemctl --user daemon-reload
+run systemctl --user enable --now caelestia-hooks.path caelestia-rgb.service 2>/dev/null || true
+run hyprctl reload >/dev/null 2>&1 || true
+run setsid -f caelestia shell -d >/dev/null 2>&1 || true
 
-mv "$GUARDA" "$GUARDA.desfeita-$(date +%Y%m%d-%H%M%S)"
-echo "Pronto: de volta ao Caelestia."
+mv "$STASH" "$STASH.undone-$(date +%Y%m%d-%H%M%S)"
+echo "Done: back on Caelestia."

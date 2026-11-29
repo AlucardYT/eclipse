@@ -1,8 +1,8 @@
 #!/bin/bash
 set -e
 cd "$(dirname "$0")"
-python3 portar-widgets.py
-python3 gerar-config-ii.py
-python3 gerar-appearance-ii.py
-python3 gerar-catalogo-widgets.py
-../testar-qml.sh | tail -1
+python3 port-widgets.py
+python3 gen-config-ii.py
+python3 gen-appearance-ii.py
+python3 gen-widget-catalog.py
+../test-qml.sh | tail -1

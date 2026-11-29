@@ -1,45 +1,52 @@
-"""Linha de comando do Eclipse Central (sem argumentos abre a janela).
-
-    python3 -m eclipse_central listar            plugins e o que cada um faz
-    python3 -m eclipse_central validar           confere os plugin.json
-    python3 -m eclipse_central plano [ids…]      o que seria instalado (ids vazios = padrão)
-    python3 -m eclipse_central script [ids…]     o script que a instalação roda
-    python3 -m eclipse_central instalar [ids…]   instala (--aqui: neste terminal)
-    python3 -m eclipse_central copiar ids…       só a parte dos arquivos (usado pelo script)
-    python3 -m eclipse_central estado ids…       grava o estado (usado pelo script)
-"""
-
 import subprocess
 import sys
 
-from . import plugins, sistema
+from . import plugins, system
+from .i18n import tr
+
+USAGE = """usage: python3 -m eclipse_central [command]
+
+    (none)            open the window
+    list              plugins and what each one does
+    validate          check the plugin.json files
+    plan [ids…]       what would be installed (no ids = defaults)
+    script [ids…]     the script the install runs
+    install [ids…]    install (--here: in this terminal)
+    copy ids…         copy the plugin files (used by the script)
+    state ids…        save the install state (used by the script)
+"""
+
+ALIASES = {
+    "listar": "list", "validar": "validate", "plano": "plan", "instalar": "install",
+    "copiar": "copy", "estado": "state",
+}
 
 
 def _ids(args):
     ids = [a for a in args if not a.startswith("--")]
     if not ids:
-        ids = [p.id for p in plugins.listar().values() if p.padrao]
+        ids = [p.id for p in plugins.all_plugins().values() if p.default]
     return ids
 
 
-def _mostrar_plano(pl):
-    print("Plugins: " + ", ".join(p.nome for p in pl.plugins))
-    if pl.pacote_eclipse:
-        print("Compila e instala o pacote eclipse-git (pede sudo)")
-    if pl.migrar:
-        print("Traz a instalação antiga do Caelestia (~/.config/caelestia → ~/.config/eclipse)")
-    for rel, estado in pl.arquivos:
-        print(f"  [{estado}] ~/{rel}")
-    for p, rel in pl.etc:
+def _print_plan(pl):
+    print(tr("Plugins: {list}", list=", ".join(p.name for p in pl.plugins)))
+    if pl.build_package:
+        print(tr("Builds and installs the eclipse-git package (asks for sudo)"))
+    if pl.migrate:
+        print(tr("Brings over the Caelestia install (~/.config/caelestia → ~/.config/eclipse)"))
+    for rel, status in pl.files:
+        print(f"  [{tr(status)}] ~/{rel}")
+    for _p, rel in pl.etc:
         print(f"  [sudo] /etc/{rel}")
-    if pl.pacotes:
-        print("Pacotes: " + " ".join(pl.pacotes))
-    if pl.servicos:
-        print("Serviços: " + " ".join(pl.servicos))
-    for p in pl.pos:
-        print(f"Passos extras: {p.nome}" + (f" — {p.extra}" if p.extra else ""))
-    if pl.desligados:
-        print("Plugins do shell desligados: " + ", ".join(pl.desligados))
+    if pl.packages:
+        print(tr("Packages: {list}", list=" ".join(pl.packages)))
+    if pl.services:
+        print(tr("Services: {list}", list=" ".join(pl.services)))
+    for p in pl.post:
+        print(tr("Extra steps: {name}", name=p.name) + (f" — {p.extra}" if p.extra else ""))
+    if pl.disabled:
+        print(tr("Shell plugins turned off: {list}", list=", ".join(pl.disabled)))
 
 
 def main(argv):
@@ -47,35 +54,35 @@ def main(argv):
     if not args or args[0].startswith("--"):
         from .ui import main as ui_main
         return ui_main(argv)
-    cmd, resto = args[0], args[1:]
-    if cmd == "listar":
-        for p in plugins.listar().values():
-            marca = "obrigatório" if p.obrigatorio else ("padrão" if p.padrao else "opcional")
-            print(f"{p.id:15} {p.tipo:8} {marca:12} {p.nome} — {p.descricao}")
+    cmd, rest = ALIASES.get(args[0], args[0]), args[1:]
+    if cmd == "list":
+        for p in plugins.all_plugins().values():
+            tag = tr("required") if p.required else tr("default") if p.default else tr("optional")
+            print(f"{p.id:15} {p.kind:8} {tag:12} {p.name} — {p.description}")
         return 0
-    if cmd == "validar":
-        erros = plugins.validar()
-        for e in erros:
+    if cmd == "validate":
+        errors = plugins.validate()
+        for e in errors:
             print(e)
-        print(f"{len(plugins.listar())} plugins, {len(erros)} problema(s)")
-        return 1 if erros else 0
-    if cmd == "plano":
-        _mostrar_plano(plugins.plano(_ids(resto)))
+        print(tr("{plugins} plugins, {errors} problem(s)", plugins=len(plugins.all_plugins()), errors=len(errors)))
+        return 1 if errors else 0
+    if cmd == "plan":
+        _print_plan(plugins.plan(_ids(rest)))
         return 0
     if cmd == "script":
-        sys.stdout.write(plugins.script(plugins.plano(_ids(resto))))
+        sys.stdout.write(plugins.script(plugins.plan(_ids(rest))))
         return 0
-    if cmd == "instalar":
-        roteiro = plugins.script(plugins.plano(_ids(resto)))
-        if "--aqui" in resto:
-            return subprocess.run(["bash", "-c", roteiro]).returncode
-        st = sistema.no_terminal("Instalando o Eclipse", roteiro)
-        return 1 if st is None else st
-    if cmd == "copiar":
-        plugins.copiar(resto)
+    if cmd == "install":
+        run = plugins.script(plugins.plan(_ids(rest)))
+        if "--here" in rest or "--aqui" in rest:
+            return subprocess.run(["bash", "-c", run]).returncode
+        status = system.in_terminal(tr("Installing Eclipse"), run)
+        return 1 if status is None else status
+    if cmd == "copy":
+        plugins.copy(rest)
         return 0
-    if cmd == "estado":
-        plugins.finalizar(resto)
+    if cmd == "state":
+        plugins.finish(rest)
         return 0
-    print(__doc__)
+    print(USAGE)
     return 2

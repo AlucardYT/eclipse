@@ -1,24 +1,13 @@
 #!/usr/bin/env python3
-"""Renomeia Caelestia → Eclipse (conteúdo e nomes de arquivo) nos arquivos versionados.
-
-Mantém o que é de fora ou precisa continuar com o nome antigo para funcionar:
-URLs dos projetos originais, a extensão CaelestiaFox, temas de apps de terceiros
-(nvim, btop, spicetify, zed, vscode, discord…) e nomes que a migração ainda precisa
-achar (caelestia_tweaks, caelestia-update).
-
-    ferramentas/renomear.py --simular   # só lista o que mudaria
-    ferramentas/renomear.py             # aplica (use git diff para revisar)
-"""
-
 import os
 import re
 import subprocess
 import sys
 
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-ESCOPO = ["shell", "cli", "plugin", "extras", "CMakeLists.txt", "dots", "plugins"]
-FORA = (
+SCOPE = ["shell", "cli", "plugin", "extras", "CMakeLists.txt", "dots", "plugins"]
+SKIP = (
     "dots/firefox/",
     "dots/packages/",
     "dots/vscode/caelestia-vscode-integration/",
@@ -27,12 +16,12 @@ FORA = (
     "cli/README.md",
 )
 
-ANTES = [
+FIRST = [
     ("AlucardYT/caelestia-shell", "AlucardYT/eclipse"),
     ("AlucardYT/caelestia-alucard", "AlucardYT/eclipse"),
 ]
 
-PROTEGER = re.compile("|".join([
+PROTECT = re.compile("|".join([
     r"https?://[^\s\"'`)<>\]]*",
     r"[Cc]aelestia[Ff]ox[\w@.]*",
     r"caelestia-(?:firefox-theme|firefox-integration|vscode-integration|tailscale|chromium|update|enviar|alucard)",
@@ -52,61 +41,61 @@ PROTEGER = re.compile("|".join([
     r"io\.github\.alucky\.Caelestia\w*",
 ]))
 
-GERAL = [("CAELESTIA", "ECLIPSE"), ("Caelestia", "Eclipse"), ("caelestia", "eclipse")]
+GENERAL = [("CAELESTIA", "ECLIPSE"), ("Caelestia", "Eclipse"), ("caelestia", "eclipse")]
 
 
-def renomear(texto):
-    for a, b in ANTES:
-        texto = texto.replace(a, b)
-    guardados = []
+def rename(text):
+    for a, b in FIRST:
+        text = text.replace(a, b)
+    saved = []
 
-    def guardar(m):
-        guardados.append(m.group(0))
-        return f"\0{len(guardados) - 1}\0"
+    def save(m):
+        saved.append(m.group(0))
+        return f"\0{len(saved) - 1}\0"
 
-    texto = PROTEGER.sub(guardar, texto)
-    for a, b in GERAL:
-        texto = texto.replace(a, b)
-    return re.sub(r"\0(\d+)\0", lambda m: guardados[int(m.group(1))], texto)
+    text = PROTECT.sub(save, text)
+    for a, b in GENERAL:
+        text = text.replace(a, b)
+    return re.sub(r"\0(\d+)\0", lambda m: saved[int(m.group(1))], text)
 
 
-def arquivos():
-    saida = subprocess.run(["git", "ls-files", "-z", "--", *ESCOPO], cwd=RAIZ,
-                           capture_output=True, check=True).stdout
-    for f in saida.decode().split("\0"):
-        if f and not f.startswith(FORA) and not os.path.islink(os.path.join(RAIZ, f)):
+def files():
+    out = subprocess.run(["git", "ls-files", "-z", "--", *SCOPE], cwd=ROOT,
+                         capture_output=True, check=True).stdout
+    for f in out.decode().split("\0"):
+        if f and not f.startswith(SKIP) and not os.path.islink(os.path.join(ROOT, f)):
             yield f
 
 
 def main():
-    simular = "--simular" in sys.argv
-    conteudo, nomes = 0, []
-    for f in arquivos():
-        caminho = os.path.join(RAIZ, f)
-        with open(caminho, "rb") as fh:
-            dados = fh.read()
-        if b"\0" not in dados[:8192]:
+    dry_run = "--dry-run" in sys.argv
+    changed, renames = 0, []
+    for f in files():
+        path = os.path.join(ROOT, f)
+        with open(path, "rb") as fh:
+            data = fh.read()
+        if b"\0" not in data[:8192]:
             try:
-                texto = dados.decode()
+                text = data.decode()
             except UnicodeDecodeError:
-                texto = None
-            if texto is not None:
-                novo = renomear(texto)
-                if novo != texto:
-                    conteudo += 1
-                    if not simular:
-                        with open(caminho, "w") as fh:
-                            fh.write(novo)
-        destino = renomear(f)
-        if destino != f:
-            nomes.append((f, destino))
+                text = None
+            if text is not None:
+                new = rename(text)
+                if new != text:
+                    changed += 1
+                    if not dry_run:
+                        with open(path, "w") as fh:
+                            fh.write(new)
+        dest = rename(f)
+        if dest != f:
+            renames.append((f, dest))
 
-    for origem, destino in nomes:
-        print(f"{origem} → {destino}")
-        if not simular:
-            os.makedirs(os.path.dirname(os.path.join(RAIZ, destino)), exist_ok=True)
-            subprocess.run(["git", "mv", origem, destino], cwd=RAIZ, check=True)
-    print(f"{conteudo} arquivos com conteúdo alterado, {len(nomes)} renomeados")
+    for src, dest in renames:
+        print(f"{src} → {dest}")
+        if not dry_run:
+            os.makedirs(os.path.dirname(os.path.join(ROOT, dest)), exist_ok=True)
+            subprocess.run(["git", "mv", src, dest], cwd=ROOT, check=True)
+    print(f"{changed} files changed, {len(renames)} renamed")
 
 
 if __name__ == "__main__":

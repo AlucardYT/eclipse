@@ -20,10 +20,10 @@ Depois de instalado, o mesmo app vira o **Eclipse Central** (`eclipse-central`):
 Sem janela:
 
 ```bash
-cd ~/Projetos/eclipse/instalador
-python3 -m eclipse_central listar              # plugins
-python3 -m eclipse_central plano [ids…]        # o que seria feito
-python3 -m eclipse_central instalar --aqui     # instala os padrão neste terminal
+cd ~/Projetos/eclipse/installer
+python3 -m eclipse_central list               # plugins
+python3 -m eclipse_central plan [ids…]         # o que seria feito
+python3 -m eclipse_central install --here      # instala os padrão neste terminal
 ```
 
 ## Estrutura
@@ -35,9 +35,9 @@ python3 -m eclipse_central instalar --aqui     # instala os padrão neste termin
 | `cli/` | a CLI `eclipse` (wallpaper, esquema de cores, gravação, IPC, dots…) |
 | `dots/` | config do sistema (Hyprland, fish, foot, temas); publicada na branch `eclipse-dots`, que o `eclipse install` usa |
 | `plugins/<id>/` | `plugin.json` + `home/` + `etc/` + `pos.sh` de cada plugin |
-| `instalador/eclipse_central/` | assistente + Eclipse Central (GTK4/libadwaita) |
+| `installer/eclipse_central/` | assistente + Eclipse Central (GTK4/libadwaita) |
 | `pkg/PKGBUILD` | pacote `eclipse-git` (plugin + CLI; traz `/usr/bin/caelestia` como atalho para scripts antigos) |
-| `ferramentas/` | scripts de desenvolvimento e de migração |
+| `tools/` | scripts de desenvolvimento e de migração |
 
 ## Plugins
 
@@ -61,15 +61,15 @@ Plugins de shell desligados ficam em `~/.config/eclipse/plugins.json` (`{"deslig
 
 ## Migração do Caelestia
 
-`ferramentas/migrar-de-caelestia.sh` (o instalador roda sozinho quando acha `~/.config/caelestia`): guarda antes um pacote com os mesmos arquivos do midnight, move `~/.config|.local/state|.cache|.local/share/caelestia` para `eclipse` (deixa links no lugar antigo), troca os atalhos `caelestia:*` do Hyprland e do controle do Xbox, passa as senhas do secret-tool e tira do lugar o shell e os scripts antigos. Tudo que sai do lugar fica em `~/.local/share/eclipse-migracao/`.
+`tools/migrate-from-caelestia.sh` (o instalador roda sozinho quando acha `~/.config/caelestia`): guarda antes um pacote com os mesmos arquivos do midnight, move `~/.config|.local/state|.cache|.local/share/caelestia` para `eclipse` (deixa links no lugar antigo), troca os atalhos `caelestia:*` do Hyprland e do controle do Xbox, passa as senhas do secret-tool e tira do lugar o shell e os scripts antigos. Tudo que sai do lugar fica em `~/.local/share/eclipse-migracao/`.
 
-`ferramentas/voltar-para-caelestia.sh` desfaz.
+`tools/revert-to-caelestia.sh` desfaz.
 
 ## Desenvolver
 
 ```bash
 cmake -B build -G Ninja -DENABLE_MODULES="extras;plugin" && cmake --build build
-ferramentas/testar-qml.sh --build      # compila os .qml (e o shell.qml) contra o plugin de build/
+tools/test-qml.sh --build              # compila os .qml (e o shell.qml) contra o plugin de build/
 cd pkg && makepkg -si                  # instala o pacote
-ferramentas/enviar.sh                  # traz os arquivos dos plugins da home, commita e envia
+tools/push.sh                          # traz os arquivos dos plugins da home, commita e envia
 ```

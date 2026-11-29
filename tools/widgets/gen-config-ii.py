@@ -1,72 +1,69 @@
 #!/usr/bin/env python3
-"""Gera shell/modules/widgets/ii/Config.qml: só a árvore de opções do Config do ii (os padrões),
-guardada em ~/.config/eclipse/widgets-ii.json. Valores que não são literais (dependem de outros
-singletons do ii) viram o padrão do tipo. Rodar de novo regenera."""
 import re
 from pathlib import Path
 
 II = Path.home() / "Projetos/ii-p3drovfx/dots/.config/quickshell/ii/modules/common/Config.qml"
 DEST = Path(__file__).resolve().parent.parent.parent / "shell/modules/widgets/ii/Config.qml"
 
-linhas = II.read_text().split("\n")
-ini = next(i for i, l in enumerate(linhas) if re.match(r"\s*JsonAdapter\s*\{", l) and i > 2290)
-nivel = 0
-corpo = []
-for l in linhas[ini:]:
-    nivel += l.count("{") - l.count("}")
-    corpo.append(l)
-    if nivel == 0:
+lines = II.read_text().split("\n")
+start = next(i for i, l in enumerate(lines) if re.match(r"\s*JsonAdapter\s*\{", l) and i > 2290)
+depth = 0
+body = []
+for l in lines[start:]:
+    depth += l.count("{") - l.count("}")
+    body.append(l)
+    if depth == 0:
         break
 
-PADRAO = {"bool": "false", "int": "0", "real": "0", "string": '""', "var": "undefined", "list<var>": "[]", "color": '"transparent"', "list<string>": "[]", "list<int>": "[]", "list<real>": "[]"}
+DEFAULT = {"bool": "false", "int": "0", "real": "0", "string": '""', "var": "undefined", "list<var>": "[]", "color": '"transparent"', "list<string>": "[]", "list<int>": "[]", "list<real>": "[]"}
 RE_PROP = re.compile(r"^(\s*)property\s+([\w<>]+)\s+(\w+)\s*:\s*(.*)$")
 LITERAL = re.compile(r'''^(?:-?\d+(\.\d+)?|true|false|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\[[^\]]*\]|\(\{.*\}\)|\{\s*\})\s*(//.*)?$''')
 
-saida = []
-pular = 0
+out = []
 i = 0
-while i < len(corpo):
-    l = corpo[i]
+while i < len(body):
+    l = body[i]
     s = l.strip()
     if s.startswith("//") or not s:
         i += 1
         continue
     m = RE_PROP.match(l)
     if m:
-        ind, tipo, nome, valor = m.groups()
-        if valor.startswith("JsonObject"):
-            if valor.count("{") == valor.count("}"):
-                dentro = valor[valor.index("{") + 1:valor.rindex("}")]
-                saida.append(f"{ind}property JsonObject {nome}: JsonObject {{{dentro}}}" if "root." not in dentro else f"{ind}property JsonObject {nome}: JsonObject {{}}")
+        ind, kind, name, value = m.groups()
+        if value.startswith("JsonObject"):
+            if value.count("{") == value.count("}"):
+                inner = value[value.index("{") + 1:value.rindex("}")]
+                out.append(f"{ind}property JsonObject {name}: JsonObject {{{inner}}}" if "root." not in inner else f"{ind}property JsonObject {name}: JsonObject {{}}")
                 i += 1
                 continue
-            saida.append(f"{ind}property JsonObject {nome}: JsonObject {{")
+            out.append(f"{ind}property JsonObject {name}: JsonObject {{")
             i += 1
             continue
-        if valor.count("[") > valor.count("]") or valor.count("{") > valor.count("}") or valor.count("(") > valor.count(")"):
+        if value.count("[") > value.count("]") or value.count("{") > value.count("}") or value.count("(") > value.count(")"):
             j = i
-            junto = valor
-            while (junto.count("[") > junto.count("]") or junto.count("{") > junto.count("}") or junto.count("(") > junto.count(")")) and j + 1 < len(corpo):
+            joined = value
+            while (joined.count("[") > joined.count("]") or joined.count("{") > joined.count("}") or joined.count("(") > joined.count(")")) and j + 1 < len(body):
                 j += 1
-                junto += "\n" + corpo[j]
+                joined += "\n" + body[j]
             i = j + 1
-            limpo = re.sub(r"//[^\n]*", "", junto)
-            if re.search(r"\b(root|Directories|Translation|Appearance|Qt\.|Quickshell)\b", limpo):
-                saida.append(f"{ind}property {tipo} {nome}: {PADRAO.get(tipo, 'undefined')}")
+            clean = re.sub(r"//[^\n]*", "", joined)
+            if re.search(r"\b(root|Directories|Translation|Appearance|Qt\.|Quickshell)\b", clean):
+                out.append(f"{ind}property {kind} {name}: {DEFAULT.get(kind, 'undefined')}")
             else:
-                saida.append(f"{ind}property {tipo} {nome}: {junto}")
+                joined = "\n".join(x for x in joined.split("\n") if not x.strip().startswith("//"))
+                out.append(f"{ind}property {kind} {name}: {joined}")
             continue
-        v = re.sub(r"\s*//.*$", "", valor).rstrip(";")
+        v = re.sub(r"\s*//.*$", "", value).rstrip(";")
         if LITERAL.match(v):
-            saida.append(f"{ind}property {tipo} {nome}: {v}")
+            out.append(f"{ind}property {kind} {name}: {v}")
         else:
-            saida.append(f"{ind}property {tipo} {nome}: {PADRAO.get(tipo, 'undefined')}")
+            out.append(f"{ind}property {kind} {name}: {DEFAULT.get(kind, 'undefined')}")
         i += 1
         continue
     if s.startswith("}"):
-        saida.append(l[:len(l) - len(l.lstrip())] + "}")
+        out.append(l[:len(l) - len(l.lstrip())] + "}")
     elif s.startswith("JsonAdapter"):
-        saida.append(l.replace("JsonAdapter {", "JsonAdapter {\n            id: adaptador"))
+        out.append(l.replace("JsonAdapter {", "JsonAdapter {\n            id: adapter"))
     i += 1
 
 DEST.write_text('''pragma Singleton
@@ -76,13 +73,10 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// camada Eclipse — gerado por ferramentas/gerar-config-ii.py, não edite à mão.
-// A árvore de opções do ii (só os padrões) para os widgets portados; as mudanças ficam em
-// ~/.config/eclipse/widgets-ii.json.
 Singleton {
     id: root
 
-    readonly property alias options: adaptador
+    readonly property alias options: adapter
     property bool ready: false
 
     function removeWidgetFromDesktop(widgetId: string): void {
@@ -93,7 +87,16 @@ Singleton {
         Widgets.definirOpcao(instanceId, "imagePath", path);
     }
 
+    Timer {
+        id: saveTimer
+
+        interval: 300
+        onTriggered: configFile.writeAdapter()
+    }
+
     FileView {
+        id: configFile
+
         path: `${Quickshell.env("HOME")}/.config/eclipse/widgets-ii.json`
         watchChanges: true
         onFileChanged: reload()
@@ -103,10 +106,10 @@ Singleton {
                 writeAdapter();
             root.ready = true;
         }
-        onAdapterUpdated: writeAdapter()
+        onAdapterUpdated: saveTimer.restart()
 
-''' + "\n".join("    " + l if l.strip() else l for l in saida) + '''
+''' + "\n".join("    " + l if l.strip() else l for l in out) + '''
     }
 }
 ''')
-print(f"{DEST}: {len(saida)} linhas")
+print(f"{DEST}: {len(out)} lines")
