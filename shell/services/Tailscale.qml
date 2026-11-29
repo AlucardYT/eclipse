@@ -4,7 +4,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Eclipse
-import Eclipse.I18n
 import qs.services
 import qs.i18n
 
@@ -43,6 +42,11 @@ Singleton {
     property alias settings: settingsAdapter
 
     readonly property url logo: Qt.resolvedUrl("../assets/tailscale/tailscale.svg")
+
+    onRefCountChanged: if (refCount > 0) {
+        refresh();
+        refreshAccounts();
+    }
 
     function shortName(dns: string, host: string): string {
         return (dns || "").split(".")[0] || host;
@@ -279,13 +283,6 @@ Singleton {
             property int exitCode: -1
             property int remaining: 3
 
-            function part(): void {
-                if (--remaining === 0) {
-                    onDone?.(exitCode === 0, out.text, err.text);
-                    Qt.callLater(() => proc.destroy());
-                }
-            }
-
             stdout: StdioCollector {
                 id: out
 
@@ -296,9 +293,17 @@ Singleton {
 
                 onStreamFinished: proc.part()
             }
+
             onExited: code => {
                 exitCode = code;
                 part();
+            }
+
+            function part(): void {
+                if (--remaining === 0) {
+                    onDone?.(exitCode === 0, out.text, err.text);
+                    Qt.callLater(() => proc.destroy());
+                }
             }
         }
     }
@@ -365,10 +370,5 @@ Singleton {
         repeat: true
         triggeredOnStart: true
         onTriggered: root.refresh()
-    }
-
-    onRefCountChanged: if (refCount > 0) {
-        refresh();
-        refreshAccounts();
     }
 }

@@ -18,66 +18,6 @@ Singleton {
     property string lastPipMonitor: ""
     property string currentPipAddress: ""
 
-    Timer {
-        id: updateDebouncer
-        interval: 100
-        running: false
-        repeat: false
-        onTriggered: root.checkPip()
-    }
-
-    Connections {
-        target: Hyprland
-        function onRawEvent(event: HyprlandEvent): void {
-            const n = event.name;
-            if (n === "closewindow" || n === "openwindow" || n === "windowtitle" || n === "changefloatingmode" || n === "activewindow" || n === "configreloaded" || n === "workspace" || n === "focusedmon") {
-                updateDebouncer.restart();
-            }
-        }
-    }
-
-    Instantiator {
-        model: Hyprland.monitors.values
-        Connections {
-            target: modelData
-            function onLastIpcObjectChanged(): void {
-                updateDebouncer.restart();
-            }
-        }
-    }
-
-    Connections {
-        target: GlobalConfig.services
-        function onPipPositionChanged(): void {
-            root.tempPipPosition = "";
-            root.lastPipMoveTime = Date.now();
-            root.checkPip();
-        }
-        function onPipFollowFocusChanged(): void {
-            root.lastPipMoveTime = Date.now();
-            root.checkPip();
-        }
-        function onPipPausedChanged(): void {
-            if (!GlobalConfig.services.pipPaused) {
-                root.checkPip();
-            }
-        }
-    }
-
-    Connections {
-        target: GlobalConfig.bar
-        function onPositionChanged(): void {
-            updateDebouncer.restart();
-        }
-    }
-
-    Connections {
-        target: GlobalConfig.border
-        function onThicknessChanged(): void {
-            updateDebouncer.restart();
-        }
-    }
-
     function checkPip(): void {
         if (GlobalConfig.services.pipPaused) return;
 
@@ -90,7 +30,7 @@ Singleton {
                 foundPip = true;
             }
         }
-        
+
         if (!foundPip) {
             root.currentPipAddress = "";
             root.lastPipX = -1;
@@ -107,7 +47,7 @@ Singleton {
         }
 
         const addr = "address:0x" + t.address;
-        
+
         if (root.currentPipAddress !== addr) {
             root.lastPipX = -1;
             root.lastPipY = -1;
@@ -237,6 +177,66 @@ Singleton {
             Hypr.dispatch(`resizewindowpixel exact ${x_resize} ${y_resize},${addr}`);
             Hypr.dispatch(`movewindowpixel exact ${move_x} ${move_y},${addr}`);
             Hypr.dispatch(`setprop ${addr} keep_aspect_ratio true`);
+        }
+    }
+
+    Timer {
+        id: updateDebouncer
+        interval: 100
+        running: false
+        repeat: false
+        onTriggered: root.checkPip()
+    }
+
+    Connections {
+        target: Hyprland
+        function onRawEvent(event: HyprlandEvent): void {
+            const n = event.name;
+            if (n === "closewindow" || n === "openwindow" || n === "windowtitle" || n === "changefloatingmode" || n === "activewindow" || n === "configreloaded" || n === "workspace" || n === "focusedmon") {
+                updateDebouncer.restart();
+            }
+        }
+    }
+
+    Instantiator {
+        model: Hyprland.monitors.values
+        Connections {
+            target: modelData
+            function onLastIpcObjectChanged(): void {
+                updateDebouncer.restart();
+            }
+        }
+    }
+
+    Connections {
+        target: GlobalConfig.services
+        function onPipPositionChanged(): void {
+            root.tempPipPosition = "";
+            root.lastPipMoveTime = Date.now();
+            root.checkPip();
+        }
+        function onPipFollowFocusChanged(): void {
+            root.lastPipMoveTime = Date.now();
+            root.checkPip();
+        }
+        function onPipPausedChanged(): void {
+            if (!GlobalConfig.services.pipPaused) {
+                root.checkPip();
+            }
+        }
+    }
+
+    Connections {
+        target: GlobalConfig.bar
+        function onPositionChanged(): void {
+            updateDebouncer.restart();
+        }
+    }
+
+    Connections {
+        target: GlobalConfig.border
+        function onThicknessChanged(): void {
+            updateDebouncer.restart();
         }
     }
 }

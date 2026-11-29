@@ -3,8 +3,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Eclipse
-import qs.i18n
 
 Singleton {
     id: root
@@ -12,10 +10,6 @@ Singleton {
     readonly property alias temperature: props.temperature
     readonly property alias active: props.active
     property bool available: true
-
-    function nightLightToast(message: string): void {
-        Toaster.toast(Tr.tr("Night Light"), Tr.tr(message), "dark_mode");
-    }
 
     function start(temp): void {
         if (temp !== undefined && temp !== null)
@@ -44,7 +38,6 @@ Singleton {
     }
 
     Process {
-        id: sunsetProc
         command: ["hyprsunset", "--temperature", props.temperature.toString()]
         running: props.active
 

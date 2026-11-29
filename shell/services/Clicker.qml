@@ -22,10 +22,6 @@ Singleton {
     property string titulo: ""
     property string detail: ""
 
-    signal sent(string msg)
-    signal chegou
-    signal falhou
-
     readonly property var todayDate: {
         const o = dayCount[Qt.formatDate(new Date(), "yyyy-MM-dd")] || {};
         let e = 0, ch = 0;
@@ -35,6 +31,10 @@ Singleton {
         }
         return { total: e, chegaram: ch };
     }
+
+    signal sent(string msg)
+    signal chegou
+    signal falhou
 
     function enviar(msg: string): void {
         const agora = Date.now();
@@ -64,6 +64,10 @@ Singleton {
             else
                 falhou();
         }
+    }
+
+    function openWindow(): void {
+        Quickshell.execDetached(["eclipse-avisos", "janela"]);
     }
 
     Component {
@@ -115,9 +119,5 @@ Singleton {
                 } catch (e) {}
             }
         }
-    }
-
-    function openWindow(): void {
-        Quickshell.execDetached(["eclipse-avisos", "janela"]);
     }
 }

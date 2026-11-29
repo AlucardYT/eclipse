@@ -32,6 +32,13 @@ Singleton {
     property bool cooldownPending
     property real lastBaseTransparency
 
+    onShowPreviewChanged: {
+        if (!showPreview)
+            Quickshell.execDetached(["python3", Paths.home + "/.config/fastfetch/termcores.py", "restaurar"]);
+    }
+
+    Component.onCompleted: root.requestReloadHyprRules()
+
     function getLuminance(c: color): real {
         if (c.r == 0 && c.g == 0 && c.b == 0)
             return 0;
@@ -87,11 +94,6 @@ Singleton {
         }
     }
 
-    onShowPreviewChanged: {
-        if (!showPreview)
-            Quickshell.execDetached(["python3", Paths.home + "/.config/fastfetch/termcores.py", "restaurar"]);
-    }
-
     function setMode(mode: string): void {
         Quickshell.execDetached(["eclipse", "scheme", "set", "--notify", "-m", mode]);
     }
@@ -135,14 +137,12 @@ Singleton {
         }
     }
 
-    Component.onCompleted: root.requestReloadHyprRules()
-
     Connections {
+        target: Hypr
+
         function onConfigReloaded(): void {
             root.reloadHyprRules();
         }
-
-        target: Hypr
     }
 
     Connections {

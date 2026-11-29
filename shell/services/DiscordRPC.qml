@@ -17,19 +17,24 @@ Item {
     property string clientId: GlobalConfig.services.arpcClientId || "1126685412586733678"
 
     property string steamGridDbKey: ""
-    onSteamGridDbKeyChanged: {
-        if (root.currentSteamAppId !== "") {
-            root.currentSteamData = null;
-            root.updatePresence();
-        }
-    }
-
     property Process readTokenProc: Process {
         command: ["secret-tool", "lookup", "service", "eclipse-shell", "account", "steamgriddb"]
         stdout: StdioCollector {
             onStreamFinished: {
                 root.steamGridDbKey = text.trim();
             }
+        }
+    }
+    property real shellStartTime: Date.now() / 1000
+
+    property string currentSteamAppId: ""
+    property var currentSteamData: null
+    property bool fetchingSteam: false
+
+    onSteamGridDbKeyChanged: {
+        if (root.currentSteamAppId !== "") {
+            root.currentSteamData = null;
+            root.updatePresence();
         }
     }
     Component.onCompleted: {
@@ -39,18 +44,12 @@ Item {
         }
     }
 
-    property real shellStartTime: Date.now() / 1000
-
-    Connections {
-        target: DiscordIpc
-        function onConnectedChanged() {
-            if (DiscordIpc.connected) {
-                console.log("Discord ARPC connected");
-                root.updatePresence();
-            }
-        }
-        function onErrorOccurred(errorString) {
-            console.log("Discord ARPC error: " + errorString);
+    onActiveChanged: {
+        if (!active) {
+            DiscordIpc.disconnectIpc();
+        } else {
+            readTokenProc.running = true;
+            DiscordIpc.connectIpc(root.clientId);
         }
     }
 
@@ -68,37 +67,6 @@ Item {
         }
         return false;
     }
-
-    Connections {
-        target: Hyprland.toplevels
-        ignoreUnknownSignals: true
-        function onValuesChanged() { root.updatePresence(); }
-    }
-
-    Connections {
-        target: GlobalConfig.services
-        function onArpcSteamAutoDetectChanged() { root.updatePresence(); }
-        function onArpcTargetWindowsChanged() { root.updatePresence(); }
-        function onArpcEclipseInfoChanged() { root.updatePresence(); }
-        function onArpcSteamBlacklistChanged() { root.updatePresence(); }
-        function onArpcAppNameChanged() { root.updatePresence(); }
-        function onArpcDetailsChanged() { root.updatePresence(); }
-        function onArpcStateChanged() { root.updatePresence(); }
-        function onArpcLargeImageChanged() { root.updatePresence(); }
-        function onArpcSmallImageChanged() { root.updatePresence(); }
-        function onArpcManualOverrideChanged() { root.updatePresence(); }
-    }
-
-    Connections {
-        target: Colours
-        function onSchemeChanged() { root.updatePresence(); }
-        function onLightChanged() { root.updatePresence(); }
-        function onVariantChanged() { root.updatePresence(); }
-    }
-
-    property string currentSteamAppId: ""
-    property var currentSteamData: null
-    property bool fetchingSteam: false
 
     function updatePresence() {
         if (!active || !DiscordIpc.connected) return;
@@ -146,7 +114,7 @@ Item {
             if (appId !== root.currentSteamAppId || !root.currentSteamData) {
                 root.currentSteamAppId = appId;
                 root.fetchSteamData(appId);
-                return; 
+                return;
             }
             if (root.currentSteamData) {
                 root.sendActivity({
@@ -177,7 +145,7 @@ Item {
             let os = SysInfo.osPrettyName || SysInfo.osName || "Linux";
             let kernel = SysInfo.kernel ? SysInfo.kernel : "";
             let qsVersion = CUtils.version ? " (v" + CUtils.version + ")" : "";
-            
+
             let detailsStr = os;
             if (kernel) detailsStr += " • " + kernel;
 
@@ -211,7 +179,7 @@ Item {
             if (steamData && steamData[appId] && steamData[appId].success) {
                 gameName = steamData[appId].data.name;
             }
-                
+
             Requests.get("https://store.steampowered.com/appreviews/" + appId + "?json=1", function(revRes) {
                 let revData = null;
                 try { revData = JSON.parse(revRes); } catch(e) {}
@@ -282,7 +250,7 @@ Item {
         if (data.name && data.name !== "") activity.name = data.name;
         if (data.state && data.state !== "") activity.state = data.state;
         if (data.details && data.details !== "") activity.details = data.details;
-        
+
         const assets = {};
         if (data.large_image && data.large_image !== "") assets.large_image = data.large_image;
         if (data.large_text && data.large_text !== "") assets.large_text = data.large_text;
@@ -306,12 +274,43 @@ Item {
         DiscordIpc.clearActivity();
     }
 
-    onActiveChanged: {
-        if (!active) {
-            DiscordIpc.disconnectIpc();
-        } else {
-            readTokenProc.running = true;
-            DiscordIpc.connectIpc(root.clientId);
+    Connections {
+        target: DiscordIpc
+        function onConnectedChanged() {
+            if (DiscordIpc.connected) {
+                console.log("Discord ARPC connected");
+                root.updatePresence();
+            }
         }
+        function onErrorOccurred(errorString) {
+            console.log("Discord ARPC error: " + errorString);
+        }
+    }
+
+    Connections {
+        target: Hyprland.toplevels
+        ignoreUnknownSignals: true
+        function onValuesChanged() { root.updatePresence(); }
+    }
+
+    Connections {
+        target: GlobalConfig.services
+        function onArpcSteamAutoDetectChanged() { root.updatePresence(); }
+        function onArpcTargetWindowsChanged() { root.updatePresence(); }
+        function onArpcEclipseInfoChanged() { root.updatePresence(); }
+        function onArpcSteamBlacklistChanged() { root.updatePresence(); }
+        function onArpcAppNameChanged() { root.updatePresence(); }
+        function onArpcDetailsChanged() { root.updatePresence(); }
+        function onArpcStateChanged() { root.updatePresence(); }
+        function onArpcLargeImageChanged() { root.updatePresence(); }
+        function onArpcSmallImageChanged() { root.updatePresence(); }
+        function onArpcManualOverrideChanged() { root.updatePresence(); }
+    }
+
+    Connections {
+        target: Colours
+        function onSchemeChanged() { root.updatePresence(); }
+        function onLightChanged() { root.updatePresence(); }
+        function onVariantChanged() { root.updatePresence(); }
     }
 }

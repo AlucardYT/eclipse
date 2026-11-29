@@ -13,7 +13,7 @@ Singleton {
         try {
             return JSON.parse(CUtils.readFile(Quickshell.shellPath("modules/widgets/catalog.json")));
         } catch (e) {
-            console.warn("Widgets: catálogo ilegível:", e);
+            console.warn("Widgets: unreadable catalog:", e);
             return [];
         }
     }
@@ -30,6 +30,39 @@ Singleton {
     readonly property bool gridActive: grade?.ativa ?? false
     readonly property int gridColumns: grade?.colunas ?? 60
     readonly property real snapGap: grade?.espaco ?? 3
+    property bool editando: false
+    property string monitorEditando: ""
+    property bool catalogOpen: false
+    property string recente: ""
+    property string selectedId: ""
+    property var selecao: []
+    readonly property bool multiple: selecao.length > 1
+    property string dragSource: ""
+    property real dragDx: 0
+    property real dragDy: 0
+
+    property bool _batch: false
+    property real guideX: -1
+    property real guideY: -1
+    property var reguas: []
+
+    property var _before: []
+    property var _after: []
+    property string _lastKey: ""
+    property real _lastHour: 0
+    readonly property bool canUndo: _before.length > 0
+    readonly property bool canRedo: _after.length > 0
+
+    readonly property string activeMonitor: Hypr.focusedMonitor?.name ?? Quickshell.screens[0]?.name ?? ""
+
+    readonly property string currentPlace: Editor.ativo ? Editor.camada : "mesa"
+
+    property var sizes: ({})
+
+    property real _savedAt: 0
+
+    onSelectedIdChanged: if (!selecao.includes(selectedId))
+        selecao = selectedId ? [selectedId] : []
 
     function setGrid(fields: var): void {
         grade = Object.assign({
@@ -42,18 +75,6 @@ Singleton {
         const c = w / Math.max(4, gridColumns);
         return Qt.point(Math.round(x / c) * c, Math.round(y / c) * c);
     }
-    property bool editando: false
-    property string monitorEditando: ""
-    property bool catalogOpen: false
-    property string recente: ""
-    property string selectedId: ""
-    property var selecao: []
-    onSelectedIdChanged: if (!selecao.includes(selectedId))
-        selecao = selectedId ? [selectedId] : []
-    readonly property bool multiple: selecao.length > 1
-    property string dragSource: ""
-    property real dragDx: 0
-    property real dragDy: 0
 
     function selecionar(ids: var, principal: string): void {
         selecao = ids;
@@ -73,7 +94,6 @@ Singleton {
         return selecao.includes(id) ? selecao : [id];
     }
 
-    property bool _batch: false
     function batched(fn: var): void {
         _store("");
         _batch = true;
@@ -103,16 +123,6 @@ Singleton {
             }
         });
     }
-    property real guideX: -1
-    property real guideY: -1
-    property var reguas: []
-
-    property var _before: []
-    property var _after: []
-    property string _lastKey: ""
-    property real _lastHour: 0
-    readonly property bool canUndo: _before.length > 0
-    readonly property bool canRedo: _after.length > 0
 
     function _store(chave: string): void {
         if (_batch)
@@ -147,10 +157,6 @@ Singleton {
         _after = l;
         _lastKey = "";
     }
-
-    readonly property string activeMonitor: Hypr.focusedMonitor?.name ?? Quickshell.screens[0]?.name ?? ""
-
-    readonly property string currentPlace: Editor.ativo ? Editor.camada : "mesa"
 
     function localDe(i: var): string {
         return i?.local ?? "mesa";
@@ -220,8 +226,6 @@ Singleton {
             y: Math.max(0, Math.min(0.98, y))
         });
     }
-
-    property var sizes: ({})
 
     function escalar(id: string, escala: real, pivoX: real, pivoY: real): void {
         const px = pivoX === undefined || isNaN(pivoX) ? 0.5 : pivoX;
@@ -367,10 +371,6 @@ Singleton {
         escalar(id, 1, 0.5, 0.5);
     }
 
-    function appearanceOf(id: string): var {
-        return instancias.find(i => i.id === id)?.opcoes?.aparencia ?? ({});
-    }
-
     function setAppearance(id: string, fields: var): void {
         const i = instancias.find(i => i.id === id);
         if (!i)
@@ -466,7 +466,6 @@ Singleton {
         }
     }
 
-    property real _savedAt: 0
     Timer {
         id: gravar
 

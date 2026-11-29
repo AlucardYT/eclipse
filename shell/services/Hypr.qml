@@ -4,7 +4,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
-import Eclipse.I18n
 import Eclipse.Services
 import qs.components.misc
 import qs.i18n
@@ -41,16 +40,15 @@ Singleton {
 
     signal configReloaded
 
+    onUsingLuaChanged: reloadDynamicConfs()
+    Component.onCompleted: reloadDynamicConfs()
+
     function dispatch(request: string): void {
         Hyprland.dispatch(request);
     }
 
     function focusWorkspace(ws: var): void {
         dispatch(usingLua ? `hl.dsp.focus({ workspace = "${ws}" })` : `workspace ${ws}`);
-    }
-
-    function toggleSpecial(name: string): void {
-        dispatch(usingLua ? `hl.dsp.workspace.toggle_special("${name}")` : `togglespecialworkspace ${name}`);
     }
 
     function cycleSpecialWorkspace(direction: string): void {
@@ -86,16 +84,8 @@ Singleton {
         focusWorkspace(openSpecials[nextIndex].name);
     }
 
-    function monitorNames(): list<string> {
-        return monitors.values.map(e => e.name);
-    }
-
     function monitorFor(screen: ShellScreen): HyprlandMonitor {
         return Hyprland.monitorFor(screen);
-    }
-
-    function trimWsName(name: string): string {
-        return name.startsWith("special:") ? name.slice("special:".length) : name;
     }
 
     function toplevelsForWs(ws: int, ignoredTags = []): list<HyprlandToplevel> {
@@ -118,10 +108,9 @@ Singleton {
         }
     }
 
-    onUsingLuaChanged: reloadDynamicConfs()
-    Component.onCompleted: reloadDynamicConfs()
-
     Connections {
+        target: Hyprland
+
         function onRawEvent(event: HyprlandEvent): void {
             const n = event.name;
             if (n.endsWith("v2"))
@@ -146,11 +135,11 @@ Singleton {
                 Hyprland.refreshToplevels();
             }
         }
-
-        target: Hyprland
     }
 
     Connections {
+        target: root.focusedMonitor
+
         function onLastIpcObjectChanged(): void {
             const specialName = root.focusedMonitor.lastIpcObject.specialWorkspace.name;
 
@@ -158,13 +147,9 @@ Singleton {
                 root.lastSpecialWorkspace = specialName;
             }
         }
-
-        target: root.focusedMonitor
     }
 
     FileView {
-        id: kbLayoutFile
-
         path: Quickshell.env("ECLIPSE_XKB_RULES_PATH") || "/usr/share/X11/xkb/rules/base.lst"
         onLoaded: {
             const layoutMatch = text().match(/! layout\n([\s\S]*?)\n\n/);
@@ -196,6 +181,8 @@ Singleton {
     }
 
     IpcHandler {
+        target: "hypr"
+
         function refreshDevices(): void {
             extras.refreshDevices();
         }
@@ -207,8 +194,6 @@ Singleton {
         function listSpecialWorkspaces(): string {
             return root.workspaces.values.filter(w => w.name.startsWith("special:") && w.lastIpcObject.windows > 0).map(w => w.name).join("\n");
         }
-
-        target: "hypr"
     }
 
     // qmllint disable unresolved-type

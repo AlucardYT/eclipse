@@ -28,7 +28,6 @@ Singleton {
         { layout: "jp", variant: "", name: Tr.tr("Japanese") }
     ]
 
-
     readonly property alias layouts: adapter.layouts
     readonly property alias switchKey: adapter.switchKey
     property string active: ""
@@ -92,7 +91,7 @@ Singleton {
         command: ["sh", "-c", "printf '%s' \"$1\" > \"$2.tmp\" && luac -p \"$2.tmp\" && mv \"$2.tmp\" \"$2\"", "sh", content, root.luaPath]
         onExited: code => {
             if (code !== 0)
-                console.warn("teclado: hypr-teclado.lua não foi salvo (erro de sintaxe?)");
+                console.warn("KeyboardLayouts: hypr-teclado.lua wasn't saved (syntax error?)");
         }
     }
 

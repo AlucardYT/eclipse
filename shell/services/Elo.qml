@@ -35,6 +35,8 @@ Singleton {
     readonly property string wallpaper: device?.wall_path ? `${device.wall_path}?v=${device.wall}` : ""
     readonly property string route: device?.route ?? ""
 
+    signal appRequested
+
     function action(name: string, param): void {
         const cmd = ["gapplication", "action", appId, name];
         if (param !== undefined && param !== null && param !== "")
@@ -60,8 +62,6 @@ Singleton {
         else
             Quickshell.execDetached(["elo"]);
     }
-
-    signal appRequested
 
     function openApp(): void {
         if (!running)
@@ -123,10 +123,6 @@ Singleton {
 
     function ring(): void {
         action("ring", "''");
-    }
-
-    function pairQr(): void {
-        action("pair-qr");
     }
 
     function cancelTransfer(id): void {

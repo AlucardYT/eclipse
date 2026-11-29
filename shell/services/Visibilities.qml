@@ -8,22 +8,9 @@ Singleton {
     property string launcherInitialSearch: ""
     property string initialSidebarTab: "notifications"
 
-    property var bars: ({
-        get: function(name) {
-            for (let i = 0; i < Screens.screens.length; i++) {
-                if (Screens.screens[i].name === name) {
-                    const comps = ShellState.componentsFor(Screens.screens[i]);
-                    if (comps) return comps.bar;
-                }
-            }
-            return null;
-        }
-    })
-
-    function load(screen: ShellScreen, visibilities: ScreenState): void {
-    }
-
-    function registerBar(screen: ShellScreen, barWrapper: var): void {
+    function barFor(name: string): var {
+        const screen = Screens.screens.find(s => s.name === name);
+        return screen ? ShellState.componentsFor(screen)?.bar ?? null : null;
     }
 
     function getForActive(): ScreenState {

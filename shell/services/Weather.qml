@@ -5,7 +5,6 @@ import Quickshell
 import Quickshell.Io
 import Eclipse
 import Eclipse.Config
-import Eclipse.I18n
 import qs.utils
 import qs.i18n
 
@@ -33,6 +32,16 @@ Singleton {
     readonly property string sunset: cc ? new Date(cc.sunset).toLocaleTimeString(Tr.locale, Units.twelveHourClock ? "h:mm A" : "HH:mm") : "--:--"
 
     readonly property var cachedCities: new Map()
+
+    onLocChanged: fetchWeatherData()
+    onCitiesLoadedChanged: {
+        if (!citiesLoaded || !pendingCoords)
+            return;
+
+        const coords = pendingCoords;
+        pendingCoords = "";
+        fetchCityFromCoords(coords);
+    }
 
     function formatTemp(temp: var, compact = false): string {
         const unit = GlobalConfig.services.weatherUnits;
@@ -320,24 +329,14 @@ Singleton {
         return conditions[code] || Tr.trCtx("Unknown", "weather condition");
     }
 
-    onLocChanged: fetchWeatherData()
-    onCitiesLoadedChanged: {
-        if (!citiesLoaded || !pendingCoords)
-            return;
-
-        const coords = pendingCoords;
-        pendingCoords = "";
-        fetchCityFromCoords(coords);
-    }
-
     Connections {
+        target: GlobalConfig.services
+
         function onWeatherLocationChanged(): void {
             if (!GlobalConfig.services.weatherLocation)
                 root.loc = "";
             root.reload();
         }
-
-        target: GlobalConfig.services
     }
 
     Timer {

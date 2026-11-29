@@ -18,42 +18,6 @@ QtObject {
     property string currentFileName: ""
     property string currentPinCode: ""
 
-    function setEnabled(enabled: bool) {
-        QuickShareService.isEnabled = enabled
-    }
-
-    function setVisible(visible: bool) {
-        QuickShareService.isVisible = visible
-    }
-
-    function sendFile(deviceId: string, filePath: string) {
-        QuickShareService.sendFile(deviceId, filePath)
-    }
-
-    function acceptIncomingTransfer() {
-        QuickShareService.acceptIncomingTransfer()
-    }
-
-    function rejectIncomingTransfer() {
-        QuickShareService.rejectIncomingTransfer()
-    }
-
-    function clearHistory() {
-        QuickShareService.clearHistory()
-    }
-
-    function removeHistoryEntry(index: int) {
-        QuickShareService.removeHistoryEntry(index)
-    }
-
-    function startBleWakeupBroadcast() {
-        QuickShareService.startBleWakeupBroadcast()
-    }
-
-    function stopBleWakeupBroadcast() {
-        QuickShareService.stopBleWakeupBroadcast()
-    }
-
     Component.onCompleted: {
         QuickShareService.incomingTransferRequested.connect(function(deviceName, fileName, fileSize) {
             console.log("Quick Share: Incoming transfer from " + deviceName + " - " + fileName)
@@ -96,5 +60,41 @@ QtObject {
             root.setEnabled(true);
             root.setVisible(true);
         }
+    }
+
+    function setEnabled(enabled: bool) {
+        QuickShareService.isEnabled = enabled
+    }
+
+    function setVisible(visible: bool) {
+        QuickShareService.isVisible = visible
+    }
+
+    function sendFile(deviceId: string, filePath: string) {
+        QuickShareService.sendFile(deviceId, filePath)
+    }
+
+    function acceptIncomingTransfer() {
+        QuickShareService.acceptIncomingTransfer()
+    }
+
+    function rejectIncomingTransfer() {
+        QuickShareService.rejectIncomingTransfer()
+    }
+
+    function clearHistory() {
+        QuickShareService.clearHistory()
+    }
+
+    function removeHistoryEntry(index: int) {
+        QuickShareService.removeHistoryEntry(index)
+    }
+
+    function startBleWakeupBroadcast() {
+        QuickShareService.startBleWakeupBroadcast()
+    }
+
+    function stopBleWakeupBroadcast() {
+        QuickShareService.stopBleWakeupBroadcast()
     }
 }

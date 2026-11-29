@@ -6,7 +6,6 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Eclipse
 import Eclipse.Config
-import Eclipse.I18n
 import qs.services
 import qs.utils
 import qs.i18n
@@ -17,6 +16,20 @@ Singleton {
     property alias enabled: props.enabled
 
     property bool _autoEnabled: false
+
+    Component.onCompleted: evalSoon.restart()
+
+    onEnabledChanged: {
+        if (enabled) {
+            setDynamicConfs();
+            if (GlobalConfig.utilities.toasts.gameModeChanged)
+                Toaster.toast(Tr.tr("Game mode enabled"), Tr.tr("Disabled Hyprland animations, blur, gaps and shadows"), "gamepad");
+        } else {
+            Hypr.extras.message("reload");
+            if (GlobalConfig.utilities.toasts.gameModeChanged)
+                Toaster.toast(Tr.tr("Game mode disabled"), Tr.tr("Hyprland settings restored"), "gamepad");
+        }
+    }
 
     function evaluateAutoEnable(): void {
         const regexes = GlobalConfig.utilities.gameMode.autoEnableRegexes;
@@ -42,31 +55,6 @@ Singleton {
         }
     }
 
-    Timer {
-        id: evalSoon
-
-        interval: 300
-        onTriggered: root.evaluateAutoEnable()
-    }
-
-    Connections {
-        target: Hyprland
-
-        function onRawEvent(event: HyprlandEvent): void {
-            const n = event.name;
-            if (n === "openwindow" || n === "closewindow")
-                evalSoon.restart();
-        }
-    }
-
-    Component.onCompleted: evalSoon.restart()
-
-    Connections {
-        target: GlobalConfig.utilities.gameMode
-        function onAutoEnableChanged(): void { root.evaluateAutoEnable(); }
-        function onAutoEnableRegexesChanged(): void { root.evaluateAutoEnable(); }
-    }
-
     function setDynamicConfs(): void {
         const gameModeConfig = GlobalConfig.utilities.gameMode;
         let options = {};
@@ -80,7 +68,7 @@ Singleton {
             options["decoration:rounding"] = 0;
         }
         options["general:allow_tearing"] = 1;
-        
+
         if (gameModeConfig.disableWindowTransparency) {
             options["decoration:active_opacity"] = 1;
             options["decoration:inactive_opacity"] = 1;
@@ -98,16 +86,27 @@ Singleton {
         }
     }
 
-    onEnabledChanged: {
-        if (enabled) {
-            setDynamicConfs();
-            if (GlobalConfig.utilities.toasts.gameModeChanged)
-                Toaster.toast(Tr.tr("Game mode enabled"), Tr.tr("Disabled Hyprland animations, blur, gaps and shadows"), "gamepad");
-        } else {
-            Hypr.extras.message("reload");
-            if (GlobalConfig.utilities.toasts.gameModeChanged)
-                Toaster.toast(Tr.tr("Game mode disabled"), Tr.tr("Hyprland settings restored"), "gamepad");
+    Timer {
+        id: evalSoon
+
+        interval: 300
+        onTriggered: root.evaluateAutoEnable()
+    }
+
+    Connections {
+        target: Hyprland
+
+        function onRawEvent(event: HyprlandEvent): void {
+            const n = event.name;
+            if (n === "openwindow" || n === "closewindow")
+                evalSoon.restart();
         }
+    }
+
+    Connections {
+        target: GlobalConfig.utilities.gameMode
+        function onAutoEnableChanged(): void { root.evaluateAutoEnable(); }
+        function onAutoEnableRegexesChanged(): void { root.evaluateAutoEnable(); }
     }
 
     PersistentProperties {
@@ -119,15 +118,17 @@ Singleton {
     }
 
     Connections {
+        target: Hypr
+
         function onConfigReloaded(): void {
             if (props.enabled)
                 root.setDynamicConfs();
         }
-
-        target: Hypr
     }
 
     IpcHandler {
+        target: "gameMode"
+
         function isEnabled(): bool {
             return props.enabled;
         }
@@ -143,7 +144,5 @@ Singleton {
         function disable(): void {
             props.enabled = false;
         }
-
-        target: "gameMode"
     }
 }

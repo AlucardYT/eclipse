@@ -20,6 +20,11 @@ Singleton {
     readonly property list<Monitor> monitors: variants.instances // qmllint disable incompatible-type
     property bool appleDisplayPresent: false
 
+    onMonitorsChanged: {
+        ddcMonitors = [];
+        ddcProc.running = true;
+    }
+
     function getMonitorForScreen(screen: ShellScreen): var {
         return monitors.find(m => m.modelData === screen); // qmllint disable missing-property
     }
@@ -57,11 +62,6 @@ Singleton {
         const monitor = getMonitor("active");
         if (monitor)
             monitor.setBrightness(monitor.brightness - GlobalConfig.services.brightnessIncrement);
-    }
-
-    onMonitorsChanged: {
-        ddcMonitors = [];
-        ddcProc.running = true;
     }
 
     Variants {
@@ -109,6 +109,8 @@ Singleton {
     }
 
     IpcHandler {
+        target: "brightness"
+
         function get(): real {
             return getFor("active");
         }
@@ -155,8 +157,6 @@ Singleton {
 
             return `Set monitor ${monitor.modelData.name} brightness to ${+monitor.brightness.toFixed(2)}`;
         }
-
-        target: "brightness"
     }
 
     component Monitor: QtObject {
@@ -194,6 +194,9 @@ Singleton {
             }
         }
 
+        onBusNumChanged: initBrightness()
+        Component.onCompleted: initBrightness()
+
         function setBrightness(value: real): void {
             value = Math.max(0, Math.min(1, value));
             const rounded = Math.round(value * 100);
@@ -228,8 +231,5 @@ Singleton {
 
             initProc.running = true;
         }
-
-        onBusNumChanged: initBrightness()
-        Component.onCompleted: initBrightness()
     }
 }

@@ -7,7 +7,6 @@ import Quickshell.Io
 import Quickshell.Services.Notifications
 import Eclipse
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components.misc
 import qs.services
 import qs.utils
@@ -25,6 +24,21 @@ Singleton {
 
     readonly property int maxHistory: 100
     readonly property real maxAgeMs: 7 * 24 * 3600 * 1000
+
+    onDndChanged: {
+        if (!GlobalConfig.utilities.toasts.dndChanged)
+            return;
+
+        if (dnd)
+            Toaster.toast(Tr.tr("Do not disturb enabled"), Tr.tr("Popup notifications are now disabled"), "do_not_disturb_on");
+        else
+            Toaster.toast(Tr.tr("Do not disturb disabled"), Tr.tr("Popup notifications are now enabled"), "do_not_disturb_off");
+    }
+
+    onListChanged: {
+        if (loaded)
+            saveTimer.restart();
+    }
 
     function prune(): void {
         const now = Date.now();
@@ -79,21 +93,6 @@ Singleton {
         root.list = [notif, ...root.list];
         root.prune();
         return notif;
-    }
-
-    onDndChanged: {
-        if (!GlobalConfig.utilities.toasts.dndChanged)
-            return;
-
-        if (dnd)
-            Toaster.toast(Tr.tr("Do not disturb enabled"), Tr.tr("Popup notifications are now disabled"), "do_not_disturb_on");
-        else
-            Toaster.toast(Tr.tr("Do not disturb disabled"), Tr.tr("Popup notifications are now enabled"), "do_not_disturb_off");
-    }
-
-    onListChanged: {
-        if (loaded)
-            saveTimer.restart();
     }
 
     Timer {
@@ -192,6 +191,8 @@ Singleton {
     }
 
     IpcHandler {
+        target: "notifs"
+
         function clear(): void {
             root.clear();
         }
@@ -211,8 +212,6 @@ Singleton {
         function disableDnd(): void {
             props.dnd = false;
         }
-
-        target: "notifs"
     }
 
     Component {

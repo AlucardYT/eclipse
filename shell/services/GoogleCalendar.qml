@@ -20,6 +20,8 @@ Singleton {
     readonly property bool resumoDoDia: _lemb.resumoDoDia ?? true
     readonly property string horaResumo: _lemb.horaResumo ?? "09:00"
 
+    onEventsChanged: Qt.callLater(check)
+
     function setReminder(chave: string, amount: var): void {
         const l = Object.assign({}, config.lembretes ?? {});
         l[chave] = amount;
@@ -107,8 +109,6 @@ Singleton {
         onTriggered: root.check()
     }
 
-    onEventsChanged: Qt.callLater(check)
-
     FileView {
         path: `${root.home}/.local/state/eclipse/gcal-avisados.json`
         onAdapterUpdated: writeAdapter()
@@ -139,7 +139,7 @@ Singleton {
                         root.loaded = true;
                     }
                 } catch (e) {
-                    console.warn("GoogleCalendar: saída inválida do script:", e);
+                    console.warn("GoogleCalendar: invalid script output:", e);
                 }
             }
         }

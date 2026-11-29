@@ -5,7 +5,6 @@ import Quickshell
 import Quickshell.Services.Notifications
 import Eclipse
 import Eclipse.Config
-import Eclipse.I18n
 import qs.services
 import qs.utils
 import qs.i18n
@@ -185,6 +184,31 @@ QtObject {
         target: notif.notification
     }
 
+    Component.onCompleted: {
+        if (!notification)
+            return;
+
+        notificationId = notification.id;
+        summary = notification.summary;
+        body = notification.body;
+        appIcon = notification.appIcon;
+        appName = notification.appName;
+        image = notification.image;
+        maybeTriggerDummyImageLoader();
+        expireTimeout = notification.expireTimeout;
+        hints = notification.hints;
+        urgency = notification.urgency;
+        resident = notification.resident;
+        hasActionIcons = notification.hasActionIcons;
+        // qmllint disable unresolved-type
+        actions = notification.actions.map(a => ({
+                    // qmllint enable unresolved-type
+                    identifier: a.identifier,
+                    text: a.text,
+                    invoke: () => a.invoke()
+                }));
+    }
+
     function updateTimeStr(): void {
         const diff = Date.now() - time.getTime();
         const m = Math.floor(diff / 60000);
@@ -227,30 +251,5 @@ QtObject {
             notification?.dismiss();
             destroy();
         }
-    }
-
-    Component.onCompleted: {
-        if (!notification)
-            return;
-
-        notificationId = notification.id;
-        summary = notification.summary;
-        body = notification.body;
-        appIcon = notification.appIcon;
-        appName = notification.appName;
-        image = notification.image;
-        maybeTriggerDummyImageLoader();
-        expireTimeout = notification.expireTimeout;
-        hints = notification.hints;
-        urgency = notification.urgency;
-        resident = notification.resident;
-        hasActionIcons = notification.hasActionIcons;
-        // qmllint disable unresolved-type
-        actions = notification.actions.map(a => ({
-                    // qmllint enable unresolved-type
-                    identifier: a.identifier,
-                    text: a.text,
-                    invoke: () => a.invoke()
-                }));
     }
 }

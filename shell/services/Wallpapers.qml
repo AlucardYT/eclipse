@@ -1,7 +1,6 @@
 pragma Singleton
 
 import QtQuick
-import QtCore
 import Quickshell
 import Quickshell.Io
 import Eclipse
@@ -31,23 +30,93 @@ Searcher {
     property string rollbackPath: ""
     property string rollbackMode: ""
     property bool isTrackingRollback: false
-    
+
     property string lastStatic: ""
     property string lastAnimated: ""
 
     property var _hashCache: ({})
 
-    Timer {
-        id: colorReleaseTimer
-        interval: 180 
-        repeat: false
-        onTriggered: {
-            if (!previewColourLock && pendingPreviewClear) {
-                Colours.showPreview = false;
-                pendingPreviewClear = false;
+    readonly property var categories: ["Main", "Wallpaper Engine"]
+
+    readonly property var colorFolders: {
+        let cats = [];
+        for (let i = 0; i < root.list.length; i++) {
+            const cat = root.colorFolderFor(root.list[i]);
+            if (cat && !cats.includes(cat))
+                cats.push(cat);
+        }
+        return cats.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+    }
+
+    readonly property string localDir: Quickshell.env("HOME") + "/.local/share/wallpaper-engine-gui/local"
+
+    readonly property var grouped: {
+        let grp = { "Main": [], "Wallpaper Engine": [] };
+        for (let i = 0; i < root.list.length; i++) {
+            const w = root.list[i];
+            if (w.parentDir.includes("steamapps/workshop/content/431960"))
+                grp["Wallpaper Engine"].push(w);
+            else if (w.parentDir === root.localDir && root.isVideo(w.path))
+                grp["Wallpaper Engine"].push(w);
+            else
+                grp["Main"].push(w);
+        }
+        return grp;
+    }
+
+    property alias weVolume: weAdapter.volume
+    property alias weSilent: weAdapter.silent
+    readonly property real weGain: Math.pow(weVolume, 3)
+    property alias weAutomute: weAdapter.automute
+    property alias weFps: weAdapter.fps
+    property alias weNative: weAdapter.nativo
+
+    property var perWall: ({})
+
+    property bool _refreshing: false
+    property bool restoreWallpaperMode: false
+    property var itemBusters: ({})
+
+    signal nativeChanged(string dir)
+
+    list: wallpapers.entries
+    key: "relativePath"
+    useFuzzy: GlobalConfig.launcher.useFuzzy.wallpapers
+    extraOpts: useFuzzy ? ({}) : ({
+            forward: false
+        })
+
+    onWallpaperModeChanged: {
+        captureRollbackState();
+
+        const target = wallpaperMode === "animated" ? lastAnimated : lastStatic;
+
+        if (target !== "") {
+            actualCurrent = target;
+            if (showPreview) {
+                previewPath = target;
+                if (String(Colours.scheme).startsWith("dynamic")) {
+                    if (!getPreviewColoursProc.running) {
+                        getPreviewColoursProc.startFor(target);
+                    }
+                }
+            } else {
+                Quickshell.execDetached(["eclipse", "wallpaper", "-f", target, ...smartArg]);
             }
         }
     }
+
+    onEnableAnimationChanged: writeState("enable_animation.txt", enableAnimation ? "1" : "0")
+
+    onPreviewColourLockChanged: {
+        if (!previewColourLock && pendingPreviewClear) {
+            colorReleaseTimer.restart();
+        }
+    }
+    onWeVolumeChanged: weStore.writeAdapter()
+    onWeSilentChanged: weStore.writeAdapter()
+
+    Component.onCompleted: CUtils.mkdirp(Paths.state + "/wallpaper")
 
     function djb2_hash(s) {
         if (!s) return "0";
@@ -78,34 +147,6 @@ Searcher {
         return validVideoExtensions.includes(ext);
     }
 
-    readonly property var categories: ["Main", "Wallpaper Engine"]
-
-    readonly property var colorFolders: {
-        let cats = [];
-        for (let i = 0; i < root.list.length; i++) {
-            const cat = root.colorFolderFor(root.list[i]);
-            if (cat && !cats.includes(cat))
-                cats.push(cat);
-        }
-        return cats.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
-    }
-
-    readonly property string localDir: Quickshell.env("HOME") + "/.local/share/wallpaper-engine-gui/local"
-
-    readonly property var grouped: {
-        let grp = { "Main": [], "Wallpaper Engine": [] };
-        for (let i = 0; i < root.list.length; i++) {
-            const w = root.list[i];
-            if (w.parentDir.includes("steamapps/workshop/content/431960"))
-                grp["Wallpaper Engine"].push(w);
-            else if (w.parentDir === root.localDir && root.isVideo(w.path))
-                grp["Wallpaper Engine"].push(w);
-            else
-                grp["Main"].push(w);
-        }
-        return grp;
-    }
-
     function colorFolderFor(w: FileSystemEntry): string {
         const baseDir = Paths.wallsdir;
         const p = w.parentDir;
@@ -129,10 +170,6 @@ Searcher {
         return category;
     }
 
-    function setWallpaperMode(mode) {
-        wallpaperMode = mode;
-    }
-
     function captureRollbackState() {
         if (!isTrackingRollback) {
             rollbackPath = actualCurrent;
@@ -141,32 +178,10 @@ Searcher {
         }
     }
 
-    onWallpaperModeChanged: {
-        captureRollbackState();
-        
-        const target = wallpaperMode === "animated" ? lastAnimated : lastStatic;
-
-        if (target !== "") {
-            actualCurrent = target;
-            if (showPreview) {
-                previewPath = target;
-                if (String(Colours.scheme).startsWith("dynamic")) {
-                    if (!getPreviewColoursProc.running) {
-                        getPreviewColoursProc.startFor(target);
-                    }
-                }
-            } else {
-                Quickshell.execDetached(["eclipse", "wallpaper", "-f", target, ...smartArg]);
-            }
-        }
-    }
-
     function writeState(name: string, value: string): void {
         CUtils.mkdirp(`${Paths.state}/wallpaper`);
         CUtils.writeFile(`${Paths.state}/wallpaper/${name}`, value + "\n");
     }
-
-    onEnableAnimationChanged: writeState("enable_animation.txt", enableAnimation ? "1" : "0")
 
     function setRandom(): void {
         Quickshell.execDetached(["eclipse", "wallpaper", "-r", ...smartArg]);
@@ -232,7 +247,7 @@ Searcher {
 
     function stopPreview(): void {
         showPreview = false;
-        
+
         if (getPreviewColoursProc.running) {
             getPreviewColoursProc.running = false;
         }
@@ -241,7 +256,7 @@ Searcher {
             wallpaperMode = rollbackMode;
             actualCurrent = rollbackPath;
             isTrackingRollback = false;
-            
+
             Quickshell.execDetached(["eclipse", "wallpaper", "-f", rollbackPath, ...smartArg]);
         }
 
@@ -272,22 +287,44 @@ Searcher {
         return path;
     }
 
-    onPreviewColourLockChanged: {
-        if (!previewColourLock && pendingPreviewClear) {
-            colorReleaseTimer.restart();
+    function updateCombinedList() {
+        let arr = [];
+        for (let i = 0; i < wallpapers.entries.length; i++) {
+            arr.push(wallpapers.entries[i]);
+        }
+        for (let i = 0; i < weWallpapers.entries.length; i++) {
+            arr.push(weWallpapers.entries[i]);
+        }
+        for (let i = 0; i < localWallpapers.entries.length; i++) {
+            arr.push(localWallpapers.entries[i]);
+        }
+        root.list = arr;
+    }
+
+    function wallOpts(key: string): var {
+        return (key && root.perWall[key]) || ({});
+    }
+
+    function optimizedVideo(key: string): string {
+        const v = root.wallOpts(key).video;
+        return v && CUtils.fileExists(v) ? v : "";
+    }
+
+    Timer {
+        id: colorReleaseTimer
+        interval: 180
+        repeat: false
+        onTriggered: {
+            if (!previewColourLock && pendingPreviewClear) {
+                Colours.showPreview = false;
+                pendingPreviewClear = false;
+            }
         }
     }
 
-    list: wallpapers.entries
-    key: "relativePath"
-    useFuzzy: GlobalConfig.launcher.useFuzzy.wallpapers
-    extraOpts: useFuzzy ? ({}) : ({
-            forward: false
-        })
-
-    signal nativeChanged(string dir)
-
     IpcHandler {
+        target: "wallpaper"
+
         function get(): string {
             return root.actualCurrent;
         }
@@ -303,8 +340,6 @@ Searcher {
         function list(): string {
             return root.list.map(w => w.path).join("\n");
         }
-
-        target: "wallpaper"
     }
 
     FileView {
@@ -364,42 +399,6 @@ Searcher {
         }
     }
 
-    function updateCombinedList() {
-        let arr = [];
-        for (let i = 0; i < wallpapers.entries.length; i++) {
-            arr.push(wallpapers.entries[i]);
-        }
-        for (let i = 0; i < weWallpapers.entries.length; i++) {
-            arr.push(weWallpapers.entries[i]);
-        }
-        for (let i = 0; i < localWallpapers.entries.length; i++) {
-            arr.push(localWallpapers.entries[i]);
-        }
-        root.list = arr;
-    }
-
-    property alias weVolume: weAdapter.volume
-    property alias weSilent: weAdapter.silent
-    readonly property real weGain: Math.pow(weVolume, 3)
-    property alias weAutomute: weAdapter.automute
-    property alias weFps: weAdapter.fps
-    property alias weNative: weAdapter.nativo
-
-    property var perWall: ({})
-
-    function wallOpts(key: string): var {
-        return (key && root.perWall[key]) || ({});
-    }
-
-    function optimizedVideo(key: string): string {
-        const v = root.wallOpts(key).video;
-        return v && CUtils.fileExists(v) ? v : "";
-    }
-    onWeVolumeChanged: weStore.writeAdapter()
-    onWeSilentChanged: weStore.writeAdapter()
-    
-    Component.onCompleted: CUtils.mkdirp(Paths.state + "/wallpaper")
-
     FileView {
         path: `${Paths.state}/wallpaper/per-wallpaper.json`
         printErrors: false
@@ -410,7 +409,7 @@ Searcher {
                 const data = JSON.parse(text() || "{}");
                 root.perWall = (data && typeof data === "object") ? data : {};
             } catch (e) {
-                console.warn("Wallpapers: per-wallpaper.json inválido:", e);
+                console.warn("Wallpapers: invalid per-wallpaper.json:", e);
             }
         }
         onLoadFailed: root.perWall = {}
@@ -468,12 +467,6 @@ Searcher {
 
         command: ["eclipse", "wallpaper", "-p", currentProcessingPath.endsWith("project.json") ? root.getThumbnailPath(currentProcessingPath) : currentProcessingPath, ...root.smartArg]
 
-        function startFor(path) {
-            if (!path) return;
-            currentProcessingPath = path;
-            running = true;
-        }
-
         stdout: StdioCollector {
             onStreamFinished: {
                 if (!root.showPreview) return;
@@ -493,11 +486,13 @@ Searcher {
                 }
             }
         }
-    }
 
-    property bool _refreshing: false
-    property bool restoreWallpaperMode: false
-    property var itemBusters: ({})
+        function startFor(path) {
+            if (!path) return;
+            currentProcessingPath = path;
+            running = true;
+        }
+    }
 
     FileView {
         path: "/tmp/eclipse_thumb_ready.txt"
@@ -506,7 +501,7 @@ Searcher {
         onLoaded: {
             const raw = text().trim();
             if (!raw) return;
-            
+
             const lines = raw.split("\n");
             let busters = Object.assign({}, root.itemBusters);
             let changed = false;
@@ -527,16 +522,7 @@ Searcher {
         }
     }
 
-    function refreshAnimatedThumbs() {
-        if (_refreshing) return;
-        itemBusters = {};
-        _refreshing = true;
-        _extractThumbsProc.running = true;
-    }
-
     Process {
-        id: _extractThumbsProc
-
         command: ["eclipse", "wallpaper", "--extract-thumbs"]
         onExited: (exitCode, exitStatus) => {
             root._refreshing = false;

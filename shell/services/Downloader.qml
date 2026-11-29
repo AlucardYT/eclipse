@@ -197,6 +197,45 @@ Singleton {
             property string erro: ""
             readonly property bool ativo: status === "baixando" || status === "convertendo"
 
+            readonly property Process proc: Process {
+                stdout: SplitParser {
+                    onRead: l => job.linha(l)
+                }
+                stderr: SplitParser {
+                    onRead: l => job.linha(l)
+                }
+                onExited: code => {
+                    if (job.status === "cancelado")
+                        return;
+                    if (code === 0) {
+                        job.status = "pronto";
+                        job.openProgress = 1;
+                        notif.command = ["notify-send", "-a", Tr.tr("Downloader"), "-i", "folder-download",
+                            "-A", `abrir=${Tr.tr("Open")}`, "-A", `pasta=${Tr.tr("Open folder")}`,
+                            Tr.tr("Download complete"), job.playlist ? Tr.tr("%1 files in %2").arg(job.arquivos).arg(Paths.shortenHome(root.pasta)) : job.titulo];
+                    } else {
+                        job.status = "erro";
+                        if (!job.erro)
+                            job.erro = Tr.tr("yt-dlp exited with error %1").arg(code);
+                        notif.command = ["notify-send", "-a", Tr.tr("Downloader"), "-i", "dialog-error",
+                            Tr.tr("Download failed"), job.erro];
+                    }
+                    notif.running = true;
+                }
+            }
+
+            readonly property Process notif: Process {
+                stdout: StdioCollector {
+                    onStreamFinished: {
+                        const act = text.trim();
+                        if (act === "abrir")
+                            job.abrir();
+                        else if (act === "pasta")
+                            job.openFolder();
+                    }
+                }
+            }
+
             function begin(): void {
                 proc.command = root.comando(job);
                 proc.running = true;
@@ -241,45 +280,6 @@ Singleton {
                     arquivos++;
                 } else if (l.startsWith("ERROR:")) {
                     erro = l.slice(6).trim();
-                }
-            }
-
-            readonly property Process proc: Process {
-                stdout: SplitParser {
-                    onRead: l => job.linha(l)
-                }
-                stderr: SplitParser {
-                    onRead: l => job.linha(l)
-                }
-                onExited: code => {
-                    if (job.status === "cancelado")
-                        return;
-                    if (code === 0) {
-                        job.status = "pronto";
-                        job.openProgress = 1;
-                        notif.command = ["notify-send", "-a", Tr.tr("Downloader"), "-i", "folder-download",
-                            "-A", `abrir=${Tr.tr("Open")}`, "-A", `pasta=${Tr.tr("Open folder")}`,
-                            Tr.tr("Download complete"), job.playlist ? Tr.tr("%1 files in %2").arg(job.arquivos).arg(Paths.shortenHome(root.pasta)) : job.titulo];
-                    } else {
-                        job.status = "erro";
-                        if (!job.erro)
-                            job.erro = Tr.tr("yt-dlp exited with error %1").arg(code);
-                        notif.command = ["notify-send", "-a", Tr.tr("Downloader"), "-i", "dialog-error",
-                            Tr.tr("Download failed"), job.erro];
-                    }
-                    notif.running = true;
-                }
-            }
-
-            readonly property Process notif: Process {
-                stdout: StdioCollector {
-                    onStreamFinished: {
-                        const act = text.trim();
-                        if (act === "abrir")
-                            job.abrir();
-                        else if (act === "pasta")
-                            job.openFolder();
-                    }
                 }
             }
         }

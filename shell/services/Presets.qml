@@ -31,6 +31,11 @@ Singleton {
     property string atual: ""
     property int revision: 0
 
+    property var _queue: []
+    readonly property bool occupied: _queue.length > 0
+
+    Component.onCompleted: refresh()
+
     function refresh(): void {
         let ids = [];
         try {
@@ -47,7 +52,7 @@ Singleton {
                 p.previa = CUtils.fileExists(`${pasta}/${id}/previa.jpg`) ? `file://${pasta}/${id}/previa.jpg` : "";
                 out.push(p);
             } catch (e) {
-                console.warn("Presets: preset ilegível, ignorado:", id);
+                console.warn("Presets: skipped unreadable preset:", id);
             }
         }
         lista = out;
@@ -112,27 +117,11 @@ Singleton {
         CUtils.writeFile(`${dir}/preset.json`, JSON.stringify(meta, null, 2) + "\n");
     }
 
-    property var _queue: []
-    readonly property bool occupied: _queue.length > 0
-
     function _schedule(fn: var): void {
         GlobalConfig.save();
         TokenConfig.save();
         _queue = [..._queue, fn];
         espera.restart();
-    }
-
-    Timer {
-        id: espera
-
-        interval: 700
-        onTriggered: {
-            const fila = root._queue;
-            for (const fn of fila)
-                fn();
-            root._queue = [];
-            root.refresh();
-        }
     }
 
     function salvar(nome: string, region: string): string {
@@ -163,15 +152,6 @@ Singleton {
             return;
         previewProc.command = ["grim", "-g", region, "-s", "0.5", "-t", "jpeg", "-q", "85", `${pasta}/${id}/previa.jpg`];
         previewProc.running = true;
-    }
-
-    Process {
-        id: previewProc
-
-        onExited: {
-            root.revision++;
-            root.refresh();
-        }
     }
 
     function renomear(id: string, nome: string): void {
@@ -247,6 +227,28 @@ Singleton {
         }
     }
 
+    Timer {
+        id: espera
+
+        interval: 700
+        onTriggered: {
+            const fila = root._queue;
+            for (const fn of fila)
+                fn();
+            root._queue = [];
+            root.refresh();
+        }
+    }
+
+    Process {
+        id: previewProc
+
+        onExited: {
+            root.revision++;
+            root.refresh();
+        }
+    }
+
     Process {
         id: procWall
 
@@ -259,6 +261,4 @@ Singleton {
     Process {
         id: colorsProc
     }
-
-    Component.onCompleted: refresh()
 }

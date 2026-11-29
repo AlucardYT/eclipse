@@ -1,7 +1,6 @@
 pragma Singleton
 
 import QtQuick
-import QtCore
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Services.UPower
@@ -9,33 +8,10 @@ import Quickshell.Io
 import Eclipse
 import Eclipse.Config
 
-import qs.services
 import qs.utils
 
 Singleton {
     id: root
-
-    FileView {
-        id: pauserStore
-
-        path: `${Paths.state}/wallpaper/pauser.json`
-        printErrors: false
-        watchChanges: true
-        onFileChanged: reload()
-
-        JsonAdapter {
-            id: pauserAdapter
-
-            property bool manualPause: false
-            property bool pauseOnBattery: false
-            property bool pauseOnWindowOverlap: true
-            property string hwDecoder: "auto"
-        }
-    }
-
-    Process {
-        id: restartShellProc
-    }
 
     property alias manualPause: pauserAdapter.manualPause
     property alias pauseOnBattery: pauserAdapter.pauseOnBattery
@@ -45,7 +21,27 @@ Singleton {
     property string pauseReason: "None"
 
     readonly property bool cfgVideoPaused: GlobalConfig.background.videoWallpaperPaused
-    readonly property bool cfgTransparency: GlobalConfig.utilities.toasts.transparency
+
+    onManualPauseChanged: {
+        pauserStore.writeAdapter();
+        recalculate();
+    }
+
+    onPauseOnBatteryChanged: {
+        pauserStore.writeAdapter();
+        recalculate();
+    }
+
+    onPauseOnWindowOverlapChanged: {
+        pauserStore.writeAdapter();
+        recalculate();
+    }
+
+    Component.onCompleted: {
+        CUtils.mkdirp(Paths.state + "/wallpaper");
+        CUtils.mkdirp(Paths.cache);
+        recalculate();
+    }
 
     function persist(): void {
         pauserStore.writeAdapter();
@@ -107,6 +103,28 @@ Singleton {
         root.pauseReason = reason;
     }
 
+    FileView {
+        id: pauserStore
+
+        path: `${Paths.state}/wallpaper/pauser.json`
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+
+        JsonAdapter {
+            id: pauserAdapter
+
+            property bool manualPause: false
+            property bool pauseOnBattery: false
+            property bool pauseOnWindowOverlap: true
+            property string hwDecoder: "auto"
+        }
+    }
+
+    Process {
+        id: restartShellProc
+    }
+
     Connections {
         target: Hyprland
         function onFocusedWorkspaceChanged() {
@@ -137,11 +155,12 @@ Singleton {
     }
 
     Timer {
-        id: startupTimer
+        property int attempts: 0
+
         interval: 1000
         repeat: true
         running: true
-        property int attempts: 0
+
         onTriggered: {
             root.recalculate();
             attempts++;
@@ -149,26 +168,5 @@ Singleton {
                 running = false;
             }
         }
-    }
-
-    onManualPauseChanged: {
-        pauserStore.writeAdapter();
-        recalculate();
-    }
-
-    onPauseOnBatteryChanged: {
-        pauserStore.writeAdapter();
-        recalculate();
-    }
-
-    onPauseOnWindowOverlapChanged: {
-        pauserStore.writeAdapter();
-        recalculate();
-    }
-
-    Component.onCompleted: {
-        CUtils.mkdirp(Paths.state + "/wallpaper");
-        CUtils.mkdirp(Paths.cache);
-        recalculate();
     }
 }

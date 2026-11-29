@@ -5,7 +5,6 @@ import Quickshell
 import Quickshell.Io
 import Eclipse
 import Eclipse.Config
-import Eclipse.I18n
 import qs.i18n
 
 Singleton {
@@ -64,15 +63,70 @@ Singleton {
         };
     }
 
-    readonly property string providerName: active.name
-    readonly property string interfaceName: active.interface
-    readonly property var currentConfig: active
-
     readonly property var adapters: [wireguardAdapter, warpAdapter, netbirdAdapter, tailscaleAdapter]
 
     readonly property var providers: GlobalConfig.utilities.vpn.provider.values
 
     readonly property list<string> optionalKeys: ["displayName", "interface", "connectCmd", "disconnectCmd"]
+
+    onConnectedChanged: {
+        if (connected) {
+            if (connectedSince === 0)
+                connectedSince = Date.now();
+        } else {
+            connectedSince = 0;
+            bytesIn = "";
+            bytesOut = "";
+            serverLocation = "";
+            pingMs = -1;
+        }
+
+        if (pendingSwitchProvider.length === 0 && GlobalConfig.utilities.vpn.enabled !== connected)
+            GlobalConfig.utilities.vpn.enabled = connected;
+
+        if (!connected && pendingSwitchProvider.length > 0) {
+            const id = pendingSwitchProvider;
+            pendingSwitchProvider = "";
+            Qt.callLater(() => {
+                applySelectedProvider(id);
+                root.connect();
+            });
+        }
+    }
+
+    onStatusChanged: {
+        if (status.state === "needs-auth" && active.registerCmd)
+            registerProc.exec(active.registerCmd);
+    }
+
+    onProvidersChanged: root.ensureSelection()
+
+    onSelectedProviderChanged: {
+        status = {
+            connected: false,
+            state: "disconnected",
+            reason: "",
+            authUrl: "",
+            server: ""
+        };
+        root.connected = false;
+        root.connectPending = false;
+        root.disconnectPending = false;
+        root.serverLocation = "";
+        root.bytesIn = "";
+        root.bytesOut = "";
+        root.pingMs = -1;
+        statusCheckTimer.start();
+    }
+
+    Component.onCompleted: {
+        root.ensureProviderIds();
+        root.ensureSelection();
+        if (root.selectedProvider.length > 0) {
+            root.autoConnectPending = GlobalConfig.utilities.vpn.enabled;
+            statusCheckTimer.start();
+        }
+    }
 
     function generateId(): string {
         return `vpn-${Date.now().toString(36)}-${Math.floor(Math.random() * 0x1000000).toString(36)}`;
@@ -417,65 +471,6 @@ Singleton {
                 provider.id = root.generateId();
     }
 
-    onConnectedChanged: {
-        if (connected) {
-            if (connectedSince === 0)
-                connectedSince = Date.now();
-        } else {
-            connectedSince = 0;
-            bytesIn = "";
-            bytesOut = "";
-            serverLocation = "";
-            pingMs = -1;
-        }
-
-        if (pendingSwitchProvider.length === 0 && GlobalConfig.utilities.vpn.enabled !== connected)
-            GlobalConfig.utilities.vpn.enabled = connected;
-
-        if (!connected && pendingSwitchProvider.length > 0) {
-            const id = pendingSwitchProvider;
-            pendingSwitchProvider = "";
-            Qt.callLater(() => {
-                applySelectedProvider(id);
-                root.connect();
-            });
-        }
-    }
-
-    onStatusChanged: {
-        if (status.state === "needs-auth" && active.registerCmd)
-            registerProc.exec(active.registerCmd);
-    }
-
-    onProvidersChanged: root.ensureSelection()
-
-    onSelectedProviderChanged: {
-        status = {
-            connected: false,
-            state: "disconnected",
-            reason: "",
-            authUrl: "",
-            server: ""
-        };
-        root.connected = false;
-        root.connectPending = false;
-        root.disconnectPending = false;
-        root.serverLocation = "";
-        root.bytesIn = "";
-        root.bytesOut = "";
-        root.pingMs = -1;
-        statusCheckTimer.start();
-    }
-
-    Component.onCompleted: {
-        root.ensureProviderIds();
-        root.ensureSelection();
-        if (root.selectedProvider.length > 0) {
-            root.autoConnectPending = GlobalConfig.utilities.vpn.enabled;
-            statusCheckTimer.start();
-        }
-    }
-
     Adapter {
         id: wireguardAdapter
 
@@ -530,8 +525,6 @@ Singleton {
     }
 
     Process {
-        id: nmMonitor
-
         running: root.selectedProvider.length > 0
         command: ["nmcli", "monitor"]
         stdout: SplitParser {
@@ -577,34 +570,6 @@ Singleton {
     Process {
         id: connectProc
 
-        onRunningChanged: {
-            if (running) {
-                root.connectExited = false;
-                return;
-            }
-
-            if (!root.connectExited) {
-                console.warn(lc, `Failed to start connect command '${command.join(" ")}'`);
-                root.reportConnectFailure(Tr.tr("Could not start %1. Is it installed?").arg(root.active.displayName));
-            }
-        }
-
-        onExited: exitCode => { // qmllint disable signal-handler-parameters
-            root.connectExited = true;
-
-            Qt.callLater(() => {
-                if (root.status.state === "needs-auth")
-                    return;
-
-                if (exitCode !== 0) {
-                    console.warn(lc, `Connect command '${command.join(" ")}' failed with exit code`, exitCode);
-                    root.reportConnectFailure(Tr.tr("Could not connect to %1").arg(root.active.displayName));
-                    return;
-                }
-
-                statusCheckTimer.start();
-            });
-        }
         stdout: SplitParser {
             onRead: data => {
                 const authUrl = root.extractAuthUrl(data);
@@ -639,10 +604,48 @@ Singleton {
                 }
             }
         }
+
+        onRunningChanged: {
+            if (running) {
+                root.connectExited = false;
+                return;
+            }
+
+            if (!root.connectExited) {
+                console.warn(lc, `Failed to start connect command '${command.join(" ")}'`);
+                root.reportConnectFailure(Tr.tr("Could not start %1. Is it installed?").arg(root.active.displayName));
+            }
+        }
+
+        onExited: exitCode => { // qmllint disable signal-handler-parameters
+            root.connectExited = true;
+
+            Qt.callLater(() => {
+                if (root.status.state === "needs-auth")
+                    return;
+
+                if (exitCode !== 0) {
+                    console.warn(lc, `Connect command '${command.join(" ")}' failed with exit code`, exitCode);
+                    root.reportConnectFailure(Tr.tr("Could not connect to %1").arg(root.active.displayName));
+                    return;
+                }
+
+                statusCheckTimer.start();
+            });
+        }
     }
 
     Process {
         id: disconnectProc
+
+        stderr: StdioCollector {
+            onStreamFinished: {
+                const error = text.trim();
+                if (error && !error.includes("[#]")) {
+                    console.warn(lc, "Disconnection error:", error);
+                }
+            }
+        }
 
         onRunningChanged: {
             if (running) {
@@ -659,14 +662,6 @@ Singleton {
         onExited: { // qmllint disable signal-handler-parameters
             root.disconnectExited = true;
             statusCheckTimer.start();
-        }
-        stderr: StdioCollector {
-            onStreamFinished: {
-                const error = text.trim();
-                if (error && !error.includes("[#]")) {
-                    console.warn(lc, "Disconnection error:", error);
-                }
-            }
         }
     }
 

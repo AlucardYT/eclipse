@@ -3,7 +3,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Services.Pipewire
 import qs.services
 
 Singleton {
@@ -51,6 +50,14 @@ Singleton {
     property bool resting: false
     property int failures: 0
 
+    onTargetKeyChanged: restart()
+    onActiveChanged: {
+        if (!active)
+            target = 0;
+        resting = false;
+        restart();
+    }
+
     function beat(): void {
         kick = 1;
         const a = Math.random() * Math.PI * 2;
@@ -65,14 +72,6 @@ Singleton {
         restartTimer.interval = 200;
         if (active)
             restartTimer.restart();
-    }
-
-    onTargetKeyChanged: restart()
-    onActiveChanged: {
-        if (!active)
-            target = 0;
-        resting = false;
-        restart();
     }
 
     Timer {
@@ -93,16 +92,6 @@ Singleton {
         id: proc
 
         command: ["python3", Quickshell.shellDir + "/assets/scripts/wallbeat.py", ...root.targets]
-        onStarted: aliveTimer.restart()
-        onExited: {
-            aliveTimer.stop();
-            root.target = 0;
-            if (!root.active || restartTimer.running || root.failures >= 5)
-                return;
-            root.failures++;
-            restartTimer.interval = Math.min(30000, 1000 * Math.pow(2, root.failures));
-            restartTimer.restart();
-        }
         stdout: SplitParser {
             onRead: data => {
                 const parts = data.split(" ");
@@ -112,6 +101,17 @@ Singleton {
                 if (root.target > 0.002 || parts[1] === "1")
                     root.resting = false;
             }
+        }
+
+        onStarted: aliveTimer.restart()
+        onExited: {
+            aliveTimer.stop();
+            root.target = 0;
+            if (!root.active || restartTimer.running || root.failures >= 5)
+                return;
+            root.failures++;
+            restartTimer.interval = Math.min(30000, 1000 * Math.pow(2, root.failures));
+            restartTimer.restart();
         }
     }
 

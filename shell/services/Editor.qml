@@ -18,7 +18,6 @@ Singleton {
     property string secao: "estilo"
     property string camada: "mesa"
     readonly property bool noBloqueio: camada === "bloqueio" && shown
-    onCamadaChanged: Widgets.selecionar([], "")
     property real openProgress: ativo ? 1 : 0
     readonly property bool shown: ativo || openProgress > 0.001
 
@@ -29,32 +28,13 @@ Singleton {
 
     property bool panelWide: false
     property real panelWidth: panelWide ? 600 : 400
-
-    Behavior on panelWidth {
-        NumberAnimation {
-            duration: Math.round(420 * Sunrice.motion.spatialScale)
-            easing: Tokens.anim.emphasizedDecel
-        }
-    }
     readonly property int topStrip: 104
     readonly property int bottomStrip: 64
     readonly property int margin: 24
     readonly property real radiusValue: Tokens.rounding.extraLarge * 1.4
     readonly property color bgColor: Colours.palette.m3surfaceContainerLow
 
-    Behavior on openness {
-        NumberAnimation {
-            duration: Math.round(380 * Sunrice.motion.spatialScale)
-            easing: Tokens.anim.emphasizedDecel
-        }
-    }
-
-    Behavior on openProgress {
-        NumberAnimation {
-            duration: Math.round((root.ativo ? 520 : 260) * Sunrice.motion.spatialScale)
-            easing: root.ativo ? Tokens.anim.emphasizedDecel : Tokens.anim.emphasizedAccel
-        }
-    }
+    onCamadaChanged: Widgets.selecionar([], "")
 
     function abrir(secao: string, monitor: string): void {
         if (secao && sections.includes(secao))
@@ -123,7 +103,7 @@ Singleton {
 
     function barZone(tela: string): int {
         const cfg = GlobalConfig.forScreen(tela);
-        return Visibilities.bars.get(tela)?.exclusiveZone ?? (Tokens.sizes.bar.innerWidth + cfg.border.thickness);
+        return Visibilities.barFor(tela)?.exclusiveZone ?? (Tokens.sizes.bar.innerWidth + cfg.border.thickness);
     }
 
     function geometry(tela: string, w: real, h: real): var {
@@ -152,6 +132,27 @@ Singleton {
     function toCard(tela: string, w: real, h: real, px: real, py: real): point {
         const g = geometry(tela, w, h);
         return Qt.point((px - g.x) / (w * g.s), (py - g.y) / (h * g.s));
+    }
+
+    Behavior on panelWidth {
+        NumberAnimation {
+            duration: Math.round(420 * Sunrice.motion.spatialScale)
+            easing: Tokens.anim.emphasizedDecel
+        }
+    }
+
+    Behavior on openness {
+        NumberAnimation {
+            duration: Math.round(380 * Sunrice.motion.spatialScale)
+            easing: Tokens.anim.emphasizedDecel
+        }
+    }
+
+    Behavior on openProgress {
+        NumberAnimation {
+            duration: Math.round((root.ativo ? 520 : 260) * Sunrice.motion.spatialScale)
+            easing: root.ativo ? Tokens.anim.emphasizedDecel : Tokens.anim.emphasizedAccel
+        }
     }
 
     IpcHandler {

@@ -7,7 +7,6 @@ import Quickshell.Io
 import Quickshell.Services.Pipewire
 import Eclipse
 import Eclipse.Config
-import Eclipse.I18n
 import Eclipse.Services
 import qs.i18n
 
@@ -32,6 +31,43 @@ Singleton {
 
     readonly property alias cava: cava
     readonly property alias beatTracker: beatTracker
+
+    readonly property string soundsScript: `${Quickshell.shellDir}/assets/scripts/sons.py`
+    readonly property string soundTheme: ShellExtras.soundTheme
+    property var themeSounds: ({})
+
+    onSoundThemeChanged: reloadSoundTheme()
+
+    onSinkChanged: {
+        if (!sink?.ready)
+            return;
+
+        const newSinkName = sink.description || sink.name || Tr.trCtx("Unknown device", "unknown audio device");
+
+        if (previousSinkName && previousSinkName !== newSinkName && GlobalConfig.utilities.toasts.audioOutputChanged)
+            Toaster.toast(Tr.tr("Audio output changed"), Tr.tr("Now using: %1").arg(newSinkName), "volume_up");
+
+        previousSinkName = newSinkName;
+    }
+
+    onSourceChanged: {
+        if (!source?.ready)
+            return;
+
+        const newSourceName = source.description || source.name || Tr.trCtx("Unknown device", "unknown audio device");
+
+        if (previousSourceName && previousSourceName !== newSourceName && GlobalConfig.utilities.toasts.audioInputChanged)
+            Toaster.toast(Tr.tr("Audio input changed"), Tr.tr("Now using: %1").arg(newSourceName), "mic");
+
+        previousSourceName = newSourceName;
+    }
+
+    Component.onCompleted: {
+        refreshNodes();
+        reloadSoundTheme();
+        previousSinkName = sink?.description || sink?.name || Tr.trCtx("Unknown device", "unknown audio device");
+        previousSourceName = source?.description || source?.name || Tr.trCtx("Unknown device", "unknown audio device");
+    }
 
     function setVolume(newVolume: real): void {
         if (sink?.ready && sink?.audio) {
@@ -114,21 +150,11 @@ Singleton {
         return stream?.audio?.volume ?? 0;
     }
 
-    function getStreamMuted(stream: PwNode): bool {
-        return !!stream?.audio?.muted;
-    }
-
     function getStreamName(stream: PwNode): string {
         if (!stream)
             return Tr.trCtx("Unknown", "unknown audio stream");
         return stream.properties["application.name"] || stream.description || stream.name || Tr.trCtx("Unknown application", "unknown application audio stream");
     }
-
-    readonly property string soundsScript: `${Quickshell.shellDir}/assets/scripts/sons.py`
-    readonly property string soundTheme: ShellExtras.soundTheme
-    property var themeSounds: ({})
-
-    onSoundThemeChanged: reloadSoundTheme()
 
     function reloadSoundTheme(): void {
         if (!soundTheme) {
@@ -174,10 +200,6 @@ Singleton {
         playSound(sfxCameraClick, GlobalConfig.audio.sounds.cameraClick, "screen-capture");
     }
 
-    function playChargingStarted(): void {
-        playSound(sfxChargingStarted, GlobalConfig.audio.sounds.chargingStarted, "power-plug");
-    }
-
     function playEffectTick(): void {
         playSound(sfxEffectTick, GlobalConfig.audio.sounds.effectTick, "audio-volume-change");
     }
@@ -198,10 +220,6 @@ Singleton {
     function playBootUnlock(): void {
         if (ShellExtras.introSound)
             sfxBootUnlock.play();
-    }
-
-    function playLowBattery(): void {
-        playSound(sfxLowBattery, GlobalConfig.audio.sounds.lowBattery, "battery-low");
     }
 
     function playVideoRecord(): void {
@@ -233,43 +251,12 @@ Singleton {
         root.streams = newStreams;
     }
 
-    onSinkChanged: {
-        if (!sink?.ready)
-            return;
-
-        const newSinkName = sink.description || sink.name || Tr.trCtx("Unknown device", "unknown audio device");
-
-        if (previousSinkName && previousSinkName !== newSinkName && GlobalConfig.utilities.toasts.audioOutputChanged)
-            Toaster.toast(Tr.tr("Audio output changed"), Tr.tr("Now using: %1").arg(newSinkName), "volume_up");
-
-        previousSinkName = newSinkName;
-    }
-
-    onSourceChanged: {
-        if (!source?.ready)
-            return;
-
-        const newSourceName = source.description || source.name || Tr.trCtx("Unknown device", "unknown audio device");
-
-        if (previousSourceName && previousSourceName !== newSourceName && GlobalConfig.utilities.toasts.audioInputChanged)
-            Toaster.toast(Tr.tr("Audio input changed"), Tr.tr("Now using: %1").arg(newSourceName), "mic");
-
-        previousSourceName = newSourceName;
-    }
-
-    Component.onCompleted: {
-        refreshNodes();
-        reloadSoundTheme();
-        previousSinkName = sink?.description || sink?.name || Tr.trCtx("Unknown device", "unknown audio device");
-        previousSourceName = source?.description || source?.name || Tr.trCtx("Unknown device", "unknown audio device");
-    }
-
     Connections {
+        target: Pipewire.nodes
+
         function onValuesChanged(): void {
             root.refreshNodes();
         }
-
-        target: Pipewire.nodes
     }
 
     PwObjectTracker {
@@ -301,6 +288,8 @@ Singleton {
     }
 
     IpcHandler {
+        target: "audio"
+
         function cycleOutput(): void {
             root.cycleNextAudioOutput();
         }
@@ -312,8 +301,6 @@ Singleton {
         function preview(event: string): void {
             root.previewSound(event);
         }
-
-        target: "audio"
     }
 
     SoundEffect {
@@ -324,8 +311,6 @@ Singleton {
     }
 
     SoundEffect {
-        id: sfxChargingStarted
-
         source: Qt.resolvedUrl("../assets/sounds/ChargingStarted.wav")
         volume: GlobalConfig.audio.sounds.sfxVolume
     }
@@ -366,8 +351,6 @@ Singleton {
     }
 
     SoundEffect {
-        id: sfxLowBattery
-
         source: Qt.resolvedUrl("../assets/sounds/LowBattery.wav")
         volume: GlobalConfig.audio.sounds.sfxVolume
     }

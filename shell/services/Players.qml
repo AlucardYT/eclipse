@@ -6,7 +6,6 @@ import Quickshell.Io
 import Quickshell.Services.Mpris
 import Eclipse
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components.misc
 import qs.i18n
 
@@ -21,14 +20,16 @@ Singleton {
 
     property string lastNowPlayingKey: ""
 
+    property var knownLengths: ({})
+
+    onActiveChanged: lastNowPlayingKey = ""
+
     function getIdentity(player: MprisPlayer): string {
         if (!player)
             return "";
         const alias = GlobalConfig.services.playerAliases.values.find(a => a.from === player.identity);
         return alias?.to ?? player.identity;
     }
-
-    property var knownLengths: ({})
 
     function trackKey(player: MprisPlayer): string {
         return `${player.identity}|${player.metadata["xesam:url"] ?? ""}|${player.trackTitle}`;
@@ -51,22 +52,6 @@ Singleton {
         if (player.lengthSupported && player.length > 0 && player.length <= 2147483647)
             return player.length;
         return knownLengths[trackKey(player)] ?? -1;
-    }
-
-    Variants {
-        model: root.list
-
-        Connections {
-            required property MprisPlayer modelData
-
-            target: modelData
-            function onLengthSupportedChanged(): void {
-                root.rememberLength(modelData);
-            }
-            function onLengthChanged(): void {
-                root.rememberLength(modelData);
-            }
-        }
     }
 
     function supportsAppVolume(player: MprisPlayer): bool {
@@ -111,9 +96,25 @@ Singleton {
         Toaster.toast(Tr.tr("Now playing"), Tr.trCtx("%1 - %2", "track artist and title").arg(artist).arg(title), "music_note");
     }
 
-    onActiveChanged: lastNowPlayingKey = ""
+    Variants {
+        model: root.list
+
+        Connections {
+            required property MprisPlayer modelData
+
+            target: modelData
+            function onLengthSupportedChanged(): void {
+                root.rememberLength(modelData);
+            }
+            function onLengthChanged(): void {
+                root.rememberLength(modelData);
+            }
+        }
+    }
 
     Connections {
+        target: root.active
+
         function onPostTrackChanged(): void {
             root.maybeToastNowPlaying();
         }
@@ -125,8 +126,6 @@ Singleton {
         function onTrackArtistChanged(): void {
             root.maybeToastNowPlaying();
         }
-
-        target: root.active
     }
 
     PersistentProperties {
@@ -182,6 +181,8 @@ Singleton {
     }
 
     IpcHandler {
+        target: "mpris"
+
         function getActive(prop: string): string {
             const active = root.active;
             return active ? active[prop] ?? "Invalid property" : "No active player";
@@ -224,7 +225,5 @@ Singleton {
         function stop(): void {
             root.active?.stop();
         }
-
-        target: "mpris"
     }
 }

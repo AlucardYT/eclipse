@@ -25,8 +25,6 @@ Singleton {
         readonly property real focus: 0.1
         readonly property real pressed: 0.1
         readonly property real dragged: 0.16
-        readonly property real disabledContainer: 0.12
-        readonly property real disabledContent: 0.38
     }
 
     readonly property QtObject rim: QtObject {
