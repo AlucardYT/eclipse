@@ -33,10 +33,6 @@ StyledRect {
             dock: {
                 icone: "dock_to_bottom",
                 nome: Tr.tr("Dock")
-            },
-            bloqueio: {
-                icone: "lock",
-                nome: Tr.tr("Bloqueio")
             }
         })
 

@@ -10,7 +10,6 @@ import qs.services
 import qs.i18n
 // módulos usados só pelos widgets carregados sob demanda: importados aqui para o Quickshell
 // montá-los na partida (ele só monta o que algum arquivo carregado de cara importa)
-import qs.modules.lock as Lock
 import qs.modules.widgets.ii as Pre0
 import qs.modules.widgets.tipos.clock.dateIndicator as Pre1
 import qs.modules.widgets.tipos.clock.minuteMarks as Pre2
@@ -231,16 +230,6 @@ Variants {
                 height: 110
             }
 
-            // prévia da tela de bloqueio (camada Bloqueio do editor), por baixo dos widgets
-            Loader {
-                anchors.fill: parent
-                active: janela.bloqueio
-                opacity: janela.bloqueio ? 1 : 0
-                sourceComponent: Lock.PreviaBloqueio {
-                    tela: janela.modelData
-                }
-            }
-
             // grade sutil no modo de edição
             Item {
                 id: mesa
@@ -313,6 +302,66 @@ Variants {
                     color: Qt.alpha(Colours.palette.m3primary, 0.14)
                     border.width: 2 / Math.max(0.2, cartao.g.s)
                     border.color: Colours.palette.m3primary
+                }
+
+                // réguas: a borda em comum com o vizinho em que o widget vai encostar/alinhar
+                Repeater {
+                    model: janela.editando ? Widgets.reguas : []
+
+                    Item {
+                        id: regua
+
+                        required property var modelData
+                        readonly property bool vertical: modelData.x1 === modelData.x2
+                        readonly property real esp: 2 / Math.max(0.2, cartao.g.s)
+                        readonly property real ponta: 10 / Math.max(0.2, cartao.g.s)
+
+                        x: vertical ? modelData.x1 - esp / 2 : modelData.x1
+                        y: vertical ? modelData.y1 : modelData.y1 - esp / 2
+                        width: vertical ? esp : modelData.x2 - modelData.x1
+                        height: vertical ? modelData.y2 - modelData.y1 : esp
+                        z: 21
+
+                        Rectangle {
+                            anchors.fill: parent
+                            color: Colours.palette.m3tertiary
+                        }
+
+                        // pontas da régua
+                        Repeater {
+                            model: 2
+
+                            Rectangle {
+                                required property int index
+
+                                color: Colours.palette.m3tertiary
+                                width: regua.vertical ? regua.ponta : regua.esp
+                                height: regua.vertical ? regua.esp : regua.ponta
+                                x: regua.vertical ? (regua.esp - width) / 2 : (index ? regua.width - width : 0)
+                                y: regua.vertical ? (index ? regua.height - height : 0) : (regua.esp - height) / 2
+                            }
+                        }
+
+                        // o espaço entre os dois, quando encostam
+                        StyledRect {
+                            visible: regua.modelData.folga > 0
+                            anchors.centerIn: parent
+                            scale: 1 / Math.max(0.2, cartao.g.s)
+                            implicitWidth: medida.implicitWidth + 12
+                            implicitHeight: 20
+                            radius: 10
+                            color: Colours.palette.m3tertiary
+
+                            StyledText {
+                                id: medida
+
+                                anchors.centerIn: parent
+                                text: `${Math.round(regua.modelData.folga)} px`
+                                color: Colours.palette.m3onTertiary
+                                font.pointSize: 9
+                            }
+                        }
+                    }
                 }
 
                 // guias de alinhamento (meio da tela) enquanto arrasta

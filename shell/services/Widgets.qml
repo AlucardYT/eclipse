@@ -126,6 +126,9 @@ Singleton {
     // guias de alinhamento enquanto arrasta (frações da tela; -1 = sem guia)
     property real guiaX: -1
     property real guiaY: -1
+    // réguas entre o widget arrastado e o vizinho em que ele vai encostar ou alinhar
+    // (px da tela): [{ x1, y1, x2, y2, folga }] — folga > 0 mostra a medida do espaço
+    property var reguas: []
 
     // desfazer/refazer das mudanças no editor (cópias da lista de instâncias)
     property var _antes: []
@@ -208,6 +211,7 @@ Singleton {
         selecao = [];
         guiaX = -1;
         guiaY = -1;
+        reguas = [];
         editando = false;
         catalogoAberto = false;
         monitorEditando = "";
@@ -249,7 +253,10 @@ Singleton {
     // tamanho natural de cada widget e da tela dele (Moldura.registrarTamanho), para escalar pelo centro
     property var tamanhos: ({})
 
-    function escalar(id: string, escala: real): void {
+    // pivoX/pivoY: o ponto do widget que fica parado (0,5 = centro; 0 = esquerda/topo; 1 = direita/base)
+    function escalar(id: string, escala: real, pivoX: real, pivoY: real): void {
+        const px = pivoX === undefined || isNaN(pivoX) ? 0.5 : pivoX;
+        const py = pivoY === undefined || isNaN(pivoY) ? 0.5 : pivoY;
         const i = instancias.find(i => i.id === id);
         if (!i)
             return;
@@ -260,8 +267,8 @@ Singleton {
         };
         if (t && t.tw > 0 && t.th > 0) {
             const d = nova - (i.escala ?? 1);
-            campos.x = Math.max(0, Math.min(0.98, i.x - t.w * d / 2 / t.tw));
-            campos.y = Math.max(0, Math.min(0.98, i.y - t.h * d / 2 / t.th));
+            campos.x = Math.max(0, Math.min(0.98, i.x - t.w * d * px / t.tw));
+            campos.y = Math.max(0, Math.min(0.98, i.y - t.h * d * py / t.th));
         }
         _guardar(`escalar:${id}`);
         _mudar(id, campos);
@@ -396,7 +403,7 @@ Singleton {
     }
 
     function tamanhoOriginal(id: string): void {
-        escalar(id, 1);
+        escalar(id, 1, 0.5, 0.5);
     }
 
     // aparência de um widget (opcoes.aparencia): opacidade, fundo desfocado, cor, sombra
@@ -471,7 +478,7 @@ Singleton {
 
         // tamanho (0.4 a 3), pelo centro
         function escalar(id: string, escala: real): void {
-            root.escalar(id, escala);
+            root.escalar(id, escala, 0.5, 0.5);
         }
 
         function selecionar(id: string): void {

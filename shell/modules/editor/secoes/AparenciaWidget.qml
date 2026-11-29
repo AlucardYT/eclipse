@@ -284,10 +284,10 @@ StyledFlickable {
             onMoved: v => {
                 const e = Math.round((0.4 + v * 2.6) * 20) / 20;
                 if (root.ids.length === 1)
-                    return Widgets.escalar(root.id_, e);
+                    return Widgets.escalar(root.id_, e, 0.5, 0.5);
                 Widgets._guardar("escalar:" + root.ids.join(","));
                 Widgets._lote = true;
-                root.ids.forEach(i => Widgets.escalar(i, e));
+                root.ids.forEach(i => Widgets.escalar(i, e, 0.5, 0.5));
                 Widgets._lote = false;
             }
         }

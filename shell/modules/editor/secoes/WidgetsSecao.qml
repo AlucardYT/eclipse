@@ -32,7 +32,6 @@ ColumnLayout {
             Date: Tr.tr("Calendário"),
             Weather: Tr.tr("Clima"),
             Media: Tr.tr("Mídia"),
-            Lock: Tr.tr("Bloqueio"),
             System: Tr.tr("Botões rápidos"),
             Resources: Tr.tr("Recursos"),
             Utility: Tr.tr("Utilidades"),
@@ -45,7 +44,6 @@ ColumnLayout {
             Date: "calendar_month",
             Weather: "partly_cloudy_day",
             Media: "music_note",
-            Lock: "lock",
             System: "toggle_on",
             Resources: "memory",
             Utility: "construction",
@@ -81,85 +79,6 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         visible: root.comSelecao
-    }
-
-    // onde os widgets entram: área de trabalho ou tela de bloqueio
-    StyledRect {
-        id: seletorCamada
-
-        Layout.fillWidth: true
-        visible: !root.comSelecao
-        implicitHeight: 44
-        radius: Tokens.rounding.full
-        color: Colours.palette.m3surfaceContainerHigh
-
-        StyledRect {
-            width: (seletorCamada.width - 8) / 2
-            height: seletorCamada.height - 8
-            y: 4
-            x: Editor.camada === "bloqueio" ? seletorCamada.width / 2 : 4
-            radius: Tokens.rounding.full
-            color: Colours.palette.m3secondaryContainer
-
-            Behavior on x {
-                Anim {
-                    type: Anim.DefaultSpatial
-                }
-            }
-        }
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.margins: 4
-            spacing: 0
-
-            Repeater {
-                model: [
-                    {
-                        id: "mesa",
-                        icone: "desktop_windows",
-                        nome: Tr.tr("Área de trabalho")
-                    },
-                    {
-                        id: "bloqueio",
-                        icone: "lock",
-                        nome: Tr.tr("Bloqueio")
-                    }
-                ]
-
-                Item {
-                    id: opCamada
-
-                    required property var modelData
-                    readonly property bool marcada: Editor.camada === modelData.id
-
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-
-                    StateLayer {
-                        radius: Tokens.rounding.full
-                        onClicked: Editor.camada = opCamada.modelData.id
-                    }
-
-                    RowLayout {
-                        anchors.centerIn: parent
-                        spacing: Tokens.spacing.small
-
-                        MaterialIcon {
-                            text: opCamada.modelData.icone
-                            fill: opCamada.marcada ? 1 : 0
-                            color: opCamada.marcada ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
-                        }
-
-                        StyledText {
-                            text: opCamada.modelData.nome
-                            color: opCamada.marcada ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
-                            font: Tokens.font.label.large
-                        }
-                    }
-                }
-            }
-        }
     }
 
     // grade: liga/desliga e, ligada, o tamanho da célula (colunas) e o espaço do ímã
@@ -256,7 +175,7 @@ ColumnLayout {
 
         Repeater {
             // na camada Bloqueio a categoria do bloqueio vem primeiro
-            model: Editor.camada === "bloqueio" ? ["", "Lock", ...Widgets.categorias.filter(c => c !== "Lock")] : ["", ...Widgets.categorias]
+            model: ["", ...Widgets.categorias]
 
             StyledRect {
                 id: chip

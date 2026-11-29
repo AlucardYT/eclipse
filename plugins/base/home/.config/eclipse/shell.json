@@ -310,7 +310,6 @@
     },
     "services": {
         "arpcAppName": "Caelestia Shell",
-        "arpcCaelestiaInfo": true,
         "arpcDetails": "ss",
         "arpcEnabled": true,
         "arpcLargeImage": "s",

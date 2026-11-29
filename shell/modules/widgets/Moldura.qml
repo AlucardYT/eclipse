@@ -74,8 +74,11 @@ Item {
     property bool arrastandoTamanho: false
     property real escalaAoVivo: 1
     // redimensionar ancora no centro: enquanto puxa, desloca metade do que cresceu
-    readonly property real centroDx: arrastandoTamanho ? larguraBase * ((instancia.escala ?? 1) - escalaAoVivo) / 2 : 0
-    readonly property real centroDy: arrastandoTamanho ? alturaBase * ((instancia.escala ?? 1) - escalaAoVivo) / 2 : 0
+    // ponto que fica parado enquanto o tamanho muda (fração do widget): o canto oposto ao puxado
+    property real pivoX: 0.5
+    property real pivoY: 0.5
+    readonly property real centroDx: arrastandoTamanho ? larguraBase * ((instancia.escala ?? 1) - escalaAoVivo) * pivoX : 0
+    readonly property real centroDy: arrastandoTamanho ? alturaBase * ((instancia.escala ?? 1) - escalaAoVivo) * pivoY : 0
     // o serviço precisa do tamanho natural e da tela para manter o centro em Widgets.escalar
     function registrarTamanho(): void {
         if (conteudo.width <= 0 || larguraTela <= 0)
@@ -177,11 +180,12 @@ Item {
         return "transparent";
     }
 
-    // procura vizinhos a menos de "alcance" px: encosta (com Widgets.espacoIma de folga) ou alinha bordas
+    // procura vizinhos a menos de "alcance" px: encosta (com Widgets.espacoIma de folga) ou alinha
+    // bordas. Também devolve as réguas (a borda em comum, do topo ao pé dos dois)
     function imantar(px: real, py: real): var {
         const alcance = 24, folga = Widgets.espacoIma;
         const w = width, h = height;
-        let melhorX = null, distX = alcance, melhorY = null, distY = alcance;
+        let melhorX = null, distX = alcance, melhorY = null, distY = alcance, reguaX = null, reguaY = null;
         for (const o of parent.children) {
             if (o === root || o.idInstancia === undefined || !o.visible || o.width <= 0)
                 continue;
@@ -191,37 +195,64 @@ Item {
             const ox = o.baseX, oy = o.baseY, ow = o.width, oh = o.height;
             const cruzaY = py < oy + oh + alcance && py + h > oy - alcance;
             const cruzaX = px < ox + ow + alcance && px + w > ox - alcance;
-            const candX = cruzaY ? [ox + ow + folga, ox - folga - w, ox, ox + ow - w] : [];
-            const candY = cruzaX ? [oy + oh + folga, oy - folga - h, oy, oy + oh - h] : [];
+            // [posição, linha da régua, espaço entre os dois]
+            const candX = cruzaY ? [[ox + ow + folga, ox + ow, folga], [ox - folga - w, ox, folga], [ox, ox, 0], [ox + ow - w, ox + ow, 0]] : [];
+            const candY = cruzaX ? [[oy + oh + folga, oy + oh, folga], [oy - folga - h, oy, folga], [oy, oy, 0], [oy + oh - h, oy + oh, 0]] : [];
             for (const c of candX)
-                if (Math.abs(c - px) < distX) {
-                    distX = Math.abs(c - px);
-                    melhorX = c;
+                if (Math.abs(c[0] - px) < distX) {
+                    distX = Math.abs(c[0] - px);
+                    melhorX = c[0];
+                    reguaX = {
+                        x1: c[1],
+                        x2: c[1],
+                        y1: Math.min(py, oy),
+                        y2: Math.max(py + h, oy + oh),
+                        folga: c[2]
+                    };
                 }
             for (const c of candY)
-                if (Math.abs(c - py) < distY) {
-                    distY = Math.abs(c - py);
-                    melhorY = c;
+                if (Math.abs(c[0] - py) < distY) {
+                    distY = Math.abs(c[0] - py);
+                    melhorY = c[0];
+                    reguaY = {
+                        y1: c[1],
+                        y2: c[1],
+                        x1: Math.min(px, ox),
+                        x2: Math.max(px + w, ox + ow),
+                        folga: c[2]
+                    };
                 }
         }
         return {
             x: melhorX,
-            y: melhorY
+            y: melhorY,
+            reguas: [reguaX, reguaY].filter(r => r)
         };
+    }
+
+    // réguas ao vivo durante o arraste (não em grupo; Shift desliga o ímã)
+    function atualizarReguas(): void {
+        if (!arrastando.active || arrastando.soltoComShift || Widgets.varios) {
+            if (Widgets.reguas.length)
+                Widgets.reguas = [];
+            return;
+        }
+        Widgets.reguas = imantar(x, y).reguas;
     }
 
     function grade(v: real): real {
         return Math.round(v / 10) * 10;
     }
 
-    // a posição guardada vale sempre, menos durante o arraste (o DragHandler move à mão)
+    // a posição guardada vale sempre, menos durante o arraste (o DragHandler move à mão).
+    // Arredondada para o pixel: texto em posição fracionada (ex. 652,8 px) sai borrado
     Binding on x {
         when: !arrastando.active
-        value: root.baseX + root.offX + root.centroDx + (root.levado ? Widgets.arrasteDx : 0)
+        value: Math.round(root.baseX + root.offX + root.centroDx + (root.levado ? Widgets.arrasteDx : 0))
     }
     Binding on y {
         when: !arrastando.active
-        value: root.baseY + root.offY + root.centroDy + (root.levado ? Widgets.arrasteDy : 0)
+        value: Math.round(root.baseY + root.offY + root.centroDy + (root.levado ? Widgets.arrasteDy : 0))
     }
 
     // ao soltar, encaixar, desfazer ou empurrar: desliza até o lugar em vez de pular
@@ -331,6 +362,20 @@ Item {
 
         // "vidro do sistema" atrás do widget: a mesma cor e transparência da dock e dos painéis,
         // com o blur do Hyprland (regra da camada eclipse-widgets em services/Colours.qml)
+        // sombra desenhada à parte, atrás do widget: o conteúdo continua nativo (nítido em
+        // qualquer escala); antes a sombra virava camada do widget inteiro e borrava tudo
+        RectangularShadow {
+            anchors.fill: parent
+            anchors.margins: pintura.folga
+            visible: root.sombra
+            radius: (root.aparencia.raio ?? Tokens.rounding.extraLarge) * root.escala
+            blur: 18
+            spread: 0
+            offset: Qt.vector2d(0, 4)
+            color: Qt.alpha(Colours.palette.m3shadow, 0.5)
+            cached: true
+        }
+
         StyledRect {
             anchors.fill: parent
             anchors.margins: pintura.folga
@@ -355,7 +400,7 @@ Item {
                 fragmentShader: Qt.resolvedUrl("shaders/tirarFundo.frag.qsb")
             }
 
-        // o widget em si, no tamanho natural dele e escalado a partir do canto (o centro fica parado via Widgets.escalar)
+        // o widget em si, no tamanho natural dele e escalado a partir do canto (o ponto parado vem de Widgets.escalar)
         Loader {
             id: conteudo
 
@@ -370,16 +415,12 @@ Item {
             asynchronous: true
             enabled: !root.editando && root.interativo
             opacity: root.opacidade
-            // cor e sombra só ligam a camada quando escolhidas (sem custo no padrão)
-            layer.enabled: root.cor !== "" || root.sombra
+            // só a cor precisa da camada (a sombra é desenhada à parte, lá atrás)
+            layer.enabled: root.cor !== ""
             layer.textureSize: root.escalado ? Qt.size(Math.ceil(width * root.escalaEfetiva * root.dpr), Math.ceil(height * root.escalaEfetiva * root.dpr)) : Qt.size(0, 0)
             layer.effect: MultiEffect {
                 colorization: root.cor !== "" ? (root.aparencia.intensidade ?? 0.8) : 0
                 colorizationColor: root.corEscolhida
-                shadowEnabled: root.sombra
-                shadowColor: Qt.alpha(Colours.palette.m3shadow, 0.6)
-                shadowBlur: 0.6
-                shadowVerticalOffset: 4
             }
 
             Component.onCompleted: setSource(Qt.resolvedUrl(`tipos/${root.tipo.arquivo}`), {
@@ -501,6 +542,7 @@ Item {
                 }
                 return;
             }
+            Widgets.reguas = [];
             const grupo = emGrupo;
             // Shift ao soltar: fica exatamente onde está (sem grade, guia nem ímã)
             if (arrastando.soltoComShift) {
@@ -535,10 +577,18 @@ Item {
         }
     }
 
-    onXChanged: if (arrastando.active && arrastando.emGrupo)
-        Widgets.arrasteDx = x - root.baseX - root.offX
-    onYChanged: if (arrastando.active && arrastando.emGrupo)
-        Widgets.arrasteDy = y - root.baseY - root.offY
+    onXChanged: {
+        if (arrastando.active && arrastando.emGrupo)
+            Widgets.arrasteDx = x - root.baseX - root.offX;
+        if (arrastando.active)
+            atualizarReguas();
+    }
+    onYChanged: {
+        if (arrastando.active && arrastando.emGrupo)
+            Widgets.arrasteDy = y - root.baseY - root.offY;
+        if (arrastando.active)
+            atualizarReguas();
+    }
 
     // clique seleciona (Ctrl/Shift+clique soma ou tira da seleção); duplo clique traz para a frente
     TapHandler {
@@ -566,7 +616,7 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.top
         anchors.bottomMargin: Tokens.spacing.small / root.escalaCartao
-        visible: root.editando && (root.selecionado || pairarMoldura.hovered || hoverControles.hovered || pairarCanto.hovered)
+        visible: root.editando && (root.selecionado || pairarMoldura.hovered || hoverControles.hovered || root.cantoPairado)
         transformOrigin: Item.BottomRight
         scale: 1 / root.escalaCartao
         spacing: Tokens.spacing.extraSmall
@@ -647,60 +697,77 @@ Item {
         }
     }
 
-    // canto para redimensionar (mantém a proporção)
-    StyledRect {
-        id: canto
+    // as quatro quinas redimensionam (mantém a proporção); o canto oposto fica parado
+    property bool cantoPairado: false
 
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.margins: -12 / root.escalaCartao
-        visible: root.editando && !root.travado && (root.selecionado || pairarMoldura.hovered || pairarCanto.hovered || puxar.active)
-        scale: 1 / root.escalaCartao
-        implicitWidth: 24
-        implicitHeight: 24
-        radius: Tokens.rounding.full
-        color: Colours.palette.m3primary
-        border.width: 2
-        border.color: Colours.palette.m3onPrimary
-
-        MaterialIcon {
-            anchors.centerIn: parent
-            text: "open_in_full"
-            rotation: 90
-            color: Colours.palette.m3onPrimary
-            fontStyle: Tokens.font.icon.small
-            scale: 0.69
-        }
-
-        HoverHandler {
-            id: pairarCanto
-
-            cursorShape: Qt.SizeFDiagCursor
-        }
-
-        DragHandler {
-            id: puxar
-
-            property real inicial: 1
-
-            target: null
-            grabPermissions: PointerHandler.CanTakeOverFromAnything
-            onActiveChanged: {
-                if (active) {
-                    inicial = root.instancia.escala ?? 1;
-                    root.escalaAoVivo = inicial;
-                    root.arrastandoTamanho = true;
-                } else {
-                    Widgets.escalar(root.instancia.id, Math.round(root.escalaAoVivo * 20) / 20);
-                    root.arrastandoTamanho = false;
-                }
+    Repeater {
+        model: [
+            {
+                sx: -1,
+                sy: -1
+            },
+            {
+                sx: 1,
+                sy: -1
+            },
+            {
+                sx: -1,
+                sy: 1
+            },
+            {
+                sx: 1,
+                sy: 1
             }
-            onTranslationChanged: {
-                if (!active || conteudo.width <= 0)
-                    return;
-                const larguraInicial = root.larguraBase * inicial;
-                // ancorado no centro: o canto anda o dobro do crescimento de cada lado
-                root.escalaAoVivo = Math.max(0.4, Math.min(3, inicial * (larguraInicial + 2 * translation.x) / larguraInicial));
+        ]
+
+        Item {
+            id: quina
+
+            required property var modelData
+            readonly property real lado: 28 / root.escalaCartao
+
+            x: (modelData.sx > 0 ? root.width : 0) - lado / 2
+            y: (modelData.sy > 0 ? root.height : 0) - lado / 2
+            width: lado
+            height: lado
+            z: 20
+            visible: root.editando && !root.travado
+
+            HoverHandler {
+                id: pairarQuina
+
+                cursorShape: quina.modelData.sx === quina.modelData.sy ? Qt.SizeFDiagCursor : Qt.SizeBDiagCursor
+                onHoveredChanged: root.cantoPairado = hovered
+            }
+
+            DragHandler {
+                id: puxar
+
+                property real inicial: 1
+
+                target: null
+                grabPermissions: PointerHandler.CanTakeOverFromAnything
+                onActiveChanged: {
+                    if (active) {
+                        inicial = root.instancia.escala ?? 1;
+                        root.pivoX = quina.modelData.sx > 0 ? 0 : 1;
+                        root.pivoY = quina.modelData.sy > 0 ? 0 : 1;
+                        root.escalaAoVivo = inicial;
+                        root.arrastandoTamanho = true;
+                    } else {
+                        Widgets.escalar(root.instancia.id, Math.round(root.escalaAoVivo * 20) / 20, root.pivoX, root.pivoY);
+                        root.arrastandoTamanho = false;
+                    }
+                }
+                onTranslationChanged: {
+                    if (!active || conteudo.width <= 0)
+                        return;
+                    const w0 = Math.max(1, root.larguraBase * inicial);
+                    const h0 = Math.max(1, root.alturaBase * inicial);
+                    // crescimento pela média dos dois eixos, no sentido da quina puxada
+                    const f = 1 + (quina.modelData.sx * translation.x / w0 + quina.modelData.sy * translation.y / h0) / 2;
+                    root.escalaAoVivo = Math.max(0.4, Math.min(3, inicial * f));
+                }
             }
         }
     }

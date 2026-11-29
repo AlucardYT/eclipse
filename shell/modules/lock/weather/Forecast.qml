@@ -60,10 +60,6 @@ StyledRect {
                 readonly property var cond: Weather.hourlyForecast[index]
 
                 Layout.fillWidth: true
-                // a quantidade vem da largura da linha: os itens não podem empurrar essa largura
-                // (senão quantidade → largura → quantidade gira sem parar e o shell congela)
-                Layout.preferredWidth: 0
-                Layout.minimumWidth: 0
                 spacing: Tokens.spacing.extraSmall
 
                 MaterialShape {

@@ -1,11 +1,11 @@
 [
     {
         "id": "blq_relogio",
-        "nome": "Relógio do bloqueio",
-        "categoria": "Lock",
+        "nome": "Relógio grande",
+        "categoria": "Clock",
         "arquivo": "bloqueio/BlqRelogio.qml",
         "icone": "schedule",
-        "descricao": "Relógio grande com a data, como no bloqueio."
+        "descricao": "Relógio grande com a data embaixo."
     },
     {
         "id": "blq_saudacao",
@@ -17,19 +17,19 @@
     },
     {
         "id": "blq_clima",
-        "nome": "Clima do bloqueio",
-        "categoria": "Lock",
+        "nome": "Clima agora",
+        "categoria": "Weather",
         "arquivo": "bloqueio/BlqClima.qml",
         "icone": "partly_cloudy_day",
-        "descricao": "Clima de agora, do bloqueio."
+        "descricao": "Temperatura e condição de agora."
     },
     {
         "id": "blq_previsao",
-        "nome": "Previsão do bloqueio",
-        "categoria": "Lock",
+        "nome": "Clima com previsão",
+        "categoria": "Weather",
         "arquivo": "bloqueio/BlqPrevisao.qml",
         "icone": "partly_cloudy_day",
-        "descricao": "Clima com a previsão por hora, do bloqueio."
+        "descricao": "Clima de agora com a previsão por hora."
     },
     {
         "id": "blq_fetch",

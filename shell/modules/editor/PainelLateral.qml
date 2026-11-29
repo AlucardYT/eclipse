@@ -32,8 +32,7 @@ StyledRect {
             papel: [Tr.tr("Papel de parede"), Tr.tr("A imagem do fundo e o que aparece sobre ela")],
             widgets: [Tr.tr("Widgets"), Tr.tr("Clique para pôr no cartão ou arraste até o lugar")],
             barra: [Tr.tr("Barra"), Tr.tr("Posição, itens e comportamento")],
-            dock: [Tr.tr("Dock"), Tr.tr("A dock flutuante e os apps dela")],
-            bloqueio: [Tr.tr("Bloqueio"), Tr.tr("A tela de bloqueio: fundo, o que aparece e tamanho")]
+            dock: [Tr.tr("Dock"), Tr.tr("A dock flutuante e os apps dela")]
         })
 
     readonly property var icones: ({
@@ -41,8 +40,7 @@ StyledRect {
             papel: "wallpaper",
             widgets: "widgets",
             barra: "side_navigation",
-            dock: "dock_to_bottom",
-            bloqueio: "lock"
+            dock: "dock_to_bottom"
         })
 
     // página p do Nexus (PageCompRegistry), já na subpágina s, dentro do painel
@@ -200,8 +198,6 @@ StyledRect {
                     return compBarra;
                 case "dock":
                     return compDock;
-                case "bloqueio":
-                    return compBloqueio;
                 default:
                     return compEstilo;
                 }
@@ -241,13 +237,6 @@ StyledRect {
         }
     }
 
-    Component {
-        id: compBloqueio
-
-        Bloqueio {
-            painel: root
-        }
-    }
 
     Component {
         id: compDock

@@ -29,12 +29,13 @@ void loaded(ConfigKind kind, settings::RootNode* layer, const QString& screen) {
     if (!config->utilities()->toasts()->configLoaded())
         return;
 
+    // sem problema não há o que avisar: o toast só aparece quando a config tem issues
     const auto issues = static_cast<int>(config->diagnostics().count());
-    const auto message = issues > 0
-                             ? markN(u"Config loaded with %n issue."_s, u"Config loaded with %n issues."_s, issues)
-                             : mark(u"Config loaded successfully!"_s);
-    Toaster::instance()->toast(mark(u"Config loaded"_s), message, issues > 0 ? u"settings_alert"_s : u"rule_settings"_s,
-        issues > 0 ? Toast::Type::Warning : Toast::Type::Info);
+    if (issues == 0)
+        return;
+    Toaster::instance()->toast(mark(u"Config loaded"_s),
+        markN(u"Config loaded with %n issue."_s, u"Config loaded with %n issues."_s, issues), u"settings_alert"_s,
+        Toast::Type::Warning);
 }
 
 void loadFailed(ConfigKind kind, const QString& error, const QString& screen) {

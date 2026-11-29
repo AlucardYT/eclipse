@@ -28,6 +28,9 @@ Item {
     Perf.MemoryCard {
         id: card
 
+        // sem a linha de contorno: a borda é o próprio fundo, como nos widgets do ii
+        rim: false
+
         anchors.fill: parent
 
         color: Colours.tPalette.m3surface

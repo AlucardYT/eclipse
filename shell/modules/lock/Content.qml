@@ -11,33 +11,11 @@ Item {
     required property var lock
     required property bool isPortrait
     required property real lockHeight
-    // modo livre: só o centro; o resto (clima, fetch, mídia, recursos, notificações) vira widget
-    property bool livre: false
-    property bool previa: false
-    readonly property real livreW: centroLivre.item?.implicitWidth ?? 0
-    readonly property real livreH: centroLivre.item?.implicitHeight ?? 0
 
     Loader {
         anchors.fill: parent
-        focus: !root.livre
-        visible: !root.livre
-        active: !root.livre
+        focus: true
         sourceComponent: root.isPortrait ? portraitComp : landscapeComp
-    }
-
-    // Loader = escopo de foco próprio: só existe no modo livre e não disputa o foco da senha
-    Loader {
-        id: centroLivre
-
-        anchors.centerIn: parent
-        active: root.livre
-        visible: root.livre
-        focus: root.livre
-        sourceComponent: Center {
-            lock: root.lock
-            lockHeight: root.lockHeight
-            previa: root.previa
-        }
     }
 
     // Portrait layout
@@ -63,7 +41,6 @@ Item {
                 lock: root.lock
                 lockHeight: root.lockHeight
                 isPortrait: root.isPortrait
-                previa: root.previa
             }
 
             ColumnLayout {
@@ -147,7 +124,6 @@ Item {
             Center {
                 lock: root.lock
                 lockHeight: root.lockHeight
-                previa: root.previa
             }
 
             ColumnLayout {

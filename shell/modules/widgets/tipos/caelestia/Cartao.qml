@@ -24,6 +24,7 @@ Surface {
     readonly property bool semFundo: !isPreview && widgetInstance?.opcoes?.aparencia?.fundo === "nenhum"
 
     color: semFundo ? "transparent" : Colours.tPalette.m3surface
-    rim: !semFundo && Sunrice.rims
+    // sem a linha de contorno: a borda é o próprio fundo, como nos widgets do ii
+    rim: false
     radius: Tokens.rounding.extraLarge
 }

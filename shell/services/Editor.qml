@@ -17,7 +17,7 @@ Singleton {
     id: root
 
     // seções do painel, na ordem da barra de ferramentas
-    readonly property var secoes: ["estilo", "papel", "widgets", "barra", "dock", "bloqueio"]
+    readonly property var secoes: ["estilo", "papel", "widgets", "barra", "dock"]
 
     property bool ativo: false
     property string monitor: ""
@@ -26,12 +26,6 @@ Singleton {
     // (prévia da tela de bloqueio). A seção Bloqueio liga; as de área de trabalho desligam
     property string camada: "mesa"
     readonly property bool noBloqueio: camada === "bloqueio" && visivel
-    onSecaoChanged: {
-        if (secao === "bloqueio")
-            camada = "bloqueio";
-        else if (secao !== "widgets")
-            camada = "mesa";
-    }
     onCamadaChanged: Widgets.selecionar([], "")
     // 0 → área de trabalho inteira, 1 → cartão (anima na entrada e na saída)
     property real progresso: ativo ? 1 : 0
@@ -78,8 +72,6 @@ Singleton {
     function abrir(secao: string, monitor: string): void {
         if (secao && secoes.includes(secao))
             root.secao = secao;
-        if (root.secao === "bloqueio")
-            root.camada = "bloqueio";
         const m = monitor || Hypr.focusedMonitor?.name || Quickshell.screens[0]?.name || "";
         if (!ativo) {
             root.monitor = m;
