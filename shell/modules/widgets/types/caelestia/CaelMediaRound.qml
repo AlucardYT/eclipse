@@ -19,7 +19,7 @@ import qs.i18n
 CaelCard {
     id: root
 
-    property real progresso: {
+    property real openProgress: {
         const a = Players.active;
         const len = Players.lengthOf(a);
         return len > 0 ? (a.position % len) / len : 0;
@@ -41,7 +41,7 @@ CaelCard {
         anchors.centerIn: parent
         implicitSize: root.width - Tokens.padding.medium * 2
         strokeWidth: 8
-        value: root.progresso
+        value: root.openProgress
         fgColour: Colours.palette.m3primary
         wavy: true
         waveFrequency: 10

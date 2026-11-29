@@ -40,7 +40,7 @@ StyledClippingRect {
 
             Image {
                 anchors.fill: parent
-                source: root.preset.previa ? `${root.preset.previa}?${Presets.revisao}` : ""
+                source: root.preset.previa ? `${root.preset.previa}?${Presets.revision}` : ""
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 cache: false
@@ -154,7 +154,7 @@ StyledClippingRect {
             inactiveOnColour: root.confirmarApagar ? Colours.palette.m3onError : Colours.palette.m3onErrorContainer
             onClicked: {
                 if (root.confirmarApagar)
-                    Presets.apagar(root.preset.id);
+                    Presets.erase(root.preset.id);
                 else
                     root.confirmarApagar = true;
             }

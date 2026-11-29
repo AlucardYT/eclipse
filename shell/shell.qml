@@ -63,7 +63,7 @@ ShellRoot {
         MenuMod.DesktopMenuWindow {}
     }
     LazyLoader {
-        active: Editor.visivel
+        active: Editor.shown
         EditorMod.EditorRoot {}
     }
     LazyLoader {

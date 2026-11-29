@@ -275,7 +275,7 @@ StyledFlickable {
                 icon: "undo"
                 text: Tr.tr("Undo")
                 type: IconTextButton.Text
-                onClicked: Presets.desfazer()
+                onClicked: Presets.undo()
             }
 
             IconTextButton {
@@ -319,12 +319,12 @@ StyledFlickable {
         Flickable {
             id: carrossel
 
-            readonly property int linhas: Presets.visiveis.length > 2 ? 2 : 1
+            readonly property int linhas: Presets.visibleList.length > 2 ? 2 : 1
             readonly property real cartaoL: Math.round(width * 0.47)
             readonly property real cartaoA: Math.round(cartaoL * 0.75)
 
             Layout.fillWidth: true
-            implicitHeight: Presets.visiveis.length ? linhas * (cartaoA + Tokens.spacing.small) : vazio.implicitHeight
+            implicitHeight: Presets.visibleList.length ? linhas * (cartaoA + Tokens.spacing.small) : vazio.implicitHeight
             contentWidth: grade.width
             flickableDirection: Flickable.HorizontalFlick
             clip: true
@@ -342,7 +342,7 @@ StyledFlickable {
                 spacing: Tokens.spacing.small
 
                 Repeater {
-                    model: Presets.visiveis
+                    model: Presets.visibleList
 
                     PresetCard {
                         required property var modelData
@@ -359,7 +359,7 @@ StyledFlickable {
                 id: vazio
 
                 width: carrossel.width
-                visible: !Presets.visiveis.length
+                visible: !Presets.visibleList.length
                 text: Tr.tr("No presets yet. Set things up and tap Save to keep wallpaper, colors, widgets, bar and dock.")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.medium

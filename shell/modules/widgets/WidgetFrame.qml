@@ -44,10 +44,10 @@ Item {
     property real alturaTela
     property real escalaCartao: 1
 
-    readonly property var tipo: Widgets.porTipo[instancia.tipo]
+    readonly property var tipo: Widgets.byType[instancia.tipo]
     readonly property bool selecionado: editando && Widgets.selecionado === instancia.id
     readonly property bool naSelecao: editando && Widgets.selecao.includes(instancia.id)
-    readonly property bool levado: naSelecao && Widgets.arrasteOrigem !== "" && Widgets.arrasteOrigem !== instancia.id
+    readonly property bool levado: naSelecao && Widgets.dragSource !== "" && Widgets.dragSource !== instancia.id
     readonly property real escala: arrastandoTamanho ? escalaAoVivo : (instancia.escala ?? 1)
     readonly property var celula: tipo?.celula ?? null
     readonly property real ajuste: celula && conteudo.item ? Math.min(1, celula[0] / Math.max(1, conteudo.item.implicitWidth), celula[1] / Math.max(1, conteudo.item.implicitHeight)) : 1
@@ -67,7 +67,7 @@ Item {
     function registrarTamanho(): void {
         if (conteudo.width <= 0 || larguraTela <= 0)
             return;
-        Widgets.tamanhos = Object.assign({}, Widgets.tamanhos, {
+        Widgets.sizes = Object.assign({}, Widgets.sizes, {
             [idInstancia]: {
                 w: larguraBase,
                 h: alturaBase,
@@ -158,7 +158,7 @@ Item {
     }
 
     function imantar(px: real, py: real): var {
-        const alcance = 24, folga = Widgets.espacoIma;
+        const alcance = 24, folga = Widgets.snapGap;
         const w = width, h = height;
         let melhorX = null, distX = alcance, melhorY = null, distY = alcance, reguaX = null, reguaY = null;
         for (const o of parent.children) {
@@ -204,7 +204,7 @@ Item {
     }
 
     function atualizarReguas(): void {
-        if (!arrastando.active || arrastando.soltoComShift || Widgets.varios) {
+        if (!arrastando.active || arrastando.soltoComShift || Widgets.multiple) {
             if (Widgets.reguas.length)
                 Widgets.reguas = [];
             return;
@@ -218,11 +218,11 @@ Item {
 
     Binding on x {
         when: !arrastando.active
-        value: Math.round(root.baseX + root.offX + root.centroDx + (root.levado ? Widgets.arrasteDx : 0))
+        value: Math.round(root.baseX + root.offX + root.centroDx + (root.levado ? Widgets.dragDx : 0))
     }
     Binding on y {
         when: !arrastando.active
-        value: Math.round(root.baseY + root.offY + root.centroDy + (root.levado ? Widgets.arrasteDy : 0))
+        value: Math.round(root.baseY + root.offY + root.centroDy + (root.levado ? Widgets.dragDy : 0))
     }
 
     property bool pronto: false
@@ -455,11 +455,11 @@ Item {
     }
 
     readonly property real folgaGuia: 16
-    readonly property bool noMeioX: arrastando.active && !Widgets.gradeAtiva && Math.abs(x + width / 2 - larguraTela / 2) < folgaGuia
-    readonly property bool noMeioY: arrastando.active && !Widgets.gradeAtiva && Math.abs(y + height / 2 - alturaTela / 2) < folgaGuia
+    readonly property bool noMeioX: arrastando.active && !Widgets.gridActive && Math.abs(x + width / 2 - larguraTela / 2) < folgaGuia
+    readonly property bool noMeioY: arrastando.active && !Widgets.gridActive && Math.abs(y + height / 2 - alturaTela / 2) < folgaGuia
 
-    onNoMeioXChanged: Widgets.guiaX = noMeioX ? 0.5 : -1
-    onNoMeioYChanged: Widgets.guiaY = noMeioY ? 0.5 : -1
+    onNoMeioXChanged: Widgets.guideX = noMeioX ? 0.5 : -1
+    onNoMeioYChanged: Widgets.guideY = noMeioY ? 0.5 : -1
 
     DragHandler {
         id: arrastando
@@ -471,31 +471,31 @@ Item {
         property bool soltoComShift: false
         onCentroidChanged: if (active)
             soltoComShift = (centroid.modifiers & Qt.ShiftModifier) !== 0
-        readonly property bool emGrupo: Widgets.arrasteOrigem === root.instancia.id
+        readonly property bool emGrupo: Widgets.dragSource === root.instancia.id
         function fimGrupo(x: real, y: real): void {
             const dx = (x - root.baseX - root.offX) / root.larguraTela;
             const dy = (y - root.baseY - root.offY) / root.alturaTela;
             const ids = [...Widgets.selecao];
-            Widgets.arrasteOrigem = "";
-            Widgets.arrasteDx = 0;
-            Widgets.arrasteDy = 0;
-            Widgets.moverGrupo(ids, dx, dy);
+            Widgets.dragSource = "";
+            Widgets.dragDx = 0;
+            Widgets.dragDy = 0;
+            Widgets.moveGroup(ids, dx, dy);
         }
         onActiveChanged: {
             if (active) {
                 Widgets.selecionado = root.instancia.id;
-                if (Widgets.varios && Widgets.selecao.includes(root.instancia.id)) {
-                    Widgets.arrasteDx = 0;
-                    Widgets.arrasteDy = 0;
-                    Widgets.arrasteOrigem = root.instancia.id;
+                if (Widgets.multiple && Widgets.selecao.includes(root.instancia.id)) {
+                    Widgets.dragDx = 0;
+                    Widgets.dragDy = 0;
+                    Widgets.dragSource = root.instancia.id;
                 }
                 return;
             }
             Widgets.reguas = [];
             const grupo = emGrupo;
             if (arrastando.soltoComShift) {
-                Widgets.guiaX = -1;
-                Widgets.guiaY = -1;
+                Widgets.guideX = -1;
+                Widgets.guideY = -1;
                 if (grupo)
                     fimGrupo(Math.round(root.x), Math.round(root.y));
                 else
@@ -504,8 +504,8 @@ Item {
             }
             let x = root.noMeioX ? root.larguraTela / 2 - root.width / 2 : root.grade(root.x);
             let y = root.noMeioY ? root.alturaTela / 2 - root.height / 2 : root.grade(root.y);
-            if (Widgets.gradeAtiva) {
-                const p = Widgets.encaixarGrade(root.x, root.y, root.larguraTela, root.alturaTela);
+            if (Widgets.gridActive) {
+                const p = Widgets.snapToGrid(root.x, root.y, root.larguraTela, root.alturaTela);
                 x = p.x;
                 y = p.y;
             }
@@ -514,8 +514,8 @@ Item {
                 x = ima.x;
             if (ima.y !== null)
                 y = ima.y;
-            Widgets.guiaX = -1;
-            Widgets.guiaY = -1;
+            Widgets.guideX = -1;
+            Widgets.guideY = -1;
             root.deslizar();
             if (grupo)
                 fimGrupo(x, y);
@@ -526,13 +526,13 @@ Item {
 
     onXChanged: {
         if (arrastando.active && arrastando.emGrupo)
-            Widgets.arrasteDx = x - root.baseX - root.offX;
+            Widgets.dragDx = x - root.baseX - root.offX;
         if (arrastando.active)
             atualizarReguas();
     }
     onYChanged: {
         if (arrastando.active && arrastando.emGrupo)
-            Widgets.arrasteDy = y - root.baseY - root.offY;
+            Widgets.dragDy = y - root.baseY - root.offY;
         if (arrastando.active)
             atualizarReguas();
     }
@@ -543,12 +543,12 @@ Item {
         enabled: root.editando
         onTapped: {
             if (toque.point.modifiers & (Qt.ControlModifier | Qt.ShiftModifier))
-                Widgets.alternarSelecao(root.instancia.id);
+                Widgets.toggleSelection(root.instancia.id);
             else
                 Widgets.selecionar([root.instancia.id], root.instancia.id);
             Editor.secao = "widgets";
         }
-        onDoubleTapped: Widgets.paraFrente(root.instancia.id)
+        onDoubleTapped: Widgets.bringToFront(root.instancia.id)
     }
 
     HoverHandler {
@@ -587,7 +587,7 @@ Item {
             font: Tokens.font.icon.small
             onClicked: {
                 const ids = Widgets.alvos(root.instancia.id);
-                Widgets.emLote(() => ids.forEach(i => Widgets.duplicar(i)));
+                Widgets.batched(() => ids.forEach(i => Widgets.duplicate(i)));
             }
         }
 
@@ -598,7 +598,7 @@ Item {
             checked: !root.semFundo
             onClicked: {
                 const ids = Widgets.alvos(root.instancia.id), v = root.semFundo ? "padrao" : "nenhum";
-                Widgets.emLote(() => ids.forEach(i => Widgets.definirAparencia(i, {
+                Widgets.batched(() => ids.forEach(i => Widgets.setAppearance(i, {
                                 fundo: v
                             })));
             }
@@ -611,7 +611,7 @@ Item {
             checked: root.travado
             onClicked: {
                 const ids = Widgets.alvos(root.instancia.id), v = !root.travado;
-                Widgets.emLote(() => ids.forEach(i => Widgets.definirAparencia(i, {
+                Widgets.batched(() => ids.forEach(i => Widgets.setAppearance(i, {
                                 travado: v
                             })));
             }
@@ -624,7 +624,7 @@ Item {
             checked: root.invertido
             onClicked: {
                 const ids = Widgets.alvos(root.instancia.id), v = !root.invertido;
-                Widgets.emLote(() => ids.forEach(i => Widgets.definirAparencia(i, {
+                Widgets.batched(() => ids.forEach(i => Widgets.setAppearance(i, {
                                 invertido: v
                             })));
             }
@@ -638,7 +638,7 @@ Item {
             inactiveOnColour: Colours.palette.m3onErrorContainer
             onClicked: {
                 const ids = Widgets.alvos(root.instancia.id);
-                Widgets.emLote(() => ids.forEach(i => Widgets.remover(i)));
+                Widgets.batched(() => ids.forEach(i => Widgets.remover(i)));
             }
         }
     }

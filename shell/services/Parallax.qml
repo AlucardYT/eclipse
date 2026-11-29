@@ -25,8 +25,8 @@ Singleton {
         const pos = (Math.min(id, root.wsCount) - 1) / (root.wsCount - 1) * 2 - 1;
         const p = root.inverted ? -pos : pos;
         const st = ShellState.forScreen(screen);
-        const ladoIa = GlobalConfig.forScreen(screen.name).bar.position === "right" ? 0.5 : -0.5;
-        const side = !ShellExtras.parallaxSidebar ? 0 : (st?.sidebar ?? false) ? 0.5 : (st?.assistant ?? false) ? ladoIa : 0;
+        const aiSide = GlobalConfig.forScreen(screen.name).bar.position === "right" ? 0.5 : -0.5;
+        const side = !ShellExtras.parallaxSidebar ? 0 : (st?.sidebar ?? false) ? 0.5 : (st?.assistant ?? false) ? aiSide : 0;
         const clamp = v => Math.max(-1, Math.min(1, v));
         return root.vertical ? [clamp(side), p] : [clamp(p + side), 0];
     }

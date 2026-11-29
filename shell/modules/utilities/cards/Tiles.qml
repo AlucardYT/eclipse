@@ -397,7 +397,7 @@ Surface {
                             Connections {
                                 target: Clicker
 
-                                function onMandou(msg: string): void {
+                                function onSent(msg: string): void {
                                     aperto.restart();
                                     ondas.append({ cor: Colours.palette.m3primary, alcance: 26 });
                                     limparOndas.restart();
@@ -432,7 +432,7 @@ Surface {
 
                             StyledText {
                                 Layout.fillWidth: true
-                                text: Clicker.estado !== "parado" && Clicker.detalhe ? Clicker.detalhe : Clicker.hoje.total === 0 ? Tr.tr("None today") : Tr.tr("Today: %1 sent · %2 delivered").arg(Clicker.hoje.total).arg(Clicker.hoje.chegaram)
+                                text: Clicker.estado !== "parado" && Clicker.detail ? Clicker.detail : Clicker.hoje.total === 0 ? Tr.tr("None today") : Tr.tr("Today: %1 sent · %2 delivered").arg(Clicker.hoje.total).arg(Clicker.hoje.chegaram)
                                 color: Colours.palette.m3onSurfaceVariant
                                 font: Tokens.font.body.small
                                 elide: Text.ElideRight
@@ -445,7 +445,7 @@ Surface {
                             font: Tokens.font.icon.small
                             onClicked: {
                                 root.screenState.utilities = false;
-                                Clicker.abrirJanela();
+                                Clicker.openWindow();
                             }
                         }
                     }

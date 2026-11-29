@@ -67,7 +67,7 @@ CaelCard {
         filters: Images.validImageExtensions
         onAccepted: path => {
             if (root.widgetInstance)
-                Widgets.definirOpcao(root.widgetInstance.id, "imagePath", path);
+                Widgets.setOption(root.widgetInstance.id, "imagePath", path);
         }
     }
 }

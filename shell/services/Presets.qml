@@ -26,12 +26,12 @@ Singleton {
     readonly property string idAnterior: "_anterior"
 
     property var lista: []
-    readonly property var visiveis: lista.filter(p => p.id !== idAnterior)
+    readonly property var visibleList: lista.filter(p => p.id !== idAnterior)
     readonly property bool temAnterior: lista.some(p => p.id === idAnterior)
     property string atual: ""
-    property int revisao: 0
+    property int revision: 0
 
-    function recarregar(): void {
+    function refresh(): void {
         let ids = [];
         try {
             if (CUtils.fileExists(`${pasta}/indice.json`))
@@ -56,12 +56,12 @@ Singleton {
         } catch (e) {}
     }
 
-    function _gravarIndice(ids: var): void {
+    function _writeIndex(ids: var): void {
         CUtils.mkdirp(pasta);
         CUtils.writeFile(`${pasta}/indice.json`, JSON.stringify(ids, null, 2) + "\n");
     }
 
-    function _marcarAtual(id: string): void {
+    function _markCurrent(id: string): void {
         atual = id;
         CUtils.mkdirp(pasta);
         CUtils.writeFile(`${pasta}/atual.json`, JSON.stringify({
@@ -69,7 +69,7 @@ Singleton {
         }) + "\n");
     }
 
-    function _novoId(nome: string): string {
+    function _newId(nome: string): string {
         let base = nome.toLowerCase();
         try {
             base = base.normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -85,13 +85,13 @@ Singleton {
         return Qt.resolvedUrl(`file://${caminho}`);
     }
 
-    function _copiarPara(id: string, nome: string): void {
+    function _copyTo(id: string, nome: string): void {
         const dir = `${pasta}/${id}`;
         CUtils.mkdirp(dir);
-        const guardados = [];
+        const stored = [];
         for (const [a, real] of Object.entries(arquivos)) {
             if (CUtils.fileExists(real) && CUtils.copyFile(_url(real), _url(`${dir}/${a}`), true))
-                guardados.push(a);
+                stored.push(a);
             else
                 CUtils.deleteFile(_url(`${dir}/${a}`));
         }
@@ -99,7 +99,7 @@ Singleton {
         const meta = {
             nome,
             criado: Date.now(),
-            arquivos: guardados,
+            arquivos: stored,
             wallpaper: Wallpapers.actualCurrent,
             esquema: {
                 name: Colours.scheme,
@@ -112,13 +112,13 @@ Singleton {
         CUtils.writeFile(`${dir}/preset.json`, JSON.stringify(meta, null, 2) + "\n");
     }
 
-    property var _fila: []
-    readonly property bool ocupado: _fila.length > 0
+    property var _queue: []
+    readonly property bool occupied: _queue.length > 0
 
-    function _agendar(fn: var): void {
+    function _schedule(fn: var): void {
         GlobalConfig.save();
         TokenConfig.save();
-        _fila = [..._fila, fn];
+        _queue = [..._queue, fn];
         espera.restart();
     }
 
@@ -127,22 +127,22 @@ Singleton {
 
         interval: 700
         onTriggered: {
-            const fila = root._fila;
+            const fila = root._queue;
             for (const fn of fila)
                 fn();
-            root._fila = [];
-            root.recarregar();
+            root._queue = [];
+            root.refresh();
         }
     }
 
     function salvar(nome: string, regiao: string): string {
         nome = nome.trim() || "Preset";
-        const id = _novoId(nome);
-        _agendar(() => {
-            root._copiarPara(id, nome);
-            root._gravarIndice([...root.lista.map(p => p.id).filter(i => i !== id && i !== root.idAnterior), id, ...(root.temAnterior ? [root.idAnterior] : [])]);
-            root._marcarAtual(id);
-            root._previa(id, regiao);
+        const id = _newId(nome);
+        _schedule(() => {
+            root._copyTo(id, nome);
+            root._writeIndex([...root.lista.map(p => p.id).filter(i => i !== id && i !== root.idAnterior), id, ...(root.temAnterior ? [root.idAnterior] : [])]);
+            root._markCurrent(id);
+            root._preview(id, regiao);
         });
         return id;
     }
@@ -151,26 +151,26 @@ Singleton {
         const p = lista.find(p => p.id === id);
         if (!p)
             return;
-        _agendar(() => {
-            root._copiarPara(id, p.nome);
-            root._marcarAtual(id);
-            root._previa(id, regiao);
+        _schedule(() => {
+            root._copyTo(id, p.nome);
+            root._markCurrent(id);
+            root._preview(id, regiao);
         });
     }
 
-    function _previa(id: string, regiao: string): void {
+    function _preview(id: string, regiao: string): void {
         if (!regiao)
             return;
-        procPrevia.command = ["grim", "-g", regiao, "-s", "0.5", "-t", "jpeg", "-q", "85", `${pasta}/${id}/previa.jpg`];
-        procPrevia.running = true;
+        previewProc.command = ["grim", "-g", regiao, "-s", "0.5", "-t", "jpeg", "-q", "85", `${pasta}/${id}/previa.jpg`];
+        previewProc.running = true;
     }
 
     Process {
-        id: procPrevia
+        id: previewProc
 
         onExited: {
-            root.revisao++;
-            root.recarregar();
+            root.revision++;
+            root.refresh();
         }
     }
 
@@ -185,49 +185,49 @@ Singleton {
         delete meta.id;
         delete meta.previa;
         CUtils.writeFile(`${pasta}/${id}/preset.json`, JSON.stringify(meta, null, 2) + "\n");
-        recarregar();
+        refresh();
     }
 
-    function apagar(id: string): void {
+    function erase(id: string): void {
         if (!lista.some(p => p.id === id))
             return;
-        _gravarIndice(lista.map(p => p.id).filter(i => i !== id));
+        _writeIndex(lista.map(p => p.id).filter(i => i !== id));
         Quickshell.execDetached(["rm", "-r", "--", `${pasta}/${id}`]);
         if (atual === id)
-            _marcarAtual("");
-        recarregar();
+            _markCurrent("");
+        refresh();
     }
 
-    function aplicar(id: string, comVisual: bool): void {
+    function aplicar(id: string, withLook: bool): void {
         if (!lista.some(p => p.id === id))
             return;
-        _agendar(() => root._aplicarAgora(id, comVisual));
+        _schedule(() => root._applyNow(id, withLook));
     }
 
-    function _aplicarAgora(id: string, comVisual: bool): void {
+    function _applyNow(id: string, withLook: bool): void {
         const p = lista.find(p => p.id === id);
         if (!p)
             return;
         if (id !== idAnterior) {
-            _copiarPara(idAnterior, "Antes do último preset");
+            _copyTo(idAnterior, "Antes do último preset");
             if (!temAnterior)
-                _gravarIndice([...lista.map(p => p.id), idAnterior]);
+                _writeIndex([...lista.map(p => p.id), idAnterior]);
         }
         const dir = `${pasta}/${id}`;
         for (const [a, real] of Object.entries(arquivos)) {
             if ((p.arquivos ?? []).includes(a))
                 CUtils.copyFile(_url(`${dir}/${a}`), _url(real), true);
         }
-        if (comVisual)
-            _aplicarVisual(p);
-        _marcarAtual(id === idAnterior ? "" : id);
+        if (withLook)
+            _applyLook(p);
+        _markCurrent(id === idAnterior ? "" : id);
     }
 
-    function desfazer(): void {
+    function undo(): void {
         aplicar(idAnterior, true);
     }
 
-    function _aplicarVisual(p: var): void {
+    function _applyLook(p: var): void {
         const e = p.esquema ?? {};
         const cores = ["eclipse", "scheme", "set"];
         if (e.name)
@@ -238,12 +238,12 @@ Singleton {
             cores.push("-m", e.mode);
         if (e.variant)
             cores.push("-v", e.variant);
-        procCores.command = cores;
+        colorsProc.command = cores;
         if (p.wallpaper && p.wallpaper !== Wallpapers.actualCurrent && CUtils.fileExists(p.wallpaper)) {
             procWall.command = ["eclipse", "wallpaper", "-f", p.wallpaper, "-N"];
             procWall.running = true;
         } else if (cores.length > 3) {
-            procCores.running = true;
+            colorsProc.running = true;
         }
     }
 
@@ -251,14 +251,14 @@ Singleton {
         id: procWall
 
         onExited: {
-            if (procCores.command.length > 3)
-                procCores.running = true;
+            if (colorsProc.command.length > 3)
+                colorsProc.running = true;
         }
     }
 
     Process {
-        id: procCores
+        id: colorsProc
     }
 
-    Component.onCompleted: recarregar()
+    Component.onCompleted: refresh()
 }

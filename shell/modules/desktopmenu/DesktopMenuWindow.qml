@@ -329,7 +329,7 @@ Variants {
                     }
 
                     Repeater {
-                        model: janela.sub === "presets" ? Presets.visiveis : []
+                        model: janela.sub === "presets" ? Presets.visibleList : []
 
                         MenuRow {
 

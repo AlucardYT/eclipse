@@ -14,15 +14,15 @@ Singleton {
     readonly property string home: Quickshell.env("HOME")
 
     readonly property var _lemb: config.lembretes ?? ({})
-    readonly property bool lembretesAtivos: _lemb.ativo ?? true
+    readonly property bool remindersOn: _lemb.ativo ?? true
     readonly property int minutosAntes: _lemb.minutosAntes ?? 10
-    readonly property bool avisarNoInicio: _lemb.noInicio ?? true
+    readonly property bool notifyAtStart: _lemb.noInicio ?? true
     readonly property bool resumoDoDia: _lemb.resumoDoDia ?? true
     readonly property string horaResumo: _lemb.horaResumo ?? "09:00"
 
-    function definirLembrete(chave: string, valor: var): void {
+    function setReminder(chave: string, amount: var): void {
         const l = Object.assign({}, config.lembretes ?? {});
-        l[chave] = valor;
+        l[chave] = amount;
         config.lembretes = l;
     }
 
@@ -31,7 +31,7 @@ Singleton {
         proc.running = true;
     }
 
-    function _avisar(titulo: string, corpo: string): void {
+    function _notify(titulo: string, corpo: string): void {
         Quickshell.execDetached(["notify-send", "-a", Tr.tr("Events"), "-i", "x-office-calendar", titulo, corpo]);
     }
 
@@ -39,8 +39,8 @@ Singleton {
         return Qt.formatTime(d, "HH:mm");
     }
 
-    function verificar(): void {
-        if (!loaded || !lembretesAtivos)
+    function check(): void {
+        if (!loaded || !remindersOn)
             return;
 
         const agora = new Date();
@@ -66,11 +66,11 @@ Singleton {
 
                 if (minutosAntes > 0 && ms > 0 && ms <= minutosAntes * 60000 && !feitos[base + "|antes"]) {
                     const min = Math.max(1, Math.round(ms / 60000));
-                    _avisar(ev.title, Tr.tr("Starts at %1 (in %2 min)").arg(_hhmm(inicio)).arg(min));
+                    _notify(ev.title, Tr.tr("Starts at %1 (in %2 min)").arg(_hhmm(inicio)).arg(min));
                     marcar(base + "|antes");
                 }
-                if (avisarNoInicio && ms <= 0 && ms > -5 * 60000 && !feitos[base + "|inicio"]) {
-                    _avisar(ev.title, Tr.tr("Starting now (%1)").arg(_hhmm(inicio)));
+                if (notifyAtStart && ms <= 0 && ms > -5 * 60000 && !feitos[base + "|inicio"]) {
+                    _notify(ev.title, Tr.tr("Starting now (%1)").arg(_hhmm(inicio)));
                     marcar(base + "|inicio");
                 }
             }
@@ -80,12 +80,12 @@ Singleton {
             const [h, m] = horaResumo.split(":").map(n => parseInt(n) || 0);
             const alvo = new Date(agora);
             alvo.setHours(h, m, 0, 0);
-            const atraso = agora.getTime() - alvo.getTime();
-            if (atraso >= 0) {
+            const delay = agora.getTime() - alvo.getTime();
+            if (delay >= 0) {
                 const dia = events.find(d => d.day === hoje);
                 const linhas = [...(dia?.allDay ?? []), ...(dia?.events ?? []).map(e => `${_hhmm(new Date(e.start))} ${e.title}`)];
                 if (linhas.length)
-                    _avisar(linhas.length === 1 ? Tr.tr("Today's events") : Tr.tr("Today's events (%1)").arg(linhas.length), linhas.join("\n"));
+                    _notify(linhas.length === 1 ? Tr.tr("Today's events") : Tr.tr("Today's events (%1)").arg(linhas.length), linhas.join("\n"));
                 marcar(`resumo|${hoje}`);
             }
         }
@@ -100,14 +100,14 @@ Singleton {
     }
 
     Timer {
-        running: root.lembretesAtivos && root.loaded
+        running: root.remindersOn && root.loaded
         repeat: true
         interval: 30000
         triggeredOnStart: true
-        onTriggered: root.verificar()
+        onTriggered: root.check()
     }
 
-    onEventsChanged: Qt.callLater(verificar)
+    onEventsChanged: Qt.callLater(check)
 
     FileView {
         path: `${root.home}/.local/state/eclipse/gcal-avisados.json`

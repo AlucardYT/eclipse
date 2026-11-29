@@ -16,7 +16,7 @@ ColumnLayout {
 
     property string categoria: ""
     readonly property string filtro: busca.text.trim().toLowerCase()
-    readonly property var lista: Widgets.catalogo.filter(t => {
+    readonly property var lista: Widgets.catalog.filter(t => {
         if (filtro)
             return Tr.tr(t.nome).toLowerCase().includes(filtro) || t.nome.toLowerCase().includes(filtro) || (t.descricao ?? "").toLowerCase().includes(filtro) || (nomes[t.categoria] ?? "").toLowerCase().includes(filtro);
         return !categoria || t.categoria === categoria;
@@ -64,7 +64,7 @@ ColumnLayout {
 
     function soltar(tipo: var, px: real, py: real): void {
         const W = painel.larguraTela, H = painel.alturaTela;
-        const f = Editor.paraCartao(painel.monitor, W, H, px, py);
+        const f = Editor.toCard(painel.monitor, W, H, px, py);
         Widgets.adicionar(tipo.id, painel.monitor, f.x - tamanhoNatural.width / 2 / W, f.y - tamanhoNatural.height / 2 / H);
     }
 
@@ -83,32 +83,32 @@ ColumnLayout {
 
         ToggleRow {
             first: true
-            last: !Widgets.gradeAtiva
+            last: !Widgets.gridActive
             text: Tr.tr("Snap to grid")
-            subtext: Widgets.gradeAtiva ? Tr.tr("%1 columns · %2 px cells").arg(Widgets.gradeColunas).arg(Math.round(root.painel.larguraTela / Math.max(4, Widgets.gradeColunas))) : Tr.tr("Widgets snap to the dots")
-            checked: Widgets.gradeAtiva
-            onToggled: Widgets.definirGrade({
+            subtext: Widgets.gridActive ? Tr.tr("%1 columns · %2 px cells").arg(Widgets.gridColumns).arg(Math.round(root.painel.larguraTela / Math.max(4, Widgets.gridColumns))) : Tr.tr("Widgets snap to the dots")
+            checked: Widgets.gridActive
+            onToggled: Widgets.setGrid({
                     ativa: checked
                 })
         }
 
         SliderRow {
-            visible: Widgets.gradeAtiva
+            visible: Widgets.gridActive
             label: Tr.tr("Cell size")
-            valueLabel: Math.round(root.painel.larguraTela / Math.max(4, Widgets.gradeColunas)) + " px"
-            value: (160 - Widgets.gradeColunas) / 152
-            onMoved: v => Widgets.definirGrade({
+            valueLabel: Math.round(root.painel.larguraTela / Math.max(4, Widgets.gridColumns)) + " px"
+            value: (160 - Widgets.gridColumns) / 152
+            onMoved: v => Widgets.setGrid({
                     colunas: Math.round(160 - v * 152)
                 })
         }
 
         SliderRow {
-            visible: Widgets.gradeAtiva
+            visible: Widgets.gridActive
             last: true
             label: Tr.tr("Snap gap")
-            valueLabel: Math.round(Widgets.espacoIma) + " px"
-            value: Widgets.espacoIma / 32
-            onMoved: v => Widgets.definirGrade({
+            valueLabel: Math.round(Widgets.snapGap) + " px"
+            value: Widgets.snapGap / 32
+            onMoved: v => Widgets.setGrid({
                     espaco: Math.round(v * 32)
                 })
         }
@@ -123,7 +123,7 @@ ColumnLayout {
             id: busca
 
             Layout.fillWidth: true
-            placeholderText: Tr.tr("Search %1 widgets").arg(Widgets.catalogo.length)
+            placeholderText: Tr.tr("Search %1 widgets").arg(Widgets.catalog.length)
         }
 
         StyledRect {
@@ -166,7 +166,7 @@ ColumnLayout {
             spacing: Tokens.spacing.small
 
         Repeater {
-            model: ["", ...Widgets.categorias]
+            model: ["", ...Widgets.categories]
 
             StyledRect {
                 id: chip

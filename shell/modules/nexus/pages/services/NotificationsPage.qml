@@ -185,42 +185,42 @@ PageBase {
 
         ToggleRow {
             first: true
-            last: !GoogleCalendar.lembretesAtivos
+            last: !GoogleCalendar.remindersOn
             text: Tr.tr("Event reminders")
             subtext: Tr.tr("Notify before Google Calendar events")
-            checked: GoogleCalendar.lembretesAtivos
-            onToggled: GoogleCalendar.definirLembrete("ativo", checked)
+            checked: GoogleCalendar.remindersOn
+            onToggled: GoogleCalendar.setReminder("ativo", checked)
         }
 
         StepperRow {
-            visible: GoogleCalendar.lembretesAtivos
+            visible: GoogleCalendar.remindersOn
             label: Tr.tr("Minutes before")
             subtext: Tr.tr("0 = at start time")
             value: GoogleCalendar.minutosAntes
             from: 0
             to: 120
             stepSize: 5
-            onMoved: v => GoogleCalendar.definirLembrete("minutosAntes", Math.round(v))
+            onMoved: v => GoogleCalendar.setReminder("minutosAntes", Math.round(v))
         }
 
         ToggleRow {
-            visible: GoogleCalendar.lembretesAtivos
+            visible: GoogleCalendar.remindersOn
             text: Tr.tr("Notify at start")
-            checked: GoogleCalendar.avisarNoInicio
-            onToggled: GoogleCalendar.definirLembrete("noInicio", checked)
+            checked: GoogleCalendar.notifyAtStart
+            onToggled: GoogleCalendar.setReminder("noInicio", checked)
         }
 
         ToggleRow {
-            visible: GoogleCalendar.lembretesAtivos
+            visible: GoogleCalendar.remindersOn
             last: !GoogleCalendar.resumoDoDia
             text: Tr.tr("Daily summary")
             subtext: Tr.tr("One notification with today's events")
             checked: GoogleCalendar.resumoDoDia
-            onToggled: GoogleCalendar.definirLembrete("resumoDoDia", checked)
+            onToggled: GoogleCalendar.setReminder("resumoDoDia", checked)
         }
 
         TextFieldRow {
-            visible: GoogleCalendar.lembretesAtivos && GoogleCalendar.resumoDoDia
+            visible: GoogleCalendar.remindersOn && GoogleCalendar.resumoDoDia
             last: true
             smallField: true
             label: Tr.tr("Summary time")
@@ -232,7 +232,7 @@ PageBase {
             }
             onEditingFinished: v => {
                 if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(v))
-                    GoogleCalendar.definirLembrete("horaResumo", v.padStart(5, "0"));
+                    GoogleCalendar.setReminder("horaResumo", v.padStart(5, "0"));
             }
         }
 

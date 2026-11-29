@@ -72,7 +72,7 @@ Singleton {
         FloatingWindow {
             id: win
 
-            readonly property var fila: Widgets.catalogo
+            readonly property var fila: Widgets.catalog
             property int indice: 0
             Component.onCompleted: indice = proximo(0)
             readonly property var atual: indice < fila.length ? fila[indice] : null

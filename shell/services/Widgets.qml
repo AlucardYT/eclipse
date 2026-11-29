@@ -9,7 +9,7 @@ import qs.services
 Singleton {
     id: root
 
-    readonly property var catalogo: {
+    readonly property var catalog: {
         try {
             return JSON.parse(CUtils.readFile(Quickshell.shellPath("modules/widgets/catalog.json")));
         } catch (e) {
@@ -17,50 +17,50 @@ Singleton {
             return [];
         }
     }
-    readonly property var porTipo: {
+    readonly property var byType: {
         const m = {};
-        for (const t of catalogo)
+        for (const t of catalog)
             m[t.id] = t;
         return m;
     }
-    readonly property var categorias: [...new Set(catalogo.map(t => t.categoria))]
+    readonly property var categories: [...new Set(catalog.map(t => t.categoria))]
 
     property alias instancias: adapter.instancias
     property alias grade: adapter.grade
-    readonly property bool gradeAtiva: grade?.ativa ?? false
-    readonly property int gradeColunas: grade?.colunas ?? 60
-    readonly property real espacoIma: grade?.espaco ?? 3
+    readonly property bool gridActive: grade?.ativa ?? false
+    readonly property int gridColumns: grade?.colunas ?? 60
+    readonly property real snapGap: grade?.espaco ?? 3
 
-    function definirGrade(campos: var): void {
+    function setGrid(campos: var): void {
         grade = Object.assign({
             ativa: false,
             colunas: 60
         }, grade ?? {}, campos);
     }
 
-    function encaixarGrade(x: real, y: real, w: real, h: real): point {
-        const c = w / Math.max(4, gradeColunas);
+    function snapToGrid(x: real, y: real, w: real, h: real): point {
+        const c = w / Math.max(4, gridColumns);
         return Qt.point(Math.round(x / c) * c, Math.round(y / c) * c);
     }
     property bool editando: false
     property string monitorEditando: ""
-    property bool catalogoAberto: false
+    property bool catalogOpen: false
     property string recente: ""
     property string selecionado: ""
     property var selecao: []
     onSelecionadoChanged: if (!selecao.includes(selecionado))
         selecao = selecionado ? [selecionado] : []
-    readonly property bool varios: selecao.length > 1
-    property string arrasteOrigem: ""
-    property real arrasteDx: 0
-    property real arrasteDy: 0
+    readonly property bool multiple: selecao.length > 1
+    property string dragSource: ""
+    property real dragDx: 0
+    property real dragDy: 0
 
     function selecionar(ids: var, principal: string): void {
         selecao = ids;
         selecionado = ids.length ? (ids.includes(principal) ? principal : ids[ids.length - 1]) : "";
     }
 
-    function alternarSelecao(id: string): void {
+    function toggleSelection(id: string): void {
         if (selecao.includes(id)) {
             const resto = selecao.filter(i => i !== id);
             selecionar(resto, selecionado === id ? (resto[resto.length - 1] ?? "") : selecionado);
@@ -73,18 +73,18 @@ Singleton {
         return selecao.includes(id) ? selecao : [id];
     }
 
-    property bool _lote: false
-    function emLote(fn: var): void {
-        _guardar("");
-        _lote = true;
+    property bool _batch: false
+    function batched(fn: var): void {
+        _store("");
+        _batch = true;
         try {
             fn();
         } finally {
-            _lote = false;
+            _batch = false;
         }
     }
 
-    function moverGrupo(ids: var, dx: real, dy: real): void {
+    function moveGroup(ids: var, dx: real, dy: real): void {
         for (const id of ids) {
             const i = instancias.find(o => o.id === id);
             if (!i)
@@ -92,136 +92,136 @@ Singleton {
             dx = Math.max(-i.x, Math.min(0.98 - i.x, dx));
             dy = Math.max(-i.y, Math.min(0.98 - i.y, dy));
         }
-        emLote(() => {
+        batched(() => {
             for (const id of ids) {
                 const i = instancias.find(o => o.id === id);
                 if (i)
-                    _mudar(id, {
+                    _change(id, {
                         x: Math.max(0, Math.min(0.98, i.x + dx)),
                         y: Math.max(0, Math.min(0.98, i.y + dy))
                     });
             }
         });
     }
-    property real guiaX: -1
-    property real guiaY: -1
+    property real guideX: -1
+    property real guideY: -1
     property var reguas: []
 
-    property var _antes: []
-    property var _depois: []
-    property string _ultimaChave: ""
-    property real _ultimaHora: 0
-    readonly property bool podeDesfazer: _antes.length > 0
-    readonly property bool podeRefazer: _depois.length > 0
+    property var _before: []
+    property var _after: []
+    property string _lastKey: ""
+    property real _lastHour: 0
+    readonly property bool canUndo: _before.length > 0
+    readonly property bool canRedo: _after.length > 0
 
-    function _guardar(chave: string): void {
-        if (_lote)
+    function _store(chave: string): void {
+        if (_batch)
             return;
         const agora = Date.now();
-        if (chave && chave === _ultimaChave && agora - _ultimaHora < 800) {
-            _ultimaHora = agora;
+        if (chave && chave === _lastKey && agora - _lastHour < 800) {
+            _lastHour = agora;
             return;
         }
-        _ultimaChave = chave;
-        _ultimaHora = agora;
-        _antes = [..._antes.slice(-49), JSON.stringify(instancias)];
-        _depois = [];
+        _lastKey = chave;
+        _lastHour = agora;
+        _before = [..._before.slice(-49), JSON.stringify(instancias)];
+        _after = [];
     }
 
-    function desfazer(): void {
-        if (!_antes.length)
+    function undo(): void {
+        if (!_before.length)
             return;
-        _depois = [..._depois, JSON.stringify(instancias)];
-        const l = [..._antes];
+        _after = [..._after, JSON.stringify(instancias)];
+        const l = [..._before];
         instancias = JSON.parse(l.pop());
-        _antes = l;
-        _ultimaChave = "";
+        _before = l;
+        _lastKey = "";
     }
 
-    function refazer(): void {
-        if (!_depois.length)
+    function redo(): void {
+        if (!_after.length)
             return;
-        _antes = [..._antes, JSON.stringify(instancias)];
-        const l = [..._depois];
+        _before = [..._before, JSON.stringify(instancias)];
+        const l = [..._after];
         instancias = JSON.parse(l.pop());
-        _depois = l;
-        _ultimaChave = "";
+        _after = l;
+        _lastKey = "";
     }
 
-    readonly property string monitorFocado: Hypr.focusedMonitor?.name ?? Quickshell.screens[0]?.name ?? ""
+    readonly property string activeMonitor: Hypr.focusedMonitor?.name ?? Quickshell.screens[0]?.name ?? ""
 
-    readonly property string localAtual: Editor.ativo ? Editor.camada : "mesa"
+    readonly property string currentPlace: Editor.ativo ? Editor.camada : "mesa"
 
     function localDe(i: var): string {
         return i?.local ?? "mesa";
     }
 
     function doMonitor(monitor: string): var {
-        return instancias.filter(i => i.monitor === monitor && localDe(i) === localAtual);
+        return instancias.filter(i => i.monitor === monitor && localDe(i) === currentPlace);
     }
 
     function editar(monitor: string): void {
         Editor.abrir("widgets", monitor);
     }
 
-    function abrirGaleria(monitor: string): void {
+    function openGallery(monitor: string): void {
         Editor.abrir("widgets", monitor);
     }
 
-    function editarNoEditor(monitor: string): void {
+    function editInEditor(monitor: string): void {
         if (!editando) {
-            _antes = [];
-            _depois = [];
+            _before = [];
+            _after = [];
         }
-        monitorEditando = monitor || monitorFocado;
+        monitorEditando = monitor || activeMonitor;
         editando = true;
     }
 
-    function pararEdicao(): void {
+    function stopEditing(): void {
         selecionado = "";
         selecao = [];
-        guiaX = -1;
-        guiaY = -1;
+        guideX = -1;
+        guideY = -1;
         reguas = [];
         editando = false;
-        catalogoAberto = false;
+        catalogOpen = false;
         monitorEditando = "";
     }
 
     function adicionar(tipo: string, monitor: string, x: real, y: real): string {
-        if (!porTipo[tipo])
+        if (!byType[tipo])
             return "";
         const id = `${tipo}-${Date.now().toString(36)}`;
-        _guardar("");
+        _store("");
         instancias = [...instancias, {
                 id,
                 tipo,
                 monitor,
                 x: Math.max(0, Math.min(0.95, x)),
                 y: Math.max(0, Math.min(0.95, y)),
-                escala: porTipo[tipo].escala ?? 1,
+                escala: byType[tipo].escala ?? 1,
                 opcoes: {},
-                local: localAtual
+                local: currentPlace
             }];
         recente = id;
         selecionado = id;
-        limparRecente.restart();
+        clearRecent.restart();
         return id;
     }
 
-    function _mudar(id: string, campos: var): void {
+    function _change(id: string, campos: var): void {
         instancias = instancias.map(i => i.id === id ? Object.assign({}, i, campos) : i);
     }
 
     function mover(id: string, x: real, y: real): void {
-        _guardar("");
-        _mudar(id, {
+        _store("");
+        _change(id, {
             x: Math.max(0, Math.min(0.98, x)),
             y: Math.max(0, Math.min(0.98, y))
         });
     }
 
-    property var tamanhos: ({})
+    property var sizes: ({})
 
     function escalar(id: string, escala: real, pivoX: real, pivoY: real): void {
         const px = pivoX === undefined || isNaN(pivoX) ? 0.5 : pivoX;
@@ -230,7 +230,7 @@ Singleton {
         if (!i)
             return;
         const nova = Math.max(0.4, Math.min(3, escala));
-        const t = tamanhos[id];
+        const t = sizes[id];
         const campos = {
             escala: nova
         };
@@ -239,22 +239,22 @@ Singleton {
             campos.x = Math.max(0, Math.min(0.98, i.x - t.w * d * px / t.tw));
             campos.y = Math.max(0, Math.min(0.98, i.y - t.h * d * py / t.th));
         }
-        _guardar(`escalar:${id}`);
-        _mudar(id, campos);
+        _store(`escalar:${id}`);
+        _change(id, campos);
     }
 
-    function definirOpcao(id: string, chave: string, valor: var): void {
+    function setOption(id: string, chave: string, amount: var): void {
         const i = instancias.find(i => i.id === id);
         if (i)
-            _mudar(id, {
+            _change(id, {
                 opcoes: Object.assign({}, i.opcoes ?? {}, {
-                    [chave]: valor
+                    [chave]: amount
                 })
             });
     }
 
     function remover(id: string): void {
-        _guardar("");
+        _store("");
         instancias = instancias.filter(i => i.id !== id);
         if (selecao.includes(id))
             selecao = selecao.filter(i => i !== id);
@@ -262,44 +262,44 @@ Singleton {
             selecionado = selecao[selecao.length - 1] ?? "";
     }
 
-    function empurrar(id: string, dx: real, dy: real, fino: bool): void {
+    function empurrar(id: string, dx: real, dy: real, precise: bool): void {
         const i = instancias.find(i => i.id === id);
         if (!i)
             return;
-        const tela = fino ? Quickshell.screens.find(s => s.name === i.monitor) : null;
+        const tela = precise ? Quickshell.screens.find(s => s.name === i.monitor) : null;
         if (tela) {
             dx = Math.sign(dx) / tela.width;
             dy = Math.sign(dy) / tela.height;
-        } else if (gradeAtiva) {
-            const cx = 1 / Math.max(4, gradeColunas);
+        } else if (gridActive) {
+            const cx = 1 / Math.max(4, gridColumns);
             dx = Math.sign(dx) * cx;
             dy = Math.sign(dy) * cx * 16 / 9;
         }
-        _guardar(`empurrar:${id}`);
-        _mudar(id, {
+        _store(`empurrar:${id}`);
+        _change(id, {
             x: Math.max(0, Math.min(0.98, i.x + dx)),
             y: Math.max(0, Math.min(0.98, i.y + dy))
         });
     }
 
-    function paraFrente(id: string): void {
+    function bringToFront(id: string): void {
         const i = instancias.find(i => i.id === id);
         if (!i || instancias[instancias.length - 1].id === id)
             return;
-        _guardar("");
+        _store("");
         instancias = [...instancias.filter(o => o.id !== id), i];
     }
 
-    function paraTras(id: string): void {
+    function sendToBack(id: string): void {
         const i = instancias.find(i => i.id === id);
         if (!i || instancias[0].id === id)
             return;
-        _guardar("");
+        _store("");
         instancias = [i, ...instancias.filter(o => o.id !== id)];
     }
 
-    function _caixa(i: var): var {
-        const t = tamanhos[i.id];
+    function _box(i: var): var {
+        const t = sizes[i.id];
         const w = t && t.tw > 0 ? t.w * (i.escala ?? 1) / t.tw : 0;
         const h = t && t.th > 0 ? t.h * (i.escala ?? 1) / t.th : 0;
         return {
@@ -310,15 +310,15 @@ Singleton {
         };
     }
 
-    function alinhar(ids: var, modo: string): void {
+    function align(ids: var, modo: string): void {
         const lista = instancias.filter(i => ids.includes(i.id));
         if (lista.length < 2)
             return;
-        const cx = lista.map(_caixa);
+        const cx = lista.map(_box);
         const x0 = Math.min(...cx.map(c => c.x)), x1 = Math.max(...cx.map(c => c.x + c.w));
         const y0 = Math.min(...cx.map(c => c.y)), y1 = Math.max(...cx.map(c => c.y + c.h));
-        _guardar("");
-        _lote = true;
+        _store("");
+        _batch = true;
         lista.forEach((i, n) => {
             const c = cx[n];
             const campos = {};
@@ -334,67 +334,67 @@ Singleton {
                 campos.y = (y0 + y1) / 2 - c.h / 2;
             else if (modo === "base")
                 campos.y = y1 - c.h;
-            _mudar(i.id, campos);
+            _change(i.id, campos);
         });
-        _lote = false;
+        _batch = false;
     }
 
-    function distribuir(ids: var, eixo: string): void {
+    function distribute(ids: var, eixo: string): void {
         const lista = instancias.filter(i => ids.includes(i.id)).map(i => ({
                     i,
-                    c: _caixa(i)
+                    c: _box(i)
                 }));
         if (lista.length < 3)
             return;
         const pos = eixo === "x" ? "x" : "y", tam = eixo === "x" ? "w" : "h";
         lista.sort((a, b) => a.c[pos] - b.c[pos]);
         const inicio = lista[0].c[pos], fim = lista[lista.length - 1].c[pos] + lista[lista.length - 1].c[tam];
-        const ocupado = lista.reduce((s, o) => s + o.c[tam], 0);
-        const vao = (fim - inicio - ocupado) / (lista.length - 1);
-        _guardar("");
-        _lote = true;
+        const occupied = lista.reduce((s, o) => s + o.c[tam], 0);
+        const gap = (fim - inicio - occupied) / (lista.length - 1);
+        _store("");
+        _batch = true;
         let p = inicio;
         for (const o of lista) {
-            _mudar(o.i.id, {
+            _change(o.i.id, {
                 [pos]: p
             });
-            p += o.c[tam] + vao;
+            p += o.c[tam] + gap;
         }
-        _lote = false;
+        _batch = false;
     }
 
-    function tamanhoOriginal(id: string): void {
+    function originalSize(id: string): void {
         escalar(id, 1, 0.5, 0.5);
     }
 
-    function aparenciaDe(id: string): var {
+    function appearanceOf(id: string): var {
         return instancias.find(i => i.id === id)?.opcoes?.aparencia ?? ({});
     }
 
-    function definirAparencia(id: string, campos: var): void {
+    function setAppearance(id: string, campos: var): void {
         const i = instancias.find(i => i.id === id);
         if (!i)
             return;
-        _guardar(`aparencia:${id}:${Object.keys(campos).join(",")}`);
-        _mudar(id, {
+        _store(`aparencia:${id}:${Object.keys(campos).join(",")}`);
+        _change(id, {
             opcoes: Object.assign({}, i.opcoes ?? {}, {
                 aparencia: Object.assign({}, i.opcoes?.aparencia ?? {}, campos)
             })
         });
     }
 
-    function removerTipo(tipo: string): void {
+    function removeType(tipo: string): void {
         instancias = instancias.filter(i => i.tipo !== tipo);
     }
 
-    function duplicar(id: string): void {
+    function duplicate(id: string): void {
         const i = instancias.find(i => i.id === id);
         if (i)
             adicionar(i.tipo, i.monitor, i.x + 0.02, i.y + 0.02);
     }
 
     Timer {
-        id: limparRecente
+        id: clearRecent
 
         interval: 2500
         onTriggered: root.recente = ""
@@ -408,7 +408,7 @@ Singleton {
         }
 
         function adicionar(): void {
-            root.abrirGaleria("");
+            root.openGallery("");
         }
 
         function editarEm(monitor: string): void {
@@ -416,11 +416,11 @@ Singleton {
         }
 
         function adicionarEm(monitor: string): void {
-            root.abrirGaleria(monitor);
+            root.openGallery(monitor);
         }
 
         function colocar(tipo: string, monitor: string, x: real, y: real): string {
-            return root.adicionar(tipo, monitor || root.monitorFocado, x, y);
+            return root.adicionar(tipo, monitor || root.activeMonitor, x, y);
         }
 
         function remover(id: string): void {
@@ -428,7 +428,7 @@ Singleton {
         }
 
         function medidas(): string {
-            return JSON.stringify(root.tamanhos);
+            return JSON.stringify(root.sizes);
         }
 
         function escalar(id: string, escala: real): void {
@@ -440,17 +440,17 @@ Singleton {
         }
 
         function aparencia(id: string, json: string): void {
-            root.definirAparencia(id, JSON.parse(json));
+            root.setAppearance(id, JSON.parse(json));
         }
 
         function grade(ativa: bool): void {
-            root.definirGrade({
+            root.setGrid({
                 ativa
             });
         }
 
         function tipos(): string {
-            return root.catalogo.map(t => `${t.id}\t${t.categoria}\t${t.nome}`).join("\n");
+            return root.catalog.map(t => `${t.id}\t${t.categoria}\t${t.nome}`).join("\n");
         }
 
         function pronto(): void {
@@ -466,14 +466,14 @@ Singleton {
         }
     }
 
-    property real _gravadoEm: 0
+    property real _savedAt: 0
     Timer {
         id: gravar
 
         interval: 150
         onTriggered: {
             arquivo.writeAdapter();
-            root._gravadoEm = Date.now();
+            root._savedAt = Date.now();
         }
     }
 
@@ -482,7 +482,7 @@ Singleton {
 
         path: `${Quickshell.env("HOME")}/.config/eclipse/widgets.json`
         watchChanges: true
-        onFileChanged: if (!gravar.running && Date.now() - root._gravadoEm > 800)
+        onFileChanged: if (!gravar.running && Date.now() - root._savedAt > 800)
             reload()
         onAdapterUpdated: gravar.restart()
         onLoadFailed: error => {

@@ -91,7 +91,7 @@ Item {
     readonly property int nativoVersao: 4
 
     function nativoQuer(info): bool {
-        return !!info && info.cena && Wallpapers.weNativo && Wallpapers.wallOpts(info.dir).motor !== "we" && !_nativoFalhou[info.dir];
+        return !!info && info.cena && Wallpapers.weNative && Wallpapers.wallOpts(info.dir).motor !== "we" && !_nativoFalhou[info.dir];
     }
 
     function nativoPasta(path: string): string {
@@ -154,7 +154,7 @@ Item {
 
     Connections {
         target: Wallpapers
-        function onNativoMudou(dir: string): void {
+        function onNativeChanged(dir: string): void {
             const d = dir.replace(/\/+$/, "");
             if (root.weDir !== d && !root.weDir.endsWith("/" + d))
                 return;

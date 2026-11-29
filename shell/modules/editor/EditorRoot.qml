@@ -17,15 +17,15 @@ Variants {
 
         required property ShellScreen modelData
         readonly property bool minha: Editor.monitor === modelData.name
-        readonly property var g: Editor.geometria(modelData.name, width, height)
+        readonly property var g: Editor.geometry(modelData.name, width, height)
         readonly property real larguraCartao: width * g.s
         readonly property real alturaCartao: height * g.s
-        readonly property real pBarra: Math.max(0, Math.min(1, (Editor.progresso - 0.15) / 0.85))
-        readonly property real pPainel: Math.max(0, Math.min(1, (Editor.progresso - 0.25) / 0.75))
-        readonly property real pDicas: Math.max(0, Math.min(1, (Editor.progresso - 0.45) / 0.55))
+        readonly property real pBarra: Math.max(0, Math.min(1, (Editor.openProgress - 0.15) / 0.85))
+        readonly property real pPainel: Math.max(0, Math.min(1, (Editor.openProgress - 0.25) / 0.75))
+        readonly property real pDicas: Math.max(0, Math.min(1, (Editor.openProgress - 0.45) / 0.55))
 
         screen: modelData
-        visible: minha && Editor.visivel
+        visible: minha && Editor.shown
         color: "transparent"
         anchors.top: true
         anchors.bottom: true
@@ -49,7 +49,7 @@ Variants {
         Region {
             id: regPainel
 
-            item: Editor.painelAberto ? painel : null
+            item: Editor.panelOpen ? painel : null
         }
 
         Region {
@@ -72,10 +72,10 @@ Variants {
                 const empurrarTodos = (dx, dy) => {
                     if (ids.length === 1)
                         return Widgets.empurrar(sel, dx, dy, shift);
-                    Widgets._guardar("empurrar:" + ids.join(","));
-                    Widgets._lote = true;
+                    Widgets._store("empurrar:" + ids.join(","));
+                    Widgets._batch = true;
                     ids.forEach(i => Widgets.empurrar(i, dx, dy, shift));
-                    Widgets._lote = false;
+                    Widgets._batch = false;
                 };
                 const passo = 0.0025;
                 if (ev.key === Qt.Key_Escape) {
@@ -87,18 +87,18 @@ Variants {
                         Editor.fechar();
                 } else if (ctrl && ev.key === Qt.Key_Z) {
                     if (shift)
-                        Widgets.refazer();
+                        Widgets.redo();
                     else
-                        Widgets.desfazer();
+                        Widgets.undo();
                 } else if (ctrl && ev.key === Qt.Key_Y) {
-                    Widgets.refazer();
+                    Widgets.redo();
                 } else if (ctrl && ev.key === Qt.Key_A) {
                     const daTela = Widgets.doMonitor(janela.modelData.name).map(i => i.id);
                     Widgets.selecionar(daTela, sel);
                 } else if (ctrl && ev.key === Qt.Key_D && sel) {
-                    Widgets.emLote(() => ids.forEach(i => Widgets.duplicar(i)));
+                    Widgets.batched(() => ids.forEach(i => Widgets.duplicate(i)));
                 } else if ((ev.key === Qt.Key_Delete || ev.key === Qt.Key_Backspace) && sel) {
-                    Widgets.emLote(() => ids.forEach(i => Widgets.remover(i)));
+                    Widgets.batched(() => ids.forEach(i => Widgets.remover(i)));
                 } else if (ev.key === Qt.Key_Left && sel) {
                     empurrarTodos(-passo, 0);
                 } else if (ev.key === Qt.Key_Right && sel) {
@@ -108,14 +108,14 @@ Variants {
                 } else if (ev.key === Qt.Key_Down && sel) {
                     empurrarTodos(0, passo * 16 / 9);
                 } else if (ev.key === Qt.Key_G && !ctrl) {
-                    Widgets.definirGrade({
-                        ativa: !Widgets.gradeAtiva
+                    Widgets.setGrid({
+                        ativa: !Widgets.gridActive
                     });
                 } else if (ev.key === Qt.Key_Tab) {
-                    Editor.painelAberto = !Editor.painelAberto;
+                    Editor.panelOpen = !Editor.panelOpen;
                 } else if (ev.key >= Qt.Key_1 && ev.key <= Qt.Key_6 && (ev.modifiers & Qt.AltModifier)) {
-                    Editor.secao = Editor.secoes[ev.key - Qt.Key_1];
-                    Editor.painelAberto = true;
+                    Editor.secao = Editor.sections[ev.key - Qt.Key_1];
+                    Editor.panelOpen = true;
                 } else {
                     return;
                 }
@@ -125,7 +125,7 @@ Variants {
             EditorTools {
                 id: ferramentas
 
-                readonly property real livre: janela.width - (Editor.larguraPainel + Editor.margem * 2) * Editor.abertura
+                readonly property real livre: janela.width - (Editor.panelWidth + Editor.margin * 2) * Editor.openness
                 compacto: livre < 1180
                 x: Math.max(Tokens.padding.large, (livre - width) / 2)
 
@@ -150,7 +150,7 @@ Variants {
 
                 Hint {
                     tecla: "Tab"
-                    texto: Editor.painelAberto ? Tr.tr("hide panel") : Tr.tr("show panel")
+                    texto: Editor.panelOpen ? Tr.tr("hide panel") : Tr.tr("show panel")
                 }
 
                 Hint {
@@ -160,7 +160,7 @@ Variants {
 
                 Hint {
                     tecla: "G"
-                    texto: Widgets.gradeAtiva ? Tr.tr("grid off") : Tr.tr("grid")
+                    texto: Widgets.gridActive ? Tr.tr("grid off") : Tr.tr("grid")
                 }
 
                 Hint {
@@ -199,11 +199,11 @@ Variants {
 
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
-                anchors.topMargin: Editor.margem
-                anchors.bottomMargin: Editor.margem
-                width: Editor.larguraPainel
-                x: janela.width - (width + Editor.margem) * (0.35 + 0.65 * janela.pPainel) * Editor.abertura
-                opacity: janela.pPainel * Editor.abertura
+                anchors.topMargin: Editor.margin
+                anchors.bottomMargin: Editor.margin
+                width: Editor.panelWidth
+                x: janela.width - (width + Editor.margin) * (0.35 + 0.65 * janela.pPainel) * Editor.openness
+                opacity: janela.pPainel * Editor.openness
                 scale: 0.96 + 0.04 * janela.pPainel
                 transformOrigin: Item.Right
                 visible: opacity > 0

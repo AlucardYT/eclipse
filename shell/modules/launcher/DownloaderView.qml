@@ -54,9 +54,9 @@ Item {
     function proximaQualidade(passo: int): void {
         if (!ehVideo)
             return;
-        const qs = Downloader.qualidades;
-        const i = qs.findIndex(q => q.id === Downloader.qualidade);
-        Downloader.qualidade = qs[Math.max(0, Math.min(qs.length - 1, i + passo))].id;
+        const qs = Downloader.qualities;
+        const i = qs.findIndex(q => q.id === Downloader.quality);
+        Downloader.quality = qs[Math.max(0, Math.min(qs.length - 1, i + passo))].id;
     }
 
     onUrlChanged: consulta.restart()
@@ -66,7 +66,7 @@ Item {
         id: consulta
 
         interval: 400
-        onTriggered: Downloader.consultar(root.url)
+        onTriggered: Downloader.fetchInfo(root.url)
     }
 
     StyledFlickable {
@@ -105,7 +105,7 @@ Item {
                         MaterialIcon {
                             anchors.centerIn: parent
                             visible: capa.status !== Image.Ready
-                            text: !root.linkOk ? "link" : Downloader.infoCarregando ? "hourglass_top" : root.ehVideo ? "movie" : "music_note"
+                            text: !root.linkOk ? "link" : Downloader.infoLoading ? "hourglass_top" : root.ehVideo ? "movie" : "music_note"
                             color: Colours.palette.m3onSurfaceVariant
                             fontStyle: Tokens.font.icon.large
                         }
@@ -132,9 +132,9 @@ Item {
                                     return Tr.tr("Paste a link to download");
                                 if (Downloader.info?.title)
                                     return Downloader.info.title;
-                                if (Downloader.infoCarregando)
+                                if (Downloader.infoLoading)
                                     return Tr.tr("Looking up the video…");
-                                return Downloader.infoErro || root.url;
+                                return Downloader.infoError || root.url;
                             }
                             font: Tokens.font.title.small
                             color: Colours.palette.m3onSurface
@@ -163,7 +163,7 @@ Item {
 
                         StyledProgressBar {
                             Layout.fillWidth: true
-                            visible: Downloader.infoCarregando
+                            visible: Downloader.infoLoading
                             implicitHeight: Tokens.rounding.extraSmall
                             indeterminate: true
                         }
@@ -229,14 +229,14 @@ Item {
                 }
 
                 Repeater {
-                    model: Downloader.qualidades
+                    model: Downloader.qualities
 
                     delegate: Chip {
                         required property var modelData
 
                         texto: modelData.nome
-                        marcado: Downloader.qualidade === modelData.id
-                        onClicado: Downloader.qualidade = modelData.id
+                        marcado: Downloader.quality === modelData.id
+                        onClicado: Downloader.quality = modelData.id
                     }
                 }
 
@@ -295,17 +295,17 @@ Item {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Downloader.ativos > 0 ? Tr.tr("Downloading %1").arg(Downloader.ativos) : Tr.tr("Downloads")
+                    text: Downloader.activeCount > 0 ? Tr.tr("Downloading %1").arg(Downloader.activeCount) : Tr.tr("Downloads")
                     font: Tokens.font.label.large
                     color: Colours.palette.m3onSurfaceVariant
                 }
 
                 IconTextButton {
-                    visible: Downloader.jobs.length > Downloader.ativos
+                    visible: Downloader.jobs.length > Downloader.activeCount
                     type: IconTextButton.Text
                     icon: "clear_all"
                     text: Tr.tr("Clear")
-                    onClicked: Downloader.limparTerminados()
+                    onClicked: Downloader.clearFinished()
                 }
             }
 
@@ -363,19 +363,19 @@ Item {
                                 Layout.fillWidth: true
                                 visible: jobItem.job.ativo
                                 implicitHeight: Tokens.rounding.extraSmall
-                                value: jobItem.job.progresso
-                                indeterminate: jobItem.job.status === "convertendo" || jobItem.job.progresso <= 0
+                                value: jobItem.job.openProgress
+                                indeterminate: jobItem.job.status === "convertendo" || jobItem.job.openProgress <= 0
                             }
 
                             StyledText {
                                 Layout.fillWidth: true
                                 text: {
                                     const j = jobItem.job;
-                                    const fmt = j.formato.toUpperCase() + (j.qualidade && j.qualidade !== "best" ? ` ${j.qualidade}p` : "");
+                                    const fmt = j.formato.toUpperCase() + (j.quality && j.quality !== "best" ? ` ${j.quality}p` : "");
                                     if (j.status === "convertendo")
                                         return `${fmt} · ${Tr.tr("Converting…")}`;
                                     if (j.status === "baixando")
-                                        return [fmt, `${Math.round(j.progresso * 100)}%`, j.velocidade, j.eta].filter(s => s).join(" · ");
+                                        return [fmt, `${Math.round(j.openProgress * 100)}%`, j.velocidade, j.eta].filter(s => s).join(" · ");
                                     if (j.status === "pronto")
                                         return j.playlist ? `${fmt} · ${Tr.tr("%1 files").arg(j.arquivos)}` : `${fmt} · ${Paths.shortenHome(j.arquivo)}`;
                                     if (j.status === "cancelado")
@@ -404,7 +404,7 @@ Item {
                             icon: "folder_open"
                             onClicked: {
                                 root.screenState.launcher = false;
-                                jobItem.job.abrirPasta();
+                                jobItem.job.openFolder();
                             }
                         }
 

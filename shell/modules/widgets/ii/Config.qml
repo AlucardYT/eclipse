@@ -12,11 +12,11 @@ Singleton {
     property bool ready: false
 
     function removeWidgetFromDesktop(widgetId: string): void {
-        Widgets.removerTipo(widgetId);
+        Widgets.removeType(widgetId);
     }
 
     function updateWidgetImagePath(instanceId: string, path: string): void {
-        Widgets.definirOpcao(instanceId, "imagePath", path);
+        Widgets.setOption(instanceId, "imagePath", path);
     }
 
     Timer {

@@ -75,7 +75,7 @@ StyledRect {
         spacing: Tokens.spacing.extraSmall
 
         Repeater {
-            model: Editor.secoes
+            model: Editor.sections
 
             StyledRect {
                 id: aba
@@ -97,7 +97,7 @@ StyledRect {
                     color: aba.marcada ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
                     onClicked: {
                         Editor.secao = aba.modelData;
-                        Editor.painelAberto = true;
+                        Editor.panelOpen = true;
                     }
                 }
 
@@ -135,31 +135,31 @@ StyledRect {
         IconButton {
             icon: "grid_4x4"
             type: IconButton.Text
-            checked: Widgets.gradeAtiva
+            checked: Widgets.gridActive
             isToggle: true
-            onClicked: Widgets.definirGrade({
-                    ativa: !Widgets.gradeAtiva
+            onClicked: Widgets.setGrid({
+                    ativa: !Widgets.gridActive
                 })
         }
 
         IconButton {
             icon: "undo"
             type: IconButton.Text
-            disabled: !Widgets.podeDesfazer
-            onClicked: Widgets.desfazer()
+            disabled: !Widgets.canUndo
+            onClicked: Widgets.undo()
         }
 
         IconButton {
             icon: "redo"
             type: IconButton.Text
-            disabled: !Widgets.podeRefazer
-            onClicked: Widgets.refazer()
+            disabled: !Widgets.canRedo
+            onClicked: Widgets.redo()
         }
 
         IconButton {
-            icon: Editor.painelAberto ? "right_panel_close" : "right_panel_open"
+            icon: Editor.panelOpen ? "right_panel_close" : "right_panel_open"
             type: IconButton.Text
-            onClicked: Editor.painelAberto = !Editor.painelAberto
+            onClicked: Editor.panelOpen = !Editor.panelOpen
         }
 
         IconButton {

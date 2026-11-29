@@ -189,7 +189,7 @@ PageBase {
 
         ColumnLayout {
             Layout.fillWidth: true
-            visible: Presets.visiveis.length > 0
+            visible: Presets.visibleList.length > 0
             spacing: Tokens.spacing.small
 
             SectionHeader {
@@ -210,7 +210,7 @@ PageBase {
                     spacing: Tokens.spacing.small
 
                     Repeater {
-                        model: Presets.visiveis
+                        model: Presets.visibleList
 
                         SurfaceClip {
                             id: preset
@@ -254,7 +254,7 @@ PageBase {
         }
 
         SectionHeader {
-            first: !Presets.visiveis.length
+            first: !Presets.visibleList.length
             text: Tr.tr("Quick")
         }
 

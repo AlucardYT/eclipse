@@ -21,7 +21,7 @@ Singleton {
         { id: "mkv", nome: "MKV", tipo: "video" },
         { id: "webm", nome: "WEBM", tipo: "video" }
     ]
-    readonly property var qualidades: [
+    readonly property var qualities: [
         { id: "best", nome: Tr.tr("Best") },
         { id: "2160", nome: "4K" },
         { id: "1440", nome: "1440p" },
@@ -32,14 +32,14 @@ Singleton {
     ]
 
     property alias formato: estado.formato
-    property alias qualidade: estado.qualidade
+    property alias quality: estado.quality
 
     property list<QtObject> jobs: []
-    readonly property int ativos: jobs.filter(j => j.ativo).length
+    readonly property int activeCount: jobs.filter(j => j.ativo).length
 
     property string infoUrl: ""
-    property bool infoCarregando: false
-    property string infoErro: ""
+    property bool infoLoading: false
+    property string infoError: ""
     property var info: null
 
     function ehLink(texto: string): bool {
@@ -50,19 +50,19 @@ Singleton {
         return /[?&]list=|\/playlist|\/sets\//i.test(url);
     }
 
-    function consultar(url: string): void {
+    function fetchInfo(url: string): void {
         url = url.trim();
         if (url === infoUrl)
             return;
         infoUrl = url;
         info = null;
-        infoErro = "";
+        infoError = "";
         infoProc.running = false;
         if (!ehLink(url)) {
-            infoCarregando = false;
+            infoLoading = false;
             return;
         }
-        infoCarregando = true;
+        infoLoading = true;
         infoProc.command = ["yt-dlp", "-J", "--no-playlist", "--no-warnings", "--skip-download", "--", url];
         infoProc.running = true;
     }
@@ -72,8 +72,8 @@ Singleton {
         if (!ehLink(url))
             return;
         const f = formatos.find(x => x.id === formato) ?? formatos[0];
-        const q = f.tipo === "video" ? qualidade : "";
-        if (jobs.some(j => j.ativo && j.url === url && j.formato === f.id && j.qualidade === q))
+        const q = f.tipo === "video" ? quality : "";
+        if (jobs.some(j => j.ativo && j.url === url && j.formato === f.id && j.quality === q))
             return;
         const titulo = info && infoUrl === url ? (info.title ?? "") : "";
         const capa = info && infoUrl === url ? (info.thumbnail ?? "") : "";
@@ -81,16 +81,16 @@ Singleton {
             url,
             formato: f.id,
             tipo: f.tipo,
-            qualidade: q,
+            quality: q,
             playlist,
             titulo: titulo || url,
             capa
         });
         jobs = [job].concat(Array.from(jobs));
-        job.iniciar();
+        job.begin();
     }
 
-    function limparTerminados(): void {
+    function clearFinished(): void {
         const ficam = [];
         for (const j of jobs) {
             if (j.ativo)
@@ -120,7 +120,7 @@ Singleton {
             if (job.formato !== "wav")
                 cmd.push("--embed-thumbnail");
         } else {
-            const ordem = [job.qualidade && job.qualidade !== "best" ? `res:${job.qualidade}` : "res"];
+            const ordem = [job.quality && job.quality !== "best" ? `res:${job.quality}` : "res"];
             if (job.formato === "mp4")
                 ordem.push("vcodec:h264", "ext:mp4:m4a");
             else if (job.formato === "webm")
@@ -143,7 +143,7 @@ Singleton {
         id: estado
 
         property string formato: "mp3"
-        property string qualidade: "best"
+        property string quality: "best"
 
         reloadableId: "baixador"
     }
@@ -164,14 +164,14 @@ Singleton {
                         duracao: j.duration_string ? (j.duration_string.includes(":") ? j.duration_string : `0:${j.duration_string.padStart(2, "0")}`) : ""
                     };
                 } catch (e) {
-                    root.infoErro = Tr.tr("Couldn't read this link");
+                    root.infoError = Tr.tr("Couldn't read this link");
                 }
             }
         }
         onExited: code => {
-            root.infoCarregando = false;
+            root.infoLoading = false;
             if (code !== 0 && !root.info)
-                root.infoErro = Tr.tr("Unsupported link or no internet");
+                root.infoError = Tr.tr("Unsupported link or no internet");
         }
     }
 
@@ -184,12 +184,12 @@ Singleton {
             property string url
             property string formato
             property string tipo
-            property string qualidade
+            property string quality
             property bool playlist
             property string titulo
             property string capa
             property string status: "baixando"
-            property real progresso: 0
+            property real openProgress: 0
             property string velocidade: ""
             property string eta: ""
             property string arquivo: ""
@@ -197,7 +197,7 @@ Singleton {
             property string erro: ""
             readonly property bool ativo: status === "baixando" || status === "convertendo"
 
-            function iniciar(): void {
+            function begin(): void {
                 proc.command = root.comando(job);
                 proc.running = true;
             }
@@ -213,10 +213,10 @@ Singleton {
                 if (arquivo && !playlist)
                     Quickshell.execDetached(["xdg-open", arquivo]);
                 else
-                    abrirPasta();
+                    openFolder();
             }
 
-            function abrirPasta(): void {
+            function openFolder(): void {
                 const alvo = arquivo ? arquivo.slice(0, arquivo.lastIndexOf("/")) : root.pasta;
                 Quickshell.execDetached(["xdg-open", alvo]);
             }
@@ -226,7 +226,7 @@ Singleton {
                     const p = l.slice(5).split("|");
                     const pct = parseFloat(p[0]);
                     if (!isNaN(pct))
-                        progresso = pct / 100;
+                        openProgress = pct / 100;
                     velocidade = (p[1] ?? "").trim().replace("Unknown B/s", "");
                     eta = (p[2] ?? "").trim().replace(/Unknown|NA/, "");
                     if (status === "convertendo" && pct < 100)
@@ -256,7 +256,7 @@ Singleton {
                         return;
                     if (code === 0) {
                         job.status = "pronto";
-                        job.progresso = 1;
+                        job.openProgress = 1;
                         notif.command = ["notify-send", "-a", Tr.tr("Downloader"), "-i", "folder-download",
                             "-A", `abrir=${Tr.tr("Open")}`, "-A", `pasta=${Tr.tr("Open folder")}`,
                             Tr.tr("Download complete"), job.playlist ? Tr.tr("%1 files in %2").arg(job.arquivos).arg(Paths.shortenHome(root.pasta)) : job.titulo];
@@ -278,7 +278,7 @@ Singleton {
                         if (acao === "abrir")
                             job.abrir();
                         else if (acao === "pasta")
-                            job.abrirPasta();
+                            job.openFolder();
                     }
                 }
             }

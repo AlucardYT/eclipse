@@ -23,7 +23,7 @@ PageBase {
             text: Tr.tr("Widgets")
             subtext: Widgets.instancias.length === 0 ? Tr.tr("Add desktop widgets · Super+Alt+W") : Widgets.instancias.length === 1 ? Tr.tr("1 widget on desktop · Super+Alt+W") : Tr.tr("%1 widgets on desktop · Super+Alt+W").arg(Widgets.instancias.length)
             onClicked: {
-                Widgets.abrirGaleria("");
+                Widgets.openGallery("");
                 Qt.callLater(() => WindowFactory.close());
             }
         }

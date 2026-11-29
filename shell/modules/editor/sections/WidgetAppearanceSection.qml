@@ -16,7 +16,7 @@ StyledFlickable {
 
     readonly property string id_: Widgets.selecionado
     readonly property var instancia: Widgets.instancias.find(i => i.id === id_) ?? null
-    readonly property var tipo: instancia ? Widgets.porTipo[instancia.tipo] : null
+    readonly property var tipo: instancia ? Widgets.byType[instancia.tipo] : null
     readonly property var ap: instancia?.opcoes?.aparencia ?? ({})
 
     readonly property var cores: [
@@ -58,15 +58,15 @@ StyledFlickable {
         if (l.length === 1)
             fn(l[0]);
         else
-            Widgets.emLote(() => l.forEach(fn));
+            Widgets.batched(() => l.forEach(fn));
     }
     function definir(campos: var): void {
         if (ids.length === 1)
-            return Widgets.definirAparencia(id_, campos);
-        Widgets._guardar(`aparencia:${ids.join(",")}:${Object.keys(campos).join(",")}`);
-        Widgets._lote = true;
-        ids.forEach(i => Widgets.definirAparencia(i, campos));
-        Widgets._lote = false;
+            return Widgets.setAppearance(id_, campos);
+        Widgets._store(`aparencia:${ids.join(",")}:${Object.keys(campos).join(",")}`);
+        Widgets._batch = true;
+        ids.forEach(i => Widgets.setAppearance(i, campos));
+        Widgets._batch = false;
     }
 
     contentHeight: coluna.implicitHeight + Tokens.padding.extraLarge
@@ -123,19 +123,19 @@ StyledFlickable {
             ToolAction {
                 icone: "content_copy"
                 texto: Tr.tr("Duplicate")
-                onClicado: root.paraTodos(i => Widgets.duplicar(i))
+                onClicado: root.paraTodos(i => Widgets.duplicate(i))
             }
 
             ToolAction {
                 icone: "flip_to_front"
                 texto: Tr.tr("Bring to front")
-                onClicado: root.paraTodos(i => Widgets.paraFrente(i))
+                onClicado: root.paraTodos(i => Widgets.bringToFront(i))
             }
 
             ToolAction {
                 icone: "flip_to_back"
                 texto: Tr.tr("Send to back")
-                onClicado: root.paraTodos(i => Widgets.paraTras(i))
+                onClicado: root.paraTodos(i => Widgets.sendToBack(i))
             }
 
             ToolAction {
@@ -168,7 +168,7 @@ StyledFlickable {
             ToolAction {
                 icone: "fit_screen"
                 texto: Tr.tr("Original")
-                onClicado: root.paraTodos(i => Widgets.tamanhoOriginal(i))
+                onClicado: root.paraTodos(i => Widgets.originalSize(i))
             }
 
             ToolAction {
@@ -241,11 +241,11 @@ StyledFlickable {
                         disabled: (modelData.m === "dx" || modelData.m === "dy") && root.ids.length < 3
                         onClicked: {
                             if (modelData.m === "dx")
-                                Widgets.distribuir(root.ids, "x");
+                                Widgets.distribute(root.ids, "x");
                             else if (modelData.m === "dy")
-                                Widgets.distribuir(root.ids, "y");
+                                Widgets.distribute(root.ids, "y");
                             else
-                                Widgets.alinhar(root.ids, modelData.m);
+                                Widgets.align(root.ids, modelData.m);
                         }
                     }
                 }
@@ -276,10 +276,10 @@ StyledFlickable {
                 const e = Math.round((0.4 + v * 2.6) * 20) / 20;
                 if (root.ids.length === 1)
                     return Widgets.escalar(root.id_, e, 0.5, 0.5);
-                Widgets._guardar("escalar:" + root.ids.join(","));
-                Widgets._lote = true;
+                Widgets._store("escalar:" + root.ids.join(","));
+                Widgets._batch = true;
                 root.ids.forEach(i => Widgets.escalar(i, e, 0.5, 0.5));
-                Widgets._lote = false;
+                Widgets._batch = false;
             }
         }
 
@@ -424,7 +424,7 @@ StyledFlickable {
             text: Tr.tr("Reset appearance")
             type: TextButton.Text
             onClicked: {
-                Widgets.definirOpcao(root.id_, "aparencia", undefined);
+                Widgets.setOption(root.id_, "aparencia", undefined);
             }
         }
     }

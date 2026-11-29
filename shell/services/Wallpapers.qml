@@ -285,7 +285,7 @@ Searcher {
             forward: false
         })
 
-    signal nativoMudou(string dir)
+    signal nativeChanged(string dir)
 
     IpcHandler {
         function get(): string {
@@ -293,7 +293,7 @@ Searcher {
         }
 
         function nativoRecarregar(dir: string): void {
-            root.nativoMudou(dir);
+            root.nativeChanged(dir);
         }
 
         function set(path: string): void {
@@ -383,7 +383,7 @@ Searcher {
     readonly property real weGain: Math.pow(weVolume, 3)
     property alias weAutomute: weAdapter.automute
     property alias weFps: weAdapter.fps
-    property alias weNativo: weAdapter.nativo
+    property alias weNative: weAdapter.nativo
 
     property var perWall: ({})
 

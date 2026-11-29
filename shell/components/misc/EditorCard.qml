@@ -16,7 +16,7 @@ Item {
     default property alias conteudo: dentro.data
     readonly property alias dentro: dentro
     readonly property alias area: corte
-    readonly property var g: Editor.geometria(tela, width, height)
+    readonly property var g: Editor.geometry(tela, width, height)
     readonly property bool encolhido: g.p > 0
 
     anchors.fill: parent
@@ -29,7 +29,7 @@ Item {
         sourceComponent: Item {
             Rectangle {
                 anchors.fill: parent
-                color: Editor.corFundo
+                color: Editor.bgColor
             }
 
             Image {

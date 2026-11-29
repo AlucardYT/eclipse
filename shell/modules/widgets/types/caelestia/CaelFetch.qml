@@ -22,10 +22,10 @@ CaelCard {
     radius: Tokens.rounding.extraLarge
 
     readonly property var linhas: [
-        { icone: "deployed_code", rotulo: "os", valor: SysInfo.osPrettyName || SysInfo.osName },
-        { icone: "settings", rotulo: "kernel", valor: SysInfo.kernel },
-        { icone: "web_asset", rotulo: "wm", valor: root.hyprland ? `Hyprland ${root.hyprland}` : (SysInfo.wm || "Hyprland") },
-        { icone: "schedule", rotulo: "uptime", valor: SysInfo.uptimeCompact || SysInfo.uptimeShort }
+        { icone: "deployed_code", rotulo: "os", amount: SysInfo.osPrettyName || SysInfo.osName },
+        { icone: "settings", rotulo: "kernel", amount: SysInfo.kernel },
+        { icone: "web_asset", rotulo: "wm", amount: root.hyprland ? `Hyprland ${root.hyprland}` : (SysInfo.wm || "Hyprland") },
+        { icone: "schedule", rotulo: "uptime", amount: SysInfo.uptimeCompact || SysInfo.uptimeShort }
     ]
 
     Process {
@@ -97,7 +97,7 @@ CaelCard {
                     }
 
                     StyledText {
-                        text: linha.modelData.valor || "…"
+                        text: linha.modelData.amount || "…"
                         font: Tokens.font.body.medium
                         elide: Text.ElideRight
                     }

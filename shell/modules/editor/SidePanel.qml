@@ -20,7 +20,7 @@ StyledRect {
     property Item fantasmaPai
 
     property Item paginaNexus: null
-    onPaginaNexusChanged: Editor.painelLargo = !!paginaNexus
+    onPaginaNexusChanged: Editor.panelWide = !!paginaNexus
     property NexusState estadoNexus: null
 
     readonly property var cabecalhos: ({
@@ -155,7 +155,7 @@ StyledRect {
             Layout.fillWidth: true
             Layout.fillHeight: true
             asynchronous: false
-            active: Editor.visivel
+            active: Editor.shown
             transform: Translate {
                 id: deslize
             }

@@ -32,7 +32,7 @@ Variants {
         }
         readonly property bool editando: Widgets.editando && Widgets.monitorEditando === modelData.name
         readonly property bool bloqueio: editando && Editor.camada === "bloqueio"
-        readonly property var instancias: Widgets.instancias.filter(i => i.monitor === modelData.name && Widgets.porTipo[i.tipo] && Widgets.localDe(i) === (bloqueio ? "bloqueio" : "mesa"))
+        readonly property var instancias: Widgets.instancias.filter(i => i.monitor === modelData.name && Widgets.byType[i.tipo] && Widgets.localDe(i) === (bloqueio ? "bloqueio" : "mesa"))
         readonly property bool pausado: WallpaperPauser.paused || GameMode.enabled
         readonly property var ids: instancias.map(i => i.id)
 
@@ -180,7 +180,7 @@ Variants {
                 id: atalhoBarra
 
                 readonly property string pos: GlobalConfig.forScreen(janela.modelData.name).bar.position
-                readonly property real zona: Editor.zonaBarra(janela.modelData.name)
+                readonly property real zona: Editor.barZone(janela.modelData.name)
 
                 secao: "barra"
                 rotulo: Tr.tr("Bar")
@@ -234,9 +234,9 @@ Variants {
                 Canvas {
                     id: pontos
 
-                    readonly property real celula: mesa.width / Math.max(4, Widgets.gradeColunas)
-                    readonly property real raioPonto: (Widgets.gradeAtiva ? 2.2 : 1.6) / Math.max(0.2, cartao.g.s)
-                    readonly property color corPonto: Qt.alpha(Colours.palette.m3onSurface, Widgets.gradeAtiva ? 0.55 : 0.22)
+                    readonly property real celula: mesa.width / Math.max(4, Widgets.gridColumns)
+                    readonly property real raioPonto: (Widgets.gridActive ? 2.2 : 1.6) / Math.max(0.2, cartao.g.s)
+                    readonly property color corPonto: Qt.alpha(Colours.palette.m3onSurface, Widgets.gridActive ? 0.55 : 0.22)
 
                     anchors.fill: parent
                     visible: janela.editando
@@ -334,8 +334,8 @@ Variants {
                 }
 
                 Rectangle {
-                    visible: janela.editando && Widgets.guiaX >= 0
-                    x: Widgets.guiaX * mesa.width - width / 2
+                    visible: janela.editando && Widgets.guideX >= 0
+                    x: Widgets.guideX * mesa.width - width / 2
                     width: 2 / cartao.g.s
                     height: mesa.height
                     color: Colours.palette.m3primary
@@ -343,8 +343,8 @@ Variants {
                 }
 
                 Rectangle {
-                    visible: janela.editando && Widgets.guiaY >= 0
-                    y: Widgets.guiaY * mesa.height - height / 2
+                    visible: janela.editando && Widgets.guideY >= 0
+                    y: Widgets.guideY * mesa.height - height / 2
                     width: mesa.width
                     height: 2 / cartao.g.s
                     color: Colours.palette.m3primary

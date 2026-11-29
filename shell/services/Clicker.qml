@@ -7,22 +7,22 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property string pastaDados: `${Quickshell.env("HOME")}/.local/share/eclipse/avisos`
+    readonly property string dataDir: `${Quickshell.env("HOME")}/.local/share/eclipse/avisos`
 
     property var dias: ({})
-    property var meusTextos: []
+    property var myTexts: []
     property var padrao: []
-    readonly property var textos: padrao.concat(meusTextos.filter(t => !t.r).map(t => t.m))
+    readonly property var textos: padrao.concat(myTexts.filter(t => !t.r).map(t => t.m))
 
     property int seq: 0
-    property int pendentes: 0
+    property int pending: 0
     property int combo: 0
-    property double ultimoEnvio: 0
+    property double lastSend: 0
     property string estado: "parado"
     property string titulo: ""
-    property string detalhe: ""
+    property string detail: ""
 
-    signal mandou(string msg)
+    signal sent(string msg)
     signal chegou
     signal falhou
 
@@ -38,27 +38,27 @@ Singleton {
 
     function enviar(msg: string): void {
         const agora = Date.now();
-        combo = agora - ultimoEnvio < 5000 ? combo + 1 : 1;
-        ultimoEnvio = agora;
+        combo = agora - lastSend < 5000 ? combo + 1 : 1;
+        lastSend = agora;
         seq++;
-        pendentes++;
-        envio.createObject(root, { meu: seq, msg: msg || "" });
+        pending++;
+        sending.createObject(root, { mine: seq, msg: msg || "" });
     }
 
-    function evento(ev, meu: int): void {
-        if (meu !== seq)
+    function evento(ev, mine: int): void {
+        if (mine !== seq)
             return;
         estado = ev.e;
         if (ev.e === "mandando") {
             titulo = "Mandando…";
-            detalhe = `“${ev.m}”`;
-            mandou(ev.m);
+            detail = `“${ev.m}”`;
+            sent(ev.m);
         } else if (ev.e === "esperando") {
             titulo = "Esperando chegar…";
-            detalhe = `“${ev.m}”`;
+            detail = `“${ev.m}”`;
         } else {
             titulo = ev.t || "";
-            detalhe = ev.d || "";
+            detail = ev.d || "";
             if (ev.e === "chegou")
                 chegou();
             else
@@ -67,12 +67,12 @@ Singleton {
     }
 
     Component {
-        id: envio
+        id: sending
 
         Process {
             id: p
 
-            property int meu
+            property int mine
             property string msg
 
             running: true
@@ -80,19 +80,19 @@ Singleton {
             stdout: SplitParser {
                 onRead: data => {
                     try {
-                        root.evento(JSON.parse(data), p.meu);
+                        root.evento(JSON.parse(data), p.mine);
                     } catch (e) {}
                 }
             }
             onExited: {
-                root.pendentes--;
+                root.pending--;
                 p.destroy();
             }
         }
     }
 
     FileView {
-        path: `${root.pastaDados}/dados.json`
+        path: `${root.dataDir}/dados.json`
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
@@ -100,7 +100,7 @@ Singleton {
             try {
                 const d = JSON.parse(text());
                 root.dias = d.dias || {};
-                root.meusTextos = ((d.textos || {}).lista || []).filter(t => t && t.m && !t.x).sort((a, b) => (a.q || 0) - (b.q || 0));
+                root.myTexts = ((d.textos || {}).lista || []).filter(t => t && t.m && !t.x).sort((a, b) => (a.q || 0) - (b.q || 0));
             } catch (e) {}
         }
     }
@@ -117,7 +117,7 @@ Singleton {
         }
     }
 
-    function abrirJanela(): void {
+    function openWindow(): void {
         Quickshell.execDetached(["eclipse-avisos", "janela"]);
     }
 }
