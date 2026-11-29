@@ -196,11 +196,6 @@ class Plan:
     dots: list = None
     dots_off: list = None
 
-    @property
-    def sudo(self):
-        return bool(self.etc or self.packages or self.build_package or self.migrate
-                    or any(p.id in ("rgb-openrgb", "sddm") for p in self.plugins))
-
 
 def _files(p):
     for rel in p.home:
