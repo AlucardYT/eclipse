@@ -1,23 +1,18 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Eclipse
 import Eclipse.Config
 import Eclipse.Services
-import qs.components
 import qs.components.controls
-import qs.components.filedialog
 import qs.services
-import qs.utils
-import qs.i18n
 
 CaelCard {
     id: root
 
     property string armed: ""
 
-    implicitWidth: linha.implicitWidth + Tokens.padding.large * 2
-    implicitHeight: linha.implicitHeight + Tokens.padding.large * 2
+    implicitWidth: row.implicitWidth + Tokens.padding.large * 2
+    implicitHeight: row.implicitHeight + Tokens.padding.large * 2
     radius: Tokens.rounding.full
 
     Timer {
@@ -28,7 +23,7 @@ CaelCard {
     }
 
     Row {
-        id: linha
+        id: row
 
         anchors.centerIn: parent
         spacing: Tokens.spacing.small
@@ -48,16 +43,16 @@ CaelCard {
                 id: bt
 
                 required property var modelData
-                readonly property bool pronto: root.armed === modelData.key
+                readonly property bool armedHere: root.armed === modelData.key
 
                 type: IconButton.Tonal
                 icon: modelData.icon
                 isRound: true
                 shapeMorph: true
-                inactiveColour: pronto ? Colours.palette.m3error : Colours.palette.m3secondaryContainer
-                inactiveOnColour: pronto ? Colours.palette.m3onError : Colours.palette.m3onSecondaryContainer
+                inactiveColour: armedHere ? Colours.palette.m3error : Colours.palette.m3secondaryContainer
+                inactiveOnColour: armedHere ? Colours.palette.m3onError : Colours.palette.m3onSecondaryContainer
                 onClicked: {
-                    if (!pronto) {
+                    if (!armedHere) {
                         root.armed = modelData.key;
                         disarm.restart();
                         return;

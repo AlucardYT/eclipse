@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import QtQuick.Effects
 import Qt5Compat.GraphicalEffects
 
 import qs.services
@@ -133,7 +132,6 @@ AbstractBackgroundWidget {
             }
 
             Item {
-                id: tempBadgeContainer
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 anchors.margins: 12

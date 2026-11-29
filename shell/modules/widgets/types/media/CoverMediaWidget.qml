@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell.Widgets
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {

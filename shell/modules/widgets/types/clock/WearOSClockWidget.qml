@@ -1,9 +1,5 @@
 import Quickshell
-import Quickshell.Io
-import Quickshell.Widgets
 import QtQuick
-import QtQuick.Effects
-import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import QtQuick.Shapes as Shapes
 
@@ -42,7 +38,6 @@ AbstractBackgroundWidget {
     property var currentTime: new Date()
 
     Timer {
-        id: clockTimer
         interval: 1000
         running: root.live
         repeat: true
@@ -65,7 +60,6 @@ AbstractBackgroundWidget {
     readonly property real minuteRotation: (minute * 6) + (second * 0.1)
 
     StyledDropShadow {
-        id: outerBezelShadow
         target: bezelRing
         visible: (Config.options.background.widgets.wearos_clock.enableShadows ?? true) && (root.cfgShowBezel)
     }
@@ -321,7 +315,6 @@ AbstractBackgroundWidget {
             }
 
             Rectangle {
-                id: digitalTimeComplication
                 visible: root.cfgShowDigitalTime
                 width: parent.width * 0.20
                 height: parent.width * 0.10
@@ -354,7 +347,6 @@ AbstractBackgroundWidget {
             }
 
             RadialGradient {
-                id: batteryFadeGlow
                 visible: root.cfgShowBattery
                 anchors.centerIn: batteryComplication
                 width: batteryComplication.width * 1.25
@@ -400,7 +392,6 @@ AbstractBackgroundWidget {
             }
 
             Rectangle {
-                id: hourDialComplication
                 visible: root.cfgShowHourDial
                 width: parent.width * 0.22
                 height: width
@@ -478,7 +469,6 @@ AbstractBackgroundWidget {
             }
 
             RadialGradient {
-                id: bedtimeFadeGlow
                 visible: root.cfgShowBedtime
                 anchors.centerIn: bedtimeIconContainer
                 width: bedtimeIconContainer.width * 1.8
@@ -511,7 +501,6 @@ AbstractBackgroundWidget {
                 z: 2
 
                 MaterialSymbol {
-                    id: bedtimeIcon
                     text: "bedtime"
                     fill: 1
                     iconSize: 11
@@ -521,7 +510,6 @@ AbstractBackgroundWidget {
             }
 
             Rectangle {
-                id: kdeConnectComplication
                 visible: root.cfgShowKdeConnect
                 width: 38
                 height: 38
@@ -542,7 +530,6 @@ AbstractBackgroundWidget {
             }
 
             Column {
-                id: smallDateComplication
                 visible: root.cfgShowDate
                 spacing: 2
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -587,7 +574,6 @@ AbstractBackgroundWidget {
             }
 
             Item {
-                id: handsContainer
                 anchors.fill: parent
                 z: 4
 

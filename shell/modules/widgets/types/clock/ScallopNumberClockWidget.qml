@@ -1,10 +1,8 @@
 import QtQuick
-import QtQuick.Effects
 import Qt5Compat.GraphicalEffects
 import QtQuick.Shapes as Shapes
 import QtQuick.Layouts
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {

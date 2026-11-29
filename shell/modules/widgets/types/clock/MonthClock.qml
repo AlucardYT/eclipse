@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.services
 import qs.modules.widgets.ii
 
 Canvas {
@@ -28,7 +27,6 @@ Canvas {
     property color colAccent:      WidgetColorScheme.accentColor
     property color colPillFill:    WidgetColorScheme.pillFillColor
     property color colPillText:    WidgetColorScheme.textColorOnPillFill
-    property color colPillTrackTx: WidgetColorScheme.textColorOnPillTrack
     property color colInnerShape:  WidgetColorScheme.innerShapeColor
     readonly property color tintedBgColor: WidgetColorScheme.tintBackground(root.colBg)
 

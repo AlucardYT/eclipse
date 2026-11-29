@@ -2,7 +2,6 @@
 import os
 import re
 import shutil
-import sys
 from pathlib import Path
 
 II = Path.home() / "Projetos/ii-p3drovfx/dots/.config/quickshell/ii"

@@ -19,8 +19,6 @@ Singleton {
         return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0.55;
     }
 
-    readonly property real backgroundAlpha: root.getCardBgColor(root.currentScheme).a * root.backgroundTintOpacity
-
     function tintBackground(background: color): color {
         if (root.backgroundTintOpacity === 1)
             return background;

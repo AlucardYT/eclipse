@@ -1,10 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
 import Qt5Compat.GraphicalEffects
 import Quickshell
-import Quickshell.Io
 import Quickshell.Widgets
 import Quickshell.Hyprland
 import Quickshell.Services.Mpris
@@ -82,8 +80,6 @@ AbstractBackgroundWidget {
     }
 
     property string displayArtist: root.trackArtist
-    property real titleOpacity: 1.0
-    property real titleYOffset: 0.0
 
     readonly property bool useDynamicColors: Config.options.media.dynamicAlbumColors && root.artSource !== ""
 
@@ -178,18 +174,6 @@ AbstractBackgroundWidget {
         onTriggered: if (root.player) root.player.positionChanged()
     }
 
-    function getBarAmplitude(index) {
-        if (!root.playing || root.visualizerPoints.length === 0)
-            return 0.0;
-        let indexes = [2, 5, 9, 14, 20, 26, 32, 38];
-        let idx = indexes[index] || 0;
-        if (idx >= root.visualizerPoints.length) {
-            idx = root.visualizerPoints.length - 1;
-        }
-        let val = root.visualizerPoints[idx] / 1000.0;
-        return Math.min(1.0, Math.max(0.0, val * 1.8));
-    }
-
     Component.onCompleted: {
         LyricsService.initiliazeLyrics();
         root.activeLyricText = root.displaySongText;
@@ -218,7 +202,6 @@ AbstractBackgroundWidget {
             clip: true
 
             Item {
-                id: artClip
                 anchors.fill: parent
                 layer.enabled: true
                 layer.effect: OpacityMask {
@@ -332,7 +315,6 @@ AbstractBackgroundWidget {
                         onClicked: GlobalStates.openAudioOutputSettings()
 
                         contentItem: RowLayout {
-                            id: audioPillLayout
                             spacing: 6
 
                             MaterialSymbol {
@@ -364,7 +346,6 @@ AbstractBackgroundWidget {
                         spacing: 4
 
                         Item {
-                            id: lyricsWrapper
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             visible: root.hasTrack
@@ -539,7 +520,6 @@ AbstractBackgroundWidget {
                     }
 
                     RippleButton {
-                        id: playBtn
                         visible: root.hasTrack
                         implicitWidth: 64
                         implicitHeight: 64
@@ -579,7 +559,6 @@ AbstractBackgroundWidget {
                     Layout.alignment: Qt.AlignBottom
 
                     RippleButton {
-                        id: prevBtn
                         implicitWidth: 32
                         implicitHeight: 32
                         buttonRadius: 16
@@ -614,7 +593,6 @@ AbstractBackgroundWidget {
                     }
 
                     Item {
-                        id: progressArea
                         Layout.fillWidth: true
                         Layout.preferredHeight: 20
                         Layout.alignment: Qt.AlignVCenter
@@ -638,7 +616,6 @@ AbstractBackgroundWidget {
                         }
 
                         Loader {
-                            id: progressBarLoader
                             anchors {
                                 verticalCenter: parent.verticalCenter
                                 left: parent.left

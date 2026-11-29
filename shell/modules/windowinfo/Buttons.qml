@@ -56,8 +56,6 @@ ColumnLayout {
     }
 
     GridLayout {
-        id: wsGrid
-
         Layout.fillWidth: true
         Layout.leftMargin: Tokens.padding.large
         Layout.rightMargin: Tokens.padding.large

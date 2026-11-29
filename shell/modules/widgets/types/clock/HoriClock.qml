@@ -1,9 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {
@@ -54,7 +52,6 @@ AbstractBackgroundWidget {
     readonly property var fringeSamples: ringSamples(16, root.fringeSize)
 
     StyledDropShadow {
-        id: glyphShadow
         target: glyphStage
         visible: Config.options.background.widgets.enableShadows ?? false
     }

@@ -6,18 +6,17 @@ import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
-import qs.i18n
 
 StyledClippingRect {
     id: root
 
     required property var preset
     property string region
-    readonly property bool atual: Presets.atual === preset.id && (preset.esquema?.name ?? Colours.scheme) === Colours.scheme && (!preset.wallpaper || preset.wallpaper === Wallpapers.actualCurrent)
+    readonly property bool current: Presets.atual === preset.id && (preset.esquema?.name ?? Colours.scheme) === Colours.scheme && (!preset.wallpaper || preset.wallpaper === Wallpapers.actualCurrent)
     property bool confirmDelete: false
 
-    radius: atual ? Tokens.rounding.extraLarge : Tokens.rounding.large
-    color: atual ? Colours.palette.m3primaryContainer : Colours.palette.m3surfaceContainerHigh
+    radius: current ? Tokens.rounding.extraLarge : Tokens.rounding.large
+    color: current ? Colours.palette.m3primaryContainer : Colours.palette.m3surfaceContainerHigh
 
     Behavior on radius {
         Anim {}
@@ -35,7 +34,7 @@ StyledClippingRect {
         StyledClippingRect {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            radius: root.atual ? Tokens.rounding.large : Tokens.rounding.medium
+            radius: root.current ? Tokens.rounding.large : Tokens.rounding.medium
             color: Colours.palette.m3surfaceContainerLowest
 
             Image {
@@ -72,7 +71,7 @@ StyledClippingRect {
                 anchors.top: parent.top
                 anchors.right: parent.right
                 anchors.margins: Tokens.padding.small
-                visible: root.atual
+                visible: root.current
                 implicitWidth: 28
                 implicitHeight: 28
                 radius: Tokens.rounding.full
@@ -95,7 +94,7 @@ StyledClippingRect {
             StyledText {
                 Layout.fillWidth: true
                 text: root.preset.nome
-                color: root.atual ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurface
+                color: root.current ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurface
                 font: Tokens.font.label.large
                 elide: Text.ElideRight
             }
@@ -122,9 +121,9 @@ StyledClippingRect {
     }
 
     StateLayer {
-        id: estado
+        id: stateLayer
 
-        color: root.atual ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurface
+        color: root.current ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurface
         onClicked: Presets.aplicar(root.preset.id, true)
     }
 
@@ -133,7 +132,7 @@ StyledClippingRect {
         anchors.left: parent.left
         anchors.margins: Tokens.padding.small + 4
         spacing: Tokens.spacing.extraSmall
-        visible: estado.containsMouse || hoverActions.hovered || root.confirmDelete
+        visible: stateLayer.containsMouse || hoverActions.hovered || root.confirmDelete
 
         HoverHandler {
             id: hoverActions

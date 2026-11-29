@@ -153,7 +153,6 @@ Singleton {
     }
 
     Timer {
-        id: checkTimer
         interval: 60000
         repeat: true
         running: true

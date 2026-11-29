@@ -1,5 +1,4 @@
 import QtQuick
-import qs.modules.widgets.ii
 
 Item {
     id: root

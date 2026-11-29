@@ -20,16 +20,6 @@ Singleton {
             list = l;
         }
     }
-    function markUnfinished(i: int): void {
-        const l = [...list];
-        if (l[i]) {
-            l[i] = Object.assign({}, l[i], { done: false });
-            list = l;
-        }
-    }
-    function deleteItem(i: int): void {
-        list = list.filter((_, j) => j !== i);
-    }
 
     Timer {
         id: writeTodo

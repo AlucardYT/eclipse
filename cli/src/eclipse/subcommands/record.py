@@ -70,7 +70,6 @@ class Command:
         return a[0] < b[0] + b[2] and a[0] + a[2] > b[0] and a[1] < b[1] + b[3] and a[1] + a[3] > b[1]
 
     def fps(self) -> int | None:
-        """Resolve the recording frame rate: CLI flag, then config, then display default."""
         if self.args.fps is not None:
             return self.args.fps
 

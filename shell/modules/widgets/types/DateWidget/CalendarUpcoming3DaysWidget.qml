@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import Quickshell.Io
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {
@@ -135,7 +134,6 @@ AbstractBackgroundWidget {
                         Item { Layout.fillWidth: true }
 
                         RippleButton {
-                            id: createBtn
                             visible: isTodayItem
                             implicitWidth: 40
                             implicitHeight: 28

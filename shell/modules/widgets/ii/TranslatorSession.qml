@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Io
-import qs.services
 import qs.modules.widgets.ii
 
 Item {
@@ -32,9 +31,6 @@ Item {
     readonly property var synonyms: root.hasInput ? (root.result?.synonyms ?? []) : []
     readonly property var definitions: root.hasInput ? (root.result?.definitions ?? []) : []
     readonly property var examples: root.hasInput ? (root.result?.examples ?? []) : []
-    readonly property bool hasDictionary: root.synonyms.length > 0 || root.definitions.length > 0 || root.examples.length > 0
-
-    readonly property string effectiveSource: root.sourceCode === "auto" ? root.detected : root.sourceCode
 
     onRequestKeyChanged: root.schedule()
 

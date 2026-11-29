@@ -1,7 +1,5 @@
 import QtQuick
-import QtQuick.Layouts
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {
@@ -31,15 +29,11 @@ AbstractBackgroundWidget {
         color: WidgetColorScheme.tintBackground(root.circleBgColor)
 
         NothingWeatherIcon {
-            id: weatherIcon
-
             anchors.centerIn: parent
             width: outerCircle.width * 0.55
             height: outerCircle.height * 0.55
             iconSize: Math.min(width, height)
             dotColor: root.dotIconColor
         }
-
     }
-
 }

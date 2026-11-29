@@ -14,24 +14,24 @@ StyledRect {
 
     readonly property var info: ({
             estilo: {
-                icone: "palette",
-                nome: Tr.tr("Style")
+                icon: "palette",
+                label: Tr.tr("Style")
             },
             papel: {
-                icone: "wallpaper",
-                nome: Tr.tr("Wallpaper")
+                icon: "wallpaper",
+                label: Tr.tr("Wallpaper")
             },
             widgets: {
-                icone: "widgets",
-                nome: Tr.tr("Widgets")
+                icon: "widgets",
+                label: Tr.tr("Widgets")
             },
             barra: {
-                icone: "side_navigation",
-                nome: Tr.tr("Bar")
+                icon: "side_navigation",
+                label: Tr.tr("Bar")
             },
             dock: {
-                icone: "dock_to_bottom",
-                nome: Tr.tr("Dock")
+                icon: "dock_to_bottom",
+                label: Tr.tr("Dock")
             }
         })
 
@@ -39,7 +39,7 @@ StyledRect {
 
     property Item tabSelected: null
 
-    implicitWidth: linha.implicitWidth + Tokens.padding.small * 2
+    implicitWidth: row.implicitWidth + Tokens.padding.small * 2
     implicitHeight: 60
     radius: Tokens.rounding.full
     color: Colours.palette.m3surfaceContainer
@@ -48,8 +48,8 @@ StyledRect {
 
     StyledRect {
         visible: !!root.tabSelected
-        x: linha.x + (root.tabSelected?.x ?? 0)
-        y: linha.y + (root.tabSelected?.y ?? 0)
+        x: row.x + (root.tabSelected?.x ?? 0)
+        y: row.y + (root.tabSelected?.y ?? 0)
         width: root.tabSelected?.width ?? 0
         height: root.tabSelected?.height ?? 0
         radius: Tokens.rounding.full
@@ -69,7 +69,7 @@ StyledRect {
     }
 
     RowLayout {
-        id: linha
+        id: row
 
         anchors.centerIn: parent
         spacing: Tokens.spacing.extraSmall
@@ -92,7 +92,6 @@ StyledRect {
                 Component.onCompleted: if (chosen)
                     root.tabSelected = tab
 
-
                 StateLayer {
                     color: tab.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
                     onClicked: {
@@ -108,7 +107,7 @@ StyledRect {
                     spacing: Tokens.spacing.small
 
                     MaterialIcon {
-                        text: root.info[tab.modelData].icone
+                        text: root.info[tab.modelData].icon
                         color: tab.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                         fill: tab.chosen ? 1 : 0
                         fontStyle: Tokens.font.icon.medium
@@ -116,7 +115,7 @@ StyledRect {
 
                     StyledText {
                         visible: !root.compact || tab.chosen
-                        text: root.info[tab.modelData].nome
+                        text: root.info[tab.modelData].label
                         color: tab.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.label.large
                     }

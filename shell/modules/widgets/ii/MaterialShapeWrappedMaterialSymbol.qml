@@ -23,7 +23,6 @@ MaterialShape {
     }
 
     Item {
-        id: glyphHolder
         anchors.fill: parent
 
         transform: Rotation {

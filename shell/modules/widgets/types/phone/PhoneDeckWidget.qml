@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import qs.services
 import qs.modules.widgets.ii
 
 ExpressiveCardWidget {
@@ -143,7 +142,6 @@ ExpressiveCardWidget {
         readonly property real mirrorWidth: width - sideWidth * 2 - root.groupGap * 2
 
         GroupKey {
-            id: mirrorKey
             x: 0
             width: group.mirrorWidth
             first: true

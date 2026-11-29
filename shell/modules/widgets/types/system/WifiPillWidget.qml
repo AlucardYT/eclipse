@@ -1,7 +1,5 @@
 import QtQuick
-import QtQuick.Layouts
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {

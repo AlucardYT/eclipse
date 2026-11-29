@@ -1,11 +1,9 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Eclipse
 import Eclipse.Config
 import Eclipse.Services
 import qs.components
-import qs.components.controls
 import qs.components.filedialog
 import qs.services
 import qs.utils
@@ -36,7 +34,7 @@ CaelCard {
     }
 
     Rectangle {
-        id: mascara
+        id: mask
 
         anchors.fill: img
         radius: root.radius - Tokens.padding.small
@@ -48,7 +46,7 @@ CaelCard {
         anchors.fill: img
         source: img
         maskEnabled: true
-        maskSource: mascara
+        maskSource: mask
         maskThresholdMin: 0.5
         maskSpreadAtMin: 1
     }
@@ -56,11 +54,11 @@ CaelCard {
     StateLayer {
         radius: root.radius
         color: Colours.palette.m3onSurface
-        onClicked: seletor.open()
+        onClicked: picker.open()
     }
 
     FileDialog {
-        id: seletor
+        id: picker
 
         title: Tr.tr("Choose a photo")
         filterLabel: Tr.tr("Images")

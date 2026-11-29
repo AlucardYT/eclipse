@@ -32,7 +32,6 @@ AbstractBackgroundWidget {
             Layout.alignment: Qt.AlignHCenter
 
             StyledDropShadow {
-                id: weatherShadow
                 target: weatherIconShape
                 visible: Config.options.background.widgets.enableShadows ?? true
             }

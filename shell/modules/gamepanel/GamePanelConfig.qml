@@ -20,18 +20,18 @@ Singleton {
     property alias autoDnd: adapter.autoDnd
     property alias autoClips: adapter.autoClips
     property alias stopClipsOnExit: adapter.stopClipsOnExit
-    property alias mira: adapter.mira
+    property alias crosshair: adapter.mira
     property alias mangohud: adapter.mangohud
 
-    function setMira(patch: var): void {
-        mira = Object.assign({}, mira, patch);
+    readonly property var pinnedIds: Object.keys(windows).filter(id => windows[id].open && windows[id].pinned)
+
+    function setCrosshair(patch: var): void {
+        crosshair = Object.assign({}, crosshair, patch);
     }
 
     function setMangohud(patch: var): void {
         mangohud = Object.assign({}, mangohud, patch);
     }
-
-    readonly property var pinnedIds: Object.keys(windows).filter(id => windows[id].open && windows[id].pinned)
 
     function win(id: string): var {
         return windows[id] ?? {};

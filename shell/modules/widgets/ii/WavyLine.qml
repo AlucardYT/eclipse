@@ -77,7 +77,6 @@ Item {
     }
 
     Timer {
-        id: animTimer
         interval: 66
         running: root.animateWave && root.visible && root.amplitudeMultiplier > 0.01
         repeat: true

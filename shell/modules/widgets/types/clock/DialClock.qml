@@ -1,9 +1,7 @@
 pragma ComponentBehavior: Bound
 
-import qs.services
 
 import QtQuick
-import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import qs.modules.widgets.ii
 
@@ -46,7 +44,6 @@ Item {
     readonly property bool showNumberRing: Config.ready ? (Config.options.background.widgets.clock_dial.showNumberRing ?? false) : false
 
     StyledDropShadow {
-        id: outerShadow
         target: dialBody
         visible: Config.ready ? (Config.options.background.widgets.clock_dial.enableShadows ?? true) : true
     }
@@ -134,7 +131,6 @@ Item {
         }
 
         Canvas {
-            id: ticksCanvas
             anchors.fill: parent
             visible: root.showTicks
             onPaint: {

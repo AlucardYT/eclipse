@@ -3,10 +3,8 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import Qt5Compat.GraphicalEffects
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.Mpris
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {
@@ -141,7 +139,6 @@ AbstractBackgroundWidget {
             }
 
             DropShadow {
-                id: albumArtShadow
                 source: circleMaskArea
                 x: topCircleContainer.x + circleMaskArea.x
                 y: topCircleContainer.y + circleMaskArea.y
@@ -196,7 +193,6 @@ AbstractBackgroundWidget {
                 Item { Layout.preferredHeight: 1 }
 
                 Item {
-                    id: progressTrack
                     Layout.alignment: Qt.AlignHCenter
                     implicitWidth: 60
                     implicitHeight: 3

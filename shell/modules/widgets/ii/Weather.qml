@@ -10,7 +10,6 @@ Singleton {
     id: root
 
     readonly property bool useUSCS: Number(Units.resolveTempUnit(GlobalConfig.services.weatherUnits)) === TemperatureUnit.Fahrenheit
-    readonly property bool forecastLoading: !S.Weather.cc
     readonly property var data: {
         const c = S.Weather.cc;
         if (!c)
@@ -113,5 +112,4 @@ Singleton {
 
         return Translation.tr(descriptions[bestMatch.toString()] || "Unknown");
     }
-
 }

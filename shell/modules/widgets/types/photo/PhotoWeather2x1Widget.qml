@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import QtQuick.Effects
 import Qt5Compat.GraphicalEffects
 
 import qs.services
@@ -139,7 +138,6 @@ AbstractBackgroundWidget {
             }
 
             Item {
-                id: overlayContainer
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom

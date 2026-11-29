@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 
-import qs.services
 
 import "RoundedRectRay.js" as Ray
 import qs.modules.widgets.ii

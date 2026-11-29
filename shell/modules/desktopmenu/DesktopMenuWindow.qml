@@ -7,7 +7,6 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 import Eclipse.Config
 import qs.components
-import qs.components.controls
 import qs.components.effects
 import qs.services
 import qs.modules.launcher.services
@@ -17,7 +16,7 @@ Variants {
     model: Quickshell.screens
 
     PanelWindow {
-        id: janela
+        id: win
 
         required property ShellScreen modelData
         readonly property bool own: MenuDesktop.monitor === modelData.name
@@ -30,13 +29,13 @@ Variants {
             act();
         }
 
-        function editor(secao: string): void {
-            doIt(() => Editor.abrir(secao, janela.modelData.name));
+        function editor(section: string): void {
+            doIt(() => Editor.abrir(section, win.modelData.name));
         }
 
-        function openSub(nome: string, linha: Item): void {
-            sub = nome;
-            subY = linha.mapToItem(menu, 0, 0).y;
+        function openSub(name: string, row: Item): void {
+            sub = name;
+            subY = row.mapToItem(menu, 0, 0).y;
         }
 
         screen: modelData
@@ -59,8 +58,8 @@ Variants {
             anchors.fill: parent
             focus: true
             Keys.onEscapePressed: {
-                if (janela.sub)
-                    janela.sub = "";
+                if (win.sub)
+                    win.sub = "";
                 else
                     MenuDesktop.fechar();
             }
@@ -80,14 +79,14 @@ Variants {
             StyledRect {
                 id: menu
 
-                x: Math.max(12, Math.min(MenuDesktop.x, janela.width - width - 12))
-                y: Math.max(12, Math.min(MenuDesktop.y, janela.height - height - 12))
+                x: Math.max(12, Math.min(MenuDesktop.x, win.width - width - 12))
+                y: Math.max(12, Math.min(MenuDesktop.y, win.height - height - 12))
                 implicitWidth: 300
-                implicitHeight: coluna.implicitHeight + Tokens.padding.small * 2
+                implicitHeight: column.implicitHeight + Tokens.padding.small * 2
                 radius: Tokens.rounding.extraLarge
                 color: Colours.palette.m3surfaceContainer
-                scale: janela.visible ? 1 : 0.92
-                opacity: janela.visible ? 1 : 0
+                scale: win.visible ? 1 : 0.92
+                opacity: win.visible ? 1 : 0
                 transformOrigin: Item.TopLeft
 
                 Behavior on scale {
@@ -103,7 +102,7 @@ Variants {
                 }
 
                 ColumnLayout {
-                    id: coluna
+                    id: column
 
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -112,7 +111,7 @@ Variants {
                     spacing: 2
 
                     ListView {
-                        id: faixa
+                        id: strip
 
                         Layout.fillWidth: true
                         Layout.bottomMargin: Tokens.spacing.small
@@ -122,24 +121,24 @@ Variants {
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds
                         model: {
-                            const todos = (Wallpapers.list ?? []).filter(w => !Wallpapers.isVideo(w.path) && !w.path.endsWith("project.json"));
-                            const atual = todos.find(w => w.path === Wallpapers.actualCurrent);
-                            const pasta = atual ? Wallpapers.colorFolderFor(atual) : "";
-                            const others = todos.filter(w => w !== atual);
-                            others.sort((a, b) => (Wallpapers.colorFolderFor(b) === pasta) - (Wallpapers.colorFolderFor(a) === pasta));
-                            return [...(atual ? [atual] : []), ...others].slice(0, 24);
+                            const wallpapers = (Wallpapers.list ?? []).filter(w => !Wallpapers.isVideo(w.path) && !w.path.endsWith("project.json"));
+                            const current = wallpapers.find(w => w.path === Wallpapers.actualCurrent);
+                            const folder = current ? Wallpapers.colorFolderFor(current) : "";
+                            const others = wallpapers.filter(w => w !== current);
+                            others.sort((a, b) => (Wallpapers.colorFolderFor(b) === folder) - (Wallpapers.colorFolderFor(a) === folder));
+                            return [...(current ? [current] : []), ...others].slice(0, 24);
                         }
 
                         WheelHandler {
                             acceptedDevices: PointerDevice.Mouse
-                            onWheel: e => faixa.contentX = Math.max(0, Math.min(faixa.contentWidth - faixa.width, faixa.contentX - e.angleDelta.y))
+                            onWheel: e => strip.contentX = Math.max(0, Math.min(strip.contentWidth - strip.width, strip.contentX - e.angleDelta.y))
                         }
 
                         delegate: StyledClippingRect {
                             id: mini
 
                             required property var modelData
-                            readonly property bool atual: modelData.path === Wallpapers.actualCurrent
+                            readonly property bool current: modelData.path === Wallpapers.actualCurrent
 
                             width: 160
                             height: 112
@@ -158,7 +157,7 @@ Variants {
                                 anchors.left: parent.left
                                 anchors.bottom: parent.bottom
                                 anchors.margins: Tokens.padding.small
-                                visible: mini.atual
+                                visible: mini.current
                                 implicitWidth: 28
                                 implicitHeight: 28
                                 radius: 14
@@ -180,63 +179,51 @@ Variants {
                     }
 
                     MenuRow {
-
-                        principal: true
-
-                        windowMenu: janela
-                        icone: "palette"
-                        texto: Tr.tr("Colors and themes")
-                        submenu: "cores"
+                        topLevel: true
+                        owner: win
+                        icon: "palette"
+                        label: Tr.tr("Colors and themes")
+                        submenu: "colors"
                     }
 
                     MenuRow {
-
-                        principal: true
-
-                        windowMenu: janela
-                        icone: "style"
-                        texto: Tr.tr("Presets")
+                        topLevel: true
+                        owner: win
+                        icon: "style"
+                        label: Tr.tr("Presets")
                         submenu: "presets"
                     }
 
                     MenuRow {
-
-                        principal: true
-
-                        windowMenu: janela
-                        icone: "edit"
-                        texto: Tr.tr("Edit layout")
-                        onClicado: janela.editor("widgets")
+                        topLevel: true
+                        owner: win
+                        icon: "edit"
+                        label: Tr.tr("Edit layout")
+                        onActivated: win.editor("widgets")
                     }
 
                     MenuRow {
-
-                        principal: true
-
-                        windowMenu: janela
-                        icone: "add"
-                        texto: Tr.tr("Open")
-                        submenu: "abrir"
+                        topLevel: true
+                        owner: win
+                        icon: "add"
+                        label: Tr.tr("Open")
+                        submenu: "apps"
                     }
 
                     MenuRow {
-
-                        principal: true
-
-                        windowMenu: janela
-                        icone: "shuffle"
-                        texto: Tr.tr("Random wallpaper")
-                        onClicado: janela.doIt(() => Wallpapers.setRandom())
+                        topLevel: true
+                        owner: win
+                        icon: "shuffle"
+                        label: Tr.tr("Random wallpaper")
+                        onActivated: win.doIt(() => Wallpapers.setRandom())
                     }
 
                     MenuRow {
-
-                        principal: true
-
-                        windowMenu: janela
-                        icone: "settings"
-                        texto: Tr.tr("Settings")
-                        onClicado: janela.doIt(() => Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "nexus", "open"]))
+                        topLevel: true
+                        owner: win
+                        icon: "settings"
+                        label: Tr.tr("Settings")
+                        onActivated: win.doIt(() => Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "nexus", "open"]))
                     }
                 }
             }
@@ -251,11 +238,11 @@ Variants {
             StyledRect {
                 id: submenu
 
-                readonly property bool fitsRight: menu.x + menu.width + width + 8 < janela.width
+                readonly property bool fitsRight: menu.x + menu.width + width + 8 < win.width
 
-                visible: janela.sub !== "" && janela.visible
+                visible: win.sub !== "" && win.visible
                 x: fitsRight ? menu.x + menu.width + 6 : menu.x - width - 6
-                y: Math.max(12, Math.min(menu.y + janela.subY - Tokens.padding.small, janela.height - height - 12))
+                y: Math.max(12, Math.min(menu.y + win.subY - Tokens.padding.small, win.height - height - 12))
                 implicitWidth: 260
                 implicitHeight: colSub.implicitHeight + Tokens.padding.small * 2
                 radius: Tokens.rounding.extraLarge
@@ -277,30 +264,30 @@ Variants {
                     spacing: 2
 
                     MenuRow {
-                        windowMenu: janela
-                        visible: janela.sub === "cores"
-                        icone: Colours.currentLight ? "dark_mode" : "light_mode"
-                        texto: Colours.currentLight ? Tr.tr("Dark mode") : Tr.tr("Light mode")
-                        onClicado: janela.doIt(() => Quickshell.execDetached(["eclipse", "scheme", "set", "-m", Colours.currentLight ? "dark" : "light"]))
+                        owner: win
+                        visible: win.sub === "colors"
+                        icon: Colours.currentLight ? "dark_mode" : "light_mode"
+                        label: Colours.currentLight ? Tr.tr("Dark mode") : Tr.tr("Light mode")
+                        onActivated: win.doIt(() => Quickshell.execDetached(["eclipse", "scheme", "set", "-m", Colours.currentLight ? "dark" : "light"]))
                     }
 
                     GridLayout {
                         Layout.fillWidth: true
                         Layout.margins: Tokens.padding.small
-                        visible: janela.sub === "cores"
+                        visible: win.sub === "colors"
                         columns: 5
                         rowSpacing: Tokens.spacing.small
                         columnSpacing: Tokens.spacing.small
 
                         Dot {
-                            cores: [Colours.palette.m3primary, Colours.palette.m3tertiary]
+                            colors: [Colours.palette.m3primary, Colours.palette.m3tertiary]
                             chosen: Colours.scheme === "dynamic"
-                            onClicado: janela.doIt(() => Quickshell.execDetached(["eclipse", "scheme", "set", "-n", "dynamic"]))
+                            onActivated: win.doIt(() => Quickshell.execDetached(["eclipse", "scheme", "set", "-n", "dynamic"]))
                         }
 
                         Repeater {
                             model: {
-                                if (janela.sub !== "cores")
+                                if (win.sub !== "colors")
                                     return [];
                                 const byName = {};
                                 for (const s of Schemes.list)
@@ -312,84 +299,78 @@ Variants {
                             Dot {
                                 required property var modelData
 
-                                cores: [`#${modelData.colours?.primary ?? "888"}`, `#${modelData.colours?.tertiary ?? "666"}`]
+                                colors: [`#${modelData.colours?.primary ?? "888"}`, `#${modelData.colours?.tertiary ?? "666"}`]
                                 chosen: Colours.scheme === modelData.name
-                                onClicado: janela.doIt(() => Quickshell.execDetached(["eclipse", "scheme", "set", "-n", modelData.name, "-f", modelData.flavour]))
+                                onActivated: win.doIt(() => Quickshell.execDetached(["eclipse", "scheme", "set", "-n", modelData.name, "-f", modelData.flavour]))
                             }
                         }
                     }
 
                     MenuRow {
-
-                        windowMenu: janela
-                        visible: janela.sub === "cores"
-                        icone: "tune"
-                        texto: Tr.tr("More in editor")
-                        onClicado: janela.editor("estilo")
+                        owner: win
+                        visible: win.sub === "colors"
+                        icon: "tune"
+                        label: Tr.tr("More in editor")
+                        onActivated: win.editor("estilo")
                     }
 
                     Repeater {
-                        model: janela.sub === "presets" ? Presets.visibleList : []
+                        model: win.sub === "presets" ? Presets.visibleList : []
 
                         MenuRow {
-
-                            windowMenu: janela
+                            owner: win
                             required property var modelData
 
-                            icone: Presets.atual === modelData.id ? "check" : "style"
-                            texto: modelData.nome
-                            onClicado: janela.doIt(() => Presets.aplicar(modelData.id, true))
+                            icon: Presets.current === modelData.id ? "check" : "style"
+                            label: modelData.name
+                            onActivated: win.doIt(() => Presets.aplicar(modelData.id, true))
                         }
                     }
 
                     MenuRow {
-
-                        windowMenu: janela
-                        visible: janela.sub === "presets"
-                        icone: "add"
-                        texto: Tr.tr("Save current look")
-                        onClicado: janela.editor("estilo")
+                        owner: win
+                        visible: win.sub === "presets"
+                        icon: "add"
+                        label: Tr.tr("Save current look")
+                        onActivated: win.editor("estilo")
                     }
 
                     MenuRow {
-                        windowMenu: janela
-                        visible: janela.sub === "abrir"
-                        icone: "terminal"
-                        texto: Tr.tr("Terminal")
-                        onClicado: janela.doIt(() => Quickshell.execDetached([...GlobalConfig.general.apps.terminal]))
+                        owner: win
+                        visible: win.sub === "apps"
+                        icon: "terminal"
+                        label: Tr.tr("Terminal")
+                        onActivated: win.doIt(() => Quickshell.execDetached([...GlobalConfig.general.apps.terminal]))
                     }
 
                     MenuRow {
-
-                        windowMenu: janela
-                        visible: janela.sub === "abrir"
-                        icone: "folder"
-                        texto: Tr.tr("Files")
-                        onClicado: janela.doIt(() => Quickshell.execDetached([...GlobalConfig.general.apps.explorer]))
+                        owner: win
+                        visible: win.sub === "apps"
+                        icon: "folder"
+                        label: Tr.tr("Files")
+                        onActivated: win.doIt(() => Quickshell.execDetached([...GlobalConfig.general.apps.explorer]))
                     }
 
                     Repeater {
-                        model: janela.sub === "abrir" ? (GlobalConfig.launcher.favouriteApps ?? []).filter(id => !!DesktopEntries.heuristicLookup(id)).slice(0, 8) : []
+                        model: win.sub === "apps" ? (GlobalConfig.launcher.favouriteApps ?? []).filter(id => !!DesktopEntries.heuristicLookup(id)).slice(0, 8) : []
 
                         MenuRow {
-
-                            windowMenu: janela
+                            owner: win
                             required property string modelData
                             readonly property var entrada: DesktopEntries.heuristicLookup(modelData)
 
-                            imagem: Quickshell.iconPath(entrada?.icon ?? "", "application-x-executable")
-                            texto: entrada?.name ?? modelData
-                            onClicado: janela.doIt(() => entrada?.execute())
+                            image: Quickshell.iconPath(entrada?.icon ?? "", "application-x-executable")
+                            label: entrada?.name ?? modelData
+                            onActivated: win.doIt(() => entrada?.execute())
                         }
                     }
 
                     MenuRow {
-
-                        windowMenu: janela
-                        visible: janela.sub === "abrir"
-                        icone: "widgets"
-                        texto: Tr.tr("Widget")
-                        onClicado: janela.editor("widgets")
+                        owner: win
+                        visible: win.sub === "apps"
+                        icon: "widgets"
+                        label: Tr.tr("Widget")
+                        onActivated: win.editor("widgets")
                     }
                 }
             }
@@ -397,41 +378,40 @@ Variants {
     }
 
     component MenuRow: StyledRect {
-        id: linha
+        id: row
 
-        property string icone
-        property string imagem
-        property string texto
+        property string icon
+        property string image
+        property string label
         property string submenu
 
-        signal clicado
+        signal activated
 
-        property var windowMenu: null
-        property bool principal: false
-        readonly property var menuWindow: windowMenu
+        property var owner: null
+        property bool topLevel: false
 
         Layout.fillWidth: true
         implicitHeight: 52
         radius: Tokens.rounding.large
-        color: submenu && menuWindow?.sub === submenu ? Colours.palette.m3surfaceContainerHigh : "transparent"
+        color: submenu && owner?.sub === submenu ? Colours.palette.m3surfaceContainerHigh : "transparent"
 
         StateLayer {
             onClicked: {
-                if (linha.submenu)
-                    linha.menuWindow?.openSub(linha.submenu, linha);
+                if (row.submenu)
+                    row.owner?.openSub(row.submenu, row);
                 else
-                    linha.clicado();
+                    row.activated();
             }
         }
 
         HoverHandler {
             onHoveredChanged: {
-                if (!hovered || !linha.menuWindow || !linha.principal)
+                if (!hovered || !row.owner || !row.topLevel)
                     return;
-                if (linha.submenu)
-                    linha.menuWindow.openSub(linha.submenu, linha);
+                if (row.submenu)
+                    row.owner.openSub(row.submenu, row);
                 else
-                    linha.menuWindow.sub = "";
+                    row.owner.sub = "";
             }
         }
 
@@ -449,29 +429,29 @@ Variants {
 
                 MaterialIcon {
                     anchors.centerIn: parent
-                    visible: !linha.imagem
-                    text: linha.icone
+                    visible: !row.image
+                    text: row.icon
                     color: Colours.palette.m3onSurface
                     fontStyle: Tokens.font.icon.small
                 }
 
                 IconImage {
                     anchors.centerIn: parent
-                    visible: !!linha.imagem
+                    visible: !!row.image
                     implicitSize: 24
-                    source: linha.imagem
+                    source: row.image
                 }
             }
 
             StyledText {
                 Layout.fillWidth: true
-                text: linha.texto
+                text: row.label
                 font: Tokens.font.body.medium
                 elide: Text.ElideRight
             }
 
             MaterialIcon {
-                visible: !!linha.submenu
+                visible: !!row.submenu
                 text: "chevron_right"
                 color: Colours.palette.m3onSurfaceVariant
             }
@@ -481,10 +461,10 @@ Variants {
     component Dot: Item {
         id: ball
 
-        property var cores: []
+        property var colors: []
         property bool chosen
 
-        signal clicado
+        signal activated
 
         implicitWidth: 36
         implicitHeight: 36
@@ -492,10 +472,9 @@ Variants {
         Rectangle {
             anchors.fill: parent
             radius: width / 2
-            color: ball.cores[0] ?? "gray"
+            color: ball.colors[0] ?? "gray"
             border.width: ball.chosen ? 3 : 0
             border.color: Colours.palette.m3onSurface
-
         }
 
         Rectangle {
@@ -510,7 +489,7 @@ Variants {
                 width: ball.width
                 height: ball.height
                 radius: width / 2
-                color: ball.cores[1] ?? "gray"
+                color: ball.colors[1] ?? "gray"
             }
         }
 
@@ -524,7 +503,7 @@ Variants {
 
         StateLayer {
             radius: width / 2
-            onClicked: ball.clicado()
+            onClicked: ball.activated()
         }
     }
 }

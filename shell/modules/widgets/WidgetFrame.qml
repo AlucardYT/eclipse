@@ -8,62 +8,61 @@ import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
-import qs.i18n
 import qs.modules.widgets.ii as IIWCS
 
 Item {
     id: root
 
     required property string instanceId
-    readonly property var atual: Widgets.instancias.find(i => i.id === instanceId) ?? null
-    property var last: atual ?? ({
+    readonly property var current: Widgets.instancias.find(i => i.id === instanceId) ?? null
+    property var last: current ?? ({
             id: instanceId,
             tipo: ""
         })
-    readonly property var instance: atual ?? last
+    readonly property var instance: current ?? last
     property real prevScale: 1
-    onAtualChanged: {
-        const scaleOnly = atual && (atual.escala ?? 1) !== prevScale;
-        if (atual) {
-            last = atual;
-            prevScale = atual.escala ?? 1;
+    onCurrentChanged: {
+        const scaleOnly = current && (current.escala ?? 1) !== prevScale;
+        if (current) {
+            last = current;
+            prevScale = current.escala ?? 1;
         }
-        if (pronto && !scaleOnly)
+        if (ready && !scaleOnly)
             slide();
     }
-    property real paraDx: 0
-    property real paraDy: 0
-    readonly property real offX: paraDx === 0 ? 0 : Math.max(16 - baseX, Math.min(screenWidth - 16 - baseX - width, paraDx))
-    readonly property real offY: paraDy === 0 ? 0 : Math.max(16 - baseY, Math.min(screenHeight - 16 - baseY - height, paraDy))
+    property real shiftX: 0
+    property real shiftY: 0
+    readonly property real offX: shiftX === 0 ? 0 : Math.max(16 - baseX, Math.min(screenWidth - 16 - baseX - width, shiftX))
+    readonly property real offY: shiftY === 0 ? 0 : Math.max(16 - baseY, Math.min(screenHeight - 16 - baseY - height, shiftY))
     readonly property real baseX: instance.x * screenWidth
     readonly property real baseY: instance.y * screenHeight
-    property bool editando
-    property bool pausado
-    property bool interativo: true
+    property bool editing
+    property bool paused
+    property bool interactive: true
     property real screenWidth
     property real screenHeight
     property real cardScale: 1
 
-    readonly property var tipo: Widgets.byType[instance.tipo]
-    readonly property bool selectedId: editando && Widgets.selectedId === instance.id
-    readonly property bool inSelection: editando && Widgets.selecao.includes(instance.id)
+    readonly property var entry: Widgets.byType[instance.tipo]
+    readonly property bool selected: editing && Widgets.selectedId === instance.id
+    readonly property bool inSelection: editing && Widgets.selecao.includes(instance.id)
     readonly property bool carried: inSelection && Widgets.dragSource !== "" && Widgets.dragSource !== instance.id
-    readonly property real escala: resizing ? liveScale : (instance.escala ?? 1)
-    readonly property var celula: tipo?.celula ?? null
-    readonly property real adjust: celula && content.item ? Math.min(1, celula[0] / Math.max(1, content.item.implicitWidth), celula[1] / Math.max(1, content.item.implicitHeight)) : 1
-    readonly property real effectiveScale: escala * adjust
+    readonly property real zoom: resizing ? liveScale : (instance.escala ?? 1)
+    readonly property var cell: entry?.celula ?? null
+    readonly property real adjust: cell && content.item ? Math.min(1, cell[0] / Math.max(1, content.item.implicitWidth), cell[1] / Math.max(1, content.item.implicitHeight)) : 1
+    readonly property real effectiveScale: zoom * adjust
     readonly property real baseWidth: content.width * adjust
     readonly property real baseHeight: content.height * adjust
-    readonly property real visibleWidth: baseWidth * escala
-    readonly property real visibleHeight: baseHeight * escala
-    readonly property alias areaClique: area
+    readonly property real visibleWidth: baseWidth * zoom
+    readonly property real visibleHeight: baseHeight * zoom
+    readonly property alias hitArea: area
 
     property bool resizing: false
     property real liveScale: 1
-    property real pivoX: 0.5
-    property real pivoY: 0.5
-    readonly property real centerDx: resizing ? baseWidth * ((instance.escala ?? 1) - liveScale) * pivoX : 0
-    readonly property real centerDy: resizing ? baseHeight * ((instance.escala ?? 1) - liveScale) * pivoY : 0
+    property real pivotX: 0.5
+    property real pivotY: 0.5
+    readonly property real centerDx: resizing ? baseWidth * ((instance.escala ?? 1) - liveScale) * pivotX : 0
+    readonly property real centerDy: resizing ? baseHeight * ((instance.escala ?? 1) - liveScale) * pivotY : 0
     function recordSize(): void {
         if (content.width <= 0 || screenWidth <= 0)
             return;
@@ -80,18 +79,18 @@ Item {
     onScreenHeightChanged: recordSize()
 
     readonly property bool scaled: Math.abs(effectiveScale - 1) > 0.01
-    onScaledChanged: nitidez.schedule()
+    onScaledChanged: sharpener.schedule()
     QtObject {
-        id: nitidez
+        id: sharpener
 
         property var originals: new Map()
         property var watched: []
 
         function schedule() {
-            timerNitidez.restart();
+            sharpenTimer.restart();
         }
 
-        function aplicar(item) {
+        function apply(item) {
             if (!item)
                 return;
             if (item.renderType !== undefined && (item instanceof Text || item instanceof TextInput || item instanceof TextEdit)) {
@@ -118,31 +117,31 @@ Item {
                 watched.push(item);
                 item.childrenChanged.connect(schedule);
             }
-            const filhos = item.children;
-            for (let i = 0; i < filhos.length; i++)
-                aplicar(filhos[i]);
+            const kids = item.children;
+            for (let i = 0; i < kids.length; i++)
+                apply(kids[i]);
         }
     }
     readonly property real dpr: Screen.devicePixelRatio || 1
     Timer {
-        id: timerNitidez
+        id: sharpenTimer
 
         interval: 50
-        onTriggered: if (content.item && (root.scaled || nitidez.originals.size > 0))
-            nitidez.aplicar(content.item)
+        onTriggered: if (content.item && (root.scaled || sharpener.originals.size > 0))
+            sharpener.apply(content.item)
     }
 
     readonly property var aparencia: instance.opcoes?.aparencia ?? ({})
-    readonly property real opacidade: aparencia.opacidade ?? 1
-    readonly property bool desfoque: aparencia.desfoque ?? false
-    readonly property string cor: aparencia.cor ?? ""
-    readonly property bool sombra: aparencia.sombra ?? false
-    readonly property bool invertido: aparencia.invertido ?? false
+    readonly property real lookOpacity: aparencia.opacidade ?? 1
+    readonly property bool blurred: aparencia.desfoque ?? false
+    readonly property string tint: aparencia.cor ?? ""
+    readonly property bool shadowed: aparencia.sombra ?? false
+    readonly property bool inverted: aparencia.invertido ?? false
     readonly property bool noBg: aparencia.fundo === "nenhum"
-    readonly property bool ehCael: (tipo?.arquivo ?? "").startsWith("caelestia/")
+    readonly property bool isCaelestia: (entry?.arquivo ?? "").startsWith("caelestia/")
     readonly property bool locked: aparencia.locked ?? false
     readonly property color pickedColor: {
-        switch (cor) {
+        switch (tint) {
         case "primaria":
             return Colours.palette.m3primary;
         case "secundaria":
@@ -157,7 +156,7 @@ Item {
         return "transparent";
     }
 
-    function imantar(px: real, py: real): var {
+    function snapTo(px: real, py: real): var {
         const reach = 24, slack = Widgets.snapGap;
         const w = width, h = height;
         let bestX = null, distX = reach, melhorY = null, distY = reach, reguaX = null, reguaY = null;
@@ -209,10 +208,10 @@ Item {
                 Widgets.reguas = [];
             return;
         }
-        Widgets.reguas = imantar(x, y).reguas;
+        Widgets.reguas = snapTo(x, y).reguas;
     }
 
-    function grade(v: real): real {
+    function gridSnap(v: real): real {
         return Math.round(v / 10) * 10;
     }
 
@@ -225,7 +224,7 @@ Item {
         value: Math.round(root.baseY + root.offY + root.centerDy + (root.carried ? Widgets.dragDy : 0))
     }
 
-    property bool pronto: false
+    property bool ready: false
     property bool sliding: false
 
     function slide(): void {
@@ -243,7 +242,7 @@ Item {
     Timer {
         running: true
         interval: 600
-        onTriggered: root.pronto = true
+        onTriggered: root.ready = true
     }
 
     Behavior on x {
@@ -265,7 +264,7 @@ Item {
 
     width: visibleWidth
     height: visibleHeight
-    z: dragging.active || resizing || carried ? 10 : selectedId ? 5 : 0
+    z: dragging.active || resizing || carried ? 10 : selected ? 5 : 0
 
     Item {
         id: area
@@ -273,19 +272,19 @@ Item {
         anchors.fill: parent
     }
 
-    property real entrada: 0
-    readonly property int ordem: Math.max(0, Widgets.instancias.findIndex(i => i.id === instanceId))
+    property real appear: 0
+    readonly property int order: Math.max(0, Widgets.instancias.findIndex(i => i.id === instanceId))
 
     SequentialAnimation {
         id: enterAnim
 
         PauseAnimation {
-            duration: Math.min(1400, 450 + root.ordem * 80)
+            duration: Math.min(1400, 450 + root.order * 80)
         }
 
         Anim {
             target: root
-            property: "entrada"
+            property: "appear"
             to: 1
             type: Anim.DefaultSpatial
         }
@@ -294,7 +293,7 @@ Item {
     Timer {
         running: true
         interval: 1600
-        onTriggered: if (root.entrada === 0 && !enterAnim.running)
+        onTriggered: if (root.appear === 0 && !enterAnim.running)
             enterAnim.start()
     }
 
@@ -302,7 +301,7 @@ Item {
         target: content
 
         function onStatusChanged(): void {
-            if (content.status === Loader.Ready && root.entrada === 0 && !enterAnim.running)
+            if (content.status === Loader.Ready && root.appear === 0 && !enterAnim.running)
                 enterAnim.start();
         }
     }
@@ -312,14 +311,14 @@ Item {
 
         readonly property real slack: 24
 
-        opacity: Math.min(1, root.entrada * 1.6)
-        scale: Sunrice.reducedMotion ? 1 : 0.86 + 0.14 * root.entrada
+        opacity: Math.min(1, root.appear * 1.6)
+        scale: Sunrice.reducedMotion ? 1 : 0.86 + 0.14 * root.appear
 
         x: -slack
         y: -slack
         width: root.width + slack * 2
         height: root.height + slack * 2
-        layer.enabled: root.invertido
+        layer.enabled: root.inverted
         layer.effect: ShaderEffect {
             fragmentShader: Qt.resolvedUrl("shaders/invertLightness.frag.qsb")
         }
@@ -327,8 +326,8 @@ Item {
         RectangularShadow {
             anchors.fill: parent
             anchors.margins: painting.slack
-            visible: root.sombra
-            radius: (root.aparencia.radiusValue ?? Tokens.rounding.extraLarge) * root.escala
+            visible: root.shadowed
+            radius: (root.aparencia.radiusValue ?? Tokens.rounding.extraLarge) * root.zoom
             blur: 18
             spread: 0
             offset: Qt.vector2d(0, 4)
@@ -339,8 +338,8 @@ Item {
         StyledRect {
             anchors.fill: parent
             anchors.margins: painting.slack
-            visible: root.desfoque
-            radius: (root.aparencia.radiusValue ?? Tokens.rounding.large) * root.escala
+            visible: root.blurred
+            radius: (root.aparencia.radiusValue ?? Tokens.rounding.large) * root.zoom
             color: GlobalConfig.appearance.pitchBlack ? "#000000" : Colours.tPalette.m3surface
             opacity: GlobalConfig.appearance.pitchBlack ? 1 : (Colours.transparency.enabled ? Colours.transparency.base : 1)
         }
@@ -349,7 +348,7 @@ Item {
             id: crop
 
             anchors.fill: parent
-            layer.enabled: root.noBg && !root.ehCael
+            layer.enabled: root.noBg && !root.isCaelestia
             layer.textureSize: Qt.size(Math.ceil(width * root.dpr), Math.ceil(height * root.dpr))
             layer.effect: ShaderEffect {
                 property vector4d fundo: {
@@ -366,23 +365,23 @@ Item {
             y: painting.slack
             onWidthChanged: root.recordSize()
             onHeightChanged: root.recordSize()
-            width: root.celula ? root.celula[0] / root.adjust : (item?.implicitWidth ?? 0)
-            height: root.celula ? root.celula[1] / root.adjust : (item?.implicitHeight ?? 0)
+            width: root.cell ? root.cell[0] / root.adjust : (item?.implicitWidth ?? 0)
+            height: root.cell ? root.cell[1] / root.adjust : (item?.implicitHeight ?? 0)
             transformOrigin: Item.TopLeft
             scale: root.effectiveScale
             asynchronous: true
-            enabled: !root.editando && root.interativo
-            opacity: root.opacidade
-            layer.enabled: root.cor !== ""
+            enabled: !root.editing && root.interactive
+            opacity: root.lookOpacity
+            layer.enabled: root.tint !== ""
             layer.textureSize: root.scaled ? Qt.size(Math.ceil(width * root.effectiveScale * root.dpr), Math.ceil(height * root.effectiveScale * root.dpr)) : Qt.size(0, 0)
             layer.effect: MultiEffect {
-                colorization: root.cor !== "" ? (root.aparencia.intensidade ?? 0.8) : 0
+                colorization: root.tint !== "" ? (root.aparencia.intensidade ?? 0.8) : 0
                 colorizationColor: root.pickedColor
             }
 
-            Component.onCompleted: setSource(Qt.resolvedUrl(`types/${root.tipo.arquivo}`), {
+            Component.onCompleted: setSource(Qt.resolvedUrl(`types/${root.entry.arquivo}`), {
                 widgetInstance: root.instance,
-                paused: Qt.binding(() => root.pausado)
+                paused: Qt.binding(() => root.paused)
             })
 
             Binding {
@@ -401,9 +400,9 @@ Item {
 
             onStatusChanged: {
                 if (status === Loader.Error)
-                    console.warn("Widgets: não carregou", root.tipo.arquivo);
+                    console.warn("Widgets: failed to load", root.entry.arquivo);
                 else if (status === Loader.Ready)
-                    nitidez.schedule();
+                    sharpener.schedule();
             }
         }
         }
@@ -412,7 +411,7 @@ Item {
     StyledRect {
         anchors.fill: parent
         anchors.margins: -4
-        visible: root.editando
+        visible: root.editing
         color: dragging.active || root.carried ? Qt.alpha(Colours.palette.m3primary, 0.12) : root.inSelection ? Qt.alpha(Colours.palette.m3primary, 0.06) : "transparent"
         radius: Tokens.rounding.medium
         border.width: (root.inSelection || dragging.active ? 3 : 2) / root.cardScale
@@ -464,7 +463,7 @@ Item {
     DragHandler {
         id: dragging
 
-        enabled: root.editando && !root.locked
+        enabled: root.editing && !root.locked
         target: root
         cursorShape: Qt.ClosedHandCursor
         grabPermissions: PointerHandler.CanTakeOverFromAnything
@@ -502,18 +501,18 @@ Item {
                     Widgets.mover(root.instance.id, Math.round(root.x) / root.screenWidth, Math.round(root.y) / root.screenHeight);
                 return;
             }
-            let x = root.centeredX ? root.screenWidth / 2 - root.width / 2 : root.grade(root.x);
-            let y = root.centeredY ? root.screenHeight / 2 - root.height / 2 : root.grade(root.y);
+            let x = root.centeredX ? root.screenWidth / 2 - root.width / 2 : root.gridSnap(root.x);
+            let y = root.centeredY ? root.screenHeight / 2 - root.height / 2 : root.gridSnap(root.y);
             if (Widgets.gridActive) {
                 const p = Widgets.snapToGrid(root.x, root.y, root.screenWidth, root.screenHeight);
                 x = p.x;
                 y = p.y;
             }
-            const ima = root.imantar(root.x, root.y);
-            if (ima.x !== null)
-                x = ima.x;
-            if (ima.y !== null)
-                y = ima.y;
+            const snap = root.snapTo(root.x, root.y);
+            if (snap.x !== null)
+                x = snap.x;
+            if (snap.y !== null)
+                y = snap.y;
             Widgets.guideX = -1;
             Widgets.guideY = -1;
             root.slide();
@@ -540,7 +539,7 @@ Item {
     TapHandler {
         id: tap
 
-        enabled: root.editando
+        enabled: root.editing
         onTapped: {
             if (tap.point.modifiers & (Qt.ControlModifier | Qt.ShiftModifier))
                 Widgets.toggleSelection(root.instance.id);
@@ -554,7 +553,7 @@ Item {
     HoverHandler {
         id: hoverFrame
 
-        enabled: root.editando
+        enabled: root.editing
         cursorShape: root.locked ? Qt.PointingHandCursor : Qt.OpenHandCursor
     }
 
@@ -562,7 +561,7 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.top
         anchors.bottomMargin: Tokens.spacing.small / root.cardScale
-        visible: root.editando && (root.selectedId || hoverFrame.hovered || hoverControls.hovered || root.hoveredCorner)
+        visible: root.editing && (root.selected || hoverFrame.hovered || hoverControls.hovered || root.hoveredCorner)
         transformOrigin: Item.BottomRight
         scale: 1 / root.cardScale
         spacing: Tokens.spacing.extraSmall
@@ -573,7 +572,7 @@ Item {
 
         StyledText {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.tipo?.nome ?? ""
+            text: root.entry?.nome ?? ""
             color: "white"
             font: Tokens.font.label.medium
             style: Text.Outline
@@ -621,11 +620,11 @@ Item {
             icon: "contrast"
             type: IconButton.Tonal
             font: Tokens.font.icon.small
-            checked: root.invertido
+            checked: root.inverted
             onClicked: {
-                const ids = Widgets.alvos(root.instance.id), v = !root.invertido;
+                const ids = Widgets.alvos(root.instance.id), v = !root.inverted;
                 Widgets.batched(() => ids.forEach(i => Widgets.setAppearance(i, {
-                                invertido: v
+                                inverted: v
                             })));
             }
         }
@@ -666,22 +665,20 @@ Item {
         ]
 
         Item {
-            id: quina
+            id: corner
 
             required property var modelData
-            readonly property real lado: 28 / root.cardScale
+            readonly property real handleSize: 28 / root.cardScale
 
-            x: (modelData.sx > 0 ? root.width : 0) - lado / 2
-            y: (modelData.sy > 0 ? root.height : 0) - lado / 2
-            width: lado
-            height: lado
+            x: (modelData.sx > 0 ? root.width : 0) - handleSize / 2
+            y: (modelData.sy > 0 ? root.height : 0) - handleSize / 2
+            width: handleSize
+            height: handleSize
             z: 20
-            visible: root.editando && !root.locked
+            visible: root.editing && !root.locked
 
             HoverHandler {
-                id: pairarQuina
-
-                cursorShape: quina.modelData.sx === quina.modelData.sy ? Qt.SizeFDiagCursor : Qt.SizeBDiagCursor
+                cursorShape: corner.modelData.sx === corner.modelData.sy ? Qt.SizeFDiagCursor : Qt.SizeBDiagCursor
                 onHoveredChanged: root.hoveredCorner = hovered
             }
 
@@ -695,12 +692,12 @@ Item {
                 onActiveChanged: {
                     if (active) {
                         initial = root.instance.escala ?? 1;
-                        root.pivoX = quina.modelData.sx > 0 ? 0 : 1;
-                        root.pivoY = quina.modelData.sy > 0 ? 0 : 1;
+                        root.pivotX = corner.modelData.sx > 0 ? 0 : 1;
+                        root.pivotY = corner.modelData.sy > 0 ? 0 : 1;
                         root.liveScale = initial;
                         root.resizing = true;
                     } else {
-                        Widgets.escalar(root.instance.id, Math.round(root.liveScale * 20) / 20, root.pivoX, root.pivoY);
+                        Widgets.escalar(root.instance.id, Math.round(root.liveScale * 20) / 20, root.pivotX, root.pivotY);
                         root.resizing = false;
                     }
                 }
@@ -709,7 +706,7 @@ Item {
                         return;
                     const w0 = Math.max(1, root.baseWidth * initial);
                     const h0 = Math.max(1, root.baseHeight * initial);
-                    const f = 1 + (quina.modelData.sx * translation.x / w0 + quina.modelData.sy * translation.y / h0) / 2;
+                    const f = 1 + (corner.modelData.sx * translation.x / w0 + corner.modelData.sy * translation.y / h0) / 2;
                     root.liveScale = Math.max(0.4, Math.min(3, initial * f));
                 }
             }

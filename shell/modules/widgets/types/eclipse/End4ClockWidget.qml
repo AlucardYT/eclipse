@@ -6,11 +6,11 @@ AbstractBackgroundWidget {
     id: root
 
     configEntryName: ""
-    implicitWidth: relogio.implicitWidth
-    implicitHeight: relogio.implicitHeight
+    implicitWidth: clock.implicitWidth
+    implicitHeight: clock.implicitHeight
 
     E4.ClockWidget {
-        id: relogio
+        id: clock
 
         x: 0
         y: 0

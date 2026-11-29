@@ -7,7 +7,6 @@ import Quickshell.Io
 import qs.components.misc
 import qs.services
 import qs.utils
-import qs.i18n
 import qs.modules.emojikb as Emoji
 import "dict.js" as Dict
 
@@ -578,7 +577,7 @@ Singleton {
                 root.dictLoaded = false;
                 root.dictLoaded = true;
             } catch (e) {
-                console.warn("osk: dicionário inválido", e);
+                console.warn("osk: invalid dictionary", e);
             }
         }
     }
@@ -587,7 +586,7 @@ Singleton {
     CustomShortcut {
         // qmllint enable unresolved-type
         name: "tecladoVirtual"
-        description: "Abrir/fechar o teclado virtual"
+        description: "Toggle the on-screen keyboard"
         onPressed: root.toggle()
     }
 

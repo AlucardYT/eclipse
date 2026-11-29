@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {
@@ -27,10 +26,6 @@ AbstractBackgroundWidget {
     }
 
     readonly property var devBattery: root.earbudDevice ? EarbudsControlService.batteryInfo(root.earbudDevice) : null
-    readonly property var leftComp: devBattery ? devBattery.left : null
-    readonly property var rightComp: devBattery ? devBattery.right : null
-    readonly property var caseComp: devBattery ? devBattery.case : null
-    readonly property bool hasIndividualBatteries: devBattery && devBattery.available && (leftComp !== null && leftComp.available) && (rightComp !== null && rightComp.available)
 
     readonly property bool isConnected: earbudDevice !== null
     readonly property real batteryLevel: (earbudDevice && earbudDevice.batteryAvailable) ? (earbudDevice.battery ?? 1.0) : 1.0
@@ -110,7 +105,6 @@ AbstractBackgroundWidget {
             }
 
             Item {
-                id: earbudLeft
                 width: 60
                 height: 94
                 anchors.left: parent.left
@@ -145,7 +139,6 @@ AbstractBackgroundWidget {
             }
 
             Item {
-                id: earbudRight
                 width: 60
                 height: 94
                 anchors.right: parent.right

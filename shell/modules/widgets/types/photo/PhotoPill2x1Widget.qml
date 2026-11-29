@@ -1,7 +1,5 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
-import QtQuick.Effects
 import Qt5Compat.GraphicalEffects
 
 import qs.services
@@ -15,7 +13,6 @@ AbstractBackgroundWidget {
     implicitWidth: 492
     implicitHeight: 240
 
-    readonly property color accentBgColor: WidgetColorScheme.accentColor
     readonly property color onAccentTextColor: WidgetColorScheme.onAccentColor
 
     StyledDropShadow {

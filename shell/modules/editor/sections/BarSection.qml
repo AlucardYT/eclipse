@@ -5,7 +5,6 @@ import QtQuick.Layouts
 import Eclipse.Config
 import qs.components
 import qs.components.containers
-import qs.components.controls
 import qs.services
 import qs.modules.nexus.common
 import qs.i18n
@@ -13,11 +12,11 @@ import qs.i18n
 StyledFlickable {
     id: root
 
-    required property Item painel
+    required property Item panel
 
     readonly property string placement: GlobalConfig.bar.position
 
-    contentHeight: coluna.implicitHeight + Tokens.padding.extraLarge
+    contentHeight: column.implicitHeight + Tokens.padding.extraLarge
     clip: true
     flickableDirection: Flickable.VerticalFlick
 
@@ -26,7 +25,7 @@ StyledFlickable {
     }
 
     ColumnLayout {
-        id: coluna
+        id: column
 
         width: root.width
         spacing: Tokens.spacing.extraSmall / 2
@@ -45,24 +44,24 @@ StyledFlickable {
                 model: [
                     {
                         id: "left",
-                        nome: Tr.tr("Left")
+                        label: Tr.tr("Left")
                     },
                     {
                         id: "top",
-                        nome: Tr.tr("Top")
+                        label: Tr.tr("Top")
                     },
                     {
                         id: "right",
-                        nome: Tr.tr("Right")
+                        label: Tr.tr("Right")
                     },
                     {
                         id: "bottom",
-                        nome: Tr.tr("Bottom")
+                        label: Tr.tr("Bottom")
                     }
                 ]
 
                 StyledRect {
-                    id: lado
+                    id: side
 
                     required property var modelData
                     readonly property bool selected: root.placement === modelData.id
@@ -75,7 +74,7 @@ StyledFlickable {
 
                     StateLayer {
                         onClicked: {
-                            GlobalConfig.bar.position = lado.modelData.id;
+                            GlobalConfig.bar.position = side.modelData.id;
                             GlobalConfig.save();
                         }
                     }
@@ -95,20 +94,20 @@ StyledFlickable {
                             border.color: Colours.palette.m3outlineVariant
 
                             StyledRect {
-                                x: lado.modelData.id === "right" ? parent.width - width - 3 : 3
-                                y: lado.modelData.id === "bottom" ? parent.height - height - 3 : 3
-                                width: lado.vertical ? 7 : parent.width - 6
-                                height: lado.vertical ? parent.height - 6 : 7
+                                x: side.modelData.id === "right" ? parent.width - width - 3 : 3
+                                y: side.modelData.id === "bottom" ? parent.height - height - 3 : 3
+                                width: side.vertical ? 7 : parent.width - 6
+                                height: side.vertical ? parent.height - 6 : 7
                                 radius: 3
-                                color: lado.selected ? Colours.palette.m3primary : Colours.palette.m3outline
+                                color: side.selected ? Colours.palette.m3primary : Colours.palette.m3outline
                             }
                         }
 
                         StyledText {
                             Layout.fillWidth: true
-                            text: lado.modelData.nome
+                            text: side.modelData.label
                             horizontalAlignment: Text.AlignHCenter
-                            color: lado.selected ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurfaceVariant
+                            color: side.selected ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurfaceVariant
                             font: Tokens.font.label.medium
                         }
                     }
@@ -169,39 +168,39 @@ StyledFlickable {
             icon: "drag_indicator"
             text: Tr.tr("Bar items")
             subtext: Tr.tr("Order and visibility")
-            onClicked: root.painel.openNexus(6, 6)
+            onClicked: root.panel.openNexus(6, 6)
         }
 
         NavRow {
             icon: "toggle_on"
             text: Tr.tr("Status icons")
             subtext: Tr.tr("Sound, mic, network, battery…")
-            onClicked: root.painel.openNexus(6, 10)
+            onClicked: root.panel.openNexus(6, 10)
         }
 
         NavRow {
             icon: "view_week"
             text: Tr.tr("Workspaces")
-            onClicked: root.painel.openNexus(6, 7)
+            onClicked: root.panel.openNexus(6, 7)
         }
 
         NavRow {
             icon: "schedule"
             text: Tr.tr("Clock")
-            onClicked: root.painel.openNexus(6, 11)
+            onClicked: root.panel.openNexus(6, 11)
         }
 
         NavRow {
             icon: "apps"
             text: Tr.tr("System tray")
-            onClicked: root.painel.openNexus(6, 9)
+            onClicked: root.panel.openNexus(6, 9)
         }
 
         NavRow {
             last: true
             icon: "tune"
             text: Tr.tr("More bar options")
-            onClicked: root.painel.openNexus(6, 2)
+            onClicked: root.panel.openNexus(6, 2)
         }
     }
 }

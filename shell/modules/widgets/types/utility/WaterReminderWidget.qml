@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import Qt5Compat.GraphicalEffects
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {
@@ -127,7 +126,6 @@ AbstractBackgroundWidget {
                         }
 
                         Item {
-                            id: filledCircle
                             anchors.fill: parent
                             opacity: slotItem.isFilled ? 1.0 : 0.0
                             scale: slotItem.isFilled ? 1.0 : 0.4
@@ -171,7 +169,6 @@ AbstractBackgroundWidget {
         }
 
         ColumnLayout {
-            id: bottomText
             anchors.left: parent.left
             anchors.leftMargin: 18
             anchors.bottom: parent.bottom

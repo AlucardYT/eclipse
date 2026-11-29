@@ -13,7 +13,7 @@ Variants {
     model: Quickshell.screens
 
     PanelWindow {
-        id: janela
+        id: win
 
         required property ShellScreen modelData
         readonly property bool own: Editor.monitor === modelData.name
@@ -49,7 +49,7 @@ Variants {
         Region {
             id: panelReg
 
-            item: Editor.panelOpen ? painel : null
+            item: Editor.panelOpen ? panel : null
         }
 
         Region {
@@ -67,11 +67,11 @@ Variants {
             Keys.onPressed: ev => {
                 const ctrl = ev.modifiers & Qt.ControlModifier;
                 const shift = ev.modifiers & Qt.ShiftModifier;
-                const sel = Widgets.selectedId;
-                const ids = Widgets.selecao.length ? Widgets.selecao : (sel ? [sel] : []);
+                const selected = Widgets.selectedId;
+                const ids = Widgets.selecao.length ? Widgets.selecao : (selected ? [selected] : []);
                 const nudgeAll = (dx, dy) => {
                     if (ids.length === 1)
-                        return Widgets.empurrar(sel, dx, dy, shift);
+                        return Widgets.empurrar(selected, dx, dy, shift);
                     Widgets._store("empurrar:" + ids.join(","));
                     Widgets._batch = true;
                     ids.forEach(i => Widgets.empurrar(i, dx, dy, shift));
@@ -79,9 +79,9 @@ Variants {
                 };
                 const step = 0.0025;
                 if (ev.key === Qt.Key_Escape) {
-                    if (painel.nexusPage)
-                        painel.closeNexus();
-                    else if (sel)
+                    if (panel.nexusPage)
+                        panel.closeNexus();
+                    else if (selected)
                         Widgets.selectedId = "";
                     else
                         Editor.fechar();
@@ -93,19 +93,19 @@ Variants {
                 } else if (ctrl && ev.key === Qt.Key_Y) {
                     Widgets.redo();
                 } else if (ctrl && ev.key === Qt.Key_A) {
-                    const ofScreen = Widgets.doMonitor(janela.modelData.name).map(i => i.id);
-                    Widgets.selecionar(ofScreen, sel);
-                } else if (ctrl && ev.key === Qt.Key_D && sel) {
+                    const ofScreen = Widgets.doMonitor(win.modelData.name).map(i => i.id);
+                    Widgets.selecionar(ofScreen, selected);
+                } else if (ctrl && ev.key === Qt.Key_D && selected) {
                     Widgets.batched(() => ids.forEach(i => Widgets.duplicate(i)));
-                } else if ((ev.key === Qt.Key_Delete || ev.key === Qt.Key_Backspace) && sel) {
+                } else if ((ev.key === Qt.Key_Delete || ev.key === Qt.Key_Backspace) && selected) {
                     Widgets.batched(() => ids.forEach(i => Widgets.remover(i)));
-                } else if (ev.key === Qt.Key_Left && sel) {
+                } else if (ev.key === Qt.Key_Left && selected) {
                     nudgeAll(-step, 0);
-                } else if (ev.key === Qt.Key_Right && sel) {
+                } else if (ev.key === Qt.Key_Right && selected) {
                     nudgeAll(step, 0);
-                } else if (ev.key === Qt.Key_Up && sel) {
+                } else if (ev.key === Qt.Key_Up && selected) {
                     nudgeAll(0, -step * 16 / 9);
-                } else if (ev.key === Qt.Key_Down && sel) {
+                } else if (ev.key === Qt.Key_Down && selected) {
                     nudgeAll(0, step * 16 / 9);
                 } else if (ev.key === Qt.Key_G && !ctrl) {
                     Widgets.setGrid({
@@ -125,76 +125,76 @@ Variants {
             EditorTools {
                 id: tools
 
-                readonly property real free: janela.width - (Editor.panelWidth + Editor.margin * 2) * Editor.openness
+                readonly property real free: win.width - (Editor.panelWidth + Editor.margin * 2) * Editor.openness
                 compact: free < 1180
                 x: Math.max(Tokens.padding.large, (free - width) / 2)
 
-                y: Math.max(Tokens.padding.large, janela.g.y - height - Tokens.padding.extraLarge) - (1 - janela.pBar) * 72
-                opacity: janela.pBar
-                scale: 0.92 + 0.08 * janela.pBar
+                y: Math.max(Tokens.padding.large, win.g.y - height - Tokens.padding.extraLarge) - (1 - win.pBar) * 72
+                opacity: win.pBar
+                scale: 0.92 + 0.08 * win.pBar
             }
 
             RowLayout {
                 id: hints
 
-                x: janela.g.x + (janela.cardWidth - width) / 2
-                y: janela.g.y + janela.cardHeight + Tokens.padding.large + (1 - janela.pHints) * 24
-                opacity: janela.pHints
-                scale: Math.min(1, janela.cardWidth / Math.max(1, implicitWidth))
+                x: win.g.x + (win.cardWidth - width) / 2
+                y: win.g.y + win.cardHeight + Tokens.padding.large + (1 - win.pHints) * 24
+                opacity: win.pHints
+                scale: Math.min(1, win.cardWidth / Math.max(1, implicitWidth))
                 spacing: Tokens.spacing.small
 
                 Hint {
-                    tecla: "Esc"
-                    texto: Tr.tr("exit")
+                    keys: "Esc"
+                    label: Tr.tr("exit")
                 }
 
                 Hint {
-                    tecla: "Tab"
-                    texto: Editor.panelOpen ? Tr.tr("hide panel") : Tr.tr("show panel")
+                    keys: "Tab"
+                    label: Editor.panelOpen ? Tr.tr("hide panel") : Tr.tr("show panel")
                 }
 
                 Hint {
-                    tecla: "Ctrl+Z"
-                    texto: Tr.tr("undo")
+                    keys: "Ctrl+Z"
+                    label: Tr.tr("undo")
                 }
 
                 Hint {
-                    tecla: "G"
-                    texto: Widgets.gridActive ? Tr.tr("grid off") : Tr.tr("grid")
-                }
-
-                Hint {
-                    visible: !!Widgets.selectedId
-                    tecla: "Del"
-                    texto: Tr.tr("remove widget")
+                    keys: "G"
+                    label: Widgets.gridActive ? Tr.tr("grid off") : Tr.tr("grid")
                 }
 
                 Hint {
                     visible: !!Widgets.selectedId
-                    tecla: "← ↑ → ↓"
-                    texto: Tr.tr("nudge")
+                    keys: "Del"
+                    label: Tr.tr("remove widget")
+                }
+
+                Hint {
+                    visible: !!Widgets.selectedId
+                    keys: "← ↑ → ↓"
+                    label: Tr.tr("nudge")
                 }
 
                 Hint {
                     visible: !Widgets.selectedId
-                    tecla: Tr.tr("drag")
-                    texto: Tr.tr("select many")
+                    keys: Tr.tr("drag")
+                    label: Tr.tr("select many")
                 }
 
                 Hint {
                     visible: !Widgets.selectedId
-                    tecla: Tr.tr("double-click")
-                    texto: Tr.tr("change wallpaper")
+                    keys: Tr.tr("double-click")
+                    label: Tr.tr("change wallpaper")
                 }
             }
 
             SidePanel {
-                id: painel
+                id: panel
 
-                monitor: janela.modelData.name
-                card: janela.g
-                screenWidth: janela.width
-                screenHeight: janela.height
+                monitor: win.modelData.name
+                card: win.g
+                screenWidth: win.width
+                screenHeight: win.height
                 ghostParent: rootDir
 
                 anchors.top: parent.top
@@ -202,9 +202,9 @@ Variants {
                 anchors.topMargin: Editor.margin
                 anchors.bottomMargin: Editor.margin
                 width: Editor.panelWidth
-                x: janela.width - (width + Editor.margin) * (0.35 + 0.65 * janela.pPanel) * Editor.openness
-                opacity: janela.pPanel * Editor.openness
-                scale: 0.96 + 0.04 * janela.pPanel
+                x: win.width - (width + Editor.margin) * (0.35 + 0.65 * win.pPanel) * Editor.openness
+                opacity: win.pPanel * Editor.openness
+                scale: 0.96 + 0.04 * win.pPanel
                 transformOrigin: Item.Right
                 visible: opacity > 0
             }
@@ -214,16 +214,16 @@ Variants {
     component Hint: StyledRect {
         id: hint
 
-        property string tecla
-        property string texto
+        property string keys
+        property string label
 
         implicitHeight: 32
-        implicitWidth: linha.implicitWidth + Tokens.padding.medium * 2
+        implicitWidth: row.implicitWidth + Tokens.padding.medium * 2
         radius: Tokens.rounding.full
         color: Qt.alpha(Colours.palette.m3surfaceContainer, 0.85)
 
         RowLayout {
-            id: linha
+            id: row
 
             anchors.centerIn: parent
             spacing: Tokens.spacing.small
@@ -238,14 +238,14 @@ Variants {
                     id: keyText
 
                     anchors.centerIn: parent
-                    text: hint.tecla
+                    text: hint.keys
                     color: Colours.palette.m3onSurface
                     font: Tokens.font.label.small
                 }
             }
 
             StyledText {
-                text: hint.texto
+                text: hint.label
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.label.medium
             }

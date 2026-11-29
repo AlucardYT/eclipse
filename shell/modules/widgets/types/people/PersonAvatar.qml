@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell.Widgets
-import qs.services
 import qs.modules.widgets.ii
 
 ClippingRectangle {

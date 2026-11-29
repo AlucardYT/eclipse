@@ -5,7 +5,6 @@ import qs.modules.widgets.ii
 QtObject {
     id: root
     required property color color
-    readonly property bool colorIsDark: Appearance.m3colors.darkmode
 
     property color colLayer0: WidgetColorScheme.cardBgColor
     property color colLayer1: E.Colours.tPalette.m3surfaceContainer

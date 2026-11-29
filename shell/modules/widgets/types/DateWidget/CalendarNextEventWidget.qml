@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import Quickshell.Io
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {
@@ -185,7 +184,6 @@ AbstractBackgroundWidget {
             }
 
             Item {
-                id: rightSection
                 anchors.left: leftSection.right
                 anchors.leftMargin: 12
                 anchors.right: parent.right
@@ -307,7 +305,6 @@ AbstractBackgroundWidget {
             }
 
             RippleButton {
-                id: addButton
                 anchors.right: parent.right
                 anchors.rightMargin: 12
                 anchors.bottom: parent.bottom

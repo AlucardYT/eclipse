@@ -1,4 +1,3 @@
-import json
 import re
 import socket
 import time
@@ -320,7 +319,6 @@ class Command:
             )
 
     def _run_pip_mode(self) -> None:
-        """Quick pip mode - applies pip action to the active window if it's floating"""
         try:
             active_window_result = hypr.message("activewindow")
             if not isinstance(active_window_result, dict) or not active_window_result.get("address"):
@@ -379,7 +377,6 @@ class Command:
             error(f"failed to apply rule: {e}")
 
     def _apply_to_active_window(self, temp_rule: WindowRule) -> None:
-        """Apply rule only to the currently active window"""
         try:
             active_window_result = hypr.message("activewindow")
             if not isinstance(active_window_result, dict) or not active_window_result.get("address"):
@@ -405,7 +402,6 @@ class Command:
             error(f"failed to apply rule to active window: {e}")
 
     def _find_matching_windows(self, temp_rule: WindowRule) -> list:
-        """Find all windows that match the given rule pattern"""
         try:
             clients_result = hypr.message("clients")
             if not isinstance(clients_result, list):

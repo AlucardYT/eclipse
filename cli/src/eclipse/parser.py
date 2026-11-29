@@ -194,8 +194,6 @@ def parse_args() -> tuple[argparse.ArgumentParser, argparse.Namespace]:
 
 
 def _set_install_epilog(install_parser: argparse.ArgumentParser) -> None:
-    """Add components if using install subcommand"""
-
     if len(sys.argv) > 1 and sys.argv[1] == "install":
         manifest = _load_install_manifest()
         if manifest is not None and manifest.components:

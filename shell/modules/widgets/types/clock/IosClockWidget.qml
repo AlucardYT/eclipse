@@ -1,9 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {
@@ -51,7 +49,6 @@ AbstractBackgroundWidget {
         source: "file://" + Directories.assetsPath + "/fonts/sf-pro-display/" + root.variantMeta(root.clockVariant).file
     }
     FontLoader {
-        id: dateLoader
         source: "file://" + Directories.assetsPath + "/fonts/sf-pro-display/" + root.variantMeta(root.dateVariant).file
     }
 

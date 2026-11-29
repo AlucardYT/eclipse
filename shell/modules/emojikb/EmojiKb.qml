@@ -112,7 +112,7 @@ Singleton {
     CustomShortcut {
         // qmllint enable unresolved-type
         name: "emojiKeyboard"
-        description: "Abrir/fechar o teclado de emojis"
+        description: "Toggle the emoji keyboard"
         onPressed: root.toggle()
     }
 

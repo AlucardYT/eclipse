@@ -27,57 +27,11 @@ Item {
     property string currentChatId: ""
     property var currentRequest: null
     property bool isStreaming: false
-    
 
-    Timer {
-        id: typingTimer
-        interval: 16
-        repeat: true
-        property string fullText: ""
-        property string currentText: ""
-        property int charIndex: 0
-        property int targetIdx: -1
-        
-        onTriggered: {
-            if (targetIdx < 0 || targetIdx >= chatHistory.count) {
-                stop();
-                isTyping = false;
-                isThinking = false;
-                inAgentLoop = false;
-                return;
-            }
-            if (charIndex >= fullText.length) {
-                stop();
-                chatHistory.setProperty(targetIdx, "text", fullText);
-                chatHistory.setProperty(targetIdx, "isFinished", true);
-                saveHistory();
-                isTyping = false;
-                isThinking = false;
-                inAgentLoop = false;
-                return;
-            }
-            var chunkSize = Math.max(1, Math.ceil(fullText.length / 30));
-            currentText += fullText.substr(charIndex, chunkSize);
-            charIndex += chunkSize;
-            chatHistory.setProperty(targetIdx, "text", currentText);
-            listView.positionViewAtEnd();
-        }
-    }
-    
     onVisibleChanged: {
         if (visible) {
             fetchModels();
         }
-    }
-
-    function startTypingAnimation(text) {
-        isThinking = false;
-        typingTimer.targetIdx = chatHistory.count - 1;
-        typingTimer.fullText = text;
-        typingTimer.currentText = "";
-        typingTimer.charIndex = 0;
-        typingTimer.start();
-        listView.positionViewAtEnd();
     }
 
     Component.onCompleted: {
@@ -417,7 +371,7 @@ Item {
     property bool storeReady: false
     property string lastChatId: ""
     readonly property string storePath: `${Paths.data}/ai/chats.json`
-    
+
     FileView {
         id: chatStore
         path: root.storePath
@@ -613,7 +567,6 @@ Item {
     }
 
     function createNewChat() {
-        typingTimer.stop();
         isTyping = false;
         isThinking = false;
         inAgentLoop = false;
@@ -630,7 +583,6 @@ Item {
     }
 
     function loadChat(id) {
-        typingTimer.stop();
         isTyping = false;
         isThinking = false;
         inAgentLoop = false;
@@ -925,7 +877,7 @@ Item {
                 } catch (e) {}
             }
         };
-        
+
         var safeMsg = firstMessage.substring(0, 200);
         xhr.send(JSON.stringify({
             model: GlobalConfig.ai.defaultOllamaModel || "llama3",
@@ -1108,17 +1060,6 @@ Item {
         historySaveTimer.restart();
     }
 
-    function addAiMessage(message) {
-        chatHistory.append({
-            "isUser": false,
-            "text": message || "",
-            "isFinished": true,
-            "thoughtText": ""
-        });
-        listView.positionViewAtEnd();
-        saveHistory();
-    }
-
     Component {
         id: claudeCliComp
 
@@ -1206,7 +1147,7 @@ Item {
                 onEvent(ev);
                 refresh();
             } else if (obj.type === "result" && (obj.is_error || obj.subtype !== "success")) {
-                resultError = obj.result || (obj.errors || []).join("\n") || obj.subtype || "erro";
+                resultError = obj.result || (obj.errors || []).join("\n") || obj.subtype || "error";
             }
         };
 
@@ -1273,7 +1214,7 @@ Item {
         inAgentLoop = true;
         currentThoughtText = "";
         isThoughtExpanded = false;
-        
+
         if (isSystemToolResult) {
             if (toolName === "web_search" || toolName === "read_webpage") {
                 currentActionText = "Reading results...";
@@ -1289,7 +1230,7 @@ Item {
         root.currentRequest = xhr;
 
         var provider = root.activeProvider;
-        
+
         var processedTextLength = 0;
         var accumulatedThoughtText = "";
         var accumulatedContentText = "";
@@ -1503,39 +1444,39 @@ Item {
             chatHistory.setProperty(chatHistory.count - 1, "text", displayContent.trim());
             listView.positionViewAtEnd();
         }
-        
+
         for (var i = chatHistory.count - 1; i >= 0; i--) {
             var m = chatHistory.get(i);
             if (!m.isUser && !m.isFinished && m.text === "") {
                 chatHistory.remove(i);
             }
         }
-        
+
         chatHistory.append({
             "isUser": false,
             "text": "",
             "isFinished": false,
             "thoughtText": ""
         });
-        
+
         listView.positionViewAtEnd();
-        
+
         xhr.onreadystatechange = () => {
             if (xhr.readyState === 3 || xhr.readyState === XMLHttpRequest.DONE) {
                 if (xhr.status === 200) {
                     var currentText = xhr.responseText;
                     var unparsed = currentText.substring(processedTextLength);
                     var lines = unparsed.split('\n');
-                    
+
                     var linesToProcess = (xhr.readyState === XMLHttpRequest.DONE) ? lines.length : lines.length - 1;
-                    
+
                     for (var i = 0; i < linesToProcess; i++) {
                         var line = lines[i].trim();
                         if (line === "") {
                             processedTextLength += lines[i].length + 1;
                             continue;
                         }
-                        
+
                         if (!processStreamLine(lines[i])) {
                             break;
                         }
@@ -1543,13 +1484,13 @@ Item {
                         updateChatDisplay();
                     }
                 }
-                
+
                 if (xhr.readyState === XMLHttpRequest.DONE) {
                     if (xhr.status === 200) {
                         finalizeToolCalls();
                         chatHistory.setProperty(chatHistory.count - 1, "isFinished", true);
                         saveHistory();
-                        
+
                         if (finalToolCalls && finalToolCalls.length > 0) {
                             var enableTools = GlobalConfig.ai.enableCelestialMode;
                             if (enableTools) {
@@ -1590,22 +1531,22 @@ Item {
                                     saveHistory();
                                     return;
                                 }
-                                
+
                                 if (agentRounds > maxAgentRounds) {
                                     for (var f = 0; f < calls.length; f++)
                                         recordToolResult(calls[f].name, "Tool use limit reached. Do not call any more tools; answer the user directly now with the information you have.");
                                     checkToolsFinished();
                                     return;
                                 }
-                                
+
                                 for (var t = 0; t < calls.length; t++) {
                                     var toolName = calls[t].name;
                                     var args = calls[t].args;
-                                    
+
                                     if (toolName === "web_search" || toolName === "read_webpage" || toolName === "open_app" || toolName === "get_weather" || toolName === "eclipse_command") {
                                         runningToolsCount++;
                                     }
-                                    
+
                                     if (toolName === "web_search") {
                                         currentActionText = "Searching the web...";
                                         runAgentCommand(["env", "PYTHONIOENCODING=utf8", "python3", Quickshell.shellDir + "/assets/scripts/orion_search.py",
@@ -1647,7 +1588,7 @@ Item {
                                             finishAgentTool(toolName, "TOOL FAILED: subcommand not allowed. Valid: " + agentEclipseSubcommands.join(", ") + ". Do not retry this call.");
                                     }
                                 }
-                                
+
                                 if (runningToolsCount === 0) {
                                     if (toolResultOrder.length > 0) {
                                         checkToolsFinished();
@@ -1708,7 +1649,7 @@ Item {
         if (enableTools) {
             sysPrompt += "\nCRITICAL RULES:\n1. You CAN browse the web using the web_search tool.\n2. DO NOT apologize for errors, simply explain what happened.\n3. When using tools, you don't need to explain that you are using a tool, just do it and respond to the user smoothly.\n4. If a tool call fails or returns an error, do NOT retry it and do NOT try workarounds with other tools. Briefly tell the user what failed and answer from your own knowledge if you can.\n5. After tools give you their results, answer the user directly; only call more tools when the request truly needs them.";
         }
-        
+
         messages.push({
             "role": "system",
             "content": sysPrompt
@@ -1771,7 +1712,6 @@ Item {
                         "content": toolResultMap[pcName] || "(no output)"
                     });
                 }
-
             } else {
                 var toolMsg = {
                     "role": "user",
@@ -1792,7 +1732,7 @@ Item {
         if (provider === "openclaw") {
             requestBody["user"] = currentChatId || "midnight-shell-session";
         }
-        
+
         if (enableTools) {
             requestBody["tools"] = [
                 {
@@ -1884,7 +1824,7 @@ Item {
                 }
             ];
         }
-        
+
         if (provider === "anthropic" && ClaudeConfig.useSubscription) {
             startClaudeCli(processClaudeEvent, updateChatDisplay, () => claudeStopReason, () => accumulatedContentText,
                 text => { accumulatedContentText += (accumulatedContentText ? "\n\n" : "") + text; });
@@ -1930,7 +1870,7 @@ Item {
         }
         xhr.open("POST", requestUrl, true);
         xhr.setRequestHeader("Content-Type", "application/json");
-        
+
         if (provider === "openrouter") {
             var orKey = GlobalConfig.ai.openRouterApiKey || "";
             if (orKey) {
@@ -1944,13 +1884,12 @@ Item {
                 xhr.setRequestHeader("Authorization", "Bearer " + ocToken);
             }
         }
-        
+
         isStreaming = true;
         xhr.send(JSON.stringify(requestBody));
     }
 
     Item {
-        id: mainWrapper
         anchors.fill: parent
         anchors.margins: Tokens.padding.medium
 
@@ -1963,7 +1902,6 @@ Item {
              spacing: Tokens.spacing.small
 
              Surface {
-                 id: modeSwitcherBg
                  implicitWidth: modeRow.implicitWidth + Tokens.padding.small * 2
                  implicitHeight: modeRow.implicitHeight + Tokens.padding.small * 2
                  radius: Tokens.rounding.full
@@ -2001,7 +1939,6 @@ Item {
          }
 
          Item {
-             id: contentStack
              anchors.top: modeSwitcherRow.bottom
              anchors.bottom: parent.bottom
              anchors.left: parent.left
@@ -2024,7 +1961,7 @@ Item {
                      spacing: Tokens.spacing.medium
                      model: chatHistory
                      boundsBehavior: Flickable.StopAtBounds
-                     
+
                      ColumnLayout {
                          anchors.centerIn: parent
                          opacity: chatHistory.count === 0 && !isTyping && !isThinking ? 1.0 : 0.0
@@ -2052,7 +1989,6 @@ Item {
                          }
 
                          StyledText {
-                             id: greetingText
                              Layout.alignment: Qt.AlignHCenter
                              Layout.maximumWidth: listView.width - (Tokens.padding.large * 2)
                              horizontalAlignment: Text.AlignHCenter
@@ -2076,7 +2012,6 @@ Item {
                              }
 
                              text: phrases[phraseIndex].arg(userName)
-
                          }
                      }
 
@@ -2089,7 +2024,7 @@ Item {
                          height: isThinking ? bubbleBg.height + Tokens.spacing.medium : 0
                          visible: opacity > 0
                          opacity: isThinking ? 1 : 0
-                         
+
                          Behavior on height { Anim { type: Anim.DefaultSpatial } }
                          Behavior on opacity { Anim { type: Anim.DefaultSpatial } }
 
@@ -2111,27 +2046,27 @@ Item {
                                  anchors.fill: parent
                                  anchors.margins: Tokens.padding.medium
                                  spacing: Tokens.spacing.small
-                                 
+
                                  Row {
                                      spacing: Tokens.spacing.small
-                                     
+
                                      LoadingIndicator {
                                          width: 20
                                          height: 20
                                          color: Colours.palette.m3primary
                                      }
-                                     
+
                                      Item {
                                          width: mainText.implicitWidth
                                          height: mainText.implicitHeight
                                          Behavior on width { Anim { type: Anim.StandardSmall } }
-                                         
+
                                          StyledText {
                                              id: mainText
                                              text: displayedText
                                              color: Colours.palette.m3onSurfaceVariant
                                              font: Tokens.font.body.small
-                                             
+
                                              property string displayedText: root.currentActionText
                                              property string nextText: ""
 
@@ -2170,13 +2105,13 @@ Item {
                                              }
                                          }
                                      }
-                                     
+
                                      Item {
                                          visible: root.currentThoughtText !== ""
                                          width: Tokens.spacing.medium
                                          height: 1
                                      }
-                                     
+
                                      Item {
                                          visible: root.currentThoughtText !== ""
                                          width: thoughtRowFooter.implicitWidth
@@ -2201,11 +2136,10 @@ Item {
                                      }
                                  }
                                  Item {
-                                     id: footerThoughtContentWrapper
                                      width: footerThoughtContent.width
                                      height: root.isThoughtExpanded ? footerThoughtContent.implicitHeight : 0
                                      clip: true
-                                     
+
                                      Behavior on height { Anim { type: Anim.StandardSmall } }
 
                                      TextEdit {
@@ -2221,7 +2155,7 @@ Item {
                                          selectionColor: Colours.palette.m3primary
                                          selectedTextColor: Colours.palette.m3onPrimary
                                          opacity: root.isThoughtExpanded ? 1.0 : 0.0
-                                         
+
                                          Behavior on opacity {
                                              SequentialAnimation {
                                                  PauseAnimation { duration: root.isThoughtExpanded ? 100 : 0 }
@@ -2245,26 +2179,26 @@ Item {
                          width: listView.width
                          visible: (!delegateItem.isFinished && isThinking) ? false : (delegateItem.text !== "" || delegateItem.thoughtText !== "")
                          height: visible ? bubbleRect.height : 0
-                         
+
                          scale: 0.0
                          opacity: 0.0
-                         
+
                          Component.onCompleted: {
                              popInAnim.start();
                          }
-                         
+
                          ParallelAnimation {
                              id: popInAnim
                              NumberAnimation { target: delegateItem; property: "scale"; from: 0.8; to: 1.0; duration: 300; easing.type: Easing.OutBack }
                              NumberAnimation { target: delegateItem; property: "opacity"; from: 0.0; to: 1.0; duration: 200; easing.type: Easing.OutQuad }
                          }
-                         
+
                          SequentialAnimation {
                              id: popDoneAnim
                              NumberAnimation { target: delegateItem; property: "scale"; from: 1.0; to: 1.02; duration: 100; easing.type: Easing.OutQuad }
                              NumberAnimation { target: delegateItem; property: "scale"; from: 1.02; to: 1.0; duration: 150; easing.type: Easing.OutSine }
                          }
-                         
+
                          onIsFinishedChanged: {
                              if (isFinished) popDoneAnim.start();
                          }
@@ -2276,7 +2210,7 @@ Item {
                              anchors.rightMargin: delegateItem.isUser ? Tokens.padding.large : 0
                              anchors.left: delegateItem.isUser ? undefined : parent.left
                              anchors.leftMargin: delegateItem.isUser ? 0 : Tokens.padding.large
-                             
+
                              width: Math.min(maxBubbleWidth, bubbleLayout.implicitWidth + Tokens.padding.medium * 2 + 8)
                              height: bubbleLayout.implicitHeight + Tokens.padding.medium * 2
                              radius: Tokens.rounding.large
@@ -2286,7 +2220,7 @@ Item {
                              topRightRadius: Tokens.rounding.large
                              bottomLeftRadius: delegateItem.isUser ? Tokens.rounding.large : Tokens.rounding.extraSmall
                              bottomRightRadius: delegateItem.isUser ? Tokens.rounding.extraSmall : Tokens.rounding.large
-                             
+
                              Column {
                                  id: bubbleLayout
                                  anchors.top: parent.top
@@ -2312,7 +2246,6 @@ Item {
                                              font: Tokens.font.body.small
                                          }
                                          MaterialIcon {
-                                             id: thoughtArrow
                                              text: "expand_more"
                                              color: Colours.palette.m3onSurfaceVariant
                                              fontStyle: Tokens.font.icon.small
@@ -2328,20 +2261,19 @@ Item {
                                  }
 
                                  Item {
-                                     id: thoughtContentWrapper
                                      width: thoughtContent.width
                                      height: bubbleLayout.isExpanded ? thoughtContent.implicitHeight : 0
                                      clip: true
-                                     
+
                                      Behavior on height { Anim { type: Anim.StandardSmall } }
 
                                      TextEdit {
                                          id: thoughtContent
                                          width: Math.min(implicitWidth, bubbleRect.maxBubbleWidth - Tokens.padding.medium * 2)
                                          textFormat: Text.MarkdownText
-                                         
+
                                          property string fullThought: bubbleLayout.delegateThought
-                                         
+
                                          property bool cursorVisible: true
                                          Timer {
                                              running: !delegateItem.isFinished
@@ -2349,9 +2281,9 @@ Item {
                                              interval: 400
                                              onTriggered: thoughtContent.cursorVisible = !thoughtContent.cursorVisible
                                          }
-                                         
+
                                          text: delegateItem.isFinished ? fullThought : fullThought + (cursorVisible ? "▌" : "")
-                                         
+
                                          color: Colours.palette.m3onSurfaceVariant
                                          font: Tokens.font.body.small
                                          wrapMode: Text.Wrap
@@ -2360,7 +2292,7 @@ Item {
                                          selectionColor: Colours.palette.m3primary
                                          selectedTextColor: Colours.palette.m3onPrimary
                                          opacity: bubbleLayout.isExpanded ? 1.0 : 0.0
-                                         
+
                                          Behavior on opacity {
                                              SequentialAnimation {
                                                  PauseAnimation { duration: bubbleLayout.isExpanded ? 100 : 0 }
@@ -2374,9 +2306,9 @@ Item {
                                      id: messageText
                                      textFormat: Text.MarkdownText
                                      width: Math.min(implicitWidth, bubbleRect.maxBubbleWidth - Tokens.padding.medium * 2)
-                                     
+
                                      property string fullText: delegateItem.text !== undefined ? delegateItem.text : ""
-                                     
+
                                      property bool cursorVisible: true
                                      Timer {
                                          running: !delegateItem.isFinished
@@ -2384,9 +2316,9 @@ Item {
                                          interval: 400
                                          onTriggered: messageText.cursorVisible = !messageText.cursorVisible
                                      }
-                                     
+
                                      text: delegateItem.isFinished ? fullText : fullText + (cursorVisible ? "▌" : "")
-                                     
+
                                      color: delegateItem.isUser ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
                                      font: Tokens.font.body.small
                                      wrapMode: Text.Wrap
@@ -2433,9 +2365,7 @@ Item {
                          anchors.rightMargin: Tokens.padding.small
                          spacing: Tokens.spacing.small
 
-
                           StyledRect {
-                              id: providerChip
                               Layout.alignment: Qt.AlignVCenter
                               Layout.preferredHeight: 32
                               implicitWidth: chipMinimized ? 32 : chipLayout.implicitWidth + Tokens.padding.medium * 2
@@ -2490,10 +2420,9 @@ Item {
                               }
                           }
                          ScrollView {
-                             id: inputScroll
                              Layout.fillWidth: true
                              Layout.fillHeight: true
-                             
+
                              TextArea {
                                  id: inputArea
                                  verticalAlignment: TextInput.AlignVCenter
@@ -2549,7 +2478,7 @@ Item {
                                  shape: root.isTyping ? MaterialShape.Cookie4Sided : MaterialShape.Arrow
                                  scale: sendMouse.pressed ? 0.6 : sendMouse.containsMouse ? 0.8 : 0.7
                                  rotation: 0
-                                 
+
                                  Behavior on scale { Anim { type: Anim.FastSpatial } }
                                  Behavior on color { CAnim {} }
 
@@ -2567,7 +2496,6 @@ Item {
                                              root.isThinking = false;
                                              root.inAgentLoop = false;
                                              root.agentRounds = 0;
-                                             typingTimer.stop();
                                              chatHistory.setProperty(chatHistory.count - 1, "isFinished", true);
                                              saveHistory();
                                          } else if (inputArea.text.length > 0) {
@@ -2577,7 +2505,6 @@ Item {
                                      }
                                  }
                              }
-
                          }
                      }
                  }
@@ -2638,7 +2565,6 @@ Item {
                               anchors.margins: Tokens.padding.small
                               clip: true
                               spacing: Tokens.spacing.small
-
 
                               SearchBar {
                                   id: modelSearch
@@ -2805,7 +2731,6 @@ Item {
                               }
 
                               Row {
-                                  id: statusLoading
                                   Layout.alignment: Qt.AlignHCenter
                                   visible: root.modelsLoading && root.totalModelCount === 0
                                   spacing: Tokens.spacing.small
@@ -2825,7 +2750,6 @@ Item {
                               }
 
                               StyledText {
-                                  id: statusEmpty
                                   Layout.alignment: Qt.AlignHCenter
                                   visible: root.searchResultCount === 0 && root.modelQuery.length > 0 && !root.modelsLoading
                                   text: Tr.tr("No models found")
@@ -2835,7 +2759,6 @@ Item {
                           }
                       }
                   }
-
              }
 
              Item {
@@ -2850,7 +2773,7 @@ Item {
                      anchors.right: parent.right
                      anchors.bottom: newChatButton.top
                      anchors.bottomMargin: Tokens.spacing.medium
-                     
+
                      cellWidth: width / 2
                      cellHeight: 90
                      model: historySessionsModel
@@ -2899,7 +2822,7 @@ Item {
                                  ColumnLayout {
                                      Layout.fillWidth: true
                                      spacing: 2
-                                 
+
                                      StyledText {
                                          Layout.fillWidth: true
                                          text: chatTitle ? chatTitle : Tr.tr("New chat")
@@ -2907,7 +2830,7 @@ Item {
                                          font: Tokens.font.label.small
                                          elide: Text.ElideRight
                                      }
-                                 
+
                                      StyledText {
                                          Layout.fillWidth: true
                                          visible: chatPreview !== ""
@@ -2917,7 +2840,7 @@ Item {
                                          elide: Text.ElideRight
                                          maximumLineCount: 1
                                      }
-                                 
+
                                      StyledText {
                                          Layout.fillWidth: true
                                          visible: chatUpdated !== ""
@@ -2941,7 +2864,6 @@ Item {
                  }
 
                  IconTextButton {
-                     id: clearAllButton
                      anchors.bottom: parent.bottom
                      anchors.left: parent.left
                      type: ButtonBase.Tonal

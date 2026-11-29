@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell.Widgets
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {
@@ -195,7 +194,6 @@ AbstractBackgroundWidget {
                 }
 
                 Item {
-                    id: seekRow
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: buttons.top

@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 
-import qs.services
 
 import Qt5Compat.GraphicalEffects
 import qs.modules.widgets.ii
@@ -46,7 +45,6 @@ AbstractBackgroundWidget {
             spacing: 0
 
             Rectangle {
-                id: monthRect
                 Layout.fillWidth: true
                 Layout.preferredHeight: 70
                 color: WidgetColorScheme.tintBackground(root.expressive ? root.expressiveMonthRect : WidgetColorScheme.innerShapeColor)

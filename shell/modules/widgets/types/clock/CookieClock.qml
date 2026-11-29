@@ -1,8 +1,5 @@
 import QtQuick
-import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
 import Quickshell.Io
-import qs.services
 
 import qs.modules.widgets.types.clock.dateIndicator
 import qs.modules.widgets.types.clock.minuteMarks
@@ -89,7 +86,6 @@ Item {
     property string backgroundStyle: Config.options.background.widgets.clock_cookie.backgroundStyle
 
     Item {
-        id: cookieShapeContainer
         anchors.fill: parent
 
         RotationAnimation on rotation {

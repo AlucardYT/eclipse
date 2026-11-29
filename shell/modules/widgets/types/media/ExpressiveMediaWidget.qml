@@ -1,15 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
 import Qt5Compat.GraphicalEffects
 
-import qs.services
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.Mpris
 import Quickshell.Hyprland
 
-import Quickshell.Widgets
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {
@@ -87,7 +83,6 @@ AbstractBackgroundWidget {
     readonly property color colProgressHighlight: useDynamicColors ? blendedColors.colPrimary : WidgetColorScheme.accentColor
     readonly property color colProgressTrack: useDynamicColors ? ColorUtils.transparentize(blendedColors.colOnSecondaryContainer, 0.6) : ColorUtils.transparentize(WidgetColorScheme.textColorOnPillFill, 0.6)
     readonly property color colBtnSecondary: useDynamicColors ? blendedColors.colTertiaryContainer : WidgetColorScheme.pillBgColor
-    readonly property color colBtnSecondary_hover: useDynamicColors ? ColorUtils.mix(blendedColors.colTertiaryContainer, blendedColors.colPrimary, 0.15) : ColorUtils.mix(WidgetColorScheme.pillBgColor, WidgetColorScheme.accentColor, 0.15)
     readonly property color colBtnSecondaryHover: useDynamicColors ? ColorUtils.mix(blendedColors.colTertiaryContainer, blendedColors.colPrimary, 0.12) : ColorUtils.mix(WidgetColorScheme.pillBgColor, WidgetColorScheme.accentColor, 0.12)
     readonly property color colBtnSecondaryActive: useDynamicColors ? ColorUtils.mix(blendedColors.colTertiaryContainer, blendedColors.colPrimary, 0.25) : ColorUtils.mix(WidgetColorScheme.pillBgColor, WidgetColorScheme.accentColor, 0.25)
     readonly property color colBtnPlayBg: useDynamicColors ? blendedColors.colPrimary : WidgetColorScheme.accentColor
@@ -126,12 +121,10 @@ AbstractBackgroundWidget {
     readonly property int globalRadius: Appearance.rounding.large
     readonly property int controlsRadius: Appearance.rounding.large
     readonly property int btnRadius: Appearance.rounding.large
-    readonly property int btnPlayRadius: Appearance.rounding.full
 
     readonly property int cardPadding: 12
     readonly property int cardSpacing: 10
     readonly property int albumContainerSize: 148
-    readonly property int albumCircleSize: 128
     readonly property int albumBorderWidth: 8
     readonly property int centerDotSize: 32
     readonly property int controlsPadding: 16
@@ -148,7 +141,6 @@ AbstractBackgroundWidget {
     readonly property string artSource: CoverArt.source(root.artUrl)
 
     FontLoader {
-        id: ledFont
         source: Qt.resolvedUrl("../../ii/assets/fonts/LED Dot-Matrix.ttf")
     }
 
@@ -197,7 +189,6 @@ AbstractBackgroundWidget {
                 spacing: root.cardSpacing
 
                 Rectangle {
-                    id: albumPill
                     Layout.fillHeight: true
                     Layout.preferredWidth: height
                     Layout.alignment: Qt.AlignVCenter
@@ -215,7 +206,6 @@ AbstractBackgroundWidget {
                         rotation: _rotationAngle
 
                         Timer {
-                            id: rotationTimer
                             running: !!(root.player?.isPlaying && root.rotateAlbumArt && root.live)
                             interval: 16
                             repeat: true

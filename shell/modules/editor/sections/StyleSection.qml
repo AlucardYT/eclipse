@@ -15,56 +15,56 @@ import qs.i18n
 StyledFlickable {
     id: root
 
-    required property Item painel
+    required property Item panel
 
     property bool saving: false
 
-    readonly property var variantes: [
+    readonly property var variants: [
         {
-            nome: "tonalspot",
+            name: "tonalspot",
             caption: Tr.tr("Tonal Spot")
         },
         {
-            nome: "vibrant",
+            name: "vibrant",
             caption: Tr.tr("Vibrant")
         },
         {
-            nome: "expressive",
+            name: "expressive",
             caption: Tr.tr("Expressive")
         },
         {
-            nome: "fidelity",
+            name: "fidelity",
             caption: Tr.tr("Fidelity")
         },
         {
-            nome: "content",
+            name: "content",
             caption: Tr.tr("Content")
         },
         {
-            nome: "fruitsalad",
+            name: "fruitsalad",
             caption: Tr.tr("Fruit Salad")
         },
         {
-            nome: "rainbow",
+            name: "rainbow",
             caption: Tr.tr("Rainbow")
         },
         {
-            nome: "neutral",
+            name: "neutral",
             caption: Tr.tr("Neutral")
         },
         {
-            nome: "monochrome",
+            name: "monochrome",
             caption: Tr.tr("Monochrome")
         }
     ]
 
     function cardRegion(): string {
-        const tela = Quickshell.screens.find(s => s.name === painel.monitor);
-        const g = painel.card;
-        if (!tela || !g || g.p < 0.99)
+        const scr = Quickshell.screens.find(s => s.name === panel.monitor);
+        const g = panel.card;
+        if (!scr || !g || g.p < 0.99)
             return "";
-        const w = Math.round(painel.screenWidth * g.s), h = Math.round(painel.screenHeight * g.s);
-        return `${Math.round(tela.x + g.x)},${Math.round(tela.y + g.y)} ${w}x${h}`;
+        const w = Math.round(panel.screenWidth * g.s), h = Math.round(panel.screenHeight * g.s);
+        return `${Math.round(scr.x + g.x)},${Math.round(scr.y + g.y)} ${w}x${h}`;
     }
 
     function setScheme(args: var): void {
@@ -90,18 +90,18 @@ StyledFlickable {
         })
     readonly property bool dynamic: Colours.scheme === "dynamic"
     readonly property string currentName: dynamic ? Tr.tr("From the wallpaper") : (themeNames[Colours.scheme] ?? Colours.scheme)
-    readonly property string currentVariant: variantes.find(v => v.nome === Colours.variant)?.caption ?? ""
+    readonly property string currentVariant: variants.find(v => v.name === Colours.variant)?.caption ?? ""
 
     readonly property var themes: {
         const byName = {};
         for (const s of Schemes.list) {
             if (s.name === "dynamic")
                 continue;
-            const claro = /light|latte|dawn|day/i.test(s.flavour);
-            if (!byName[s.name] || claro === Colours.currentLight && !byName[s.name].combina)
+            const isLight = /light|latte|dawn|day/i.test(s.flavour);
+            if (!byName[s.name] || isLight === Colours.currentLight && !byName[s.name].matches)
                 byName[s.name] = {
                     s,
-                    combina: claro === Colours.currentLight
+                    matches: isLight === Colours.currentLight
                 };
         }
         return Object.values(byName).map(v => v.s);
@@ -111,7 +111,7 @@ StyledFlickable {
         return [s.colours?.primary, s.colours?.secondary, s.colours?.tertiary].map(c => c ? `#${String(c).replace("#", "")}` : "transparent");
     }
 
-    contentHeight: coluna.implicitHeight + Tokens.padding.extraLarge
+    contentHeight: column.implicitHeight + Tokens.padding.extraLarge
     clip: true
     flickableDirection: Flickable.VerticalFlick
 
@@ -120,19 +120,19 @@ StyledFlickable {
     }
 
     ColumnLayout {
-        id: coluna
+        id: column
 
         width: root.width
         spacing: Tokens.spacing.small
 
         StyledRect {
             Layout.fillWidth: true
-            implicitHeight: atual.implicitHeight + Tokens.padding.large * 2
+            implicitHeight: currentCard.implicitHeight + Tokens.padding.large * 2
             radius: Tokens.rounding.extraLarge
             color: Colours.palette.m3surfaceContainerHigh
 
             ColumnLayout {
-                id: atual
+                id: currentCard
 
                 anchors.fill: parent
                 anchors.margins: Tokens.padding.large
@@ -143,8 +143,8 @@ StyledFlickable {
                     spacing: Tokens.spacing.medium
 
                     Swatches {
-                        cores: [Colours.palette.m3primary, Colours.palette.m3secondary, Colours.palette.m3tertiary]
-                        tamanho: 44
+                        colors: [Colours.palette.m3primary, Colours.palette.m3secondary, Colours.palette.m3tertiary]
+                        size: 44
                         edge: Colours.palette.m3surfaceContainerHigh
                     }
 
@@ -206,30 +206,30 @@ StyledFlickable {
                         Repeater {
                             model: [
                                 {
-                                    modo: "light",
-                                    icone: "light_mode",
-                                    nome: Tr.tr("Light")
+                                    mode: "light",
+                                    icon: "light_mode",
+                                    label: Tr.tr("Light")
                                 },
                                 {
-                                    modo: "dark",
-                                    icone: "dark_mode",
-                                    nome: Tr.tr("Dark")
+                                    mode: "dark",
+                                    icon: "dark_mode",
+                                    label: Tr.tr("Dark")
                                 }
                             ]
 
                             Item {
-                                id: modo
+                                id: mode
 
                                 required property var modelData
-                                readonly property bool selected: (modelData.modo === "light") === Colours.currentLight
+                                readonly property bool selected: (modelData.mode === "light") === Colours.currentLight
 
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
 
                                 StateLayer {
                                     radius: Tokens.rounding.full
-                                    color: modo.selected ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
-                                    onClicked: root.setScheme(["-m", modo.modelData.modo])
+                                    color: mode.selected ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                                    onClicked: root.setScheme(["-m", mode.modelData.mode])
                                 }
 
                                 RowLayout {
@@ -237,14 +237,14 @@ StyledFlickable {
                                     spacing: Tokens.spacing.small
 
                                     MaterialIcon {
-                                        text: modo.modelData.icone
-                                        fill: modo.selected ? 1 : 0
-                                        color: modo.selected ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+                                        text: mode.modelData.icon
+                                        fill: mode.selected ? 1 : 0
+                                        color: mode.selected ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
                                     }
 
                                     StyledText {
-                                        text: modo.modelData.nome
-                                        color: modo.selected ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                                        text: mode.modelData.label
+                                        color: mode.selected ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
                                         font: Tokens.font.label.large
                                     }
                                 }
@@ -319,13 +319,13 @@ StyledFlickable {
         Flickable {
             id: carousel
 
-            readonly property int linhas: Presets.visibleList.length > 2 ? 2 : 1
+            readonly property int rows: Presets.visibleList.length > 2 ? 2 : 1
             readonly property real cardL: Math.round(width * 0.47)
             readonly property real cardA: Math.round(cardL * 0.75)
 
             Layout.fillWidth: true
-            implicitHeight: Presets.visibleList.length ? linhas * (cardA + Tokens.spacing.small) : vazio.implicitHeight
-            contentWidth: grade.width
+            implicitHeight: Presets.visibleList.length ? rows * (cardA + Tokens.spacing.small) : emptyState.implicitHeight
+            contentWidth: grid.width
             flickableDirection: Flickable.HorizontalFlick
             clip: true
 
@@ -335,10 +335,10 @@ StyledFlickable {
             }
 
             Grid {
-                id: grade
+                id: grid
 
                 flow: Grid.TopToBottom
-                rows: carousel.linhas
+                rows: carousel.rows
                 spacing: Tokens.spacing.small
 
                 Repeater {
@@ -356,7 +356,7 @@ StyledFlickable {
             }
 
             StyledText {
-                id: vazio
+                id: emptyState
 
                 width: carousel.width
                 visible: !Presets.visibleList.length
@@ -462,13 +462,13 @@ StyledFlickable {
                         spacing: Tokens.spacing.small
 
                         Repeater {
-                            model: root.variantes
+                            model: root.variants
 
                             StyledRect {
                                 id: chip
 
                                 required property var modelData
-                                readonly property bool selected: Colours.variant === modelData.nome
+                                readonly property bool selected: Colours.variant === modelData.name
 
                                 implicitHeight: 36
                                 implicitWidth: chipLabel.implicitWidth + Tokens.padding.large * 2
@@ -479,7 +479,7 @@ StyledFlickable {
 
                                 StateLayer {
                                     radius: Tokens.rounding.full
-                                    onClicked: root.setScheme(["-v", chip.modelData.nome])
+                                    onClicked: root.setScheme(["-v", chip.modelData.name])
                                 }
 
                                 StyledText {
@@ -513,9 +513,9 @@ StyledFlickable {
                 ThemeOption {
                     required property var modelData
 
-                    nome: root.themeNames[modelData.name] ?? modelData.name
-                    cores: root.colorsOf(modelData)
-                    fundo: modelData.colours?.surface ? `#${String(modelData.colours.surface).replace("#", "")}` : Colours.palette.m3surfaceContainerLowest
+                    label: root.themeNames[modelData.name] ?? modelData.name
+                    colors: root.colorsOf(modelData)
+                    surface: modelData.colours?.surface ? `#${String(modelData.colours.surface).replace("#", "")}` : Colours.palette.m3surfaceContainerLowest
                     chosen: Colours.scheme === modelData.name
                     onPicked: root.setScheme(["-n", modelData.name, "-f", modelData.flavour])
                 }
@@ -563,31 +563,31 @@ StyledFlickable {
             icon: "tune"
             text: Tr.tr("More appearance options")
             subtext: Tr.tr("Video decoder, islands, layer transparency")
-            onClicked: root.painel.openNexus(0, 0)
+            onClicked: root.panel.openNexus(0, 0)
         }
     }
 
     component Swatches: Item {
         id: swatches
 
-        property var cores: []
-        property real tamanho: 36
+        property var colors: []
+        property real size: 36
         property color edge
 
-        implicitWidth: tamanho + (cores.length - 1) * tamanho * 0.32
-        implicitHeight: tamanho
+        implicitWidth: size + (colors.length - 1) * size * 0.32
+        implicitHeight: size
 
         Repeater {
-            model: swatches.cores
+            model: swatches.colors
 
             Rectangle {
                 required property var modelData
                 required property int index
 
-                x: index * swatches.tamanho * 0.32
-                width: swatches.tamanho
-                height: swatches.tamanho
-                radius: swatches.tamanho / 2
+                x: index * swatches.size * 0.32
+                width: swatches.size
+                height: swatches.size
+                radius: swatches.size / 2
                 color: modelData
                 border.width: 2
                 border.color: swatches.edge
@@ -601,11 +601,11 @@ StyledFlickable {
     }
 
     component ThemeOption: StyledRect {
-        id: tema
+        id: theme
 
-        property string nome
-        property var cores: []
-        property color fundo
+        property string label
+        property var colors: []
+        property color surface
         property bool chosen
 
         signal picked
@@ -620,8 +620,8 @@ StyledFlickable {
         }
 
         StateLayer {
-            radius: tema.radius
-            onClicked: tema.picked()
+            radius: theme.radius
+            onClicked: theme.picked()
         }
 
         ColumnLayout {
@@ -633,14 +633,14 @@ StyledFlickable {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 radius: Tokens.rounding.medium
-                color: tema.fundo
+                color: theme.surface
 
                 Row {
                     anchors.centerIn: parent
                     spacing: 4
 
                     Repeater {
-                        model: tema.cores
+                        model: theme.colors
 
                         Rectangle {
                             required property var modelData
@@ -658,7 +658,7 @@ StyledFlickable {
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.margins: 4
-                    visible: tema.chosen
+                    visible: theme.chosen
                     text: "check_circle"
                     fill: 1
                     color: Colours.palette.m3primary
@@ -668,9 +668,9 @@ StyledFlickable {
 
             StyledText {
                 Layout.fillWidth: true
-                text: tema.nome
+                text: theme.label
                 horizontalAlignment: Text.AlignHCenter
-                color: tema.chosen ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurface
+                color: theme.chosen ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurface
                 font: Tokens.font.label.medium
                 fontSizeMode: Text.HorizontalFit
                 minimumPointSize: 7

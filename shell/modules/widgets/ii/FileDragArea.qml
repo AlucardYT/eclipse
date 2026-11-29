@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 
-import qs.services
 import "UtilityFiles.js" as UtilityFiles
 import qs.modules.widgets.ii
 

@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import qs.services
 import qs.modules.widgets.ii
 
 ExpressiveCardWidget {
@@ -75,7 +74,6 @@ ExpressiveCardWidget {
         }
 
         StyledText {
-            id: heroTitle
             y: root.hero ? heroDays.y + heroDays.height - 12 : emptyShape.y + emptyShape.height + 12
             width: parent.width
             elide: Text.ElideRight

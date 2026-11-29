@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {
@@ -32,7 +31,6 @@ AbstractBackgroundWidget {
     readonly property real designHeight: 240
     readonly property real padding: 16
     readonly property real dialSize: 208
-    readonly property real middleWidth: root.designWidth - root.padding * 2 - root.dialSize * 2
     readonly property real ringThickness: 10
     readonly property real minuteFaceInset: 22
 
@@ -129,7 +127,6 @@ AbstractBackgroundWidget {
             }
 
             Item {
-                id: minuteDial
                 anchors.right: parent.right
                 anchors.rightMargin: root.padding
                 anchors.verticalCenter: parent.verticalCenter

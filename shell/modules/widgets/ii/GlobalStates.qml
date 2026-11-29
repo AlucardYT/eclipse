@@ -6,18 +6,12 @@ import Quickshell
 import qs.services
 Singleton {
     readonly property bool screenLocked: ShellState.telaBloqueada
-    readonly property bool lockScreenCentered: false
-    readonly property bool editLockLayout: false
-    readonly property bool workspaceRestoreInProgress: false
     readonly property bool editMode: Widgets.editando
     readonly property string editModeMonitor: Widgets.monitorEditando
     readonly property bool activeWorkspaceHasWindows: (Hypr.focusedWorkspace?.toplevels?.values?.length ?? 0) > 0
     property bool sidebarLeftOpen: false
     property bool sidebarRightOpen: false
-    property bool policiesPanelOpen: false
-    property bool dashboardPanelOpen: false
     property bool cheatsheetOpen: false
-    property bool notesOpen: false
     property bool mediaControlsOpen: false
     property bool usageOpen: false
     property bool wallpaperSelectorOpen: false
@@ -53,12 +47,7 @@ Singleton {
         else
             ShellState.forActive().launcher = true;
     }
-    function openNotes(): void {}
-    function openUsageApp(): void {}
     function openAudioOutputSettings(): void {
         Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "nexus", "abrir", "audio", ""]);
-    }
-    function openEasyEffectsApp(): void {
-        Quickshell.execDetached(["easyeffects"]);
     }
 }

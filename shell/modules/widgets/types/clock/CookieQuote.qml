@@ -1,4 +1,3 @@
-import qs.services
 
 import QtQuick
 import Qt5Compat.GraphicalEffects

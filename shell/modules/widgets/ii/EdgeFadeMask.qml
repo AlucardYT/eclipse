@@ -1,5 +1,4 @@
 import QtQuick
-import qs.modules.widgets.ii
 
 ShaderEffect {
     property var source

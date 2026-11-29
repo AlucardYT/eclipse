@@ -1,8 +1,6 @@
 import QtQuick
-import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {
@@ -77,7 +75,6 @@ AbstractBackgroundWidget {
                     readonly property string completeImageSource: Qt.resolvedUrl("../../ii/assets/images/devices/pixel_headphone_2_complete.png")
 
                     Image {
-                        id: completeImage
                         anchors.fill: parent
                         source: headphoneCompleteGroup.completeImageSource
                         fillMode: Image.PreserveAspectFit

@@ -43,10 +43,6 @@ static QByteArray hkdfInternal(const EVP_MD* md, const QByteArray& salt, const Q
     return out;
 }
 
-static QByteArray hkdfSha512(const QByteArray& salt, const QByteArray& ikm, const QByteArray& info, size_t outLen) {
-    return hkdfInternal(EVP_sha512(), salt, ikm, info, outLen);
-}
-
 static QByteArray hkdfSha256(const QByteArray& salt, const QByteArray& ikm, const QByteArray& info, size_t outLen) {
     return hkdfInternal(EVP_sha256(), salt, ikm, info, outLen);
 }

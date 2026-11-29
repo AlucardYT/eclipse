@@ -16,39 +16,39 @@ StyledFlickable {
 
     readonly property string id_: Widgets.selectedId
     readonly property var instance: Widgets.instancias.find(i => i.id === id_) ?? null
-    readonly property var tipo: instance ? Widgets.byType[instance.tipo] : null
+    readonly property var entry: instance ? Widgets.byType[instance.tipo] : null
     readonly property var ap: instance?.opcoes?.aparencia ?? ({})
 
-    readonly property var cores: [
+    readonly property var tints: [
         {
             id: "",
-            nome: Tr.tr("Original"),
-            cor: "transparent"
+            label: Tr.tr("Original"),
+            color: "transparent"
         },
         {
             id: "primaria",
-            nome: Tr.tr("Primary"),
-            cor: Colours.palette.m3primary
+            label: Tr.tr("Primary"),
+            color: Colours.palette.m3primary
         },
         {
             id: "secundaria",
-            nome: Tr.tr("Secondary"),
-            cor: Colours.palette.m3secondary
+            label: Tr.tr("Secondary"),
+            color: Colours.palette.m3secondary
         },
         {
             id: "terciaria",
-            nome: Tr.tr("Tertiary"),
-            cor: Colours.palette.m3tertiary
+            label: Tr.tr("Tertiary"),
+            color: Colours.palette.m3tertiary
         },
         {
             id: "branco",
-            nome: Tr.tr("White"),
-            cor: "#ffffff"
+            label: Tr.tr("White"),
+            color: "#ffffff"
         },
         {
             id: "preto",
-            nome: Tr.tr("Black"),
-            cor: "#101010"
+            label: Tr.tr("Black"),
+            color: "#101010"
         }
     ]
 
@@ -60,7 +60,7 @@ StyledFlickable {
         else
             Widgets.batched(() => l.forEach(fn));
     }
-    function definir(fields: var): void {
+    function apply(fields: var): void {
         if (ids.length === 1)
             return Widgets.setAppearance(id_, fields);
         Widgets._store(`aparencia:${ids.join(",")}:${Object.keys(fields).join(",")}`);
@@ -69,7 +69,7 @@ StyledFlickable {
         Widgets._batch = false;
     }
 
-    contentHeight: coluna.implicitHeight + Tokens.padding.extraLarge
+    contentHeight: column.implicitHeight + Tokens.padding.extraLarge
     clip: true
     flickableDirection: Flickable.VerticalFlick
 
@@ -78,7 +78,7 @@ StyledFlickable {
     }
 
     ColumnLayout {
-        id: coluna
+        id: column
 
         width: root.width
         spacing: Tokens.spacing.extraSmall / 2
@@ -100,7 +100,7 @@ StyledFlickable {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: root.ids.length > 1 ? Tr.tr("%1 widgets").arg(root.ids.length) : root.tipo ? Tr.tr(root.tipo.nome) : ""
+                    text: root.ids.length > 1 ? Tr.tr("%1 widgets").arg(root.ids.length) : root.entry ? Tr.tr(root.entry.nome) : ""
                     font: Tokens.font.title.medium
                     elide: Text.ElideRight
                 }
@@ -121,61 +121,61 @@ StyledFlickable {
             rowSpacing: Tokens.spacing.small
 
             ToolAction {
-                icone: "content_copy"
-                texto: Tr.tr("Duplicate")
-                onClicado: root.forAll(i => Widgets.duplicate(i))
+                icon: "content_copy"
+                label: Tr.tr("Duplicate")
+                onActivated: root.forAll(i => Widgets.duplicate(i))
             }
 
             ToolAction {
-                icone: "flip_to_front"
-                texto: Tr.tr("Bring to front")
-                onClicado: root.forAll(i => Widgets.bringToFront(i))
+                icon: "flip_to_front"
+                label: Tr.tr("Bring to front")
+                onActivated: root.forAll(i => Widgets.bringToFront(i))
             }
 
             ToolAction {
-                icone: "flip_to_back"
-                texto: Tr.tr("Send to back")
-                onClicado: root.forAll(i => Widgets.sendToBack(i))
+                icon: "flip_to_back"
+                label: Tr.tr("Send to back")
+                onActivated: root.forAll(i => Widgets.sendToBack(i))
             }
 
             ToolAction {
-                icone: (root.ap.locked ?? false) ? "lock" : "lock_open"
-                texto: (root.ap.locked ?? false) ? Tr.tr("Locked") : Tr.trCtx("Lock", "widget")
+                icon: (root.ap.locked ?? false) ? "lock" : "lock_open"
+                label: (root.ap.locked ?? false) ? Tr.tr("Locked") : Tr.trCtx("Lock", "widget")
                 chosen: root.ap.locked ?? false
-                onClicado: root.definir({
+                onActivated: root.apply({
                         locked: !(root.ap.locked ?? false)
                     })
             }
 
             ToolAction {
-                icone: "contrast"
-                texto: (root.ap.invertido ?? false) ? Tr.tr("Normal") : Tr.tr("Invert")
+                icon: "contrast"
+                label: (root.ap.invertido ?? false) ? Tr.tr("Normal") : Tr.tr("Invert")
                 chosen: root.ap.invertido ?? false
-                onClicado: root.definir({
+                onActivated: root.apply({
                         invertido: !(root.ap.invertido ?? false)
                     })
             }
 
             ToolAction {
-                icone: root.ap.fundo === "nenhum" ? "layers_clear" : "layers"
-                texto: root.ap.fundo === "nenhum" ? Tr.tr("No background") : Tr.trCtx("Background", "widget fill")
+                icon: root.ap.fundo === "nenhum" ? "layers_clear" : "layers"
+                label: root.ap.fundo === "nenhum" ? Tr.tr("No background") : Tr.trCtx("Background", "widget fill")
                 chosen: root.ap.fundo === "nenhum"
-                onClicado: root.definir({
+                onActivated: root.apply({
                         fundo: root.ap.fundo === "nenhum" ? "padrao" : "nenhum"
                     })
             }
 
             ToolAction {
-                icone: "fit_screen"
-                texto: Tr.tr("Original")
-                onClicado: root.forAll(i => Widgets.originalSize(i))
+                icon: "fit_screen"
+                label: Tr.tr("Original")
+                onActivated: root.forAll(i => Widgets.originalSize(i))
             }
 
             ToolAction {
-                icone: "delete"
-                texto: Tr.tr("Remove")
-                erro: true
-                onClicado: root.forAll(i => Widgets.remover(i))
+                icon: "delete"
+                label: Tr.tr("Remove")
+                danger: true
+                onActivated: root.forAll(i => Widgets.remover(i))
             }
         }
 
@@ -255,14 +255,14 @@ StyledFlickable {
         IconTextButton {
             Layout.fillWidth: true
             Layout.bottomMargin: Tokens.spacing.medium
-            visible: !!root.tipo?.nexus
+            visible: !!root.entry?.nexus
             inactiveColour: Colours.palette.m3primaryContainer
             inactiveOnColour: Colours.palette.m3onPrimaryContainer
             verticalPadding: Tokens.padding.small
             text: Tr.tr("Colors, style, text…")
             icon: "tune"
             onClicked: {
-                const n = root.tipo.nexus;
+                const n = root.entry.nexus;
                 Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "nexus", "openPage", String(n[0]), String(n[1])]);
             }
         }
@@ -288,7 +288,7 @@ StyledFlickable {
             label: Tr.tr("Opacity")
             valueLabel: Math.round((root.ap.opacidade ?? 1) * 100) + "%"
             value: ((root.ap.opacidade ?? 1) - 0.15) / 0.85
-            onMoved: v => root.definir({
+            onMoved: v => root.apply({
                     opacidade: Math.round((0.15 + v * 0.85) * 100) / 100
                 })
         }
@@ -303,7 +303,7 @@ StyledFlickable {
             text: Tr.tr("System glass")
             subtext: Tr.tr("Same color, transparency and blur as the dock and panels")
             checked: root.ap.desfoque ?? false
-            onToggled: root.definir({
+            onToggled: root.apply({
                     desfoque: checked
                 })
         }
@@ -314,7 +314,7 @@ StyledFlickable {
             label: Tr.tr("Rounding")
             valueLabel: Math.round(root.ap.radiusValue ?? Tokens.rounding.large) + " px"
             value: (root.ap.radiusValue ?? Tokens.rounding.large) / 64
-            onMoved: v => root.definir({
+            onMoved: v => root.apply({
                     radiusValue: Math.round(v * 64)
                 })
         }
@@ -330,7 +330,7 @@ StyledFlickable {
             rowSpacing: Tokens.spacing.small
 
             Repeater {
-                model: root.cores
+                model: root.tints
 
                 StyledRect {
                     id: colorOption
@@ -345,7 +345,7 @@ StyledFlickable {
                     color: chosen ? Colours.palette.m3secondaryContainer : Colours.palette.m3surfaceContainerHigh
 
                     StateLayer {
-                        onClicked: root.definir({
+                        onClicked: root.apply({
                                 cor: colorOption.modelData.id
                             })
                     }
@@ -358,7 +358,7 @@ StyledFlickable {
                             implicitWidth: 14
                             implicitHeight: 14
                             radius: 7
-                            color: colorOption.modelData.cor
+                            color: colorOption.modelData.color
                             border.width: 1
                             border.color: Colours.palette.m3outline
 
@@ -373,7 +373,7 @@ StyledFlickable {
                         }
 
                         StyledText {
-                            text: colorOption.modelData.nome
+                            text: colorOption.modelData.label
                             color: colorOption.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
                             font: Tokens.font.label.small
                         }
@@ -390,7 +390,7 @@ StyledFlickable {
             label: Tr.tr("Color intensity")
             valueLabel: Math.round((root.ap.intensidade ?? 0.8) * 100) + "%"
             value: root.ap.intensidade ?? 0.8
-            onMoved: v => root.definir({
+            onMoved: v => root.apply({
                     intensidade: Math.round(v * 100) / 100
                 })
         }
@@ -403,7 +403,7 @@ StyledFlickable {
             first: true
             text: Tr.tr("Shadow")
             checked: root.ap.sombra ?? false
-            onToggled: root.definir({
+            onToggled: root.apply({
                     sombra: checked
                 })
         }
@@ -413,7 +413,7 @@ StyledFlickable {
             text: Tr.tr("Invert light/dark")
             subtext: Tr.tr("Light widget on dark theme, dark on light")
             checked: root.ap.invertido ?? false
-            onToggled: root.definir({
+            onToggled: root.apply({
                     invertido: checked
                 })
         }
@@ -432,25 +432,25 @@ StyledFlickable {
     component ToolAction: StyledRect {
         id: act
 
-        property string icone
-        property string texto
-        property bool erro
+        property string icon
+        property string label
+        property bool danger
         property bool chosen
 
-        signal clicado
+        signal activated
 
         Layout.fillWidth: true
         implicitHeight: 64
         radius: Tokens.rounding.large
-        color: erro ? Colours.palette.m3errorContainer : chosen ? Colours.palette.m3secondaryContainer : Colours.palette.m3surfaceContainerHigh
+        color: danger ? Colours.palette.m3errorContainer : chosen ? Colours.palette.m3secondaryContainer : Colours.palette.m3surfaceContainerHigh
 
         Behavior on color {
             CAnim {}
         }
 
         StateLayer {
-            color: act.erro ? Colours.palette.m3onErrorContainer : Colours.palette.m3onSurface
-            onClicked: act.clicado()
+            color: act.danger ? Colours.palette.m3onErrorContainer : Colours.palette.m3onSurface
+            onClicked: act.activated()
         }
 
         ColumnLayout {
@@ -459,15 +459,15 @@ StyledFlickable {
 
             MaterialIcon {
                 Layout.alignment: Qt.AlignHCenter
-                text: act.icone
-                color: act.erro ? Colours.palette.m3onErrorContainer : act.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                text: act.icon
+                color: act.danger ? Colours.palette.m3onErrorContainer : act.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                 fill: act.chosen ? 1 : 0
             }
 
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
-                text: act.texto
-                color: act.erro ? Colours.palette.m3onErrorContainer : Colours.palette.m3onSurface
+                text: act.label
+                color: act.danger ? Colours.palette.m3onErrorContainer : Colours.palette.m3onSurface
                 font: Tokens.font.label.small
             }
         }

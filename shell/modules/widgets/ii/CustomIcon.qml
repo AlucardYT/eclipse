@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Widgets
 import Qt5Compat.GraphicalEffects
-import qs.modules.widgets.ii
 
 Item {
     id: root

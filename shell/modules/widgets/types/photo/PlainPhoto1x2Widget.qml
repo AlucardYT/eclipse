@@ -1,5 +1,4 @@
 import QtQuick
-import qs.modules.widgets.ii
 
 PlainPhoto {
     configEntryName: "photo_plain_1x2"

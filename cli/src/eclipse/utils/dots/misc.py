@@ -9,8 +9,6 @@ from eclipse.utils.paths import dots_dir
 
 
 def build_local_packages(installer: PackageInstaller, source: DotsSource, paths: list[str]) -> dict[str, list[str]]:
-    """Build and install each local PKGBUILD dir, returning {path: installed package names}."""
-
     built: dict[str, list[str]] = {}
     for path in paths:
         directory = source.working_path(path)
@@ -23,8 +21,6 @@ def build_local_packages(installer: PackageInstaller, source: DotsSource, paths:
 
 
 def run_hooks(manifest: Manifest, kind: str) -> None:
-    """Run the global + enabled components' hooks of the given kind (e.g. "post_install")."""
-
     hooks = manifest.enabled_hooks(kind)
     if not hooks:
         return

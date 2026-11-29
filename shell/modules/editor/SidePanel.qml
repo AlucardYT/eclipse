@@ -20,10 +20,9 @@ StyledRect {
     property Item ghostParent
 
     property Item nexusPage: null
-    onNexusPageChanged: Editor.panelWide = !!nexusPage
     property NexusState nexusState: null
 
-    readonly property var cabecalhos: ({
+    readonly property var headers: ({
             estilo: [Tr.tr("Style"), Tr.tr("Colors, mode and presets")],
             papel: [Tr.tr("Wallpaper"), Tr.tr("Background image and what sits on it")],
             widgets: [Tr.tr("Widgets"), Tr.tr("Click to add or drag into place")],
@@ -41,23 +40,23 @@ StyledRect {
 
     function openNexus(p: int, s: int): void {
         closeNexus();
-        const estado = stateComp.createObject(root);
+        const navState = stateComp.createObject(root);
         if (s > 0)
-            estado.subPageIdxStack = [s];
+            navState.subPageIdxStack = [s];
         const inc = PageCompRegistry.pageComps[p].incubateObject(nexusHost, {
-            nState: estado
+            nState: navState
         });
-        const pronto = () => {
+        const finish = () => {
             inc.object.anchors.fill = nexusHost;
             root.nexusPage = inc.object;
-            root.nexusState = estado;
+            root.nexusState = navState;
         };
         if (inc.status === Component.Ready)
-            pronto();
+            finish();
         else
             inc.onStatusChanged = st => {
                 if (st === Component.Ready)
-                    pronto();
+                    finish();
             };
     }
 
@@ -73,7 +72,7 @@ StyledRect {
 
         function onSecaoChanged(): void {
             root.closeNexus();
-            entrada.restart();
+            enterAnim.restart();
         }
 
         function onAtivoChanged(): void {
@@ -82,12 +81,18 @@ StyledRect {
         }
     }
 
+    radius: Tokens.rounding.extraLarge
+    color: Colours.palette.m3surfaceContainer
+    border.width: 1
+    border.color: Colours.palette.m3outlineVariant
+    clip: true
+
+    onNexusPageChanged: Editor.panelWide = !!nexusPage
+
     Component {
         id: stateComp
 
         NexusState {
-            id: estado
-
             onClose: Qt.callLater(root.closeNexus)
             onSubPageClosed: {
                 if (subPageIdxStack.length <= 1)
@@ -95,12 +100,6 @@ StyledRect {
             }
         }
     }
-
-    radius: Tokens.rounding.extraLarge
-    color: Colours.palette.m3surfaceContainer
-    border.width: 1
-    border.color: Colours.palette.m3outlineVariant
-    clip: true
 
     ColumnLayout {
         anchors.fill: parent
@@ -134,14 +133,14 @@ StyledRect {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: root.cabecalhos[Editor.secao]?.[0] ?? ""
+                    text: root.headers[Editor.secao]?.[0] ?? ""
                     font: Tokens.font.title.large
                     elide: Text.ElideRight
                 }
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: root.cabecalhos[Editor.secao]?.[1] ?? ""
+                    text: root.headers[Editor.secao]?.[1] ?? ""
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     wrapMode: Text.WordWrap
@@ -150,7 +149,7 @@ StyledRect {
         }
 
         Loader {
-            id: secao
+            id: sectionLoader
 
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -161,10 +160,10 @@ StyledRect {
             }
 
             ParallelAnimation {
-                id: entrada
+                id: enterAnim
 
                 Anim {
-                    target: secao
+                    target: sectionLoader
                     property: "opacity"
                     from: 0
                     to: 1
@@ -201,7 +200,7 @@ StyledRect {
         id: compStyle
 
         StyleSection {
-            painel: root
+            panel: root
         }
     }
 
@@ -209,7 +208,7 @@ StyledRect {
         id: compWallpaper
 
         WallpaperSection {
-            painel: root
+            panel: root
         }
     }
 
@@ -217,7 +216,7 @@ StyledRect {
         id: compWidgets
 
         WidgetsSection {
-            painel: root
+            panel: root
         }
     }
 
@@ -225,16 +224,15 @@ StyledRect {
         id: compBar
 
         BarSection {
-            painel: root
+            panel: root
         }
     }
-
 
     Component {
         id: compDock
 
         DockSection {
-            painel: root
+            panel: root
         }
     }
 

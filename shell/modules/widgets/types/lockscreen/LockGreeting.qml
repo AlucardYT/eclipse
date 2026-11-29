@@ -5,14 +5,13 @@ import qs.components
 import qs.components.misc
 import qs.services
 import qs.i18n
-import qs.modules.lock as L
 import "../caelestia"
 
 CaelCard {
     id: root
 
-    readonly property int hora: Time.hours
-    readonly property string greeting: hora < 5 ? Tr.tr("Good evening") : hora < 12 ? Tr.tr("Good morning") : hora < 18 ? Tr.tr("Good afternoon") : Tr.tr("Good evening")
+    readonly property int hour: Time.hours
+    readonly property string greeting: hour < 5 ? Tr.tr("Good evening") : hour < 12 ? Tr.tr("Good morning") : hour < 18 ? Tr.tr("Good afternoon") : Tr.tr("Good evening")
 
     color: "transparent"
     rim: false
@@ -20,11 +19,11 @@ CaelCard {
     Ref {
         service: Time
     }
-    implicitWidth: texto.implicitWidth + 32
-    implicitHeight: texto.implicitHeight + 16
+    implicitWidth: greetingText.implicitWidth + 32
+    implicitHeight: greetingText.implicitHeight + 16
 
     StyledText {
-        id: texto
+        id: greetingText
 
         anchors.centerIn: parent
         text: `${root.greeting}, ${Quickshell.env("USER")}`

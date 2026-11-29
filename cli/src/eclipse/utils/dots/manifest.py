@@ -20,16 +20,14 @@ _LOCAL_PREFIX = "local:"
 
 
 class ManifestError(Exception):
-    """Raised when manifest.toml is malformed."""
+    pass
 
 
 class ComponentError(Exception):
-    """Raised when component flags are invalid or contradictory."""
+    pass
 
 
 def _expand(text: str) -> Path:
-    """Expand $VAR/${VAR} env vars (with XDG defaults) and ~ in a path."""
-
     env = {**_XDG_DEFAULTS, **os.environ}
     return Path(Template(text).safe_substitute(env)).expanduser()
 
@@ -43,12 +41,6 @@ class ManifestEntry:
         return _expand(self.src)
 
     def expanded_dests(self) -> list[Path]:
-        """The dest path with globs expanded.
-
-        Globs from the start until the segment with the last glob so subdirs are
-        created if they didn't exist previously.
-        """
-
         expanded = _expand(self.dest)
         if not _GLOB_MAGIC.search(str(expanded)):
             return [expanded]
@@ -93,10 +85,6 @@ class Manifest:
     def enabled_components(self) -> list[str]:
         return self._data.enabled_comps
 
-    @property
-    def disabled_components(self) -> list[str]:
-        return self._data.disabled_comps
-
     @staticmethod
     def parse(text: str) -> "Manifest":
         try:
@@ -130,7 +118,6 @@ class Manifest:
         enable: list[str] | None = None,
         disable: list[str] | None = None,
     ) -> None:
-        """Resolves enabled/disabled components. This MUST be called before calling any other method."""
 
         enable_set = set(enable or [])
         disable_set = set(disable or [])
@@ -157,40 +144,24 @@ class Manifest:
                 self._data.disabled_comps.append(name)
 
     def enabled_entries(self) -> list[ManifestEntry]:
-        """The entries of every enabled component."""
-
         entries: list[ManifestEntry] = []
         for name in self._data.enabled_comps:
             entries.extend(self.components[name].entries)
         return entries
 
     def enabled_hooks(self, kind: str) -> list[str]:
-        """Global + enabled components' hooks of the given kind."""
-
         hooks = list(getattr(self, kind))
         for name in self._data.enabled_comps:
             hooks.extend(getattr(self.components[name], kind))
         return hooks
 
     def enabled_packages(self) -> list[str]:
-        """Repo/AUR packages to install."""
         return [p for p in self._all_packages() if not p.startswith(_LOCAL_PREFIX)]
 
     def enabled_local_packages(self) -> list[str]:
-        """Local PKGBUILD dirs to build.
-
-        Local packages are determined by a local: prefix and are
-        relative dirs instead of package names.
-        """
         return [p[len(_LOCAL_PREFIX) :] for p in self._all_packages() if p.startswith(_LOCAL_PREFIX)]
 
     def _all_packages(self) -> list[str]:
-        """The manifest's top-level packages plus enabled components', in manifest order.
-
-        Top-level packages come first, then each enabled component's packages in
-        component order. Only the first occurrence of each package is kept.
-        """
-
         seen: set[str] = set()
         ordered: list[str] = []
         for pkg in (*self.packages, *(p for c in self._data.enabled_comps for p in self.components[c].packages)):

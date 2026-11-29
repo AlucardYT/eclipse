@@ -19,13 +19,6 @@ Singleton {
     function sendFile(): void {
         Elo.pickFiles();
     }
-    function shareFile(path: string): void {
-        Elo.pickFiles();
-    }
-    function shareUrl(url: string): void {
-        Quickshell.clipboardText = url;
-        Elo.sendClip();
-    }
     function sendClipboard(): void {
         Elo.sendClip();
     }

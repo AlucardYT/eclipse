@@ -1,9 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-import qs.services
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.Mpris
 import qs.modules.widgets.ii
 
@@ -75,7 +73,6 @@ AbstractBackgroundWidget {
         spacing: root.gap
 
         Rectangle {
-            id: sectionOne
             width: root.sectionOneWidth
             height: parent.height
             color: WidgetColorScheme.tintBackground(root.colSectionOne)
@@ -127,7 +124,6 @@ AbstractBackgroundWidget {
         }
 
         Rectangle {
-            id: sectionTwo
             readonly property real pressExpansion: sectionTwoMouse.pressed ? 12 : 0
             width: root.sectionTwoWidth + pressExpansion
             height: parent.height
@@ -168,7 +164,6 @@ AbstractBackgroundWidget {
         }
 
         Rectangle {
-            id: sectionThree
             readonly property real pressExpansion: sectionThreeMouse.pressed ? 12 : 0
             width: root.sectionThreeWidth + pressExpansion
             height: parent.height

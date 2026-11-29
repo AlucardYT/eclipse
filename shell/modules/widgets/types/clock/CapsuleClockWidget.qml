@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
 
-import qs.services
 import qs.modules.widgets.ii
 
 ExpressiveCardWidget {

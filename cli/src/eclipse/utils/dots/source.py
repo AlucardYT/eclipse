@@ -10,7 +10,7 @@ ECLIPSE_URL = "https://github.com/AlucardYT/eclipse.git"
 
 
 class SourceError(Exception):
-    """Raised when a git operation against the dots clone fails."""
+    pass
 
 
 class DotsSource:
@@ -31,16 +31,9 @@ class DotsSource:
         return (dots_dir / ".git").is_dir()
 
     def working_path(self, relpath: str | Path) -> Path:
-        """Get a Path relative to the dots dir."""
         return dots_dir / relpath
 
     def ensure(self) -> None:
-        """Clone the repo if absent, otherwise fetch the latest refs.
-
-        If the configured url changed, the stale clone is removed and re-cloned
-        from the new source.
-        """
-
         if self.exists():
             if self.current_url() == self.url:
                 if DotsSource._fetched_source:
@@ -59,8 +52,6 @@ class DotsSource:
         return self._git("remote", "get-url", "origin").strip()
 
     def checkout_tip(self) -> str:
-        """Reset the working tree to the fetched tip and return its commit hash."""
-
         self._git("reset", "--hard", self.remote_ref)
         return self.tip_rev()
 
@@ -68,14 +59,10 @@ class DotsSource:
         return self._git("rev-parse", self.remote_ref).strip()
 
     def changed_files(self, base: str, head: str) -> list[str]:
-        """Repo-relative paths that differ between two revisions."""
-
         out = self._git("diff", "--name-only", base, head)
         return [line for line in out.splitlines() if line]
 
     def has_rev(self, rev: str) -> bool:
-        """Whether `rev` resolves to a commit."""
-
         try:
             self._git("rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}")
             return True
@@ -83,15 +70,12 @@ class DotsSource:
             return False
 
     def clean(self) -> None:
-        """Remove all untracked files in the git repo."""
         self._git("clean", "-fdx")
 
     def manifest_at(self, ref: str) -> Manifest:
         return Manifest.parse(self.text_at(ref, "manifest.toml"))
 
     def commit_message_at(self, ref: str) -> str:
-        """Return the first line of the commit message at `ref`."""
-
         return self._git("show", "-s", "--format=%s", ref).strip()
 
     def text_at(self, ref: str, relpath: str) -> str:
@@ -104,8 +88,6 @@ class DotsSource:
         return self._blob_cache[key]
 
     def files_at(self, ref: str, relpath: str) -> list[str]:
-        """Repo-relative paths of all files under relpath at ref (the path itself if it is a file)."""
-
         out = self._git("ls-tree", "-r", "--name-only", ref, "--", relpath)
         return [line for line in out.splitlines() if line]
 

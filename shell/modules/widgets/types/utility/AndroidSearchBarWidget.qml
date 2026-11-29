@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Io
 
@@ -111,7 +110,6 @@ AbstractBackgroundWidget {
             spacing: 6 * root.contentScale
 
             Rectangle {
-                id: innerPill
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 radius: height / 2
