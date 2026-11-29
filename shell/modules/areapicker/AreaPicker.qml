@@ -168,7 +168,7 @@ Scope {
     CustomShortcut {
         // qmllint enable unresolved-type
         name: "copiarTexto"
-        description: "Copiar texto de uma área da tela (OCR)"
+        description: "Copy text from a screen area (OCR)"
         onPressed: {
             root.searchMode = false;
             root.freeze = true;
