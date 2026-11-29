@@ -14,16 +14,16 @@ RowLayout {
     property bool busy
     property var optimistic: undefined
 
-    onBusyChanged: {
-        if (!busy)
-            optimistic = undefined;
-    }
-
     signal toggled(value: bool)
 
     Layout.fillWidth: true
     Layout.rightMargin: Tokens.padding.extraSmall
     spacing: Tokens.spacing.medium
+
+    onBusyChanged: {
+        if (!busy)
+            optimistic = undefined;
+    }
 
     ColumnLayout {
         Layout.fillWidth: true

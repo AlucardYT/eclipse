@@ -51,13 +51,13 @@ Item {
 
             name: "wirelesspassword"
             sourceComponent: WirelessPassword {
-                id: passwordComponent
-
                 popouts: root.popouts
                 network: (networkPopout.item as Network)?.passwordNetwork ?? null
             }
 
             Connections {
+                target: root.popouts
+
                 function onCurrentNameChanged() {
                     if (root.popouts.currentName === "wirelesspassword") {
                         if ((networkPopout.item as Network)?.passwordNetwork) {
@@ -72,11 +72,11 @@ Item {
                         }, 100);
                     }
                 }
-
-                target: root.popouts
             }
 
             Connections {
+                target: networkPopout
+
                 function onItemChanged() {
                     if (root.popouts.currentName === "wirelesspassword" && passwordPopout.item) {
                         Qt.callLater(() => {
@@ -86,8 +86,6 @@ Item {
                         });
                     }
                 }
-
-                target: networkPopout
             }
         }
 
@@ -196,14 +194,14 @@ Item {
                 sourceComponent: trayMenuComp
 
                 Connections {
+                    target: root.popouts
+
                     function onHasCurrentChanged(): void {
                         if (root.popouts.hasCurrent && trayMenu.shouldBeActive) {
                             trayMenu.sourceComponent = null;
                             trayMenu.sourceComponent = trayMenuComp;
                         }
                     }
-
-                    target: root.popouts
                 }
 
                 Component {

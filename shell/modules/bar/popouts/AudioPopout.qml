@@ -5,7 +5,6 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
@@ -59,15 +58,14 @@ ColumnLayout {
                 model: Audio.sinks
 
                 StyledRadioButton {
-                    id: outputControl
-
                     required property PwNode modelData
 
                     Layout.fillWidth: true
                     ButtonGroup.group: sinks
                     checked: Audio.sink?.id === modelData.id
-                    onClicked: Audio.setAudioSink(modelData)
                     text: modelData.description
+
+                    onClicked: Audio.setAudioSink(modelData)
                 }
             }
         }
@@ -98,15 +96,14 @@ ColumnLayout {
                 model: Audio.sources
 
                 StyledRadioButton {
-                    id: inputControl
-
                     required property PwNode modelData
 
                     Layout.fillWidth: true
                     ButtonGroup.group: sources
                     checked: Audio.source?.id === modelData.id
-                    onClicked: Audio.setAudioSource(modelData)
                     text: modelData.description
+
+                    onClicked: Audio.setAudioSource(modelData)
                 }
             }
         }

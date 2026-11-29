@@ -17,7 +17,6 @@ GridLayout {
     required property var occupied
     required property int groupOffset
 
-    readonly property bool isWorkspace: true
     readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
 
     readonly property int size: isHorizontal ? (implicitWidth + (hasWindows ? Tokens.padding.extraSmall : 0)) : (implicitHeight + (hasWindows ? Tokens.padding.extraSmall : 0))
@@ -26,18 +25,6 @@ GridLayout {
     readonly property bool isOccupied: occupied[ws] ?? false
     readonly property bool hasWindows: isOccupied && Config.bar.workspaces.showWindows && (Config.bar.workspaces.maxWindowIcons > 0)
     readonly property bool focused: activeWsId === ws
-    readonly property list<int> focusedShapeList: [MaterialShape.Slanted, MaterialShape.Oval, MaterialShape.Pill, MaterialShape.Triangle, MaterialShape.Arrow, MaterialShape.Diamond, MaterialShape.Pentagon, MaterialShape.Gem, MaterialShape.VerySunny, MaterialShape.Sunny, MaterialShape.Cookie4Sided, MaterialShape.Cookie6Sided, MaterialShape.Cookie7Sided, MaterialShape.Cookie9Sided, MaterialShape.Cookie12Sided, MaterialShape.Clover4Leaf, MaterialShape.SoftBurst, MaterialShape.Ghostish]
-
-    function updateShape(): void {
-        const shape = indicator.item as MaterialShape;
-        if (!shape)
-            return;
-
-        if (focused)
-            shape.shape = focusedShapeList[Math.floor(Math.random() * focusedShapeList.length)];
-        else
-            shape.shape = Qt.binding(() => isOccupied ? MaterialShape.Square : MaterialShape.Circle);
-    }
 
     columns: isHorizontal ? -1 : 1
     rows: isHorizontal ? 1 : -1
@@ -105,6 +92,40 @@ GridLayout {
 
             property int lastWatchedWs: -1
 
+            implicitWidth: Tokens.sizes.bar.innerWidth - Tokens.padding.small
+            implicitHeight: Tokens.sizes.bar.innerWidth - Tokens.padding.small
+
+            onWatchedWsChanged: {
+                if (lastWatchedWs !== -1 && watchedWs !== lastWatchedWs && !active) {
+                    activateAnim.stop();
+                    deactivateAnim.stop();
+                    wsShape.shape = root.isOccupied ? MaterialShape.Square : MaterialShape.Circle;
+                    wsShape.scale = 1 / 3;
+                }
+                lastWatchedWs = watchedWs;
+            }
+
+            onPrevActiveWsIdChanged: {
+                if (prevActiveWsId !== -1 && prevActiveWsId !== root.activeWsId && active) {
+                    handleActivation();
+                }
+            }
+
+            onActiveChanged: handleActivation()
+
+            Component.onCompleted: {
+                if (active) {
+                    handleActivation();
+                } else {
+                    wsShape.shape = root.isOccupied ? MaterialShape.Square : MaterialShape.Circle;
+                }
+                wasPositionActive = active;
+                prevWs = -1;
+                lastKnownWs = root.ws;
+                prevActiveWsId = root.activeWsId;
+                lastWatchedWs = root.ws;
+            }
+
             function handleActivation() {
                 const wsChanged = lastKnownWs !== root.ws;
                 if (active && (!wasPositionActive || wsChanged)) {
@@ -128,40 +149,6 @@ GridLayout {
                 prevWs = lastKnownWs;
                 lastKnownWs = root.ws;
                 prevActiveWsId = root.activeWsId;
-            }
-
-            onWatchedWsChanged: {
-                if (lastWatchedWs !== -1 && watchedWs !== lastWatchedWs && !active) {
-                    activateAnim.stop();
-                    deactivateAnim.stop();
-                    wsShape.shape = root.isOccupied ? MaterialShape.Square : MaterialShape.Circle;
-                    wsShape.scale = 1 / 3;
-                }
-                lastWatchedWs = watchedWs;
-            }
-
-            onPrevActiveWsIdChanged: {
-                if (prevActiveWsId !== -1 && prevActiveWsId !== root.activeWsId && active) {
-                    handleActivation();
-                }
-            }
-
-            onActiveChanged: handleActivation()
-
-            implicitWidth: Tokens.sizes.bar.innerWidth - Tokens.padding.small
-            implicitHeight: Tokens.sizes.bar.innerWidth - Tokens.padding.small
-
-            Component.onCompleted: {
-                if (active) {
-                    handleActivation();
-                } else {
-                    wsShape.shape = root.isOccupied ? MaterialShape.Square : MaterialShape.Circle;
-                }
-                wasPositionActive = active;
-                prevWs = -1;
-                lastKnownWs = root.ws;
-                prevActiveWsId = root.activeWsId;
-                lastWatchedWs = root.ws;
             }
 
             MaterialShape {

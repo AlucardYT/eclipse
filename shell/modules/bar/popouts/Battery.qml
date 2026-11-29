@@ -4,13 +4,18 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.UPower
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.services
 import qs.i18n
 
 ColumnLayout {
     id: root
+
+    required property var popouts
+    property bool _isSidebarOpen: popouts && popouts.sidebarOpen && popouts.isHorizontal && popouts.currentSection === "end"
+
+    spacing: Tokens.spacing.medium
+    implicitWidth: Math.max(Tokens.sizes.bar.batteryWidth, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
 
     function formatSeconds(s: int): string {
         const day = Math.floor(s / 86400);
@@ -43,12 +48,6 @@ ColumnLayout {
             return Tr.tr("High temperature");
         return "";
     }
-
-    required property var popouts
-    property bool _isSidebarOpen: popouts && popouts.sidebarOpen && popouts.isHorizontal && popouts.currentSection === "end"
-
-    spacing: Tokens.spacing.medium
-    implicitWidth: Math.max(Tokens.sizes.bar.batteryWidth, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
 
     PopoutHeader {
         text: UPower.displayDevice.isLaptopBattery ? Tr.tr("Battery") : Tr.tr("Power")
@@ -159,8 +158,6 @@ ColumnLayout {
     Surface {
         id: profiles
 
-        Layout.alignment: Qt.AlignHCenter
-
         property string current: {
             const p = PowerProfiles.profile;
             if (p === PowerProfile.PowerSaver)
@@ -169,6 +166,8 @@ ColumnLayout {
                 return perf.icon;
             return balance.icon;
         }
+
+        Layout.alignment: Qt.AlignHCenter
 
         implicitWidth: saver.implicitHeight + balance.implicitHeight + perf.implicitHeight + Tokens.padding.medium * 2 + Tokens.spacing.largeIncreased * 2
         implicitHeight: Math.max(saver.implicitHeight, balance.implicitHeight, perf.implicitHeight) + Tokens.padding.small

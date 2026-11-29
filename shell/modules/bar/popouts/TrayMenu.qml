@@ -2,11 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.services
 import qs.i18n
@@ -49,6 +47,8 @@ StackView {
         property bool isSubMenu
         property bool shown
 
+        property var itemGroups: []
+
         padding: Tokens.padding.small
         spacing: Tokens.spacing.small
 
@@ -59,23 +59,6 @@ StackView {
         StackView.onActivating: shown = true
         StackView.onDeactivating: shown = false
         StackView.onRemoved: destroy()
-
-        Behavior on opacity {
-            Anim {
-                type: Anim.DefaultEffects
-            }
-        }
-
-        Behavior on scale {
-            Anim {}
-        }
-
-        QsMenuOpener {
-            id: menuOpener
-            menu: menu.handle
-        }
-
-        property var itemGroups: []
 
         function updateGroups() {
             let groups = [];
@@ -97,19 +80,35 @@ StackView {
             itemGroups = groups;
         }
 
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
+
+        Behavior on scale {
+            Anim {}
+        }
+
+        QsMenuOpener {
+            id: menuOpener
+            menu: menu.handle
+        }
+
         Instantiator {
             id: groupInstantiator
+
             model: menuOpener.children
-            
+
+            onObjectAdded: menu.updateGroups()
+            onObjectRemoved: menu.updateGroups()
+            onModelChanged: menu.updateGroups()
+
             Item {
                 required property QsMenuEntry modelData
                 property bool isSeparator: modelData.isSeparator
                 property var entry: modelData
             }
-
-            onObjectAdded: menu.updateGroups()
-            onObjectRemoved: menu.updateGroups()
-            onModelChanged: menu.updateGroups()
         }
 
         Repeater {
@@ -156,6 +155,8 @@ StackView {
                                 anchors.right: parent.right
 
                                 sourceComponent: Item {
+                                    property int trayMenuWidth: Tokens.sizes.bar.trayMenuWidth
+
                                     implicitHeight: label.implicitHeight
 
                                     StateLayer {
@@ -205,7 +206,6 @@ StackView {
                                         color: item.modelData.enabled ? Colours.palette.m3onSurface : Colours.palette.m3outline
                                     }
 
-                                    property int trayMenuWidth: Tokens.sizes.bar.trayMenuWidth
                                     TextMetrics {
                                         id: labelMetrics
 

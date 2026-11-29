@@ -7,7 +7,6 @@ import qs.components
 import qs.components.controls
 import qs.modules.bar.components as BarComponents
 import qs.services as Services
-import M3Shapes
 import qs.i18n
 
 ColumnLayout {
@@ -97,7 +96,6 @@ ColumnLayout {
                     wrapMode: Text.Wrap
                 }
             }
-
         }
     }
 

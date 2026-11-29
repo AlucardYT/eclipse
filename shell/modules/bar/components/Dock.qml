@@ -1,12 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Io
 import Quickshell.Widgets
-import Eclipse
 import Eclipse.Config
 import qs.components
 import qs.components.effects
@@ -17,31 +14,56 @@ import qs.utils
 Item {
     id: root
 
-    implicitWidth: container.implicitWidth
-    implicitHeight: container.implicitHeight
-
     required property var bar
 
     property int modelUpdateTrigger: 0
 
     property var launchingApps: ({})
 
-    ListModel { id: dockModel }
+    readonly property int padding: Tokens.padding.medium
+    readonly property int spacing: Tokens.spacing.small
+
+    property var modelDataArray: []
+
+    property var currentOrder: []
+
+    property var _toplevels: Hyprland.toplevels.values
+
+    property var activeTop: Hyprland.activeToplevel
+
+    implicitWidth: container.implicitWidth
+    implicitHeight: container.implicitHeight
+
+    anchors.fill: parent
+
+    on_ToplevelsChanged: {
+        root.rebuildModel()
+        delayedRebuildTimer.restart()
+    }
+
+    onModelDataArrayChanged: currentOrder = [...modelDataArray]
+
+    onActiveTopChanged: {
+        root.rebuildModel()
+        delayedRebuildTimer.restart()
+    }
+
+    Component.onCompleted: root.rebuildModel()
 
     function saveNewOrder(): void {
         const newArr = [];
         const newFavs = [];
-        
+
         for (let i = 0; i < root.currentOrder.length; ++i) {
             const mData = root.currentOrder[i];
             if (!mData) continue;
-            
+
             if (mData.isPinned) {
                 newFavs.push(mData.id);
             }
             newArr.push(mData);
         }
-        
+
         const currentFavs = GlobalConfig.launcher.favouriteApps || [];
         let changed = currentFavs.length !== newFavs.length;
         if (!changed) {
@@ -52,7 +74,7 @@ Item {
                 }
             }
         }
-        
+
         if (changed) {
             GlobalConfig.launcher.favouriteApps = newFavs;
         }
@@ -60,19 +82,192 @@ Item {
         root.modelDataArray = newArr;
     }
 
-    readonly property int padding: Tokens.padding.medium
-    readonly property int spacing: Tokens.spacing.small
+    function handleHover(relPos: real, isHorizontal: bool): void {
+        if (bar.popouts.hasCurrent && bar.popouts.currentName === "dockcontext") return;
 
-    anchors.fill: parent
+        const itemSize = Tokens.sizes.bar.innerWidth * 0.8;
+        const itemWidthWithSpacing = itemSize + spacing;
+        const adjustedPos = isHorizontal ? relPos - container.x - padding : relPos - container.y - padding;
+
+        if (adjustedPos < 0 || adjustedPos >= modelDataArray.length * itemWidthWithSpacing) {
+            bar.popouts.hasCurrent = false;
+            return;
+        }
+
+        const index = Math.floor(adjustedPos / itemWidthWithSpacing);
+
+        if (index >= 0 && index < modelDataArray.length) {
+            bar.popouts.currentName = "dockhover";
+            const centerOffset = index * itemWidthWithSpacing + itemSize / 2;
+            const absoluteCenter = isHorizontal
+                ? container.mapToItem(null, padding + centerOffset, 0).x
+                : container.mapToItem(null, 0, padding + centerOffset).y;
+
+            bar.popouts.currentCenter = absoluteCenter;
+            bar.popouts.dockModel = modelDataArray[index];
+            bar.popouts.hasCurrent = true;
+        }
+    }
+
+    function rebuildModel(): void {
+        const apps = [];
+
+        const pinnedIds = GlobalConfig.launcher.favouriteApps || [];
+
+        for (const pid of pinnedIds) {
+            for (const entry of DesktopEntries.applications.values) {
+                if (Strings.testRegexList([pid], entry.id)) {
+                    if (!apps.some(a => a.id === entry.id)) {
+                        apps.push({
+                            id: entry.id,
+                            isPinned: true,
+                            entry: entry,
+                            toplevels: [],
+                            appClass: entry.id.replace(".desktop", ""),
+                            iconName: entry.id
+                        });
+                    }
+                }
+            }
+        }
+
+        for (const toplevel of Hyprland.toplevels.values) {
+            const ipc = toplevel.lastIpcObject;
+            if (!ipc) continue;
+            const appClass = ipc.class || ipc.initialClass;
+            if (!appClass) continue;
+
+            let found = false;
+            for (const app of apps) {
+                const isToplevelSteamGame = appClass.toLowerCase().startsWith("steam_app_");
+
+                if (isToplevelSteamGame) {
+                    if (app.appClass.toLowerCase() === appClass.toLowerCase()) {
+                        app.toplevels.push(toplevel);
+                        found = true;
+                        break;
+                    }
+                } else {
+                    const isAppSteamGame = app.id.toLowerCase().startsWith("steam_app_") || app.appClass.toLowerCase().startsWith("steam_app_");
+                    if (isAppSteamGame) continue;
+
+                    const baseId = app.id.toLowerCase().replace(".desktop", "");
+                    if (app.appClass.toLowerCase() === appClass.toLowerCase() ||
+                        app.id.toLowerCase().includes(appClass.toLowerCase()) ||
+                        appClass.toLowerCase().includes(baseId)) {
+                        app.toplevels.push(toplevel);
+                        found = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!found) {
+                const isToplevelSteamGame = appClass.toLowerCase().startsWith("steam_app_");
+                let entry = null;
+                let iconName = appClass;
+
+                if (isToplevelSteamGame) {
+                    const appId = appClass.substring(10);
+                    iconName = `steam_icon_${appId}`;
+                    entry = DesktopEntries.applications.values.find(e => e.id.toLowerCase() === `steam_app_${appId}.desktop` || e.id.toLowerCase() === `steam-${appId}.desktop`) || null;
+                } else {
+                    entry = DesktopEntries.heuristicLookup(appClass) || null;
+                    if (!entry) {
+                        entry = DesktopEntries.applications.values.find(e => {
+                            const eBase = e.id.toLowerCase().replace(".desktop", "");
+                            return e.id.toLowerCase().includes(appClass.toLowerCase()) || appClass.toLowerCase().includes(eBase);
+                        }) || null;
+                    }
+                    iconName = entry ? entry.id : appClass;
+                }
+
+                apps.push({
+                    id: appClass,
+                    isPinned: false,
+                    entry: entry,
+                    toplevels: [toplevel],
+                    appClass: appClass,
+                    iconName: iconName
+                });
+            }
+        }
+
+        let newLaunching = Object.assign({}, root.launchingApps);
+        let launchingChanged = false;
+
+        for (const app of apps) {
+            if (app.toplevels.length > 0) {
+                if (newLaunching[app.appClass]) {
+                    delete newLaunching[app.appClass];
+                    launchingChanged = true;
+                }
+                if (newLaunching[app.id]) {
+                    delete newLaunching[app.id];
+                    launchingChanged = true;
+                }
+            }
+        }
+
+        if (launchingChanged) {
+            root.launchingApps = newLaunching;
+        }
+
+        let changed = false;
+        if (apps.length !== dockModel.count) {
+            changed = true;
+        } else {
+            for (let i = 0; i < apps.length; i++) {
+                if (apps[i].id !== dockModel.get(i).appId) {
+                    changed = true;
+                    break;
+                }
+            }
+        }
+
+        if (changed) {
+            for (let i = dockModel.count - 1; i >= 0; i--) {
+                let found = false;
+                for (let j = 0; j < apps.length; j++) {
+                    if (apps[j].id === dockModel.get(i).appId) { found = true; break; }
+                }
+                if (!found) {
+                    dockModel.remove(i);
+                }
+            }
+
+            for (let i = 0; i < apps.length; i++) {
+                let found = false;
+                for (let j = 0; j < dockModel.count; j++) {
+                    if (dockModel.get(j).appId === apps[i].id) { found = true; break; }
+                }
+                if (!found) {
+                    dockModel.append({ appId: apps[i].id });
+                }
+            }
+
+            for (let i = 0; i < apps.length; i++) {
+                let currentId = apps[i].id;
+                if (dockModel.get(i).appId !== currentId) {
+                    let foundIdx = -1;
+                    for (let j = i + 1; j < dockModel.count; j++) {
+                        if (dockModel.get(j).appId === currentId) { foundIdx = j; break; }
+                    }
+                    if (foundIdx !== -1) {
+                        dockModel.move(foundIdx, i, 1);
+                    }
+                }
+            }
+        }
+
+        root.modelDataArray = apps;
+        root.modelUpdateTrigger += 1;
+    }
+
+    ListModel { id: dockModel }
 
     StyledRect {
         id: container
-
-        color: root.modelDataArray.length > 0 ? Colours.tPalette.m3surfaceContainer : "transparent"
-        radius: Tokens.rounding.full
-
-        implicitWidth: bar.isHorizontal ? layout.implicitWidth + padding * 2 : Tokens.sizes.bar.innerWidth
-        implicitHeight: bar.isHorizontal ? Tokens.sizes.bar.innerWidth : layout.implicitHeight + padding * 2
 
         property bool monitorCenter: Config.bar.dock.monitorCenter ?? true
 
@@ -80,10 +275,16 @@ Item {
 
         property real preferredY: bar.isHorizontal ? (root.height / 2 - height / 2) : (bar.height / 2 - height / 2 - (root.parent ? root.parent.y : 0))
 
+        property var _appsValues: DesktopEntries.applications.values
+
+        color: root.modelDataArray.length > 0 ? Colours.tPalette.m3surfaceContainer : "transparent"
+        radius: Tokens.rounding.full
+
+        implicitWidth: bar.isHorizontal ? layout.implicitWidth + padding * 2 : Tokens.sizes.bar.innerWidth
+        implicitHeight: bar.isHorizontal ? Tokens.sizes.bar.innerWidth : layout.implicitHeight + padding * 2
+
         x: monitorCenter ? (root.width > width ? Math.max(0, Math.min(preferredX, root.width - width)) : root.width / 2 - width / 2) : root.width / 2 - width / 2
         y: monitorCenter ? (root.height > height ? Math.max(0, Math.min(preferredY, root.height - height)) : root.height / 2 - height / 2) : root.height / 2 - height / 2
-
-        property var _appsValues: DesktopEntries.applications.values
         on_AppsValuesChanged: root.rebuildModel()
 
         Behavior on implicitWidth {
@@ -100,7 +301,7 @@ Item {
 
         Item {
             id: layout
-            
+
             anchors.centerIn: parent
             implicitWidth: listView.width
             implicitHeight: listView.height
@@ -128,7 +329,7 @@ Item {
                 moveDisplaced: Transition {
                     Anim { properties: "x,y"; type: Anim.FastSpatial }
                 }
-                
+
                 model: DelegateModel {
                     id: visualModel
 
@@ -144,14 +345,14 @@ Item {
             Item {
                 id: delegateContainer
 
+                property var modelData: root.modelDataArray[index]
+
+                required property int index
+
                 width: Tokens.sizes.bar.innerWidth * 0.8
                 height: Tokens.sizes.bar.innerWidth * 0.8
                 implicitWidth: width
                 implicitHeight: height
-
-                property var modelData: root.modelDataArray[index]
-
-                required property int index
 
                 DropArea {
                     anchors.fill: parent
@@ -173,15 +374,54 @@ Item {
                 Item {
                     id: delegateItem
 
+                    property int delegateIndex: delegateContainer.index
+
+                    property bool isActive: {
+                        const activeTop = Hyprland.activeToplevel;
+                        if (!activeTop) return false;
+
+                        if (activeTop.lastIpcObject && modelData?.appClass) {
+                            const activeClass = (activeTop.lastIpcObject.class || activeTop.lastIpcObject.initialClass || "").toLowerCase();
+                            const appId = modelData?.appClass.toLowerCase();
+                            if (activeClass && (activeClass === appId || activeClass.includes(appId) || appId.includes(activeClass))) {
+                                return true;
+                            }
+                        }
+
+                        for (const top of modelData?.toplevels || []) {
+                            if (top.address && top.address === activeTop.address) return true;
+                        }
+                        return false;
+                    }
+
+                    property bool hasWindows: {
+                        const dummy = root.modelUpdateTrigger;
+                        return modelData?.toplevels.length > 0;
+                    }
+
                     width: delegateContainer.width
                     height: delegateContainer.height
-
-                    property int delegateIndex: delegateContainer.index
 
                     Drag.active: dragArea.held
                     Drag.source: delegateItem
                     Drag.hotSpot.x: width / 2
                     Drag.hotSpot.y: height / 2
+
+                    states: [
+                        State {
+                            when: dragArea.held
+
+                            ParentChange {
+                                target: delegateItem
+                                parent: listView
+                            }
+                            PropertyChanges {
+                                target: delegateItem
+                                opacity: 0.8
+                                z: 999
+                            }
+                        }
+                    ]
 
                     StyledRect {
                         anchors.fill: parent
@@ -223,25 +463,25 @@ Item {
                         drag.axis: bar.isHorizontal ? Drag.XAxis : Drag.YAxis
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         cursorShape: Qt.PointingHandCursor
-                        
+
                         onPressed: mouse => {
                             held = true;
                             stateLayer.press(mouse.x, mouse.y);
                         }
-                        
+
                         onClicked: mouse => {
                             if (mouse.button === Qt.LeftButton) {
                                 if (modelData?.isPinned) {
                                     bounceAnim.start();
                                 }
-                                
+
                                 if (modelData?.toplevels.length > 0) {
                                     Hypr.dispatch(Hypr.usingLua ? `hl.dsp.focus({ window = "address:0x${modelData?.toplevels[0].address}" })` : `focuswindow address:0x${modelData?.toplevels[0].address}`);
                                 } else if (modelData?.entry) {
                                     let newLaunching = Object.assign({}, root.launchingApps);
                                     newLaunching[modelData?.appClass || modelData?.id] = true;
                                     root.launchingApps = newLaunching;
-                                    
+
                                     const subCmd = modelData?.entry.runInTerminal
                                         ? [...GlobalConfig.general.apps.terminal, `${Quickshell.shellDir}/assets/wrap_term_launch.sh`, ...modelData?.entry.command]
                                         : modelData?.entry.command;
@@ -257,7 +497,7 @@ Item {
                                 bar.popouts.hasCurrent = true;
                             }
                         }
-                        
+
                         onReleased: {
                             held = false;
                             delegateItem.x = 0;
@@ -265,47 +505,6 @@ Item {
                             root.saveNewOrder();
                         }
                     }
-
-                    states: [
-                        State {
-                            when: dragArea.held
-
-                            ParentChange {
-                                target: delegateItem
-                                parent: listView
-                            }
-                            PropertyChanges {
-                                target: delegateItem
-                                opacity: 0.8
-                                z: 999
-                            }
-                        }
-                    ]
-
-                    property bool isActive: {
-                        const activeTop = Hyprland.activeToplevel;
-                        if (!activeTop) return false;
-                        
-                        if (activeTop.lastIpcObject && modelData?.appClass) {
-                            const activeClass = (activeTop.lastIpcObject.class || activeTop.lastIpcObject.initialClass || "").toLowerCase();
-                            const appId = modelData?.appClass.toLowerCase();
-                            if (activeClass && (activeClass === appId || activeClass.includes(appId) || appId.includes(activeClass))) {
-                                return true;
-                            }
-                        }
-                        
-                        for (const top of modelData?.toplevels || []) {
-                            if (top.address && top.address === activeTop.address) return true;
-                        }
-                        return false;
-                    }
-
-                    property bool hasWindows: {
-                        const dummy = root.modelUpdateTrigger;
-                        return modelData?.toplevels.length > 0;
-                    }
-
-
 
                     IconImage {
                         id: icon
@@ -320,7 +519,7 @@ Item {
                         }
                         asynchronous: true
                         visible: !(Config.bar.dock.recolourIcons ?? false)
-                        
+
                         SequentialAnimation {
                             id: bounceAnim
 
@@ -354,10 +553,10 @@ Item {
                         spacing: Tokens.padding.extraSmall / 2
                         orientation: ListView.Horizontal
                         interactive: false
-                        
+
                         height: Tokens.padding.extraSmall / 2
                         width: contentWidth
-                        
+
                         remove: Transition {
                             Anim { property: "scale"; from: 1; to: 0; type: Anim.FastSpatial }
                             Anim { property: "y"; from: 0; to: -15; type: Anim.FastSpatial }
@@ -368,12 +567,12 @@ Item {
                         removeDisplaced: Transition {
                             Anim { properties: "x,y"; type: Anim.FastSpatial }
                         }
-                        
+
                         model: {
                             const dummy = root.modelUpdateTrigger;
                             return Math.min(2, modelData?.toplevels.length);
                         }
-                        
+
                         delegate: StyledRect {
                             required property int index
 
@@ -381,7 +580,7 @@ Item {
                                 height: Tokens.padding.extraSmall / 2
                                 radius: Tokens.rounding.full
                                 color: delegateItem.isActive ? Colours.palette.m3primary : Colours.palette.m3onSurface
-    
+
                                 scale: 0
                                 y: -15
                                 Component.onCompleted: {
@@ -401,214 +600,12 @@ Item {
         }
     }
 
-    function handleHover(relPos: real, isHorizontal: bool): void {
-        if (bar.popouts.hasCurrent && bar.popouts.currentName === "dockcontext") return;
-
-        const itemSize = Tokens.sizes.bar.innerWidth * 0.8;
-        const itemWidthWithSpacing = itemSize + spacing;
-        const adjustedPos = isHorizontal ? relPos - container.x - padding : relPos - container.y - padding;
-        
-        if (adjustedPos < 0 || adjustedPos >= modelDataArray.length * itemWidthWithSpacing) {
-            bar.popouts.hasCurrent = false;
-            return;
-        }
-        
-        const index = Math.floor(adjustedPos / itemWidthWithSpacing);
-        
-        if (index >= 0 && index < modelDataArray.length) {
-            bar.popouts.currentName = "dockhover";
-            const centerOffset = index * itemWidthWithSpacing + itemSize / 2;
-            const absoluteCenter = isHorizontal 
-                ? container.mapToItem(null, padding + centerOffset, 0).x 
-                : container.mapToItem(null, 0, padding + centerOffset).y;
-            
-            bar.popouts.currentCenter = absoluteCenter;
-            bar.popouts.dockModel = modelDataArray[index];
-            bar.popouts.hasCurrent = true;
-        }
-    }
-
-    property var modelDataArray: []
-
-    property var currentOrder: []
-
-    onModelDataArrayChanged: currentOrder = [...modelDataArray]
-
-    function rebuildModel(): void {
-        const apps = [];
-
-        const pinnedIds = GlobalConfig.launcher.favouriteApps || [];
-        
-        for (const pid of pinnedIds) {
-            for (const entry of DesktopEntries.applications.values) {
-                if (Strings.testRegexList([pid], entry.id)) {
-                    if (!apps.some(a => a.id === entry.id)) {
-                        apps.push({
-                            id: entry.id,
-                            isPinned: true,
-                            entry: entry,
-                            toplevels: [],
-                            appClass: entry.id.replace(".desktop", ""),
-                            iconName: entry.id
-                        });
-                    }
-                }
-            }
-        }
-        
-        for (const toplevel of Hyprland.toplevels.values) {
-            const ipc = toplevel.lastIpcObject;
-            if (!ipc) continue;
-            const appClass = ipc.class || ipc.initialClass;
-            if (!appClass) continue;
-            
-            let found = false;
-            for (const app of apps) {
-                const isToplevelSteamGame = appClass.toLowerCase().startsWith("steam_app_");
-                
-                if (isToplevelSteamGame) {
-                    if (app.appClass.toLowerCase() === appClass.toLowerCase()) {
-                        app.toplevels.push(toplevel);
-                        found = true;
-                        break;
-                    }
-                } else {
-                    const isAppSteamGame = app.id.toLowerCase().startsWith("steam_app_") || app.appClass.toLowerCase().startsWith("steam_app_");
-                    if (isAppSteamGame) continue;
-
-                    const baseId = app.id.toLowerCase().replace(".desktop", "");
-                    if (app.appClass.toLowerCase() === appClass.toLowerCase() || 
-                        app.id.toLowerCase().includes(appClass.toLowerCase()) || 
-                        appClass.toLowerCase().includes(baseId)) {
-                        app.toplevels.push(toplevel);
-                        found = true;
-                        break;
-                    }
-                }
-            }
-            
-            if (!found) {
-                const isToplevelSteamGame = appClass.toLowerCase().startsWith("steam_app_");
-                let entry = null;
-                let iconName = appClass;
-                
-                if (isToplevelSteamGame) {
-                    const appId = appClass.substring(10);
-                    iconName = `steam_icon_${appId}`;
-                    entry = DesktopEntries.applications.values.find(e => e.id.toLowerCase() === `steam_app_${appId}.desktop` || e.id.toLowerCase() === `steam-${appId}.desktop`) || null;
-                } else {
-                    entry = DesktopEntries.heuristicLookup(appClass) || null;
-                    if (!entry) {
-                        entry = DesktopEntries.applications.values.find(e => {
-                            const eBase = e.id.toLowerCase().replace(".desktop", "");
-                            return e.id.toLowerCase().includes(appClass.toLowerCase()) || appClass.toLowerCase().includes(eBase);
-                        }) || null;
-                    }
-                    iconName = entry ? entry.id : appClass;
-                }
-
-                apps.push({
-                    id: appClass,
-                    isPinned: false,
-                    entry: entry,
-                    toplevels: [toplevel],
-                    appClass: appClass,
-                    iconName: iconName
-                });
-            }
-        }
-        
-        let newLaunching = Object.assign({}, root.launchingApps);
-        let launchingChanged = false;
-
-        for (const app of apps) {
-            if (app.toplevels.length > 0) {
-                if (newLaunching[app.appClass]) {
-                    delete newLaunching[app.appClass];
-                    launchingChanged = true;
-                }
-                if (newLaunching[app.id]) {
-                    delete newLaunching[app.id];
-                    launchingChanged = true;
-                }
-            }
-        }
-        
-        if (launchingChanged) {
-            root.launchingApps = newLaunching;
-        }
-
-        let changed = false;
-        if (apps.length !== dockModel.count) {
-            changed = true;
-        } else {
-            for (let i = 0; i < apps.length; i++) {
-                if (apps[i].id !== dockModel.get(i).appId) {
-                    changed = true;
-                    break;
-                }
-            }
-        }
-        
-        if (changed) {
-            for (let i = dockModel.count - 1; i >= 0; i--) {
-                let found = false;
-                for (let j = 0; j < apps.length; j++) {
-                    if (apps[j].id === dockModel.get(i).appId) { found = true; break; }
-                }
-                if (!found) {
-                    dockModel.remove(i);
-                }
-            }
-            
-            for (let i = 0; i < apps.length; i++) {
-                let found = false;
-                for (let j = 0; j < dockModel.count; j++) {
-                    if (dockModel.get(j).appId === apps[i].id) { found = true; break; }
-                }
-                if (!found) {
-                    dockModel.append({ appId: apps[i].id });
-                }
-            }
-            
-            for (let i = 0; i < apps.length; i++) {
-                let currentId = apps[i].id;
-                if (dockModel.get(i).appId !== currentId) {
-                    let foundIdx = -1;
-                    for (let j = i + 1; j < dockModel.count; j++) {
-                        if (dockModel.get(j).appId === currentId) { foundIdx = j; break; }
-                    }
-                    if (foundIdx !== -1) {
-                        dockModel.move(foundIdx, i, 1);
-                    }
-                }
-            }
-        }
-        
-        root.modelDataArray = apps;
-        root.modelUpdateTrigger += 1;
-    }
-
-    property var _toplevels: Hyprland.toplevels.values
-
-    on_ToplevelsChanged: {
-        root.rebuildModel()
-        delayedRebuildTimer.restart()
-    }
-
     Timer {
         id: delayedRebuildTimer
 
         interval: 100
         repeat: false
         onTriggered: root.rebuildModel()
-    }
-
-    property var activeTop: Hyprland.activeToplevel
-
-    onActiveTopChanged: {
-        root.rebuildModel()
-        delayedRebuildTimer.restart()
     }
 
     Connections {
@@ -618,6 +615,4 @@ Item {
             root.rebuildModel();
         }
     }
-
-    Component.onCompleted: root.rebuildModel()
 }

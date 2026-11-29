@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.misc
 import qs.services
@@ -16,13 +15,6 @@ StyledRect {
     readonly property int padding: Config.bar.clock.background ? Tokens.padding.medium : Tokens.padding.extraSmall
     readonly property var font: Tokens.font.body.builders.small.scale(1.1)
 
-    function fontFor(text: string, metricWidth: int): font {
-        const hourW = hourMetrics?.width ?? metricWidth;
-        const minW = minMetrics?.width ?? metricWidth;
-        const scale = text === "11" ? 1.15 : Math.min(1.05, Math.max(hourW, minW) / metricWidth);
-        return root.font.width(scale * 100).letterSpacing(scale).build();
-    }
-
     readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
 
     implicitWidth: isHorizontal ? (horizontalLayout.implicitWidth + root.padding * 2) : Tokens.sizes.bar.innerWidth
@@ -30,6 +22,13 @@ StyledRect {
 
     color: Qt.alpha(Colours.tPalette.m3surfaceContainer, Config.bar.clock.background ? Colours.tPalette.m3surfaceContainer.a : 0)
     radius: Tokens.rounding.full
+
+    function fontFor(text: string, metricWidth: int): font {
+        const hourW = hourMetrics?.width ?? metricWidth;
+        const minW = minMetrics?.width ?? metricWidth;
+        const scale = text === "11" ? 1.15 : Math.min(1.05, Math.max(hourW, minW) / metricWidth);
+        return root.font.width(scale * 100).letterSpacing(scale).build();
+    }
 
     RowLayout {
         id: horizontalLayout

@@ -4,7 +4,6 @@ import QtQuick
 import Quickshell.Io
 import Eclipse.Config
 import qs.components
-import qs.components.controls
 import qs.services
 import qs.modules.bar.components as BarComponents
 import M3Shapes
@@ -73,8 +72,6 @@ StyledRect {
 
     color: Qt.alpha(Colours.tPalette.m3surfaceContainer, Config.bar.github.background ? Colours.tPalette.m3surfaceContainer.a : 0)
     radius: Tokens.rounding.full
-
-
 
     Grid {
         id: cells

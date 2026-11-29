@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
@@ -21,6 +20,27 @@ ColumnLayout {
     readonly property bool shouldBeVisible: root.popouts.currentName === "wirelesspassword"
 
     property bool _isSidebarOpen: popouts.sidebarOpen && popouts.isHorizontal && popouts.currentSection === "end"
+
+    spacing: Tokens.spacing.medium
+    implicitWidth: Math.max(400, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
+    implicitHeight: content.implicitHeight + Tokens.padding.extraLargeIncreased
+    visible: shouldBeVisible || isClosing
+    enabled: shouldBeVisible && !isClosing
+    focus: enabled
+
+    Component.onCompleted: {
+        if (shouldBeVisible) {
+            focusTimer.start();
+        }
+    }
+
+    onShouldBeVisibleChanged: {
+        if (shouldBeVisible) {
+            focusTimer.start();
+        }
+    }
+
+    Keys.onEscapePressed: closeDialog()
 
     function checkConnectionStatus(): void {
         if (!root.shouldBeVisible || !connectButton.connecting) {
@@ -66,28 +86,9 @@ ColumnLayout {
         }
     }
 
-    spacing: Tokens.spacing.medium
-    implicitWidth: Math.max(400, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
-    implicitHeight: content.implicitHeight + Tokens.padding.extraLargeIncreased
-    visible: shouldBeVisible || isClosing
-    enabled: shouldBeVisible && !isClosing
-    focus: enabled
-
-    Component.onCompleted: {
-        if (shouldBeVisible) {
-            focusTimer.start();
-        }
-    }
-
-    onShouldBeVisibleChanged: {
-        if (shouldBeVisible) {
-            focusTimer.start();
-        }
-    }
-
-    Keys.onEscapePressed: closeDialog()
-
     Connections {
+        target: root.popouts
+
         function onCurrentNameChanged() {
             if (root.popouts.currentName === "wirelesspassword") {
                 Qt.callLater(() => {
@@ -102,8 +103,6 @@ ColumnLayout {
                 });
             }
         }
-
-        target: root.popouts
     }
 
     Timer {
@@ -180,8 +179,6 @@ ColumnLayout {
             }
 
             StyledText {
-                id: networkNameText
-
                 Layout.alignment: Qt.AlignHCenter
                 text: {
                     if (root.network) {
@@ -299,6 +296,8 @@ ColumnLayout {
                 }
 
                 Connections {
+                    target: root
+
                     function onShouldBeVisibleChanged(): void {
                         if (root.shouldBeVisible) {
                             passwordFocusTimer.start();
@@ -306,8 +305,6 @@ ColumnLayout {
                             connectButton.hasError = false;
                         }
                     }
-
-                    target: root
                 }
 
                 Timer {
@@ -457,8 +454,6 @@ ColumnLayout {
                 spacing: Tokens.spacing.medium
 
                 TextButton {
-                    id: cancelButton
-
                     Layout.fillWidth: true
                     Layout.minimumHeight: Tokens.font.body.medium.pointSize + Tokens.padding.medium * 2
                     inactiveColour: Colours.palette.m3secondaryContainer
@@ -571,6 +566,8 @@ ColumnLayout {
     }
 
     Connections {
+        target: Nmcli
+
         function onActiveChanged() {
             if (root.shouldBeVisible) {
                 root.checkConnectionStatus();
@@ -588,7 +585,5 @@ ColumnLayout {
                 Nmcli.forgetNetwork(ssid);
             }
         }
-
-        target: Nmcli
     }
 }

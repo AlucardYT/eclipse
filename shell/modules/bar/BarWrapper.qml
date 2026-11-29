@@ -15,8 +15,6 @@ Item {
     required property BarPopouts.Wrapper popouts
     required property bool fullscreen
 
-    Config.screen: screen.name
-
     readonly property bool disabled: Strings.testRegexList(Config.bar.excludedScreens, screen.name)
     readonly property string position: Config.bar.position
 
@@ -28,20 +26,8 @@ Item {
 
     readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
     readonly property int clampedThickness: Math.max(Config.border.minThickness, isHorizontal ? implicitHeight : implicitWidth)
-    readonly property int clampedWidth: isHorizontal ? root.width : clampedThickness
-    readonly property int clampedHeight: isHorizontal ? clampedThickness : root.height
 
-    function closeTray(): void {
-        (content.item as Bar)?.closeTray();
-    }
-
-    function checkPopout(pos: real): void {
-        (content.item as Bar)?.checkPopout(pos);
-    }
-
-    function handleWheel(pos: real, angleDelta: point): void {
-        (content.item as Bar)?.handleWheel(pos, angleDelta);
-    }
+    Config.screen: screen.name
 
     clip: true
     visible: isHorizontal ? height > Config.border.thickness : width > Config.border.thickness
@@ -81,6 +67,18 @@ Item {
             }
         }
     ]
+
+    function closeTray(): void {
+        (content.item as Bar)?.closeTray();
+    }
+
+    function checkPopout(pos: real): void {
+        (content.item as Bar)?.checkPopout(pos);
+    }
+
+    function handleWheel(pos: real, angleDelta: point): void {
+        (content.item as Bar)?.handleWheel(pos, angleDelta);
+    }
 
     Component {
         id: horizontalBar

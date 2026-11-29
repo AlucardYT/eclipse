@@ -17,8 +17,9 @@ Item {
         implicitWidth: implicitHeight
         implicitHeight: icon.implicitHeight + Tokens.padding.small
         radius: Tokens.rounding.full
-        onClicked: root.screenState.session = !root.screenState.session
         pressAndHoldInterval: 600
+
+        onClicked: root.screenState.session = !root.screenState.session
         onPressAndHold: {
             const cmd = "qs -c eclipse kill; sleep .2; eclipse shell -d; hyprctl reload";
             Hypr.dispatch(Hypr.usingLua ? `hl.dsp.exec_cmd(${JSON.stringify(cmd)})` : `exec ${cmd}`);

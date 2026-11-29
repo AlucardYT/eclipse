@@ -14,7 +14,6 @@ Item {
     id: root
 
     required property ShellScreen screen
-    Config.screen: screen.name
     required property ScreenState screenState
     required property BarPopouts.Wrapper popouts
     required property bool fullscreen
@@ -36,6 +35,70 @@ Item {
         const c = lo > hi ? (freeStart + freeEnd) / 2 : Math.max(lo, Math.min(hi, mid));
         return Math.round(c - mid);
     }
+
+    Config.screen: screen.name
+    states: [
+        State {
+            name: "horizontal"
+            when: root.isHorizontal
+
+            AnchorChanges {
+                target: startSection
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            AnchorChanges {
+                target: centerSection
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            AnchorChanges {
+                target: endSection
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            PropertyChanges {
+                target: startSection
+                anchors.leftMargin: root.vPadding
+                anchors.topMargin: 0
+            }
+            PropertyChanges {
+                target: endSection
+                anchors.rightMargin: root.vPadding
+                anchors.bottomMargin: 0
+            }
+        },
+        State {
+            name: "vertical"
+            when: !root.isHorizontal
+
+            AnchorChanges {
+                target: startSection
+                anchors.top: parent.top
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
+            AnchorChanges {
+                target: centerSection
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            AnchorChanges {
+                target: endSection
+                anchors.bottom: parent.bottom
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
+            PropertyChanges {
+                target: startSection
+                anchors.topMargin: root.vPadding
+                anchors.leftMargin: 0
+            }
+            PropertyChanges {
+                target: endSection
+                anchors.bottomMargin: root.vPadding
+                anchors.rightMargin: 0
+            }
+        }
+    ]
 
     function entryAt(pos: real): EntryWrapper {
         const x = isHorizontal ? pos : width / 2;
@@ -137,7 +200,7 @@ Item {
             }
         } else if (id === "dock") {
             if (popouts.hasCurrent && (popouts.currentName === "dockcontext" || popouts.currentName === "activewindow")) return;
-            
+
             const item = ch.item;
             if (item && typeof item.handleHover === "function") {
                 const relPos = pos - top;
@@ -224,69 +287,6 @@ Item {
         values: root.Config.bar.entries.end.values
     }
 
-    states: [
-        State {
-            name: "horizontal"
-            when: root.isHorizontal
-
-            AnchorChanges {
-                target: startSection
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-            }
-            AnchorChanges {
-                target: centerSection
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.verticalCenter: parent.verticalCenter
-            }
-            AnchorChanges {
-                target: endSection
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-            }
-            PropertyChanges {
-                target: startSection
-                anchors.leftMargin: root.vPadding
-                anchors.topMargin: 0
-            }
-            PropertyChanges {
-                target: endSection
-                anchors.rightMargin: root.vPadding
-                anchors.bottomMargin: 0
-            }
-        },
-        State {
-            name: "vertical"
-            when: !root.isHorizontal
-
-            AnchorChanges {
-                target: startSection
-                anchors.top: parent.top
-                anchors.horizontalCenter: parent.horizontalCenter
-            }
-            AnchorChanges {
-                target: centerSection
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.verticalCenter: parent.verticalCenter
-            }
-            AnchorChanges {
-                target: endSection
-                anchors.bottom: parent.bottom
-                anchors.horizontalCenter: parent.horizontalCenter
-            }
-            PropertyChanges {
-                target: startSection
-                anchors.topMargin: root.vPadding
-                anchors.leftMargin: 0
-            }
-            PropertyChanges {
-                target: endSection
-                anchors.bottomMargin: root.vPadding
-                anchors.rightMargin: 0
-            }
-        }
-    ]
-
     component EntrySection: GridLayout {
         id: section
 
@@ -294,16 +294,16 @@ Item {
 
         readonly property int count: repeater.count
 
-        function itemAt(index: int): Item {
-            return repeater.itemAt(index);
-        }
-
         columns: root.isHorizontal ? -1 : 1
         rows: root.isHorizontal ? 1 : -1
         flow: root.isHorizontal ? GridLayout.LeftToRight : GridLayout.TopToBottom
 
         columnSpacing: root.spacing
         rowSpacing: root.spacing
+
+        function itemAt(index: int): Item {
+            return repeater.itemAt(index);
+        }
 
         Repeater {
             id: repeater

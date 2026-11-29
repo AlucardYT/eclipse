@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
@@ -361,6 +360,8 @@ ColumnLayout {
     }
 
     Connections {
+        target: Nmcli
+
         function onActiveChanged(): void {
             if (Nmcli.active && root.connectingToSsid === Nmcli.active.ssid) {
                 root.connectingToSsid = "";
@@ -378,19 +379,17 @@ ColumnLayout {
             if (!Nmcli.scanning)
                 scanIcon.rotation = 0;
         }
-
-        target: Nmcli
     }
 
     Connections {
+        target: root.popouts
+
         function onCurrentNameChanged(): void {
             if (root.popouts.currentName !== "wirelesspassword" && root.showPasswordDialog) {
                 root.showPasswordDialog = false;
                 root.passwordNetwork = null;
             }
         }
-
-        target: root.popouts
     }
 
     component Toggle: RowLayout {

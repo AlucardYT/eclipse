@@ -39,11 +39,6 @@ StyledRect {
     property int cWs
     property int lastWs
 
-    onCurrentWsIdxChanged: {
-        lastWs = cWs;
-        cWs = currentWsIdx;
-    }
-
     clip: true
     anchors.horizontalCenter: isHorizontal ? undefined : parent.horizontalCenter
     anchors.verticalCenter: isHorizontal ? parent.verticalCenter : undefined
@@ -54,6 +49,11 @@ StyledRect {
     implicitHeight: isHorizontal ? Tokens.sizes.bar.innerWidth - Tokens.padding.small : size
     radius: Tokens.rounding.full
     color: Colours.palette.m3primary
+
+    onCurrentWsIdxChanged: {
+        lastWs = cWs;
+        cWs = currentWsIdx;
+    }
 
     Colouriser {
         source: root.mask

@@ -56,13 +56,6 @@ Item {
             readonly property Workspace end: root.workspaces.count > 0 ? root.workspaces.itemAt(getWsIdx(modelData.end)) ?? null : null // qmllint disable incompatible-type
             readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
 
-            function getWsIdx(ws: int): int {
-                let i = ws - 1;
-                while (i < 0)
-                    i += Config.bar.workspaces.shown;
-                return i % Config.bar.workspaces.shown;
-            }
-
             anchors.horizontalCenter: isHorizontal ? undefined : root.horizontalCenter
             anchors.verticalCenter: isHorizontal ? root.verticalCenter : undefined
 
@@ -75,7 +68,15 @@ Item {
             radius: Tokens.rounding.full
 
             scale: 0
+
             Component.onCompleted: scale = 1
+
+            function getWsIdx(ws: int): int {
+                let i = ws - 1;
+                while (i < 0)
+                    i += Config.bar.workspaces.shown;
+                return i % Config.bar.workspaces.shown;
+            }
 
             Behavior on scale {
                 Anim {

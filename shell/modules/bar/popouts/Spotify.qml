@@ -4,17 +4,13 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
-import Eclipse
 import Eclipse.Components
 import Eclipse.Config
-import Eclipse.Services
 import qs.components
 import qs.components.controls
 import qs.components.effects
-import qs.components.widgets
 import qs.components.images
 import qs.services
-import qs.utils
 
 ColumnLayout {
     id: root
@@ -40,6 +36,9 @@ ColumnLayout {
 
     readonly property bool isHorizontalVolume: Config.bar.spotify.horizontalVolume
 
+    width: root.isHorizontalVolume ? 235 : 275
+    spacing: Tokens.spacing.small
+
     function setSpotifyVolume(v: real): void {
         const clamped = Math.max(0, Math.min(1, v));
         if (Players.supportsAppVolume(root.player) && root.player && typeof root.player.volume !== "undefined") {
@@ -63,9 +62,6 @@ ColumnLayout {
             return `${hours}:${mins.toString().padStart(2, "0")}:${secs}`;
         return `${mins}:${secs}`;
     }
-
-    width: root.isHorizontalVolume ? 235 : 275
-    spacing: Tokens.spacing.small
 
     Timer {
         running: root.visible && (root.player?.isPlaying ?? false)
@@ -128,8 +124,6 @@ ColumnLayout {
         }
 
         Item {
-            id: volumeColumn
-
             visible: !root.isHorizontalVolume
             Layout.fillWidth: true
             Layout.preferredHeight: coverContainer.Layout.preferredHeight
@@ -138,15 +132,15 @@ ColumnLayout {
             Item {
                 id: verticalSlider
 
-                width: 24
-                height: parent.height
-                anchors.centerIn: parent
-
                 readonly property color fgColour: Colours.palette.m3primary
                 readonly property color bgColour: Colours.palette.m3secondaryContainer
                 readonly property real pos: Math.max(0, Math.min(1, root.currentVolume))
 
                 readonly property real filledHeight: Math.max(0, (height - handle.implicitHeight - handle.anchors.bottomMargin) * pos)
+
+                width: 24
+                height: parent.height
+                anchors.centerIn: parent
 
                 StyledRect {
                     id: remaining
@@ -319,8 +313,9 @@ ColumnLayout {
                 checked: root.player?.shuffle ?? false
                 font: Tokens.font.icon.builders.medium.weight(Font.Medium).build()
                 disabled: !root.player?.shuffleSupported
-                onClicked: if (root.player) root.player.shuffle = !root.player.shuffle
                 implicitWidth: Math.round(implicitHeight * 0.9)
+
+                onClicked: if (root.player) root.player.shuffle = !root.player.shuffle
             }
 
             IconButton {
@@ -368,6 +363,8 @@ ColumnLayout {
                 checked: root.player?.loopState === MprisLoopState.Track || root.player?.loopState === MprisLoopState.Playlist
                 font: Tokens.font.icon.builders.medium.weight(Font.Medium).build()
                 disabled: !root.player?.loopSupported
+                implicitWidth: Math.round(implicitHeight * 0.9)
+
                 onClicked: {
                     if (!root.player) return;
                     const state = root.player.loopState;
@@ -378,7 +375,6 @@ ColumnLayout {
                     else
                         root.player.loopState = MprisLoopState.None;
                 }
-                implicitWidth: Math.round(implicitHeight * 0.9)
             }
         }
 

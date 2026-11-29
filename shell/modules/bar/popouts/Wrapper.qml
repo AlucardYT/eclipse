@@ -6,7 +6,6 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import Eclipse.Config
 import qs.components
-import qs.services
 import qs.modules.nexus
 import qs.modules.windowinfo
 
@@ -41,6 +40,28 @@ Item {
     property int animLength: dummy.Tokens.anim.durations.expressiveDefaultSpatial
     property var animCurve: dummy.Tokens.anim.expressiveDefaultSpatial
 
+    implicitWidth: nonAnimWidth
+    implicitHeight: nonAnimHeight
+
+    focus: hasCurrent
+
+    Keys.onEscapePressed: {
+        if (currentName === "wirelesspassword" && content.item) {
+            const passwordPopout = (content.item as Content)?.children.find(c => c.name === "wirelesspassword");
+            if (passwordPopout && passwordPopout.item) {
+                passwordPopout.item.closeDialog();
+                return;
+            }
+        }
+        close();
+    }
+
+    Keys.onPressed: event => {
+        if (currentName === "wirelesspassword") {
+            event.accepted = false;
+        }
+    }
+
     function setAnims(detach: bool): void {
         const type = `expressive${detach ? "Slow" : "Default"}Spatial`;
         animLength = dummy.Tokens.anim.durations[type];
@@ -64,31 +85,10 @@ Item {
         detachedMode = "";
     }
 
-    implicitWidth: nonAnimWidth
-    implicitHeight: nonAnimHeight
-
-    focus: hasCurrent
-    Keys.onEscapePressed: {
-        if (currentName === "wirelesspassword" && content.item) {
-            const passwordPopout = (content.item as Content)?.children.find(c => c.name === "wirelesspassword");
-            if (passwordPopout && passwordPopout.item) {
-                passwordPopout.item.closeDialog();
-                return;
-            }
-        }
-        close();
-    }
-
-    Keys.onPressed: event => {
-        if (currentName === "wirelesspassword") {
-            event.accepted = false;
-        }
-    }
-
     PopoutState {
-        Config.screen: root.screen.name
         id: popoutState
 
+        Config.screen: root.screen.name
         sidebarOpen: root.screenState.sidebar
         isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
 

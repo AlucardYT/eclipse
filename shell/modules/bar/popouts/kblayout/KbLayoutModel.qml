@@ -4,7 +4,6 @@ import QtQuick
 import Quickshell.Io
 import Eclipse
 import Eclipse.Config
-import Eclipse.I18n
 import qs.i18n
 
 Item {
@@ -15,6 +14,8 @@ Item {
     property int activeIndex: -1
     property var _xkbMap: ({})
     property bool _notifiedLimit: false
+
+    visible: false
 
     function start() {
         xkbXmlBase.running = true;
@@ -120,8 +121,6 @@ Item {
             return Tr.trCtx("%1 - %2", "keyboard layout code and name").arg(code.toUpperCase()).arg(_xkbMap[code]);
         return Tr.trCtx("%1 - %2", "keyboard layout code and name").arg(code.toUpperCase()).arg(code);
     }
-
-    visible: false
 
     ListModel {
         id: visibleModel

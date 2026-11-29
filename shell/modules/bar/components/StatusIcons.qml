@@ -35,6 +35,13 @@ StyledRect {
         return -1;
     }
 
+    color: Colours.tPalette.m3surfaceContainer
+    radius: Tokens.rounding.full
+
+    clip: true
+    implicitWidth: isHorizontal ? (iconColumn.implicitWidth + Tokens.padding.medium * 2) : Tokens.sizes.bar.innerWidth
+    implicitHeight: isHorizontal ? Tokens.sizes.bar.innerWidth : (iconColumn.implicitHeight + Tokens.padding.medium * 2)
+
     function collapsed(entry: var): bool {
         if (entry.id === "lockStatus")
             return !Hypr.capsLock && !Hypr.numLock;
@@ -42,13 +49,6 @@ StyledRect {
             return !Bluetooth.defaultAdapter; // qmllint disable unresolved-type
         return false;
     }
-
-    color: Colours.tPalette.m3surfaceContainer
-    radius: Tokens.rounding.full
-
-    clip: true
-    implicitWidth: isHorizontal ? (iconColumn.implicitWidth + Tokens.padding.medium * 2) : Tokens.sizes.bar.innerWidth
-    implicitHeight: isHorizontal ? Tokens.sizes.bar.innerWidth : (iconColumn.implicitHeight + Tokens.padding.medium * 2)
 
     GridLayout {
         id: iconColumn

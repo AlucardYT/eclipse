@@ -104,8 +104,6 @@ Item {
         orientation: isHorizontal ? ListView.Horizontal : ListView.Vertical
 
         currentIndex: model.values.findIndex(w => w.name === root.activeSpecial)
-        onCurrentIndexChanged: currentIndex = Qt.binding(() => model.values.findIndex(w => w.name === root.activeSpecial))
-
         model: ScriptModel {
             values: Hypr.workspaces.values.filter(w => w.name.startsWith("special:") && (!GlobalConfig.bar.workspaces.perMonitorWorkspaces || w.monitor === root.monitor))
         }
@@ -180,6 +178,8 @@ Item {
                 properties: "x,y"
             }
         }
+
+        onCurrentIndexChanged: currentIndex = Qt.binding(() => model.values.findIndex(w => w.name === root.activeSpecial))
     }
 
     Loader {
@@ -309,6 +309,8 @@ Item {
         }
 
         Connections {
+            target: ws.modelData
+
             function onIdChanged(): void {
                 if (ws.modelData)
                     ws.wsId = ws.modelData.id;
@@ -325,17 +327,15 @@ Item {
                     ws.wsId = ws.modelData.id;
                 }
             }
-
-            target: ws.modelData
         }
 
         Connections {
+            target: root.Config.bar.workspaces
+
             function onShowWindowsOnSpecialWorkspacesChanged(): void {
                 if (ws.modelData)
                     ws.hasWindows = root.Config.bar.workspaces.showWindowsOnSpecialWorkspaces && ws.modelData.lastIpcObject.windows > 0;
             }
-
-            target: root.Config.bar.workspaces
         }
 
         Loader {

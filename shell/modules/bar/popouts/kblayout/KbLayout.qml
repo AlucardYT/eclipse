@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.services
 import ".."
@@ -17,14 +16,14 @@ ColumnLayout {
 
     property bool _isSidebarOpen: popouts.sidebarOpen && popouts.isHorizontal && popouts.currentSection === "end"
 
-    function refresh() {
-        kb.refresh();
-    }
-
     spacing: Tokens.spacing.medium
     implicitWidth: Math.max(Tokens.sizes.bar.kbLayoutWidth, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
 
     Component.onCompleted: kb.start()
+
+    function refresh() {
+        kb.refresh();
+    }
 
     KbLayoutModel {
         id: kb
@@ -105,17 +104,17 @@ ColumnLayout {
                     StateLayer {
                         id: layer
 
-                        onClicked: {
-                            if (!kbDelegate.isDisabled)
-                                kb.switchTo(kbDelegate.layoutIndex);
-                        }
-
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         implicitHeight: parent.height
                         radius: Tokens.rounding.full
                         enabled: !kbDelegate.isDisabled
+
+                        onClicked: {
+                            if (!kbDelegate.isDisabled)
+                                kb.switchTo(kbDelegate.layoutIndex);
+                        }
                     }
 
                     StyledText {
@@ -163,13 +162,13 @@ ColumnLayout {
                 }
 
                 Connections {
+                    target: kb
+
                     function onActiveLabelChanged() {
                         if (!activeRow.visible)
                             return;
                         popIn.restart();
                     }
-
-                    target: kb
                 }
 
                 SequentialAnimation {
