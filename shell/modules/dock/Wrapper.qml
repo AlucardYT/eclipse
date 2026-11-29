@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Eclipse.Config
 import qs.components
 import qs.services
 
@@ -22,6 +21,13 @@ Item {
 
     property bool loadedOnce: false
 
+    visible: offsetScale < 1
+    anchors.bottomMargin: (-implicitHeight - 5) * offsetScale
+    implicitHeight: content.implicitHeight
+    implicitWidth: content.implicitWidth || 300
+    width: implicitWidth
+    opacity: 1 - offsetScale
+
     onShouldBeActiveChanged: {
         if (shouldBeActive)
             loadedOnce = true;
@@ -30,13 +36,6 @@ Item {
         else
             implicitHeight = implicitHeight;
     }
-
-    visible: offsetScale < 1
-    anchors.bottomMargin: (-implicitHeight - 5) * offsetScale
-    implicitHeight: content.implicitHeight
-    implicitWidth: content.implicitWidth || 300
-    width: implicitWidth
-    opacity: 1 - offsetScale
 
     Behavior on offsetScale {
         Anim {}

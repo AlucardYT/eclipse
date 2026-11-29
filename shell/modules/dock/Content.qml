@@ -3,11 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Widgets
-import Quickshell.Hyprland
-import Eclipse
 import Eclipse.Config
 import qs.components
-import qs.components.controls
 import qs.modules.launcher.services
 import qs.services
 import QtQml.Models
@@ -34,27 +31,11 @@ Item {
     readonly property int iconSize: itemSize * 0.7
     readonly property real itemSpacing: Math.max(Tokens.spacing.small, Tokens.spacing.medium * shrinkFactor)
 
-    Behavior on itemSize {
-        Anim {}
-    }
-
     property bool editMode: false
     readonly property bool contextMenuOpen: contextMenu.expanded
     readonly property real contextMenuHeight: contextMenu.expanded ? contextMenu.menuHeight + padding * 2 : 0
 
     property var updateMenuContext: null
-
-    onToplevelsByEntryIdChanged: {
-        if (updateMenuContext) updateMenuContext();
-    }
-
-    onRunningOnlyAppsChanged: {
-        if (updateMenuContext) updateMenuContext();
-    }
-
-    onContextMenuOpenChanged: {
-        if (!contextMenuOpen) updateMenuContext = null;
-    }
 
     readonly property var toplevelsByEntryId: {
         const toplevels = Hypr.toplevels.values;
@@ -95,6 +76,29 @@ Item {
 
     readonly property bool hasContent: DockSettings.pinnedApps.length > 0 || runningOnlyApps.length > 0
 
+    implicitWidth: row.implicitWidth + padding * 2
+    implicitHeight: row.implicitHeight + padding * 2
+
+    onToplevelsByEntryIdChanged: {
+        if (updateMenuContext) updateMenuContext();
+    }
+
+    onRunningOnlyAppsChanged: {
+        if (updateMenuContext) updateMenuContext();
+    }
+
+    onContextMenuOpenChanged: {
+        if (!contextMenuOpen) updateMenuContext = null;
+    }
+
+    onEditModeChanged: {
+        if (!editMode) {
+            const arr = currentOrder();
+            if (arr.length === DockSettings.pinnedApps.length && arr.join() !== DockSettings.pinnedApps.join())
+                DockSettings.pinnedApps = arr;
+        }
+    }
+
     function currentOrder(): var {
         const arr = [];
         if (typeof visualModel !== "undefined" && visualModel.items) {
@@ -107,17 +111,6 @@ Item {
     function removePinned(appId: string): void {
         DockSettings.pinnedApps = currentOrder().filter(id => id !== appId);
     }
-
-    onEditModeChanged: {
-        if (!editMode) {
-            const arr = currentOrder();
-            if (arr.length === DockSettings.pinnedApps.length && arr.join() !== DockSettings.pinnedApps.join())
-                DockSettings.pinnedApps = arr;
-        }
-    }
-
-    implicitWidth: row.implicitWidth + padding * 2
-    implicitHeight: row.implicitHeight + padding * 2
 
     function getAppEntry(id: string): var {
         if (!id) return null;
@@ -327,6 +320,10 @@ Item {
         openContextMenuAt(sourceItem, mouseX, mouseY, items);
     }
 
+    Behavior on itemSize {
+        Anim {}
+    }
+
     Connections {
         target: root.screenState
         function onDockChanged() {
@@ -340,17 +337,19 @@ Item {
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton
-        onPressAndHold: root.editMode = true
         z: -1
+
+        onPressAndHold: root.editMode = true
     }
 
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.RightButton
+        z: -1
+
         onClicked: (mouse) => {
             root.openEmptySpaceMenu(root, mouse.x, mouse.y);
         }
-        z: -1
     }
 
     Row {
@@ -377,8 +376,6 @@ Item {
 
                 delegate: DropArea {
                     id: delegateRoot
-                    width: root.itemSize
-                    height: root.itemSize
 
                     required property string modelData
                     required property int index
@@ -386,6 +383,9 @@ Item {
                     readonly property var entry: root.getAppEntry(modelData)
                     readonly property var instances: root.toplevelsByEntryId[modelData] ?? []
                     readonly property int instanceCount: instances.length
+
+                    width: root.itemSize
+                    height: root.itemSize
 
                     keys: ["dockItem"]
 
@@ -401,6 +401,9 @@ Item {
 
                     Item {
                         id: contentItem
+
+                        property int visualIndex: delegateRoot.DelegateModel.itemsIndex
+
                         width: root.itemSize
                         height: root.itemSize
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -411,16 +414,6 @@ Item {
                         Drag.keys: ["dockItem"]
                         Drag.hotSpot.x: width / 2
                         Drag.hotSpot.y: height / 2
-                        property int visualIndex: delegateRoot.DelegateModel.itemsIndex
-
-                        DragHandler {
-                            id: dragHandler
-                            enabled: root.editMode
-                            target: contentItem
-                            xAxis.enabled: true
-                            yAxis.enabled: false
-                        }
-
                         states: [
                             State {
                                 when: dragHandler.active
@@ -440,6 +433,14 @@ Item {
                                 }
                             }
                         ]
+
+                        DragHandler {
+                            id: dragHandler
+                            enabled: root.editMode
+                            target: contentItem
+                            xAxis.enabled: true
+                            yAxis.enabled: false
+                        }
 
                         Surface {
                             anchors.fill: parent

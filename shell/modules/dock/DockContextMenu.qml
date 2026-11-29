@@ -18,17 +18,6 @@ MouseArea {
     property var menuItems: []
     readonly property real menuHeight: menu.implicitHeight
 
-    function open(x: real, y: real, items: var): void {
-        menuX = x;
-        menuY = y;
-        menuItems = items;
-        expanded = true;
-    }
-
-    function close(): void {
-        expanded = false;
-    }
-
     parent: {
         const win = QsWindow.window;
         const contentWin = win as ContentWindow;
@@ -39,10 +28,21 @@ MouseArea {
     enabled: expanded
     hoverEnabled: expanded
     cursorShape: expanded ? Qt.ArrowCursor : undefined
-    onClicked: expanded = false
-
     opacity: expanded ? 1 : 0
     layer.enabled: opacity < 1
+
+    onClicked: expanded = false
+
+    function open(x: real, y: real, items: var): void {
+        menuX = x;
+        menuY = y;
+        menuItems = items;
+        expanded = true;
+    }
+
+    function close(): void {
+        expanded = false;
+    }
 
     Behavior on opacity {
         Anim {
