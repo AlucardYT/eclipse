@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Eclipse.Config
 import qs.components
 import qs.services
 import qs.modules.gamepanel
@@ -20,6 +19,15 @@ Item {
     readonly property bool shouldBeActive: showing && Hypr.focusedMonitor?.name === screen.name && !screenState.dashboard
     property real offsetScale: shouldBeActive ? 0 : 1
 
+    property int combo: 0
+    property string alertTitle
+
+    visible: offsetScale < 1
+    anchors.topMargin: (-implicitHeight - 5) * offsetScale
+    implicitWidth: content.implicitWidth
+    implicitHeight: content.implicitHeight
+    opacity: 1 - offsetScale
+
     function pop(): void {
         const p = Players.active;
         if (!armed || !GamePanelConfig.button("musicaTopo") || !p?.trackTitle)
@@ -30,9 +38,6 @@ Item {
         hideTimer.restart();
     }
 
-    property int combo: 0
-    property string alertTitle
-
     function aviso(titulo: string, texto: string, icone: string): void {
         combo = showing && track.aviso && alertTitle === titulo ? combo + 1 : 1;
         alertTitle = titulo;
@@ -41,12 +46,6 @@ Item {
         showing = true;
         hideTimer.restart();
     }
-
-    visible: offsetScale < 1
-    anchors.topMargin: (-implicitHeight - 5) * offsetScale
-    implicitWidth: content.implicitWidth
-    implicitHeight: content.implicitHeight
-    opacity: 1 - offsetScale
 
     Behavior on offsetScale {
         Anim {
