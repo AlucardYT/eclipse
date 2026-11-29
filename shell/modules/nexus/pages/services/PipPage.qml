@@ -2,14 +2,11 @@ import QtQuick
 import QtQuick.Layouts
 import qs.components.controls
 import qs.modules.nexus.common
-import qs.services
 import Eclipse.Config
 import qs.i18n
 
 PageBase {
     id: root
-
-    title: Tr.tr("Picture in Picture")
 
     readonly property list<MenuItem> positionItems: [
         MenuItem { text: Tr.tr("Top Left") },
@@ -22,6 +19,8 @@ PageBase {
         MenuItem { text: Tr.tr("Bottom Center") },
         MenuItem { text: Tr.tr("Bottom Right") }
     ]
+
+    title: Tr.tr("Picture in Picture")
 
     function getPositionIndex(): int {
         const p = GlobalConfig.services.pipPosition.toLowerCase();

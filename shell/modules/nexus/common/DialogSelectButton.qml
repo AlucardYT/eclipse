@@ -17,21 +17,6 @@ DialogRowButton {
     property var selectedItem
     property string filter
 
-    function keyFor(item: var): string {
-        return item.id;
-    }
-
-    function labelFor(item: var): string {
-        return item.label;
-    }
-
-    onOpenChanged: {
-        if (open) {
-            selectedItem = null;
-            filter = "";
-        }
-    }
-
     acceptAllowed: !!selectedItem
     separateContent: true
     horizontalContentMargin: -Tokens.padding.small
@@ -122,5 +107,20 @@ DialogRowButton {
                 }
             }
         }
+    }
+
+    onOpenChanged: {
+        if (open) {
+            selectedItem = null;
+            filter = "";
+        }
+    }
+
+    function keyFor(item: var): string {
+        return item.id;
+    }
+
+    function labelFor(item: var): string {
+        return item.label;
     }
 }

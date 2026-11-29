@@ -5,7 +5,6 @@ import QtQuick.Layouts
 import Quickshell.Bluetooth
 import Eclipse.Components
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
@@ -30,13 +29,13 @@ PageBase {
         return device.bonded ? Tr.trCtx("Paired", "bluetooth device state") : Tr.trCtx("Not paired", "bluetooth device state");
     }
 
+    title: device?.name ?? Tr.trCtx("Device", "unnamed bluetooth device")
+    isSubPage: true
+
     onDeviceChanged: {
         if (!device)
             nState.closeSubPage();
     }
-
-    title: device?.name ?? Tr.trCtx("Device", "unnamed bluetooth device")
-    isSubPage: true
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter

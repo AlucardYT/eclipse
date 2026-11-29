@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Eclipse.Config
-import Eclipse.I18n
 import Eclipse.Services
 import qs.components.controls
 import qs.services
@@ -206,7 +205,6 @@ PageBase {
             subtext: Tr.tr("Auto-start and discoverability settings")
             onClicked: root.nState.openSubPage(6)
         }
-
 
         SelectRow {
             Layout.fillWidth: true

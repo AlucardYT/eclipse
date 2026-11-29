@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import Eclipse.Components
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
@@ -29,6 +28,15 @@ PageBase {
     property string origDns: ""
 
     readonly property bool hasChanges: root.ipLoaded && (root.ipMethod !== root.origMethod || (root.ipMethod === "manual" && (addressField.text.trim() !== root.origAddress || gatewayField.text.trim() !== root.origGateway)) || ((root.ipMethod === "manual" || root.ipMethod === "auto-dns") && dnsField.text.trim() !== root.origDns))
+
+    title: root.device?.connection || root.ifaceName || Tr.tr("Ethernet")
+    isSubPage: true
+
+    Component.onCompleted: {
+        Nmcli.getEthernetDeviceDetails(root.ifaceName, () => {});
+        Nmcli.getEthernetSpeed(root.ifaceName);
+        loadIpConfig();
+    }
 
     function loadIpConfig(): void {
         if (!root.connectionName)
@@ -88,15 +96,6 @@ PageBase {
                 root.origDns = dnsField.text.trim();
             }
         });
-    }
-
-    title: root.device?.connection || root.ifaceName || Tr.tr("Ethernet")
-    isSubPage: true
-
-    Component.onCompleted: {
-        Nmcli.getEthernetDeviceDetails(root.ifaceName, () => {});
-        Nmcli.getEthernetSpeed(root.ifaceName);
-        loadIpConfig();
     }
 
     ColumnLayout {

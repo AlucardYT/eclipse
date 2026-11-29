@@ -14,17 +14,6 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("GitHub")
-    isSubPage: true
-
-    function saveToken(token) {
-        if (!token) {
-            Quickshell.execDetached(["secret-tool", "clear", "service", "eclipse-shell", "account", "github"]);
-        } else {
-            Quickshell.execDetached(["bash", "-c", "secret-tool store --label=\"Eclipse GitHub Token\" service eclipse-shell account github <<< \"$1\"", "--", token]);
-        }
-    }
-
     property Process readTokenProc: Process {
         id: readTokenProc
         command: ["secret-tool", "lookup", "service", "eclipse-shell", "account", "github"]
@@ -35,7 +24,18 @@ PageBase {
         }
     }
 
+    title: Tr.tr("GitHub")
+    isSubPage: true
+
     Component.onCompleted: readTokenProc.running = true
+
+    function saveToken(token) {
+        if (!token) {
+            Quickshell.execDetached(["secret-tool", "clear", "service", "eclipse-shell", "account", "github"]);
+        } else {
+            Quickshell.execDetached(["bash", "-c", "secret-tool store --label=\"Eclipse GitHub Token\" service eclipse-shell account github <<< \"$1\"", "--", token]);
+        }
+    }
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -117,7 +117,7 @@ PageBase {
                     Layout.preferredHeight: 32
                     radius: Tokens.rounding.small
                     color: Colours.layer(Colours.palette.m3surfaceVariant, 2)
-                    
+
                     StyledTextField {
                         id: tokenInput
                         anchors.fill: parent

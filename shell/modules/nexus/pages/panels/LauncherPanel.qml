@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
@@ -73,8 +72,6 @@ PageBase {
         }
 
         TextFieldRow {
-            id: prefixRow
-
             last: true
             label: Tr.tr("Action prefix")
             subtext: Tr.tr("Prefix used to run actions in the launcher")

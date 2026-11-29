@@ -14,173 +14,21 @@ import qs.i18n
 
 PageBase {
     id: root
-    
+
+    readonly property HyprVarsFile hyprVars: HyprVarsFile {}
+
     title: Tr.tr("Variables")
     isSubPage: true
-    
-    property var vars: ({})
-    
-    Component.onCompleted: {
-        loadVars();
-    }
-    
-    property var defaults: ({})
-    
-    readonly property string configPath: Quickshell.env("HOME") + "/.config/eclipse/hypr-vars.lua"
-    readonly property string defaultsPath: Quickshell.env("HOME") + "/.config/hypr/variables.lua"
-
-    function parseVarLine(line) {
-        const m = line.match(/^\s*([a-zA-Z0-9_]+)\s*=\s*(.*)$/);
-        if (!m || m[1] === "return" || m[1] === "local") return null;
-        const rest = m[2];
-        let quote = "", i = 0;
-        for (; i < rest.length; i++) {
-            const ch = rest[i];
-            if (quote) {
-                if (ch === "\\") i++;
-                else if (ch === quote) quote = "";
-            } else if (ch === '"' || ch === "'") {
-                quote = ch;
-            } else if (ch === "-" && rest[i + 1] === "-") {
-                break;
-            }
-        }
-        const raw = rest.substring(0, i).trim().replace(/,$/, "").trim();
-        if (raw === "") return null;
-        const comment = rest.substring(i).replace(/^--\s*/, "").replace(/,\s*$/, "").trim();
-        return { key: m[1], raw: raw, comment: comment };
-    }
-
-    function decodeRaw(raw) {
-        if (raw === "true") return true;
-        if (raw === "false") return false;
-        const sm = raw.match(/^"((?:[^"\\]|\\.)*)"$/);
-        if (sm) return sm[1].replace(/\\(.)/g, "$1");
-        if (raw !== "" && !isNaN(Number(raw))) return Number(raw);
-        return raw;
-    }
-
-    function luaString(s) {
-        return '"' + String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
-    }
-
-    function readVarFile(path) {
-        const content = CUtils.fileExists(path) ? CUtils.readFile(path) : "";
-        const lines = (content || "").split("\n");
-        let raws = {}, comments = {};
-        for (let i = 0; i < lines.length; i++) {
-            const p = parseVarLine(lines[i]);
-            if (!p) continue;
-            raws[p.key] = p.raw;
-            if (p.comment) comments[p.key] = p.comment;
-        }
-        return { lines: lines, raws: raws, comments: comments };
-    }
-
-    function saveVar(key, val) {
-        if (typeof val === "boolean") val = val ? "true" : "false";
-        else if (typeof val === "string" && !val.startsWith("rgba")) val = luaString(val);
-        else val = String(val);
-        const f = readVarFile(configPath);
-        f.raws[key] = val;
-        writeVarFile(f);
-    }
-
-    function deleteVar(key) {
-        if (!CUtils.fileExists(configPath)) return;
-        const f = readVarFile(configPath);
-        if (f.raws[key] === undefined) return;
-        delete f.raws[key];
-        delete f.comments[key];
-        writeVarFile(f);
-    }
-
-    function writeVarFile(f) {
-        const currentVars = f.raws;
-        let needsScheme = false;
-        for (let k in currentVars) {
-            if (String(currentVars[k]).includes("scheme.")) needsScheme = true;
-        }
-
-        let newContent = needsScheme ? 'local scheme = require("scheme.current")\n\nreturn {\n' : 'return {\n';
-        const preamble = f.lines.filter(l => /^\s*require\(/.test(l)).join("\n");
-        if (preamble) newContent = preamble + "\n\n" + newContent;
-        let written = {};
-        const line = k => "    " + k.padEnd(26) + " = " + currentVars[k] + "," + (f.comments[k] ? " -- " + f.comments[k] : "") + "\n";
-
-        let schema = [
-            { cat: "Apps", keys: ["terminal", "browser", "editor", "fileExplorer", "audioSettings"] },
-            { cat: "Touchpad", keys: ["touchpadDisableTyping", "touchScrollFactor", "gestureFingers", "workspaceSwipeFingers", "gestureFingersMore"] },
-            { cat: "Blur", keys: ["blurEnabled", "blurSpecialWs", "blurPopups", "blurInputMethods", "blurSize", "blurPasses", "blurXray"] },
-            { cat: "Shadow", keys: ["shadowEnabled", "shadowRange", "shadowRenderPower", "shadowColour"] },
-            { cat: "Gaps", keys: ["workspaceGaps", "windowGapsIn", "windowGapsOut", "singleWindowGapsOut"] },
-            { cat: "Window styling", keys: ["windowOpacity", "windowRounding", "windowBorderSize", "activeWindowBorderColour", "inactiveWindowBorderColour"] },
-            { cat: "Misc", keys: ["volumeStep", "cursorTheme", "cursorSize", "sleepGestureCmd"] },
-
-            { cat: "Workspaces", keys: ["kbMoveWinToWs", "kbMoveWinToWsGroup", "kbGoToWs", "kbGoToWsGroup", "kbNextWs", "kbPrevWs"] },
-            { cat: "Window Group", keys: ["kbWindowGroupCycleNext", "kbWindowGroupCyclePrev", "kbUngroup", "kbToggleGroup"] },
-            { cat: "Window Action", keys: ["kbMoveWindow", "kbResizeWindow", "kbWindowPip", "kbPinWindow", "kbWindowFullscreen", "kbWindowBorderedFullscreen", "kbToggleWindowFloating", "kbCloseWindow"] },
-            { cat: "Special workspaces toggles", keys: ["kbSpecialWs", "kbSystemMonitorWs", "kbMusicWs", "kbCommunicationWs", "kbTodoWs"] },
-            { cat: "Apps (Keybinds)", keys: ["kbTerminal", "kbBrowser", "kbEditor", "kbFileExplorer"] },
-            { cat: "Misc (Keybinds)", keys: ["kbSession", "kbShowSidebar", "kbClearNotifs", "kbShowPanels", "kbLock", "kbRestoreLock"] }
-        ];
-
-        for (let c = 0; c < schema.length; c++) {
-            let cat = schema[c];
-            let catHasVars = false;
-            for (let k = 0; k < cat.keys.length; k++) {
-                let kName = cat.keys[k];
-                if (currentVars[kName] !== undefined) {
-                    if (!catHasVars) {
-                        newContent += "    -- " + cat.cat + "\n";
-                        catHasVars = true;
-                    }
-                    newContent += line(kName);
-                    written[kName] = true;
-                }
-            }
-            if (catHasVars) newContent += "\n";
-        }
-
-        let customHasVars = false;
-        for (let kName in currentVars) {
-            if (!written[kName]) {
-                if (!customHasVars) {
-                    newContent += "    -- Custom\n";
-                    customHasVars = true;
-                }
-                newContent += line(kName);
-            }
-        }
-
-        newContent = newContent.replace(/\s+$/, "") + "\n}\n";
-
-        if (!CUtils.writeFile(configPath, newContent))
-            console.warn("Não consegui gravar", configPath);
-        loadVars();
-    }
-
-    function loadVars() {
-        let dVars = {};
-        const d = readVarFile(defaultsPath);
-        for (let k in d.raws) dVars[k] = decodeRaw(d.raws[k]);
-        root.defaults = dVars;
-
-        let newVars = {};
-        const f = readVarFile(configPath);
-        for (let k in f.raws) newVars[k] = decodeRaw(f.raws[k]);
-        root.vars = newVars;
-    }
 
     component StringRow : ConnectedRect {
         id: sroot
         property string label
         property string subtext
         property string varKey
-        
+
         Layout.fillWidth: true
         implicitHeight: contentRow.implicitHeight + Tokens.padding.medium * 2
-        
+
         RowLayout {
             id: contentRow
             anchors.left: parent.left
@@ -189,34 +37,34 @@ PageBase {
             anchors.leftMargin: Tokens.padding.largeIncreased
             anchors.rightMargin: Tokens.padding.medium
             spacing: Tokens.spacing.medium
-            
+
             Column {
                 Layout.fillWidth: true
                 spacing: 0
-                
+
                 RowLayout {
                     width: parent.width
                     spacing: Tokens.spacing.small
-                    
+
                     StyledText {
                         text: sroot.label
                         font: Tokens.font.body.small
                         elide: Text.ElideRight
                     }
-                    
+
                     IconButton {
                         icon: "delete"
                         type: IconButton.Text
                         font: Tokens.font.icon.small
-                        visible: root.vars[sroot.varKey] !== undefined
-                        onClicked: root.deleteVar(sroot.varKey)
+                        visible: root.hyprVars.vars[sroot.varKey] !== undefined
+                        onClicked: root.hyprVars.remove(sroot.varKey)
                     }
 
                     Item {
                         Layout.fillWidth: true
                     }
                 }
-                
+
                 StyledText {
                     text: sroot.subtext
                     visible: text !== ""
@@ -225,48 +73,47 @@ PageBase {
                     elide: Text.ElideRight
                 }
             }
-            
+
             StyledTextField {
                 Layout.preferredWidth: 350
                 Layout.alignment: Qt.AlignVCenter
-                text: root.vars[sroot.varKey] !== undefined ? String(root.vars[sroot.varKey]) : ""
-                placeholderText: root.defaults[sroot.varKey] !== undefined ? String(root.defaults[sroot.varKey]) : ""
+                text: root.hyprVars.vars[sroot.varKey] !== undefined ? String(root.hyprVars.vars[sroot.varKey]) : ""
+                placeholderText: root.hyprVars.defaults[sroot.varKey] !== undefined ? String(root.hyprVars.defaults[sroot.varKey]) : ""
                 onEditingFinished: {
-                    const cur = root.vars[sroot.varKey] !== undefined ? String(root.vars[sroot.varKey]) : "";
+                    const cur = root.hyprVars.vars[sroot.varKey] !== undefined ? String(root.hyprVars.vars[sroot.varKey]) : "";
                     if (text === cur) return;
-                    if (text === "") root.deleteVar(sroot.varKey);
-                    else root.saveVar(sroot.varKey, text);
+                    if (text === "") root.hyprVars.remove(sroot.varKey);
+                    else root.hyprVars.save(sroot.varKey, text);
                 }
             }
         }
     }
 
     component BoundedSliderRow : SliderRow {
-        id: bsroot
         property string varKey
         property real from: 0
         property real to: 1
         property real step: 0.1
-        
-        showDelete: root.vars[varKey] !== undefined
-        onDeleted: root.deleteVar(varKey)
-        
+
+        showDelete: root.hyprVars.vars[varKey] !== undefined
         value: {
-            let v = root.vars[varKey] !== undefined ? root.vars[varKey] : root.defaults[varKey];
+            let v = root.hyprVars.vars[varKey] !== undefined ? root.hyprVars.vars[varKey] : root.hyprVars.defaults[varKey];
             if (v === undefined) return 0;
             return (v - from) / (to - from);
         }
         valueLabel: {
-            let v = root.vars[varKey] !== undefined ? root.vars[varKey] : root.defaults[varKey];
+            let v = root.hyprVars.vars[varKey] !== undefined ? root.hyprVars.vars[varKey] : root.hyprVars.defaults[varKey];
             return v !== undefined ? Number(v).toFixed(step < 1 ? 2 : 0) : "";
         }
-        
+
+        onDeleted: root.hyprVars.remove(varKey)
+
         onMoved: v => {
             let mapped = from + v * (to - from);
             mapped = Math.round(mapped / step) * step;
             if (step >= 1) mapped = Math.round(mapped);
             mapped = Number(mapped.toFixed(step < 1 ? 2 : 0));
-            root.saveVar(varKey, mapped);
+            root.hyprVars.save(varKey, mapped);
         }
     }
 
@@ -275,10 +122,10 @@ PageBase {
         property string label
         property string subtext
         property string varKey
-        
+
         Layout.fillWidth: true
         implicitHeight: ncontentRow.implicitHeight + Tokens.padding.medium * 2
-        
+
         RowLayout {
             id: ncontentRow
             anchors.left: parent.left
@@ -287,34 +134,34 @@ PageBase {
             anchors.leftMargin: Tokens.padding.largeIncreased
             anchors.rightMargin: Tokens.padding.medium
             spacing: Tokens.spacing.medium
-            
+
             Column {
                 Layout.fillWidth: true
                 spacing: 0
-                
+
                 RowLayout {
                     width: parent.width
                     spacing: Tokens.spacing.small
-                    
+
                     StyledText {
                         text: nroot.label
                         font: Tokens.font.body.small
                         elide: Text.ElideRight
                     }
-                    
+
                     IconButton {
                         icon: "delete"
                         type: IconButton.Text
                         font: Tokens.font.icon.small
-                        visible: root.vars[nroot.varKey] !== undefined
-                        onClicked: root.deleteVar(nroot.varKey)
+                        visible: root.hyprVars.vars[nroot.varKey] !== undefined
+                        onClicked: root.hyprVars.remove(nroot.varKey)
                     }
 
                     Item {
                         Layout.fillWidth: true
                     }
                 }
-                
+
                 StyledText {
                     text: nroot.subtext
                     visible: text !== ""
@@ -323,38 +170,39 @@ PageBase {
                     elide: Text.ElideRight
                 }
             }
-            
+
             StyledTextField {
                 Layout.preferredWidth: 350
                 Layout.alignment: Qt.AlignVCenter
-                text: root.vars[nroot.varKey] !== undefined ? String(root.vars[nroot.varKey]) : ""
-                placeholderText: root.defaults[nroot.varKey] !== undefined ? String(root.defaults[nroot.varKey]) : ""
+                text: root.hyprVars.vars[nroot.varKey] !== undefined ? String(root.hyprVars.vars[nroot.varKey]) : ""
+                placeholderText: root.hyprVars.defaults[nroot.varKey] !== undefined ? String(root.hyprVars.defaults[nroot.varKey]) : ""
                 onEditingFinished: {
-                    const cur = root.vars[nroot.varKey] !== undefined ? String(root.vars[nroot.varKey]) : "";
+                    const cur = root.hyprVars.vars[nroot.varKey] !== undefined ? String(root.hyprVars.vars[nroot.varKey]) : "";
                     if (text === cur) return;
-                    if (text === "") root.deleteVar(nroot.varKey);
-                    else if (!isNaN(parseFloat(text))) root.saveVar(nroot.varKey, parseFloat(text));
+                    if (text === "") root.hyprVars.remove(nroot.varKey);
+                    else if (!isNaN(parseFloat(text))) root.hyprVars.save(nroot.varKey, parseFloat(text));
                 }
             }
         }
     }
-    
+
     component IntRow : StepperRow {
         property string varKey
-        showDelete: root.vars[varKey] !== undefined
-        onDeleted: root.deleteVar(varKey)
-        value: root.vars[varKey] !== undefined ? Number(root.vars[varKey]) : (root.defaults[varKey] !== undefined ? Number(root.defaults[varKey]) : 0)
-        onMoved: v => root.saveVar(varKey, Math.round(v))
+
+        showDelete: root.hyprVars.vars[varKey] !== undefined
+        value: root.hyprVars.vars[varKey] !== undefined ? Number(root.hyprVars.vars[varKey]) : (root.hyprVars.defaults[varKey] !== undefined ? Number(root.hyprVars.defaults[varKey]) : 0)
+
+        onDeleted: root.hyprVars.remove(varKey)
+        onMoved: v => root.hyprVars.save(varKey, Math.round(v))
     }
-    
+
     component AppRow: PopupRow {
         id: aroot
 
         property string varKey
-        showDelete: root.vars[varKey] !== undefined
-        onDeleted: root.deleteVar(varKey)
         readonly property int popupHeight: root.flickable.height - y + root.flickable.contentY - Tokens.padding.large - Tokens.padding.extraExtraLarge
 
+        showDelete: root.hyprVars.vars[varKey] !== undefined
         keepPopupAsChild: {
             if (!aroot.popup.open && aroot.popup.animDriver === 0)
                 return true;
@@ -369,7 +217,9 @@ PageBase {
         }
         popup.topMovement: Math.max(Tokens.sizes.nexus.minPopupHeight - popupHeight, Tokens.padding.large)
 
-        status: root.vars[aroot.varKey] !== undefined ? String(root.vars[aroot.varKey]) : (root.defaults[aroot.varKey] !== undefined ? String(root.defaults[aroot.varKey]) : "")
+        status: root.hyprVars.vars[aroot.varKey] !== undefined ? String(root.hyprVars.vars[aroot.varKey]) : (root.hyprVars.defaults[aroot.varKey] !== undefined ? String(root.hyprVars.defaults[aroot.varKey]) : "")
+
+        onDeleted: root.hyprVars.remove(varKey)
 
         Loader {
             anchors.centerIn: parent
@@ -401,7 +251,7 @@ PageBase {
 
                     onClicked: {
                         aroot.popup.open = false;
-                        root.saveVar(aroot.varKey, modelData.command);
+                        root.hyprVars.save(aroot.varKey, modelData.command);
                     }
 
                     RowLayout {
@@ -451,45 +301,47 @@ PageBase {
         }
     }
 
-
     component BoolRow : ToggleRow {
         property string varKey
-        showDelete: root.vars[varKey] !== undefined
-        onDeleted: root.deleteVar(varKey)
-        checked: root.vars[varKey] === true
-        onToggled: root.saveVar(varKey, checked)
+
+        showDelete: root.hyprVars.vars[varKey] !== undefined
+        checked: root.hyprVars.vars[varKey] === true
+
+        onDeleted: root.hyprVars.remove(varKey)
+        onToggled: root.hyprVars.save(varKey, checked)
     }
+
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
-        
+
         SectionHeader {
             first: true
             text: Tr.tr("Apps")
         }
-        
+
         AppRow { first: true; icon: "terminal"; label: Tr.tr("Terminal"); varKey: "terminal" }
         AppRow { icon: "public"; label: Tr.tr("Browser"); varKey: "browser" }
         AppRow { icon: "code"; label: Tr.tr("Editor"); varKey: "editor" }
         AppRow { icon: "folder"; label: Tr.tr("File manager"); varKey: "fileExplorer" }
         AppRow { last: true; icon: "volume_up"; label: Tr.tr("Audio settings"); varKey: "audioSettings" }
-        
+
         SectionHeader {
             text: Tr.tr("Touchpad")
         }
-        
+
         BoolRow { first: true; text: Tr.tr("Disable while typing"); varKey: "touchpadDisableTyping" }
         FloatRow { label: Tr.tr("Scroll factor"); varKey: "touchScrollFactor" }
         IntRow { label: Tr.tr("Gesture fingers"); varKey: "gestureFingers"; from: 1; to: 10 }
         IntRow { label: Tr.tr("Fingers to switch workspace"); varKey: "workspaceSwipeFingers"; from: 1; to: 10 }
         IntRow { last: true; label: Tr.tr("Gesture fingers (extra)"); varKey: "gestureFingersMore"; from: 1; to: 10 }
-        
+
         SectionHeader {
             text: Tr.tr("Blur")
         }
-        
+
         BoolRow { first: true; text: Tr.tr("Blur enabled"); varKey: "blurEnabled" }
         BoolRow { text: Tr.tr("Blur special workspace"); varKey: "blurSpecialWs" }
         BoolRow { text: Tr.tr("Blur popups"); varKey: "blurPopups" }
@@ -497,44 +349,44 @@ PageBase {
         IntRow { label: Tr.tr("Blur size"); varKey: "blurSize"; from: 1; to: 100 }
         IntRow { label: Tr.tr("Blur passes"); varKey: "blurPasses"; from: 1; to: 10 }
         BoolRow { last: true; text: Tr.tr("Xray blur"); varKey: "blurXray" }
-        
+
         SectionHeader {
             text: Tr.tr("Shadow")
         }
-        
+
         BoolRow { first: true; text: Tr.tr("Shadow enabled"); varKey: "shadowEnabled" }
         IntRow { label: Tr.tr("Shadow range"); varKey: "shadowRange"; from: 1; to: 100 }
         BoundedSliderRow { label: Tr.tr("Shadow strength"); varKey: "shadowRenderPower"; from: 1; to: 4; step: 1 }
         StringRow { last: true; label: Tr.tr("Shadow color"); varKey: "shadowColour" }
-        
+
         SectionHeader {
             text: Tr.tr("Gaps")
         }
-        
+
         IntRow { first: true; label: Tr.tr("Workspace gaps"); varKey: "workspaceGaps"; from: 0; to: 100 }
         IntRow { label: Tr.tr("Window inner gaps"); varKey: "windowGapsIn"; from: 0; to: 100 }
         IntRow { label: Tr.tr("Window outer gaps"); varKey: "windowGapsOut"; from: 0; to: 100 }
         IntRow { last: true; label: Tr.tr("Outer gaps with a single window"); varKey: "singleWindowGapsOut"; from: 0; to: 100 }
-        
+
         SectionHeader {
             text: Tr.tr("Window styling")
         }
-        
+
         BoundedSliderRow { first: true; label: Tr.tr("Window opacity"); varKey: "windowOpacity"; from: 0; to: 1; step: 0.01 }
         IntRow { label: Tr.tr("Window rounding"); varKey: "windowRounding"; from: 0; to: 100 }
         IntRow { label: Tr.tr("Window border size"); varKey: "windowBorderSize"; from: 0; to: 20 }
         StringRow { label: Tr.tr("Active window border color"); varKey: "activeWindowBorderColour" }
         StringRow { last: true; label: Tr.tr("Inactive window border color"); varKey: "inactiveWindowBorderColour" }
-        
+
         SectionHeader {
             text: Tr.tr("Misc")
         }
-        
+
         IntRow { first: true; label: Tr.tr("Volume step"); varKey: "volumeStep"; from: 1; to: 100 }
         StringRow { label: Tr.tr("Cursor theme"); varKey: "cursorTheme" }
         IntRow { label: Tr.tr("Cursor size"); varKey: "cursorSize"; from: 8; to: 128 }
         StringRow { last: true; label: Tr.tr("Sleep gesture command"); varKey: "sleepGestureCmd" }
-        
+
         Item { Layout.preferredHeight: Tokens.padding.large; Layout.fillWidth: true }
     }
 }

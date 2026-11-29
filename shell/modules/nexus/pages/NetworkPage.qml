@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
@@ -38,12 +37,12 @@ PageBase {
         }
 
         Connections {
+            target: Nmcli
+
             function onWifiEnabledChanged(): void {
                 if (Nmcli.wifiEnabled)
                     wifiScanDelay.start();
             }
-
-            target: Nmcli
         }
 
         Loader {

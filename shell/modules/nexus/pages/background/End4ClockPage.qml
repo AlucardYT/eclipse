@@ -13,10 +13,18 @@ import qs.i18n
 
 PageBase {
     id: root
-    title: Tr.tr("Desktop clock")
-    isSubPage: true
 
     property var clock: ({})
+
+    readonly property FileView configFile: FileView {
+        path: `${Quickshell.env("HOME")}/.config/illogical-impulse/config.json`
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: root.readConfig()
+    }
+
+    title: Tr.tr("Desktop clock")
+    isSubPage: true
 
     function readConfig() {
         try {
@@ -53,13 +61,6 @@ PageBase {
             node = node[key];
         }
         return node ?? fallback;
-    }
-
-    readonly property FileView configFile: FileView {
-        path: `${Quickshell.env("HOME")}/.config/illogical-impulse/config.json`
-        watchChanges: true
-        onFileChanged: reload()
-        onLoaded: root.readConfig()
     }
 
     component OptionRow: ConnectedRect {
@@ -275,6 +276,8 @@ PageBase {
                                 required property string modelData
                                 readonly property bool selected: iconRow.current === modelData
 
+                                readonly property bool isDistro: modelData.startsWith("distro:")
+
                                 implicitWidth: 36
                                 implicitHeight: 36
                                 radius: selected ? Tokens.rounding.small : 18
@@ -289,8 +292,6 @@ PageBase {
                                     color: iconCell.selected ? Colours.palette.m3onSecondary : Colours.palette.m3onSecondaryContainer
                                     onClicked: root.setOption(["quote", "icon"], iconCell.modelData)
                                 }
-
-                                readonly property bool isDistro: modelData.startsWith("distro:")
 
                                 MaterialIcon {
                                     anchors.centerIn: parent
@@ -399,13 +400,6 @@ PageBase {
         readonly property string current: root.opt(path, "auto")
         property string lastTone: current === "dark" ? "dark" : "light"
         property string lastCustom: customModes.includes(current) ? current : customModes[0]
-        onCurrentChanged: {
-            if (current === "light" || current === "dark")
-                lastTone = current;
-            else if (customModes.includes(current))
-                lastCustom = current;
-        }
-
         readonly property var chips: [
             {
                 selected: current === "auto",
@@ -429,6 +423,13 @@ PageBase {
 
         Layout.fillWidth: true
         implicitHeight: modeColumn.implicitHeight + Tokens.padding.medium * 2
+
+        onCurrentChanged: {
+            if (current === "light" || current === "dark")
+                lastTone = current;
+            else if (customModes.includes(current))
+                lastCustom = current;
+        }
 
         ColumnLayout {
             id: modeColumn
@@ -519,8 +520,12 @@ PageBase {
         readonly property list<string> dynamicLabels: [Tr.tr("Primary"), Tr.tr("Secondary"), Tr.tr("Tertiary"), Tr.tr("Container"), Tr.tr("Text")]
         readonly property string currentRole: current.split("@")[0]
         property string tone: current.includes("@dark") ? "dark" : "light"
-        onCurrentChanged: if (current.includes("@")) tone = current.split("@")[1]
         readonly property list<string> presets: ["#ffffff", "#1a1a1a", "#ff4d4d", "#ff6fb5", "#a970ff", "#4d7cff", "#3dd6e0", "#4ddb7a", "#ffd84d", "#ff9a3d"]
+
+        Layout.fillWidth: true
+        implicitHeight: colorColumn.implicitHeight + Tokens.padding.medium * 2
+
+        onCurrentChanged: if (current.includes("@")) tone = current.split("@")[1]
 
         function dynamicColour(value: string): color {
             let c;
@@ -535,9 +540,6 @@ PageBase {
             const l = Math.max(0.05, Math.min(0.95, (tone === "light" ? 0.75 : 0.32) + (c.hslLightness - 0.5) * 0.2));
             return Qt.hsla(c.hslHue, c.hslSaturation, l, 1);
         }
-
-        Layout.fillWidth: true
-        implicitHeight: colorColumn.implicitHeight + Tokens.padding.medium * 2
 
         ColumnLayout {
             id: colorColumn
@@ -787,7 +789,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-
         SectionHeader {
             first: true
             text: Tr.tr("General")
@@ -908,11 +909,12 @@ PageBase {
                     propertyName: "opacity"
                     value: root.targetConfig.background.desktopClock.background.opacity
                     valueLabel: Math.round(value * 100) + "%"
+                    enabled: root.targetConfig.background.desktopClock.background.enabled
+
                     onMoved: v => {
                         root.targetConfig.background.desktopClock.background.opacity = v;
                         root.targetConfig.save();
                     }
-                    enabled: root.targetConfig.background.desktopClock.background.enabled
                 }
 
                 ToggleRow {
@@ -934,11 +936,12 @@ PageBase {
                     propertyName: "opacity"
                     value: root.targetConfig.background.desktopClock.shadow.opacity
                     valueLabel: Math.round(value * 100) + "%"
+                    enabled: root.targetConfig.background.desktopClock.shadow.enabled
+
                     onMoved: v => {
                         root.targetConfig.background.desktopClock.shadow.opacity = v;
                         root.targetConfig.save();
                     }
-                    enabled: root.targetConfig.background.desktopClock.shadow.enabled
                 }
 
                 SliderRow {
@@ -949,11 +952,12 @@ PageBase {
                     propertyName: "blur"
                     value: root.targetConfig.background.desktopClock.shadow.blur / 2.0
                     valueLabel: (value * 2.0).toFixed(1)
+                    enabled: root.targetConfig.background.desktopClock.shadow.enabled
+
                     onMoved: v => {
                         root.targetConfig.background.desktopClock.shadow.blur = v * 2.0;
                         root.targetConfig.save();
                     }
-                    enabled: root.targetConfig.background.desktopClock.shadow.enabled
                 }
             }
         }

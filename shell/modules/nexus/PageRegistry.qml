@@ -1,7 +1,6 @@
 pragma Singleton
 
 import QtQuick
-import Eclipse.I18n
 import qs.i18n
 
 QtObject {

@@ -13,8 +13,6 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Plugins")
-
     readonly property string home: Quickshell.env("HOME")
 
     readonly property list<string> fetchModes: ["planet", "plain", "off"]
@@ -32,11 +30,6 @@ PageBase {
         onFileChanged: reload()
         onLoaded: root.fetchMode = text().trim() || "planet"
         onLoadFailed: root.fetchMode = "planet"
-    }
-
-    function setFetchMode(mode: string): void {
-        root.fetchMode = mode;
-        Quickshell.execDetached(["sh", "-c", 'printf "%s\\n" "$1" > "$HOME/.config/fastfetch/greeting-mode"', "sh", mode]);
     }
 
     readonly property list<string> rgbModes: ["dynamic", "rainbow", "custom", "dual", "pattern", "swirl", "breathe", "wave"]
@@ -102,12 +95,6 @@ PageBase {
         return rgbDualPresets.length;
     }
 
-    function setDualColor(index: int, hex: string): void {
-        const c = [root.rgbDualColors[0], root.rgbDualColors[1]];
-        c[index] = hex;
-        root.rgbDualColors = c;
-    }
-
     readonly property FileView rgbConfig: FileView {
         path: `${root.home}/.config/eclipse-rgb/config.json`
         watchChanges: true
@@ -131,6 +118,19 @@ PageBase {
                 root.rgbDualSwap = c.dualSwap ?? false;
             } catch (e) {}
         }
+    }
+
+    title: Tr.tr("Plugins")
+
+    function setFetchMode(mode: string): void {
+        root.fetchMode = mode;
+        Quickshell.execDetached(["sh", "-c", 'printf "%s\\n" "$1" > "$HOME/.config/fastfetch/greeting-mode"', "sh", mode]);
+    }
+
+    function setDualColor(index: int, hex: string): void {
+        const c = [root.rgbDualColors[0], root.rgbDualColors[1]];
+        c[index] = hex;
+        root.rgbDualColors = c;
     }
 
     function saveRgb(): void {

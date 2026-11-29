@@ -69,12 +69,12 @@ PageBase {
         }
     ]
 
+    title: Tr.tr("Home")
+
     function editor(secao: string): void {
         Editor.abrir(secao, "");
         Qt.callLater(() => WindowFactory.close());
     }
-
-    title: Tr.tr("Home")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter

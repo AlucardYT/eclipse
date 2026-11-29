@@ -11,15 +11,15 @@ import qs.i18n
 PageBase {
     id: root
 
+    title: Tr.tr("Keybind cheatsheet")
+    isSubPage: true
+
     function setHidden(name: string, hidden: bool): void {
         const list = (ShellExtras.cheatsheetHidden ?? []).filter(n => n !== name);
         if (hidden)
             list.push(name);
         ShellExtras.cheatsheetHidden = list;
     }
-
-    title: Tr.tr("Keybind cheatsheet")
-    isSubPage: true
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter

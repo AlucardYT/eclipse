@@ -7,7 +7,6 @@ import Quickshell.Hyprland
 import Quickshell.Widgets
 import Eclipse.Config
 import qs.components
-import qs.components.controls
 import qs.services
 import qs.utils
 import qs.modules.nexus.common
@@ -16,14 +15,14 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Workspaces")
-
     readonly property var monitors: Hypr.monitors.values.slice().sort((a, b) => a.x - b.x || a.y - b.y)
 
     property int dragId: 0
     property string dragLabel
     property point dragPos
     property int renaming: 0
+
+    title: Tr.tr("Workspaces")
 
     function wsOf(mon: string): var {
         return Hypr.workspaces.values.filter(w => w.id > 0 && w.monitor?.name === mon).sort((a, b) => a.id - b.id);
@@ -212,8 +211,6 @@ PageBase {
             }
 
             TextFieldRow {
-                id: renameRow
-
                 readonly property var ws: Hypr.workspaces.values.find(w => w.id === root.renaming) ?? null
 
                 visible: root.renaming > 0

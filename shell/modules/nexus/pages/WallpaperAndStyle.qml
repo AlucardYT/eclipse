@@ -5,7 +5,6 @@ import QtQuick.Layouts
 import Eclipse
 import Eclipse.Components
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.components.images
@@ -32,12 +31,12 @@ PageBase {
         "cuda": 4, "vulkan": 5, "drm": 6
     })
 
+    title: Tr.tr("Wallpaper & style")
+
     function hwDecoderToIndex(val: string): int {
         const v = (val ?? "none").toLowerCase();
         return v in hwDecoderIndexMap ? hwDecoderIndexMap[v] : 1;
     }
-
-    title: Tr.tr("Wallpaper & style")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -176,15 +175,9 @@ PageBase {
                 type: IconTextButton.Filled
                 horizontalPadding: Tokens.padding.large
                 verticalPadding: Tokens.padding.medium
-                
+
                 visible: Config.background.wallpaperEnabled && Config.background.wallpaperRecolor
                 opacity: visible ? 1 : 0
-
-                Behavior on opacity {
-                    Anim {
-                        type: Anim.DefaultEffects
-                    }
-                }
 
                 onClicked: {
                     const bgWin = ShellState.componentsFor(root.nState.screen).background;
@@ -193,6 +186,12 @@ PageBase {
                         CUtils.saveItem(bgWin.wallpaperLoader.item.current, "file://" + path, function() {
                             Notifs.sendToast(Tr.tr("Wallpaper saved"), Tr.tr("Saved to %1").arg("~/Downloads/recolored_wallpaper.png"), "image", null, null);
                         });
+                    }
+                }
+
+                Behavior on opacity {
+                    Anim {
+                        type: Anim.DefaultEffects
                     }
                 }
             }
@@ -246,8 +245,9 @@ PageBase {
             text: Tr.tr("Recolor wallpaper")
             subtext: Tr.tr("Tint the wallpaper to match static color schemes")
             checked: Config.background.wallpaperRecolor
-            onToggled: GlobalConfig.background.wallpaperRecolor = checked
             enabled: Config.background.wallpaperEnabled
+
+            onToggled: GlobalConfig.background.wallpaperRecolor = checked
         }
 
         SliderRow {
@@ -339,8 +339,9 @@ PageBase {
             label: Tr.tr("Base transparency level")
             value: Colours.transparency.base
             valueLabel: Math.round(value * 100) + "%"
-            onMoved: v => GlobalConfig.appearance.transparency.base = v
             enabled: Colours.transparency.enabled
+
+            onMoved: v => GlobalConfig.appearance.transparency.base = v
         }
 
         SliderRow {
@@ -349,10 +350,10 @@ PageBase {
             label: Tr.tr("Layer transparency level")
             value: Colours.transparency.layers
             valueLabel: Math.round(value * 100) + "%"
-            onMoved: v => GlobalConfig.appearance.transparency.layers = v
             enabled: Colours.transparency.enabled
-        }
 
+            onMoved: v => GlobalConfig.appearance.transparency.layers = v
+        }
 
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing

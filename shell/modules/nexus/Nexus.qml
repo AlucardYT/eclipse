@@ -16,7 +16,6 @@ Item {
 
         onClose: root.close()
     }
-    Config.screen: nState.targetScreen
     property color blobColour: Colours.tPalette.m3surfaceContainerLow
     property bool compact: false
     readonly property int fullWidth: Math.round(implicitHeight * Tokens.sizes.nexus.ratio)
@@ -24,6 +23,7 @@ Item {
 
     signal close
 
+    Config.screen: nState.targetScreen
     implicitWidth: compact ? fullWidth - navWidth - Tokens.padding.large : fullWidth
     implicitHeight: Math.round(nState.screen.height * Tokens.sizes.nexus.heightMult)
 
@@ -78,14 +78,14 @@ Item {
         label.fill: 0
         inactiveOnColour: hovered ? nState.isWindow ? Colours.palette.m3error : Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
         stateLayer.opacity: 0
+        label.scale: pressed ? 0.8 : 1
+        label.renderType: Text.QtRendering
+
         onClicked: {
             if (!nState.isWindow)
                 WindowFactory.create();
             root.close();
         }
-
-        label.scale: pressed ? 0.8 : 1
-        label.renderType: Text.QtRendering
 
         Behavior on label.scale {
             Anim {}

@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import Eclipse.Blobs
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.components.effects
@@ -31,6 +30,10 @@ Item {
     signal accepted
     signal cancelled
 
+    Layout.fillWidth: true
+    implicitHeight: openButton.implicitHeight
+    z: open || dialogTransition.running ? 2 : 0
+
     function reparentWrapper(): void {
         const newParent = open ? rootParent : root;
         const pos = dialogWrapper.mapToItem(newParent, 0, 0);
@@ -38,10 +41,6 @@ Item {
         dialogWrapper.x = pos.x;
         dialogWrapper.y = pos.y;
     }
-
-    Layout.fillWidth: true
-    implicitHeight: openButton.implicitHeight
-    z: open || dialogTransition.running ? 2 : 0
 
     BlobGroup {
         id: blobGroup

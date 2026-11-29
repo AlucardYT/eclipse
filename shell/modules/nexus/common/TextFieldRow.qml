@@ -27,17 +27,17 @@ ConnectedRect {
     signal valueEdited(value: string)
     signal editingFinished(value: string)
 
-    function clear(): void {
-        input.clear();
-    }
+    Layout.fillWidth: true
+    implicitHeight: rowLayout.implicitHeight + Tokens.padding.medium + Math.max(0, Tokens.padding.large - input.verticalPadding) * 2
 
     Component.onDestruction: {
         if (value !== input.text)
             editingFinished(input.text);
     }
 
-    Layout.fillWidth: true
-    implicitHeight: rowLayout.implicitHeight + Tokens.padding.medium + Math.max(0, Tokens.padding.large - input.verticalPadding) * 2
+    function clear(): void {
+        input.clear();
+    }
 
     RowLayout {
         id: rowLayout

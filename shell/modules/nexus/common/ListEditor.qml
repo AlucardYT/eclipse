@@ -20,18 +20,6 @@ ListView {
     signal itemRemoved(index: int)
     signal itemToggled(index: int, checked: bool)
 
-    function labelFor(item: var): string {
-        return item.label;
-    }
-
-    function toggledFor(item: var): bool {
-        return false;
-    }
-
-    function dampOvershoot(overshoot: real, maxOvershoot: real): real {
-        return overshoot / (1 + overshoot / maxOvershoot);
-    }
-
     Layout.fillWidth: true
     implicitHeight: contentHeight
 
@@ -87,6 +75,18 @@ ListView {
         }
     }
 
+    function labelFor(item: var): string {
+        return item.label;
+    }
+
+    function toggledFor(item: var): bool {
+        return false;
+    }
+
+    function dampOvershoot(overshoot: real, maxOvershoot: real): real {
+        return overshoot / (1 + overshoot / maxOvershoot);
+    }
+
     Behavior on implicitHeight {
         Anim {}
     }
@@ -102,10 +102,6 @@ ListView {
 
         property real topRadius: root?.first && DelegateModel.itemsIndex === 0 ? Tokens.rounding.extraLarge : Tokens.rounding.extraSmall
         property real radiusLerpProg
-
-        function lerpRadius(a: real, b: real): real {
-            return a + (b - a) * radiusLerpProg;
-        }
 
         anchors.left: root?.contentItem.left
         anchors.right: root?.contentItem.right
@@ -135,6 +131,10 @@ ListView {
             PropertyAction {
                 properties: "color,inactiveOnColour"
             }
+        }
+
+        function lerpRadius(a: real, b: real): real {
+            return a + (b - a) * radiusLerpProg;
         }
 
         Behavior on topRadius {

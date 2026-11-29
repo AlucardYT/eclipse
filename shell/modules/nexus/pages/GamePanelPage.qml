@@ -14,15 +14,15 @@ import qs.i18n
 PageBase {
     id: root
 
+    property string daemonState: ""
+
     title: Tr.tr("Game panel")
 
-    property string daemonState: ""
+    Component.onCompleted: checkDaemon()
 
     function checkDaemon(): void {
         daemonProc.running = true;
     }
-
-    Component.onCompleted: checkDaemon()
 
     component Chips: ConnectedRect {
         id: chips
@@ -157,13 +157,15 @@ PageBase {
         }
 
         SliderRow {
+            property real live: -1
+
             first: true
             Layout.fillWidth: true
             icon: "contrast"
             label: Tr.tr("Dim the game")
-            property real live: -1
             value: live >= 0 ? live : GamePanelConfig.dim / 0.9
             valueLabel: Math.round((live >= 0 ? live * 0.9 : GamePanelConfig.dim) * 100) + "%"
+
             onMoved: v => live = v
             onReleased: {
                 GamePanelConfig.dim = Math.round(live * 0.9 * 100) / 100;
@@ -172,13 +174,15 @@ PageBase {
         }
 
         SliderRow {
+            property real live: -1
+
             last: true
             Layout.fillWidth: true
             icon: "gif_box"
             label: Tr.tr("GIF size")
-            property real live: -1
             value: live >= 0 ? live : (GamePanelConfig.gifScale - 0.1) / 2.9
             valueLabel: Math.round((live >= 0 ? 0.1 + live * 2.9 : GamePanelConfig.gifScale) * 100) + "%"
+
             onMoved: v => live = v
             onReleased: {
                 GamePanelConfig.gifScale = Math.round((0.1 + live * 2.9) * 100) / 100;
@@ -283,8 +287,6 @@ PageBase {
             model: Object.keys(GamePanel.windowDefs)
 
             delegate: ToggleRow {
-                id: winRow
-
                 required property string modelData
                 required property int index
 

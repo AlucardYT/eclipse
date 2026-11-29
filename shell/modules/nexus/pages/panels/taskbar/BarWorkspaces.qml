@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick.Layouts
 import Eclipse.Config
-import Eclipse.I18n
 import qs.modules.nexus.common
 import qs.i18n
 

@@ -1,17 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 import Eclipse.Config
-import qs.components
-import qs.components.containers
-import qs.components.controls
-import qs.components.images
-import qs.utils
-import qs.services
 import qs.modules.nexus.common
-import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Widgets
-import Eclipse
 import qs.i18n
 
 PageBase {

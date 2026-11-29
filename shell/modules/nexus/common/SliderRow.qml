@@ -12,11 +12,7 @@ ConnectedRect {
     id: root
 
     property bool showDelete: false
-    signal deleted()
-
     property bool showReset: false
-    signal reset()
-
     property var configNode
     property string propertyName: ""
 
@@ -24,6 +20,9 @@ ConnectedRect {
     property alias label: label.text
     property alias valueLabel: valueLabel.text
     property real value
+
+    signal deleted()
+    signal reset()
 
     signal moved(value: real)
     signal interaction(value: real)
@@ -109,6 +108,9 @@ ConnectedRect {
             }
 
             CustomMouseArea {
+                Layout.fillWidth: true
+                implicitHeight: Tokens.padding.medium * 2
+
                 function onWheel(event: WheelEvent): void {
                     const step = GlobalConfig.services.audioIncrement;
                     if (event.angleDelta.y > 0)
@@ -116,9 +118,6 @@ ConnectedRect {
                     else if (event.angleDelta.y < 0)
                         root.moved(Math.max(0, root.value - step));
                 }
-
-                Layout.fillWidth: true
-                implicitHeight: Tokens.padding.medium * 2
 
                 StyledSlider {
                     anchors.left: parent.left

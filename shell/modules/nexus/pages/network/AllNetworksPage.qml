@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
@@ -60,13 +59,13 @@ PageBase {
                 FilterButton {
                     id: savedFilter
 
-                    function internalFilter(ap: Nmcli.AccessPoint): bool {
-                        return Nmcli.hasSavedProfile(ap.ssid);
-                    }
-
                     text: Tr.trCtx("Saved", "network filter")
                     topLeftRadius: pressed ? pressedRadius : implicitHeight / 2
                     bottomLeftRadius: pressed ? pressedRadius : implicitHeight / 2
+
+                    function internalFilter(ap: Nmcli.AccessPoint): bool {
+                        return Nmcli.hasSavedProfile(ap.ssid);
+                    }
 
                     Behavior on topLeftRadius {
                         Anim {
@@ -84,33 +83,33 @@ PageBase {
                 FilterButton {
                     id: secureFilter
 
+                    text: Tr.trCtx("Secured", "network filter")
+
                     function internalFilter(ap: Nmcli.AccessPoint): bool {
                         return ap.security !== "none";
                     }
-
-                    text: Tr.trCtx("Secured", "network filter")
                 }
 
                 FilterButton {
                     id: highFreqFilter
 
+                    text: Tr.trCtx("5 GHz", "network filter")
+
                     function internalFilter(ap: Nmcli.AccessPoint): bool {
                         return ap.frequency >= 4900 && ap.frequency <= 5900;
                     }
-
-                    text: Tr.trCtx("5 GHz", "network filter")
                 }
 
                 FilterButton {
                     id: lowFreqFilter
 
-                    function internalFilter(ap: Nmcli.AccessPoint): bool {
-                        return ap.frequency >= 2400 && ap.frequency <= 2500;
-                    }
-
                     text: Tr.trCtx("2.4 GHz", "network filter")
                     topRightRadius: pressed ? pressedRadius : implicitHeight / 2
                     bottomRightRadius: pressed ? pressedRadius : implicitHeight / 2
+
+                    function internalFilter(ap: Nmcli.AccessPoint): bool {
+                        return ap.frequency >= 2400 && ap.frequency <= 2500;
+                    }
 
                     Behavior on topRightRadius {
                         Anim {
@@ -128,15 +127,13 @@ PageBase {
         }
 
         NetworkList {
-            id: networkList
+            nState: root.nState
+            enableFilter: true
+            last: true
 
             function networkFilter(ap: Nmcli.AccessPoint): bool {
                 return savedFilter.filter(ap) && secureFilter.filter(ap) && highFreqFilter.filter(ap) && lowFreqFilter.filter(ap);
             }
-
-            nState: root.nState
-            enableFilter: true
-            last: true
         }
     }
 
@@ -144,6 +141,16 @@ PageBase {
         id: filter
 
         property int filterState
+
+        defaultRadius: filterState > 0 ? implicitHeight / 2 : Tokens.rounding.small
+        pressedRadius: Tokens.rounding.extraSmall
+        spacing: Tokens.spacing.extraSmall
+
+        icon: ["check_indeterminate_small", "check", "close"][filterState]
+        inactiveColour: [Colours.palette.m3secondaryContainer, Colours.palette.m3secondary, Colours.palette.m3tertiary][filterState]
+        inactiveOnColour: [Colours.palette.m3onSecondaryContainer, Colours.palette.m3onSecondary, Colours.palette.m3onTertiary][filterState]
+
+        onClicked: filterState = (filterState + 1) % 3
 
         function filter(ap: Nmcli.AccessPoint): bool {
             if (filterState === 0)
@@ -156,15 +163,5 @@ PageBase {
         function internalFilter(ap: Nmcli.AccessPoint): bool {
             return true;
         }
-
-        onClicked: filterState = (filterState + 1) % 3
-
-        defaultRadius: filterState > 0 ? implicitHeight / 2 : Tokens.rounding.small
-        pressedRadius: Tokens.rounding.extraSmall
-        spacing: Tokens.spacing.extraSmall
-
-        icon: ["check_indeterminate_small", "check", "close"][filterState]
-        inactiveColour: [Colours.palette.m3secondaryContainer, Colours.palette.m3secondary, Colours.palette.m3tertiary][filterState]
-        inactiveOnColour: [Colours.palette.m3onSecondaryContainer, Colours.palette.m3onSecondary, Colours.palette.m3onTertiary][filterState]
     }
 }

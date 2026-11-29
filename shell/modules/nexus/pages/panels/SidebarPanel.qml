@@ -4,8 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Eclipse.Config
-import Eclipse.I18n
-import qs.components
 import qs.components.controls
 import qs.modules.nexus.common
 import qs.services
@@ -63,18 +61,20 @@ PageBase {
         }
 
         SelectRow {
+            readonly property list<MenuItem> items: [
+                MenuItem { text: Tr.tr("Wallpaper") },
+                MenuItem { text: Tr.tr("Custom") }
+            ]
+
             Layout.fillWidth: true
             first: true
             label: Tr.tr("Top banner")
             subtext: ShellExtras.sidebarBanner === "custom" && ShellExtras.sidebarBannerPath
                 ? Paths.shortenHome(ShellExtras.sidebarBannerPath)
                 : Tr.tr("Follows the current wallpaper (change it with the button on the banner corner)")
-            readonly property list<MenuItem> items: [
-                MenuItem { text: Tr.tr("Wallpaper") },
-                MenuItem { text: Tr.tr("Custom") }
-            ]
             menuItems: items
             active: ShellExtras.sidebarBanner === "custom" ? items[1] : items[0]
+
             onSelected: item => ShellExtras.sidebarBanner = items.indexOf(item) === 1 ? "custom" : "wallpaper"
         }
 
@@ -241,17 +241,19 @@ PageBase {
         }
 
         SelectRow {
+            readonly property list<MenuItem> items: [
+                MenuItem { text: Tr.tr("Subscription (Claude Code)") },
+                MenuItem { text: Tr.tr("API key") }
+            ]
+
             Layout.fillWidth: true
             label: Tr.tr("Connection")
             subtext: ClaudeConfig.useSubscription
                 ? Tr.tr("Uses Claude Code with your Pro/Max subscription. No key, no extra cost")
                 : Tr.tr("Uses the Anthropic API with a key (pay per token)")
-            readonly property list<MenuItem> items: [
-                MenuItem { text: Tr.tr("Subscription (Claude Code)") },
-                MenuItem { text: Tr.tr("API key") }
-            ]
             menuItems: items
             active: ClaudeConfig.useSubscription ? items[0] : items[1]
+
             onSelected: item => ClaudeConfig.set("authMode", items.indexOf(item) === 1 ? "api" : "subscription")
         }
 
@@ -278,12 +280,6 @@ PageBase {
         }
 
         SelectRow {
-            id: claudeEffort
-
-            Layout.fillWidth: true
-            last: true
-            label: Tr.tr("Effort")
-            subtext: Tr.tr("How much Claude thinks before answering (more = slower and costs more)")
             readonly property list<MenuItem> items: [
                 MenuItem { text: Tr.tr("Low") },
                 MenuItem { text: Tr.tr("Medium") },
@@ -291,8 +287,14 @@ PageBase {
                 MenuItem { text: Tr.tr("Very high") },
                 MenuItem { text: Tr.tr("Max") }
             ]
+
+            Layout.fillWidth: true
+            last: true
+            label: Tr.tr("Effort")
+            subtext: Tr.tr("How much Claude thinks before answering (more = slower and costs more)")
             menuItems: items
             active: items[ClaudeConfig.efforts.indexOf(ClaudeConfig.effort)] ?? items[1]
+
             onSelected: item => {
                 const idx = items.indexOf(item);
                 if (idx !== -1)

@@ -31,12 +31,17 @@ Singleton {
     property bool identifying: false
     property bool lockPage: false
 
-    readonly property alias monitorsSaved: adapter.monitors
     readonly property alias rules: adapter.workspaces
 
     readonly property var realMonitors: live.filter(m => !isVirtual(m.name))
     readonly property var virtualMonitors: live.filter(m => isVirtual(m.name) && !m.disabled)
     readonly property bool dirty: JSON.stringify(draft) !== JSON.stringify(baseline)
+
+    property var edid: ({})
+
+    property bool reloadAfterWrite: false
+
+    Component.onCompleted: refresh()
 
     function isVirtual(name: string): bool {
         return /^(HEADLESS|WAYLAND|X11)-/.test(name);
@@ -45,8 +50,6 @@ Singleton {
     function monitor(name: string): var {
         return live.find(m => m.name === name) ?? null;
     }
-
-    property var edid: ({})
 
     function parseEdid(txt: string): var {
         const info = { bits: 8, hdr10: false, nits: 0, bt2020: false, vrrMin: 0, vrrMax: 0, freesync: false, vrr: false };
@@ -439,8 +442,6 @@ Singleton {
         reloadAfterWrite = true;
     }
 
-    property bool reloadAfterWrite: false
-
     function afterRulesReload(): void {
         for (const r of adapter.workspaces) {
             if (!r.monitor || !monitor(r.monitor) || monitor(r.monitor).disabled)
@@ -452,8 +453,6 @@ Singleton {
                 renameWorkspace(String(r.workspace), r.name);
         }
     }
-
-    Component.onCompleted: refresh()
 
     Connections {
         target: Hyprland
@@ -547,7 +546,7 @@ Singleton {
         command: ["sh", "-c", "printf '%s' \"$1\" > \"$2.tmp\" && luac -p \"$2.tmp\" && mv \"$2.tmp\" \"$2\"", "sh", content, root.luaPath]
         onExited: code => {
             if (code !== 0)
-                console.warn("telas: hypr-telas.lua não foi salvo (erro de sintaxe?)");
+                console.warn("Displays: hypr-telas.lua wasn't saved (syntax error?)");
             else if (root.reloadAfterWrite)
                 reloadProc.running = true;
             root.reloadAfterWrite = false;

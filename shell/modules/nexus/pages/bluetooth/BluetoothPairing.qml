@@ -5,7 +5,6 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
@@ -18,17 +17,17 @@ PageBase {
 
     readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter // qmllint disable unresolved-type
 
-    function setScan(on: bool): void {
-        if (adapter?.enabled)
-            adapter.discovering = on;
-    }
-
     title: Tr.tr("Pair new device")
     isSubPage: true
 
     Component.onCompleted: setScan(true)
     Component.onDestruction: setScan(false)
     onVisibleChanged: setScan(visible)
+
+    function setScan(on: bool): void {
+        if (adapter?.enabled)
+            adapter.discovering = on;
+    }
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -37,12 +36,12 @@ PageBase {
         spacing: Tokens.spacing.extraSmall / 2
 
         Connections {
+            target: root.adapter
+
             function onEnabledChanged(): void {
                 if (root.adapter && !root.adapter.enabled)
                     root.nState.closeSubPage();
             }
-
-            target: root.adapter
         }
 
         ConnectedRect {
@@ -98,12 +97,12 @@ PageBase {
                 }
 
                 Connections {
+                    target: newDevice.modelData
+
                     function onPairedChanged(): void {
                         if (newDevice.wasPairing && newDevice.modelData?.paired)
                             root.nState.closeSubPage();
                     }
-
-                    target: newDevice.modelData
                 }
 
                 StateLayer {

@@ -3,7 +3,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.services
 import qs.modules.nexus
@@ -41,15 +40,8 @@ Singleton {
 
             readonly property alias nState: nexus.nState
 
-            Component.onDestruction: if (root.current === win) root.current = null
-
             color: Colours.tPalette.m3surface
             surfaceFormat.opaque: false
-
-            onVisibleChanged: {
-                if (!visible)
-                    destroy();
-            }
 
             implicitWidth: nexus.implicitWidth
             implicitHeight: nexus.implicitHeight
@@ -61,6 +53,13 @@ Singleton {
             contentItem.Tokens.screen: screen.name
 
             title: Tr.tr("Nexus — %1").arg(PageRegistry.pages[nexus.nState.currentPageIdx].label)
+
+            Component.onDestruction: if (root.current === win) root.current = null
+
+            onVisibleChanged: {
+                if (!visible)
+                    destroy();
+            }
 
             Nexus {
                 id: nexus

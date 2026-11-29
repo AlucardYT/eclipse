@@ -7,7 +7,6 @@ import Quickshell.Io
 import Quickshell.Widgets
 import Eclipse
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.containers
 import qs.services
@@ -18,10 +17,10 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Apps")
-
     property var tipos: ({})
     readonly property string script: `${Quickshell.shellDir}/assets/scripts/apps_padrao.py`
+
+    title: Tr.tr("Apps")
 
     function appName(id: string): string {
         if (!id)
@@ -130,7 +129,6 @@ PageBase {
                 onSelected: app => root.setType(modelData.id, app)
             }
         }
-
     }
 
     component DefaultRow: PopupRow {

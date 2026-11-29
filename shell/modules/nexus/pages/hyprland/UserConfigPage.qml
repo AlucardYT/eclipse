@@ -14,10 +14,6 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("User configuration")
-    isSubPage: true
-    scrollable: false
-
     readonly property string configPath: Quickshell.env("HOME") + "/.config/eclipse/hypr-user.lua"
     readonly property string backupPath: configPath + ".bak-nexus"
     readonly property string checkPath: Quickshell.env("XDG_RUNTIME_DIR") + "/nexus-hypr-user-check.lua"
@@ -29,6 +25,12 @@ PageBase {
     property bool applying: false
     property bool hasBackup: false
     readonly property bool dirty: editor.text !== savedText
+
+    title: Tr.tr("User configuration")
+    isSubPage: true
+    scrollable: false
+
+    Component.onCompleted: load()
 
     function load(): void {
         savedText = CUtils.fileExists(configPath) ? CUtils.readFile(configPath) : "";
@@ -65,8 +67,6 @@ PageBase {
         editor.text = old;
         apply(old, false);
     }
-
-    Component.onCompleted: load()
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter

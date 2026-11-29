@@ -5,8 +5,6 @@ import QtQuick.Layouts
 import Quickshell
 import Eclipse
 import Eclipse.Config
-import Eclipse.I18n
-import qs.components
 import qs.components.controls
 import qs.services
 import qs.modules.nexus.common
@@ -166,6 +164,8 @@ PageBase {
     property var searchResults: []
     property bool searching
 
+    title: Tr.tr("Language & region")
+
     function setLocation(lat: real, lon: real): void {
         GlobalConfig.services.weatherLocation = `${lat.toFixed(4)},${lon.toFixed(4)}`;
     }
@@ -192,8 +192,6 @@ PageBase {
             searchResults = [];
         });
     }
-
-    title: Tr.tr("Language & region")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -238,16 +236,17 @@ PageBase {
         }
 
         ListEditor {
-            function labelFor(item: var): string {
-                return KeyboardLayouts.nameFor(item);
-            }
-
             z: 1
             first: true
             showToggle: false
             values: KeyboardLayouts.layouts
+
             onItemMoved: (from, to) => KeyboardLayouts.move(from, to)
             onItemRemoved: index => KeyboardLayouts.remove(index)
+
+            function labelFor(item: var): string {
+                return KeyboardLayouts.nameFor(item);
+            }
         }
 
         DialogSelectButton {

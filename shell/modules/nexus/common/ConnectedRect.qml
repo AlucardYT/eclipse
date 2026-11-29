@@ -1,7 +1,6 @@
 import QtQuick
 import Eclipse.Config
 import qs.components
-import qs.services
 
 Surface {
     property bool first

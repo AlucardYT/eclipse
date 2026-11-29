@@ -11,25 +11,7 @@ StackView {
     default property list<Component> pages
     readonly property int animMovement: Tokens.padding.extraExtraLarge * 2
 
-    function openSubPage(idx: int, immediate: bool): void {
-        const page = pages[idx];
-        if (page) {
-            push(page, {
-                nState
-            }, immediate ? StackView.Immediate : StackView.PushTransition);
-        } else {
-            console.warn(logCat, "Attempted to open invalid sub-page index", idx);
-            nState.closeSubPage();
-        }
-    }
-
     clip: busy
-
-    Component.onCompleted: {
-        openSubPage(0, true);
-        for (const page of nState.subPageIdxStack)
-            openSubPage(page, true);
-    }
 
     pushEnter: Transition {
         SequentialAnimation {
@@ -97,6 +79,24 @@ StackView {
         }
     }
 
+    Component.onCompleted: {
+        openSubPage(0, true);
+        for (const page of nState.subPageIdxStack)
+            openSubPage(page, true);
+    }
+
+    function openSubPage(idx: int, immediate: bool): void {
+        const page = pages[idx];
+        if (page) {
+            push(page, {
+                nState
+            }, immediate ? StackView.Immediate : StackView.PushTransition);
+        } else {
+            console.warn(logCat, "Attempted to open invalid sub-page index", idx);
+            nState.closeSubPage();
+        }
+    }
+
     LoggingCategory {
         id: logCat
 
@@ -105,6 +105,8 @@ StackView {
     }
 
     Connections {
+        target: root.nState
+
         function onSubPageOpened(idx: int): void {
             root.openSubPage(idx, false);
         }
@@ -116,7 +118,5 @@ StackView {
             }
             root.pop();
         }
-
-        target: root.nState
     }
 }

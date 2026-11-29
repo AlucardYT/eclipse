@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
@@ -17,6 +16,9 @@ PageBase {
     property bool connecting: false
     property bool failed: false
     property bool success: false
+
+    title: Tr.tr("Add network")
+    isSubPage: true
 
     function submit(): void {
         const ssid = ssidField.text.trim();
@@ -48,9 +50,6 @@ PageBase {
         });
     }
 
-    title: Tr.tr("Add network")
-    isSubPage: true
-
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
@@ -58,6 +57,8 @@ PageBase {
         spacing: Tokens.spacing.large
 
         Connections {
+            target: root.nState
+
             function onSubPageClosed(): void {
                 if (root.success)
                     return;
@@ -66,8 +67,6 @@ PageBase {
                 if (ssid)
                     Nmcli.forgetNetwork(ssid);
             }
-
-            target: root.nState
         }
 
         StyledText {
@@ -217,8 +216,6 @@ PageBase {
                 }
 
                 AnimLoader {
-                    id: connectContent
-
                     anchors.centerIn: parent
                     sourceComp: root.connecting ? connectLoadingComp : connectTextComp
                     outAnimType: Anim.SlowEffects

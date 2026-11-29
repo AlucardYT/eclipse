@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell.Io
 import Eclipse
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.services
 import qs.utils
@@ -54,11 +53,11 @@ PageBase {
             ColumnLayout {
                 id: hero
 
+                property int clicks: 0
+
                 anchors.centerIn: parent
                 width: parent.width - Tokens.padding.largeIncreased * 2
                 spacing: Tokens.spacing.small
-
-                property int clicks: 0
 
                 AnimatedLogo {
                     Layout.alignment: Qt.AlignHCenter

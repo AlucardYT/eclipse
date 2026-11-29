@@ -2,12 +2,14 @@ pragma ComponentBehavior: Bound
 
 import QtQuick.Layouts
 import Eclipse.Config
-import Eclipse.I18n
 import qs.modules.nexus.common
 import qs.i18n
 
 PageBase {
     id: root
+
+    title: Tr.tr("Utilities")
+    isSubPage: true
 
     function isToggleOn(id: string): bool {
         const item = Config.utilities.quickToggles.values.find(t => t.id === id);
@@ -28,9 +30,6 @@ PageBase {
             enabled: on
         });
     }
-
-    title: Tr.tr("Utilities")
-    isSubPage: true
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter

@@ -15,11 +15,6 @@ VerticalFadeFlickable {
 
     required property NexusState nState
 
-    fadeAmount: 0.06
-    clip: true
-    bottomMargin: Tokens.padding.large
-    contentHeight: searching ? results.implicitHeight : content.implicitHeight
-
     readonly property bool searching: query.length > 0
     readonly property string query: norm(nState.searchText.trim())
     readonly property var searchResults: {
@@ -45,6 +40,13 @@ VerticalFadeFlickable {
         }
         return out;
     }
+
+    fadeAmount: 0.06
+    clip: true
+    bottomMargin: Tokens.padding.large
+    contentHeight: searching ? results.implicitHeight : content.implicitHeight
+
+    onSearchingChanged: contentY = 0
 
     function editorSection(p: int, s: int): string {
         if (p === 0)
@@ -76,8 +78,6 @@ VerticalFadeFlickable {
         if (searchResults.length > 0)
             nState.openSearchResult(searchResults[0].p, searchResults[0].s);
     }
-
-    onSearchingChanged: contentY = 0
 
     TapHandler {
         onTapped: root.focus = true
@@ -234,8 +234,6 @@ VerticalFadeFlickable {
                 required property var modelData
                 required property int index
 
-                clip: true
-
                 readonly property bool isCurrentPage: modelData.originalIndex === root.nState.currentPageIdx
                 readonly property bool isCategoryStart: index === 0 || list.model[index - 1].category !== modelData.category
                 readonly property bool isCategoryEnd: index === list.model.length - 1 || list.model[index + 1].category !== modelData.category
@@ -243,6 +241,28 @@ VerticalFadeFlickable {
                 property real animHeight: 1
                 property real animSlide: 1
                 property bool isUnlocking: false
+
+                clip: true
+
+                Layout.fillWidth: true
+                Layout.topMargin: (index !== 0 && isCategoryStart ? Tokens.spacing.medium : 0) * animHeight
+                implicitHeight: {
+                    const h = layout.implicitHeight + layout.anchors.margins * 2;
+                    const targetH = h % 2 === 0 ? h : h + 1;
+                    return targetH * animHeight;
+                }
+                opacity: modelData.originalIndex === 2 ? animSlide : 1.0
+
+                transform: Translate {
+                    y: modelData.originalIndex === 2 ? (1 - item.animSlide) * -40 : 0
+                }
+
+                color: isCurrentPage ? Colours.palette.m3secondaryContainer : Colours.layer(Colours.palette.m3surfaceContainerHigh, 2)
+
+                topLeftRadius: stateLayer.pressed ? Tokens.rounding.medium : isCurrentPage ? Tokens.rounding.extraLargeIncreased : (isUnlocking && modelData.originalIndex === 2) ? Tokens.rounding.extraLarge : isCategoryStart ? Tokens.rounding.extraLarge : Tokens.rounding.extraSmall
+                topRightRadius: stateLayer.pressed ? Tokens.rounding.medium : isCurrentPage ? Tokens.rounding.extraLargeIncreased : (isUnlocking && modelData.originalIndex === 2) ? Tokens.rounding.extraLarge : isCategoryStart ? Tokens.rounding.extraLarge : Tokens.rounding.extraSmall
+                bottomLeftRadius: stateLayer.pressed ? Tokens.rounding.medium : isCurrentPage ? Tokens.rounding.extraLargeIncreased : (isUnlocking && modelData.originalIndex === 1) ? Tokens.rounding.extraLarge : isCategoryEnd ? Tokens.rounding.extraLarge : Tokens.rounding.extraSmall
+                bottomRightRadius: stateLayer.pressed ? Tokens.rounding.medium : isCurrentPage ? Tokens.rounding.extraLargeIncreased : (isUnlocking && modelData.originalIndex === 1) ? Tokens.rounding.extraLarge : isCategoryEnd ? Tokens.rounding.extraLarge : Tokens.rounding.extraSmall
 
                 Component.onCompleted: {
                     if (modelData.originalIndex === 2 && root.nState.justUnlockedDevMode) {
@@ -281,29 +301,12 @@ VerticalFadeFlickable {
                     type: Anim.DefaultSpatial
                 }
 
-                Layout.fillWidth: true
-                Layout.topMargin: (index !== 0 && isCategoryStart ? Tokens.spacing.medium : 0) * animHeight
-                implicitHeight: {
-                    const h = layout.implicitHeight + layout.anchors.margins * 2;
-                    const targetH = h % 2 === 0 ? h : h + 1;
-                    return targetH * animHeight;
-                }
-                opacity: modelData.originalIndex === 2 ? animSlide : 1.0
-
-                transform: Translate {
-                    y: modelData.originalIndex === 2 ? (1 - item.animSlide) * -40 : 0
-                }
-
-                color: isCurrentPage ? Colours.palette.m3secondaryContainer : Colours.layer(Colours.palette.m3surfaceContainerHigh, 2)
-
-                topLeftRadius: stateLayer.pressed ? Tokens.rounding.medium : isCurrentPage ? Tokens.rounding.extraLargeIncreased : (isUnlocking && modelData.originalIndex === 2) ? Tokens.rounding.extraLarge : isCategoryStart ? Tokens.rounding.extraLarge : Tokens.rounding.extraSmall
-                topRightRadius: stateLayer.pressed ? Tokens.rounding.medium : isCurrentPage ? Tokens.rounding.extraLargeIncreased : (isUnlocking && modelData.originalIndex === 2) ? Tokens.rounding.extraLarge : isCategoryStart ? Tokens.rounding.extraLarge : Tokens.rounding.extraSmall
-                bottomLeftRadius: stateLayer.pressed ? Tokens.rounding.medium : isCurrentPage ? Tokens.rounding.extraLargeIncreased : (isUnlocking && modelData.originalIndex === 1) ? Tokens.rounding.extraLarge : isCategoryEnd ? Tokens.rounding.extraLarge : Tokens.rounding.extraSmall
-                bottomRightRadius: stateLayer.pressed ? Tokens.rounding.medium : isCurrentPage ? Tokens.rounding.extraLargeIncreased : (isUnlocking && modelData.originalIndex === 1) ? Tokens.rounding.extraLarge : isCategoryEnd ? Tokens.rounding.extraLarge : Tokens.rounding.extraSmall
-
                 RadiusBehavior on topLeftRadius {}
+
                 RadiusBehavior on topRightRadius {}
+
                 RadiusBehavior on bottomLeftRadius {}
+
                 RadiusBehavior on bottomRightRadius {}
 
                 StateLayer {

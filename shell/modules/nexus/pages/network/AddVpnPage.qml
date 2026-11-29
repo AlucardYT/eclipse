@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import Eclipse.Components
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
@@ -17,6 +16,19 @@ PageBase {
     readonly property int editIndex: nState.editingVpnIndex
     readonly property bool editing: editIndex >= 0
     readonly property var existing: editing ? (VPN.providers[editIndex] ?? null) : null
+
+    title: editing ? Tr.tr("Edit VPN provider") : Tr.tr("Add VPN provider")
+    isSubPage: true
+
+    Component.onCompleted: {
+        if (existing) {
+            nameField.text = existing.name;
+            displayField.text = existing.displayName;
+            interfaceField.text = existing.interface;
+            connectField.text = splitCmd(existing.connectCmd);
+            disconnectField.text = splitCmd(existing.disconnectCmd);
+        }
+    }
 
     function splitCmd(arr: var): string {
         return arr?.join(" ") ?? "";
@@ -72,19 +84,6 @@ PageBase {
         }
 
         nState.closeSubPage();
-    }
-
-    title: editing ? Tr.tr("Edit VPN provider") : Tr.tr("Add VPN provider")
-    isSubPage: true
-
-    Component.onCompleted: {
-        if (existing) {
-            nameField.text = existing.name;
-            displayField.text = existing.displayName;
-            interfaceField.text = existing.interface;
-            connectField.text = splitCmd(existing.connectCmd);
-            disconnectField.text = splitCmd(existing.disconnectCmd);
-        }
     }
 
     ColumnLayout {

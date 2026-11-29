@@ -7,8 +7,6 @@ import qs.i18n
 
 PageBase {
     id: root
-    title: Tr.tr("Desktop lyrics")
-    isSubPage: true
 
     readonly property list<string> positionValues: ["top-left", "top-center", "top-right", "middle-left", "middle-center", "middle-right", "bottom-left", "bottom-center", "bottom-right"]
     readonly property list<MenuItem> positionItems: [
@@ -22,6 +20,9 @@ PageBase {
         MenuItem { text: Tr.tr("Bottom Center") },
         MenuItem { text: Tr.tr("Bottom Right") }
     ]
+
+    title: Tr.tr("Desktop lyrics")
+    isSubPage: true
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -55,11 +56,12 @@ PageBase {
             configNode: root.targetConfig.background.desktopLyrics
             propertyName: "overlay"
             checked: root.targetConfig.background.desktopLyrics.overlay
+            enabled: root.targetConfig.background.desktopLyrics.enabled
+
             onToggled: {
                 root.targetConfig.background.desktopLyrics.overlay = checked;
                 root.targetConfig.save();
             }
-            enabled: root.targetConfig.background.desktopLyrics.enabled
         }
 
         ToggleRow {
@@ -70,11 +72,12 @@ PageBase {
             configNode: root.targetConfig.background.desktopLyrics
             propertyName: "autoHideFullscreen"
             checked: root.targetConfig.background.desktopLyrics.autoHideFullscreen
+            enabled: root.targetConfig.background.desktopLyrics.enabled
+
             onToggled: {
                 root.targetConfig.background.desktopLyrics.autoHideFullscreen = checked;
                 root.targetConfig.save();
             }
-            enabled: root.targetConfig.background.desktopLyrics.enabled
         }
 
         ToggleRow {
@@ -86,11 +89,12 @@ PageBase {
             configNode: root.targetConfig.background.desktopLyrics
             propertyName: "autoHideTiled"
             checked: root.targetConfig.background.desktopLyrics.autoHideTiled
+            enabled: root.targetConfig.background.desktopLyrics.enabled
+
             onToggled: {
                 root.targetConfig.background.desktopLyrics.autoHideTiled = checked;
                 root.targetConfig.save();
             }
-            enabled: root.targetConfig.background.desktopLyrics.enabled
         }
 
         SectionHeader {
@@ -168,11 +172,12 @@ PageBase {
             propertyName: "opacity"
             value: root.targetConfig.background.desktopLyrics.background.opacity
             valueLabel: Math.round(value * 100) + "%"
+            enabled: root.targetConfig.background.desktopLyrics.background.enabled
+
             onMoved: v => {
                 root.targetConfig.background.desktopLyrics.background.opacity = v;
                 root.targetConfig.save();
             }
-            enabled: root.targetConfig.background.desktopLyrics.background.enabled
         }
 
         ToggleRow {
@@ -183,11 +188,12 @@ PageBase {
             configNode: root.targetConfig.background.desktopLyrics.background
             propertyName: "blur"
             checked: root.targetConfig.background.desktopLyrics.background.blur
+            enabled: root.targetConfig.background.desktopLyrics.background.enabled
+
             onToggled: {
                 root.targetConfig.background.desktopLyrics.background.blur = checked;
                 root.targetConfig.save();
             }
-            enabled: root.targetConfig.background.desktopLyrics.background.enabled
         }
 
         SectionHeader {
@@ -215,11 +221,12 @@ PageBase {
             propertyName: "opacity"
             value: root.targetConfig.background.desktopLyrics.shadow.opacity
             valueLabel: Math.round(value * 100) + "%"
+            enabled: root.targetConfig.background.desktopLyrics.shadow.enabled
+
             onMoved: v => {
                 root.targetConfig.background.desktopLyrics.shadow.opacity = v;
                 root.targetConfig.save();
             }
-            enabled: root.targetConfig.background.desktopLyrics.shadow.enabled
         }
 
         SliderRow {
@@ -231,11 +238,12 @@ PageBase {
             propertyName: "blur"
             value: root.targetConfig.background.desktopLyrics.shadow.blur / 2.0
             valueLabel: (value * 2.0).toFixed(1)
+            enabled: root.targetConfig.background.desktopLyrics.shadow.enabled
+
             onMoved: v => {
                 root.targetConfig.background.desktopLyrics.shadow.blur = v * 2.0;
                 root.targetConfig.save();
             }
-            enabled: root.targetConfig.background.desktopLyrics.shadow.enabled
         }
     }
 }

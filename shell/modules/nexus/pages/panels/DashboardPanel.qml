@@ -3,9 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Eclipse.Config
-import Eclipse.I18n
 import M3Shapes
-import qs.components
 import qs.components.controls
 import qs.modules.nexus.common
 import qs.modules.gamepanel
@@ -15,107 +13,53 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Dashboard")
-    isSubPage: true
-
-    readonly property list<MenuItem> dashboardShapeItems: [
+    readonly property list<MenuItem> shapeItems: [
         MenuItem {
-            property int value: MaterialShape.Circle
+            value: MaterialShape.Circle
             text: Tr.tr("Circle")
         },
         MenuItem {
-            property int value: MaterialShape.Square
+            value: MaterialShape.Square
             text: Tr.tr("Square")
         },
         MenuItem {
-            property int value: MaterialShape.Pill
+            value: MaterialShape.Pill
             text: Tr.tr("Pill")
         },
         MenuItem {
-            property int value: MaterialShape.Diamond
+            value: MaterialShape.Diamond
             text: Tr.tr("Diamond")
         },
         MenuItem {
-            property int value: MaterialShape.ClamShell
+            value: MaterialShape.ClamShell
             text: Tr.tr("Clam Shell")
         },
         MenuItem {
-            property int value: MaterialShape.Pentagon
+            value: MaterialShape.Pentagon
             text: Tr.tr("Pentagon")
         },
         MenuItem {
-            property int value: MaterialShape.Gem
+            value: MaterialShape.Gem
             text: Tr.tr("Gem")
         },
         MenuItem {
-            property int value: MaterialShape.Cookie4Sided
+            value: MaterialShape.Cookie4Sided
             text: Tr.tr("Cookie 4-Sided")
         },
         MenuItem {
-            property int value: MaterialShape.Cookie6Sided
+            value: MaterialShape.Cookie6Sided
             text: Tr.tr("Cookie 6-Sided")
         },
         MenuItem {
-            property int value: MaterialShape.Cookie7Sided
+            value: MaterialShape.Cookie7Sided
             text: Tr.tr("Cookie 7-Sided")
         },
         MenuItem {
-            property int value: MaterialShape.Cookie9Sided
+            value: MaterialShape.Cookie9Sided
             text: Tr.tr("Cookie 9-Sided")
         },
         MenuItem {
-            property int value: MaterialShape.Cookie12Sided
-            text: Tr.tr("Cookie 12-Sided")
-        }
-    ]
-
-    readonly property list<MenuItem> lockShapeItems: [
-        MenuItem {
-            property int value: MaterialShape.Circle
-            text: Tr.tr("Circle")
-        },
-        MenuItem {
-            property int value: MaterialShape.Square
-            text: Tr.tr("Square")
-        },
-        MenuItem {
-            property int value: MaterialShape.Pill
-            text: Tr.tr("Pill")
-        },
-        MenuItem {
-            property int value: MaterialShape.Diamond
-            text: Tr.tr("Diamond")
-        },
-        MenuItem {
-            property int value: MaterialShape.ClamShell
-            text: Tr.tr("Clam Shell")
-        },
-        MenuItem {
-            property int value: MaterialShape.Pentagon
-            text: Tr.tr("Pentagon")
-        },
-        MenuItem {
-            property int value: MaterialShape.Gem
-            text: Tr.tr("Gem")
-        },
-        MenuItem {
-            property int value: MaterialShape.Cookie4Sided
-            text: Tr.tr("Cookie 4-Sided")
-        },
-        MenuItem {
-            property int value: MaterialShape.Cookie6Sided
-            text: Tr.tr("Cookie 6-Sided")
-        },
-        MenuItem {
-            property int value: MaterialShape.Cookie7Sided
-            text: Tr.tr("Cookie 7-Sided")
-        },
-        MenuItem {
-            property int value: MaterialShape.Cookie9Sided
-            text: Tr.tr("Cookie 9-Sided")
-        },
-        MenuItem {
-            property int value: MaterialShape.Cookie12Sided
+            value: MaterialShape.Cookie12Sided
             text: Tr.tr("Cookie 12-Sided")
         }
     ]
@@ -134,6 +78,9 @@ PageBase {
             text: Tr.tr("Minimal")
         }
     ]
+
+    title: Tr.tr("Dashboard")
+    isSubPage: true
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -179,14 +126,8 @@ PageBase {
             propertyName: "profilePicShape"
             fallbackIcon: "person"
             fallbackText: Tr.tr("Pill")
-            active: {
-                for (let i = 0; i < dashboardShapeItems.length; i++) {
-                    if (dashboardShapeItems[i].value === root.targetConfig.dashboard.profilePicShape)
-                        return dashboardShapeItems[i];
-                }
-                return dashboardShapeItems[0];
-            }
-            menuItems: dashboardShapeItems
+            active: root.shapeItems.find(i => i.value === root.targetConfig.dashboard.profilePicShape) ?? root.shapeItems[0]
+            menuItems: root.shapeItems
             onSelected: item => {
                 root.targetConfig.dashboard.profilePicShape = item.value;
                 root.targetConfig.save();
@@ -202,14 +143,8 @@ PageBase {
             propertyName: "profilePicShape"
             fallbackIcon: "lock"
             fallbackText: Tr.tr("Clam Shell")
-            active: {
-                for (let i = 0; i < lockShapeItems.length; i++) {
-                    if (lockShapeItems[i].value === root.targetConfig.lock.profilePicShape)
-                        return lockShapeItems[i];
-                }
-                return lockShapeItems[0];
-            }
-            menuItems: lockShapeItems
+            active: root.shapeItems.find(i => i.value === root.targetConfig.lock.profilePicShape) ?? root.shapeItems[0]
+            menuItems: root.shapeItems
             onSelected: item => {
                 root.targetConfig.lock.profilePicShape = item.value;
                 root.targetConfig.save();

@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Eclipse.Config
-import qs.components.controls
 import qs.modules.nexus.common
 import qs.i18n
 
@@ -42,11 +41,12 @@ PageBase {
             configNode: root.targetConfig.background.visualiser
             propertyName: "autoHide"
             checked: root.targetConfig.background.visualiser.autoHide
+            enabled: root.targetConfig.background.visualiser.enabled
+
             onToggled: {
                 root.targetConfig.background.visualiser.autoHide = checked;
                 root.targetConfig.save();
             }
-            enabled: root.targetConfig.background.visualiser.enabled
         }
 
         ToggleRow {
@@ -58,11 +58,12 @@ PageBase {
             configNode: root.targetConfig.background.visualiser
             propertyName: "blur"
             checked: root.targetConfig.background.visualiser.blur
+            enabled: root.targetConfig.background.visualiser.enabled
+
             onToggled: {
                 root.targetConfig.background.visualiser.blur = checked;
                 root.targetConfig.save();
             }
-            enabled: root.targetConfig.background.visualiser.enabled
         }
 
         SectionHeader {

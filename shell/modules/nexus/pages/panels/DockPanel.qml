@@ -14,6 +14,12 @@ import qs.i18n
 PageBase {
     id: root
 
+    property int dragFrom: -1
+    property int dragTo: -1
+    property real dragDy: 0
+    property real rowStep: 0
+    property bool committing: false
+
     title: Tr.tr("Dock")
     isSubPage: true
 
@@ -26,12 +32,6 @@ PageBase {
         list.splice(index, 1);
         DockSettings.pinnedApps = list;
     }
-
-    property int dragFrom: -1
-    property int dragTo: -1
-    property real dragDy: 0
-    property real rowStep: 0
-    property bool committing: false
 
     function movePinnedApp(from: int, to: int): void {
         if (from === to || from < 0 || to < 0)

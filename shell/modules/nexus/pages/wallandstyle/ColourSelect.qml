@@ -2,8 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Eclipse.Config
-import Eclipse.I18n
-import qs.components
 import qs.components.controls
 import qs.services
 import qs.modules.nexus.common
@@ -12,9 +10,6 @@ import qs.i18n
 
 PageBase {
     id: root
-
-    title: Tr.tr("Colors")
-    isSubPage: true
 
     readonly property list<var> variantData: [
         { name: "vibrant", label: Tr.tr("Vibrant") },
@@ -27,6 +22,9 @@ PageBase {
         { name: "neutral", label: Tr.tr("Neutral") },
         { name: "monochrome", label: Tr.tr("Monochrome") }
     ]
+
+    title: Tr.tr("Colors")
+    isSubPage: true
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter

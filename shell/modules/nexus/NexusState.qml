@@ -27,6 +27,8 @@ QtObject {
     signal subPageOpened(idx: int)
     signal subPageClosed
 
+    onCurrentPageIdxChanged: subPageIdxStack.length = 0
+
     function openSubPage(idx: int): void {
         subPageIdxStack.push(idx);
         subPageOpened(idx);
@@ -50,6 +52,4 @@ QtObject {
         subPageClosed();
         subPageIdxStack.pop();
     }
-
-    onCurrentPageIdxChanged: subPageIdxStack.length = 0
 }

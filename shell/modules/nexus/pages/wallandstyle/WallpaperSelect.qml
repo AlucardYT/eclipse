@@ -3,10 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Eclipse
 import Eclipse.Components
 import Eclipse.Config
-import Eclipse.I18n
 import Eclipse.Images
 import Eclipse.Models
 import qs.components
@@ -20,9 +18,6 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Select wallpaper")
-    isSubPage: true
-
     property string sortColor: ""
     property var colorDistances: ({})
     property var wallpaperColors: ({})
@@ -34,6 +29,16 @@ PageBase {
         , "#8e24aa"
         , "#fb8c00"
     ]
+
+    title: Tr.tr("Select wallpaper")
+    isSubPage: true
+
+    onSortColorChanged: {
+        if (!sortColor) {
+            wallpaperColors = ({});
+            colorDistances = ({});
+        }
+    }
 
     function colorDistance(c1: color, c2: color): real {
         const dr = c1.r - c2.r;
@@ -62,13 +67,6 @@ PageBase {
         }
 
         root.colorDistances = newDistances;
-    }
-
-    onSortColorChanged: {
-        if (!sortColor) {
-            wallpaperColors = ({});
-            colorDistances = ({});
-        }
     }
 
     ColumnLayout {

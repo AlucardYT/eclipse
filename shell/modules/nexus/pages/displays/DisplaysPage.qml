@@ -13,9 +13,6 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Displays")
-    scrollLocked: Displays.lockPage
-
     readonly property string sel: Displays.selected
     readonly property var cfg: Displays.draft[sel] ?? null
     readonly property var mon: Displays.monitor(sel)
@@ -23,11 +20,14 @@ PageBase {
     readonly property int enabledCount: Displays.placed(Displays.draft).length
     readonly property var logical: cfg ? Displays.logicalSize(cfg) : ({ w: 0, h: 0 })
 
+    title: Tr.tr("Displays")
+    scrollLocked: Displays.lockPage
+
+    Component.onCompleted: Displays.refresh()
+
     function hzLabel(hz: real): string {
         return Tr.tr("%1 Hz").arg(Math.round(hz * 100) / 100);
     }
-
-    Component.onCompleted: Displays.refresh()
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter

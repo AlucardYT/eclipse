@@ -14,9 +14,6 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Sound theme")
-    isSubPage: true
-
     property var themes: []
     property bool generating: false
     readonly property var gen: ShellExtras.soundGen ?? ({})
@@ -26,6 +23,9 @@ PageBase {
         MenuItem { text: Tr.trCtx("Felt", "sound timbre"); icon: "piano" },
         MenuItem { text: Tr.trCtx("Breeze", "sound timbre"); icon: "air" }
     ]
+
+    title: Tr.tr("Sound theme")
+    isSubPage: true
 
     function setGen(key: string, value: var): void {
         const g = Object.assign({}, root.gen);

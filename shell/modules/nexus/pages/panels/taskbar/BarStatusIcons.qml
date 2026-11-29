@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.services
 import qs.modules.nexus.common
@@ -55,21 +54,10 @@ PageBase {
         }
 
         ListEditor {
-            function labelFor(item: var): string {
-                const prettyName = root.builtinIcons[item.id];
-                if (prettyName)
-                    return prettyName;
-                const label = item.id.replace(/([A-Z])/g, " $1");
-                return label.charAt(0).toUpperCase() + label.slice(1).toLowerCase();
-            }
-
-            function toggledFor(item: var): bool {
-                return item.enabled;
-            }
-
             z: 1
             first: true
             values: root.targetConfig.bar.statusIcons.values
+
             onItemMoved: (from, to) => {
                 root.targetConfig.bar.statusIcons.move(from, to);
                 root.targetConfig.save();
@@ -82,11 +70,21 @@ PageBase {
                 root.targetConfig.bar.statusIcons.at(index).enabled = checked;
                 root.targetConfig.save();
             }
+
+            function labelFor(item: var): string {
+                const prettyName = root.builtinIcons[item.id];
+                if (prettyName)
+                    return prettyName;
+                const label = item.id.replace(/([A-Z])/g, " $1");
+                return label.charAt(0).toUpperCase() + label.slice(1).toLowerCase();
+            }
+
+            function toggledFor(item: var): bool {
+                return item.enabled;
+            }
         }
 
         DialogSelectButton {
-            id: addItemContainer
-
             rootParent: root.flickable
             icon: "add"
             label: Tr.tr("Add entry")

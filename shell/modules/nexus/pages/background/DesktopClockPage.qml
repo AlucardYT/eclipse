@@ -7,8 +7,6 @@ import qs.i18n
 
 PageBase {
     id: root
-    title: Tr.tr("Desktop clock")
-    isSubPage: true
 
     readonly property list<string> positionValues: ["top-left", "top-center", "top-right", "middle-left", "middle-center", "middle-right", "bottom-left", "bottom-center", "bottom-right"]
     readonly property list<MenuItem> positionItems: [
@@ -22,6 +20,9 @@ PageBase {
         MenuItem { text: Tr.tr("Bottom Center") },
         MenuItem { text: Tr.tr("Bottom Right") }
     ]
+
+    title: Tr.tr("Desktop clock")
+    isSubPage: true
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -123,11 +124,12 @@ PageBase {
             propertyName: "opacity"
             value: root.targetConfig.background.desktopClock.background.opacity
             valueLabel: Math.round(value * 100) + "%"
+            enabled: root.targetConfig.background.desktopClock.background.enabled
+
             onMoved: v => {
                 root.targetConfig.background.desktopClock.background.opacity = v;
                 root.targetConfig.save();
             }
-            enabled: root.targetConfig.background.desktopClock.background.enabled
         }
 
         ToggleRow {
@@ -138,11 +140,12 @@ PageBase {
             configNode: root.targetConfig.background.desktopClock.background
             propertyName: "blur"
             checked: root.targetConfig.background.desktopClock.background.blur
+            enabled: root.targetConfig.background.desktopClock.background.enabled
+
             onToggled: {
                 root.targetConfig.background.desktopClock.background.blur = checked;
                 root.targetConfig.save();
             }
-            enabled: root.targetConfig.background.desktopClock.background.enabled
         }
 
         SectionHeader {
@@ -170,11 +173,12 @@ PageBase {
             propertyName: "opacity"
             value: root.targetConfig.background.desktopClock.shadow.opacity
             valueLabel: Math.round(value * 100) + "%"
+            enabled: root.targetConfig.background.desktopClock.shadow.enabled
+
             onMoved: v => {
                 root.targetConfig.background.desktopClock.shadow.opacity = v;
                 root.targetConfig.save();
             }
-            enabled: root.targetConfig.background.desktopClock.shadow.enabled
         }
 
         SliderRow {
@@ -186,11 +190,12 @@ PageBase {
             propertyName: "blur"
             value: root.targetConfig.background.desktopClock.shadow.blur / 2.0
             valueLabel: (value * 2.0).toFixed(1)
+            enabled: root.targetConfig.background.desktopClock.shadow.enabled
+
             onMoved: v => {
                 root.targetConfig.background.desktopClock.shadow.blur = v * 2.0;
                 root.targetConfig.save();
             }
-            enabled: root.targetConfig.background.desktopClock.shadow.enabled
         }
     }
 }

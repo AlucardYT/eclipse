@@ -45,14 +45,14 @@ Item {
     }
 
     Connections {
+        target: root.nState
+
         function onCurrentPageIdxChanged(): void {
             switchAnim.complete();
             root.animOff = root.Tokens.padding.extraLarge * (root.nState.currentPageIdx > root.lastPageIdx ? 1 : -1);
             switchAnim.start();
             root.lastPageIdx = root.nState.currentPageIdx;
         }
-
-        target: root.nState
     }
 
     SequentialAnimation {

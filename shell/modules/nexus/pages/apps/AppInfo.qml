@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.services
 import qs.utils
@@ -17,6 +16,14 @@ PageBase {
     readonly property bool favouriteByRegex: app && matchedByRegex(GlobalConfig.launcher.favouriteApps, app.id)
     readonly property bool hiddenByRegex: app && matchedByRegex(GlobalConfig.launcher.hiddenApps, app.id)
 
+    title: Tr.tr("App info")
+    isSubPage: true
+
+    onAppChanged: {
+        if (!app)
+            nState.closeSubPage();
+    }
+
     function isRegexEntry(s: string): bool {
         return /^\^.*\$$/.test(s);
     }
@@ -24,14 +31,6 @@ PageBase {
     function matchedByRegex(filterList: list<string>, id: string): bool {
         return filterList.some(f => isRegexEntry(f) && new RegExp(f).test(id));
     }
-
-    onAppChanged: {
-        if (!app)
-            nState.closeSubPage();
-    }
-
-    title: Tr.tr("App info")
-    isSubPage: true
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter

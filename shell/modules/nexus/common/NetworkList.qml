@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
@@ -20,10 +19,6 @@ ItemList {
     property bool enableFilter
 
     signal networkSelected(ap: Nmcli.AccessPoint)
-
-    function networkFilter(ap: Nmcli.AccessPoint): bool {
-        return true;
-    }
 
     showList: Nmcli.wifiEnabled
     placeholderIcon: Nmcli.wifiEnabled ? "wifi_find" : "signal_wifi_off"
@@ -79,21 +74,21 @@ ItemList {
         }
 
         Connections {
+            target: network.modelData
+
             function onActiveChanged(): void {
                 if (network.modelData.active)
                     network.currentSelected = false;
             }
-
-            target: network.modelData
         }
 
         Connections {
+            target: root
+
             function onNetworkSelected(ap: Nmcli.AccessPoint): void {
                 if (ap !== network.modelData)
                     network.currentSelected = false;
             }
-
-            target: root
         }
 
         RowLayout {
@@ -166,6 +161,10 @@ ItemList {
                 }
             }
         }
+    }
+
+    function networkFilter(ap: Nmcli.AccessPoint): bool {
+        return true;
     }
 
     StyledProgressBar {

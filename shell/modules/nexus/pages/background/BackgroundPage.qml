@@ -64,6 +64,5 @@ PageBase {
             subtext: ShellExtras.parallax ? Tr.tr("Enabled") : Tr.tr("Disabled")
             onClicked: root.nState.openSubPage(6)
         }
-
     }
 }

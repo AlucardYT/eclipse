@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import Eclipse.Config
 import qs.components
-import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
@@ -70,21 +69,10 @@ PageBase {
         }
 
         ListEditor {
-            function labelFor(item: var): string {
-                const prettyName = root.builtinComponents[item.id];
-                if (prettyName)
-                    return prettyName;
-                const label = item.id.replace(/([A-Z])/g, " $1");
-                return label.charAt(0).toUpperCase() + label.slice(1).toLowerCase();
-            }
-
-            function toggledFor(item: var): bool {
-                return item.enabled;
-            }
-
             z: 1
             first: true
             values: sectionEditor.targetList.values
+
             onItemMoved: (from, to) => {
                 sectionEditor.targetList.move(from, to);
                 root.targetConfig.save();
@@ -96,6 +84,18 @@ PageBase {
             onItemToggled: (index, checked) => {
                 sectionEditor.targetList.at(index).enabled = checked;
                 root.targetConfig.save();
+            }
+
+            function labelFor(item: var): string {
+                const prettyName = root.builtinComponents[item.id];
+                if (prettyName)
+                    return prettyName;
+                const label = item.id.replace(/([A-Z])/g, " $1");
+                return label.charAt(0).toUpperCase() + label.slice(1).toLowerCase();
+            }
+
+            function toggledFor(item: var): bool {
+                return item.enabled;
             }
         }
 

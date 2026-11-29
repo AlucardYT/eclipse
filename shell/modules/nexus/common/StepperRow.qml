@@ -12,11 +12,7 @@ ConnectedRect {
     id: root
 
     property bool showDelete: false
-    signal deleted()
-
     property bool showReset: false
-    signal reset()
-
     property var configNode
     property string propertyName: ""
 
@@ -26,6 +22,9 @@ ConnectedRect {
     property real from: 0
     property real to: 99
     property real stepSize: 1
+
+    signal deleted()
+    signal reset()
 
     signal moved(value: real)
 

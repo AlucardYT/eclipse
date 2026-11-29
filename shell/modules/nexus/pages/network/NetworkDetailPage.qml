@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import Eclipse.Components
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
@@ -32,6 +31,19 @@ PageBase {
 
     readonly property bool hasChanges: root.ipLoaded && (root.ipMethod !== root.origMethod || (root.ipMethod === "manual" && (addressField.text.trim() !== root.origAddress || gatewayField.text.trim() !== root.origGateway)) || ((root.ipMethod === "manual" || root.ipMethod === "auto-dns") && dnsField.text.trim() !== root.origDns))
     readonly property bool showDnsSettings: root.ipMethod === "manual" || root.ipMethod === "auto-dns"
+
+    title: root.ssid || Tr.tr("Network")
+    isSubPage: true
+
+    onApChanged: {
+        if (!nState.networkDetailsFromSaved && root.ipLoaded && !root.ap)
+            nState.closeSubPage();
+    }
+
+    Component.onCompleted: {
+        Nmcli.getWirelessDeviceDetails("", () => {});
+        loadIpConfig();
+    }
 
     function loadIpConfig(): void {
         if (!root.ssid)
@@ -76,19 +88,6 @@ PageBase {
                 root.origDns = dnsField.text.trim();
             }
         });
-    }
-
-    onApChanged: {
-        if (!nState.networkDetailsFromSaved && root.ipLoaded && !root.ap)
-            nState.closeSubPage();
-    }
-
-    title: root.ssid || Tr.tr("Network")
-    isSubPage: true
-
-    Component.onCompleted: {
-        Nmcli.getWirelessDeviceDetails("", () => {});
-        loadIpConfig();
     }
 
     ColumnLayout {
@@ -263,8 +262,6 @@ PageBase {
             fallbackText: Tr.tr("Automatic (DHCP)")
             fallbackIcon: "lan"
 
-            onSelected: item => root.ipMethod = item === manualItem ? "manual" : (item === autoDnsItem ? "auto-dns" : "auto")
-
             menuItems: [
                 MenuItem {
                     id: autoItem
@@ -285,6 +282,8 @@ PageBase {
                     text: Tr.trCtx("Manual", "ip configuration method")
                 }
             ]
+
+            onSelected: item => root.ipMethod = item === manualItem ? "manual" : (item === autoDnsItem ? "auto-dns" : "auto")
 
             Behavior on bottomLeftRadius {
                 Anim {

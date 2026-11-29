@@ -2,7 +2,6 @@ import "navpane"
 import QtQuick
 import QtQuick.Layouts
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
@@ -32,6 +31,17 @@ ColumnLayout {
         clearIcon.font: Tokens.font.icon.medium
         clearIcon.padding: Tokens.padding.extraSmall
 
+        Keys.onReturnPressed: navLocations.openFirstResult()
+        Keys.onEnterPressed: navLocations.openFirstResult()
+        Keys.onEscapePressed: event => {
+            if (searchField.text) {
+                searchField.text = "";
+                event.accepted = true;
+            } else {
+                event.accepted = false;
+            }
+        }
+
         Behavior on bg.border.color {
             CAnim {}
         }
@@ -48,24 +58,13 @@ ColumnLayout {
             value: searchField.text
         }
 
-        Keys.onReturnPressed: navLocations.openFirstResult()
-        Keys.onEnterPressed: navLocations.openFirstResult()
-        Keys.onEscapePressed: event => {
-            if (searchField.text) {
-                searchField.text = "";
-                event.accepted = true;
-            } else {
-                event.accepted = false;
-            }
-        }
-
         Connections {
+            target: root.nState
+
             function onClearSearch(): void {
                 searchField.text = "";
                 searchField.focus = false;
             }
-
-            target: root.nState
         }
     }
 
