@@ -34,7 +34,7 @@ Singleton {
 
             Component.onDestruction: if (root.current === win)
                 root.current = null
-            onFechar: root.close()
+            onDismissed: root.close()
         }
     }
 }

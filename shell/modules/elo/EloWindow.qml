@@ -13,7 +13,7 @@ import qs.modules.dashboard as Dash
 FloatingWindow {
     id: win
 
-    signal fechar
+    signal dismissed
 
     title: "Elo"
     color: Colours.tPalette.m3surface
@@ -27,12 +27,12 @@ FloatingWindow {
     contentItem.Tokens.screen: screen?.name ?? ""
 
     onVisibleChanged: if (!visible)
-        fechar()
+        dismissed()
 
     Item {
         anchors.fill: parent
         focus: true
-        Keys.onEscapePressed: win.fechar()
+        Keys.onEscapePressed: win.dismissed()
     }
 
     RowLayout {
@@ -135,70 +135,70 @@ FloatingWindow {
                 rowSpacing: Tokens.spacing.small
 
                 Tile {
-                    icone: Elo.mirroring ? "cast_connected" : "cast"
-                    titulo: Tr.tr("Display")
-                    subtitulo: Elo.mirroring ? Tr.tr("Mirroring") : Tr.tr("Mirror")
-                    ligado: Elo.mirroring
-                    apagado: !Elo.connected
-                    onClicado: Elo.mirroring ? Elo.mirrorStop() : Elo.mirror()
+                    icon: Elo.mirroring ? "cast_connected" : "cast"
+                    title: Tr.tr("Display")
+                    subtitle: Elo.mirroring ? Tr.tr("Mirroring") : Tr.tr("Mirror")
+                    checked: Elo.mirroring
+                    dimmed: !Elo.connected
+                    onPressed: Elo.mirroring ? Elo.mirrorStop() : Elo.mirror()
                 }
 
                 Tile {
-                    icone: Elo.cameraOn ? "videocam" : "videocam_off"
-                    titulo: Tr.tr("Camera")
-                    subtitulo: Elo.camera?.error ? Elo.camera.error : Elo.cameraStarting ? Tr.tr("Starting…") : Elo.cameraOn ? Tr.tr("Webcam on") : Tr.tr("Off")
-                    ligado: Elo.cameraOn || Elo.cameraStarting
-                    apagado: !Elo.connected && !Elo.cameraOn
-                    onClicado: Elo.setCamera(!(Elo.cameraOn || Elo.cameraStarting))
+                    icon: Elo.cameraOn ? "videocam" : "videocam_off"
+                    title: Tr.tr("Camera")
+                    subtitle: Elo.camera?.error ? Elo.camera.error : Elo.cameraStarting ? Tr.tr("Starting…") : Elo.cameraOn ? Tr.tr("Webcam on") : Tr.tr("Off")
+                    checked: Elo.cameraOn || Elo.cameraStarting
+                    dimmed: !Elo.connected && !Elo.cameraOn
+                    onPressed: Elo.setCamera(!(Elo.cameraOn || Elo.cameraStarting))
                 }
 
                 Tile {
-                    icone: Elo.micOn ? "mic" : "mic_off"
-                    titulo: Tr.tr("Microphone")
-                    subtitulo: Elo.mic?.error ? Elo.mic.error : Elo.micStarting ? Tr.tr("Starting…") : Elo.micOn ? Tr.tr("From phone") : Tr.tr("Off")
-                    ligado: Elo.micOn || Elo.micStarting
-                    apagado: !Elo.connected && !Elo.micOn
-                    onClicado: Elo.setMic(!(Elo.micOn || Elo.micStarting))
+                    icon: Elo.micOn ? "mic" : "mic_off"
+                    title: Tr.tr("Microphone")
+                    subtitle: Elo.mic?.error ? Elo.mic.error : Elo.micStarting ? Tr.tr("Starting…") : Elo.micOn ? Tr.tr("From phone") : Tr.tr("Off")
+                    checked: Elo.micOn || Elo.micStarting
+                    dimmed: !Elo.connected && !Elo.micOn
+                    onPressed: Elo.setMic(!(Elo.micOn || Elo.micStarting))
                 }
 
                 Tile {
-                    icone: "ring_volume"
-                    titulo: Tr.tr("Ring")
-                    subtitulo: Tr.tr("Find phone")
-                    apagado: !Elo.connected
-                    onClicado: Elo.ring()
+                    icon: "ring_volume"
+                    title: Tr.tr("Ring")
+                    subtitle: Tr.tr("Find phone")
+                    dimmed: !Elo.connected
+                    onPressed: Elo.ring()
                 }
 
                 Tile {
-                    icone: "upload_file"
-                    titulo: Tr.tr("File")
-                    subtitulo: Tr.tr("Send to phone")
-                    apagado: !Elo.connected
-                    onClicado: Elo.pickFiles()
+                    icon: "upload_file"
+                    title: Tr.tr("File")
+                    subtitle: Tr.tr("Send to phone")
+                    dimmed: !Elo.connected
+                    onPressed: Elo.pickFiles()
                 }
 
                 Tile {
-                    icone: "content_paste_go"
-                    titulo: Tr.tr("Clipboard")
-                    subtitulo: Tr.tr("Send clipboard")
-                    apagado: !Elo.connected
-                    onClicado: Elo.sendClip()
+                    icon: "content_paste_go"
+                    title: Tr.tr("Clipboard")
+                    subtitle: Tr.tr("Send clipboard")
+                    dimmed: !Elo.connected
+                    onPressed: Elo.sendClip()
                 }
 
                 Tile {
-                    icone: "wallpaper"
-                    titulo: Tr.tr("Wallpaper")
-                    subtitulo: Tr.tr("Set as phone wallpaper")
-                    apagado: !Elo.connected
-                    onClicado: Elo.wallToPhone()
+                    icon: "wallpaper"
+                    title: Tr.tr("Wallpaper")
+                    subtitle: Tr.tr("Set as phone wallpaper")
+                    dimmed: !Elo.connected
+                    onPressed: Elo.wallToPhone()
                 }
 
                 Tile {
-                    icone: "qr_code_2"
-                    titulo: Tr.tr("Pair")
-                    subtitulo: Tr.tr("New phone")
-                    apagado: !Elo.running
-                    onClicado: Elo.open()
+                    icon: "qr_code_2"
+                    title: Tr.tr("Pair")
+                    subtitle: Tr.tr("New phone")
+                    dimmed: !Elo.running
+                    onPressed: Elo.open()
                 }
             }
 
@@ -244,25 +244,25 @@ FloatingWindow {
 
                         Repeater {
                             model: [
-                                { id: "front", nome: Tr.tr("Front"), icone: "face" },
-                                { id: "back", nome: Tr.tr("Rear"), icone: "landscape" }
+                                { id: "front", label: Tr.tr("Front"), icon: "face" },
+                                { id: "back", label: Tr.tr("Rear"), icon: "landscape" }
                             ]
 
                             StyledRect {
-                                id: lado
+                                id: option
 
                                 required property var modelData
-                                readonly property bool sel: (Elo.camera?.facing ?? "front") === modelData.id
+                                readonly property bool selected: (Elo.camera?.facing ?? "front") === modelData.id
 
                                 Layout.fillWidth: true
                                 implicitHeight: 40
                                 radius: Tokens.rounding.full
-                                color: sel ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainerHigh
+                                color: selected ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainerHigh
 
                                 StateLayer {
-                                    radius: lado.radius
+                                    radius: option.radius
                                     color: Colours.palette.m3onSurface
-                                    onClicked: Elo.cameraFacing(lado.modelData.id)
+                                    onClicked: Elo.cameraFacing(option.modelData.id)
                                 }
 
                                 Row {
@@ -271,15 +271,15 @@ FloatingWindow {
 
                                     MaterialIcon {
                                         anchors.verticalCenter: parent.verticalCenter
-                                        text: lado.modelData.icone
-                                        fill: lado.sel ? 1 : 0
-                                        color: lado.sel ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                                        text: option.modelData.icon
+                                        fill: option.selected ? 1 : 0
+                                        color: option.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                                     }
 
                                     StyledText {
                                         anchors.verticalCenter: parent.verticalCenter
-                                        text: lado.modelData.nome
-                                        color: lado.sel ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+                                        text: option.modelData.label
+                                        color: option.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
                                         font: Tokens.font.label.large
                                     }
                                 }
@@ -320,35 +320,35 @@ FloatingWindow {
     }
 
     component Tile: StyledRect {
-        id: bloco
+        id: tile
 
-        property string icone
-        property string titulo
-        property string subtitulo
-        property bool ligado
-        property bool apagado
-        signal clicado
+        property string icon
+        property string title
+        property string subtitle
+        property bool checked
+        property bool dimmed
+        signal pressed
 
         Layout.fillWidth: true
         Layout.preferredWidth: 1
-        implicitHeight: linha.implicitHeight + Tokens.padding.medium * 2
+        implicitHeight: row.implicitHeight + Tokens.padding.medium * 2
         radius: Tokens.rounding.large
-        color: ligado ? Colours.palette.m3secondary : Colours.tPalette.m3surfaceContainerHigh
-        opacity: apagado ? 0.5 : 1
+        color: checked ? Colours.palette.m3secondary : Colours.tPalette.m3surfaceContainerHigh
+        opacity: dimmed ? 0.5 : 1
 
         Behavior on color {
             CAnim {}
         }
 
         StateLayer {
-            radius: bloco.radius
-            disabled: bloco.apagado
-            color: bloco.ligado ? Colours.palette.m3onSecondary : Colours.palette.m3onSurface
-            onClicked: bloco.clicado()
+            radius: tile.radius
+            disabled: tile.dimmed
+            color: tile.checked ? Colours.palette.m3onSecondary : Colours.palette.m3onSurface
+            onClicked: tile.pressed()
         }
 
         RowLayout {
-            id: linha
+            id: row
 
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
@@ -358,9 +358,9 @@ FloatingWindow {
             spacing: Tokens.spacing.medium
 
             MaterialIcon {
-                text: bloco.icone
-                fill: bloco.ligado ? 1 : 0
-                color: bloco.ligado ? Colours.palette.m3onSecondary : Colours.palette.m3onSurfaceVariant
+                text: tile.icon
+                fill: tile.checked ? 1 : 0
+                color: tile.checked ? Colours.palette.m3onSecondary : Colours.palette.m3onSurfaceVariant
                 fontStyle: Tokens.font.icon.medium
             }
 
@@ -370,16 +370,16 @@ FloatingWindow {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: bloco.titulo
-                    color: bloco.ligado ? Colours.palette.m3onSecondary : Colours.palette.m3onSurface
+                    text: tile.title
+                    color: tile.checked ? Colours.palette.m3onSecondary : Colours.palette.m3onSurface
                     font: Tokens.font.label.large
                     elide: Text.ElideRight
                 }
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: bloco.subtitulo
-                    color: bloco.ligado ? Qt.alpha(Colours.palette.m3onSecondary, 0.75) : Colours.palette.m3onSurfaceVariant
+                    text: tile.subtitle
+                    color: tile.checked ? Qt.alpha(Colours.palette.m3onSecondary, 0.75) : Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     elide: Text.ElideRight
                 }
