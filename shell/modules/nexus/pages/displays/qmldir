@@ -1,6 +1,6 @@
-module qs.modules.nexus.pages.telas
-singleton Telas 1.0 Telas.qml
-TelasPage 1.0 TelasPage.qml
+module qs.modules.nexus.pages.displays
+singleton Displays 1.0 Displays.qml
+DisplaysPage 1.0 DisplaysPage.qml
 WorkspacesPage 1.0 WorkspacesPage.qml
 WorkspaceRulePage 1.0 WorkspaceRulePage.qml
 ChipsRow 1.0 ChipsRow.qml

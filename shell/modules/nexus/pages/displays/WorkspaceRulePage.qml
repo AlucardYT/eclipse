@@ -13,8 +13,8 @@ import qs.i18n
 PageBase {
     id: root
 
-    readonly property int idx: Telas.editingRule
-    readonly property var rule: Telas.rules[idx] ?? null
+    readonly property int idx: Displays.editingRule
+    readonly property var rule: Displays.rules[idx] ?? null
 
     title: rule ? Tr.tr("Workspace %1").arg(rule.workspace) : Tr.tr("Workspace rule")
 
@@ -27,7 +27,7 @@ PageBase {
         Variants {
             id: monItems
 
-            model: ["", ...Telas.realMonitors.map(m => m.name)]
+            model: ["", ...Displays.realMonitors.map(m => m.name)]
 
             MenuItem {
                 required property string modelData
@@ -45,8 +45,8 @@ PageBase {
             from: 1
             to: 99
             onMoved: v => {
-                if (!Telas.rules.some((r, i) => i !== root.idx && parseInt(r.workspace) === v))
-                    Telas.setRule(root.idx, { workspace: v });
+                if (!Displays.rules.some((r, i) => i !== root.idx && parseInt(r.workspace) === v))
+                    Displays.setRule(root.idx, { workspace: v });
             }
         }
 
@@ -55,7 +55,7 @@ PageBase {
             subtext: Tr.tr("The workspace always opens on this display")
             menuItems: monItems.instances
             active: menuItems.find(i => i.value === (root.rule?.monitor ?? "")) ?? null
-            onSelected: item => Telas.setRule(root.idx, { monitor: item.value })
+            onSelected: item => Displays.setRule(root.idx, { monitor: item.value })
         }
 
         ToggleRow {
@@ -63,14 +63,14 @@ PageBase {
             subtext: Tr.tr("The workspace shown when the display turns on")
             checked: root.rule?.isDefault ?? false
             disabled: !root.rule?.monitor
-            onToggled: Telas.setRule(root.idx, { isDefault: checked })
+            onToggled: Displays.setRule(root.idx, { isDefault: checked })
         }
 
         ToggleRow {
             text: Tr.tr("Always exists")
             subtext: Tr.tr("Doesn't disappear when empty")
             checked: root.rule?.persistent ?? false
-            onToggled: Telas.setRule(root.idx, { persistent: checked })
+            onToggled: Displays.setRule(root.idx, { persistent: checked })
         }
 
         TextFieldRow {
@@ -81,7 +81,7 @@ PageBase {
             placeholderText: root.rule ? String(root.rule.workspace) : ""
             onEditingFinished: v => {
                 if (root.rule && v.trim() !== root.rule.name)
-                    Telas.setRule(root.idx, { name: v.trim() });
+                    Displays.setRule(root.idx, { name: v.trim() });
             }
         }
 
@@ -93,9 +93,9 @@ PageBase {
             text: Tr.tr("Remove rule")
             onClicked: {
                 const i = root.idx;
-                Telas.editingRule = -1;
+                Displays.editingRule = -1;
                 root.nState.closeSubPage();
-                Telas.removeRule(i);
+                Displays.removeRule(i);
             }
         }
     }

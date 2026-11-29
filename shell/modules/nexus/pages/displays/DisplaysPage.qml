@@ -14,20 +14,20 @@ PageBase {
     id: root
 
     title: Tr.tr("Displays")
-    scrollLocked: Telas.lockPage
+    scrollLocked: Displays.lockPage
 
-    readonly property string sel: Telas.selected
-    readonly property var cfg: Telas.draft[sel] ?? null
-    readonly property var mon: Telas.monitor(sel)
-    readonly property var mode: cfg ? Telas.parseMode(cfg.mode) : null
-    readonly property int enabledCount: Telas.placed(Telas.draft).length
-    readonly property var logical: cfg ? Telas.logicalSize(cfg) : ({ w: 0, h: 0 })
+    readonly property string sel: Displays.selected
+    readonly property var cfg: Displays.draft[sel] ?? null
+    readonly property var mon: Displays.monitor(sel)
+    readonly property var mode: cfg ? Displays.parseMode(cfg.mode) : null
+    readonly property int enabledCount: Displays.placed(Displays.draft).length
+    readonly property var logical: cfg ? Displays.logicalSize(cfg) : ({ w: 0, h: 0 })
 
     function hzLabel(hz: real): string {
         return Tr.tr("%1 Hz").arg(Math.round(hz * 100) / 100);
     }
 
-    Component.onCompleted: Telas.refresh()
+    Component.onCompleted: Displays.refresh()
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -38,7 +38,7 @@ PageBase {
         Variants {
             id: resItems
 
-            model: root.sel ? Telas.resolutionsOf(root.sel) : []
+            model: root.sel ? Displays.resolutionsOf(root.sel) : []
 
             MenuItem {
                 required property var modelData
@@ -51,7 +51,7 @@ PageBase {
         Variants {
             id: rateItems
 
-            model: root.mode ? Telas.ratesOf(root.sel, root.mode.w, root.mode.h) : []
+            model: root.mode ? Displays.ratesOf(root.sel, root.mode.w, root.mode.h) : []
 
             MenuItem {
                 required property real modelData
@@ -64,7 +64,7 @@ PageBase {
         Variants {
             id: mirrorItems
 
-            model: ["", ...Telas.realMonitors.map(m => m.name).filter(n => n !== root.sel)]
+            model: ["", ...Displays.realMonitors.map(m => m.name).filter(n => n !== root.sel)]
 
             MenuItem {
                 required property string modelData
@@ -97,12 +97,12 @@ PageBase {
         }
 
         ChipsRow {
-            visible: Telas.realMonitors.length > 1
+            visible: Displays.realMonitors.length > 1
             label: Tr.tr("Selected display")
-            values: Telas.realMonitors.map(m => m.name)
-            labels: Telas.realMonitors.map(m => (Telas.draft[m.name]?.disabled ? Tr.tr("%1 (off)") : Telas.draft[m.name]?.mirror ? Tr.tr("%1 (mirror)") : "%1").arg(m.name))
-            current: Telas.selected
-            onPicked: v => Telas.selected = v
+            values: Displays.realMonitors.map(m => m.name)
+            labels: Displays.realMonitors.map(m => (Displays.draft[m.name]?.disabled ? Tr.tr("%1 (off)") : Displays.draft[m.name]?.mirror ? Tr.tr("%1 (mirror)") : "%1").arg(m.name))
+            current: Displays.selected
+            onPicked: v => Displays.selected = v
         }
 
         RowButton {
@@ -110,7 +110,7 @@ PageBase {
             icon: "center_focus_strong"
             text: Tr.tr("Identify displays")
             subtext: Tr.tr("Shows each display's name in its corner")
-            onClicked: Telas.identify()
+            onClicked: Displays.identify()
         }
 
         SectionHeader {
@@ -125,8 +125,8 @@ PageBase {
             text: Tr.trCtx("Enabled", "feminine")
             subtext: root.cfg && !root.cfg.disabled && root.enabledCount <= 1 ? Tr.tr("It's the only display on") : Tr.tr("Turning off removes the display from the layout and moves its windows")
             checked: !!root.cfg && !root.cfg.disabled
-            disabled: Telas.pending || (!!root.cfg && !root.cfg.disabled && root.enabledCount <= 1)
-            onToggled: Telas.setField(root.sel, { disabled: !checked })
+            disabled: Displays.pending || (!!root.cfg && !root.cfg.disabled && root.enabledCount <= 1)
+            onToggled: Displays.setField(root.sel, { disabled: !checked })
         }
 
         SelectRow {
@@ -138,9 +138,9 @@ PageBase {
             fallbackText: root.mode ? `${root.mode.w} × ${root.mode.h}` : ""
             onSelected: item => {
                 const [w, h] = item.value.split("x").map(Number);
-                const rates = Telas.ratesOf(root.sel, w, h);
+                const rates = Displays.ratesOf(root.sel, w, h);
                 const hz = rates.reduce((a, b) => Math.abs(b - root.mode.hz) < Math.abs(a - root.mode.hz) ? b : a, rates[0] ?? 60);
-                Telas.setField(root.sel, { mode: Telas.modeString(w, h, hz) });
+                Displays.setField(root.sel, { mode: Displays.modeString(w, h, hz) });
             }
         }
 
@@ -150,11 +150,11 @@ PageBase {
             menuItems: rateItems.instances
             active: root.mode ? (menuItems.find(i => Math.abs(i.value - root.mode.hz) < 0.01) ?? null) : null
             fallbackText: root.mode ? root.hzLabel(root.mode.hz) : ""
-            onSelected: item => Telas.setField(root.sel, { mode: Telas.modeString(root.mode.w, root.mode.h, item.value) })
+            onSelected: item => Displays.setField(root.sel, { mode: Displays.modeString(root.mode.w, root.mode.h, item.value) })
         }
 
         ChipsRow {
-            readonly property var scales: root.mode ? Telas.validScales(root.mode.w, root.mode.h) : []
+            readonly property var scales: root.mode ? Displays.validScales(root.mode.w, root.mode.h) : []
 
             visible: !!root.cfg && !root.cfg.disabled
             label: Tr.tr("Scale")
@@ -162,7 +162,7 @@ PageBase {
             values: scales
             labels: scales.map(s => `${Math.round(s * 1000) / 10}%`)
             current: root.cfg?.scale ?? 1
-            onPicked: v => Telas.setField(root.sel, { scale: v })
+            onPicked: v => Displays.setField(root.sel, { scale: v })
         }
 
         ChipsRow {
@@ -171,42 +171,42 @@ PageBase {
             values: [0, 1, 2, 3]
             labels: [Tr.tr("Normal"), "90°", "180°", "270°"]
             current: root.cfg?.transform ?? 0
-            onPicked: v => Telas.setField(root.sel, { transform: v })
+            onPicked: v => Displays.setField(root.sel, { transform: v })
         }
 
         ChipsRow {
             visible: !!root.cfg && !root.cfg.disabled
             label: Tr.tr("Color")
-            subtext: Telas.edidSummary(root.sel)
+            subtext: Displays.edidSummary(root.sel)
             values: ["8", "10", "hdr"]
             labels: ["8-bit", "10-bit", "HDR"]
-            disabledValues: [!Telas.supports(root.sel, "10bit") ? "10" : "", !Telas.supports(root.sel, "hdr") ? "hdr" : ""]
+            disabledValues: [!Displays.supports(root.sel, "10bit") ? "10" : "", !Displays.supports(root.sel, "hdr") ? "hdr" : ""]
             current: root.cfg?.cm === "hdr" ? "hdr" : (root.cfg?.bitdepth === 10 ? "10" : "8")
-            onPicked: v => Telas.setField(root.sel, v === "hdr" ? { cm: "hdr", bitdepth: 10 } : { cm: "srgb", bitdepth: v === "10" ? 10 : 8 })
+            onPicked: v => Displays.setField(root.sel, v === "hdr" ? { cm: "hdr", bitdepth: 10 } : { cm: "srgb", bitdepth: v === "10" ? 10 : 8 })
         }
 
         SelectRow {
-            readonly property bool suportado: Telas.supports(root.sel, "vrr")
+            readonly property bool suportado: Displays.supports(root.sel, "vrr")
 
             visible: !!root.cfg && !root.cfg.disabled
-            last: Telas.realMonitors.length <= 1
+            last: Displays.realMonitors.length <= 1
             enabled: suportado || (root.cfg?.vrr ?? -1) > 0
             opacity: enabled ? 1 : 0.5
             label: Tr.tr("VRR (FreeSync / G-Sync)")
             subtext: suportado ? Tr.tr("Variable refresh rate for this display only") : Tr.tr("This display's EDID reports no VRR range")
             menuItems: vrrItems.instances
             active: menuItems.find(i => i.value === (root.cfg?.vrr ?? -1)) ?? null
-            onSelected: item => Telas.setField(root.sel, { vrr: item.value })
+            onSelected: item => Displays.setField(root.sel, { vrr: item.value })
         }
 
         SelectRow {
-            visible: !!root.cfg && !root.cfg.disabled && Telas.realMonitors.length > 1
+            visible: !!root.cfg && !root.cfg.disabled && Displays.realMonitors.length > 1
             last: true
             label: Tr.tr("Mirror")
             subtext: Tr.tr("Shows the same image as another display")
             menuItems: mirrorItems.instances
             active: menuItems.find(i => i.value === (root.cfg?.mirror ?? "")) ?? null
-            onSelected: item => Telas.setField(root.sel, { mirror: item.value })
+            onSelected: item => Displays.setField(root.sel, { mirror: item.value })
         }
 
         RowLayout {
@@ -217,20 +217,20 @@ PageBase {
             StyledText {
                 Layout.fillWidth: true
                 Layout.leftMargin: Tokens.padding.small
-                text: Telas.dirty && !Telas.pending ? Tr.tr("Unapplied changes") : ""
+                text: Displays.dirty && !Displays.pending ? Tr.tr("Unapplied changes") : ""
                 color: Colours.palette.m3outline
                 font: Tokens.font.label.small
                 elide: Text.ElideRight
             }
 
             TextButton {
-                visible: Telas.dirty && !Telas.pending
+                visible: Displays.dirty && !Displays.pending
                 type: TextButton.Text
                 isRound: true
                 horizontalPadding: Tokens.padding.largeIncreased
                 verticalPadding: Tokens.padding.medium
                 text: Tr.tr("Undo")
-                onClicked: Telas.resetDraft()
+                onClicked: Displays.resetDraft()
             }
 
             TextButton {
@@ -238,9 +238,9 @@ PageBase {
                 isRound: true
                 horizontalPadding: Tokens.padding.largeIncreased
                 verticalPadding: Tokens.padding.medium
-                disabled: !Telas.dirty || Telas.pending
+                disabled: !Displays.dirty || Displays.pending
                 text: Tr.tr("Apply")
-                onClicked: Telas.apply()
+                onClicked: Displays.apply()
             }
         }
 
@@ -258,19 +258,19 @@ PageBase {
         }
 
         SectionHeader {
-            visible: Telas.virtualMonitors.length > 0
+            visible: Displays.virtualMonitors.length > 0
             text: Tr.tr("Virtual displays")
         }
 
         Repeater {
-            model: Telas.virtualMonitors
+            model: Displays.virtualMonitors
 
             delegate: InfoRow {
                 required property var modelData
                 required property int index
 
                 first: index === 0
-                last: index === Telas.virtualMonitors.length - 1
+                last: index === Displays.virtualMonitors.length - 1
                 icon: "cast"
                 label: modelData.name
                 value: `${modelData.width}×${modelData.height} · ${root.hzLabel(modelData.refreshRate)}`
@@ -281,7 +281,7 @@ PageBase {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.small
             Layout.topMargin: Tokens.spacing.small
-            visible: Telas.virtualMonitors.length > 0
+            visible: Displays.virtualMonitors.length > 0
             text: Tr.tr("Created by streaming (Hermes/Sunshine). Not saved here.")
             color: Colours.palette.m3outline
             font: Tokens.font.label.small

@@ -47,7 +47,7 @@ PageBase {
             if (q.x >= 0 && q.y >= 0 && q.x <= card.width && q.y <= card.height) {
                 const ws = Hypr.workspaces.values.find(w => w.id === root.dragId);
                 if (ws && ws.monitor?.name !== card.modelData.name)
-                    Telas.moveWorkspace(String(root.dragId), card.modelData.name);
+                    Displays.moveWorkspace(String(root.dragId), card.modelData.name);
                 return;
             }
         }
@@ -110,14 +110,14 @@ PageBase {
                             spacing: Tokens.spacing.medium
 
                             MaterialIcon {
-                                text: Telas.isVirtual(card.modelData.name) ? "cast" : "desktop_windows"
+                                text: Displays.isVirtual(card.modelData.name) ? "cast" : "desktop_windows"
                                 color: Colours.palette.m3onSurfaceVariant
                                 fontStyle: Tokens.font.icon.medium
                             }
 
                             StyledText {
                                 Layout.fillWidth: true
-                                text: card.modelData.name + (Telas.isVirtual(card.modelData.name) ? Tr.tr(" (virtual)") : "")
+                                text: card.modelData.name + (Displays.isVirtual(card.modelData.name) ? Tr.tr(" (virtual)") : "")
                                 font: Tokens.font.body.small
                                 elide: Text.ElideRight
                             }
@@ -224,7 +224,7 @@ PageBase {
                 onVisibleChanged: if (visible) field.forceActiveFocus()
                 onEditingFinished: v => {
                     if (root.renaming > 0)
-                        Telas.renameWorkspace(String(root.renaming), v.trim() || String(root.renaming));
+                        Displays.renameWorkspace(String(root.renaming), v.trim() || String(root.renaming));
                     root.renaming = 0;
                 }
             }
@@ -234,7 +234,7 @@ PageBase {
                 icon: "swap_horiz"
                 text: Tr.tr("Swap workspaces between displays")
                 subtext: root.monitors.length === 2 ? Tr.tr("What is on %1 goes to %2 and vice versa").arg(root.monitors[0].name).arg(root.monitors[1].name) : ""
-                onClicked: Telas.swapMonitors(root.monitors[0].name, root.monitors[1].name)
+                onClicked: Displays.swapMonitors(root.monitors[0].name, root.monitors[1].name)
             }
 
             ConnectedRect {
@@ -260,7 +260,7 @@ PageBase {
             }
 
             Repeater {
-                model: Telas.rules
+                model: Displays.rules
 
                 delegate: NavRow {
                     required property var modelData
@@ -271,20 +271,20 @@ PageBase {
                     text: Tr.tr("Workspace %1 → %2").arg(modelData.workspace).arg(modelData.monitor || Tr.tr("any display"))
                     subtext: root.ruleText(modelData)
                     onClicked: {
-                        Telas.editingRule = index;
+                        Displays.editingRule = index;
                         root.nState.openSubPage(2);
                     }
                 }
             }
 
             RowButton {
-                first: Telas.rules.length === 0
+                first: Displays.rules.length === 0
                 last: true
                 icon: "add"
                 text: Tr.tr("Add rule")
                 subtext: Tr.tr("Pin a workspace to a display, name it and keep it always open")
                 onClicked: {
-                    Telas.editingRule = Telas.addRule();
+                    Displays.editingRule = Displays.addRule();
                     root.nState.openSubPage(2);
                 }
             }

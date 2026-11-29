@@ -15,16 +15,16 @@ Scope {
     property int choice: 0
 
     Connections {
-        target: Telas
+        target: Displays
 
         function onPendingChanged(): void {
-            if (Telas.pending)
+            if (Displays.pending)
                 root.choice = 0;
         }
     }
 
     Variants {
-        model: Telas.pending ? Quickshell.screens : []
+        model: Displays.pending ? Quickshell.screens : []
 
         PanelWindow {
             id: win
@@ -71,7 +71,7 @@ Scope {
                 Keys.onPressed: event => {
                     switch (event.key) {
                     case Qt.Key_Escape:
-                        Telas.revert();
+                        Displays.revert();
                         break;
                     case Qt.Key_Left:
                     case Qt.Key_Right:
@@ -83,9 +83,9 @@ Scope {
                     case Qt.Key_Enter:
                     case Qt.Key_Space:
                         if (root.choice === 1)
-                            Telas.keep();
+                            Displays.keep();
                         else
-                            Telas.revert();
+                            Displays.revert();
                         break;
                     default:
                         return;
@@ -163,7 +163,7 @@ Scope {
 
                             StyledText {
                                 Layout.fillWidth: true
-                                text: Tr.tr("Reverting to the previous one in %1 s").arg(Telas.countdown)
+                                text: Tr.tr("Reverting to the previous one in %1 s").arg(Displays.countdown)
                                 color: Colours.palette.m3onSurfaceVariant
                                 font: Tokens.font.body.small
                                 elide: Text.ElideRight
@@ -178,7 +178,7 @@ Scope {
                         color: Colours.palette.m3surfaceContainerHighest
 
                         StyledRect {
-                            width: parent.width * Telas.countdown / Telas.confirmSeconds
+                            width: parent.width * Displays.countdown / Displays.confirmSeconds
                             height: parent.height
                             radius: Tokens.rounding.full
                             color: Colours.palette.m3primary
@@ -233,9 +233,9 @@ Scope {
                                     }
                                     onClicked: {
                                         if (btn.index === 1)
-                                            Telas.keep();
+                                            Displays.keep();
                                         else
-                                            Telas.revert();
+                                            Displays.revert();
                                     }
                                 }
 

@@ -12,11 +12,11 @@ import qs.i18n
 ConnectedRect {
     id: root
 
-    readonly property var names: Telas.placed(Telas.draft).sort()
+    readonly property var names: Displays.placed(Displays.draft).sort()
     readonly property var box: {
         if (names.length === 0)
             return { x: 0, y: 0, w: 1920, h: 1080 };
-        const rs = names.map(n => Telas.rect(Telas.draft, n));
+        const rs = names.map(n => Displays.rect(Displays.draft, n));
         const x = Math.min(...rs.map(r => r.x)), y = Math.min(...rs.map(r => r.y));
         return { x, y, w: Math.max(...rs.map(r => r.x + r.w)) - x, h: Math.max(...rs.map(r => r.y + r.h)) - y };
     }
@@ -46,10 +46,10 @@ ConnectedRect {
                 id: mon
 
                 required property string modelData
-                readonly property var cfg: Telas.draft[modelData]
-                readonly property var r: Telas.rect(Telas.draft, modelData)
-                readonly property bool selected: Telas.selected === modelData
-                readonly property var mode: Telas.parseMode(cfg.mode)
+                readonly property var cfg: Displays.draft[modelData]
+                readonly property var r: Displays.rect(Displays.draft, modelData)
+                readonly property bool selected: Displays.selected === modelData
+                readonly property var mode: Displays.parseMode(cfg.mode)
                 property real dx
                 property real dy
 
@@ -111,10 +111,10 @@ ConnectedRect {
                     anchors.fill: parent
                     preventStealing: true
                     cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                    enabled: !Telas.pending
+                    enabled: !Displays.pending
 
                     onPressed: e => {
-                        Telas.selected = mon.modelData;
+                        Displays.selected = mon.modelData;
                         root.frozenFactor = root.liveFactor;
                         root.frozenOx = root.ox;
                         root.frozenOy = root.oy;
@@ -133,7 +133,7 @@ ConnectedRect {
                         mon.dx = 0;
                         mon.dy = 0;
                         if (moved)
-                            Telas.moveTo(mon.modelData, lx, ly);
+                            Displays.moveTo(mon.modelData, lx, ly);
                         root.dragging = false;
                     }
                 }
@@ -153,11 +153,11 @@ ConnectedRect {
             anchors.right: parent.right
             anchors.top: parent.top
             visible: root.names.length > 1
-            icon: Telas.lockPage ? "lock" : "lock_open"
+            icon: Displays.lockPage ? "lock" : "lock_open"
             type: IconButton.Tonal
             isToggle: true
-            checked: Telas.lockPage
-            onClicked: Telas.lockPage = !Telas.lockPage
+            checked: Displays.lockPage
+            onClicked: Displays.lockPage = !Displays.lockPage
         }
     }
 }

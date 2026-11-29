@@ -339,7 +339,7 @@ Singleton {
     }
 
     function writeLua(): void {
-        const lines = ["-- Gerado pelo Nexus › Telas. Não edite à mão: é sobrescrito ao salvar."];
+        const lines = ["-- Gerado pelo Nexus › Displays. Não edite à mão: é sobrescrito ao salvar."];
         const mons = Object.keys(adapter.monitors).map(n => monitorLua(n, adapter.monitors[n]));
         const rules = adapter.workspaces.map(r => ruleLua(r));
         for (const block of [mons, rules])

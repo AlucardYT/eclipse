@@ -19,7 +19,7 @@ import qs.modules.nexus.pages.panels.taskbar
 import qs.modules.nexus.pages.background
 import qs.modules.nexus.pages.tokens
 import qs.modules.nexus.pages.hyprland
-import qs.modules.nexus.pages.telas
+import qs.modules.nexus.pages.displays
 import qs.i18n
 
 QtObject {
@@ -266,7 +266,7 @@ QtObject {
         Component {
             StackPage {
                 Component {
-                    TelasPage {}
+                    DisplaysPage {}
                 }
                 Component {
                     WorkspacesPage {}
