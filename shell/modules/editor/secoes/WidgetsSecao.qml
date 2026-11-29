@@ -316,7 +316,7 @@ ColumnLayout {
                             asynchronous: true
                             enabled: false
 
-                            Component.onCompleted: setSource(Qt.resolvedUrl(`../../widgets/tipos/${cartao.modelData.arquivo}`), {
+                            Component.onCompleted: setSource(Qt.resolvedUrl(`../../widgets/types/${cartao.modelData.arquivo}`), {
                                 isPreview: true
                             })
                         }

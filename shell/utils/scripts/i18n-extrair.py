@@ -91,7 +91,7 @@ def extract():
             plural = literal(args[pi]) if pi is not None and len(args) > pi else None
             line = src.count("\n", 0, m.start()) + 1
             found.setdefault(key, (plural, f"{path.relative_to(root)}:{line}"))
-    for name in ("catalogo.json", "catalogo-completo.json"):
+    for name in ("catalog.json", "catalog-full.json"):
         for t in json.loads((root / "modules/widgets" / name).read_text()):
             found.setdefault(t["nome"], (None, f"modules/widgets/{name}"))
     return found

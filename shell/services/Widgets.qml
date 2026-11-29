@@ -11,7 +11,7 @@ Singleton {
 
     readonly property var catalogo: {
         try {
-            return JSON.parse(CUtils.readFile(Quickshell.shellPath("modules/widgets/catalogo.json")));
+            return JSON.parse(CUtils.readFile(Quickshell.shellPath("modules/widgets/catalog.json")));
         } catch (e) {
             console.warn("Widgets: catálogo ilegível:", e);
             return [];

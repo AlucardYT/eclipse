@@ -244,7 +244,7 @@ Scope {
         target: "triagem"
 
         function abrir(): void {
-            WidgetsMod.Triagem.abrir();
+            WidgetsMod.Triage.abrir();
         }
     }
 

@@ -56,7 +56,7 @@ ShellRoot {
     }
     LazyLoader {
         active: Plugins.ativo("widgets")
-        WidgetsMod.Camada {}
+        WidgetsMod.Layer {}
     }
     LazyLoader {
         active: MenuDesktop.aberto

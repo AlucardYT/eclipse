@@ -574,14 +574,14 @@ Singleton {
 
     font: QtObject {
         property QtObject family: QtObject {
-            property string main: FontesEclipse.corpo || Config.options.appearance.fonts.main
-            property string numbers: FontesEclipse.relogio || Config.options.appearance.fonts.numbers
-            property string title: FontesEclipse.titulo || Config.options.appearance.fonts.title
+            property string main: EclipseFonts.corpo || Config.options.appearance.fonts.main
+            property string numbers: EclipseFonts.relogio || Config.options.appearance.fonts.numbers
+            property string title: EclipseFonts.titulo || Config.options.appearance.fonts.title
             property string iconMaterial: "Material Symbols Rounded"
             property string iconNerd: Config.options.appearance.fonts.iconNerd
-            property string monospace: FontesEclipse.mono || Config.options.appearance.fonts.monospace
-            property string reading: FontesEclipse.corpo || Config.options.appearance.fonts.reading
-            property string expressive: FontesEclipse.titulo || Config.options.appearance.fonts.expressive
+            property string monospace: EclipseFonts.mono || Config.options.appearance.fonts.monospace
+            property string reading: EclipseFonts.corpo || Config.options.appearance.fonts.reading
+            property string expressive: EclipseFonts.titulo || Config.options.appearance.fonts.expressive
         }
         property QtObject variableAxes: QtObject {
             property var main: ({
