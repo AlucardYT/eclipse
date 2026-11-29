@@ -23,13 +23,13 @@ PageBase {
     property var tipos: ({})
     readonly property string script: `${Quickshell.shellDir}/assets/scripts/apps_padrao.py`
 
-    function nomeApp(id: string): string {
+    function appName(id: string): string {
         if (!id)
             return Tr.tr("None");
         return DesktopEntries.applications.values.find(a => a.id === id)?.name ?? id;
     }
 
-    function definirTipo(cat: string, app: DesktopEntry): void {
+    function setType(cat: string, app: DesktopEntry): void {
         root.tipos = Object.assign({}, root.tipos, {
             [cat]: Object.assign({}, root.tipos[cat], { padrao: app.id })
         });
@@ -102,7 +102,7 @@ PageBase {
         }
 
         Repeater {
-            id: tiposRep
+            id: typesRep
 
             model: [
                 { id: "navegador", icon: "language", label: Tr.trCtx("Browser (links)", "default app category") },
@@ -122,12 +122,12 @@ PageBase {
                 required property var modelData
                 required property int index
 
-                last: index === tiposRep.count - 1
+                last: index === typesRep.count - 1
                 icon: modelData.icon
                 label: modelData.label
-                status: root.nomeApp(root.tipos[modelData.id]?.padrao ?? "")
+                status: root.appName(root.tipos[modelData.id]?.padrao ?? "")
                 recomendados: root.tipos[modelData.id]?.suportam ?? []
-                onSelected: app => root.definirTipo(modelData.id, app)
+                onSelected: app => root.setType(modelData.id, app)
             }
         }
 

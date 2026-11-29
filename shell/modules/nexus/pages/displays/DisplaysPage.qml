@@ -186,14 +186,14 @@ PageBase {
         }
 
         SelectRow {
-            readonly property bool suportado: Displays.supports(root.sel, "vrr")
+            readonly property bool supported: Displays.supports(root.sel, "vrr")
 
             visible: !!root.cfg && !root.cfg.disabled
             last: Displays.realMonitors.length <= 1
-            enabled: suportado || (root.cfg?.vrr ?? -1) > 0
+            enabled: supported || (root.cfg?.vrr ?? -1) > 0
             opacity: enabled ? 1 : 0.5
             label: Tr.tr("VRR (FreeSync / G-Sync)")
-            subtext: suportado ? Tr.tr("Variable refresh rate for this display only") : Tr.tr("This display's EDID reports no VRR range")
+            subtext: supported ? Tr.tr("Variable refresh rate for this display only") : Tr.tr("This display's EDID reports no VRR range")
             menuItems: vrrItems.instances
             active: menuItems.find(i => i.value === (root.cfg?.vrr ?? -1)) ?? null
             onSelected: item => Displays.setField(root.sel, { vrr: item.value })

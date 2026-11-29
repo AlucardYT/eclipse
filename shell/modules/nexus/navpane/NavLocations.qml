@@ -46,7 +46,7 @@ VerticalFadeFlickable {
         return out;
     }
 
-    function secaoDoEditor(p: int, s: int): string {
+    function editorSection(p: int, s: int): string {
         if (p === 0)
             return "estilo";
         if (p === 1)
@@ -58,7 +58,7 @@ VerticalFadeFlickable {
         return "";
     }
 
-    function abrirEditor(secao: string): void {
+    function openEditor(secao: string): void {
         Editor.abrir(secao, "");
         Qt.callLater(() => WindowFactory.close());
     }
@@ -132,9 +132,9 @@ VerticalFadeFlickable {
                     bottomRightRadius: parent.bottomRightRadius
 
                     onClicked: {
-                        const secao = root.secaoDoEditor(result.modelData.p, result.modelData.s);
+                        const secao = root.editorSection(result.modelData.p, result.modelData.s);
                         if (secao)
-                            root.abrirEditor(secao);
+                            root.openEditor(secao);
                         else
                             root.nState.openSearchResult(result.modelData.p, result.modelData.s);
                     }
@@ -316,9 +316,9 @@ VerticalFadeFlickable {
                     bottomRightRadius: parent.bottomRightRadius
 
                     onClicked: {
-                        const pagina = PageRegistry.pages[item.modelData.originalIndex];
-                        if (pagina.editor)
-                            root.abrirEditor(pagina.editor);
+                        const currentPage = PageRegistry.pages[item.modelData.originalIndex];
+                        if (currentPage.editor)
+                            root.openEditor(currentPage.editor);
                         else
                             root.nState.currentPageIdx = item.modelData.originalIndex;
                     }

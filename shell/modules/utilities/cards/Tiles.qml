@@ -16,17 +16,17 @@ Surface {
     required property ScreenState screenState
 
     readonly property int pages: 3
-    readonly property int pagina: Math.max(0, Math.min(ShellExtras.utilitiesPagina, pages - 1))
-    readonly property real pageHeight: [pg1.implicitHeight, pg2.implicitHeight, pg3.implicitHeight][pagina]
+    readonly property int currentPage: Math.max(0, Math.min(ShellExtras.utilitiesPagina, pages - 1))
+    readonly property real pageHeight: [pg1.implicitHeight, pg2.implicitHeight, pg3.implicitHeight][currentPage]
     readonly property real nonAnimHeight: pageHeight + pontos.height + Tokens.spacing.medium + Tokens.padding.large * 2
 
     implicitHeight: nonAnimHeight
     radius: Tokens.rounding.large
 
-    function nexus(pagina: int, sub: int): void {
+    function nexus(currentPage: int, sub: int): void {
         root.screenState.utilities = false;
         root.screenState.sidebar = false;
-        Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "nexus", "openPage", String(pagina), String(sub)]);
+        Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "nexus", "openPage", String(currentPage), String(sub)]);
     }
 
     function goTo(i: int): void {
@@ -60,7 +60,7 @@ Surface {
         contentHeight: pageRow.height
         flickableDirection: Flickable.HorizontalFlick
         boundsBehavior: Flickable.DragOverBounds
-        contentX: root.pagina * step
+        contentX: root.currentPage * step
 
         Behavior on height {
             Anim {
@@ -76,12 +76,12 @@ Surface {
         }
 
         onDragEnded: {
-            const d = contentX - root.pagina * step;
+            const d = contentX - root.currentPage * step;
             if (d > width / 8)
-                root.goTo(root.pagina + 1);
+                root.goTo(root.currentPage + 1);
             else if (d < -width / 8)
-                root.goTo(root.pagina - 1);
-            contentX = Qt.binding(() => root.pagina * trilho.step);
+                root.goTo(root.currentPage - 1);
+            contentX = Qt.binding(() => root.currentPage * trilho.step);
         }
 
         WheelHandler {
@@ -90,7 +90,7 @@ Surface {
                 const d = Math.abs(ev.angleDelta.x) > Math.abs(ev.angleDelta.y) ? -ev.angleDelta.x : -ev.angleDelta.y;
                 if (Math.abs(d) < 60)
                     return;
-                root.goTo(root.pagina + (d > 0 ? 1 : -1));
+                root.goTo(root.currentPage + (d > 0 ? 1 : -1));
             }
         }
 
@@ -505,10 +505,10 @@ Surface {
 
                 required property int index
 
-                width: index === root.pagina ? Tokens.spacing.large * 2 : Tokens.spacing.medium
+                width: index === root.currentPage ? Tokens.spacing.large * 2 : Tokens.spacing.medium
                 height: Tokens.spacing.small
                 radius: Tokens.rounding.full
-                color: index === root.pagina ? Colours.palette.m3primary : Colours.palette.m3surfaceVariant
+                color: index === root.currentPage ? Colours.palette.m3primary : Colours.palette.m3surfaceVariant
 
                 Behavior on width {
                     Anim {}

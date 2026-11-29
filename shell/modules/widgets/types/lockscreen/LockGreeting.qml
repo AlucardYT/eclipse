@@ -12,7 +12,7 @@ CaelCard {
     id: root
 
     readonly property int hora: Time.hours
-    readonly property string saudacao: hora < 5 ? Tr.tr("Good evening") : hora < 12 ? Tr.tr("Good morning") : hora < 18 ? Tr.tr("Good afternoon") : Tr.tr("Good evening")
+    readonly property string greeting: hora < 5 ? Tr.tr("Good evening") : hora < 12 ? Tr.tr("Good morning") : hora < 18 ? Tr.tr("Good afternoon") : Tr.tr("Good evening")
 
     color: "transparent"
     rim: false
@@ -27,7 +27,7 @@ CaelCard {
         id: texto
 
         anchors.centerIn: parent
-        text: `${root.saudacao}, ${Quickshell.env("USER")}`
+        text: `${root.greeting}, ${Quickshell.env("USER")}`
         color: Colours.palette.m3onSurface
         font: Tokens.font.title.builders.large.size(Tokens.font.title.large.pointSize * 1.6).weight(Font.Medium).build()
     }

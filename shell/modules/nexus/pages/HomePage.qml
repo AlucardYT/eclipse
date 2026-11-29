@@ -16,55 +16,55 @@ PageBase {
     id: root
 
     readonly property int hora: new Date().getHours()
-    readonly property string saudacao: hora < 5 ? Tr.tr("Good evening") : hora < 12 ? Tr.tr("Good morning") : hora < 18 ? Tr.tr("Good afternoon") : Tr.tr("Good evening")
+    readonly property string greeting: hora < 5 ? Tr.tr("Good evening") : hora < 12 ? Tr.tr("Good morning") : hora < 18 ? Tr.tr("Good afternoon") : Tr.tr("Good evening")
 
     readonly property var atalhos: [
         {
-            pagina: 11,
+            currentPage: 11,
             icone: "desktop_windows"
         },
         {
-            pagina: 3,
+            currentPage: 3,
             icone: "wifi"
         },
         {
-            pagina: 4,
+            currentPage: 4,
             icone: "devices_other"
         },
         {
-            pagina: 5,
+            currentPage: 5,
             icone: "volume_up"
         },
         {
-            pagina: 6,
+            currentPage: 6,
             icone: "dock_to_bottom"
         },
         {
-            pagina: 7,
+            currentPage: 7,
             icone: "apps"
         },
         {
-            pagina: 8,
+            currentPage: 8,
             icone: "rocket_launch"
         },
         {
-            pagina: 9,
+            currentPage: 9,
             icone: "layers"
         },
         {
-            pagina: 10,
+            currentPage: 10,
             icone: "build"
         },
         {
-            pagina: 12,
+            currentPage: 12,
             icone: "extension"
         },
         {
-            pagina: 13,
+            currentPage: 13,
             icone: "sports_esports"
         },
         {
-            pagina: 14,
+            currentPage: 14,
             icone: "globe"
         }
     ]
@@ -83,7 +83,7 @@ PageBase {
         spacing: Tokens.spacing.large
 
         SurfaceClip {
-            id: heroi
+            id: hero
 
             Layout.fillWidth: true
             implicitHeight: Math.round(width * 0.42)
@@ -103,12 +103,12 @@ PageBase {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 anchors.margins: Tokens.padding.large
-                implicitHeight: heroiConteudo.implicitHeight + Tokens.padding.large * 2
+                implicitHeight: heroContent.implicitHeight + Tokens.padding.large * 2
                 radius: Tokens.rounding.large
                 level: Surface.High
 
                 ColumnLayout {
-                    id: heroiConteudo
+                    id: heroContent
 
                     anchors.fill: parent
                     anchors.margins: Tokens.padding.large
@@ -116,7 +116,7 @@ PageBase {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: `${root.saudacao}, ${SysInfo.user}`
+                        text: `${root.greeting}, ${SysInfo.user}`
                         font: Tokens.font.headline.small
                         elide: Text.ElideRight
                     }
@@ -200,12 +200,12 @@ PageBase {
             Flickable {
                 Layout.fillWidth: true
                 implicitHeight: 118
-                contentWidth: linhaPresets.width
+                contentWidth: presetRow.width
                 flickableDirection: Flickable.HorizontalFlick
                 clip: true
 
                 Row {
-                    id: linhaPresets
+                    id: presetRow
 
                     spacing: Tokens.spacing.small
 
@@ -364,7 +364,7 @@ PageBase {
                     id: atalho
 
                     required property var modelData
-                    readonly property var pagina: PageRegistry.pages[modelData.pagina]
+                    readonly property var currentPage: PageRegistry.pages[modelData.currentPage]
 
                     Layout.fillWidth: true
                     implicitHeight: 68
@@ -372,7 +372,7 @@ PageBase {
                     level: Surface.High
 
                     StateLayer {
-                        onClicked: root.nState.currentPageIdx = atalho.modelData.pagina
+                        onClicked: root.nState.currentPageIdx = atalho.modelData.currentPage
                     }
 
                     RowLayout {
@@ -393,14 +393,14 @@ PageBase {
 
                             StyledText {
                                 Layout.fillWidth: true
-                                text: atalho.pagina?.label ?? ""
+                                text: atalho.currentPage?.label ?? ""
                                 font: Tokens.font.label.large
                                 elide: Text.ElideRight
                             }
 
                             StyledText {
                                 Layout.fillWidth: true
-                                text: atalho.pagina?.description ?? ""
+                                text: atalho.currentPage?.description ?? ""
                                 color: Colours.palette.m3onSurfaceVariant
                                 font: Tokens.font.label.small
                                 elide: Text.ElideRight
@@ -490,7 +490,7 @@ PageBase {
     }
 
     component QuickTile: Surface {
-        id: rapido
+        id: quick
 
         property string icone
         property string nome
@@ -509,8 +509,8 @@ PageBase {
         }
 
         StateLayer {
-            color: rapido.ligado ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
-            onClicked: rapido.clicado()
+            color: quick.ligado ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+            onClicked: quick.clicado()
         }
 
         ColumnLayout {
@@ -522,17 +522,17 @@ PageBase {
 
             MaterialIcon {
                 Layout.alignment: Qt.AlignHCenter
-                text: rapido.icone
-                fill: rapido.ligado ? 1 : 0
-                color: rapido.ligado ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+                text: quick.icone
+                fill: quick.ligado ? 1 : 0
+                color: quick.ligado ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
                 fontStyle: Tokens.font.icon.medium
             }
 
             StyledText {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
-                text: rapido.nome
-                color: rapido.ligado ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                text: quick.nome
+                color: quick.ligado ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
                 font: Tokens.font.label.medium
                 elide: Text.ElideRight
             }
