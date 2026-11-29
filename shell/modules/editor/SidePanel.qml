@@ -8,7 +8,7 @@ import qs.components.controls
 import qs.services
 import qs.modules.nexus
 import qs.i18n
-import "secoes"
+import "sections"
 
 StyledRect {
     id: root
@@ -200,7 +200,7 @@ StyledRect {
     Component {
         id: compEstilo
 
-        Estilo {
+        StyleSection {
             painel: root
         }
     }
@@ -208,7 +208,7 @@ StyledRect {
     Component {
         id: compPapel
 
-        Papel {
+        WallpaperSection {
             painel: root
         }
     }
@@ -216,7 +216,7 @@ StyledRect {
     Component {
         id: compWidgets
 
-        WidgetsSecao {
+        WidgetsSection {
             painel: root
         }
     }
@@ -224,7 +224,7 @@ StyledRect {
     Component {
         id: compBarra
 
-        Barra {
+        BarSection {
             painel: root
         }
     }
@@ -233,7 +233,7 @@ StyledRect {
     Component {
         id: compDock
 
-        Dock {
+        DockSection {
             painel: root
         }
     }

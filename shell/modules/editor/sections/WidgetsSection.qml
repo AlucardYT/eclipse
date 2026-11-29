@@ -70,7 +70,7 @@ ColumnLayout {
 
     spacing: Tokens.spacing.medium
 
-    AparenciaWidget {
+    WidgetAppearanceSection {
         Layout.fillWidth: true
         Layout.fillHeight: true
         visible: root.comSelecao

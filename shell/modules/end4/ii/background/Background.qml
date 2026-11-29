@@ -124,7 +124,7 @@ Variants {
             }
         }
 
-        EM.CartaoEditor {
+        EM.EditorCard {
             tela: bgRoot.modelData.name
 
         Item {

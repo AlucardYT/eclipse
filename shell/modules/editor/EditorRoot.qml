@@ -122,7 +122,7 @@ Variants {
                 ev.accepted = true;
             }
 
-            Ferramentas {
+            EditorTools {
                 id: ferramentas
 
                 readonly property real livre: janela.width - (Editor.larguraPainel + Editor.margem * 2) * Editor.abertura
@@ -143,52 +143,52 @@ Variants {
                 scale: Math.min(1, janela.larguraCartao / Math.max(1, implicitWidth))
                 spacing: Tokens.spacing.small
 
-                Dica {
+                Hint {
                     tecla: "Esc"
                     texto: Tr.tr("exit")
                 }
 
-                Dica {
+                Hint {
                     tecla: "Tab"
                     texto: Editor.painelAberto ? Tr.tr("hide panel") : Tr.tr("show panel")
                 }
 
-                Dica {
+                Hint {
                     tecla: "Ctrl+Z"
                     texto: Tr.tr("undo")
                 }
 
-                Dica {
+                Hint {
                     tecla: "G"
                     texto: Widgets.gradeAtiva ? Tr.tr("grid off") : Tr.tr("grid")
                 }
 
-                Dica {
+                Hint {
                     visible: !!Widgets.selecionado
                     tecla: "Del"
                     texto: Tr.tr("remove widget")
                 }
 
-                Dica {
+                Hint {
                     visible: !!Widgets.selecionado
                     tecla: "← ↑ → ↓"
                     texto: Tr.tr("nudge")
                 }
 
-                Dica {
+                Hint {
                     visible: !Widgets.selecionado
                     tecla: Tr.tr("drag")
                     texto: Tr.tr("select many")
                 }
 
-                Dica {
+                Hint {
                     visible: !Widgets.selecionado
                     tecla: Tr.tr("double-click")
                     texto: Tr.tr("change wallpaper")
                 }
             }
 
-            PainelLateral {
+            SidePanel {
                 id: painel
 
                 monitor: janela.modelData.name
@@ -211,7 +211,7 @@ Variants {
         }
     }
 
-    component Dica: StyledRect {
+    component Hint: StyledRect {
         id: dica
 
         property string tecla

@@ -90,7 +90,7 @@ Variants {
             }
         }
 
-        CartaoEditor {
+        EditorCard {
             id: cartao
 
             tela: janela.modelData.name

@@ -164,7 +164,7 @@ ColumnLayout {
             model: root.lista
             boundsBehavior: Flickable.StopAtBounds
 
-            RodaSuave {
+            SmoothWheel {
                 alvo: grade
             }
 
@@ -271,7 +271,7 @@ ColumnLayout {
         Layout.fillHeight: true
         visible: root.aba === "elementos"
 
-        RodaSuave {
+        SmoothWheel {
             alvo: listaElementos
         }
 

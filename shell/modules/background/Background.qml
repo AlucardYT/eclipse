@@ -40,7 +40,7 @@ Variants {
             component: win
         }
 
-        CartaoEditor {
+        EditorCard {
             tela: win.modelData.name
             pintarFundo: true
             imagemFundo: Wallpapers.actualCurrent ? `file://${Wallpapers.getThumbnailPath(Wallpapers.actualCurrent)}` : ""

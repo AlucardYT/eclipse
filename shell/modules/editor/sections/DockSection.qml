@@ -30,7 +30,7 @@ StyledFlickable {
     clip: true
     flickableDirection: Flickable.VerticalFlick
 
-    RodaSuave {
+    SmoothWheel {
         alvo: root
     }
 
@@ -136,19 +136,19 @@ StyledFlickable {
                             visible: pairarApp.hovered
                             spacing: 0
 
-                            Botaozinho {
+                            SmallButton {
                                 icone: "chevron_left"
                                 visible: app.index > 0
                                 onClicado: root.mover(app.index, -1)
                             }
 
-                            Botaozinho {
+                            SmallButton {
                                 icone: "close"
                                 erro: true
                                 onClicado: DockSettings.pinnedApps = DockSettings.pinnedApps.filter(a => a !== app.modelData)
                             }
 
-                            Botaozinho {
+                            SmallButton {
                                 icone: "chevron_right"
                                 visible: app.index < DockSettings.pinnedApps.length - 1
                                 onClicado: root.mover(app.index, 1)
@@ -169,7 +169,7 @@ StyledFlickable {
         }
     }
 
-    component Botaozinho: StyledRect {
+    component SmallButton: StyledRect {
         id: b
 
         property string icone

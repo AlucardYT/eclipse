@@ -115,7 +115,7 @@ StyledFlickable {
     clip: true
     flickableDirection: Flickable.VerticalFlick
 
-    RodaSuave {
+    SmoothWheel {
         alvo: root
     }
 
@@ -142,7 +142,7 @@ StyledFlickable {
                     Layout.fillWidth: true
                     spacing: Tokens.spacing.medium
 
-                    Bolhas {
+                    Swatches {
                         cores: [Colours.palette.m3primary, Colours.palette.m3secondary, Colours.palette.m3tertiary]
                         tamanho: 44
                         borda: Colours.palette.m3surfaceContainerHigh
@@ -344,7 +344,7 @@ StyledFlickable {
                 Repeater {
                     model: Presets.visiveis
 
-                    CartaoPreset {
+                    PresetCard {
                         required property var modelData
 
                         preset: modelData
@@ -510,7 +510,7 @@ StyledFlickable {
             Repeater {
                 model: root.temas
 
-                Tema {
+                ThemeOption {
                     required property var modelData
 
                     nome: root.nomesTemas[modelData.name] ?? modelData.name
@@ -567,7 +567,7 @@ StyledFlickable {
         }
     }
 
-    component Bolhas: Item {
+    component Swatches: Item {
         id: bolhas
 
         property var cores: []
@@ -600,7 +600,7 @@ StyledFlickable {
         }
     }
 
-    component Tema: StyledRect {
+    component ThemeOption: StyledRect {
         id: tema
 
         property string nome

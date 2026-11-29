@@ -21,7 +21,7 @@ StyledFlickable {
     clip: true
     flickableDirection: Flickable.VerticalFlick
 
-    RodaSuave {
+    SmoothWheel {
         alvo: root
     }
 

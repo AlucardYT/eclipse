@@ -163,7 +163,7 @@ StyledWindow {
         }
     }
 
-    CartaoEditor {
+    EditorCard {
         id: cartaoEditor
 
         tela: root.screen.name

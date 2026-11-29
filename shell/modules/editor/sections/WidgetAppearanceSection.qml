@@ -73,7 +73,7 @@ StyledFlickable {
     clip: true
     flickableDirection: Flickable.VerticalFlick
 
-    RodaSuave {
+    SmoothWheel {
         alvo: root
     }
 
@@ -120,25 +120,25 @@ StyledFlickable {
             columnSpacing: Tokens.spacing.small
             rowSpacing: Tokens.spacing.small
 
-            Acao {
+            ToolAction {
                 icone: "content_copy"
                 texto: Tr.tr("Duplicate")
                 onClicado: root.paraTodos(i => Widgets.duplicar(i))
             }
 
-            Acao {
+            ToolAction {
                 icone: "flip_to_front"
                 texto: Tr.tr("Bring to front")
                 onClicado: root.paraTodos(i => Widgets.paraFrente(i))
             }
 
-            Acao {
+            ToolAction {
                 icone: "flip_to_back"
                 texto: Tr.tr("Send to back")
                 onClicado: root.paraTodos(i => Widgets.paraTras(i))
             }
 
-            Acao {
+            ToolAction {
                 icone: (root.ap.travado ?? false) ? "lock" : "lock_open"
                 texto: (root.ap.travado ?? false) ? Tr.tr("Locked") : Tr.trCtx("Lock", "widget")
                 marcada: root.ap.travado ?? false
@@ -147,7 +147,7 @@ StyledFlickable {
                     })
             }
 
-            Acao {
+            ToolAction {
                 icone: "contrast"
                 texto: (root.ap.invertido ?? false) ? Tr.tr("Normal") : Tr.tr("Invert")
                 marcada: root.ap.invertido ?? false
@@ -156,7 +156,7 @@ StyledFlickable {
                     })
             }
 
-            Acao {
+            ToolAction {
                 icone: root.ap.fundo === "nenhum" ? "layers_clear" : "layers"
                 texto: root.ap.fundo === "nenhum" ? Tr.tr("No background") : Tr.trCtx("Background", "widget fill")
                 marcada: root.ap.fundo === "nenhum"
@@ -165,13 +165,13 @@ StyledFlickable {
                     })
             }
 
-            Acao {
+            ToolAction {
                 icone: "fit_screen"
                 texto: Tr.tr("Original")
                 onClicado: root.paraTodos(i => Widgets.tamanhoOriginal(i))
             }
 
-            Acao {
+            ToolAction {
                 icone: "delete"
                 texto: Tr.tr("Remove")
                 erro: true
@@ -429,7 +429,7 @@ StyledFlickable {
         }
     }
 
-    component Acao: StyledRect {
+    component ToolAction: StyledRect {
         id: acao
 
         property string icone
