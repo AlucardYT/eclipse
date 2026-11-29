@@ -13,16 +13,6 @@ Item {
     readonly property int spacing: Tokens.spacing.small
     property bool flag
 
-    function shouldShowToast(toast: Toast): bool {
-        if (!Notifs.hasFullscreen())
-            return true;
-        if (GlobalConfig.utilities.toasts.fullscreen === "all")
-            return true;
-        if (GlobalConfig.utilities.toasts.fullscreen === "important")
-            return toast.type === Toast.Warning || toast.type === Toast.Error;
-        return false;
-    }
-
     implicitWidth: Tokens.sizes.utilities.toastWidth - Tokens.padding.medium * 2
     implicitHeight: {
         let h = -spacing;
@@ -32,6 +22,16 @@ Item {
                 h += item.implicitHeight + spacing;
         }
         return h;
+    }
+
+    function shouldShowToast(toast: Toast): bool {
+        if (!Notifs.hasFullscreen())
+            return true;
+        if (GlobalConfig.utilities.toasts.fullscreen === "all")
+            return true;
+        if (GlobalConfig.utilities.toasts.fullscreen === "important")
+            return toast.type === Toast.Warning || toast.type === Toast.Error;
+        return false;
     }
 
     Repeater {
@@ -73,11 +73,6 @@ Item {
             return index >= Config.utilities.maxToasts + extraHidden;
         }
 
-        onPreviewHiddenChanged: {
-            if (initAnim.running && previewHidden)
-                initAnim.stop();
-        }
-
         opacity: modelData.closed || previewHidden ? 0 : 1
         scale: modelData.closed || previewHidden ? 0.7 : 1
 
@@ -98,6 +93,11 @@ Item {
         implicitHeight: toastInner.implicitHeight
 
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+
+        onPreviewHiddenChanged: {
+            if (initAnim.running && previewHidden)
+                initAnim.stop();
+        }
         onClicked: modelData.close()
 
         Component.onCompleted: modelData.lock(this)
@@ -105,12 +105,12 @@ Item {
         Anim {
             id: initAnim
 
-            Component.onCompleted: running = !toast.previewHidden
-
             target: toast
             properties: "opacity,scale"
             from: 0
             to: 1
+
+            Component.onCompleted: running = !toast.previewHidden
         }
 
         ParallelAnimation {

@@ -3,10 +3,9 @@ pragma ComponentBehavior: Bound
 import "cards"
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls as QQC2
+import Eclipse
 import Eclipse.Config
 import qs.components
-import qs.components.controls
 import qs.services
 import qs.modules.bar.popouts as BarPopouts
 import qs.modules.sidebar as SB
@@ -18,12 +17,11 @@ Item {
     required property var props
     required property ScreenState screenState
     required property BarPopouts.Wrapper popouts
-    required property matrix4x4 deformMatrix
 
     readonly property bool recordVisible: Recorder.running || Recorder.finishedPath !== ""
     readonly property bool mediaActive: recordVisible || QuickShare.isEnabled
     readonly property int enabledCards: (calendar.active ? 1 : 0) + (idleInhibit.active ? 1 : 0) + (mediaActive ? 1 : 0) + (toggles.active ? 1 : 0)
-    
+
     readonly property real nonAnimHeight: {
         let h = 0;
         if (calendar.active)
@@ -83,14 +81,29 @@ Item {
 
             sourceComponent: ColumnLayout {
                 id: mediaLayout
-                spacing: Tokens.spacing.small
 
                 property int currentIndex: 0
                 property bool animEnabled: false
-                
+
+                property real lastValidItemHeight: 0
+                property real nonAnimHeight: {
+                    const swipeItem = mediaFlickable.currentItem ? mediaFlickable.currentItem.item : null;
+                    const itemHeight = swipeItem ? (swipeItem.nonAnimHeight ?? swipeItem.implicitHeight) : lastValidItemHeight;
+                    return itemHeight + (mediaRepeater.count > 1 ? bgRow.implicitHeight + spacing : 0);
+                }
+
+                spacing: Tokens.spacing.small
+
                 onCurrentIndexChanged: {
                     animEnabled = true;
                     animDisableTimer.restart();
+                }
+
+                onNonAnimHeightChanged: {
+                    const swipeItem = mediaFlickable.currentItem ? mediaFlickable.currentItem.item : null;
+                    if (swipeItem) {
+                        lastValidItemHeight = (swipeItem.nonAnimHeight ?? swipeItem.implicitHeight);
+                    }
                 }
 
                 Timer {
@@ -99,20 +112,6 @@ Item {
                     onTriggered: mediaLayout.animEnabled = false
                 }
 
-                property real lastValidItemHeight: 0
-                property real nonAnimHeight: {
-                    const swipeItem = mediaFlickable.currentItem ? mediaFlickable.currentItem.item : null;
-                    const itemHeight = swipeItem ? (swipeItem.nonAnimHeight ?? swipeItem.implicitHeight) : lastValidItemHeight;
-                    return itemHeight + (mediaRepeater.count > 1 ? bgRow.implicitHeight + spacing : 0);
-                }
-                
-                onNonAnimHeightChanged: {
-                    const swipeItem = mediaFlickable.currentItem ? mediaFlickable.currentItem.item : null;
-                    if (swipeItem) {
-                        lastValidItemHeight = (swipeItem.nonAnimHeight ?? swipeItem.implicitHeight);
-                    }
-                }
-                
                 Behavior on nonAnimHeight {
                     enabled: mediaLayout.animEnabled
                     Anim {}
@@ -120,9 +119,6 @@ Item {
 
                 Flickable {
                     id: mediaFlickable
-                    Layout.fillWidth: true
-                    clip: true
-                    interactive: mediaRepeater.count > 1
 
                     readonly property Item currentItem: {
                         mediaRepeater.count;
@@ -130,18 +126,22 @@ Item {
                         return mediaRepeater.itemAt(mediaLayout.currentIndex);
                     }
 
-                    flickableDirection: Flickable.HorizontalFlick
-
                     property real lastValidImplicitHeight: 0
-                    implicitHeight: currentItem ? currentItem.implicitHeight : lastValidImplicitHeight
-                    onImplicitHeightChanged: {
-                        if (currentItem) lastValidImplicitHeight = currentItem.implicitHeight;
-                    }
-
                     property real lastValidContentX: 0
+
+                    Layout.fillWidth: true
+                    clip: true
+                    interactive: mediaRepeater.count > 1
+
+                    flickableDirection: Flickable.HorizontalFlick
+                    implicitHeight: currentItem ? currentItem.implicitHeight : lastValidImplicitHeight
                     contentX: currentItem ? currentItem.x : lastValidContentX
                     contentWidth: mediaRow.implicitWidth
                     contentHeight: mediaRow.implicitHeight
+
+                    onImplicitHeightChanged: {
+                        if (currentItem) lastValidImplicitHeight = currentItem.implicitHeight;
+                    }
 
                     onContentXChanged: {
                         if (currentItem && !moving) lastValidContentX = contentX;
@@ -175,14 +175,9 @@ Item {
 
                         Repeater {
                             id: mediaRepeater
-                            
-                            onCountChanged: {
-                                mediaLayout.animEnabled = true;
-                                animDisableTimer.restart();
-                            }
-                            
+
                             property int dummy: 0
-                            onItemAdded: dummy++
+
                             model: {
                                 const pages = [];
                                 if (root.recordVisible) pages.push("record");
@@ -190,12 +185,18 @@ Item {
                                 return pages;
                             }
 
+                            onCountChanged: {
+                                mediaLayout.animEnabled = true;
+                                animDisableTimer.restart();
+                            }
+                            onItemAdded: dummy++
+
                             Loader {
                                 required property int index
                                 required property string modelData
                                 active: true
                                 sourceComponent: modelData === "record" ? recordComp : quickShareComp
-                                
+
                                 width: mediaFlickable.width
                             }
                         }
@@ -212,13 +213,12 @@ Item {
                 }
 
                 Item {
-                    id: indicatorRow
                     Layout.alignment: Qt.AlignHCenter
                     implicitWidth: bgRow.implicitWidth
                     implicitHeight: mediaRepeater.count > 1 ? bgRow.implicitHeight : 0
                     opacity: mediaRepeater.count > 1 ? 1 : 0
                     visible: implicitHeight > 0
-                    
+
                     Behavior on implicitHeight {
                         enabled: mediaLayout.animEnabled
                         Anim {}
@@ -251,7 +251,7 @@ Item {
                         radius: Tokens.rounding.full
                         color: Colours.palette.m3primary
                         x: mediaLayout.currentIndex * (Tokens.spacing.medium + Tokens.spacing.small)
-                        
+
                         Behavior on x { Anim { type: Anim.DefaultEffects } }
                     }
                 }
@@ -292,18 +292,37 @@ Item {
         }
     }
 
-    RecordingDeleteModal {
-        props: root.props
-        deformMatrix: root.deformMatrix
+    DeleteModal {
+        path: root.props.recordingConfirmDelete
+        title: Tr.tr("Delete recording?")
+        message: Tr.tr("Recording '%1' will be permanently deleted.")
+        onDismissed: root.props.recordingConfirmDelete = ""
+        onConfirmed: path => {
+            CUtils.deleteFile(Qt.resolvedUrl(path));
+            if (path === Recorder.finishedPath)
+                Recorder.dismissFinished();
+            root.props.recordingConfirmDelete = "";
+        }
     }
 
-    QuickShareDeleteModal {
-        props: root.props
-        deformMatrix: root.deformMatrix
+    DeleteModal {
+        path: root.props.quickShareConfirmDeletePath
+        title: Tr.tr("Delete file?")
+        message: Tr.tr("File '%1' will be permanently deleted.")
+        onDismissed: {
+            root.props.quickShareConfirmDeletePath = "";
+            root.props.quickShareConfirmDeleteIndex = -1;
+        }
+        onConfirmed: path => {
+            CUtils.deleteFile(Qt.resolvedUrl("file://" + path));
+            if (root.props.quickShareConfirmDeleteIndex >= 0)
+                QuickShare.removeHistoryEntry(root.props.quickShareConfirmDeleteIndex);
+            root.props.quickShareConfirmDeletePath = "";
+            root.props.quickShareConfirmDeleteIndex = -1;
+        }
     }
 
     QuickShareDeviceSelector {
         props: root.props
-        deformMatrix: root.deformMatrix
     }
 }

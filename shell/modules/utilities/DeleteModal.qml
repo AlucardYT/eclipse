@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Shapes
 import Eclipse
 import Eclipse.Config
 import qs.components
@@ -14,31 +13,28 @@ import qs.i18n
 Loader {
     id: root
 
-    required property var props
-    required property matrix4x4 deformMatrix
+    required property string path
+    required property string title
+    required property string message
+
+    signal dismissed
+    signal confirmed(path: string)
 
     asynchronous: true
     anchors.fill: parent
 
-    opacity: root.props.quickShareConfirmDeletePath ? 1 : 0
+    opacity: path ? 1 : 0
     active: opacity > 0
 
     sourceComponent: MouseArea {
         id: deleteConfirmation
 
         property string path
-        property int index
-
-        Component.onCompleted: {
-            path = root.props.quickShareConfirmDeletePath;
-            index = root.props.quickShareConfirmDeleteIndex;
-        }
 
         hoverEnabled: true
-        onClicked: {
-            root.props.quickShareConfirmDeletePath = "";
-            root.props.quickShareConfirmDeleteIndex = -1;
-        }
+
+        Component.onCompleted: path = root.path
+        onClicked: root.dismissed()
 
         Item {
             anchors.fill: parent
@@ -67,11 +63,11 @@ Loader {
             color: Colours.palette.m3surfaceContainerHigh
 
             scale: 0
-            Component.onCompleted: scale = Qt.binding(() => root.props.quickShareConfirmDeletePath ? 1 : 0)
-
             width: Math.min(parent.width - Tokens.padding.extraLargeIncreased, implicitWidth)
             implicitWidth: deleteConfirmationLayout.implicitWidth + Tokens.padding.extraExtraLarge
             implicitHeight: deleteConfirmationLayout.implicitHeight + Tokens.padding.extraExtraLarge
+
+            Component.onCompleted: scale = Qt.binding(() => root.path ? 1 : 0)
 
             MouseArea {
                 anchors.fill: parent
@@ -92,13 +88,13 @@ Loader {
                 spacing: Tokens.spacing.medium
 
                 StyledText {
-                    text: Tr.tr("Delete file?")
+                    text: root.title
                     font: Tokens.font.body.large
                 }
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Tr.tr("File '%1' will be permanently deleted.").arg(deleteConfirmation.path)
+                    text: root.message.arg(deleteConfirmation.path)
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
@@ -110,27 +106,15 @@ Loader {
                     spacing: Tokens.spacing.medium
 
                     TextButton {
-                        text: Tr.tr("Cancel")
+                        text: Tr.trCtx("Cancel", "button")
                         type: TextButton.Text
-                        onClicked: {
-                            root.props.quickShareConfirmDeletePath = "";
-                            root.props.quickShareConfirmDeleteIndex = -1;
-                        }
+                        onClicked: root.dismissed()
                     }
 
                     TextButton {
-                        text: Tr.tr("Delete")
+                        text: Tr.trCtx("Delete", "button")
                         type: TextButton.Text
-                        onClicked: {
-                            if (deleteConfirmation.path !== "") {
-                                CUtils.deleteFile(Qt.resolvedUrl("file://" + deleteConfirmation.path));
-                            }
-                            if (deleteConfirmation.index >= 0) {
-                                QuickShare.removeHistoryEntry(deleteConfirmation.index);
-                            }
-                            root.props.quickShareConfirmDeletePath = "";
-                            root.props.quickShareConfirmDeleteIndex = -1;
-                        }
+                        onClicked: root.confirmed(deleteConfirmation.path)
                     }
                 }
             }

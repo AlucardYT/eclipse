@@ -5,7 +5,6 @@ import QtQuick.Layouts
 import Quickshell
 import Eclipse.Components
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.components.misc
@@ -266,16 +265,16 @@ Surface {
                     checked: Recorder.paused
                     type: IconButton.Tonal
                     font: Tokens.font.icon.medium
-                    onClicked: {
-                        Recorder.togglePause();
-                        internalChecked = Recorder.paused;
-                    }
-
                     implicitWidth: {
                         const h = label.implicitHeight + Tokens.padding.large * 2;
                         if (h % 2 !== 0)
                             return h + 1;
                         return h;
+                    }
+
+                    onClicked: {
+                        Recorder.togglePause();
+                        internalChecked = Recorder.paused;
                     }
                 }
 
@@ -286,14 +285,14 @@ Surface {
                     inactiveColour: Colours.palette.m3error
                     inactiveOnColour: Colours.palette.m3onError
                     font: Tokens.font.icon.medium
-                    onClicked: Recorder.stop()
-
                     implicitWidth: {
                         const h = label.implicitHeight + Tokens.padding.large * 2;
                         if (h % 2 !== 0)
                             return h + 1;
                         return h;
                     }
+
+                    onClicked: Recorder.stop()
                 }
             }
         }

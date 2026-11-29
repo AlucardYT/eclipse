@@ -6,14 +6,11 @@ import Quickshell
 import Quickshell.Bluetooth
 import Eclipse.Components
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
-import qs.utils
 import qs.modules.nexus
 import qs.modules.bar.popouts as BarPopouts
-import "../../background"
 import qs.i18n
 
 Surface {
@@ -48,13 +45,13 @@ Surface {
     readonly property int splitIndex: Math.ceil(quickToggles.length / 2)
     readonly property bool needExtraRow: quickToggles.length > 6
 
+    property bool laidOut
+
     implicitHeight: layout.implicitHeight + (embedded ? 0 : Tokens.padding.extraLargeIncreased)
 
     radius: Tokens.rounding.large
     color: embedded ? "transparent" : levelColour(level)
     rim: !embedded && Sunrice.rims
-
-    property bool laidOut
     opacity: laidOut ? 1 : 0
 
     Timer {
@@ -105,13 +102,14 @@ Surface {
 
     component QuickToggleRow: ButtonRow {
         property alias model: repeater.model
+
+        Layout.fillWidth: true
+        spacing: Tokens.spacing.small
+
         function isLaidOut(): bool {
             const last = repeater.count > 0 ? repeater.itemAt(repeater.count - 1) : null;
             return repeater.count === 0 || (!!last && last.width > 0 && (repeater.count === 1 || last.x > 0));
         }
-
-        Layout.fillWidth: true
-        spacing: Tokens.spacing.small
 
         Repeater {
             id: repeater
@@ -218,8 +216,6 @@ Surface {
                 DelegateChoice {
                     roleValue: "pauseWallpaper"
                     delegate: Toggle {
-                        id: pauseWallpaperToggle
-
                         icon: "pause"
                         isToggle: true
 

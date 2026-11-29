@@ -2,10 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Shapes
 import Quickshell
 import Quickshell.Widgets
-import Eclipse
 import Eclipse.Config
 import qs.components
 import qs.components.containers
@@ -19,44 +17,14 @@ Loader {
     id: root
 
     required property var props
-    required property matrix4x4 deformMatrix
 
     asynchronous: true
     anchors.fill: parent
 
-    FileDialog {
-        id: fileDialog
-        title: Tr.tr("Select a file to send")
-        
-        property string targetDeviceId: ""
-        
-        onAccepted: path => {
-            if (targetDeviceId !== "" && path) {
-                QuickShare.sendFile(targetDeviceId, path.toString().replace("file://", ""));
-            }
-            root.props.quickShareDeviceSelectorOpen = false;
-            root.props.quickShareFileDialogOpen = false;
-        }
-        onRejected: {
-            root.props.quickShareDeviceSelectorOpen = false;
-            root.props.quickShareFileDialogOpen = false;
-        }
-    }
-
     opacity: root.props.quickShareDeviceSelectorOpen ? 1 : 0
     active: opacity > 0
-    
-    onActiveChanged: {
-        if (active) {
-            QuickShare.startBleWakeupBroadcast();
-        } else {
-            QuickShare.stopBleWakeupBroadcast();
-        }
-    }
 
     sourceComponent: MouseArea {
-        id: selectorModal
-
         hoverEnabled: true
         onClicked: root.props.quickShareDeviceSelectorOpen = false
 
@@ -81,19 +49,17 @@ Loader {
             }
         }
 
-
-
         StyledRect {
             anchors.centerIn: parent
             radius: Tokens.rounding.extraLarge
             color: Colours.palette.m3surfaceContainerHigh
 
             scale: 0
-            Component.onCompleted: scale = Qt.binding(() => root.props.quickShareDeviceSelectorOpen ? 1 : 0)
-
             width: Math.min(parent.width - Tokens.padding.extraLargeIncreased, implicitWidth)
             implicitWidth: 350
             implicitHeight: selectorLayout.implicitHeight + Tokens.padding.extraExtraLarge
+
+            Component.onCompleted: scale = Qt.binding(() => root.props.quickShareDeviceSelectorOpen ? 1 : 0)
 
             MouseArea {
                 anchors.fill: parent
@@ -128,46 +94,38 @@ Loader {
 
                 StyledListView {
                     id: deviceList
-                    
+
                     Layout.fillWidth: true
                     implicitHeight: count > 0 ? Math.min(count * 50, 200) : 50
                     clip: true
-                    
+
                     model: QuickShare.nearbyDevices
-                    
-                    Connections {
-                        target: QuickShare
-                        function onNearbyDevicesChanged() {
-                            deviceList.model = null
-                            deviceList.model = QuickShare.nearbyDevices
-                        }
-                    }
-                    
+
                     delegate: WrapperMouseArea {
                         required property var modelData
-                        
+
                         width: deviceList.width
                         height: 50
-                        
+
                         cursorShape: Qt.PointingHandCursor
-                        
+
                         onClicked: {
                             root.props.quickShareFileDialogOpen = true
                             fileDialog.targetDeviceId = modelData.id
                             fileDialog.open()
                         }
-                        
+
                         RowLayout {
                             anchors.fill: parent
                             anchors.margins: Tokens.padding.small
                             spacing: Tokens.spacing.medium
-                            
+
                             MaterialIcon {
                                 text: "smartphone"
                                 color: Colours.palette.m3primary
                                 fontStyle: Tokens.font.icon.large
                             }
-                            
+
                             StyledText {
                                 text: modelData.name
                                 font: Tokens.font.body.medium
@@ -176,7 +134,15 @@ Loader {
                             }
                         }
                     }
-                    
+
+                    Connections {
+                        target: QuickShare
+                        function onNearbyDevicesChanged() {
+                            deviceList.model = null
+                            deviceList.model = QuickShare.nearbyDevices
+                        }
+                    }
+
                     StyledText {
                         anchors.centerIn: parent
                         text: Tr.tr("No devices found")
@@ -201,6 +167,34 @@ Loader {
             Behavior on scale {
                 Anim {}
             }
+        }
+    }
+
+    onActiveChanged: {
+        if (active) {
+            QuickShare.startBleWakeupBroadcast();
+        } else {
+            QuickShare.stopBleWakeupBroadcast();
+        }
+    }
+
+    FileDialog {
+        id: fileDialog
+
+        property string targetDeviceId: ""
+
+        title: Tr.tr("Select a file to send")
+
+        onAccepted: path => {
+            if (targetDeviceId !== "" && path) {
+                QuickShare.sendFile(targetDeviceId, path.toString().replace("file://", ""));
+            }
+            root.props.quickShareDeviceSelectorOpen = false;
+            root.props.quickShareFileDialogOpen = false;
+        }
+        onRejected: {
+            root.props.quickShareDeviceSelectorOpen = false;
+            root.props.quickShareFileDialogOpen = false;
         }
     }
 

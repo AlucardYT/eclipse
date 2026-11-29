@@ -23,6 +23,8 @@ Surface {
     implicitHeight: nonAnimHeight
     radius: Tokens.rounding.large
 
+    Component.onCompleted: EasyEffects.refresh()
+
     function nexus(currentPage: int, sub: int): void {
         root.screenState.utilities = false;
         root.screenState.sidebar = false;
@@ -43,8 +45,6 @@ Surface {
         service: EasyEffects
     }
 
-    Component.onCompleted: EasyEffects.refresh()
-
     Flickable {
         id: trilho
 
@@ -62,6 +62,15 @@ Surface {
         boundsBehavior: Flickable.DragOverBounds
         contentX: root.currentPage * step
 
+        onDragEnded: {
+            const d = contentX - root.currentPage * step;
+            if (d > width / 8)
+                root.goTo(root.currentPage + 1);
+            else if (d < -width / 8)
+                root.goTo(root.currentPage - 1);
+            contentX = Qt.binding(() => root.currentPage * trilho.step);
+        }
+
         Behavior on height {
             Anim {
                 type: Anim.DefaultSpatial
@@ -73,15 +82,6 @@ Surface {
             Anim {
                 type: Anim.DefaultSpatial
             }
-        }
-
-        onDragEnded: {
-            const d = contentX - root.currentPage * step;
-            if (d > width / 8)
-                root.goTo(root.currentPage + 1);
-            else if (d < -width / 8)
-                root.goTo(root.currentPage - 1);
-            contentX = Qt.binding(() => root.currentPage * trilho.step);
         }
 
         WheelHandler {

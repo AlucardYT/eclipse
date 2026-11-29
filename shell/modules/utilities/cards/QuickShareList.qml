@@ -9,7 +9,6 @@ import qs.components
 import qs.components.containers
 import qs.components.controls
 import qs.services
-import qs.utils
 import qs.i18n
 
 Surface {
@@ -122,12 +121,12 @@ Surface {
                 id: list
 
                 model: QuickShare.transferHistory
-                
+
                 Layout.fillWidth: true
                 Layout.rightMargin: -Tokens.spacing.small
                 implicitHeight: (Tokens.font.body.large.pointSize + Tokens.padding.small) * (root.props.quickShareListExpanded ? 10 : 3)
                 clip: true
-                
+
                 StyledScrollBar.vertical: StyledScrollBar {
                     flickable: list
                 }
@@ -168,7 +167,7 @@ Surface {
                         onClicked: {
                             root.screenState.utilities = false;
                             root.screenState.sidebar = false;
-                            
+
                             const lastSlash = modelData.filePath.lastIndexOf('/');
                             const dir = modelData.filePath.substring(0, lastSlash);
                             Quickshell.execDetached([...GlobalConfig.general.apps.explorer, dir]);
