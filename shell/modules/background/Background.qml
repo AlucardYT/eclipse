@@ -149,7 +149,7 @@ Variants {
                 }
 
                 FileView {
-                    id: weAjustes
+                    id: weSettings
                     property var args: []
                     path: weProc.weDir ? `${Quickshell.env("HOME")}/.config/eclipse/wenativo/${weProc.weDir.split("/").pop()}.json` : ""
                     watchChanges: true
@@ -229,7 +229,7 @@ Variants {
                         cmd.push("--fullscreen-pause-only-active");
                         cmd.push("--fps", Math.max(1, Wallpapers.wallOpts(weDir).fps || Wallpapers.weFps).toString());
                         cmd.push("--screenshot", readyFile, "--screenshot-delay", "3");
-                        for (const a of weAjustes.args)
+                        for (const a of weSettings.args)
                             cmd.push("--set-property", a);
                         cmd.push(weDir);
                         return ["setpriv", "--pdeathsig", "TERM", "--", "sh", "-c", 'rm -f "$1"; shift; exec "$@"', "sh", readyFile, ...cmd];

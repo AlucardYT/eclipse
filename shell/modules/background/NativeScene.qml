@@ -12,7 +12,7 @@ Item {
     property bool pausado: false
     property bool ativo: true
     property int versao: 0
-    readonly property bool pronta: loader.status === Loader.Ready && loader.item !== null
+    readonly property bool ready: loader.status === Loader.Ready && loader.item !== null
     readonly property bool falhou: loader.status === Loader.Error
     readonly property var cena: loader.item
 
@@ -37,7 +37,7 @@ Item {
     property real tempo: 0
     FrameAnimation {
         id: relogio
-        running: root.pronta && !!root.cena && root.visible && !root.pausado && root.cena.usaTempo
+        running: root.ready && !!root.cena && root.visible && !root.pausado && root.cena.usaTempo
         onTriggered: {
             const dt = Math.min(frameTime, 0.1);
             root.tempo += dt;
@@ -48,7 +48,7 @@ Item {
         }
     }
     Timer {
-        running: root.pronta && !!root.cena && root.visible && !root.pausado && !root.cena.usaTempo && root.cena.usaScripts
+        running: root.ready && !!root.cena && root.visible && !root.pausado && !root.cena.usaTempo && root.cena.usaScripts
         interval: 250
         repeat: true
         onTriggered: {
@@ -60,36 +60,36 @@ Item {
     }
 
     Binding {
-        when: root.pronta
+        when: root.ready
         target: root.cena
         property: "rodando"
         value: !root.pausado && root.visible
     }
     Binding {
-        when: root.pronta && !!root.cena
+        when: root.ready && !!root.cena
         target: root.cena
         property: "resolucao"
         value: Math.min(1, loader.escala * (root.Window.window ? root.Window.window.devicePixelRatio : 1))
     }
     Binding {
-        when: root.pronta
+        when: root.ready
         target: root.cena
         property: "volume"
         value: Wallpapers.weGain
     }
     Binding {
-        when: root.pronta
+        when: root.ready
         target: root.cena
         property: "mudo"
         value: Wallpapers.weSilent || root.pausado
     }
 
-    readonly property bool querAudio: root.pronta && !!root.cena && !!root.cena.usaAudio && !root.pausado
+    readonly property bool wantsAudio: root.ready && !!root.cena && !!root.cena.usaAudio && !root.pausado
     ServiceRef {
-        service: root.querAudio ? Audio.cava : null
+        service: root.wantsAudio ? Audio.cava : null
     }
     Binding {
-        when: root.querAudio
+        when: root.wantsAudio
         target: root.cena
         property: "espectro"
         value: ({ left: Audio.cava.values, right: Audio.cava.values })

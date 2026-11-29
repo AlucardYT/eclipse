@@ -35,7 +35,7 @@ Item {
             return null;
         const dir = path.substring(0, path.lastIndexOf('/'));
         if (dir in _weCache)
-            return weVideoDaCena(_weCache[dir]);
+            return weSceneVideo(_weCache[dir]);
         let info = null;
         const projJson = dir + "/project.json";
         if (CUtils.fileExists(projJson)) {
@@ -51,12 +51,12 @@ Item {
             }
         }
         _weCache[dir] = info;
-        return weVideoDaCena(info);
+        return weSceneVideo(info);
     }
 
     readonly property string weVideoCache: Paths.cache + "/wevideo"
 
-    function weVideoDaCena(info): var {
+    function weSceneVideo(info): var {
         if (!info || !info.cena)
             return info;
         const motor = Wallpapers.wallOpts(info.dir).motor;
@@ -85,25 +85,25 @@ Item {
         return "";
     }
 
-    readonly property string nativoCache: Paths.cache + "/wenativo"
-    property var _nativoFalhou: ({})
-    property int nativoGeracao: 0
-    readonly property int nativoVersao: 4
+    readonly property string nativeCache: Paths.cache + "/wenativo"
+    property var _nativeFailed: ({})
+    property int nativeGeneration: 0
+    readonly property int nativeVersion: 4
 
-    function nativoQuer(info): bool {
-        return !!info && info.cena && Wallpapers.weNative && Wallpapers.wallOpts(info.dir).motor !== "we" && !_nativoFalhou[info.dir];
+    function nativeWants(info): bool {
+        return !!info && info.cena && Wallpapers.weNative && Wallpapers.wallOpts(info.dir).motor !== "we" && !_nativeFailed[info.dir];
     }
 
-    function nativoPasta(path: string): string {
-        nativoGeracao;
+    function nativeDir(path: string): string {
+        nativeGeneration;
         const info = weProject(path);
-        if (!nativoQuer(info))
+        if (!nativeWants(info))
             return "";
-        const pasta = nativoCache + "/" + info.dir.substring(info.dir.lastIndexOf('/') + 1);
+        const pasta = nativeCache + "/" + info.dir.substring(info.dir.lastIndexOf('/') + 1);
         if (!CUtils.fileExists(pasta + "/cena.qml"))
             return "";
         try {
-            if ((JSON.parse(CUtils.readFile(pasta + "/info.json")).versao || 0) < root.nativoVersao)
+            if ((JSON.parse(CUtils.readFile(pasta + "/info.json")).versao || 0) < root.nativeVersion)
                 return "";
         } catch (e) {
             return "";
@@ -115,11 +115,11 @@ Item {
         const info = weProject(path);
         if (info && !info.video) {
             weDir = info.dir;
-            if (nativoQuer(info)) {
+            if (nativeWants(info)) {
                 weActive = false;
-                if (nativoPasta(path) === "" && !conversor.running) {
-                    conversor.dir = info.dir;
-                    conversor.running = true;
+                if (nativeDir(path) === "" && !converter.running) {
+                    converter.dir = info.dir;
+                    converter.running = true;
                 }
             } else {
                 weActive = true;
@@ -130,20 +130,20 @@ Item {
     }
 
     Process {
-        id: conversor
+        id: converter
         property string dir: ""
         command: ["eclipse-we-nativo", dir]
         stdout: StdioCollector {}
         stderr: StdioCollector {}
         onExited: code => {
-            const pasta = root.nativoCache + "/" + dir.substring(dir.lastIndexOf('/') + 1);
+            const pasta = root.nativeCache + "/" + dir.substring(dir.lastIndexOf('/') + 1);
             if (code !== 0 || !CUtils.fileExists(pasta + "/cena.qml")) {
                 console.warn("Wallpaper: conversão nativa falhou, usando linux-wallpaperengine:", dir, stderr.text);
-                const f = root._nativoFalhou;
+                const f = root._nativeFailed;
                 f[dir] = true;
-                root._nativoFalhou = f;
+                root._nativeFailed = f;
             }
-            root.nativoGeracao++;
+            root.nativeGeneration++;
             if (root.weDir === dir) {
                 root.checkWE(root.source);
                 root.settledSource = "";
@@ -158,17 +158,17 @@ Item {
             const d = dir.replace(/\/+$/, "");
             if (root.weDir !== d && !root.weDir.endsWith("/" + d))
                 return;
-            root.nativoGeracao++;
+            root.nativeGeneration++;
             root.settledSource = "";
             root.applySourceChange();
         }
     }
 
-    function nativoErro(dir: string): void {
-        const f = _nativoFalhou;
+    function nativeError(dir: string): void {
+        const f = _nativeFailed;
         f[dir] = true;
-        _nativoFalhou = f;
-        nativoGeracao++;
+        _nativeFailed = f;
+        nativeGeneration++;
         if (weDir === dir)
             checkWE(source);
     }
@@ -242,7 +242,7 @@ Item {
         }
 
         nextLayer.videoPath = weVideoFor(settledSource);
-        nextLayer.cenaPath = nativoPasta(settledSource);
+        nextLayer.scenePath = nativeDir(settledSource);
         nextLayer.coverPath = weCoverFor(settledSource);
         nextLayer.path = settledSource;
         nextLayer.state = "active";
@@ -254,7 +254,7 @@ Item {
             checkWE(source);
             settledSource = source;
             one.videoPath = weVideoFor(settledSource);
-            one.cenaPath = nativoPasta(settledSource);
+            one.scenePath = nativeDir(settledSource);
             one.coverPath = weCoverFor(settledSource);
             one.path = settledSource;
             one.state = "active";
@@ -287,7 +287,7 @@ Item {
         property string path: ""
         property string videoPath: ""
         property string coverPath: ""
-        property string cenaPath: ""
+        property string scenePath: ""
         state: "inactive"
 
         readonly property bool isWeVideo: videoPath !== ""
@@ -483,7 +483,7 @@ Item {
         
         readonly property bool hasReadyContent: isVideo
             ? (videoStarted || (videoWaitExpired && thumbImg.status === Image.Ready))
-            : (thumbImg.status === Image.Ready || gifImg.status === Image.Ready || (cenaLoader.item !== null && cenaLoader.item.pronta))
+            : (thumbImg.status === Image.Ready || gifImg.status === Image.Ready || (sceneLoader.item !== null && sceneLoader.item.ready))
         readonly property bool needsMask: useMask && img.z === 1 && hasReadyContent && img.maskRadius < (img.maxRadius - 1.5) && !!maskLoader.item
 
         Component.onCompleted: maskRadius = maxRadius
@@ -572,10 +572,10 @@ Item {
             }
 
             Loader {
-                id: cenaLoader
+                id: sceneLoader
                 anchors.fill: parent
-                active: img.cenaPath !== "" && img.renderActive
-                opacity: item && item.pronta ? 1 : 0
+                active: img.scenePath !== "" && img.renderActive
+                opacity: item && item.ready ? 1 : 0
                 Behavior on opacity {
                     NumberAnimation {
                         duration: 450
@@ -583,10 +583,10 @@ Item {
                     }
                 }
                 sourceComponent: NativeScene {
-                    pasta: img.cenaPath
-                    versao: root.nativoGeracao
+                    pasta: img.scenePath
+                    versao: root.nativeGeneration
                     pausado: img.shouldPause || img.state !== "active"
-                    onFalhouChanged: if (falhou) root.nativoErro(root.weProject(img.path)?.dir ?? "")
+                    onFalhouChanged: if (falhou) root.nativeError(root.weProject(img.path)?.dir ?? "")
                 }
             }
 
