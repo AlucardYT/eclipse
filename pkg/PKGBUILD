@@ -1,10 +1,9 @@
 # Maintainer: AlucardYT
-# Compila a partir deste repositório (não baixa nada): cd pkg && makepkg -si
 
 pkgname='eclipse-git'
 pkgver=r0
 pkgrel=1
-pkgdesc="Eclipse: shell do Hyprland (fork do Caelestia/MiDnight) — plugin QML + CLI"
+pkgdesc="Eclipse: a Hyprland shell (fork of Caelestia/MiDnight) — QML plugin and CLI"
 arch=('x86_64' 'aarch64')
 url='https://github.com/AlucardYT/eclipse'
 license=('GPL-3.0-only')
@@ -15,10 +14,8 @@ depends=(
     'protobuf' 'quickshell-git' 'ddcutil' 'brightnessctl' 'libcava' 'networkmanager'
     'lm_sensors' 'aubio' 'libpipewire' 'libqalculate' 'power-profiles-daemon'
     'ttf-material-symbols-variable' 'ttf-rubik-vf' 'ttf-cascadia-code-nerd'
-    # CLI
     'python' 'python-pillow' 'python-materialyoucolor' 'libnotify' 'swappy' 'grim'
     'dart-sass' 'wl-clipboard' 'slurp' 'gpu-screen-recorder' 'dconf' 'cliphist' 'fuzzel'
-    # teclado virtual (eclipse-osk)
     'wayland' 'libxkbcommon' 'wtype'
 )
 makedepends=('git' 'cmake' 'ninja' 'qt6-shadertools' 'python-build' 'python-installer' 'python-hatchling')
@@ -34,23 +31,23 @@ conflicts=(
 )
 replaces=('midnight-shell-git' 'midnight-cli-git')
 
-_raiz="$(realpath "$startdir/..")"
+_root="$(realpath "$startdir/..")"
 
 pkgver() {
-    printf "r%s.%s" "$(git -C "$_raiz" rev-list --count HEAD)" "$(git -C "$_raiz" rev-parse --short=7 HEAD)"
+    printf "r%s.%s" "$(git -C "$_root" rev-list --count HEAD)" "$(git -C "$_root" rev-parse --short=7 HEAD)"
 }
 
 build() {
-    cmake -S "$_raiz" -B build -G Ninja \
+    cmake -S "$_root" -B build -G Ninja \
         -DCMAKE_BUILD_TYPE=RelWithDebInfo \
         -DCMAKE_INSTALL_PREFIX=/ \
         -DENABLE_MODULES="extras;plugin" \
-        -DGIT_REVISION="$(git -C "$_raiz" rev-parse --short HEAD)" \
+        -DGIT_REVISION="$(git -C "$_root" rev-parse --short HEAD)" \
         -DDISTRIBUTOR="Eclipse (makepkg)"
     cmake --build build
 
     rm -rf cli
-    cp -r "$_raiz/cli" cli
+    cp -r "$_root/cli" cli
     (cd cli && python -m build --wheel --no-isolation)
 }
 
@@ -58,10 +55,9 @@ package() {
     DESTDIR="$pkgdir" cmake --install build
     python -m installer --destdir="$pkgdir" cli/dist/*.whl
     install -Dm644 cli/completions/eclipse.fish "$pkgdir/usr/share/fish/vendor_completions.d/eclipse.fish"
-    # Compatibilidade: scripts e apps antigos ainda chamam `caelestia ...`
     install -Dm755 /dev/stdin "$pkgdir/usr/bin/caelestia" <<'EOF'
 #!/bin/sh
 exec eclipse "$@"
 EOF
-    install -Dm644 "$_raiz/shell/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 "$_root/shell/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

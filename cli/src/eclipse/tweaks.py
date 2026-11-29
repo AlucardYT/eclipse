@@ -1,26 +1,3 @@
-"""Ajustes no gerador de cores, no tema, na gravação e no lançamento do shell.
-
-Vieram do antigo caelestia_tweaks.py (que era carregado por um .pth); agora a
-própria CLI instala o finder em main(), então os módulos são corrigidos quando
-importados, sem mudar a ordem de import nem o tempo de início.
-
-Problema: com wallpaper sem cor (preto e branco), o primary tem chroma ~0 e um
-hue aleatório. O gerador original "harmoniza" as paletas fixas (gruvbox p/ o
-terminal, catppuccin p/ green/teal/sky/...) girando o hue até esse hue aleatório
-e mantendo o chroma cheio -> terminal e degradê (cava/cmatrix/clock-rs) ficam
-azuis/roxos num wallpaper cinza.
-
-Aqui o resultado é pós-processado em função do chroma do wallpaper (f = 0..1):
-  - term0-15: rotação de hue e chroma escalados por f; em f=0 ficam com o hue
-    original (vermelho continua vermelho) mas bem dessaturados.
-  - os 8 stops do degradê (green..maroon): chroma escala por f e o tom é puxado
-    para uma rampa outline -> onSurface (claro: cinza -> preto, escuro: cinza ->
-    branco), então em wallpaper colorido nada muda e em P&B vira degradê cinza.
-Cava: o template usa green..maroon, que mesmo harmonizados saem verde/carmim e
-não combinam com o tema. apply_cava é embrulhado para receber, nesses 8 slots,
-um degradê pelas cores de destaque reais (os mesmos stops do cmatrix/clock-rs).
-"""
-
 import importlib.abc
 import importlib.machinery
 import sys
@@ -131,8 +108,6 @@ def _patch_theme(theme):
 
 
 def _patch_record(rec):
-    """Fonte de áudio da gravação: com -s, ECLIPSE_RECORD_AUDIO troca o default_output
-    (só o som do PC) por default_input (microfone) ou "default_output|default_input" (os dois)."""
     import os
 
     audio = os.environ.get("ECLIPSE_RECORD_AUDIO", "").strip()
@@ -156,15 +131,6 @@ def _patch_record(rec):
 
 
 def _patch_shell(sh):
-    """Memória da shell (qs): sem transparent huge pages e com poucas arenas do malloc.
-
-    Com THP em "always" (padrão do CachyOS) o heap do qs ganha páginas de 2 MB meio
-    vazias (~250 MB de AnonHugePages numa shell recém-aberta). O qs usa o jemalloc (não
-    o malloc do glibc), então MALLOC_ARENA_MAX não faz nada nele: o que vale é o
-    MALLOC_CONF — poucas arenas (o padrão é 4 por CPU = 48 para ~80 threads) e uma
-    thread de fundo que devolve a memória livre ao sistema mesmo com a shell parada
-    (sem ela o jemalloc só limpa quando aloca de novo). Tudo é herdado pelo filho,
-    então basta ajustar aqui antes de lançar o qs. ECLIPSE_SHELL_THP=1 desliga."""
     import ctypes
     import os
 

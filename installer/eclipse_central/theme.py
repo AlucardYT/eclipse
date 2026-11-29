@@ -1,5 +1,3 @@
-"""Cores do papel de parede (scheme.json do Eclipse), igual aos outros apps (Attack Shark, AULA)."""
-
 import json
 import os
 
@@ -44,8 +42,6 @@ def version():
 
 
 def apply(old, extra=""):
-    """Troca os providers do tema. O gtk.css novo entra acima do que o GTK
-    carregou no início (USER) e as cores do app por cima de tudo."""
     import gi
     gi.require_version("Gtk", "4.0")
     from gi.repository import Gdk, Gio, Gtk

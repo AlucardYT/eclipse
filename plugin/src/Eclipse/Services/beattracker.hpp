@@ -26,7 +26,7 @@ private:
     fvec_t* m_in;
     fvec_t* m_out;
     quint64 m_cursor = 0;
-    bool m_sincronizar = true;
+    bool m_resync = true;
 };
 
 class BeatTracker : public AudioProvider {

@@ -1,4 +1,6 @@
 #!/bin/sh
 repo=$(python3 -c 'import json, os; print(json.load(open(os.path.expanduser("~/.local/state/eclipse/instalado.json")))["repo"])' 2>/dev/null)
 [ -d "$repo" ] || repo="$HOME/Projetos/eclipse"
-PYTHONPATH="$repo/instalador${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m eclipse_central "$@"
+dir="$repo/installer"
+[ -d "$dir" ] || dir="$repo/instalador"
+PYTHONPATH="$dir${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m eclipse_central "$@"

@@ -171,11 +171,6 @@ def get_colours_for_wall(wall: Path | str, no_smart: bool) -> None:
 
 
 def pick_gif_frame(img: Image.Image) -> Image.Image:
-    """Escolhe um quadro representativo do GIF.
-
-    O primeiro quadro muitas vezes é preto (fade-in), o que gerava um esquema
-    vazio. Amostra até 12 quadros e fica com o de maior contraste+cor.
-    """
     from PIL import ImageStat
 
     n = getattr(img, "n_frames", 1)

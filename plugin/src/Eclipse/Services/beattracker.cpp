@@ -29,19 +29,19 @@ void BeatProcessor::process() {
     }
 
     auto& collector = AudioCollector::instance();
-    if (m_sincronizar) {
+    if (m_resync) {
         m_cursor = collector.streamPosition();
-        m_sincronizar = false;
+        m_resync = false;
     }
 
-    bool bateu = false;
+    bool hit = false;
     while (collector.readStream(m_in->data, ac::k_chunkSize, m_cursor) == ac::k_chunkSize) {
         aubio_tempo_do(m_tempo, m_in, m_out);
         if (!qFuzzyIsNull(m_out->data[0])) {
-            bateu = true;
+            hit = true;
         }
     }
-    if (bateu) {
+    if (hit) {
         emit beat(aubio_tempo_get_bpm(m_tempo));
     }
 }
