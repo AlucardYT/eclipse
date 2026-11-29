@@ -21,13 +21,13 @@ def _read_local(path: Path) -> bytes | None:
 
 @dataclass(frozen=True)
 class Changeset:
-    place: list[tuple[str, Path]] = field(default_factory=list)  # (repofile, dest) to fast-forward
-    conflicts: list[tuple[str, Path]] = field(default_factory=list)  # (repofile, dest) -> write .new
-    deletes: list[Path] = field(default_factory=list)  # We placed it, upstream removed it, unmodified
-    stale: list[Path] = field(default_factory=list)  # Upstream removed it but user modified it
-    deleted_changed: list[tuple[str, Path]] = field(default_factory=list)  # User deleted it, upstream changed -> .new
-    untracked: list[Path] = field(default_factory=list)  # Gone + no longer managed; drop from state
-    remap: list[tuple[str, Path]] = field(default_factory=list)  # Up to date but source path moved; restate mapping
+    place: list[tuple[str, Path]] = field(default_factory=list)
+    conflicts: list[tuple[str, Path]] = field(default_factory=list)
+    deletes: list[Path] = field(default_factory=list)
+    stale: list[Path] = field(default_factory=list)
+    deleted_changed: list[tuple[str, Path]] = field(default_factory=list)
+    untracked: list[Path] = field(default_factory=list)
+    remap: list[tuple[str, Path]] = field(default_factory=list)
 
     def is_empty(self) -> bool:
         return not (self.place or self.conflicts or self.deletes or self.stale or self.deleted_changed)
@@ -58,7 +58,6 @@ class Changeset:
         untracked: list[Path] = []
         remap: list[tuple[str, Path]] = []
 
-        # Collect all files to deploy (entry sources can be dirs so we recurse into them)
         to_deploy: dict[Path, str] = {}
         for entry in entries:
             src_root = str(entry.expanded_src())
@@ -68,7 +67,6 @@ class Changeset:
                     to_deploy[dest / Path(repo_file).relative_to(src_root)] = repo_file
         files_to_deploy = set(to_deploy)
 
-        # Already deployed files
         for dest, src in deployed.items():
             dest_path = Path(dest)
 
@@ -76,14 +74,12 @@ class Changeset:
                 try:
                     return source.blob_at(rev, path)
                 except SourceError:
-                    # Read failed, keep it just in case
                     stale.append(dest_path)
                     raise _Continue
 
             try:
-                if dest_path not in files_to_deploy:  # No longer managed by any entry
+                if dest_path not in files_to_deploy:
                     if not dest_path.exists():
-                        # Gone from disk and no entry manages it
                         untracked.append(dest_path)
                         continue
 
@@ -91,34 +87,28 @@ class Changeset:
                     if local is not None and has_base and try_read(applied_rev, src) == local:
                         deletes.append(dest_path)
                     else:
-                        # Modified, or unreadable so we can't verify; keep it just in case
                         stale.append(dest_path)
-                else:  # Still managed; `src` is what we last placed, `new_src` the current source
+                else:
                     new_src = to_deploy[dest_path]
                     if not dest_path.exists():
-                        # User deleted a managed file locally
                         if has_base and new_src == src and new_src not in changed:
-                            continue  # Respect the deletion; upstream has nothing new to offer
-                        # Upstream changed it (or base is unknown): surface as .new, don't restore
+                            continue
                         deleted_changed.append((new_src, dest_path))
                         continue
 
                     if has_base and new_src == src and new_src not in changed:
-                        continue  # Unchanged upstream
+                        continue
 
                     dest_content = _read_local(dest_path)
                     if dest_content is None:
-                        # Unreadable (perms, became a dir, ...); surface upstream as .new, don't clobber
                         conflicts.append((new_src, dest_path))
                         continue
 
                     if try_read(tip, new_src) == dest_content:
-                        # Already up to date; restate the mapping if the source path moved
                         if new_src != src:
                             remap.append((new_src, dest_path))
                         continue
 
-                    # Fast-forward only when the user hasn't edited since last deploy
                     if has_base and try_read(applied_rev, src) == dest_content:
                         place.append((new_src, dest_path))
                     else:
@@ -126,20 +116,16 @@ class Changeset:
             except _Continue:
                 continue
 
-        # New files to deploy
         for dest in files_to_deploy - set(Path(d) for d in deployed):
             src = to_deploy[dest]
             try:
                 new_content = source.blob_at(tip, src)
             except SourceError:
-                # Failed to read the upstream blob; skip rather than abort the whole update
                 warn(f"could not read from source, skipping: {src}")
                 continue
             if not dest.exists() or new_content == _read_local(dest):
-                # Dest nonexistent or already equal to new content
                 place.append((src, dest))
             else:
-                # Differs, or exists but unreadable; surface upstream as .new
                 conflicts.append((src, dest))
 
         return Changeset(

@@ -12,8 +12,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Atalhos (ex-pílulas Mute/Mic/Dark mode/Record/EasyEffects do ii): os botões redondos da
-// gaveta de baixo num cartão só.
 Cartao {
     id: root
 

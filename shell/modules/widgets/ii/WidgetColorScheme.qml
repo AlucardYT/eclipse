@@ -19,14 +19,8 @@ Singleton {
         return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0.55;
     }
 
-    // The alpha a widget card's background is drawn with: the scheme's surface
-    // (the surface roles follow the global content transparency) times the tint.
-    // Appearance sets the compositor blur behind the widgets from it.
     readonly property real backgroundAlpha: root.getCardBgColor(root.currentScheme).a * root.backgroundTintOpacity
 
-    // Apply at the background paint site, after selecting the palette/album
-    // color. Keep raw palette tokens opaque: clocks also use them for hands,
-    // digits and masks. Multiplication preserves any existing surface alpha.
     function tintBackground(background: color): color {
         if (root.backgroundTintOpacity === 1)
             return background;
@@ -34,13 +28,6 @@ Singleton {
             background.a * root.backgroundTintOpacity);
     }
 
-    // Material 3 Color Schemes for Background Widgets.
-    //
-    // Names are plain values; colours are getters into _schemeTable(), so a
-    // reader still binds to the palette but this map itself does not. Built
-    // eagerly with every colour inline, it re-evaluated on each palette role
-    // change — 22 times per frame of a preset's palette crossfade — and took
-    // every reader with it, while the only reader wants the names.
     readonly property var schemeNames: ({
         "default": Translation.tr("Default Surface"),
         "expressive_primary": Translation.tr("Expressive Primary"),
@@ -304,9 +291,6 @@ Singleton {
         });
     }
 
-    // Funções auxiliares para calcular dinamicamente sem congelar no mapa inicial do JS
-    // fundo do cartão no esquema padrão: o mesmo dos painéis do Eclipse (cor, transparência e,
-    // pela regra da camada eclipse-widgets, o blur do Hyprland)
     readonly property color panelColor: EC.GlobalConfig.appearance.pitchBlack ? "#000000" : E.Colours.tPalette.m3surface
 
     function getCardBgColor(scheme) {
@@ -336,7 +320,7 @@ Singleton {
         if (scheme === "error_alert") return Appearance.colors.colOnErrorContainer;
         if (scheme === "inverse_surface") return Appearance.m3colors.m3inverseOnSurface;
         if (scheme === "tri_blend") return Appearance.colors.colOnPrimaryContainer;
-        return Appearance.colors.colOnSurface; // padrão no jeito do Caelestia
+        return Appearance.colors.colOnSurface;
     }
 
     function getAccentColor(scheme) {
@@ -381,7 +365,7 @@ Singleton {
         if (scheme === "error_alert") return ColorUtils.mix(Appearance.colors.colError, Appearance.colors.colErrorContainer, 0.25);
         if (scheme === "inverse_surface") return ColorUtils.mix(Appearance.m3colors.m3inverseSurface, Appearance.m3colors.m3inversePrimary, 0.3);
         if (scheme === "tri_blend") return ColorUtils.mix(Appearance.colors.colSecondary, Appearance.colors.colTertiaryContainer, 0.35);
-        return E.Colours.tPalette.m3surfaceContainerHigh; // padrão no jeito do Caelestia
+        return E.Colours.tPalette.m3surfaceContainerHigh;
     }
 
     function getPillFillColor(scheme) {
@@ -396,7 +380,7 @@ Singleton {
         if (scheme === "error_alert") return Appearance.colors.colError;
         if (scheme === "inverse_surface") return Appearance.m3colors.m3inversePrimary;
         if (scheme === "tri_blend") return Appearance.colors.colTertiary;
-        return Appearance.colors.colPrimary; // padrão no jeito do Caelestia
+        return Appearance.colors.colPrimary;
     }
 
     function getSubtextColorOnBg(scheme) {
@@ -416,7 +400,7 @@ Singleton {
         if (scheme === "error_alert") return ColorUtils.mix(Appearance.colors.colError, Appearance.colors.colErrorContainer, 0.35);
         if (scheme === "inverse_surface") return ColorUtils.mix(Appearance.m3colors.m3inverseSurface, Appearance.m3colors.m3inverseOnSurface, 0.2);
         if (scheme === "tri_blend") return ColorUtils.mix(Appearance.colors.colPrimary, Appearance.colors.colTertiaryContainer, 0.25);
-        return E.Colours.tPalette.m3surfaceContainerHigh; // padrão no jeito do Caelestia
+        return E.Colours.tPalette.m3surfaceContainerHigh;
     }
 
     function getHighlightCircleColor(scheme) {
@@ -431,7 +415,7 @@ Singleton {
         if (scheme === "error_alert") return Appearance.colors.colError;
         if (scheme === "inverse_surface") return Appearance.m3colors.m3inversePrimary;
         if (scheme === "tri_blend") return Appearance.colors.colTertiary;
-        return Appearance.colors.colPrimary; // padrão no jeito do Caelestia
+        return Appearance.colors.colPrimary;
     }
 
     function getHighlightTextColor(scheme) {
@@ -446,7 +430,7 @@ Singleton {
         if (scheme === "error_alert") return Appearance.colors.colOnError;
         if (scheme === "inverse_surface") return Appearance.m3colors.m3inverseOnSurface;
         if (scheme === "tri_blend") return Appearance.colors.colOnTertiary;
-        return Appearance.colors.colOnPrimary; // padrão no jeito do Caelestia
+        return Appearance.colors.colOnPrimary;
     }
 
     function getSuccessColor(scheme) {
@@ -509,20 +493,15 @@ Singleton {
         return Appearance.m3colors.m3surfaceVariant;
     }
 
-    // Dynamic reactive color properties
     readonly property color cardBgColor: getCardBgColor(currentScheme)
     readonly property color textColorOnBg: getTextColorOnBg(currentScheme)
     readonly property color accentColor: getAccentColor(currentScheme)
-    // nome começando com "on" + maiúscula o QML trata como handler: a ligação direta nunca
-    // rodava e a cor ficava preta (ícone do play preto). Por isso vai por um Binding.
     property color onAccentColor
     Binding {
         root.onAccentColor: root.getOnAccentColor(root.currentScheme)
     }
     readonly property color pillBgColor: getPillBgColor(currentScheme)
     readonly property color pillFillColor: getPillFillColor(currentScheme)
-    // o texto/ícone sobre o preenchimento da pílula vem da tabela do esquema (o "on" do
-    // accent dava ícone escuro sobre secondaryContainer escuro: botões pareciam vazios)
     readonly property color textColorOnPillFill: _schemeTable()[currentScheme]?.textColorOnPillFill ?? getOnAccentColor(currentScheme)
     readonly property color textColorOnPillTrack: textColorOnBg
     readonly property color subtextColorOnBg: getSubtextColorOnBg(currentScheme)
@@ -534,7 +513,6 @@ Singleton {
     readonly property color outlineColor: getOutlineColor(currentScheme)
     readonly property color surfaceVariantColor: getSurfaceVariantColor(currentScheme)
 
-    // Key list for iteration in settings
     readonly property list<string> availableSchemes: [
         "default",
         "expressive_primary",

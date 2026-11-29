@@ -13,9 +13,6 @@ import qs.services
 import qs.modules.launcher.services
 import qs.i18n
 
-// Menu do botão direito na área de trabalho (services/MenuDesktop.qml), no estilo do ii:
-// uma faixa de wallpapers em cima, linhas com ícone em círculo e submenus ao lado.
-// Uma janela por cima de tudo na tela do clique: clicar fora ou Esc fecha.
 Variants {
     model: Quickshell.screens
 
@@ -25,7 +22,6 @@ Variants {
         required property ShellScreen modelData
         readonly property bool minha: MenuDesktop.monitor === modelData.name
 
-        // submenu aberto: "", "cores", "presets", "abrir"
         property string sub: ""
         property real subY: 0
 
@@ -69,7 +65,6 @@ Variants {
                     MenuDesktop.fechar();
             }
 
-            // clicar fora fecha
             MouseArea {
                 anchors.fill: parent
                 acceptedButtons: Qt.AllButtons
@@ -82,12 +77,9 @@ Variants {
                 level: 3
             }
 
-            // ---- menu ----
-
             StyledRect {
                 id: menu
 
-                // abre no clique e não sai da tela (deixa lugar para o submenu)
                 x: Math.max(12, Math.min(MenuDesktop.x, janela.width - width - 12))
                 y: Math.max(12, Math.min(MenuDesktop.y, janela.height - height - 12))
                 implicitWidth: 300
@@ -119,7 +111,6 @@ Variants {
                     anchors.margins: Tokens.padding.small
                     spacing: 2
 
-                    // faixa de wallpapers (o atual primeiro, com o check)
                     ListView {
                         id: faixa
 
@@ -250,8 +241,6 @@ Variants {
                 }
             }
 
-            // ---- submenu (ao lado do menu, na altura da linha) ----
-
             Elevation {
                 anchors.fill: submenu
                 radius: submenu.radius
@@ -287,7 +276,6 @@ Variants {
                     anchors.margins: Tokens.padding.small
                     spacing: 2
 
-                    // cores e temas
                     Linha {
                         menuJanela: janela
                         visible: janela.sub === "cores"
@@ -340,7 +328,6 @@ Variants {
                         onClicado: janela.editor("estilo")
                     }
 
-                    // presets
                     Repeater {
                         model: janela.sub === "presets" ? Presets.visiveis : []
 
@@ -364,7 +351,6 @@ Variants {
                         onClicado: janela.editor("estilo")
                     }
 
-                    // abrir
                     Linha {
                         menuJanela: janela
                         visible: janela.sub === "abrir"
@@ -410,9 +396,6 @@ Variants {
         }
     }
 
-    // ---- componentes ----
-
-    // uma linha: ícone num círculo, texto e (se tiver submenu) a seta
     component Linha: StyledRect {
         id: linha
 
@@ -423,7 +406,6 @@ Variants {
 
         signal clicado
 
-        // a janela do menu (para abrir o submenu) e se a linha é do menu principal
         property var menuJanela: null
         property bool principal: false
         readonly property var janelaMenu: menuJanela
@@ -442,7 +424,6 @@ Variants {
             }
         }
 
-        // passar o mouse numa linha com submenu abre ele (sem submenu, fecha o que estiver aberto)
         HoverHandler {
             onHoveredChanged: {
                 if (!hovered || !linha.janelaMenu || !linha.principal)
@@ -497,7 +478,6 @@ Variants {
         }
     }
 
-    // uma paleta: dois semicírculos com as cores dela
     component Bolinha: Item {
         id: bola
 
@@ -518,7 +498,6 @@ Variants {
 
         }
 
-        // metade direita com a segunda cor
         Rectangle {
             x: parent.width / 2
             width: parent.width / 2

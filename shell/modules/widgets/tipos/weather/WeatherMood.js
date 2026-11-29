@@ -1,9 +1,5 @@
 .pragma library
 
-// The expressive weather widgets' shared reading of the weather: which family
-// a WWO code belongs to, the Material shape that stands for it, and whether
-// it is night at the place (from the service's sunrise/sunset strings).
-
 var _families = {
     clear: ["113"],
     partly: ["116"],
@@ -23,7 +19,6 @@ function family(code) {
     return "cloud";
 }
 
-// A shape per family: the sun's rays, a puffy cloud, a drop, a flake...
 function shapeName(fam, night) {
     switch (fam) {
     case "clear": return night ? "Circle" : "VerySunny";
@@ -37,7 +32,6 @@ function shapeName(fam, night) {
     return "Puffy";
 }
 
-// The shape a hover morphs into: same family, another voice.
 function altShapeName(fam, night) {
     switch (fam) {
     case "clear": return night ? "Cookie12Sided" : "SoftBurst";
@@ -51,7 +45,6 @@ function altShapeName(fam, night) {
     return "Cookie9Sided";
 }
 
-// "6:12", "06:12", "6:12 PM" -> minutes since midnight; NaN when unreadable.
 function minutesOf(text) {
     var m = String(text || "").trim().match(/^(\d{1,2}):(\d{2})\s*([AaPp][Mm])?$/);
     if (!m)
@@ -65,7 +58,6 @@ function minutesOf(text) {
     return h * 60 + parseInt(m[2], 10);
 }
 
-// 0 at sunrise, 1 at sunset; below 0 before dawn, above 1 after dusk.
 function dayProgress(date, sunrise, sunset) {
     var rise = minutesOf(sunrise);
     var set = minutesOf(sunset);
@@ -80,7 +72,6 @@ function isNight(date, sunrise, sunset) {
     return p < 0 || p > 1;
 }
 
-// "27°C" -> "27"; keeps the sign.
 function number(temp) {
     var m = String(temp || "").match(/-?\d+/);
     return m ? m[0] : "--";

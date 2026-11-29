@@ -5,12 +5,6 @@ import qs.services
 import "UtilityFiles.js" as UtilityFiles
 import qs.modules.widgets.ii
 
-/**
- * Press and travel: a native drag carrying `paths` as a text/uri-list, the
- * way the dock exports a pinned file (DockContent.moveItemDrag) — the QDrag
- * runs to the drop synchronously, so the area is back to rest when it returns.
- * A press that stays is a click.
- */
 MouseArea {
     id: area
 
@@ -26,8 +20,6 @@ MouseArea {
     cursorShape: Qt.PointingHandCursor
     hoverEnabled: true
 
-    // A phone entry is only a thumbnail here: its file starts coming over when the pointer
-    // lingers or presses, and the drag begins once it is on this PC.
     readonly property bool hasPhone: area.paths.some(p => FileShelf.isPhone(p))
     Timer {
         interval: 180

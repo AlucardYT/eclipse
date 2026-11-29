@@ -20,4 +20,4 @@ public:
     [[nodiscard]] int clampedThickness() const;
 };
 
-} // namespace eclipse::config
+}

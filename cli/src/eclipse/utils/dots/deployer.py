@@ -4,7 +4,6 @@ from pathlib import Path
 
 from eclipse.utils.paths import cache_dir, config_dir, data_dir, dots_dir, state_dir
 
-# Dirs to never prune even if empty
 _PROTECTED_DIRS = frozenset({Path.home(), config_dir, data_dir, state_dir, cache_dir})
 
 
@@ -53,7 +52,6 @@ class Deployer:
             raise
 
         if record:
-            # Keep relative to dots dir
             self.deployed_files[str(dest)] = str(src.relative_to(dots_dir))
 
     def write_new(self, src: Path, dest: Path) -> Path:

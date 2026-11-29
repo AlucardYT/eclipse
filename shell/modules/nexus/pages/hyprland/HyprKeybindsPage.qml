@@ -68,7 +68,6 @@ PageBase {
         }
         
         let newContent = needsScheme ? 'local scheme = require("scheme.current")\n\nreturn {\n' : 'return {\n';
-        // Keep bare require() lines (e.g. end4-binddesc, which wraps hl.bind before the keybinds load)
         const preamble = lines.filter(l => /^\s*require\(/.test(l)).join("\n");
         if (preamble) newContent = preamble + "\n\n" + newContent;
         let written = {};
@@ -149,7 +148,6 @@ PageBase {
         }
         
         let newContent = needsScheme ? 'local scheme = require("scheme.current")\n\nreturn {\n' : 'return {\n';
-        // Keep bare require() lines (e.g. end4-binddesc, which wraps hl.bind before the keybinds load)
         const preamble = lines.filter(l => /^\s*require\(/.test(l)).join("\n");
         if (preamble) newContent = preamble + "\n\n" + newContent;
         let written = {};

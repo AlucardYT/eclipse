@@ -43,4 +43,4 @@ public:
     Q_INVOKABLE static bool mkdirp(const QString& path);
 };
 
-} // namespace eclipse
+}

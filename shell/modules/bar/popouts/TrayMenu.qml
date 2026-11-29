@@ -109,7 +109,6 @@ StackView {
 
             onObjectAdded: menu.updateGroups()
             onObjectRemoved: menu.updateGroups()
-            // In case the model itself changes completely
             onModelChanged: menu.updateGroups()
         }
 
@@ -143,7 +142,7 @@ StackView {
 
                             required property var modelData
 
-                            implicitWidth: parent?.width ?? 0 // delegate sendo destruído fica sem parent (TypeError no log)
+                            implicitWidth: parent?.width ?? 0
                             implicitHeight: childrenItem.implicitHeight
 
                             radius: Tokens.rounding.full

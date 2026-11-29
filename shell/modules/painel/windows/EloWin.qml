@@ -9,12 +9,9 @@ import qs.components.widgets
 import qs.services
 import qs.i18n
 
-// Elo · Device Link: lê $XDG_RUNTIME_DIR/elo/state.json (serviço Elo, por inotify) e manda
-// ações por gapplication. Elo fechado = "Desconectado", sem custo nenhum.
 ColumnLayout {
     id: root
 
-    // um item por app (a notificação mais recente de cada)
     readonly property var apps: {
         const seen = {};
         const out = [];
@@ -30,7 +27,6 @@ ColumnLayout {
 
     spacing: Tokens.spacing.medium
 
-    // mesmo cartão da aba Elo do dashboard
     EloHero {
         Layout.preferredWidth: 440
     }
@@ -71,7 +67,6 @@ ColumnLayout {
         onClicked: Elo.start()
     }
 
-    // só a contagem das notificações do celular (com Não perturbe, ficam aqui e não pulam na tela)
     RowLayout {
         visible: Elo.connected
         spacing: Tokens.spacing.small
@@ -88,7 +83,6 @@ ColumnLayout {
             font: Tokens.font.label.large
         }
 
-        // ícones dos apps com notificação (um por app, empilhados)
         Row {
             Layout.leftMargin: Tokens.spacing.small
             spacing: -6

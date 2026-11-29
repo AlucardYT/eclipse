@@ -72,7 +72,6 @@ void DiscordIpc::checkReconnect() {
 }
 
 void DiscordIpc::onSocketConnected() {
-    // Send Handshake
     QJsonObject payload;
     payload[u"v"_s] = 1;
     payload[u"client_id"_s] = m_clientId;
@@ -104,7 +103,7 @@ void DiscordIpc::onReadyRead() {
         stream >> opcode >> length;
 
         if (m_buffer.size() < 8 + length) {
-            break; // Wait for more data
+            break;
         }
 
         QByteArray payloadData = m_buffer.mid(8, length);
@@ -175,4 +174,4 @@ void DiscordIpc::clearActivity() {
     sendFrame(static_cast<int>(Opcode::Frame), payload);
 }
 
-} // namespace eclipse
+}

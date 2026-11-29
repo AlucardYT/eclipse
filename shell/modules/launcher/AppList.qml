@@ -78,7 +78,7 @@ StyledListView {
 
     model: ScriptModel {
         values: {
-            Apps.tab; // reavalia ao trocar de aba
+            Apps.tab;
             return root.resultsForText(root.displayText);
         }
         onValuesChanged: {
@@ -90,7 +90,6 @@ StyledListView {
 
     spacing: Tokens.spacing.small
     orientation: Qt.Vertical
-    // Grade dos favoritos: só na aba Recentes, sem texto digitado
     readonly property bool favGridShown: state === "apps" && Apps.tab === "recentes" && !displayText.trim() && Apps.favourites.length > 0
     readonly property real favGridHeight: favGridShown && headerItem ? headerItem.implicitHeight : 0
 
@@ -103,7 +102,6 @@ StyledListView {
             height: implicitHeight
             visible: root.favGridShown
 
-            // Carrossel de favoritos: uma linha só de ícones, roda do mouse rola para o lado
             StyledListView {
                 id: favRow
 
@@ -136,7 +134,6 @@ StyledListView {
                         radius: Tokens.rounding.large
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: mouse => {
-                            // Botão direito tira dos favoritos
                             if (mouse.button === Qt.RightButton) {
                                 const id = tile.modelData?.id;
                                 GlobalConfig.launcher.favouriteApps = (GlobalConfig.launcher.favouriteApps ?? []).filter(f => f !== id);
@@ -164,7 +161,6 @@ StyledListView {
 
     preferredHighlightBegin: 0
     preferredHighlightEnd: height
-    // Com a grade de favoritos o ApplyRange rolaria o item 0 para o topo e esconderia a grade
     highlightRangeMode: favGridShown ? ListView.NoHighlightRange : ListView.ApplyRange
 
     onCurrentIndexChanged: {
@@ -477,7 +473,6 @@ StyledListView {
 
     Connections {
         function onTextChanged() {
-            // ">games", ">jogos", ">az"… pula para a aba e limpa a busca
             const prefix = GlobalConfig.launcher.actionPrefix;
             const t = root.search.text;
             if (t.length > prefix.length && t.startsWith(prefix)) {

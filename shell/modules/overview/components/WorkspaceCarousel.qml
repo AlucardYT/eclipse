@@ -96,7 +96,6 @@ Item {
         }
     }
 
-    // Pagination Dots
     Row {
         id: pagination
         anchors.bottom: parent.bottom

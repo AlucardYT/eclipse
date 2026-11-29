@@ -6,12 +6,6 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Resource Tiles. One 1x1 tile per picked metric, in a row or a column: the
- * figure in tall condensed digits, a badge whose shape follows the load (calm
- * circle, busy cookie, hot burst), the metric's own shape as a large clipped
- * ornament, and a still wavy line with the detail over it.
- */
 AbstractBackgroundWidget {
     id: root
 
@@ -35,7 +29,6 @@ AbstractBackgroundWidget {
     readonly property bool showOrnament: root.options?.showOrnament ?? true
     readonly property bool showDetail: root.options?.showDetail ?? true
 
-    // -- Geometry (design units) --
     readonly property real cell: 240
     readonly property real cellGap: 12
     readonly property real padding: 18
@@ -53,7 +46,6 @@ AbstractBackgroundWidget {
     ResourceMetricSource {
         id: metrics
         keys: root.options?.items ?? ["cpu", "ram", "disk"]
-        // Not `visible`: a covered desktop must not keep sampling and redrawing.
         active: root.live
         frozen: !root.live
     }
@@ -66,7 +58,6 @@ AbstractBackgroundWidget {
 
         Grid {
             anchors.fill: parent
-            // Columns only: setting rows too trips a transient "more items than cells" while both change.
             columns: root.isHorizontal ? root.count : 1
             spacing: root.cellGap
 
@@ -91,7 +82,6 @@ AbstractBackgroundWidget {
         readonly property real value: metrics.value(tile.key)
         readonly property bool hot: metrics.isHot(tile.key)
         readonly property color colAccent: tile.hot ? WidgetColorScheme.warningColor : WidgetColorScheme.accentColor
-        // Shape is state: calm, busy, hot.
         readonly property var loadShape: tile.hot ? MaterialShape.Shape.SoftBurst
             : (tile.value >= 0.5 ? MaterialShape.Shape.Cookie9Sided : MaterialShape.Shape.Circle)
 
@@ -106,7 +96,6 @@ AbstractBackgroundWidget {
             radius: Appearance.rounding.large
             color: WidgetColorScheme.tintBackground(WidgetColorScheme.cardBgColor)
 
-            // Ornament: the metric's own shape, big and clipped by the tile.
             MaterialShape {
                 visible: root.showOrnament
                 x: tileCard.width - root.ornamentSize * 0.62
@@ -144,7 +133,6 @@ AbstractBackgroundWidget {
                 elide: Text.ElideRight
             }
 
-            // The figure
             Row {
                 x: root.padding - 4
                 anchors.bottom: detailText.top

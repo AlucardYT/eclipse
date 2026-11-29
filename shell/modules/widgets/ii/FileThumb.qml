@@ -6,20 +6,14 @@ import qs.services
 import "UtilityFiles.js" as UtilityFiles
 import qs.modules.widgets.ii
 
-/**
- * A file as a small picture: images as a cropped thumbnail decoded at the
- * size shown, everything else as its type symbol on a tinted plate.
- */
 Item {
     id: thumb
 
     property string path: ""
     property real radius: ClockStyle.radiusSmall
-    // Decode larger than shown when the dock lens may enlarge it.
     property real renderScale: 1
     property color colPlate: ClockStyle.colSecondaryContainer
     property color colSymbol: ClockStyle.colOnSecondaryContainer
-    // A phone entry (`phone:<id>`): its thumbnail came over the link, the original is still there.
     readonly property bool phone: FileShelf.isPhone(thumb.path)
     readonly property bool image: thumb.phone ? FileShelf.thumbUrl(thumb.path) !== "" : UtilityFiles.isImage(thumb.path)
     readonly property bool video: thumb.phone && (FileShelf.phoneItem(thumb.path)?.kind === "video")
@@ -58,7 +52,6 @@ Item {
         }
     }
 
-    // Not on this PC yet: a small phone mark, and a thin bar while the original comes over.
     Rectangle {
         visible: thumb.phone && thumb.width >= 40
         anchors.left: parent.left

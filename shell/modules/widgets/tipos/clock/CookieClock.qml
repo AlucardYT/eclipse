@@ -31,7 +31,6 @@ Item {
 
     readonly property bool secondHandVisible: Config.options.background.widgets.clock_cookie.secondHandStyle !== "hide"
 
-    /** Set by the widget hosting this dial: false while the desktop is covered. */
     property bool live: true
 
     Timer {
@@ -58,7 +57,6 @@ Item {
         if (!Config.options.background.widgets.clock_cookie.aiStyling) return;
         if (category === "") return;
         print("[Cookie clock] Setting clock preset for category: " + category)
-        // "abstract", "anime", "city", "minimalist", "landscape", "plants", "person", "space"
         if (category == "abstract") {
             applyStyle(9, "none", "fill", "medium", "dot", "bubble")
         } else if (category == "anime") {
@@ -79,7 +77,7 @@ Item {
     FileView {
         id: categoryFileView
         path: Config.ready ? Directories.generatedWallpaperCategoryPath : ""
-        printErrors: false // only written once a wallpaper has been categorised
+        printErrors: false
         watchChanges: true
         onFileChanged: this.reload()
         onLoaded: {
@@ -110,7 +108,7 @@ Item {
         Loader {
             id: sineCookieLoader
             z: 0
-            visible: !root.enableShadows // Show target directly when shadows are disabled
+            visible: !root.enableShadows
             active: backgroundStyle === "sine"
             sourceComponent: SineCookie {
                 implicitSize: root.implicitSize
@@ -121,7 +119,7 @@ Item {
         Loader {
             id: roundedPolygonCookieLoader
             z: 0
-            visible: !root.enableShadows // Show target directly when shadows are disabled
+            visible: !root.enableShadows
             active: backgroundStyle === "cookie"
             sourceComponent: MaterialCookie {
                 implicitSize: root.implicitSize
@@ -132,7 +130,7 @@ Item {
         Loader {
             id: materialShapeCookieLoader
             z: 0
-            visible: !root.enableShadows // Show target directly when shadows are disabled
+            visible: !root.enableShadows
             active: backgroundStyle === "shape"
             sourceComponent: MaterialShape {
                 implicitSize: root.implicitSize
@@ -142,13 +140,11 @@ Item {
         }
     }
 
-    // Hour/minutes numbers/dots/lines
     MinuteMarks {
         anchors.fill: parent
         color: root.colMinuteMarks
     }
 
-    // Stupid extra hour marks in the middle
     FadeLoader {
         id: hourMarksLoader
         anchors.centerIn: parent
@@ -160,7 +156,6 @@ Item {
         }
     }
 
-    // Number column in the middle
     FadeLoader {
         id: timeColumnLoader
         anchors.centerIn: parent
@@ -175,7 +170,6 @@ Item {
         }
     }
 
-    // Minute hand
     FadeLoader {
         anchors.fill: parent
         z: 1
@@ -188,7 +182,6 @@ Item {
         }
     }
 
-    // Hour hand
     FadeLoader {
         anchors.fill: parent
         z: (item && item.style === "hollow") ? 0 : 2
@@ -201,7 +194,6 @@ Item {
         }
     }
 
-    // Second hand
     FadeLoader {
         id: secondHandLoader
         z: (Config.options.background.widgets.clock_cookie.secondHandStyle === "line") ? 2 : 3
@@ -215,7 +207,6 @@ Item {
         }
     }
 
-    // Center dot
     FadeLoader {
         z: 4
         anchors.centerIn: parent
@@ -228,7 +219,6 @@ Item {
         }
     }
 
-    // Date
     FadeLoader {
         anchors.fill: parent
         shown: Config.options.background.widgets.clock_cookie.dateStyle !== "hide"

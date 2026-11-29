@@ -8,7 +8,7 @@ import qs.modules.widgets.ii
 Canvas {
     id: root
 
-    property string dialStyle: "concentric" // "concentric" | "outer_only" | "inner_only" | "full_dense" | "minimal_arc" | "full_pixel3" | "none"
+    property string dialStyle: "concentric"
     property bool hideMinutePillArea: false
     property bool showMinuteDot: true
     property bool boldFont: false
@@ -62,7 +62,6 @@ Canvas {
         var cy = height / 2;
         var fontWeight = boldFont ? "bold " : "bold ";
 
-        // ── STYLE 1: CONCENTRIC ──
         if (dialStyle === "concentric") {
             ctx.save();
             ctx.font = fontWeight + Math.round(width * 0.034) + "px sans-serif";
@@ -152,7 +151,6 @@ Canvas {
             }
             ctx.restore();
         }
-        // ── STYLE 2: OUTER ONLY ──
         else if (dialStyle === "outer_only") {
             ctx.save();
             ctx.font = fontWeight + Math.round(width * 0.038) + "px sans-serif";
@@ -181,7 +179,6 @@ Canvas {
             }
             ctx.restore();
         }
-        // ── STYLE 3: INNER ONLY ──
         else if (dialStyle === "inner_only") {
             ctx.save();
             ctx.font = fontWeight + Math.round(width * 0.05) + "px sans-serif";
@@ -210,7 +207,6 @@ Canvas {
             }
             ctx.restore();
         }
-        // ── STYLE 4: FULL DENSE ──
         else if (dialStyle === "full_dense") {
             ctx.save();
             ctx.font = fontWeight + Math.round(width * 0.03) + "px sans-serif";
@@ -237,7 +233,6 @@ Canvas {
             }
             ctx.restore();
         }
-        // ── STYLE 5: MINIMAL ARC ──
         else if (dialStyle === "minimal_arc") {
             ctx.save();
             var r_arc = width * (0.44 + dialMarginOffset);
@@ -270,21 +265,15 @@ Canvas {
             });
             ctx.restore();
         }
-        // ── STYLE 6: FULL PIXEL 3 (Tighter Ring Spacing & Larger Clean Typography) ──
         else if (dialStyle === "full_pixel3") {
             ctx.save();
 
-            // Tighter Radii for Compact Pixel Watch 3 Dial:
-            // Outer Ring: 00..55 + 4 capsule ticks  (r = 0.46)
-            // Middle Ring: 4 COMPLICATION ARCS     (r = 0.40 - CLOSE TO OUTER!)
-            // Inner Ring: Rotating minute numbers (r = 0.34 - CLOSE TO MIDDLE!)
             var r_outer_num   = width * 0.46;
             var r_arc_track   = width * 0.40; 
             var r_inner_num   = width * 0.34; 
 
             function ac(c, a) { return ColorUtils.applyAlpha(c, a); }
 
-            // 1. Outer Ring: 12 numbers (00..55) + 4 radial capsule ticks between each
             ctx.font = "bold " + Math.round(width * 0.040) + "px sans-serif";
             ctx.fillStyle = subtextColor;
             ctx.textAlign = "center";
@@ -297,7 +286,6 @@ Canvas {
                     var valStr = m60 < 10 ? "0" + m60 : "" + m60;
                     ctx.fillText(valStr, cx + Math.cos(a60) * r_outer_num, cy + Math.sin(a60) * r_outer_num);
                 } else {
-                    // Capsule tick
                     var tLen = width * 0.018;
                     var r1   = r_outer_num - tLen / 2;
                     var r2   = r_outer_num + tLen / 2;
@@ -310,7 +298,6 @@ Canvas {
                 }
             }
 
-            // 2. Middle Ring: 4 COMPLICATION ARCS WITH CLEAN TYPOGRAPHY
             function drawCurvedArcText(text, centerAngle, radius, fontPx, fillCol) {
                 ctx.font = "bold " + fontPx + "px sans-serif";
                 ctx.fillStyle = fillCol;
@@ -356,7 +343,6 @@ Canvas {
             function drawComplicationArc(startAngle, endAngle, labelText, valuePct) {
                 ctx.save();
 
-                // Track Arc Line
                 ctx.beginPath();
                 ctx.arc(cx, cy, r_arc_track, startAngle, endAngle);
                 ctx.lineWidth = 2.8;
@@ -364,7 +350,6 @@ Canvas {
                 ctx.strokeStyle = ac(subtextColor, 0.45);
                 ctx.stroke();
 
-                // Curved Text Label attached to the start of the arc
                 var labelFontPx = Math.round(width * 0.034);
                 ctx.font = "bold " + labelFontPx + "px sans-serif";
                 var labelWidthPx = ctx.measureText(labelText).width;
@@ -373,7 +358,6 @@ Canvas {
                 var labelCenterAngle = startAngle - labelArcLen / 2;
                 drawCurvedArcText(labelText, labelCenterAngle, r_arc_track, labelFontPx, textColor);
 
-                // Sliding Bullet Indicator
                 var bulletAngle = startAngle + (endAngle - startAngle) * Math.max(0, Math.min(1, valuePct));
                 var bx = cx + Math.cos(bulletAngle) * r_arc_track;
                 var by = cy + Math.sin(bulletAngle) * r_arc_track;
@@ -386,28 +370,23 @@ Canvas {
                 ctx.restore();
             }
 
-            // Quadrant 1 (Top-Left): Weather Temp
             var wTempStr = (Weather.data && Weather.data.temp) ? String(Weather.data.temp).replace("°C", "°") : "24°";
             var tempVal  = 0.65;
             drawComplicationArc(-Math.PI * 0.85, -Math.PI * 0.60, "≈ " + wTempStr, tempVal);
 
-            // Quadrant 2 (Top-Right): Phone Battery (KDE Connect)
             var phoneBatt = (KdeConnectService && KdeConnectService.devices && KdeConnectService.devices[0])
                             ? KdeConnectService.devices[0].charge / 100.0 : 0.85;
             var phoneStr  = Math.round(phoneBatt * 100) + "%";
             drawComplicationArc(-Math.PI * 0.40, -Math.PI * 0.15, "PH " + phoneStr, phoneBatt);
 
-            // Quadrant 3 (Bottom-Right): System PC/Laptop Battery
             var sysBatt = Battery.percentage ?? 0.75;
             var sysStr  = Math.round(sysBatt * 100) + "%";
             drawComplicationArc(Math.PI * 0.15, Math.PI * 0.40, "BAT " + sysStr, sysBatt);
 
-            // Quadrant 4 (Bottom-Left): Memory RAM Usage
             var ramPct = ResourceUsage.memoryUsedPercentage ?? 0.45;
             var ramStr = Math.round(ramPct * 100) + "%";
             drawComplicationArc(Math.PI * 0.60, Math.PI * 0.85, "RAM " + ramStr, ramPct);
 
-            // 3. Inner Ring: Rotates smoothly with minutes
             var currentMinRotAngle = (currentMinute + currentSecond / 60.0) * (2 * Math.PI / 60);
 
             ctx.save();
@@ -417,7 +396,6 @@ Canvas {
             for (var mInner = 0; mInner < 60; mInner++) {
                 var aInner = (mInner * 2 * Math.PI / 60);
 
-                // If minute pill is visible at 3 o'clock (0 rad), hide text & ticks underneath
                 if (hideMinutePillArea) {
                     var effA = aInner - currentMinRotAngle;
                     while (effA > Math.PI)  effA -= 2 * Math.PI;
@@ -445,7 +423,6 @@ Canvas {
                     ctx.fillText(vStr, 0, 0);
                     ctx.restore();
                 } else {
-                    // Sub-ticks
                     var mtLen = width * 0.018;
                     var mr1   = r_inner_num - mtLen / 2;
                     var mr2   = r_inner_num + mtLen / 2;
@@ -461,7 +438,6 @@ Canvas {
 
             ctx.restore();
         }
-        // ── STYLE 7: DOTS ──
         else if (dialStyle === "dots") {
             ctx.save();
             var r_dots = width * (0.44 + dialMarginOffset);
@@ -474,7 +450,6 @@ Canvas {
             }
             ctx.restore();
         }
-        // ── STYLE 8: FULL ──
         else if (dialStyle === "full") {
             ctx.save();
             var r_full_outer = width * (0.44 + dialMarginOffset);
@@ -501,7 +476,6 @@ Canvas {
             }
             ctx.restore();
         }
-        // ── STYLE 9: SHAPES ──
         else if (dialStyle === "shapes") {
             ctx.save();
             var r_shapes = width * (0.44 + dialMarginOffset);
@@ -518,7 +492,6 @@ Canvas {
             ctx.restore();
         }
 
-        // ── MINUTE INDICATOR DOT ON RING ──
         if (showMinuteDot && dialStyle !== "none" && dialStyle !== "minimal_arc" && dialStyle !== "full_pixel3") {
             ctx.save();
             var minAngle = -Math.PI / 2 + (currentMinute * Math.PI / 30);

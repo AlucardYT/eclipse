@@ -33,12 +33,6 @@ Item {
     readonly property int clockMinute: DateTime.clock.minutes
     readonly property int clockSecond: DateTime.clock.seconds
 
-    // Giro contínuo: cookie e ponteiro dos segundos andam juntos num Timer de ~30 fps.
-    // Antes o ponteiro tinha um Behavior de 1 s refeito a cada segundo = quadro novo a
-    // cada vsync (144/s) pra sempre, e cada quadro desta camada faz o Hyprland refazer o
-    // blur da tela inteira (medido parado: qs 3,0 % → 0,1 % e GPU 20 % → 8 % sem o giro).
-    // Fundo coberto (mesma regra que pausa o vídeo: 2+ janelas ou uma janela grande) ou
-    // modo jogo: para de girar e o ponteiro volta a pular de segundo em segundo.
     readonly property bool spinning: Config.options.background.widgets.clock.cookie.constantlyRotate
         && !C.WallpaperPauser.paused && !C.GameMode.enabled
     property real smoothSecond: clockSecond
@@ -59,7 +53,6 @@ Item {
         if (!Config.options.background.widgets.clock.cookie.aiStyling) return;
         if (category === "") return;
         print("[Cookie clock] Setting clock preset for category: " + category)
-        // "abstract", "anime", "city", "minimalist", "landscape", "plants", "person", "space"
         if (category == "abstract") {
             applyStyle(9, "none", "fill", "medium", "dot", "bubble")
         } else if (category == "anime") {
@@ -93,14 +86,11 @@ Item {
     StyledDropShadow {
         id: cookieShadow
         target: root.useSineCookie ? sineCookieLoader : roundedPolygonCookieLoader
-        // Sem sombra: o DropShadow continua desenhando o cookie, só com a sombra transparente
         radius: root.shadowEnabled ? root.shadowSize : 0
         samples: Math.min(64, radius * 2 + 1)
         verticalOffset: root.shadowEnabled ? Math.round(root.shadowSize / 6) : 0
         color: root.shadowEnabled ? root.colShadow : "transparent"
 
-        // Sombra cacheada + giro a ~30 fps: uma volta a cada 30 s não precisa de 144 fps,
-        // e animar a 144 fps deixava o Hyprland e a GPU redesenhando o fundo sem parar
         cached: true
         Timer {
             running: root.spinning
@@ -114,7 +104,6 @@ Item {
             onTriggered: {
                 const now = Date.now();
                 cookieShadow.rotation = 360 - (now % 30000) / 30000 * 360;
-                // mesmo movimento do Behavior antigo: InOutQuad de 1 s saindo do segundo anterior
                 const ms = now % 60000;
                 const f = (ms % 1000) / 1000;
                 const eased = f < 0.5 ? 2 * f * f : 1 - Math.pow(2 - 2 * f, 2) / 2;
@@ -125,7 +114,7 @@ Item {
     Loader {
         id: sineCookieLoader
         z: 0
-        visible: false // The DropShadow already draws it
+        visible: false
         active: root.useSineCookie
         sourceComponent: SineCookie {
             implicitSize: root.implicitSize
@@ -136,7 +125,7 @@ Item {
     Loader {
         id: roundedPolygonCookieLoader
         z: 0
-        visible: false // The DropShadow already draws it
+        visible: false
         active: !root.useSineCookie
         sourceComponent: MaterialCookie {
             implicitSize: root.implicitSize
@@ -145,13 +134,11 @@ Item {
         }
     }
 
-    // Hour/minutes numbers/dots/lines
     MinuteMarks {
         anchors.fill: parent
         color: root.colOnBackground
     }
 
-    // Stupid extra hour marks in the middle
     FadeLoader {
         id: hourMarksLoader
         anchors.centerIn: parent
@@ -163,7 +150,6 @@ Item {
         }
     }
 
-    // Number column in the middle
     FadeLoader {
         id: timeColumnLoader
         anchors.centerIn: parent
@@ -178,7 +164,6 @@ Item {
         }
     }
 
-    // Minute hand
     FadeLoader {
         anchors.fill: parent
         z: 1
@@ -191,7 +176,6 @@ Item {
         }
     }
 
-    // Hour hand
     FadeLoader {
         anchors.fill: parent
         z: item?.style === "hollow" ? 0 : 2
@@ -204,7 +188,6 @@ Item {
         }
     }
 
-    // Second hand
     FadeLoader {
         id: secondHandLoader
         z: (Config.options.background.widgets.clock.cookie.secondHandStyle === "line") ? 2 : 3
@@ -218,7 +201,6 @@ Item {
         }
     }
 
-    // Center dot
     FadeLoader {
         z: 4
         anchors.centerIn: parent
@@ -231,7 +213,6 @@ Item {
         }
     }
 
-    // Date
     FadeLoader {
         anchors.fill: parent
         shown: Config.options.background.widgets.clock.cookie.dateStyle !== "hide"

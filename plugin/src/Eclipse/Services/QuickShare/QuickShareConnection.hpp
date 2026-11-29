@@ -82,4 +82,4 @@ private:
     bool m_fileTransferActive = false;
 };
 
-} // namespace eclipse::services
+}

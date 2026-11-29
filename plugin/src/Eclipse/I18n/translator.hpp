@@ -46,7 +46,6 @@ private:
     const QStringList m_supportedLanguages;
     QString m_language;
 
-    // Raw .mo catalog in binary format
     QByteArray m_catalog;
     bool m_littleEndian = false;
     quint32 m_count = 0;
@@ -72,4 +71,4 @@ private:
     void setLanguage(const QString& language);
 };
 
-} // namespace eclipse::i18n
+}

@@ -16,7 +16,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // Widgets da área de trabalho (modules/widgets): abre o modo de edição com a galeria
         NavRow {
             first: true
             visible: Plugins.ativo("widgets")
@@ -29,8 +28,6 @@ PageBase {
             }
         }
 
-        // Relógio único: estilos Eclipse, cookie e digital (página do end-4, índice 4).
-        // A página antiga do relógio do Eclipse (índice 1) fica sem atalho
         NavRow {
             first: !Plugins.ativo("widgets")
             icon: "schedule"

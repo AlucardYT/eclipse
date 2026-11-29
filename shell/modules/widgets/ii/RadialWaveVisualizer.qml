@@ -3,7 +3,7 @@ import qs.services
 import QtQuick
 import qs.modules.widgets.ii
 
-Canvas { // High-performance silky-smooth radial wave visualizer
+Canvas {
     id: root
     property list<var> points: []
     property list<var> renderedPoints: []
@@ -16,9 +16,7 @@ Canvas { // High-performance silky-smooth radial wave visualizer
     property real waveBlur: 0
     property real barThickness: 10
 
-    // Frame animation loop for organic LERP interpolation
     FrameAnimation {
-        // A hidden canvas still repaints on the CPU: never animate one nobody sees.
         running: root.live && root.visible && root.points.length > 0
         onTriggered: {
             var n = root.points.length;

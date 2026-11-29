@@ -6,17 +6,9 @@ StyledText {
     id: root
     property real iconSize: Appearance?.font.pixelSize.small ?? 16
     property real fill: 0
-    // Keep the font on a complete outlined or filled glyph. Fractional FILL
-    // values during animation can drop internal paths in Qt's variable-font
-    // renderer after a parent scale transform.
     readonly property real truncatedFill: root.fill >= 0.5 ? 1 : 0
-    // The optical size snaps to Material's four standard sizes: every distinct value opens a
-    // new face of the font (an mmap of the whole file), and icon sizes animate.
     readonly property int opticalSize: root.iconSize < 22 ? 20 : root.iconSize < 32 ? 24 : root.iconSize < 44 ? 40 : 48
 
-    // True while this symbol or any ancestor is scaled or rotated (popup scale
-    // multiplier, rotating shapes). The binding reads every ancestor's
-    // scale/rotation/parent, so it follows animations and reparenting.
     readonly property bool transformed: {
         for (let p = root; p; p = p.parent) {
             if (Math.abs(p.scale - 1) > 0.001 || p.rotation % 360 !== 0)
@@ -25,12 +17,6 @@ StyledText {
         return false;
     }
 
-    // NativeRendering gives the crispest glyph at its real size, but rasterizes
-    // before transforms: a scale stretches that bitmap into jagged steps.
-    // CurveRendering evaluates the outline at the final on-screen size, so it is
-    // used only under a transform — untransformed its small-size antialiasing
-    // wobbles. QtRendering's distance field drops contours from filled glyphs
-    // (`devices`, `settings`), so it is never used here.
     renderType: root.transformed ? Text.CurveRendering : Text.NativeRendering
     antialiasing: true
     smooth: true

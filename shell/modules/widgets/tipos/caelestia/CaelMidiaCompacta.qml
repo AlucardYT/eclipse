@@ -16,7 +16,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Mídia compacta numa pílula: capa, música e controles (ex-"Compact Media" do ii).
 Cartao {
     id: root
 

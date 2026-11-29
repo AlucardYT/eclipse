@@ -13,7 +13,6 @@ import qs.i18n
 import qs.modules.dashboard.dash as Dash
 import qs.modules.dashboard.performance as Perf
 
-// Disco do Desempenho (clique escolhe o disco).
 Item {
     id: root
 
@@ -28,7 +27,6 @@ Item {
     Perf.StorageCard {
         id: card
 
-        // sem a linha de contorno: a borda é o próprio fundo, como nos widgets do ii
         rim: false
 
         anchors.fill: parent

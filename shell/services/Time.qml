@@ -8,9 +8,6 @@ import qs.i18n
 Singleton {
     id: root
 
-    // Quem mostra segundos segura uma Ref (components/misc/Ref.qml) enquanto aparece.
-    // Sem nenhuma, o relógio acorda 1×/min: antes era 1×/s sempre, e cada segundo
-    // escondido (barra sem segundos, dashboard fechado) redesenhava a janela das gavetas.
     property int refCount: 0
     property alias enabled: clock.enabled
     readonly property date date: clock.date

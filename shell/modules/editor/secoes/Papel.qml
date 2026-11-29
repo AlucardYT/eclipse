@@ -13,7 +13,6 @@ import qs.modules.nexus.common
 import qs.modules.end4.common as E4
 import qs.i18n
 
-// Papel de parede: as imagens (por pasta) e, na outra aba, o que aparece sobre o fundo.
 ColumnLayout {
     id: root
 
@@ -35,7 +34,6 @@ ColumnLayout {
 
     Component.onDestruction: Wallpapers.showPreview = false
 
-    // abas da seção
     RowLayout {
         Layout.fillWidth: true
         spacing: Tokens.spacing.small
@@ -89,8 +87,6 @@ ColumnLayout {
         }
     }
 
-    // ---- imagens ----
-
     ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -118,7 +114,6 @@ ColumnLayout {
             }
         }
 
-        // pastas
         ListView {
             Layout.fillWidth: true
             implicitHeight: 36
@@ -233,7 +228,6 @@ ColumnLayout {
                         }
                     }
 
-                    // passar o mouse mostra a imagem no cartão (só imagens; vídeo e cena não)
                     HoverHandler {
                         id: pairarWall
 
@@ -269,8 +263,6 @@ ColumnLayout {
             }
         }
     }
-
-    // ---- na área de trabalho ----
 
     StyledFlickable {
         id: listaElementos

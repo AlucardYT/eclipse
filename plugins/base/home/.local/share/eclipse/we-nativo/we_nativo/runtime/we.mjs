@@ -1,6 +1,3 @@
-// Runtime mínimo do SceneScript do Wallpaper Engine para as cenas nativas do Eclipse.
-// Cada script de propriedade vira um módulo (s/S<n>.mjs) que importa este arquivo.
-
 export class Vec2 {
     constructor(x, y) {
         if (typeof x === "string") { const p = x.split(/\s+/).map(Number); x = p[0]; y = p[1]; }
@@ -202,8 +199,6 @@ export function createScriptProperties(sobrescrever) {
     };
     return b;
 }
-
-// ---------------------------------------------------------------- ligação com a cena
 
 const estados = new Map();
 

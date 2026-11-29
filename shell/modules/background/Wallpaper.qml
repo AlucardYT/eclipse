@@ -23,10 +23,6 @@ Item {
     property bool weActive: false
     property string weDir: ""
 
-    // Só cenas do Wallpaper Engine precisam do linux-wallpaperengine. Projetos do tipo
-    // "video" tocam aqui dentro (VideoWallpaper), com a mesma transição dos estáticos.
-    // Troca = crossfade (como no Caelestia-Live-Wallpapers-Integration). A forma
-    // (mask) continua no código, desligada em useMask.
     readonly property int transitionMs: 250
     readonly property bool useMask: false
     readonly property bool transitioning: !!current && current.revealing
@@ -58,9 +54,6 @@ Item {
         return weVideoDaCena(info);
     }
 
-    // Cena convertida em vídeo (eclipse-we-video, gravada do WE de Windows) toca como
-    // um wallpaper de vídeo. Prioridade: vídeo > nativo > linux-wallpaperengine;
-    // motor "nativo"/"we" no per-wallpaper.json força os outros.
     readonly property string weVideoCache: Paths.cache + "/wevideo"
 
     function weVideoDaCena(info): var {
@@ -78,8 +71,6 @@ Item {
         return info ? info.video : "";
     }
 
-    // Capa = quadro do wallpaper já renderizado no tamanho da tela (eclipse-we-capas).
-    // Cobre a troca no lugar da preview do projeto, que é pequena/quadrada e dá zoom.
     function weCoverFor(path: string): string {
         const info = weProject(path);
         if (!info)
@@ -94,13 +85,9 @@ Item {
         return "";
     }
 
-    // Cena nativa: a cena do WE convertida em QML (eclipse-we-nativo) roda dentro do shell.
-    // Sem conversão ainda → converte em segundo plano (a capa cobre); se a conversão falhar
-    // ou o wallpaper estiver marcado com motor "we", cai no linux-wallpaperengine.
     readonly property string nativoCache: Paths.cache + "/wenativo"
     property var _nativoFalhou: ({})
     property int nativoGeracao: 0
-    // sobe junto com VERSAO do we_nativo/converter.py
     readonly property int nativoVersao: 4
 
     function nativoQuer(info): bool {
@@ -108,14 +95,13 @@ Item {
     }
 
     function nativoPasta(path: string): string {
-        nativoGeracao; // reavalia depois de converter
+        nativoGeracao;
         const info = weProject(path);
         if (!nativoQuer(info))
             return "";
         const pasta = nativoCache + "/" + info.dir.substring(info.dir.lastIndexOf('/') + 1);
         if (!CUtils.fileExists(pasta + "/cena.qml"))
             return "";
-        // conversão de uma versão antiga do conversor: refaz
         try {
             if ((JSON.parse(CUtils.readFile(pasta + "/info.json")).versao || 0) < root.nativoVersao)
                 return "";
@@ -178,7 +164,6 @@ Item {
         }
     }
 
-    // A cena nativa não conseguiu carregar (QML/shader): marca e volta pro WE
     function nativoErro(dir: string): void {
         const f = _nativoFalhou;
         f[dir] = true;
@@ -300,10 +285,8 @@ Item {
         id: img
 
         property string path: ""
-        // Vídeo de um projeto do Wallpaper Engine; `path` continua sendo a preview dele
         property string videoPath: ""
         property string coverPath: ""
-        // cena do WE convertida (CenaNativa)
         property string cenaPath: ""
         state: "inactive"
 
@@ -311,16 +294,12 @@ Item {
         readonly property bool isGif: !isWeVideo && !coverPath && img.verifiedPath.toLowerCase().endsWith(".gif")
         readonly property bool isVideo: isWeVideo || Wallpapers.isVideo(path)
         readonly property string playbackPath: videoPath || verifiedPath
-        // chave do per-wallpaper.json: pasta do projeto WE ou o próprio arquivo
         readonly property string optsKey: isVideo ? (root.weProject(path)?.dir ?? path) : ""
-        // versão reduzida no lugar do original; troca ao vivo sem esconder o vídeo
         readonly property string playSource: Wallpapers.optimizedVideo(optsKey) || playbackPath
         readonly property real playbackRate: Math.max(0.1, Number(Wallpapers.wallOpts(optsKey).speed) || 1)
         readonly property bool maskRunning: maskAnim.running
-        // 0 → 1 quando a camada nova já tem conteúdo; a antiga fica embaixo até lá
         property real reveal: 1
         readonly property bool revealing: maskAnim.running || revealAnim.running || (state === "active" && (reveal < 1 || maskPending))
-        // máscara esperando conteúdo pronto (vídeo: primeiro quadro) para começar a crescer
         property bool maskPending: false
         readonly property bool useMask: animsEnabled && root.useMask
 
@@ -330,7 +309,6 @@ Item {
             property: "reveal"
             to: 1
             duration: root.transitionMs
-            // Medido no vídeo de referência: ~250 ms, sobe rápido e freia no fim
             easing.type: Easing.OutCubic
         }
 
@@ -345,8 +323,6 @@ Item {
                 revealAnim.restart();
         }
         onHasReadyContentChanged: startReveal()
-        // Vídeo pausa com tela cheia em foco (ou pausa manual). Vídeo local também segue a
-        // regra de janelas do pauser (bateria / "pausar com janelas", se ligado no Nexus).
         readonly property bool shouldPause: {
             if (WallpaperPauser.manualPause || WallpaperPauser.cfgVideoPaused)
                 return true;
@@ -361,17 +337,12 @@ Item {
 
         property bool renderActive: false
 
-        // Primeiro quadro de verdade na tela (VideoSink), não o "playing" (que chega antes)
         readonly property bool videoHasFrame: !!(videoChannelLoader.item && videoChannelLoader.item["hasFrame"])
-        // Fica true no primeiro quadro: a miniatura some e não volta ao pausar
         property bool videoStarted: false
         onVideoHasFrameChanged: if (videoHasFrame) videoStarted = true
         onPlaybackPathChanged: videoStarted = false
         onRenderActiveChanged: if (!renderActive) videoStarted = false
 
-        // Como no Caelestia-Live-Wallpapers-Integration: a camada de vídeo só aparece quando o
-        // vídeo já está tocando (o wallpaper antigo segue na tela até lá). Se o vídeo demorar
-        // demais, revela com a miniatura para não ficar preso.
         property bool videoWaitExpired: false
         Timer {
             id: videoWaitTimer
@@ -389,7 +360,6 @@ Item {
             interval: root.transitionMs + 100
             repeat: false
             onTriggered: {
-                // Só some quando a nova já apareceu por inteiro (senão pisca preto)
                 if (root.current && root.current !== img && root.current.revealing)
                     restart();
                 else
@@ -521,7 +491,6 @@ Item {
         Item {
             id: contentItem
             anchors.fill: parent
-            // com máscara pendente a camada nova fica escondida (o antigo continua visível)
             opacity: img.maskPending ? 0 : img.reveal
 
             layer.enabled: img.needsMask || (root.shouldRecolor && img.renderActive)
@@ -564,8 +533,6 @@ Item {
             CachingAnimatedImage {
                 id: gifImg
                 anchors.fill: parent
-                // Only GIFs go through the animated-image path; videos are handled
-                // by the video channel loader below and must never reach AnimatedImage.
                 path: img.isGif ? img.verifiedPath : ""
                 playing: !WallpaperPauser.paused
                 visible: img.isGif && !img.isVideo
@@ -632,8 +599,6 @@ Item {
                 source: "VideoWallpaper.qml"
                 opacity: img.videoStarted ? 1 : 0
 
-                // Só faz fade sobre a miniatura se ela já estava na tela (vídeo demorou);
-                // no caso normal a camada inteira revela já com o vídeo tocando
                 Behavior on opacity {
                     enabled: img.state === "active" && !img.maskPending && img.reveal >= 1 && !img.maskRunning
                     NumberAnimation {
@@ -672,7 +637,6 @@ Item {
                     }
                 }
 
-                // Som só para vídeo do WE, com o volume/mudo do wallpaper-engine.json
                 Binding {
                     when: videoChannelLoader.item !== null
                     target: videoChannelLoader.item
@@ -710,8 +674,6 @@ Item {
             }
         }
 
-        // Como no Caelestia-Live-Wallpapers-Integration: forma cresce em InOutCubic
-        // (começa e termina suave), sem sombra
         NumberAnimation {
             id: maskAnim
             target: img

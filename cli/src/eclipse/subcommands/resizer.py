@@ -171,16 +171,13 @@ class Command:
             scaled_width = int(width * scale_factor)
             scaled_height = int(height * scale_factor)
 
-            # Ensure minimum reasonable size
             min_width = 200
             min_height = 150
             scaled_width = max(scaled_width, min_width)
             scaled_height = max(scaled_height, min_height)
 
-            # Use offset to ensure window stays on screen with some margin
             offset = min(monitor_width, monitor_height) * 0.03
 
-            # Position in bottom-right corner with offset
             move_x = monitor_x + monitor_width - scaled_width - offset
             move_y = monitor_y + monitor_height - scaled_height - offset
 
@@ -246,13 +243,11 @@ class Command:
 
     def _handle_title_event(self, event: str) -> None:
         try:
-            # Handle both >> and >>> separators (different Hyprland versions)
             if ">>>" in event:
                 window_id = event.split(">>>")[1].split(",")[0]
             else:
                 window_id = event.split(">>")[1].split(",")[0]
 
-            # Remove any leading > characters
             window_id = window_id.lstrip(">")
 
             if not all(c in "0123456789abcdefABCDEF" for c in window_id):
@@ -282,15 +277,13 @@ class Command:
 
     def _handle_open_event(self, event: str) -> None:
         try:
-            # Handle both >> and >>> separators
             if "openwindow>>>" in event:
-                data = event[13:]  # Remove "openwindow>>>"
+                data = event[13:]
             else:
-                data = event[12:]  # Remove "openwindow>>"
+                data = event[12:]
 
             window_id, workspace, window_class, title = data.split(",", 3)
 
-            # Remove any leading > characters
             window_id = window_id.lstrip(">")
 
             if not all(c in "0123456789abcdefABCDEF" for c in window_id):
@@ -339,7 +332,7 @@ class Command:
                 error("invalid window address")
                 return
 
-            window_id = address[2:]  # Remove "0x" prefix
+            window_id = address[2:]
             window_title = active_window_result.get("title", "")
 
             if not active_window_result.get("floating", False):
@@ -355,16 +348,13 @@ class Command:
 
     def _run_active_mode(self) -> None:
         try:
-            # Create a temporary rule from command line arguments
             actions = self.args.actions.split(",") if self.args.actions else []
             temp_rule = WindowRule(self.args.pattern, self.args.match_type, self.args.width, self.args.height, actions)
 
-            # Special case: "active" pattern means only target the currently active window
             if temp_rule.name.lower() == "active":
                 self._apply_to_active_window(temp_rule)
                 return
 
-            # Find all windows that match the pattern
             matching_windows = self._find_matching_windows(temp_rule)
 
             if not matching_windows:
@@ -373,10 +363,9 @@ class Command:
 
             info(f"Found {len(matching_windows)} matching window(s)")
 
-            # Apply rule to all matching windows
             success_count = 0
             for window in matching_windows:
-                window_id = window["address"][2:]  # Remove "0x" prefix
+                window_id = window["address"][2:]
                 window_title = window.get("title", "")
 
                 info(f"Applying rule to window 0x{window_id}: '{window_title}'")
@@ -403,7 +392,7 @@ class Command:
                 error("invalid window address")
                 return
 
-            window_id = address[2:]  # Remove "0x" prefix
+            window_id = address[2:]
 
             info(f"Applying rule to active window 0x{window_id}: '{window_title}'")
             success = self._apply_window_actions(window_id, temp_rule.width, temp_rule.height, temp_rule.actions)
@@ -430,7 +419,6 @@ class Command:
                 window_title = window.get("title", "")
                 initial_title = window.get("initialTitle", "")
 
-                # Check if window matches the pattern
                 matches = False
                 if temp_rule.match_type == "initialTitle":
                     matches = initial_title == temp_rule.name

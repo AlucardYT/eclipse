@@ -5,13 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Date Type (2x1). Text only. The weekday is set letter by letter with the
- * variable font's axes ramping across the word - heavy and wide at one end,
- * hairline and condensed at the other - framed by small auxiliary lines: the
- * date and week in monospace above, the long date in italic and the day of
- * the year below.
- */
 AbstractBackgroundWidget {
     id: root
 
@@ -32,16 +25,13 @@ AbstractBackgroundWidget {
 
     readonly property var options: Config.options?.background?.widgets?.calendar_date_type ?? ({})
     readonly property real contentScale: (root.options?.widgetSize ?? 100) / 100.0
-    // true: heavy first letter thinning out; false: the other way round.
     readonly property bool heavyFirst: root.options?.heavyFirst ?? true
     readonly property bool accentWord: root.options?.accentWord ?? false
 
-    // -- Geometry (design units) --
     readonly property real designWidth: 492
     readonly property real designHeight: 240
     readonly property real padding: 22
     readonly property real wordMaxHeight: 128
-    // The ramp's ends.
     readonly property real heavyWeight: 920
     readonly property real lightWeight: 120
     readonly property real wideWidth: 125
@@ -86,7 +76,6 @@ AbstractBackgroundWidget {
             radius: Appearance.rounding.large
             color: WidgetColorScheme.tintBackground(WidgetColorScheme.cardBgColor)
 
-            // -- Top line --
             StyledText {
                 id: topLeft
                 x: root.padding
@@ -108,9 +97,6 @@ AbstractBackgroundWidget {
                 font.letterSpacing: 1.5
             }
 
-            // The word at a fixed size, never shown: its width sizes the real one.
-            // Transparent rather than invisible - a Row skips invisible children,
-            // which would measure nothing.
             Row {
                 id: measure
                 opacity: 0
@@ -127,7 +113,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // -- The weekday --
             Row {
                 id: wordRow
                 readonly property real fitSize: Math.floor(Math.min(
@@ -152,7 +137,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // -- Bottom line --
             StyledText {
                 id: longDate
                 x: root.padding

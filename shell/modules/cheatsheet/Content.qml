@@ -10,9 +10,6 @@ import qs.components.controls
 import qs.services
 import qs.i18n
 
-// Conteúdo da gaveta do cheatsheet (o fundo é o blob das drawers).
-// O tamanho segue o conteúdo: as colunas do masonry decidem a largura, e a altura
-// para no limite da tela (aí rola).
 Item {
     id: panel
 
@@ -32,7 +29,6 @@ Item {
         Cheatsheet.tab = (i + tabs.length) % tabs.length;
     }
 
-    // A largura vem dos atalhos; os comandos se arrumam dentro dela, pra gaveta não pular ao trocar
     implicitWidth: Math.max(560, keybinds.shownWidth) + padding * 2
     implicitHeight: header.implicitHeight + Tokens.spacing.medium + pages.implicitHeight + padding * 2
 
@@ -48,7 +44,6 @@ Item {
         anchors.margins: panel.padding
         spacing: Tokens.spacing.small
 
-        // Abas como botão segmentado
         Surface {
             visible: ShellExtras.cheatsheetCommands
             implicitWidth: tabRow.implicitWidth + Tokens.padding.extraSmall * 2
@@ -57,7 +52,6 @@ Item {
             level: Surface.Highest
 
             StyledRect {
-                // itemAt não é reativo: count força reavaliar quando as abas são criadas
                 readonly property Item current: tabRepeater.count, tabRepeater.itemAt(Cheatsheet.currentTab)
 
                 x: tabRow.x + (current?.x ?? 0)
@@ -268,10 +262,6 @@ Item {
         }
     }
 
-    // Cada cartão vai pra coluna mais curta; cada coluna fica da largura do seu cartão mais largo.
-    // Normal: o máximo de colunas que cabe em maxWidth (o resto rola).
-    // "Ajustar à tela" (Nexus): escolhe as colunas que precisam encolher menos pra caber
-    // tudo em maxWidth × maxHeight, e encolhe com scale.
     component Masonry: Item {
         id: masonry
 
@@ -560,7 +550,6 @@ Item {
         }
     }
 
-    // Tecla: modificadores discretos, a tecla principal em secondaryContainer
     component KeyCap: StyledRect {
         property alias text: keyText.text
         property bool main

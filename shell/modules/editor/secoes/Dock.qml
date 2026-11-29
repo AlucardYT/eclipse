@@ -12,7 +12,6 @@ import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
-// Dock: ligar, como aparece e os apps fixados (uma prévia da dock; o x tira o app).
 StyledFlickable {
     id: root
 
@@ -73,7 +72,6 @@ StyledFlickable {
             text: Tr.tr("Pinned apps")
         }
 
-        // prévia da dock
         StyledRect {
             Layout.fillWidth: true
             implicitHeight: fixados.implicitHeight + Tokens.padding.large * 2
@@ -131,7 +129,6 @@ StyledFlickable {
                             font: Tokens.font.label.small
                         }
 
-                        // tirar e mover
                         Row {
                             anchors.top: parent.top
                             anchors.horizontalCenter: parent.horizontalCenter

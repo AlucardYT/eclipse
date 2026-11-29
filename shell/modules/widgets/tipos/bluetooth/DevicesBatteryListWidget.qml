@@ -10,22 +10,18 @@ AbstractBackgroundWidget {
 
     configEntryName: "devices_battery_list"
 
-    // Fixed 2x1 Widget geometry
     implicitWidth: 492
     implicitHeight: 240
 
-    // System theme tokens from WidgetColorScheme
     readonly property color cardBgColor: WidgetColorScheme.cardBgColor
     readonly property color pillBgColor: WidgetColorScheme.pillBgColor
     readonly property color pillFillColor: WidgetColorScheme.pillFillColor
     readonly property color textColorOnPillFill: WidgetColorScheme.textColorOnPillFill
     readonly property color textColorOnPillTrack: WidgetColorScheme.textColorOnPillTrack
 
-    // Combined list of up to 4 battery devices (Laptop + KDE Connect Phone + Bluetooth devices)
     readonly property var deviceList: {
         let list = [];
 
-        // 1. PC Laptop Battery
         if (Battery.available) {
             list.push({
                 name: "Laptop",
@@ -40,7 +36,6 @@ AbstractBackgroundWidget {
             });
         }
 
-        // 2. KDE Connect Mobile Phone
         if (KdeConnectService.activeDevice && KdeConnectService.activeDevice.reachable) {
             list.push({
                 name: KdeConnectService.activeDeviceDisplayName || "Mobile Phone",
@@ -55,7 +50,6 @@ AbstractBackgroundWidget {
             });
         }
 
-        // 3. Connected Bluetooth Devices
         for (let i = 0; i < BluetoothStatus.connectedDevices.length; i++) {
             let bt = BluetoothStatus.connectedDevices[i];
             let devName = bt.name || "Bluetooth Device";
@@ -98,7 +92,7 @@ AbstractBackgroundWidget {
             spacing: 8
 
             Repeater {
-                model: 4 // Fixed 4 battery slots
+                model: 4
 
                 delegate: Item {
                     id: rowSlot
@@ -111,7 +105,6 @@ AbstractBackgroundWidget {
                     readonly property int displayPercent: Math.round(fillPct * 100)
                     readonly property color activeOnColor: hasItem ? itemData.onContainer : Appearance.colors.colOnSurfaceVariant
 
-                    // Pill Background Track
                     Rectangle {
                         id: pillTrack
                         anchors.fill: parent
@@ -128,7 +121,6 @@ AbstractBackgroundWidget {
                             enabled: rowSlot.hasItem
                         }
 
-                        // Horizontal Liquid Fill Level Bar
                         Rectangle {
                             id: fillBar
                             anchors.left: parent.left
@@ -143,7 +135,6 @@ AbstractBackgroundWidget {
                             }
                         }
 
-                        // Layer 1: Content Row on Unfilled Track (ColOnSurface)
                         RowLayout {
                             id: trackRow
                             anchors.fill: parent
@@ -199,7 +190,6 @@ AbstractBackgroundWidget {
                             }
                         }
 
-                        // Layer 2: Masked Fill Overlay Row (ColOnPrimary/ColOnSecondary/ColOnTertiary over liquid fill)
                         RowLayout {
                             id: fillRow
                             anchors.fill: parent

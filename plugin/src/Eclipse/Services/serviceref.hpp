@@ -26,4 +26,4 @@ private:
     QPointer<Service> m_service;
 };
 
-} // namespace eclipse::services
+}

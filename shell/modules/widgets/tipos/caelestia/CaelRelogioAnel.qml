@@ -16,8 +16,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Relógio de anel: a hora no meio e o anel enchendo com os minutos da hora
-// (ex-"WearOS Arc Clock" do ii, com o anel do dashboard).
 Cartao {
     id: root
 

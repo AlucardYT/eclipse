@@ -8,13 +8,6 @@ import Eclipse.I18n
 import qs.services
 import qs.i18n
 
-// Plugin Tailscale (portado de github.com/martijnhe/caelestia-tailscale): estado por
-// `tailscale status --json` e `tailscale debug prefs`, ações pelo CLI. Mudar algo exige o
-// usuário ser operador do tailscaled (`tailscale set --operator=$USER`, liberado no popout).
-// Liga/desliga em Nexus › Plugins (ShellExtras.pluginTailscale).
-// Consulta a cada 3 s só com o popout aberto (Ref no popout); fechado, a cada 2 min e só o status
-// (o ícone da barra só mostra ligado/desligado, nó de saída e login pendente). Ações e o popout
-// abrindo já chamam refresh() na hora.
 Singleton {
     id: root
 
@@ -22,12 +15,12 @@ Singleton {
     readonly property bool enabled: ShellExtras.pluginTailscale
 
     property bool installed: true
-    property string backendState: "Unknown" // Running | Stopped | NeedsLogin | NeedsMachineAuth | Starting | NoState
+    property string backendState: "Unknown"
     readonly property bool running: backendState === "Running"
     property bool daemonOnline: false
     property var self: null
     property list<var> peers: []
-    property string peersKey // o que o ícone da barra usa de cada peer (fechado, só troca a lista se isso mudar)
+    property string peersKey
     property var tailnet: null
     property string account
     property list<string> health: []
@@ -41,18 +34,15 @@ Singleton {
     readonly property int onlineCount: peers.filter(p => p.online).length
     readonly property list<string> selfIps: self?.ips ?? []
 
-    // UI state kept here so it survives the popout unloading
-    property string page: "devices" // devices | exit | accounts | settings
-    property string filter: "online" // online | all
-    property string pending // action currently running
+    property string page: "devices"
+    property string filter: "online"
+    property string pending
     property string lastError
     property string loginUrl
 
     property alias settings: settingsAdapter
 
     readonly property url logo: Qt.resolvedUrl("../assets/tailscale/tailscale.svg")
-
-    // ---------- Helpers ----------
 
     function shortName(dns: string, host: string): string {
         return (dns || "").split(".")[0] || host;
@@ -107,7 +97,6 @@ Singleton {
             Toaster.toast(Tr.tr("Tailscale"), message, "vpn_lock", Toast.Error);
     }
 
-    // Runs a tailscale command; onDone(ok, stdout, stderr)
     function run(args: var, onDone: var): void {
         const proc = procComp.createObject(root, {
             command: ["tailscale", ...args],
@@ -116,7 +105,6 @@ Singleton {
         proc.running = true;
     }
 
-    // State-changing command with pending state, operator detection and refresh
     function act(name: string, args: var, onOk: var): void {
         pending = name;
         lastError = "";
@@ -133,8 +121,6 @@ Singleton {
             refresh();
         });
     }
-
-    // ---------- Polling ----------
 
     function refresh(): void {
         run(["status", "--json"], (ok, out, err) => {
@@ -177,7 +163,6 @@ Singleton {
             self = d.Self ? node(d.Self) : null;
             account = users[d.Self?.UserID]?.LoginName ?? "";
             const newPeers = Object.values(d.Peer ?? {}).map(node).sort((a, b) => (b.online - a.online) || a.name.localeCompare(b.name));
-            // Fechado, rx/tx/lastSeen mudam a cada consulta mas ninguém mostra: não recria a lista à toa
             const key = newPeers.map(p => `${p.id}:${p.name}:${p.online}:${p.exitNode}:${p.exitNodeOption}:${p.expired}`).join("|");
             if (refCount > 0 || key !== peersKey) {
                 peers = newPeers;
@@ -217,7 +202,6 @@ Singleton {
                     isOperator = false;
                 return;
             }
-            // ID  Tailnet  Account (current marked with *)
             accounts = out.split("\n").slice(1).filter(l => l.trim()).map(l => {
                 const cols = l.trim().split(/\s+/);
                 const current = l.trim().endsWith("*");
@@ -230,8 +214,6 @@ Singleton {
             });
         });
     }
-
-    // ---------- Actions ----------
 
     function setRunning(up: bool): void {
         act(up ? "up" : "down", [up ? "up" : "down"]);
@@ -256,7 +238,6 @@ Singleton {
         switchAccount(accounts[(i + 1) % accounts.length]);
     }
 
-    // `tailscale login` prints an auth URL and waits until it's used
     function addAccount(): void {
         pending = "login";
         loginUrl = "";
@@ -296,7 +277,7 @@ Singleton {
 
             property var onDone
             property int exitCode: -1
-            property int remaining: 3 // exit + both streams
+            property int remaining: 3
 
             function part(): void {
                 if (--remaining === 0) {

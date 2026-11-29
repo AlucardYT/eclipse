@@ -1,11 +1,6 @@
 import QtQuick
 import qs.modules.widgets.ii
 
-/*
- * The wavy seek line of the Poster and Deck widgets: a draggable StyledSlider
- * when the player can seek, a StyledProgressBar otherwise. Both read the shell's
- * position clock (MprisController.trackProgressOf) through `source`.
- */
 Item {
     id: root
 
@@ -28,11 +23,8 @@ Item {
             usePercentTooltip: false
             tooltipContent: root.source.positionText
             value: root.source.progress
-            // Nothing to seek to while the player publishes no length.
             enabled: root.source.hasLength
             onMoved: root.source.seek(value)
-            // QQuickSlider writes `value` itself while dragging, which drops the
-            // binding; put it back on release so the line follows the track again.
             onPressedChanged: if (!pressed)
                 value = Qt.binding(() => root.source.progress)
         }

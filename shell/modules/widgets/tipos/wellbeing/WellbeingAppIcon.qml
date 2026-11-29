@@ -4,7 +4,6 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.widgets.ii
 
-/** An app's icon by window class (AppStats key), or a symbol when no desktop entry draws one. */
 Item {
     id: root
 

@@ -61,7 +61,6 @@ def gerar_sistema(conv, qid, d, io, ef, of):
         return ""
     aditivo = passe.get("blending") == "additive"
     if int(val((passe.get("combos") or {}).get("REFRACT"), 0) or 0):
-        # gotas que refratam o fundo (textura branca + normal map): sem isso viram quadrados
         conv.aviso("partículas com refração ficam de fora")
         return ""
 
@@ -161,7 +160,6 @@ def gerar_sistema(conv, qid, d, io, ef, of):
             n = min(maxc, inst)
             rajada = 1
         else:
-            # quantas existem ao mesmo tempo no máximo
             n = min(maxc, int(rate * vida[1]) + 1)
             rajada = 0
         n = max(1, min(n, MAX_PARTICULAS))

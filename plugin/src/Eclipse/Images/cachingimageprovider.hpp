@@ -18,4 +18,4 @@ private:
     FillMode m_fillMode;
 };
 
-} // namespace eclipse::images
+}

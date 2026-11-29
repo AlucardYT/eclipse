@@ -15,7 +15,7 @@ namespace {
 
 Q_LOGGING_CATEGORY(lcAcWorker, "eclipse.services.ac.worker", QtInfoMsg)
 
-} // namespace
+}
 
 namespace eclipse::services {
 
@@ -204,7 +204,6 @@ void AudioCollector::clearBuffer() {
 }
 
 void AudioCollector::loadChunk(const qint16* samples, quint32 count) {
-    // Anel: guarda o quantum inteiro (o PipeWire costuma entregar 1024+ amostras)
     const quint64 w = m_ringWrite.load(std::memory_order_relaxed);
     for (quint32 i = 0; i < count; ++i) {
         m_ring[(w + i) & (k_ringSize - 1)] = static_cast<float>(samples[i]) / 32768.0f;
@@ -254,7 +253,7 @@ quint64 AudioCollector::streamPosition() const {
 quint32 AudioCollector::readStream(float* out, quint32 count, quint64& cursor) {
     const quint64 w = m_ringWrite.load(std::memory_order_acquire);
     if (cursor > w || w - cursor > k_ringSize / 2) {
-        cursor = w > count ? w - count : 0; // ficou para trás: pula para o presente
+        cursor = w > count ? w - count : 0;
     }
     if (w - cursor < count) {
         return 0;
@@ -298,4 +297,4 @@ void AudioCollector::stop() {
     }
 }
 
-} // namespace eclipse::services
+}

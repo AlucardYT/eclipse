@@ -4,8 +4,6 @@ import qs.components
 import qs.components.effects
 import qs.services
 
-// Tailscale logo tinted to the bar colour. Dimmed when stopped, a dot when an
-// exit node is in use (primary) or Tailscale needs attention (error).
 Item {
     id: root
 
@@ -16,7 +14,6 @@ Item {
     implicitWidth: sizer.implicitHeight
     implicitHeight: sizer.implicitHeight
 
-    // Match the size of the other Material status icons
     MaterialIcon {
         id: sizer
 

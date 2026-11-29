@@ -248,7 +248,6 @@ Surface {
                     else
                         time = `${mins}:${secs}`;
 
-                    // TRANSLATORS: %1 = elapsed recording duration, e.g. 01:23
                     return Tr.tr("Recording for %1").arg(time);
                 }
                 font: Tokens.font.body.medium
@@ -273,7 +272,6 @@ Surface {
                     }
 
                     implicitWidth: {
-                        // Ensure even size so icon is centered properly
                         const h = label.implicitHeight + Tokens.padding.large * 2;
                         if (h % 2 !== 0)
                             return h + 1;
@@ -291,7 +289,6 @@ Surface {
                     onClicked: Recorder.stop()
 
                     implicitWidth: {
-                        // Ensure even size so icon is centered properly
                         const h = label.implicitHeight + Tokens.padding.large * 2;
                         if (h % 2 !== 0)
                             return h + 1;

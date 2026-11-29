@@ -6,7 +6,6 @@ QtObject {
     property ShellScreen screen
     property bool isWindow
     property bool animatingContainer
-    // começa no Início (pages/HomePage.qml, índice 16)
     property int currentPageIdx: 16
     property list<int> subPageIdxStack
     property bool searchOpen
@@ -33,7 +32,6 @@ QtObject {
         subPageOpened(idx);
     }
 
-    // abre o resultado da busca: página p, subpágina s (0 = raiz da página)
     function openSearchResult(p: int, s: int): void {
         clearSearch();
         if (p !== currentPageIdx) {

@@ -14,8 +14,6 @@ from PIL import Image
 WORKSHOP = Path.home() / ".local/share/Steam/steamapps/workshop/content/431960"
 SAIDA = Path.home() / "Projetos/we-extraidos"
 
-# ---------------------------------------------------------------- PKG
-
 def ler_pkg(caminho):
     d = Path(caminho).read_bytes()
     p = 0
@@ -32,8 +30,6 @@ def ler_pkg(caminho):
     base = p
     for nome, off, tam in entradas:
         yield nome, d[base + off: base + off + tam]
-
-# ---------------------------------------------------------------- TEX
 
 FMT_RGBA8888, FMT_DXT5, FMT_DXT3, FMT_DXT1, FMT_RG88, FMT_R8 = 0, 4, 6, 7, 8, 9
 FIF_EXT = {0: "bmp", 2: "jpg", 13: "png", 25: "gif", 18: "tga", 24: "webp", 17: "tif"}
@@ -89,11 +85,11 @@ def converter_tex(dados):
     r = Leitor(dados)
     if not r.cstr().startswith("TEXV"):
         raise ValueError("não é TEX")
-    r.cstr()  # TEXI0001
+    r.cstr()
     fmt, flags = r.i32(), r.i32()
     tex_w, tex_h, img_w, img_h = r.i32(), r.i32(), r.i32(), r.i32()
     r.i32()
-    cont = r.cstr()  # TEXB000x
+    cont = r.cstr()
     versao = int(cont[4:])
     n_imagens = r.i32()
     fif, mp4 = -1, False
@@ -107,21 +103,21 @@ def converter_tex(dados):
         mips = []
         for _ in range(r.i32()):
             if versao >= 4 and mp4:
-                r.i32(); r.i32()  # campos extras do mp4
+                r.i32(); r.i32()
             w, h = r.i32(), r.i32()
             lz4c, tam_desc = (r.i32(), r.i32()) if versao >= 2 else (0, 0)
             b = r.bytes(r.i32())
             if lz4c == 1:
                 b = lz4.block.decompress(b, uncompressed_size=tam_desc)
             mips.append((w, h, b))
-        imagens.append(mips[0])  # maior mip
+        imagens.append(mips[0])
 
     saidas = []
     if mp4:
         return [("mp4", imagens[0][2])]
     quadros = []
     for w, h, b in imagens:
-        if b[4:8] == b"ftyp":  # textura de vídeo (flag 0x20): o mip é um mp4
+        if b[4:8] == b"ftyp":
             saidas.append(("mp4", b)); continue
         if fif != -1:
             if not (flags & FLAG_GIF):
@@ -146,7 +142,6 @@ def converter_tex(dados):
     for i, im in enumerate(quadros):
         buf = io.BytesIO(); im.save(buf, "PNG")
         saidas.append(("png" if len(quadros) == 1 else f"{i}.png", buf.getvalue()))
-    # RG88/R8 em imagem/partícula: o WE amostra como luminância+alfa / alfa; efeitos usam o cru
     if fmt in (FMT_RG88, FMT_R8) and fif == -1 and quadros:
         buf = io.BytesIO(); _para_la(quadros[0], fmt, fif).save(buf, "PNG")
         saidas.append(("la", buf.getvalue()))
@@ -185,8 +180,6 @@ def ler_gif(r, folhas):
     except Exception:
         return None
 
-# ---------------------------------------------------------------- projeto
-
 def nome_pasta(proj_dir):
     titulo = ""
     try:
@@ -203,7 +196,6 @@ def extrair_projeto(proj_dir, saida_raiz, tex=True):
         return None
     destino = saida_raiz / nome_pasta(proj_dir)
     destino.mkdir(parents=True, exist_ok=True)
-    # arquivos soltos (project.json, preview…)
     for f in proj_dir.iterdir():
         if f.is_file() and f.suffix != ".pkg":
             shutil.copy2(f, destino / f.name)

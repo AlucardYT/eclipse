@@ -32,7 +32,6 @@ class Command:
         self.handle_action(sc_data, is_region=True)
 
     def get_action(self, cfg: dict[str, Any], is_region: bool) -> str:
-        # CLI flags have highest priority
         if getattr(self.args, "save", False):
             return "save"
         if getattr(self.args, "copy", False) or getattr(self.args, "clipboard", False):
@@ -49,7 +48,6 @@ class Command:
                 return "copy"
             return act
 
-        # Config file options
         if is_region and "regionAction" in cfg:
             act = str(cfg["regionAction"]).lower()
             return "edit" if act == "open" else "copy" if act == "clipboard" else act
@@ -60,7 +58,6 @@ class Command:
             act = str(cfg["action"]).lower()
             return "edit" if act == "open" else "copy" if act == "clipboard" else act
 
-        # Defaults
         return "edit" if is_region else "notify"
 
     def get_app(self, cfg: dict[str, Any]) -> str | list[str]:

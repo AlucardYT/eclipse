@@ -23,7 +23,6 @@ RowLayout {
 
     spacing: Tokens.spacing.medium
 
-    // Fallback for pinned apps with no active windows
     Surface {
         visible: !root.model || !root.model.toplevels || root.model.toplevels.length === 0
         Layout.alignment: Qt.AlignTop
@@ -90,7 +89,6 @@ RowLayout {
                 anchors.centerIn: parent
                 spacing: Tokens.spacing.medium
 
-                // Title row
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.maximumWidth: targetWidth
@@ -132,7 +130,6 @@ RowLayout {
                     }
                 }
 
-                // Preview
                 Item {
                     Layout.preferredWidth: targetWidth
                     Layout.preferredHeight: targetHeight
@@ -168,7 +165,6 @@ RowLayout {
                     }
                 }
 
-                // Media controls
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
                     spacing: Tokens.spacing.medium

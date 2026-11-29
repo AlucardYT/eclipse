@@ -1,21 +1,3 @@
-// .pragma library
-
-/**
- * WorkspaceLock utility: Calculates distinct closest empty workspaces for each monitor
- * during lockscreen activation or editMode desktop clearance.
- *
- * Avoids jumping to virtual INT32_MAX zones (e.g. 2147483647 - ws) while ensuring
- * multi-monitor setups do not collide or leave secondary monitors frozen.
- *
- * @param {Object} params
- * @param {Array} params.monitors - List of { name, activeWorkspaceId, index } or monitor names
- * @param {Array} params.windowList - Hyprland window list (from HyprlandData.windowList)
- * @param {Array} params.allMonitors - Hyprland monitor list (from HyprlandData.monitors)
- * @param {boolean} params.useWorkspaceMap - Whether workspace mapping per monitor is enabled
- * @param {Array} params.workspaceMap - Monitor workspace offset array (e.g. [0, 9])
- * @param {number} params.workspacesShown - Workspaces per group (default 10)
- * @returns {Object} Mapping of monitorName -> targetEmptyWorkspaceId
- */
 function allocateEmptyWorkspaces(params) {
     params = params || {};
     const monitors = params.monitors || [];
@@ -25,10 +7,8 @@ function allocateEmptyWorkspaces(params) {
     const workspaceMap = params.workspaceMap || [];
     const workspacesShown = params.workspacesShown || 10;
 
-    // 1. Gather all occupied / unavailable workspace IDs
     const unavailable = {};
 
-    // Workspaces with windows (ignoring special workspaces with id <= 0)
     for (let i = 0; i < windowList.length; ++i) {
         const win = windowList[i];
         if (win && win.workspace && win.workspace.id > 0) {
@@ -36,7 +16,6 @@ function allocateEmptyWorkspaces(params) {
         }
     }
 
-    // Workspaces currently active on any monitor
     for (let i = 0; i < allMonitors.length; ++i) {
         const m = allMonitors[i];
         if (m && m.activeWorkspace && m.activeWorkspace.id > 0) {
@@ -60,7 +39,6 @@ function allocateEmptyWorkspaces(params) {
             curWs = (mData && mData.activeWorkspace && mData.activeWorkspace.id > 0) ? mData.activeWorkspace.id : 1;
         }
 
-        // Clamp if already on an absurd legacy lock workspace ID
         if (curWs > 1000000) {
             curWs = 1;
         }
@@ -87,7 +65,6 @@ function allocateEmptyWorkspaces(params) {
 
         let candidate = 0;
 
-        // Try searching inside preferred range first if useWorkspaceMap is enabled
         if (useWorkspaceMap) {
             const anchor = (curWs >= startWs && curWs <= endWs) ? curWs : startWs;
             const maxRange = Math.max(endWs - startWs + 1, 1);
@@ -105,7 +82,6 @@ function allocateEmptyWorkspaces(params) {
             }
         }
 
-        // If not using workspaceMap or range was fully occupied, search outward from curWs
         if (candidate === 0) {
             const anchor = curWs >= 1 ? curWs : 1;
             for (let d = 1; d <= 200; ++d) {
@@ -122,7 +98,6 @@ function allocateEmptyWorkspaces(params) {
             }
         }
 
-        // Fallback to highest occupied + offset if everything in range is somehow taken
         if (candidate === 0) {
             let maxOccupied = 1;
             for (const k in unavailable) {

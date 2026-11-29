@@ -12,8 +12,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Agenda (ex-"Calendar Agenda/Next Event" do ii): data de hoje e os próximos eventos do
-// Google Agenda (até 30 dias; o que já acabou some).
 Cartao {
     id: root
 

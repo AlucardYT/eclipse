@@ -29,7 +29,6 @@ AbstractBackgroundWidget {
     implicitWidth:  240 * contentScale
     implicitHeight: 240 * contentScale
 
-    // ── Config options bound directly to Config ────────────────────────────────
     readonly property bool cfgUseBlackBg:
         Config.ready ? (Config.options.background.widgets.triple_ring_clock.useBlackBg ?? true) : true
     readonly property bool cfgEnableGlassReflection:
@@ -40,7 +39,6 @@ AbstractBackgroundWidget {
     readonly property color colBg: cfgUseBlackBg ? Appearance.m3colors.m3shadow
                                                 : WidgetColorScheme.cardBgColor
 
-    // ── Shadow + Container ────────────────────────────────────────────────────
     StyledDropShadow {
         target: clockBgShape
         visible: Config.options.background.widgets.enableShadows ?? true
@@ -52,7 +50,6 @@ AbstractBackgroundWidget {
         width:  root.implicitWidth
         height: root.implicitHeight
 
-        // 1. MaterialShape Circle Outer Background
         MaterialShape {
             id: clockBgShape
             anchors.fill: parent
@@ -60,10 +57,6 @@ AbstractBackgroundWidget {
             color: WidgetColorScheme.tintBackground(root.colBg)
         }
 
-        // 2. Triple Rotating Concentric Rings & Pointer Canvas Overlay
-        // Supersampled: this dial is a Canvas, so it rasterises at its own
-        // item size. Without this it would be a stretched bitmap the moment
-        // the widget is scaled up.
         Supersampled {
             anchors.fill: parent
             factor: root.renderScale
@@ -76,7 +69,6 @@ AbstractBackgroundWidget {
             }
         }
 
-        // ── 3D Glass Dome Reflection ──────────────────────────────────────────
         Item {
             id: glassReflectionOverlay
             anchors.fill: parent
@@ -97,7 +89,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Top-Right crescent reflection
             Item {
                 anchors.fill: parent
                 layer.enabled: true
@@ -146,7 +137,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Bottom-Left crescent reflection
             Item {
                 anchors.fill: parent
                 layer.enabled: true

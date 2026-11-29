@@ -46,4 +46,4 @@ private:
     void stop() override;
 };
 
-} // namespace eclipse::services
+}

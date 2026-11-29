@@ -7,14 +7,6 @@ import qs.services
 
 import "../../ii/UnitConverter.js" as Units
 import qs.modules.widgets.ii
-/*
- * Converter (2x1): the dock Converter's units on the desktop. A connected
- * button group picks the category (the chosen one widens to name itself);
- * below, the value you type on the left and the result on the right, a swap
- * key sitting in a notch between them. Each side's unit chip turns its pane
- * into the list of units; a click on the result copies it. Category, pair and
- * value are remembered per widget.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -41,7 +33,6 @@ ExpressiveCardWidget {
     readonly property real input: isFinite(Number(root.options?.value)) ? Number(root.options.value) : 1
     readonly property real output: Units.convert(root.input, root.categoryId, root.fromId, root.toId)
 
-    // Which pane shows its unit list instead of its value: "", "from" or "to".
     property string picking: ""
     property bool copied: false
 
@@ -88,7 +79,6 @@ ExpressiveCardWidget {
         onTriggered: root.copied = false
     }
 
-    // ── Category: a connected button group ──
     Row {
         id: bar
         x: root.padding
@@ -141,7 +131,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── One side: unit chip on top, the value (or the unit list) below ──
     component Pane: Rectangle {
         id: pane
 
@@ -151,8 +140,6 @@ ExpressiveCardWidget {
         property color colChip: WidgetColorScheme.cardBgColor
         property color colChipContent: WidgetColorScheme.textColorOnBg
         readonly property bool picking: root.picking === pane.side
-        // The value goes in the pane's own children, anchored to this box,
-        // which keeps clear of the swap notch on the inner side.
         readonly property alias valueArea: valueBox
 
         y: bar.y + bar.height + 10
@@ -246,7 +233,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── From: typed ──
     Pane {
         id: fromPane
         x: root.padding
@@ -283,8 +269,6 @@ ExpressiveCardWidget {
             Keys.onEscapePressed: entry.end()
             onActiveFocusChanged: {
                 if (field.activeFocus) {
-                    // Typing writes the value back; a live binding would
-                    // reformat "1." to "1" under the cursor.
                     field.text = Units.format(root.input);
                     field.selectAll();
                 } else
@@ -303,7 +287,6 @@ ExpressiveCardWidget {
             font.variableAxes: ({ "wght": 500, "wdth": 100, "ROND": 100 })
         }
 
-        // Arms the keyboard on the first click; then clicks go to the text.
         MouseArea {
             anchors.fill: fromPane.valueArea
             enabled: root.actionsEnabled && !entry.holding && !fromPane.picking
@@ -317,7 +300,6 @@ ExpressiveCardWidget {
         field: field
     }
 
-    // ── To: the result ──
     Pane {
         id: toPane
         x: root.designWidth - root.padding - width
@@ -380,7 +362,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Swap, in a notch cut between the panes ──
     Rectangle {
         id: notch
         x: (root.designWidth - root.notchSize) / 2

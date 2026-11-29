@@ -4,8 +4,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.services
-// camada Eclipse — adaptador escrito à mão (ferramentas/portar-widgets.py não sobrescreve).
-// O celular pelo Elo (services/Elo.qml) com a API de KDE Connect que os widgets do ii usam.
 Singleton {
     readonly property bool available: Elo.running
     readonly property var activeDevice: Elo.connected ? ({ id: "elo", name: Elo.name, reachable: true, charge: Elo.battery ?? -1, isCharging: Elo.charging }) : null

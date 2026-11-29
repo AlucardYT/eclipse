@@ -10,11 +10,6 @@ import qs.components.misc
 import qs.services
 import qs.i18n
 
-// Blocos da gaveta de baixo, em páginas que se arrastam pro lado:
-//  1. gravação, manter acordado, EasyEffects, modo jogo
-//  2. Elo: app novo, tela do celular, câmera e microfone do celular
-//  3. Clicker
-// Clique liga/desliga; botão direito abre a configuração de cada um.
 Surface {
     id: root
 
@@ -50,7 +45,6 @@ Surface {
 
     Component.onCompleted: EasyEffects.refresh()
 
-    // ---------- páginas (arrastar pro lado ou rolar) ----------
     Flickable {
         id: trilho
 
@@ -90,7 +84,6 @@ Surface {
             contentX = Qt.binding(() => root.pagina * trilho.passo);
         }
 
-        // roda do mouse (vertical ou horizontal) troca de página
         WheelHandler {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             onWheel: ev => {
@@ -106,7 +99,6 @@ Surface {
 
             spacing: Tokens.spacing.large
 
-            // 1 · sistema
             GridLayout {
                 id: pg1
 
@@ -123,7 +115,7 @@ Surface {
                     corLigado: Colours.palette.m3error
                     corTextoLigado: Colours.palette.m3onError
                     onClicado: Recorder.running ? Recorder.stop() : Recorder.start()
-                    onDireito: root.nexus(5, 0) // Áudio › Gravação de tela
+                    onDireito: root.nexus(5, 0)
                 }
 
                 Bloco {
@@ -132,7 +124,7 @@ Surface {
                     subtitulo: IdleInhibitor.enabled ? Tr.tr("since %1").arg(Qt.formatTime(IdleInhibitor.enabledSince, "hh:mm")) : Tr.tr("Off")
                     ligado: IdleInhibitor.enabled
                     onClicado: IdleInhibitor.enabled = !IdleInhibitor.enabled
-                    onDireito: root.nexus(10, 0) // Serviços
+                    onDireito: root.nexus(10, 0)
                 }
 
                 Bloco {
@@ -147,7 +139,6 @@ Surface {
                             EasyEffects.setBypass(!EasyEffects.bypass);
                     }
                     onDireito: {
-                        // equalizador do painel do assistente (aba Mídia)
                         root.screenState.utilities = false;
                         root.screenState.assistantTab = "midia";
                         root.screenState.assistant = true;
@@ -160,11 +151,10 @@ Surface {
                     subtitulo: GameMode.enabled ? Tr.tr("On") : Tr.tr("Off")
                     ligado: GameMode.enabled
                     onClicado: GameMode.enabled = !GameMode.enabled
-                    onDireito: root.nexus(10, 2) // Serviços › Modo jogo
+                    onDireito: root.nexus(10, 2)
                 }
             }
 
-            // 2 · Elo (celular)
             GridLayout {
                 id: pg2
 
@@ -179,7 +169,7 @@ Surface {
                     subtitulo: Elo.connected ? (Elo.name || Tr.tr("Connected")) : Elo.running ? Tr.tr("No phone") : Tr.tr("Off")
                     ligado: Elo.connected
                     onClicado: root.abrirElo()
-                    onDireito: Elo.open() // o app antigo (GTK)
+                    onDireito: Elo.open()
                 }
 
                 Bloco {
@@ -217,7 +207,7 @@ Surface {
                     ligado: Elo.cameraOn || Elo.cameraStarting
                     apagado: !Elo.connected && !Elo.cameraOn
                     onClicado: Elo.connected || Elo.cameraOn ? Elo.setCamera(!(Elo.cameraOn || Elo.cameraStarting)) : root.abrirElo()
-                    onDireito: Elo.cameraFacing("flip") // troca frontal/traseira
+                    onDireito: Elo.cameraFacing("flip")
                 }
 
                 Bloco {
@@ -239,7 +229,6 @@ Surface {
                 }
             }
 
-            // 3 · Clicker
             Item {
                 id: pg3
 
@@ -257,12 +246,10 @@ Surface {
                         Layout.fillWidth: true
                         spacing: Tokens.spacing.medium
 
-                        // coração
                         Item {
                             implicitWidth: 76
                             implicitHeight: 76
 
-                            // ondas
                             Repeater {
                                 model: ListModel {
                                     id: ondas
@@ -370,7 +357,6 @@ Surface {
                                 }
                             }
 
-                            // combo
                             StyledRect {
                                 id: pilulaCombo
 
@@ -464,7 +450,6 @@ Surface {
                         }
                     }
 
-                    // mensagens prontas + as minhas
                     Flow {
                         Layout.fillWidth: true
                         spacing: Tokens.spacing.small
@@ -503,7 +488,6 @@ Surface {
         }
     }
 
-    // ---------- pontinhos das páginas ----------
     Row {
         id: pontos
 

@@ -11,8 +11,6 @@ import qs.services
 import qs.modules.painel
 import qs.i18n
 
-// Editor da aparência do HUD do MangoHud (FPS no jogo). Salva em painel.json → roda o hook
-// hooks.d/mangohud, que escreve MangoHud.conf com as cores do wallpaper; o MangoHud relê sozinho.
 ColumnLayout {
     id: root
 
@@ -35,7 +33,6 @@ ColumnLayout {
 
     spacing: Tokens.spacing.medium
 
-    // espera a config ser salva (300 ms) antes de gerar o MangoHud.conf
     Timer {
         id: apply
 
@@ -76,7 +73,6 @@ ColumnLayout {
     RowLayout {
         spacing: Tokens.spacing.large
 
-        // posição na tela (3x3, o meio não existe no MangoHud)
         GridLayout {
             columns: 3
             rowSpacing: 4
@@ -197,7 +193,6 @@ ColumnLayout {
             from: hs.from
             to: hs.to
             value: root.h[hs.key] ?? hs.from
-            // o StyledSlider avisa por interaction(posição 0–1), não por moved
             onInteraction: v => {
                 const val = hs.from + v * (hs.to - hs.from);
                 root.set({ [hs.key]: hs.key === "alpha" ? Math.round(val * 100) / 100 : Math.round(val) });

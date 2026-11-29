@@ -10,10 +10,8 @@ import qs.i18n
 Searcher {
     id: root
 
-    // Aba da lista de apps: "recentes" (ordem de uso), "az" ou uma categoria freedesktop
     property string tab: "recentes"
 
-    // Todas as abas na ordem padrão. "alias" = o que dá para digitar depois do prefixo (>jogos, >games…)
     readonly property var tabDefs: [
         { id: "recentes", text: Tr.tr("Recent"), icon: "schedule", alias: ["recentes", "recente", "recent"] },
         { id: "az", text: Tr.tr("A–Z"), icon: "sort_by_alpha", alias: ["az", "a-z", "alfabeto", "alphabet"] },
@@ -29,7 +27,6 @@ Searcher {
         { id: "ocultos", text: Tr.tr("Hidden"), icon: "visibility_off", alias: ["ocultos", "oculto", "hidden"] }
     ]
 
-    // Todas as abas na ordem escolhida no Nexus (as que não estão na lista salva vão no fim)
     readonly property var orderedTabDefs: {
         const order = ShellExtras.launcherTabOrder ?? [];
         const byId = {};
@@ -42,7 +39,6 @@ Searcher {
         return res;
     }
 
-    // Abas mostradas: na ordem do Nexus, sem as ocultas e sem categoria vazia
     readonly property var tabs: {
         if (!ShellExtras.launcherTabs)
             return [];
@@ -62,7 +58,6 @@ Searcher {
         });
     }
 
-    // ">games" → id da aba ("" se não bater com nenhuma aba visível)
     function tabFromAlias(text: string): string {
         const q = text.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace("–", "-").toLowerCase();
         if (!q)
@@ -75,10 +70,8 @@ Searcher {
         return !!id && Strings.testRegexList(GlobalConfig.launcher.favouriteApps, id);
     }
 
-    // Favoritos (coração), em A–Z: viram a grade no topo da aba Recentes
     readonly property var favourites: appDb.apps.map(a => a.entry).filter(e => e && isFavourite(e.id)).sort((a, b) => a.name.localeCompare(b.name))
 
-    // Apps ocultos (olho), para a aba Ocultos
     readonly property var hiddenEntries: DesktopEntries.applications.values.filter(a => Strings.testRegexList(GlobalConfig.launcher.hiddenApps, a.id)).sort((a, b) => a.name.localeCompare(b.name))
 
     onTabsChanged: {
@@ -86,14 +79,12 @@ Searcher {
             tab = tabs.length > 0 ? tabs[0].id : "recentes";
     }
 
-    // Busca + aba: categoria filtra; A–Z ordena por nome quando não há texto digitado
     function searchTab(text: string): var {
         if (tab === "ocultos") {
             const q = text.trim().toLowerCase();
             return hiddenEntries.filter(e => !q || e.name.toLowerCase().includes(q));
         }
         let res = root.search(text).filter(e => e);
-        // Na Recentes sem busca os favoritos ficam só no carrossel de cima
         if (tab === "recentes" && !text.trim())
             res = res.filter(e => !isFavourite(e.id));
         if (tab !== "recentes" && tab !== "az")

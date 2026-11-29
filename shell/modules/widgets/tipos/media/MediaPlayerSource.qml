@@ -7,23 +7,11 @@ import Quickshell.Services.Mpris
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * What the Poster, Deck and Halo media widgets share: the active player, its
- * cover (downloaded once into Directories.coverArt), the colour roles and the
- * gate that keeps the wave and the position clock still while windows cover
- * the desktop.
- *
- * Colours are WidgetColorScheme roles; `dynamicColors` swaps them for a scheme
- * adapted from the cover, the same pipeline as the other media widgets.
- */
 Item {
     id: root
 
     property bool dynamicColors: false
-    // The host's own visibility; nothing ticks for a widget nobody sees.
     property bool active: true
-    // Previews (Settings) sit in a window of their own: windows on the desktop
-    // say nothing about whether they are seen.
     property bool ignoreWindows: false
 
     readonly property MprisPlayer player: MprisController.activePlayer
@@ -36,12 +24,8 @@ Item {
                                                      : Translation.tr("Play something to see it here")
     readonly property string playerName: root.player?.identity ?? ""
 
-    // ── Position ──
     readonly property real length: MprisController.trackLengthOf(root.player)
     readonly property bool hasLength: MprisController.hasTrackLength(root.player)
-    // Held while the widget is covered: the bar, the island and the lyrics keep
-    // emitting positionChanged on the shared player, and each one redrew the
-    // covered widget's seek bar (~1 frame burst per second per screen).
     readonly property real livePosition: MprisController.trackPositionOf(root.player)
     readonly property real liveProgress: MprisController.trackProgressOf(root.player)
     property real position: 0
@@ -59,9 +43,6 @@ Item {
     readonly property string positionText: StringUtils.friendlyTimeForSeconds(root.position)
     readonly property string lengthText: root.hasLength ? StringUtils.friendlyTimeForSeconds(root.length) : "–:––"
 
-    // Desktop-widget CPU contract (AndroidMediaWidget, ExpressiveMediaWidget):
-    // motion runs only while nothing covers the widget, or while the media UI
-    // is open in front of the user.
     readonly property bool hasActiveWindows: {
         const monName = Hyprland.focusedMonitor?.name ?? "";
         var activeWsId = 0;
@@ -93,11 +74,9 @@ Item {
     function next() { MprisController.next(); }
     function seek(fraction) { MprisController.seekFraction(root.player, fraction); }
 
-    // ── Cover ──
     readonly property string artUrl: root.hasPlayer ? MprisController.artUrl : ""
     readonly property string artSource: CoverArt.source(root.artUrl)
 
-    // ── Colours ──
     readonly property bool useAlbumColors: root.dynamicColors && root.artSource !== ""
 
     ColorQuantizer {

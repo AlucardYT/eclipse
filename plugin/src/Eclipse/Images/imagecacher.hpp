@@ -35,4 +35,4 @@ private:
     QSet<QString> m_inflight;
 };
 
-} // namespace eclipse::images
+}

@@ -15,14 +15,12 @@ AbstractBackgroundWidget {
 
     readonly property string selectedShape: Config.options.background.widgets.bluetooth_headphone_cookie.materialShape ?? "Cookie12Sided"
 
-    // Device & Battery detection
     readonly property var activeDevices: BluetoothStatus.connectedDevices
     readonly property var primaryDevice: activeDevices.length > 0 ? activeDevices[0] : null
     readonly property bool isConnected: primaryDevice !== null
     readonly property real batteryLevel: (primaryDevice && primaryDevice.batteryAvailable) ? (primaryDevice.battery ?? 0.8) : 0.8
     readonly property int batteryPercent: Math.round(batteryLevel * 100)
 
-    // Palette tokens from WidgetColorScheme
     readonly property color outerCircleColor: WidgetColorScheme.pillBgColor
     readonly property color cardBgColor: WidgetColorScheme.cardBgColor
     readonly property color textColorOnBg: WidgetColorScheme.textColorOnBg
@@ -33,7 +31,6 @@ AbstractBackgroundWidget {
         visible: Config.options.background.widgets.enableShadows ?? true
     }
 
-    // Outer Circle Container with 8px margins
     Rectangle {
         id: outerCircle
         anchors.fill: parent
@@ -41,7 +38,6 @@ AbstractBackgroundWidget {
         radius: width / 2
         color: WidgetColorScheme.tintBackground(root.outerCircleColor)
 
-        // Inner Material Shape Container (Cookie12Sided by default)
         MaterialShape {
             id: innerCookie
             anchors.centerIn: parent
@@ -49,7 +45,6 @@ AbstractBackgroundWidget {
             shapeString: root.selectedShape
             color: "transparent"
 
-            // Background Fill Shape
             MaterialShape {
                 id: cookieBg
                 anchors.fill: parent
@@ -57,7 +52,6 @@ AbstractBackgroundWidget {
                 color: WidgetColorScheme.tintBackground(root.cardBgColor)
             }
 
-            // Masked Content inside the Cookie Shape
             Item {
                 id: shapeContentContainer
                 anchors.fill: parent
@@ -73,7 +67,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // === 1. COMPLETE HEADPHONE IMAGE WITH 45° DEPTH GRADIENT FADE ===
                 Item {
                     id: headphoneCompleteGroup
                     anchors.centerIn: parent
@@ -83,7 +76,6 @@ AbstractBackgroundWidget {
 
                     readonly property string completeImageSource: Qt.resolvedUrl("../../ii/assets/images/devices/pixel_headphone_2_complete.png")
 
-                    // Base Complete Image
                     Image {
                         id: completeImage
                         anchors.fill: parent
@@ -93,7 +85,6 @@ AbstractBackgroundWidget {
                         mipmap: true
                     }
 
-                    // Linear Gradient Fade Overlay (45° angle: left 0% opacity -> right 100% cardBgColor opacity)
                     Rectangle {
                         anchors.fill: parent
                         gradient: Gradient {
@@ -118,7 +109,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // === 2. PERCENTAGE TEXT (Behind Front Image, in front of Complete Image) ===
                 Item {
                     id: percentageContainer
                     anchors.centerIn: parent
@@ -145,7 +135,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // === 3. FRONT HEADPHONE IMAGE (Positioned identically on top of text) ===
                 Item {
                     id: headphoneFrontGroup
                     anchors.centerIn: parent
@@ -165,7 +154,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Optional Inner Shadow
             InnerShadow {
                 anchors.fill: parent
                 radius: 20

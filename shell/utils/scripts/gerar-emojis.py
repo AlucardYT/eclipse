@@ -19,7 +19,6 @@ def baixar(lang):
         return json.load(f)
 
 
-# Some com os emojis que a fonte instalada ainda não desenha (viram quadrado vazio)
 FONTE = "/usr/share/fonts/noto/NotoColorEmoji.ttf"
 cmap = TTFont(FONTE, lazy=True).getBestCmap() if os.path.exists(FONTE) else None
 IGNORAR = {0x200D, 0xFE0F, 0xFE0E}
@@ -35,13 +34,12 @@ en = {e["hexcode"]: e for e in baixar("en")}
 lista = []
 for e in sorted(pt, key=lambda e: e.get("order", 1e9)):
     g = e.get("group")
-    if g is None or g == 2 or not desenha(e["unicode"]):  # 2 = componentes (tons de pele soltos, cabelos)
+    if g is None or g == 2 or not desenha(e["unicode"]):
         continue
     i = en.get(e["hexcode"], {})
     termos = [e.get("label", ""), *e.get("tags", []), i.get("label", ""), *i.get("tags", [])]
     item = {"c": e["unicode"], "g": g if g < 2 else g - 1, "n": e.get("label", ""), "t": " ".join(dict.fromkeys(t.lower() for t in termos if t))}
     if e.get("skins"):
-        # só os 5 tons simples (variantes com dois tons ficam de fora)
         item["s"] = [s["unicode"] for s in e["skins"] if sum(t in s["hexcode"] for t in TONS) == 1][:5]
     lista.append(item)
 

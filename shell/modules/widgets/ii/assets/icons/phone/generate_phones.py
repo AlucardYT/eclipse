@@ -21,9 +21,8 @@ SIZE_PX = 512
 
 CORNER = {"square": 1.0, "rounded": 3.6, "very-rounded": 5.4}
 BEZEL = {"thin": .6, "medium": 1.0, "thick": 1.6}
-RIM = .6  # visible metal frame around the black glass
+RIM = .6
 
-# Fallback for phones that have no entry of their own
 GENERIC = {
     "slug": "generic-android", "name": "Android phone", "year": 0,
     "height_mm": 160.0, "width_mm": 75.0, "form": "bar", "corner": "rounded",
@@ -50,7 +49,7 @@ def shade(hex_colour, k):
 def body_size(p):
     hmm, wmm = p["height_mm"], p["width_mm"]
     h, w = 56.0, 56.0 * wmm / hmm
-    if w > 54.0:  # unfolded book foldables are nearly square
+    if w > 54.0:
         h, w = 54.0 * hmm / wmm, 54.0
     return w, h
 
@@ -75,7 +74,6 @@ def build(p):
 
     out = []
 
-    # Buttons first so the frame covers their inner half
     for b in p.get("buttons", []):
         start, length = float(b["start"]), max(float(b["length"]), .03)
         if b["side"] == "left":
@@ -84,7 +82,7 @@ def build(p):
         elif b["side"] == "right":
             out.append(f'<rect width="1.2" height="{f(length * H)}" x="{f(x + W - .6)}" '
                        f'y="{f(y + start * H)}" rx=".5" fill="{dark}"/>')
-        else:  # top: start/length are fractions of the width
+        else:
             out.append(f'<rect width="{f(length * W)}" height="1.2" x="{f(x + start * W)}" '
                        f'y="{f(y - .6)}" rx=".5" fill="{dark}"/>')
 
@@ -99,18 +97,16 @@ def build(p):
     out.append(f'<rect width="{f(sw)}" height="{f(sh)}" x="{f(sx)}" y="{f(sy)}" rx="{f(srad)}" '
                f'fill="url(#screen)"/>')
 
-    # Curved screens: a faint sheen down both long edges
     if "curved" in notes or "endless" in notes or "waterfall" in notes:
         for ex in (sx, sx + sw - 1.1):
             out.append(f'<rect width="1.1" height="{f(sh - 2 * srad)}" x="{f(ex)}" '
                        f'y="{f(sy + srad)}" style="opacity:.14;fill:#fff"/>')
 
-    # Camera
     hole_r = .55 if p["bezel"] == "thin" else .7
     if cam.startswith("hole"):
         frac = {"hole-left": .12, "hole-right": .88}.get(cam, .5)
         if form == "book-fold" and cam == "hole-center":
-            frac = .75  # inner-screen punch hole sits on the right panel
+            frac = .75
         cx, cy = sx + sw * frac, sy + .55 + hole_r
         out.append(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(hole_r)}" fill="#000"/>')
         out.append(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(hole_r * .4)}" fill="#1c2a3a"/>')
@@ -120,10 +116,10 @@ def build(p):
                    f'rx="1.25" fill="#000"/>')
     elif cam == "notch":
         nw = sw * (p.get("notch_width_frac") or .3)
-        if nw > 5:  # wide iPhone-style notch
+        if nw > 5:
             out.append(f'<rect width="{f(nw)}" height="2.6" x="{f(32 - nw / 2)}" y="{f(sy - .5)}" '
                        f'rx="1" fill="#000"/>')
-        else:  # waterdrop / U notch
+        else:
             out.append(f'<rect width="{f(max(nw, 2.4))}" height="2" x="{f(32 - max(nw, 2.4) / 2)}" '
                        f'y="{f(sy - .8)}" rx="1.2" fill="#000"/>')
     elif cam == "bezel":
@@ -146,7 +142,6 @@ def build(p):
         out.append(f'<rect width="{f(sw)}" height=".5" x="{f(sx)}" y="{f(sy + sh / 2 - .25)}" '
                    f'style="opacity:.18;fill:#fff"/>')
 
-    # Dock: icons shrink so the row keeps 1.5 of margin, gap = half an icon
     n = 4 if sw < 34 else 7
     s = min(4.0, (sw - 3) / (1.5 * n - .5))
     gap = s / 2

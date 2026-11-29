@@ -1,28 +1,5 @@
 .pragma library
 
-/**
- * Position of settings rows inside their container, worked out once per
- * container instead of once per row.
- *
- * A row is rounded like its neighbours: large corners at the ends of a run of
- * rounded siblings, small ones inside it. Each row used to find its own place
- * with four bindings that walked `parent.children`. Those bindings depend on
- * the children list and on every sibling's `visible`, so every row added
- * while a page is built re-ran all of them on every sibling - 100 switches in
- * one column took over a second to create.
- *
- * Here a container is walked in one pass and the result is written into each
- * row's GroupPosition. The run rules are the old ones: invisible children are
- * skipped, a visible child without `topLeftRadius` ends a run, and every other
- * visible child is part of it. Each row asks for a pass when its own
- * visibility or its container's children change; a separator toggling on its
- * own is not watched.
- */
-
-// No registry keyed by container: a WeakMap/WeakSet keyed by QObject wrappers
-// crashes the engine (SIGSEGV in sameValueZero), and a strong list would keep
-// every container ever seen. Only the containers touched in the current
-// event-loop turn are remembered, and the lists are emptied every turn.
 var _fresh = [];
 var _pending = [];
 
@@ -52,9 +29,6 @@ function _assign(run, settle) {
             position.count = run.length;
         if (position.index !== i)
             position.index = i;
-        // Radius animations stay off until a deferred pass: rows created one
-        // by one (a Repeater) are only all present by then, and the passes
-        // before it would otherwise animate each row through wrong corners.
         if (settle && !position.settled)
             position.settled = true;
     }
@@ -65,7 +39,6 @@ function layout(container, settle) {
     try {
         children = container ? container.children : null;
     } catch (error) {
-        // Destroyed between scheduling and the flush.
         return;
     }
     if (!children)
@@ -86,9 +59,6 @@ function layout(container, settle) {
     _assign(run, settle);
 }
 
-/// Lays the container out now, at most once per event-loop turn, and settles
-/// it on the next. A row that has just been created must be right before its
-/// first frame.
 function refresh(container) {
     if (!container || _fresh.indexOf(container) !== -1)
         return;
@@ -98,7 +68,6 @@ function refresh(container) {
     schedule(container);
 }
 
-/// Lays the container out on the next turn, however many rows ask.
 function schedule(container) {
     if (!container)
         return;

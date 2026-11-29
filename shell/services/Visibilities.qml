@@ -8,7 +8,6 @@ Singleton {
     property string launcherInitialSearch: ""
     property string initialSidebarTab: "notifications"
 
-    // Backwards compatibility for custom modules
     property var bars: ({
         get: function(name) {
             for (let i = 0; i < Screens.screens.length; i++) {
@@ -22,11 +21,9 @@ Singleton {
     })
 
     function load(screen: ShellScreen, visibilities: ScreenState): void {
-        // Obsolete, ScreenState handles this
     }
 
     function registerBar(screen: ShellScreen, barWrapper: var): void {
-        // Obsolete, ShellState ComponentRef handles this
     }
 
     function getForActive(): ScreenState {

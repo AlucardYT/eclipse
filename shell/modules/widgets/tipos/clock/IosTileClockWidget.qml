@@ -7,8 +7,6 @@ import qs.services
 import "RoundedRectRay.js" as Ray
 import qs.modules.widgets.ii
 
-// iOS small-widget clock: a card with condensed heavy digits and a minute
-// track that follows the card's rounded outline instead of a circle.
 AbstractBackgroundWidget {
     id: root
 
@@ -28,18 +26,14 @@ AbstractBackgroundWidget {
     implicitWidth: designSize * contentScale
     implicitHeight: designSize * contentScale
 
-    // -- Colors (WidgetColorScheme) --
     property color colCardBg: WidgetColorScheme.cardBgColor
     property color colText: WidgetColorScheme.textColorOnBg
     property color colTickMinor: WidgetColorScheme.subtextColorOnBg
 
-    // -- Typography --
-    // The condensed heavy look comes from the font's own width axis.
     readonly property var digitsAxes: ({ "wdth": 40, "wght": 800 })
     readonly property string timeString: DateTime.hours + ":" + DateTime.minutes
     readonly property real digitsMaxPixelSize: 120
     readonly property real referencePixelSize: 100
-    // Share of the card the digits may span, leaving room for the track.
     readonly property real digitsWidthShare: showTicks ? 0.66 : 0.8
     readonly property real digitsPixelSize: Math.min(digitsMaxPixelSize,
         referencePixelSize * designSize * digitsWidthShare / Math.max(1, digitsMetrics.advanceWidth))
@@ -53,7 +47,6 @@ AbstractBackgroundWidget {
         text: root.timeString
     }
 
-    // -- Minute track (design units) --
     readonly property real tickInset: 12
     readonly property real tickMajorLength: 16
     readonly property real tickMinorLength: 10

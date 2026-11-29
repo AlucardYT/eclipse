@@ -7,8 +7,6 @@ import qs.services
 import qs.modules.painel
 import qs.i18n
 
-// Mini player (MPRIS pelo serviço Players). Na setinha: aviso da música (ilha no topo ao trocar
-// de faixa) e letra (dentro do painel, uma frase por vez).
 ColumnLayout {
     id: root
 
@@ -22,7 +20,6 @@ ColumnLayout {
 
     spacing: Tokens.spacing.medium
 
-    // a posição do MPRIS não emite sinal sozinha: atualiza 1×/s só tocando e visível
     Timer {
         interval: 1000
         repeat: true
@@ -138,7 +135,6 @@ ColumnLayout {
         }
     }
 
-    // configurações do mini player (setinha da janela)
     Expander {
         expanded: Painel.open && !!PainelConfig.win("musica").expanded
 

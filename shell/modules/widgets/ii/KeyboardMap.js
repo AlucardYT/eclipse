@@ -1,4 +1,3 @@
-// Portable visual keyboard maps. This module never writes to a keyboard.
 function copy(value) { return JSON.parse(JSON.stringify(value)); }
 function clean(value, limit) { return String(value ?? "").slice(0, limit); }
 
@@ -62,7 +61,6 @@ function refreshed(previous, data) {
     next.layers.forEach((layer, l) => layer.forEach((entry, i) => {
         const key = next.keys[i];
         const old = previous.layers[l]?.[positions.get(key.row + ":" + key.col)];
-        // A changed firmware assignment must not keep an obsolete visual label.
         if (old?.custom && old.code === entry.code && old.resolvedCode === entry.resolvedCode)
             layer[i] = Object.assign({}, entry, { label: old.label, icon: old.icon, description: old.description, custom: true });
     }));

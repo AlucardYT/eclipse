@@ -15,8 +15,6 @@ Item {
     required property ShellScreen screen
     required property Item wallpaper
 
-    // Só com algum player tocando: antes o cava (FFT + JS a 60 Hz) ficava ligado com a área
-    // de trabalho vazia mesmo sem música, desenhando ruído de chamada/jogo
     readonly property bool mediaPlaying: Players.list.some(p => p.isPlaying)
     readonly property bool shouldBeActive: Config.background.visualiser.enabled && mediaPlaying && !(GameMode.enabled && GlobalConfig.utilities.gameMode.disableVisualizer) && (!Config.background.visualiser.autoHide || (Hypr.monitorFor(screen)?.activeWorkspace?.toplevels?.values.every(t => t.lastIpcObject?.floating) ?? true))
     property real offset: shouldBeActive ? 0 : screen.height * 0.2
@@ -60,9 +58,6 @@ Item {
             sourceComponent: Item {
                 id: visItem
 
-                // Em silêncio (ou só com ruído de fundo, que o ganho automático do cava
-                // amplifica) as barras descem pra zero e o FrameAnimation para. Antes ele
-                // redesenhava a tela inteira a cada quadro sem mostrar barra nenhuma.
                 readonly property real peak: {
                     let m = 0;
                     for (const v of Audio.cava.values)
@@ -90,8 +85,6 @@ Item {
                     anchors.topMargin: Config.bar.position === "top" ? root.barExclusiveZone : Config.border.thickness
                     anchors.bottomMargin: Config.bar.position === "bottom" ? root.barExclusiveZone : (GlobalConfig.appearance.islands ? 0 : Config.border.thickness)
 
-                    // Só a física das barras (advance/displayValues): quem desenha é o shader abaixo.
-                    // O desenho por QPainter (tela cheia enviada à GPU a cada quadro) custava 8–18 %
                     visible: false
 
                     values: visItem.quiet ? visItem.zeros : Audio.cava.values
@@ -115,7 +108,6 @@ Item {
                     }
                 }
 
-                // Os valores viram uma textura N×1 que o shader desenha
                 Loader {
                     id: gpuLoader
 
@@ -180,8 +172,6 @@ Item {
                 }
 
                 FrameAnimation {
-                    // Em tela de 120 Hz+ redesenha a cada 2 quadros (~72 fps a 144 Hz): metade
-                    // do trabalho, e o passo fica regular (não treme)
                     property real acc: 0
 
                     running: root.opacity > 0 && !bars.settled

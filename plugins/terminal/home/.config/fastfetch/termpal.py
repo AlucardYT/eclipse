@@ -8,7 +8,7 @@ planeta congelado, o painel e o prompt do starship usam estes índices, e o hook
 Faixa reservada: 205–255 (sobrescreve um pedaço do cubo 6×6×6 e os cinzas).
 """
 
-ROLES = {  # papel → (índice, chave do scheme)
+ROLES = {
     "text": (232, "onSurface"), "muted": (233, "onSurfaceVariant"),
     "border": (234, "outline"), "faint": (235, "outlineVariant"),
     "base": (236, "primary"), "accent": (237, "tertiary"),
@@ -17,9 +17,6 @@ ROLES = {  # papel → (índice, chave do scheme)
 }
 PILL = {"pill": 242, "onPill": 243, "dir": 244, "onDir": 245, "ok": 246}
 
-# "receitas" do planeta: fonte (mistura de papéis) × brilho. O quadro congelado
-# troca cada pixel pela receita mais próxima; com outro tema a receita é
-# recalculada, então o desenho continua coerente.
 FONTES = [
     ("deep", None, 0), ("deep", "base", .5), ("base", None, 0), ("base", "accent", .4),
     ("base", "accent", .8), ("light", None, 0), ("spot", None, 0), ("text", "accent", .5),

@@ -40,7 +40,6 @@ AbstractBackgroundWidget {
             spread: 0.0
         }
 
-        // Top-left: opening quote (mirrored + upside-down)
         Item {
             anchors.top: parent.top
             anchors.left: parent.left
@@ -58,7 +57,6 @@ AbstractBackgroundWidget {
             }
         }
 
-        // Center: quote text
         StyledText {
             id: quoteText
             anchors.centerIn: parent
@@ -77,7 +75,6 @@ AbstractBackgroundWidget {
             lineHeight: 1.3
         }
 
-        // Bottom-right: closing quote (normal orientation)
         MaterialSymbol {
             anchors.bottom: parent.bottom
             anchors.right: parent.right

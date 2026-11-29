@@ -17,7 +17,7 @@ Surface {
     implicitHeight: Tokens.sizes.dashboard.perfNetworkCardHeight
 
     ServiceRef {
-        service: root.visible ? NetworkUsage : null // só com o painel aberto
+        service: root.visible ? NetworkUsage : null
     }
 
     ColumnLayout {
@@ -43,7 +43,6 @@ Surface {
             }
         }
 
-        // Sparkline graph
         Item {
             Layout.topMargin: Tokens.spacing.medium
             Layout.bottomMargin: Tokens.spacing.small
@@ -91,7 +90,6 @@ Surface {
                 }
             }
 
-            // "Collecting data" placeholder
             StyledText {
                 anchors.centerIn: parent
                 text: Tr.tr("Collecting data…")
@@ -101,7 +99,6 @@ Surface {
             }
         }
 
-        // Download row
         RowLayout {
             Layout.fillWidth: true
             spacing: Tokens.spacing.small
@@ -129,7 +126,6 @@ Surface {
             }
         }
 
-        // Upload row
         RowLayout {
             Layout.fillWidth: true
             spacing: Tokens.spacing.small
@@ -157,7 +153,6 @@ Surface {
             }
         }
 
-        // Session totals
         RowLayout {
             Layout.fillWidth: true
             spacing: Tokens.spacing.small
@@ -182,7 +177,6 @@ Surface {
                 text: {
                     const downText = Units.formatBytes(NetworkUsage.downloadTotal ?? 0);
                     const upText = Units.formatBytes(NetworkUsage.uploadTotal ?? 0);
-                    // TRANSLATORS: %1 = downloaded total, %2 = uploaded total
                     return Tr.tr("↓%1 ↑%2").arg(downText).arg(upText);
                 }
                 font: Tokens.font.body.small

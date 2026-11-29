@@ -35,23 +35,9 @@ Item {
         return getCloudDots();
     }
 
-    // --- 1. Cloud Dots (Exact NothingOS Dot Cloud from Image 1) ---
     function getCloudDots() {
-        // x=0: 2 dots
-        // x=1: 4 dots
-        // x=2: 6 dots
-        // x=3: 6 dots
-        // x=4: 4 dots
-        // x=5: 5 dots
-        // x=6: 8 dots
-        // x=7: 8 dots
-        // x=8: 6 dots
-        // x=9: 5 dots
-        // x=10: 3 dots
-        // x=11: 2 dots
 
         const dots = [];
-        // Column heights mapping (x: 0..11, y: 0..7)
         const cols = [[1, 2], [0, 1, 2, 3], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4], [0, 1, 2], [0, 1]];
         for (let x = 0; x < cols.length; x++) {
             const rows = cols[x];
@@ -65,10 +51,8 @@ Item {
         return dots;
     }
 
-    // --- 2. Sun Dots (Clear Day) ---
     function getSunDots() {
         const dots = [];
-        // Core 3x3
         for (let x = 3; x <= 5; x++) {
             for (let y = 3; y <= 5; y++) {
                 dots.push({
@@ -77,54 +61,43 @@ Item {
                 });
             }
         }
-        // Radiating rays around the core
         dots.push({
             "x": 4,
             "y": 7
         });
-        // Top
         dots.push({
             "x": 4,
             "y": 1
         });
-        // Bottom
         dots.push({
             "x": 1,
             "y": 4
         });
-        // Left
         dots.push({
             "x": 7,
             "y": 4
         });
-        // Right
         dots.push({
             "x": 2,
             "y": 6
         });
-        // Top-Left
         dots.push({
             "x": 6,
             "y": 6
         });
-        // Top-Right
         dots.push({
             "x": 2,
             "y": 2
         });
-        // Bottom-Left
         dots.push({
             "x": 6,
             "y": 2
         });
-        // Bottom-Right
         return dots;
     }
 
-    // --- 3. Moon Crescent + Star Dots (Refined Crescent Moon) ---
     function getMoonDots() {
         const dots = [];
-        // Slender, elegant crescent moon curve
         const moonRows = [{
             "y": 7,
             "xs": [2, 3]
@@ -159,7 +132,6 @@ Item {
                 });
             }
         }
-        // 4-Dot Star at top right
         dots.push({
             "x": 7,
             "y": 7
@@ -179,22 +151,9 @@ Item {
         return dots;
     }
 
-    // --- 4. Cloud + Sun Rays (Refined Sun Arch over Cloud) ---
     function getCloudSunDots() {
-        // x=0
-        // x=1
-        // x=2
-        // x=3
-        // x=4
-        // x=5
-        // x=6
-        // x=7
-        // x=8
-        // x=9
-        // x=10
 
         const dots = [];
-        // Harmonious 5-dot sun arch centered over cloud
         dots.push({
             "x": 1,
             "y": 5
@@ -215,7 +174,6 @@ Item {
             "x": 7,
             "y": 5
         });
-        // Cloud body below (y: 0..4)
         const cols = [[], [1, 2], [0, 1, 2, 3], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4], [0, 1, 2, 3], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4], [0, 1, 2, 3], [0, 1, 2], [1]];
         for (let x = 0; x < cols.length; x++) {
             const rows = cols[x];
@@ -229,21 +187,9 @@ Item {
         return dots;
     }
 
-    // --- 5. Cloud + Moon (Partly Cloudy Night) ---
     function getCloudMoonDots() {
-        // x=0
-        // x=1
-        // x=2
-        // x=3
-        // x=4
-        // x=5
-        // x=6
-        // x=7
-        // x=8
-        // x=9
 
         const dots = [];
-        // Crescent moon at top-right above cloud
         const moonCoords = [{
             "x": 7,
             "y": 8
@@ -275,8 +221,7 @@ Item {
         dots.push({
             "x": 10,
             "y": 8
-        }); // Star dot
-        // Cloud body
+        });
         const cols = [[], [1, 2], [0, 1, 2, 3], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4], [0, 1, 2, 3], [0, 1, 2, 3, 4], [0, 1, 2, 3], [0, 1, 2], [1]];
         for (let x = 0; x < cols.length; x++) {
             const rows = cols[x];
@@ -290,10 +235,8 @@ Item {
         return dots;
     }
 
-    // --- 6. Cloud + Rain Drops (Image 4) ---
     function getRainDots() {
         const dots = [];
-        // Cloud on top (y: 3..10)
         const cloudDots = getCloudDots();
         for (let i = 0; i < cloudDots.length; i++) {
             dots.push({
@@ -301,7 +244,6 @@ Item {
                 "y": cloudDots[i].y + 3
             });
         }
-        // 3 diagonal rain drops below (y: 0, 1)
         dots.push({
             "x": 2,
             "y": 1
@@ -309,7 +251,6 @@ Item {
             "x": 3,
             "y": 0
         });
-        // Left drop
         dots.push({
             "x": 5,
             "y": 1
@@ -317,7 +258,6 @@ Item {
             "x": 6,
             "y": 0
         });
-        // Mid drop
         dots.push({
             "x": 8,
             "y": 1
@@ -325,11 +265,9 @@ Item {
             "x": 9,
             "y": 0
         });
-        // Right drop
         return dots;
     }
 
-    // --- 7. Thunderstorm ---
     function getThunderDots() {
         const dots = [];
         const cloudDots = getCloudDots();
@@ -339,7 +277,6 @@ Item {
                 "y": cloudDots[i].y + 4
             });
         }
-        // Zigzag lightning bolt
         dots.push({
             "x": 6,
             "y": 4
@@ -362,7 +299,6 @@ Item {
         return dots;
     }
 
-    // --- 8. Snow ---
     function getSnowDots() {
         const dots = [];
         const cloudDots = getCloudDots();
@@ -372,7 +308,6 @@ Item {
                 "y": cloudDots[i].y + 3
             });
         }
-        // Snow flakes / dots below
         dots.push({
             "x": 2,
             "y": 1
@@ -392,10 +327,8 @@ Item {
         return dots;
     }
 
-    // --- 9. Fog / Mist ---
     function getFogDots() {
         const dots = [];
-        // 3 horizontal dot bars
         for (let x = 2; x <= 9; x++) dots.push({
             "x": x,
             "y": 5
@@ -430,7 +363,6 @@ Item {
             if (!dots || dots.length === 0)
                 return ;
 
-            // Calculate grid bounds
             let minX = Infinity, maxX = -Infinity;
             let minY = Infinity, maxY = -Infinity;
             for (let i = 0; i < dots.length; i++) {
@@ -451,7 +383,6 @@ Item {
             const gridW = maxX - minX + 1;
             const gridH = maxY - minY + 1;
             const maxSpan = Math.max(gridW, gridH, 1);
-            // Calculate scaling so grid fits nicely in iconSize
             const padding = 14;
             const availSize = Math.max(10, root.iconSize - padding * 2);
             const spacing = availSize / maxSpan;

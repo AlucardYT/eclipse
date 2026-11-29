@@ -4,11 +4,6 @@ import Quickshell
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * What a button on the search bar widgets (Pixel Search Bar, Search with
- * Shortcuts) can do: its symbol, its name, and running it. `catalog` is the
- * list their Settings page offers.
- */
 QtObject {
     id: root
 

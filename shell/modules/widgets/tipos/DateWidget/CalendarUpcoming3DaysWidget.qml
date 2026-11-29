@@ -19,18 +19,15 @@ AbstractBackgroundWidget {
 
     readonly property color createButtonBgColor: WidgetColorScheme.innerShapeColor
 
-    // Process for IPC toggle to open cheatsheet timetable
     Process {
         id: cheatsheetIpcProcess
         command: ["qs", "ipc", "-c", "eclipse", "call", "drawers", "toggle", "dashboard"]
     }
 
-    // Stable date calculation without re-triggering model on clock seconds or events updates
     readonly property date todayDate: DateTime.clock.date
     readonly property int todayDayNum: todayDate ? todayDate.getDate() : 0
     readonly property int eventsCount: CalendarService.events ? CalendarService.events.length : 0
 
-    // Statically helper function for date filtering
     function getEventsForDate(targetDate) {
         if (!CalendarService.khalAvailable || !CalendarService.events) return [];
         let list = [];
@@ -49,7 +46,6 @@ AbstractBackgroundWidget {
         return list;
     }
 
-    // Fixed 3-day data model structure
     readonly property var next3DaysGrouped: {
         let dummy1 = root.todayDayNum;
         let dummy2 = root.eventsCount;
@@ -121,7 +117,6 @@ AbstractBackgroundWidget {
                     width: daysListView.width
                     spacing: 6
 
-                    // Day Header Row: "Sat, Jul 27" + (+) button ONLY for today
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 8
@@ -139,7 +134,6 @@ AbstractBackgroundWidget {
 
                         Item { Layout.fillWidth: true }
 
-                        // Circular Create Event Button (+) on today's section
                         RippleButton {
                             id: createBtn
                             visible: isTodayItem
@@ -171,7 +165,6 @@ AbstractBackgroundWidget {
                         }
                     }
 
-                    // Events List under this Day
                     Repeater {
                         model: modelData.events
                         delegate: Rectangle {
@@ -231,7 +224,6 @@ AbstractBackgroundWidget {
                         }
                     }
 
-                    // Placeholder if day has no events
                     Rectangle {
                         visible: modelData.events.length === 0
                         Layout.fillWidth: true

@@ -4,7 +4,6 @@ import qs.components
 import qs.components.effects
 import qs.services
 
-// Cartão do painel no estilo das gavetas do Eclipse (superfície translúcida + sombra leve)
 StyledRect {
     id: root
 
@@ -13,7 +12,6 @@ StyledRect {
     color: Colours.tPalette.m3surface
     radius: Tokens.rounding.extraLarge
 
-    // segura o clique (o fundo do painel fecha ao clicar no vazio)
     MouseArea {
         z: -1
         anchors.fill: parent

@@ -13,7 +13,6 @@ AbstractBackgroundWidget {
     implicitWidth: 240
     implicitHeight: 240
 
-    // Bluetooth Audio / Earbuds Device detection
     readonly property var connectedDevices: BluetoothStatus.connectedDevices
     readonly property var earbudDevice: {
         for (let i = 0; i < connectedDevices.length; i++) {
@@ -39,7 +38,6 @@ AbstractBackgroundWidget {
     readonly property int primaryPercent: (devBattery && devBattery.available && devBattery.aggregate !== null) ? devBattery.aggregate : batteryPercent
     readonly property string fullName: earbudDevice ? (earbudDevice.name ?? Translation.tr("Bluetooth Earbuds")) : ""
 
-    // Separate Title line 1 and line 2 for pixel match
     readonly property string titlePart1: {
         if (!isConnected) return Translation.tr("Not");
         let parts = fullName.split(" ");
@@ -53,11 +51,9 @@ AbstractBackgroundWidget {
         return Translation.tr("Earbuds");
     }
 
-    // SVG Asset Paths
     readonly property string iconEarbudsCushion: "../../ii/assets/images/devices/earbuds_cushion.svg"
     readonly property string iconEarbudsStem: "../../ii/assets/images/devices/earbuds_stem.svg"
 
-    // Palette Tokens from WidgetColorScheme
     readonly property color cardBgColor: WidgetColorScheme.cardBgColor
     readonly property color colPrimaryText: WidgetColorScheme.textColorOnBg
     readonly property color colSecondaryCushion: WidgetColorScheme.innerShapeColor
@@ -89,7 +85,6 @@ AbstractBackgroundWidget {
             anchors.fill: parent
             anchors.margins: 20
 
-            // Top-Left Device Name Title / Disconnected Status
             ColumnLayout {
                 anchors.left: parent.left
                 anchors.top: parent.top
@@ -114,7 +109,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Bottom-Left Earbud 1 (Stem facing left, cushion facing left-top)
             Item {
                 id: earbudLeft
                 width: 60
@@ -125,7 +119,6 @@ AbstractBackgroundWidget {
                 anchors.bottomMargin: 8
                 opacity: root.isConnected ? 1.0 : 0.25
 
-                // Cushion Layer (Secondary color)
                 Image {
                     anchors.fill: parent
                     source: Qt.resolvedUrl(root.iconEarbudsCushion)
@@ -138,7 +131,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Stem Layer (Primary color)
                 Image {
                     anchors.fill: parent
                     source: Qt.resolvedUrl(root.iconEarbudsStem)
@@ -152,7 +144,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Top-Right Earbud 2 (Stem facing right, flipped horizontally)
             Item {
                 id: earbudRight
                 width: 60
@@ -165,7 +156,6 @@ AbstractBackgroundWidget {
                 transformOrigin: Item.Center
                 rotation: 180
 
-                // Cushion Layer
                 Image {
                     anchors.fill: parent
                     source: Qt.resolvedUrl(root.iconEarbudsCushion)
@@ -178,7 +168,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Stem Layer
                 Image {
                     anchors.fill: parent
                     source: Qt.resolvedUrl(root.iconEarbudsStem)
@@ -192,7 +181,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Bottom-Right Large Battery Percentage Text (Hidden when disconnected)
             Text {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom

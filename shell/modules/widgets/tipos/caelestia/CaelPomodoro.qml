@@ -13,8 +13,6 @@ import qs.i18n
 
 import qs.modules.widgets.ii as II
 
-// Pomodoro (ex-"Pomodoro 1x1" do ii, mesmo contador): anel de progresso com o tempo,
-// foco/pausa e os botões começar/pausar, pular e zerar.
 Cartao {
     id: root
 

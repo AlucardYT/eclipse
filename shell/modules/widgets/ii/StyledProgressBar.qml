@@ -4,9 +4,6 @@ import QtQuick
 import QtQuick.Controls
 import qs.modules.widgets.ii
 
-/**
- * Material 3 progress bar. See https://m3.material.io/components/progress-indicators/overview
- */
 ProgressBar {
     id: root
     property real valueBarWidth: 120
@@ -16,7 +13,7 @@ ProgressBar {
     readonly property real stopPointMargin: Math.max(2, Math.round(stopPointSize * 0.4))
     property color highlightColor: Appearance?.colors.colPrimary ?? "#685496"
     property color trackColor: Appearance?.m3colors.m3secondaryContainer ?? "#F1D3F9"
-    property bool wavy: false // If true, the progress bar will have a wavy fill effect
+    property bool wavy: false
     property bool animateWave: false
     property real waveAmplitudeMultiplier: wavy ? 0.3 : 0
     property real waveFrequency: 6
@@ -69,7 +66,7 @@ ProgressBar {
             }
         }
 
-        Rectangle { // Right remaining part fill
+        Rectangle {
             readonly property real remainingSpace: (1 - root.visualPosition) * contentItem.width
             readonly property real computedWidth: remainingSpace - root.valueBarGap
             visible: computedWidth > 1
@@ -80,7 +77,7 @@ ProgressBar {
             color: root.trackColor
         }
 
-        Rectangle { // Stop point
+        Rectangle {
             readonly property real remainingTrackWidth: (1 - root.visualPosition) * contentItem.width - root.valueBarGap
             readonly property real availableSize: remainingTrackWidth - 2 * root.stopPointMargin
             readonly property int trackGap: Math.max(1, Math.round((parent.height - root.stopPointSize) / 2))

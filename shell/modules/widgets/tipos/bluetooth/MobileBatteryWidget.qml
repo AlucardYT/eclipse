@@ -13,14 +13,12 @@ AbstractBackgroundWidget {
     implicitWidth: 240
     implicitHeight: 240
 
-    // Device & Battery detection via KdeConnectService
     readonly property var activeDevice: KdeConnectService.activeDevice
     readonly property bool isConnected: KdeConnectService.activeReachable && activeDevice !== null
     readonly property int batteryPercent: (isConnected && activeDevice.charge !== undefined && activeDevice.charge >= 0)
                                            ? Math.round(activeDevice.charge)
                                            : 80
 
-    // Palette tokens from WidgetColorScheme
     readonly property color cardBgColor: WidgetColorScheme.cardBgColor
     readonly property color textColorOnBg: WidgetColorScheme.textColorOnBg
 
@@ -36,7 +34,6 @@ AbstractBackgroundWidget {
         color: WidgetColorScheme.tintBackground(root.cardBgColor)
         radius: Appearance.rounding.windowRounding
 
-        // Perfect rounded-corner mask for all content inside the card
         layer.enabled: true
         layer.smooth: true
         layer.effect: OpacityMask {
@@ -52,7 +49,6 @@ AbstractBackgroundWidget {
             id: container
             anchors.fill: parent
 
-            // === 1. PERCENTAGE TEXT AT TOP-RIGHT (Partially behind phone image) ===
             Item {
                 id: percentageContainer
                 anchors.top: parent.top
@@ -77,7 +73,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // === 2. MOBILE PHONE DEVICE IMAGE (Aligned to bottom-left, occupying ~85% width and ~85% height) ===
             Item {
                 id: phoneGroup
                 anchors.left: parent.left
@@ -94,7 +89,6 @@ AbstractBackgroundWidget {
 
                 readonly property string phoneImageSource: Qt.resolvedUrl("../../ii/assets/images/devices/pixel_3d.png")
 
-                // Drop Shadow for the 3D Phone Image
                 DropShadow {
                     anchors.fill: parent
                     source: phoneImage
@@ -105,7 +99,6 @@ AbstractBackgroundWidget {
                     verticalOffset: 6
                 }
 
-                // 3D Phone Image (Aligned to bottom-left)
                 Image {
                     id: phoneImage
                     anchors.fill: parent
@@ -119,7 +112,6 @@ AbstractBackgroundWidget {
             }
         }
 
-        // Inner shadow Canvas mask
         Canvas {
             id: shadowMaskCanvas
             x: -80

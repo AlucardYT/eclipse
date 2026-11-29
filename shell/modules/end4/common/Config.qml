@@ -10,7 +10,7 @@ Singleton {
     property string filePath: Directories.shellConfigPath
     property alias options: configOptionsJsonAdapter
     property bool ready: false
-    property int readWriteDelay: 50 // milliseconds
+    property int readWriteDelay: 50
     property bool blockWrites: false
 
     function setNestedValue(nestedKey, value) {
@@ -18,7 +18,6 @@ Singleton {
         let obj = root.options;
         let parents = [obj];
 
-        // Traverse and collect parent objects
         for (let i = 0; i < keys.length - 1; ++i) {
             if (!obj[keys[i]] || typeof obj[keys[i]] !== "object") {
                 obj[keys[i]] = {};
@@ -27,7 +26,6 @@ Singleton {
             parents.push(obj);
         }
 
-        // Convert value to correct type using JSON.parse when safe
         let convertedValue = value;
         if (typeof value === "string") {
             let trimmed = value.trim();
@@ -78,24 +76,24 @@ Singleton {
         JsonAdapter {
             id: configOptionsJsonAdapter
 
-            property string panelFamily: "ii" // "ii", "waffle"
+            property string panelFamily: "ii"
 
             property JsonObject policies: JsonObject {
-                property int ai: 1 // 0: No | 1: Yes | 2: Local
-                property int weeb: 1 // 0: No | 1: Open | 2: Closet
+                property int ai: 1
+                property int weeb: 1
             }
 
             property JsonObject ai: JsonObject {
                 property string systemPrompt: "## Style\n- Use casual tone, don't be formal!\n- Always be brief and to the point, unless asked otherwise\n- Don't repeat the user's question\n- Be approachable: Avoid using overly complicated, domain-specific terms and provide analogies when asked to explain a concept\n\n## Context (ignore when irrelevant)\n- You are a helpful and inspiring sidebar assistant on a {DISTRO} Linux system\n- Desktop environment: {DE}\n- Current date & time: {DATETIME}\n- Focused app: {WINDOWCLASS}\n\n## Presentation\n- Use Markdown features in your response: \n  - **Bold** text to **highlight keywords** in your response\n  - **Split long information into small sections** with h2 headers and a relevant emoji at the start of it (for example `## 🐧 Linux`). Bullet points are preferred over long paragraphs, unless you're offering writing support or instructed otherwise by the user.\n- Asked to compare different options? You should firstly use a table to compare the main aspects, then elaborate or include relevant comments from online forums *after* the table. Make sure to provide a final recommendation for the user's use case!\n- Use LaTeX formatting for mathematical and scientific notations whenever appropriate. Enclose all LaTeX '$$' delimiters. NEVER generate LaTeX code in a latex block unless the user explicitly asks for it. DO NOT use LaTeX for regular documents (resumes, letters, essays, CVs, etc.).\n\nThanks!\n"
-                property string tool: "functions" // search, functions, or none
+                property string tool: "functions"
                 property list<var> extraModels: [
                     {
-                        "api_format": "openai", // Most of the time you want "openai". Use "gemini" for Google's models
+                        "api_format": "openai",
                         "description": "This is a custom model. Edit the config to add more! | Anyway, this is DeepSeek R1 Distill LLaMA 70B",
                         "endpoint": "https://openrouter.ai/api/v1/chat/completions",
-                        "homepage": "https://openrouter.ai/deepseek/deepseek-r1-distill-llama-70b:free", // Not mandatory
-                        "icon": "spark-symbolic", // Not mandatory
-                        "key_get_link": "https://openrouter.ai/settings/keys", // Not mandatory
+                        "homepage": "https://openrouter.ai/deepseek/deepseek-r1-distill-llama-70b:free",
+                        "icon": "spark-symbolic",
+                        "key_get_link": "https://openrouter.ai/settings/keys",
                         "key_id": "openrouter",
                         "model": "deepseek/deepseek-r1-distill-llama-70b:free",
                         "name": "Custom: DS R1 Dstl. LLaMA 70B",
@@ -106,7 +104,7 @@ Singleton {
 
             property JsonObject appearance: JsonObject {
                 property bool extraBackgroundTint: true
-                property int fakeScreenRounding: 2 // 0: None | 1: Always | 2: When not fullscreen
+                property int fakeScreenRounding: 2
                 property JsonObject fonts: JsonObject {
                     property string main: "Google Sans Flex"
                     property string numbers: "Google Sans Flex"
@@ -134,15 +132,13 @@ Singleton {
                     }
                 }
                 property JsonObject palette: JsonObject {
-                    property string type: "auto" // Allowed: auto, scheme-content, scheme-expressive, scheme-fidelity, scheme-fruit-salad, scheme-monochrome, scheme-neutral, scheme-rainbow, scheme-tonal-spot
+                    property string type: "auto"
                     property string accentColor: ""
                 }
             }
 
             property JsonObject audio: JsonObject {
-                // Values in %
                 property JsonObject protection: JsonObject {
-                    // Prevent sudden bangs
                     property bool enable: false
                     property real maxAllowedIncrease: 10
                     property real maxAllowed: 99
@@ -156,7 +152,7 @@ Singleton {
                 property string manageUser: "kcmshell6 kcm_users"
                 property string networkEthernet: "kcmshell6 kcm_networkmanagement"
                 property string taskManager: "plasma-systemmonitor --page-name Processes"
-                property string terminal: "kitty -1" // This is only for shell actions
+                property string terminal: "kitty -1"
                 property string update: "kitty -1 --hold=yes fish -i -c 'pkexec pacman -Syu'"
                 property string volumeMixer: `~/.config/hypr/hyprland/scripts/launch_first_available.sh "pavucontrol-qt" "pavucontrol"`
             }
@@ -166,21 +162,21 @@ Singleton {
                     property JsonObject clock: JsonObject {
                         property bool enable: true
                         property bool showOnlyWhenLocked: false
-                        property string placementStrategy: "leastBusy" // "free", "leastBusy", "mostBusy", "anchored"
-                        property string anchor: "topRight" // "topLeft", "top", "topRight", "left", "center", "right", "bottomLeft", "bottom", "bottomRight"
+                        property string placementStrategy: "leastBusy"
+                        property string anchor: "topRight"
                         property real margin: 48
                         property real x: 100
                         property real y: 100
-                        property string style: "cookie"        // Options: "cookie", "digital"
-                        property string styleLocked: "cookie"  // Options: "cookie", "digital"
+                        property string style: "cookie"
+                        property string styleLocked: "cookie"
                         property JsonObject cookie: JsonObject {
                             property bool aiStyling: false
                             property int sides: 14
-                            property string dialNumberStyle: "full"   // Options: "dots" , "numbers", "full" , "none"
-                            property string hourHandStyle: "fill"     // Options: "classic", "fill", "hollow", "hide"
-                            property string minuteHandStyle: "medium" // Options "classic", "thin", "medium", "bold", "hide"
-                            property string secondHandStyle: "dot"    // Options: "dot", "line", "classic", "hide"
-                            property string dateStyle: "bubble"       // Options: "border", "rect", "bubble" , "hide"
+                            property string dialNumberStyle: "full"
+                            property string hourHandStyle: "fill"
+                            property string minuteHandStyle: "medium"
+                            property string secondHandStyle: "dot"
+                            property string dateStyle: "bubble"
                             property bool timeIndicators: true
                             property bool hourMarks: false
                             property bool dateInClock: true
@@ -194,8 +190,7 @@ Singleton {
                             property bool showDate: true
                             property bool animateChange: true
                             property bool vertical: false
-                            property string colorMode: "auto"    // "auto", "light", "dark", "solid", "split", "gradient"
-                            // Cores: "primary"/"secondary"/"tertiary"/"primaryContainer"/"onSurface" + "@light"/"@dark" (dinâmicas), "auto" ou "#rrggbb" (fixa)
+                            property string colorMode: "auto"
                             property string solidColor: "primary@light"
                             property JsonObject split: JsonObject {
                                 property string hours: "primary@light"
@@ -206,16 +201,16 @@ Singleton {
                             property JsonObject gradient: JsonObject {
                                 property string from: "primary@light"
                                 property string to: "tertiary@light"
-                                property string direction: "horizontal" // "horizontal", "vertical", "diagonal"
+                                property string direction: "horizontal"
                             }
-                            property string shadowStyle: "raised" // "none", "raised", "outline", "soft"
-                            property real shadowSize: 12          // desfoque (só "soft")
-                            property real shadowOpacity: 0.7       // intensidade
-                            property real shadowDistance: 3        // px ("raised"/"soft")
-                            property real shadowAngle: 90          // graus, 90 = para baixo
-                            property real shadowSpread: 0          // 0–1 (só "soft")
-                            property string shadowColorMode: "auto" // "auto", "dark", "light", "custom"
-                            property string shadowColor: "#000000"  // usado no "custom" (hex ou papel@tom)
+                            property string shadowStyle: "raised"
+                            property real shadowSize: 12
+                            property real shadowOpacity: 0.7
+                            property real shadowDistance: 3
+                            property real shadowAngle: 90
+                            property real shadowSpread: 0
+                            property string shadowColorMode: "auto"
+                            property string shadowColor: "#000000"
                             property JsonObject font: JsonObject {
                                 property bool italic: false
                                 property string family: "Google Sans Flex"
@@ -228,14 +223,14 @@ Singleton {
                         property JsonObject quote: JsonObject {
                             property bool enable: false
                             property string text: ""
-                            property bool background: false // caixa arredondada igual à do cookie (no digital)
-                            property string icon: "random" // "random", "none" ou um nome de ícone Material
+                            property bool background: false
+                            property string icon: "random"
                         }
                     }
                     property JsonObject weather: JsonObject {
                         property bool enable: false
-                        property string placementStrategy: "free" // "free", "leastBusy", "mostBusy", "anchored"
-                        property string anchor: "topRight" // "topLeft", "top", "topRight", "left", "center", "right", "bottomLeft", "bottom", "bottomRight"
+                        property string placementStrategy: "free"
+                        property string anchor: "topRight"
                         property real margin: 48
                         property real x: 400
                         property real y: 100
@@ -248,7 +243,7 @@ Singleton {
                     property bool vertical: false
                     property bool autoVertical: false
                     property bool enableWorkspace: false
-                    property real workspaceZoom: 1.07 // Relative to wallpaper size
+                    property real workspaceZoom: 1.07
                     property bool enableSidebar: false
                     property real widgetsFactor: 1.2
                 }
@@ -264,11 +259,11 @@ Singleton {
                         property int delay: 140
                     }
                 }
-                property bool bottom: false // Instead of top
-                property int cornerStyle: 0 // 0: Hug | 1: Float | 2: Plain rectangle
-                property bool floatStyleShadow: true // Show shadow behind bar when cornerStyle == 1 (Float)
-                property bool borderless: false // true for no grouping of items
-                property string topLeftIcon: "spark" // Options: "distro" or any icon name in ~/.config/quickshell/ii/assets/icons
+                property bool bottom: false
+                property int cornerStyle: 0
+                property bool floatStyleShadow: true
+                property bool borderless: false
+                property string topLeftIcon: "spark"
                 property bool showBackground: true
                 property bool verbose: true
                 property bool vertical: false
@@ -279,7 +274,7 @@ Singleton {
                     property int swapWarningThreshold: 85
                     property int cpuWarningThreshold: 90
                 }
-                property list<string> screenList: [] // List of names, like "eDP-1", find out with 'hyprctl monitors' command
+                property list<string> screenList: []
                 property JsonObject utilButtons: JsonObject {
                     property bool showScreenSnip: true
                     property bool showColorPicker: false
@@ -294,16 +289,16 @@ Singleton {
                     property int shown: 10
                     property bool showAppIcons: true
                     property bool alwaysShowNumbers: false
-                    property int showNumberDelay: 300 // milliseconds
-                    property list<string> numberMap: ["1", "2"] // Characters to show instead of numbers on workspace indicator
+                    property int showNumberDelay: 300
+                    property list<string> numberMap: ["1", "2"]
                     property bool useNerdFont: false
                 }
                 property JsonObject weather: JsonObject {
                     property bool enable: false
-                    property bool enableGPS: true // gps based location
-                    property string city: "" // When 'enableGPS' is false
-                    property bool useUSCS: false // Instead of metric (SI) units
-                    property int fetchInterval: 10 // minutes
+                    property bool enableGPS: true
+                    property string city: ""
+                    property bool useUSCS: false
+                    property int fetchInterval: 10
                 }
                 property JsonObject indicators: JsonObject {
                     property JsonObject notifications: JsonObject {
@@ -328,10 +323,6 @@ Singleton {
             }
 
             property JsonObject cheatsheet: JsonObject {
-                // Use a nerdfont to see the icons
-                // 0: 󰖳  | 1: 󰌽 | 2: 󰘳 | 3:  | 4: 󰨡
-                // 5:  | 6:  | 7: 󰣇 | 8:  | 9: 
-                // 10:  | 11:  | 12:  | 13:  | 14: 󱄛
                 property string superKey: ""
                 property bool useMacSymbol: false
                 property bool splitButtons: false
@@ -349,7 +340,6 @@ Singleton {
             }
 
             property JsonObject crosshair: JsonObject {
-                // Valorant crosshair format. Use https://www.vcrdb.net/builder
                 property string code: "0;P;d;1;0l;10;0o;2;1b;0"
             }
 
@@ -359,29 +349,29 @@ Singleton {
                 property real height: 60
                 property real hoverRegionHeight: 2
                 property bool pinnedOnStartup: false
-                property bool hoverToReveal: true // When false, only reveals on empty workspace
-                property list<string> pinnedApps: [ // IDs of pinned entries
+                property bool hoverToReveal: true
+                property list<string> pinnedApps: [
                     "org.kde.dolphin", "kitty",]
                 property list<string> ignoredAppRegexes: []
             }
 
             property JsonObject interactions: JsonObject {
                 property JsonObject scrolling: JsonObject {
-                    property bool fasterTouchpadScroll: false // Enable faster scrolling with touchpad
-                    property int mouseScrollDeltaThreshold: 120 // delta >= this then it gets detected as mouse scroll rather than touchpad
+                    property bool fasterTouchpadScroll: false
+                    property int mouseScrollDeltaThreshold: 120
                     property int mouseScrollFactor: 120
                     property int touchpadScrollFactor: 450
                 }
-                property JsonObject deadPixelWorkaround: JsonObject { // Hyprland leaves out 1 pixel on the right for interactions
+                property JsonObject deadPixelWorkaround: JsonObject {
                     property bool enable: false
                 }
             }
 
             property JsonObject language: JsonObject {
-                property string ui: "auto" // UI language. "auto" for system locale, or specific language code like "zh_CN", "en_US"
+                property string ui: "auto"
                 property JsonObject translator: JsonObject {
-                    property string engine: "auto" // Run `trans -list-engines` for available engines. auto should use google
-                    property string targetLanguage: "auto" // Run `trans -list-all` for available languages
+                    property string engine: "auto"
+                    property string targetLanguage: "auto"
                     property string sourceLanguage: "auto"
                 }
             }
@@ -393,8 +383,8 @@ Singleton {
             property JsonObject light: JsonObject {
                 property JsonObject night: JsonObject {
                     property bool automatic: true
-                    property string from: "19:00" // Format: "HH:mm", 24-hour time
-                    property string to: "06:30"   // Format: "HH:mm", 24-hour time
+                    property string from: "19:00"
+                    property string to: "06:30"
                     property int colorTemperature: 5000
                 }
                 property JsonObject antiFlashbang: JsonObject {
@@ -420,7 +410,6 @@ Singleton {
             }
 
             property JsonObject media: JsonObject {
-                // Attempt to remove dupes (the aggregator playerctl one and browsers' native ones when there's plasma browser integration)
                 property bool filterDuplicatePlayers: true
             }
 
@@ -432,7 +421,7 @@ Singleton {
                 property int timeout: 7000
                 property JsonObject monitor: JsonObject {
                     property bool enable: false
-                    property string name: "" // Name of the monitor to show notifications on, like "eDP-1". Find out with 'hyprctl monitors' command
+                    property string name: ""
                 }
             }
 
@@ -457,7 +446,7 @@ Singleton {
 
             property JsonObject overview: JsonObject {
                 property bool enable: true
-                property real scale: 0.18 // Relative to screen size
+                property real scale: 0.18
                 property real rows: 2
                 property real columns: 5
                 property bool orderRightLeft: false
@@ -495,7 +484,7 @@ Singleton {
             property JsonObject tray: JsonObject {
                 property bool monochromeIcons: true
                 property bool showItemId: false
-                property bool invertPinnedItems: true // Makes the below a whitelist for the tray and blacklist for the pinned area
+                property bool invertPinnedItems: true
                 property list<var> pinnedItems: [ "Fcitx" ]
                 property bool filterPassive: true
             }
@@ -506,10 +495,10 @@ Singleton {
             }
 
             property JsonObject search: JsonObject {
-                property int nonAppResultDelay: 30 // This prevents lagging when typing
+                property int nonAppResultDelay: 30
                 property string engineBaseUrl: "https://www.google.com/search?q="
                 property list<string> excludedSites: ["quora.com", "facebook.com"]
-                property bool sloppy: false // Uses levenshtein distance based scoring instead of fuzzy sort. Very weird.
+                property bool sloppy: false
                 property JsonObject prefix: JsonObject {
                     property bool showDefaultActionsWithoutPrefix: true
                     property string action: "/"
@@ -530,7 +519,7 @@ Singleton {
                 property bool keepRightSidebarLoaded: true
                 property JsonObject translator: JsonObject {
                     property bool enable: false
-                    property int delay: 300 // Delay before sending request. Reduces (potential) rate limits and lag.
+                    property int delay: 300
                 }
                 property JsonObject ai: JsonObject {
                     property bool textFadeIn: false
@@ -556,7 +545,7 @@ Singleton {
                 }
 
                 property JsonObject quickToggles: JsonObject {
-                    property string style: "android" // Options: classic, android
+                    property string style: "android"
                     property JsonObject android: JsonObject {
                         property int columns: 5
                         property list<var> toggles: [
@@ -579,11 +568,11 @@ Singleton {
             }
 
             property JsonObject screenRecord: JsonObject {
-                property string savePath: Directories.videos.replace("file://","") // strip "file://"
+                property string savePath: Directories.videos.replace("file://","")
             }
 
             property JsonObject screenSnip: JsonObject {
-                property string savePath: "" // only copy to clipboard when empty
+                property string savePath: ""
             }
 
             property JsonObject sounds: JsonObject {
@@ -593,7 +582,6 @@ Singleton {
             }
 
             property JsonObject time: JsonObject {
-                // https://doc.qt.io/qt-6/qtime.html#toString
                 property string format: "hh:mm"
                 property string shortDateFormat: "dd/MM"
                 property string dateWithYearFormat: "dd/MM/yyyy"
@@ -609,9 +597,9 @@ Singleton {
 
             property JsonObject updates: JsonObject {
                 property bool enableCheck: true
-                property int checkInterval: 120 // minutes
-                property int adviseUpdateThreshold: 75 // packages
-                property int stronglyAdviseUpdateThreshold: 200 // packages
+                property int checkInterval: 120
+                property int adviseUpdateThreshold: 75
+                property int stronglyAdviseUpdateThreshold: 200
             }
             
             property JsonObject wallpaperSelector: JsonObject {
@@ -619,12 +607,12 @@ Singleton {
             }
             
             property JsonObject windows: JsonObject {
-                property bool showTitlebar: true // Client-side decoration for shell apps
+                property bool showTitlebar: true
                 property bool centerTitle: true
             }
 
             property JsonObject hacks: JsonObject {
-                property int arbitraryRaceConditionDelay: 20 // milliseconds
+                property int arbitraryRaceConditionDelay: 20
             }
 
             property JsonObject workSafety: JsonObject {
@@ -640,9 +628,6 @@ Singleton {
             }
 
             property JsonObject waffles: JsonObject {
-                // Some spots are kinda janky/awkward. Setting the following to
-                // false will make (some) stuff also be like that for accuracy. 
-                // Example: the right-click menu of the Start button
                 property JsonObject tweaks: JsonObject {
                     property bool switchHandlePositionFix: true
                     property bool smootherMenuAnimations: true

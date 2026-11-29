@@ -2,19 +2,6 @@ import QtQuick
 import "ShapeMorphCache.js" as ShapeMorphCache
 import qs.modules.widgets.ii
 
-/**
- * ShapeCanvas with shared morph geometry.
- *
- * Same properties and painting as `shapes/ShapeCanvas.qml`, which is a git
- * submodule (end-4/rounded-polygon-qmljs) and cannot carry local changes.
- * Two costs are gone:
- *  - the Morph between two polygons comes from ShapeMorphCache instead of
- *    being rebuilt (twice) by every canvas;
- *  - a canvas that is created with its shape no longer "morphs" from that
- *    shape to itself. The change handler fires at creation, so every badge
- *    on a freshly opened page used to repaint in JS for 350 ms to draw a
- *    picture that never changed.
- */
 Canvas {
     id: root
     property color color: "#685496"
@@ -26,12 +13,10 @@ Canvas {
     property real xOffset: 0
     property real yOffset: 0
 
-    // Internals: size
     property var bounds: root.roundedPolygon ? root.roundedPolygon.calculateBounds() : [0, 0, 0, 0]
     implicitWidth: bounds[2] - bounds[0]
     implicitHeight: bounds[3] - bounds[1]
 
-    // Internals: anim
     property var prevRoundedPolygon: null
     property double progress: 1
     property var morphEntry: null
@@ -39,7 +24,7 @@ Canvas {
     property Animation animation: NumberAnimation {
         duration: 350
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: [0.42, 1.67, 0.21, 0.90, 1, 1] // Material 3 Expressive fast spatial (https://m3.material.io/styles/motion/overview/specs)
+        easing.bezierCurve: [0.42, 1.67, 0.21, 0.90, 1, 1]
     }
 
     onRoundedPolygonChanged: {
@@ -63,15 +48,6 @@ Canvas {
         animation: root.animation
     }
 
-    /**
-     * A Canvas repaints itself after a resize only while it is visible, and showing it
-     * later repaints nothing. A shape that got its size while its panel was closed -
-     * or settled on a new one, as a quick toggle does when its tile is laid out -
-     * therefore stayed blank until something else happened to repaint it: which tile
-     * lost its coloured circle depended on what was resized while out of sight.
-     * (A paint asked for while hidden is dropped as well when nothing was ever
-     * painted, so the repaint waits for the moment it is shown.)
-     */
     property bool paintMissed: false
     onWidthChanged: if (!visible) paintMissed = true
     onHeightChanged: if (!visible) paintMissed = true
@@ -90,14 +66,6 @@ Canvas {
     onXOffsetChanged: requestPaint()
     onYOffsetChanged: requestPaint()
 
-    /**
-     * What Morph.asCubics(t) builds, traced straight into the path. asCubics()
-     * allocates a Cubic, an 8-element array and a closure per segment on every
-     * frame of a morph (~0.4 ms a frame, most of this canvas's JS time); the
-     * same arithmetic in place allocates nothing. The interpolation is
-     * Utils.interpolate's, term for term, and the last segment ends on the first
-     * one's start exactly as asCubics() closes the outline.
-     */
     function traceMorph(ctx, match, t) {
         const u = 1 - t;
         const n = match.length;
@@ -121,7 +89,6 @@ Canvas {
         ctx.clearRect(0, 0, width, height);
         if (!root.morph)
             return;
-        // Debug still needs the cubics themselves, for their anchor points.
         const inPlace = root.progress !== 1 && !root.debug;
         const cubics = inPlace ? null : root.progress === 1
             ? ShapeMorphCache.settledCubics(root.morphEntry)

@@ -66,7 +66,6 @@ Item {
                 anchors.fill: parent
                 asynchronous: true
                 fillMode: Image.PreserveAspectCrop
-                // ?v= recarrega quando o lote de decodificação termina (a imagem pode ainda não existir)
                 source: imagePreview.imagePath.length > 0 ? `file://${imagePreview.imagePath}?v=${Clipboard.imagesRev}` : ""
                 sourceSize: Qt.size(240, 160)
             }

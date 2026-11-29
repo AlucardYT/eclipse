@@ -1,5 +1,3 @@
-// EmailDetections.js
-
 function decodeHtmlEntities(text) {
     var namedEntities = {
         nbsp: " ",
@@ -30,17 +28,14 @@ function decodeHtmlEntities(text) {
     });
 }
 
-// Letters as JS sees them, plus Latin-1 accents (\b and \w are ASCII-only).
 var WORD_CHAR = "A-Za-z0-9\\u00C0-\\u00FF";
 
-// Labels that name the code itself: matched anywhere near a candidate.
 var STRONG_LABEL = new RegExp(
     "(?:^|[^" + WORD_CHAR + "])("
     + "c[óo]digos?|codes?|passcodes?|otp|pin|tokens?|senha|2fa|mfa|"
     + "one[ -]?time|uso [úu]nico|steam guard"
     + ")(?![" + WORD_CHAR + "])", "gi");
 
-// Words that only hint at a code ("verify your login"): a short reach.
 var WEAK_LABEL = new RegExp(
     "(?:^|[^" + WORD_CHAR + "])("
     + "verifica(?:tion|r|ção|cao)|verify|confirma(?:tion|r|ção|cao)|confirm|"
@@ -49,10 +44,6 @@ var WEAK_LABEL = new RegExp(
     + "insira|digite|informe|enter|type|use|utilize|copie|copy"
     + ")(?![" + WORD_CHAR + "])", "gi");
 
-// Candidate shapes, most specific first:
-//  - single digits split by spaces (table cells per digit): 4 8 2 9 1 3
-//  - digit groups split by a space or dash: 492 018, 384-219
-//  - one alphanumeric token, optionally dashed: 482913, F4K9X, XK2-9PL
 var CANDIDATE = new RegExp(
     "(^|[^" + WORD_CHAR + "])("
     + "\\d(?:[ \\t]{1,4}\\d){3,7}"
@@ -74,7 +65,6 @@ function codeLabels(text, regex) {
     return labels;
 }
 
-// Characters between the candidate and the nearest label, before or after.
 function labelDistance(labels, start, end) {
     var best = -1;
     for (var i = 0; i < labels.length; i++) {
@@ -108,8 +98,6 @@ function extractCodes(text) {
         var digits = compact.replace(/\D/g, "");
         var lineStart = text.lastIndexOf("\n", start - 1) + 1;
         var lineEnd = text.indexOf("\n", end);
-        // Context filters stay on the candidate's line: "sua conta:" ending
-        // the previous paragraph must not veto the code below it.
         var before = text.slice(Math.max(lineStart, start - 24), start);
         var after = text.slice(end, Math.min(lineEnd === -1 ? text.length : lineEnd, end + 24));
         var line = text.slice(lineStart, lineEnd === -1 ? text.length : lineEnd).trim();
@@ -119,17 +107,14 @@ function extractCodes(text) {
         if (digitsOnly) {
             if (digits.length < 3 || digits.length > 10)
                 continue;
-            // Pure digit codes are typed digit by digit: copy them without separators.
             value = digits;
         } else {
             if (/[-–—]/.test(compact) && !/\d/.test(compact))
                 continue;
             if (!/\d/.test(compact)) {
-                // Letter-only codes must look like a code, not a shouted word.
                 if (!/^[A-Z]{5,8}$/.test(compact) || COMMON_WORDS.test(compact))
                     continue;
             } else if (!/[A-Z]/.test(compact) || /[a-z]/.test(compact)) {
-                // Mixed codes are uppercase (AB12CD); lowercase mixes are ids/hashes.
                 continue;
             }
             if (compact.replace(/[-–—]/g, "").length < 4)
@@ -137,7 +122,6 @@ function extractCodes(text) {
             value = compact;
         }
 
-        // Money, order/ticket numbers, percentages, units, times and phone numbers.
         if (/(?:R\$|US\$|\$|€|£|#|n[º°o]\.?|nr\.?)\s*$/i.test(before))
             continue;
         if (/(?:pedido|order|protocolo|protocol|ticket|fatura|invoice|nota|cpf|cnpj|cep|zip|tel|telefone|phone|celular|whatsapp|ramal|conta|account|ag[êe]ncia|cart[ãa]o|card|room|sala|ref)\b\.?:?\s*$/i.test(before))
@@ -162,13 +146,11 @@ function extractCodes(text) {
         if (digitsOnly && digits.length >= 4 && digits.length <= 8)
             score += 10;
         if (digitsOnly && digits.length === 4 && /^(?:19|20)\d\d$/.test(digits))
-            score -= 45; // a year
+            score -= 45;
         if (digitsOnly && digits.length === 3)
-            score -= 15; // short codes need a closer label
+            score -= 15;
         if (!/\d/.test(compact))
             score -= 30;
-        // "1500 examples", "3 itens": a quantity, unless the next word is the
-        // glue of a code sentence ("482913 is your code", "é o seu código").
         var nextWord = /^[ \t]+([a-zà-ÿ]{2,})/.exec(after);
         if (digitsOnly && nextWord && !/^(?:is|are|was|as|to|and|or|for|use|é|e|ou|para|como|seu|sua|o|a|expires|expira|vence|valid|válido|valido)$/.test(nextWord[1]))
             score -= 50;
@@ -191,8 +173,6 @@ function extractCodes(text) {
         return b.score - a.score || a.start - b.start;
     });
 
-    // An OTP mail carries one code; keep close runners-up (backup codes),
-    // drop footer noise that only scraped past the threshold.
     var codes = [];
     for (var j = 0; j < found.length && codes.length < 3; j++) {
         if (found[j].score >= found[0].score - 30)
@@ -225,7 +205,6 @@ function detectAll(bodyRaw, subject) {
     var meetings = [];
     var m;
 
-    // Meet
     var meetRegex = /https?:\/\/meet\.google\.com\/[a-z0-9-]+/gi;
     while ((m = meetRegex.exec(bodyRaw)) !== null) {
         meetings.push({
@@ -235,7 +214,6 @@ function detectAll(bodyRaw, subject) {
         });
     }
 
-    // Teams
     var teamsRegex1 = /https?:\/\/teams\.microsoft\.com\/l\/meetup-join\/[^\s"<>'{}|\\^`[\]]+/gi;
     while ((m = teamsRegex1.exec(bodyRaw)) !== null) {
         meetings.push({
@@ -254,7 +232,6 @@ function detectAll(bodyRaw, subject) {
         });
     }
 
-    // Zoom
     var zoomRegex = /https?:\/\/zoom\.us\/j\/[0-9]+(?:\?pwd=[a-zA-Z0-9]+)?/gi;
     while ((m = zoomRegex.exec(bodyRaw)) !== null) {
         meetings.push({
@@ -264,12 +241,10 @@ function detectAll(bodyRaw, subject) {
         });
     }
 
-    // Filter duplicate meetings
     var uniqueMeetings = meetings.filter(function(v, i, a) {
         return a.findIndex(function(t) { return t.url === v.url; }) === i;
     });
 
-    // Phones
     var phones = [];
     var phoneRegex = /(?:\+?55\s*)?(?:\(\d{2}\)\s*|\d{2}\s+)?(?:9\s*)?\d{4}[-.\s]?\d{4}/g;
     var phoneKeywords = /(?:tel|phone|celular|whatsapp|contato|ligar|fone|mobile|contatos|telefones)/i;
@@ -295,8 +270,6 @@ function detectAll(bodyRaw, subject) {
         }
     }
 
-    // Codes (OTP): candidates near a code label, best first. The subject often
-    // carries the code alone ("482913 is your verification code").
     var codes = extractCodes((subject ? subject + "\n" : "") + textNoUrls);
 
     return {

@@ -10,7 +10,6 @@ import tempfile
 from dataclasses import dataclass
 
 HOME = os.path.expanduser("~")
-# Raiz do repo do Eclipse (este arquivo fica em <repo>/instalador/eclipse_central/)
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PACOTES_SH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pacotes.sh")
 
@@ -30,8 +29,6 @@ def git(*args, cwd, env=None, check=True):
         raise Erro((p.stderr or p.stdout).strip() or f"git {args[0]} falhou")
     return p.stdout
 
-
-# -- pacotes e terminal ---------------------------------------------------------
 
 def faltando(pacotes):
     """Os que não estão instalados (pacman -T)."""
@@ -73,8 +70,6 @@ def no_terminal(titulo, script):
         os.unlink(status)
 
 
-# -- shell -------------------------------------------------------------------------
-
 def shell_rodando():
     return subprocess.run(["pgrep", "-f", "qs -c eclipse"], capture_output=True).returncode == 0
 
@@ -93,8 +88,6 @@ def reiniciar_shell():
             return True
     return False
 
-
-# -- atualizações do próprio Eclipse ---------------------------------------------
 
 @dataclass
 class Commit:
@@ -133,7 +126,6 @@ def precisa_recompilar(commits):
 
 
 def trazer_eclipse():
-    # o makepkg reescreve o pkgver= do PKGBUILD a cada compilação: descarta antes de puxar
     git("checkout", "--", "pkg/PKGBUILD", cwd=REPO, check=False)
     try:
         git(*GH, "pull", "-q", "--ff-only", cwd=REPO)
@@ -150,7 +142,7 @@ def atualizar_branch_dots():
     local = git("rev-parse", "--verify", "-q", "refs/heads/eclipse-dots", cwd=REPO, check=False).strip()
     if local and subprocess.run(["git", "merge-base", "--is-ancestor", local, remoto],
                                 cwd=REPO, capture_output=True).returncode != 0:
-        return  # a local tem commits que a origin não tem: não mexe
+        return
     git("branch", "-f", "eclipse-dots", remoto, cwd=REPO, check=False)
 
 
@@ -160,11 +152,8 @@ def script_pacote():
             "sudo pacman -U --noconfirm --ask 4 $(makepkg --packagelist)")
 
 
-# -- outros projetos do Alucard ------------------------------------------------
-
 DONO_GH = "AlucardYT"
 PROJETOS = os.path.join(HOME, "Projetos")
-# já têm aba própria (ou não são pra instalar)
 FORA_PROJETOS = {"eclipse", "caelestia-alucard", "caelestia-shell", "dotfiles", DONO_GH}
 INSTALADORES = ("instalar.sh", "install.sh", "linux/install.sh")
 

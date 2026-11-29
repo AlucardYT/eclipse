@@ -4,8 +4,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// camada Eclipse — escrito à mão. Só o ícone da distro (ID do /etc/os-release), que os
-// widgets de busca e o relógio Wear OS mostram.
 Singleton {
     id: root
 

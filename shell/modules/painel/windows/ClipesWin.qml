@@ -11,8 +11,6 @@ import qs.services
 import qs.modules.painel
 import qs.i18n
 
-// Clipes pelo Vice (replay em memória; salva os últimos segundos no atalho dele ou aqui).
-// Consulta o status só ao abrir e depois de cada ação.
 ColumnLayout {
     id: root
 
@@ -73,7 +71,6 @@ ColumnLayout {
         }
     }
 
-    // últimos clipes da pasta do Vice
     Repeater {
         model: FolderListModel {
             id: files

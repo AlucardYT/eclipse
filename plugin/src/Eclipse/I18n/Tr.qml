@@ -3,7 +3,6 @@ pragma Singleton
 import Eclipse.I18n
 
 TranslatorInternal {
-    // No-op so the flag var isn't optimised away
     function _unused(v: var): void {
     }
 

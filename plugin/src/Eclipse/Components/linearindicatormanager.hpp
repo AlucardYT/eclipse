@@ -83,4 +83,4 @@ private:
     std::array<LinearIndicatorSegment*, k_segments> m_activeIndicators;
 };
 
-} // namespace eclipse::components
+}

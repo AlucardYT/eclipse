@@ -87,4 +87,4 @@ private:
     qreal m_lineWidth = 2.0;
 };
 
-} // namespace eclipse::components
+}

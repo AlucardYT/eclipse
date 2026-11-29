@@ -54,10 +54,6 @@ AbstractBackgroundWidget {
     property real lyricOpacity: 1.0
     property real lyricYOffset: 0.0
 
-    // Held while the host pauses the widget (windows cover the desktop): LyricsService
-    // and the bar keep moving the shared player's position, and each lyric line or
-    // progress step re-rendered the full-screen widget layer (scroll + fade bursts
-    // every ~2 s, seek bar 4x/s). Resuming jumps straight to the live values.
     readonly property real liveProgress: MprisController.trackProgressOf(root.player)
     readonly property int liveLyricIndex: LyricsService.currentIndex
     property real shownProgress: 0
@@ -107,7 +103,6 @@ AbstractBackgroundWidget {
         color: root.artDominantColor
     }
 
-    // ── Widget color scheme (used when album art colors are off or no media) ──
     readonly property color cardBgColor: useDynamicColors ? root.blendedColors.colPrimaryContainer : WidgetColorScheme.cardBgColor
     readonly property color textColorOnBg: useDynamicColors ? root.blendedColors.colOnPrimaryContainer : WidgetColorScheme.textColorOnBg
     readonly property color subtextColorOnBg: useDynamicColors ? ColorUtils.transparentize(root.blendedColors.colOnPrimaryContainer, 0.35) : WidgetColorScheme.subtextColorOnBg
@@ -115,7 +110,6 @@ AbstractBackgroundWidget {
     readonly property color pillFillColor: useDynamicColors ? root.blendedColors.colPrimaryContainer : WidgetColorScheme.pillFillColor
     readonly property color pillFillColorHover: useDynamicColors ? root.blendedColors.colPrimaryContainerHover : ColorUtils.mix(WidgetColorScheme.pillFillColor, WidgetColorScheme.accentColor, 0.15)
     readonly property color pillFillColorActive: useDynamicColors ? root.blendedColors.colPrimaryContainerActive : ColorUtils.mix(WidgetColorScheme.pillFillColor, WidgetColorScheme.accentColor, 0.25)
-    // "onPillFillColor" colide com o handler de "pillFillColor": ligação direta ficava preta
     property color onPillFillColor
     Binding {
         target: root
@@ -223,8 +217,6 @@ AbstractBackgroundWidget {
             radius: Appearance.rounding.windowRounding + 16
             clip: true
 
-            // Only the artwork and its shading are rounded-clipped. A layer on mainBg
-            // would also rasterize the texts below, which come out soft.
             Item {
                 id: artClip
                 anchors.fill: parent
@@ -638,12 +630,8 @@ AbstractBackgroundWidget {
                                 trackColor: Qt.rgba(1, 1, 1, 0.2)
                                 handleColor: root.accentColor
                                 value: root.shownProgress
-                                // Nothing to seek to while the player publishes no length.
                                 enabled: MprisController.hasTrackLength(root.player)
                                 onMoved: MprisController.seekFraction(root.player, value)
-                                // QQuickSlider writes `value` itself while the user drags, which destroys
-                                // the binding below it. Without this the bar froze where the drag left it
-                                // and never followed the track again.
                                 onPressedChanged: if (!pressed)
                                     value = Qt.binding(() => root.shownProgress)
                             }

@@ -9,10 +9,6 @@ import qs.components
 import qs.services
 import qs.i18n
 
-// Editor do Eclipse (services/Editor.qml), no jeito da visão geral do GNOME: o wallpaper
-// desfocado na tela toda, a área de trabalho (com barra e dock) num cartão no meio, a barra
-// de ferramentas em cima e o painel à direita. Esta janela tem só a barra de ferramentas,
-// o painel e as dicas; o cartão é desenhado pelas próprias janelas do shell, encolhidas.
 Variants {
     model: Quickshell.screens
 
@@ -24,8 +20,6 @@ Variants {
         readonly property var g: Editor.geometria(modelData.name, width, height)
         readonly property real larguraCartao: width * g.s
         readonly property real alturaCartao: height * g.s
-        // entrada escalonada: o cartão encolhe primeiro, depois a barra, o painel e as dicas
-        // (na saída é o contrário: o painel some antes de o cartão voltar)
         readonly property real pBarra: Math.max(0, Math.min(1, (Editor.progresso - 0.15) / 0.85))
         readonly property real pPainel: Math.max(0, Math.min(1, (Editor.progresso - 0.25) / 0.75))
         readonly property real pDicas: Math.max(0, Math.min(1, (Editor.progresso - 0.45) / 0.55))
@@ -70,13 +64,11 @@ Variants {
             anchors.fill: parent
             focus: true
 
-            // ---- teclado ----
             Keys.onPressed: ev => {
                 const ctrl = ev.modifiers & Qt.ControlModifier;
                 const shift = ev.modifiers & Qt.ShiftModifier;
                 const sel = Widgets.selecionado;
                 const ids = Widgets.selecao.length ? Widgets.selecao : (sel ? [sel] : []);
-                // setas seguidas viram um passo só no desfazer (como no empurrar de um)
                 const empurrarTodos = (dx, dy) => {
                     if (ids.length === 1)
                         return Widgets.empurrar(sel, dx, dy, shift);
@@ -85,7 +77,7 @@ Variants {
                     ids.forEach(i => Widgets.empurrar(i, dx, dy, shift));
                     Widgets._lote = false;
                 };
-                const passo = 0.0025; // com Shift: 1 px (Widgets.empurrar)
+                const passo = 0.0025;
                 if (ev.key === Qt.Key_Escape) {
                     if (painel.paginaNexus)
                         painel.fecharNexus();
@@ -101,7 +93,6 @@ Variants {
                 } else if (ctrl && ev.key === Qt.Key_Y) {
                     Widgets.refazer();
                 } else if (ctrl && ev.key === Qt.Key_A) {
-                    // todos desta tela
                     const daTela = Widgets.doMonitor(janela.modelData.name).map(i => i.id);
                     Widgets.selecionar(daTela, sel);
                 } else if (ctrl && ev.key === Qt.Key_D && sel) {
@@ -134,7 +125,6 @@ Variants {
             Ferramentas {
                 id: ferramentas
 
-                // centrada no espaço à esquerda do painel (não passa por baixo dele); só ícones se não couber
                 readonly property real livre: janela.width - (Editor.larguraPainel + Editor.margem * 2) * Editor.abertura
                 compacto: livre < 1180
                 x: Math.max(Tokens.padding.large, (livre - width) / 2)
@@ -144,7 +134,6 @@ Variants {
                 scale: 0.92 + 0.08 * janela.pBarra
             }
 
-            // dicas embaixo do cartão
             RowLayout {
                 id: dicas
 

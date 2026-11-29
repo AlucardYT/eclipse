@@ -18,7 +18,6 @@ Item {
         sourceComponent: root.isPortrait ? portraitComp : landscapeComp
     }
 
-    // Portrait layout
     Component {
         id: portraitComp
 
@@ -92,7 +91,6 @@ Item {
         }
     }
 
-    // Landscape layout
     Component {
         id: landscapeComp
 

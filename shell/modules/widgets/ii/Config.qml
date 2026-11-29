@@ -5,9 +5,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// camada Eclipse — gerado por ferramentas/gerar-config-ii.py, não edite à mão.
-// A árvore de opções do ii (só os padrões) para os widgets portados; as mudanças ficam em
-// ~/.config/eclipse/widgets-ii.json.
 Singleton {
     id: root
 
@@ -41,7 +38,7 @@ Singleton {
                 writeAdapter();
             root.ready = true;
         }
-        onAdapterUpdated: gravarConfig.restart() // gravar na hora perdia atribuições seguidas (ver Persistent.qml)
+        onAdapterUpdated: gravarConfig.restart()
 
             JsonAdapter {
             id: adaptador
@@ -111,10 +108,6 @@ Singleton {
                         property int idleAfterSeconds: 4
                         property bool snapToEdge: true
                         property list<string> actions: [
-                        // Live draw leads: it is marked prominent in the registry, so it
-                        // is the wide bar at the top of the sheet rather than one square
-                        // among eight. A pen comes out mid-thought and the control for it
-                        // has to be the one that cannot be missed.
                         "liveDraw", "osk", "toggleFloating", "toggleFullscreen", "regionScreenshot", "sidebarRight", "recents", "appDrawer"]
                     }
                     property JsonObject pen: JsonObject {

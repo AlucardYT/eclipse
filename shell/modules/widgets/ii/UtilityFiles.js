@@ -1,7 +1,5 @@
 .pragma library
 
-// Paths, URIs and labels for the file widgets (Files, Screenshots, Shelf, Send).
-
 function pathFromUrl(url) {
     var s = String(url || "");
     if (s.indexOf("file://") === 0) {
@@ -14,7 +12,6 @@ function pathFromUrl(url) {
     return s;
 }
 
-// A file:// URI another app accepts: encoded, with # and ? escaped too.
 function fileUri(path) {
     return "file://" + encodeURI(String(path || "")).replace(/#/g, "%23").replace(/\?/g, "%3F");
 }
@@ -52,7 +49,6 @@ function symbolFor(path) {
     return last.indexOf(".") >= 0 ? "draft" : "folder";
 }
 
-// "just now", "5 min", "3 h", "2 d" — how long ago a file arrived.
 function age(ms, now, tr) {
     var t = tr || function (s) { return s; };
     if (!isFinite(ms) || ms <= 0 || !isFinite(now))
@@ -69,7 +65,6 @@ function age(ms, now, tr) {
     return t("%1 d ago").replace("%1", String(Math.round(hours / 24)));
 }
 
-// Paths from a drop (urls, or a text/uri-list), deduplicated.
 function dedupe(paths) {
     var seen = {};
     var out = [];

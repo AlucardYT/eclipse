@@ -36,7 +36,6 @@ class Score:
                 neighbor_hue = int(sanitize_degrees_int(i))
                 hue_excited_proportions[neighbor_hue] += proportion
 
-        # Score colours
         scored_hct = []
         for hct in colors_hct:
             hue = int(sanitize_degrees_int(round(hct.hue)))
@@ -53,7 +52,6 @@ class Score:
 
         scored_hct.sort(key=lambda x: x["score"], reverse=True)
 
-        # Get primary colour
         primary = None
         for cutoff in range(20, -1, -1):
             for item in scored_hct:
@@ -65,8 +63,6 @@ class Score:
 
         if primary:
             return DislikeAnalyzer.fix_if_disliked(primary)
-        # Nada passou (imagem toda preta/cinza): antes recursava para sempre
-        # (RecursionError) e o esquema não era gerado. Usa a cor mais comum.
         if colors_to_population:
             return Hct.from_int(max(colors_to_population, key=colors_to_population.get))
         return Hct.from_int(0xFF808080)

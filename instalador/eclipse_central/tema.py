@@ -12,7 +12,6 @@ SCHEME_FALLBACK = {
     "secondary": "ccc2dc", "error": "f2b8b5", "onError": "601410", "outline": "938f99",
 }
 
-# variável do libadwaita -> cor do esquema Material You
 THEME_VARS = {
     "accent-bg-color": "primary", "accent-fg-color": "onPrimary", "accent-color": "primary",
     "destructive-bg-color": "error", "destructive-fg-color": "onError",
@@ -30,7 +29,6 @@ THEME_VARS = {
 _cache = (None, SCHEME_FALLBACK)
 
 
-# gtk.css gerado pela CLI do Eclipse: o GTK só lê no início, então recarregamos
 GTK_CSS = os.path.expanduser("~/.config/gtk-4.0/gtk.css")
 
 

@@ -15,7 +15,7 @@ PageBase {
 
     title: Tr.tr("All networks")
     isSubPage: true
-    flickable.bottomMargin: Tokens.padding.extraExtraLarge * 2 // Extra scrolling space at the bottom
+    flickable.bottomMargin: Tokens.padding.extraExtraLarge * 2
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -143,7 +143,7 @@ PageBase {
     component FilterButton: IconTextButton {
         id: filter
 
-        property int filterState // 0 = default, 1 = on, 2 = negate
+        property int filterState
 
         function filter(ap: Nmcli.AccessPoint): bool {
             if (filterState === 0)

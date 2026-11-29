@@ -20,7 +20,6 @@ PageBase {
 
     title: Tr.tr("Apps")
 
-    // padrão atual + apps que declaram suporte, por categoria (assets/scripts/apps_padrao.py)
     property var tipos: ({})
     readonly property string script: `${Quickshell.shellDir}/assets/scripts/apps_padrao.py`
 
@@ -55,7 +54,6 @@ PageBase {
             }
         }
 
-        // Library
         SectionHeader {
             first: true
             text: Tr.trCtx("Library", "app library")
@@ -70,7 +68,6 @@ PageBase {
             onClicked: root.nState.openSubPage(1)
         }
 
-        // Default applications
         SectionHeader {
             text: Tr.tr("Default applications")
         }
@@ -104,7 +101,6 @@ PageBase {
             onSelected: app => GlobalConfig.general.apps.explorer = app.command
         }
 
-        // por tipo de arquivo (xdg mimeapps.list)
         Repeater {
             id: tiposRep
 
@@ -142,7 +138,6 @@ PageBase {
 
         readonly property int popupHeight: root.flickable.height - y + root.flickable.contentY - Tokens.padding.large - Tokens.padding.extraExtraLarge
 
-        // apps que declaram suporte ao tipo vêm primeiro; os outros ficam esmaecidos
         property list<string> recomendados
 
         signal selected(app: DesktopEntry)

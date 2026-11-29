@@ -17,12 +17,10 @@ AbstractBackgroundWidget {
 
     visibleWhenLocked: root.lockBehavior === "keep" || root.lockBehavior === "custom" || root.lockBehavior === "center" || root.lockBehavior === "lockOnly" || (Config.options.lock.centerWidget === "clock")
 
-    // Default size is 240x240 for 1:1 widgets as per AGENTS.md guidelines
     readonly property real contentScale: (Config.options.background.widgets.wearos_clock.widgetSize ?? 100) / 100.0
     implicitWidth: 240 * contentScale
     implicitHeight: 240 * contentScale
 
-    // ── Config-driven visibility toggles (all default to current state = visible) ──
     readonly property bool cfgShowBezel: Config.ready ? (Config.options.background.widgets.wearos_clock.showBezelRing ?? true) : true
     readonly property bool cfgShowOuterNums: Config.ready ? (Config.options.background.widgets.wearos_clock.showOuterNumbers ?? true) : true
     readonly property bool cfgShowInnerNums: Config.ready ? (Config.options.background.widgets.wearos_clock.showInnerNumbers ?? true) : true
@@ -36,13 +34,11 @@ AbstractBackgroundWidget {
     readonly property bool cfgShowDate: Config.ready ? (Config.options.background.widgets.wearos_clock.showDateComplication ?? true) : true
     readonly property bool cfgShowMinuteHand: Config.ready ? (Config.options.background.widgets.wearos_clock.showMinuteHand ?? true) : true
 
-    // Smartwatch dials are always dark, so text and ticks must always be light/white for readability
     readonly property color activeTextColor: "#FFFFFF"
     readonly property color activeSubtextColor: "#A0A0A0"
     readonly property color activeAccentColor: Appearance.colors.colPrimary
     readonly property real r_inner: (implicitWidth * 0.96) * 0.37
 
-    // Clock state properties
     property var currentTime: new Date()
 
     Timer {
@@ -56,7 +52,6 @@ AbstractBackgroundWidget {
         }
     }
 
-    // Time calculations
     readonly property int hour: currentTime.getHours()
     readonly property int minute: currentTime.getMinutes()
     readonly property int second: currentTime.getSeconds()
@@ -66,18 +61,15 @@ AbstractBackgroundWidget {
         return days[currentTime.getDay()];
     }
 
-    // Hand rotations
     readonly property real hourRotation: ((hour % 12) * 30) + (minute * 0.5)
     readonly property real minuteRotation: (minute * 6) + (second * 0.1)
 
-    // Outer bezel shadow support
     StyledDropShadow {
         id: outerBezelShadow
         target: bezelRing
         visible: (Config.options.background.widgets.wearos_clock.enableShadows ?? true) && (root.cfgShowBezel)
     }
 
-    // Outer Bezel Ring (Moldura) using opaque solid colBackgroundSurfaceContainer base
     Rectangle {
         id: bezelRing
         anchors.fill: parent
@@ -92,7 +84,6 @@ AbstractBackgroundWidget {
             }
         }
 
-        // Inner Screen Container - margins reduced to 2% to move contents closer to the border
         Rectangle {
             id: innerScreen
             anchors.fill: parent
@@ -101,7 +92,6 @@ AbstractBackgroundWidget {
             color: WidgetColorScheme.tintBackground(Appearance.m3colors.m3shadow)
             clip: true
 
-            // Dial Canvas for rendering clock ticks and numbers
             Canvas {
                 id: dialCanvas
                 anchors.fill: parent
@@ -115,7 +105,6 @@ AbstractBackgroundWidget {
                     var cx = width / 2;
                     var cy = height / 2;
 
-                    // Draw outer ticks & numbers (00 to 58)
                     if (root.cfgShowOuterNums) {
                         ctx.save();
                         ctx.font = "bold " + Math.round(width * 0.034) + "px sans-serif";
@@ -130,10 +119,8 @@ AbstractBackgroundWidget {
                             var valStr = val < 10 ? "0" + val : "" + val;
                             var angle = -Math.PI / 2 + (i * Math.PI / 15);
 
-                            // Draw outer numbers
                             ctx.fillText(valStr, cx + Math.cos(angle) * textR, cy + Math.sin(angle) * textR);
 
-                            // Draw dot between this number and the next
                             var angle_mid = angle + (Math.PI / 30);
                             ctx.beginPath();
                             ctx.arc(cx + Math.cos(angle_mid) * textR, cy + Math.sin(angle_mid) * textR, 1.5, 0, 2 * Math.PI);
@@ -143,7 +130,6 @@ AbstractBackgroundWidget {
                         ctx.restore();
                     }
 
-                    // Draw inner numbers (05, 10, 20... 55)
                     if (root.cfgShowInnerNums) {
                         ctx.save();
                         ctx.font = "bold " + Math.round(width * 0.052) + "px sans-serif";
@@ -200,13 +186,11 @@ AbstractBackgroundWidget {
                             var ty = cy + Math.sin(item.angle) * r_inner;
 
                             var rot = item.angle + Math.PI / 2;
-                            // Normalize rot to [-PI, PI]
                             while (rot > Math.PI)
                                 rot -= 2 * Math.PI;
                             while (rot < -Math.PI)
                                 rot += 2 * Math.PI;
 
-                            // Flip 180 degrees if text is upside down (facing down)
                             if (rot > Math.PI / 2 || rot < -Math.PI / 2) {
                                 rot += Math.PI;
                             }
@@ -218,7 +202,6 @@ AbstractBackgroundWidget {
                             ctx.restore();
                         });
 
-                        // Draw inner ticks (4 lines between every 5 minutes/seconds)
                         ctx.save();
                         for (var j = 0; j < 12; j++) {
                             var baseAngle = -Math.PI / 2 + (j * Math.PI / 6);
@@ -244,7 +227,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Update canvas on style/color updates
                 Connections {
                     target: root
                     function onActiveTextColorChanged() {
@@ -256,7 +238,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Small distro logo at 12:00 (minute 0 of inner ring)
             CustomIcon {
                 id: distroLogo
                 visible: root.cfgShowDistroLogo
@@ -270,7 +251,6 @@ AbstractBackgroundWidget {
                 z: 2
             }
 
-            // Complication 6: Sunset Gauge Widget (top center, below distro logo, above center pivot, offset right)
             Rectangle {
                 id: sunsetComplication
                 visible: root.cfgShowSunset
@@ -294,13 +274,12 @@ AbstractBackgroundWidget {
                     return 18.0;
                 }
 
-                // 24 Hour Gauge: alternating lines and dots, leaving gap at bottom
                 Repeater {
                     model: 24
                     Item {
                         anchors.fill: parent
-                        rotation: (index - 18) * 15 // Sunset (18:00) is exactly at 0 degree (top center)
-                        visible: (index < 4 || index > 8) // Hide 4, 5, 6, 7, 8 to leave a gap at the bottom for the sun icon
+                        rotation: (index - 18) * 15
+                        visible: (index < 4 || index > 8)
 
                         readonly property bool isHighlighted: (index >= 9 && index <= sunsetComplication.sunsetHour)
 
@@ -315,7 +294,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Time text inside
                 StyledText {
                     text: Weather.data.sunset || "18:00"
                     color: root.activeTextColor
@@ -325,7 +303,6 @@ AbstractBackgroundWidget {
                     anchors.verticalCenterOffset: -2
                 }
 
-                // Sun icon at the bottom gap
                 Item {
                     width: 9
                     height: 9
@@ -343,7 +320,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Complication 1: Digital Time Pill (aligned with 55 of internal ring, slightly below 50)
             Rectangle {
                 id: digitalTimeComplication
                 visible: root.cfgShowDigitalTime
@@ -357,7 +333,6 @@ AbstractBackgroundWidget {
                 y: parent.height * 0.36
                 z: 2
 
-                // Inner filled pill with spacing (gap)
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: 3.5
@@ -378,7 +353,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Backing gradient to fade out the ring/ticks behind/around the battery pill
             RadialGradient {
                 id: batteryFadeGlow
                 visible: root.cfgShowBattery
@@ -402,7 +376,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Complication 2: Battery Pill (3:00 position)
             Rectangle {
                 id: batteryComplication
                 visible: root.cfgShowBattery
@@ -426,7 +399,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Complication 3: Hour Sub-dial (7:30 position) - no border circle
             Rectangle {
                 id: hourDialComplication
                 visible: root.cfgShowHourDial
@@ -438,7 +410,6 @@ AbstractBackgroundWidget {
                 y: parent.height * 0.52
                 z: 2
 
-                // Complication marks: 12 main hour ticks (lines)
                 Repeater {
                     model: 12
                     Item {
@@ -455,7 +426,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Complication minor marks: 12 dots (halfway between each hour)
                 Repeater {
                     model: 12
                     Item {
@@ -482,7 +452,6 @@ AbstractBackgroundWidget {
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
-                // Sub-dial center dot pivot
                 Rectangle {
                     width: 4
                     height: 4
@@ -491,7 +460,6 @@ AbstractBackgroundWidget {
                     anchors.centerIn: parent
                 }
 
-                // Rotating indicator: Hour rotation
                 Item {
                     anchors.fill: parent
                     rotation: root.hourRotation
@@ -509,7 +477,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Backing gradient to fade out the ring/ticks behind/around the bedtime icon
             RadialGradient {
                 id: bedtimeFadeGlow
                 visible: root.cfgShowBedtime
@@ -533,7 +500,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Complication 4: Bedtime icon (6:00 position) - direct icon aligned with external ring
             Item {
                 id: bedtimeIconContainer
                 visible: root.cfgShowBedtime
@@ -554,7 +520,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Complication 7: KDE Connect Connection Status Widget (above date complication, resized and positioned left)
             Rectangle {
                 id: kdeConnectComplication
                 visible: root.cfgShowKdeConnect
@@ -576,7 +541,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Complication 5: Date Small Widget (6:00 position, below center pivot, above inner ring)
             Column {
                 id: smallDateComplication
                 visible: root.cfgShowDate
@@ -586,7 +550,6 @@ AbstractBackgroundWidget {
                 y: parent.height * 0.58
                 z: 2
 
-                // Day of the week (Top Row)
                 Rectangle {
                     width: 32
                     height: 14
@@ -606,7 +569,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Day of the month (Bottom Row)
                 Rectangle {
                     width: 32
                     height: 18
@@ -624,13 +586,11 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Analog Hands (Center overlay - Hour hand only)
             Item {
                 id: handsContainer
                 anchors.fill: parent
                 z: 4
 
-                // Minute Hand capsule (Hour hand removed)
                 Item {
                     visible: root.cfgShowMinuteHand
                     anchors.fill: parent
@@ -649,7 +609,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Center pivot ring
                 Rectangle {
                     width: parent.width * 0.05
                     height: width
@@ -663,12 +622,11 @@ AbstractBackgroundWidget {
         }
     }
 
-    // 3D Glass Dome Reflection Overlay
     Item {
         id: glassReflectionOverlay
         anchors.fill: parent
         z: 10
-        enabled: false // Transparent to mouse events
+        enabled: false
         visible: Config.options.background.widgets.wearos_clock.enableGlassReflection ?? true
 
         layer.enabled: true
@@ -687,21 +645,19 @@ AbstractBackgroundWidget {
                 FastBlur {
                     anchors.fill: parent
                     source: outerMaskBase
-                    radius: 3 // soft feather on the bezel mask boundary
+                    radius: 3
                 }
             }
         }
 
-        // Top-Right Crescent Reflection (14:00 / 70 degrees)
         Item {
             id: topReflectionContainer
             anchors.fill: parent
             layer.enabled: true
             layer.effect: FastBlur {
-                radius: 28 // increased blur/dispersion for a softer, broader premium glass glow
+                radius: 28
             }
 
-            // Crescent Mask Shape
             Shapes.Shape {
                 id: topMaskShape
                 anchors.fill: parent
@@ -760,16 +716,14 @@ AbstractBackgroundWidget {
             }
         }
 
-        // Bottom-Left Crescent Reflection (250 degrees / 8:00)
         Item {
             id: bottomReflectionContainer
             anchors.fill: parent
             layer.enabled: true
             layer.effect: FastBlur {
-                radius: 28 // increased blur/dispersion for a softer, broader premium glass glow
+                radius: 28
             }
 
-            // Crescent Mask Shape
             Shapes.Shape {
                 id: bottomMaskShape
                 anchors.fill: parent

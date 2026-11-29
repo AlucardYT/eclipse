@@ -5,12 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Week Agenda (2x2). The month and week number as a header, then the seven
- * days as rows: a condensed date block and the day's events as chips. Today's
- * row fills with the tonal container and its date block becomes an accent
- * rounded square; days already gone fade back.
- */
 AbstractBackgroundWidget {
     id: root
 
@@ -34,7 +28,6 @@ AbstractBackgroundWidget {
     readonly property int maxEvents: Math.max(1, Math.min(3, root.options?.maxEventsPerDay ?? 2))
     readonly property bool dimPastDays: root.options?.dimPastDays ?? true
 
-    // -- Geometry (design units) --
     readonly property real designSize: 492
     readonly property real padding: 18
     readonly property real headerHeight: 58
@@ -66,7 +59,6 @@ AbstractBackgroundWidget {
             radius: Appearance.rounding.large
             color: WidgetColorScheme.tintBackground(WidgetColorScheme.cardBgColor)
 
-            // -- Header --
             Item {
                 id: header
                 x: root.padding
@@ -109,7 +101,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // -- Days --
             Column {
                 x: root.padding
                 anchors.top: header.bottom
@@ -133,7 +124,6 @@ AbstractBackgroundWidget {
                         color: dayRow.today ? WidgetColorScheme.pillFillColor : "transparent"
                         opacity: root.dimPastDays && dayRow.past ? 0.5 : 1
 
-                        // Date block
                         Rectangle {
                             id: dateBlock
                             x: 4
@@ -166,7 +156,6 @@ AbstractBackgroundWidget {
                             }
                         }
 
-                        // Events
                         Row {
                             id: eventRow
                             anchors.left: dateBlock.right

@@ -13,4 +13,4 @@ class NexusConfig : public settings::ObjectNode {
     CONFIG_GLOBAL_PROPERTY(int, networkRescanInterval, 15000)
 };
 
-} // namespace eclipse::config
+}

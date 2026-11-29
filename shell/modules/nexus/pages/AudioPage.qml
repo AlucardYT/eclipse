@@ -35,7 +35,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // Output
         SliderRow {
             first: true
             icon: Icons.getVolumeIcon(Audio.volume, Audio.muted)
@@ -62,7 +61,6 @@ PageBase {
             onSelected: node => Audio.setAudioSink(node)
         }
 
-        // Input
         SliderRow {
             Layout.topMargin: Tokens.spacing.large - parent.spacing
             first: true
@@ -90,7 +88,6 @@ PageBase {
             onSelected: node => Audio.setAudioSource(node)
         }
 
-        // Per-app volumes
         NavRow {
             Layout.topMargin: Tokens.spacing.large - parent.spacing
             first: true
@@ -102,7 +99,6 @@ PageBase {
             onClicked: root.nState.openSubPage(1)
         }
 
-        // Sound effects
         StyledText {
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.large - parent.spacing
@@ -214,7 +210,6 @@ PageBase {
             onToggled: GlobalConfig.audio.sounds.screenRecord = checked
         }
 
-        // Notification Silencing
         StyledText {
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.large - parent.spacing

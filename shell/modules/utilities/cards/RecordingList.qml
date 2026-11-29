@@ -93,7 +93,7 @@ ColumnLayout {
                     if (!matches)
                         return time;
                     const date = new Date(...matches.slice(1));
-                    date.setMonth(date.getMonth() - 1); // Woe (months start from 0)
+                    date.setMonth(date.getMonth() - 1);
                     return Tr.tr("Recording at %1").arg(date.toLocaleString(Tr.locale, Locale.ShortFormat));
                 }
                 color: Colours.palette.m3onSurfaceVariant

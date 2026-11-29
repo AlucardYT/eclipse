@@ -13,7 +13,6 @@ Singleton {
     readonly property alias running: props.running
     readonly property alias paused: props.paused
     readonly property alias elapsed: props.elapsed
-    // Última gravação terminada (o card de utilitários mostra pasta/apagar/fechar até ser dispensada)
     readonly property alias finishedPath: props.finishedPath
     property int refCount: 0
     property bool needsStart
@@ -22,8 +21,6 @@ Singleton {
     property bool needsStop
     property bool needsPause
 
-    // audio: fonte do som com -s ("" = só o som do PC; "default_input" = microfone;
-    // "default_output|default_input" = os dois), via tweaks da CLI (ECLIPSE_RECORD_AUDIO)
     function start(extraArgs = [], audio = ""): void {
         needsStart = true;
         startArgs = extraArgs;
@@ -50,7 +47,7 @@ Singleton {
 
         property bool running: false
         property bool paused: false
-        property real elapsed: 0 // Might get too large for int
+        property real elapsed: 0
         property string finishedPath: ""
 
         reloadableId: "recorder"
@@ -60,16 +57,10 @@ Singleton {
         id: checkProc
 
         running: true
-        // Só o gravador do `eclipse record` (que sempre grava em
-        // eclipse/record/recording.mp4); outros, como o replay do Vice, ficam de fora
         command: ["pgrep", "-f", "^gpu-screen-recorder .*eclipse/record/recording"]
         onExited: code => { // qmllint disable signal-handler-parameters
             const running = code === 0;
 
-            // All CLI invocations are detached: an attached child inherits the
-            // shell's stdin pipe (which made slurp hang invisibly forever) and
-            // `eclipse record` blocks on its toasts / region selection, which
-            // would serialize every later command behind it.
             if (running && root.needsStop) {
                 Quickshell.execDetached(["eclipse", "record"]);
                 props.running = false;
@@ -92,8 +83,6 @@ Singleton {
                 props.finishedPath = "";
                 Audio.playVideoRecord();
             } else if (running !== props.running) {
-                // The recording was started/stopped outside the shell (e.g. via
-                // keybind), or a region selection is pending/was cancelled
                 if (running)
                     props.finishedPath = "";
                 else if (props.elapsed > 0)
@@ -109,7 +98,6 @@ Singleton {
         }
     }
 
-    // `eclipse record` ainda move o arquivo pra pasta de gravações depois de parar
     Timer {
         id: findFinished
 
@@ -130,7 +118,6 @@ Singleton {
         }
     }
 
-    // Se a gravação terminada for apagada/movida por fora, o card some
     Process {
         id: existsProc
 
@@ -141,7 +128,6 @@ Singleton {
         }
     }
 
-    // Only poll while something is showing the state, i.e. the utilities drawer is open
     Timer {
         interval: 1000
         running: root.refCount > 0
@@ -155,10 +141,6 @@ Singleton {
         }
     }
 
-    // Gravação iniciada por atalho (fora da shell) ainda precisa mostrar a barra de
-    // gravação. O `eclipse record` grava sempre em record/recording.mp4 e move o
-    // arquivo ao parar, então basta ver se ele existe (um stat, sem processo) e só
-    // confirmar com o pgrep quando isso muda. Antes era um pgrep a cada 2 s, sempre.
     readonly property string recordingFile: `${Paths.state}/record/recording.mp4`
     property bool fileSeen: false
 
@@ -176,7 +158,6 @@ Singleton {
         }
     }
 
-    // Contagem do tempo gravado precisa do relógio em segundos (Time.refCount)
     readonly property bool countingTime: props.running && !props.paused
     onCountingTimeChanged: Time.refCount += countingTime ? 1 : -1
     Component.onCompleted: if (countingTime) Time.refCount++

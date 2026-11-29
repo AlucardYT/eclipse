@@ -15,7 +15,6 @@ ColumnLayout {
     id: root
 
     required property PopoutState popouts
-    // false = alto-falante (saída + volume), true = microfone (entrada + volume do mic)
     property bool input: false
 
     property bool _isSidebarOpen: popouts.sidebarOpen && popouts.isHorizontal && popouts.currentSection === "end"

@@ -6,9 +6,6 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 
-// camada Eclipse — adaptador escrito à mão (ferramentas/portar-widgets.py não sobrescreve).
-// "Que música é essa?" dos widgets de busca: songrec ouvindo o som do PC (monitor da saída
-// padrão) até reconhecer ou 30 s; o resultado vai numa notificação. Clicar de novo cancela.
 Singleton {
     id: root
 
@@ -16,7 +13,7 @@ Singleton {
 
     function toggleRunning(): void {
         if (proc.running) {
-            proc.achou = true; // cancelado: sem aviso de "não reconheci"
+            proc.achou = true;
             proc.running = false;
             return;
         }

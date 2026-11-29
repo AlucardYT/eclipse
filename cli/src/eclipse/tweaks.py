@@ -30,8 +30,8 @@ THEME = "eclipse.utils.theme"
 CAVA_STOPS = ("primaryDim", "primary", "primaryPaletteKeyColor", "secondaryPaletteKeyColor", "secondary")
 GRADIENT = ("green", "teal", "sky", "sapphire", "blue", "lavender", "mauve", "maroon")
 OTHER_NAMED = ("rosewater", "flamingo", "pink", "red", "peach", "yellow")
-LOW, HIGH = 6.0, 30.0  # chroma do wallpaper: <=LOW é cinza, >=HIGH é colorido
-TERM_KEEP = 0.3  # fração do chroma original mantida no terminal em wallpaper cinza
+LOW, HIGH = 6.0, 30.0
+TERM_KEEP = 0.3
 
 
 def _patch(gen):
@@ -68,7 +68,7 @@ def _patch(gen):
             return hexof(h)
 
         for i, base in enumerate(gen.light_gruvbox if light else gen.dark_gruvbox):
-            if i in (0, 7, 8, 15):  # bg/fg/cinzas: só segue o original
+            if i in (0, 7, 8, 15):
                 continue
             boost = (0.35 if i < 8 else 0.2) * (-1 if light else 1)
             colours[f"term{i}"] = finish(harmonize(base, key, boost, f, TERM_KEEP))
@@ -109,8 +109,6 @@ def _patch_theme(theme):
 
     theme.apply_cava = apply_cava
 
-    # Fonte dos apps Qt (Dolphin etc.): o template do qtengine usa "Sans Serif 12";
-    # aqui troca pela mesma fonte do shell, um pouco menor.
     original_qt = theme.apply_qt
 
     def apply_qt(*args, **kwargs):
@@ -175,10 +173,10 @@ def _patch_shell(sh):
     def start_shell(self, *a, **kw):
         if os.environ.get("ECLIPSE_SHELL_THP") != "1":
             try:
-                ctypes.CDLL(None, use_errno=True).prctl(41, 1, 0, 0, 0)  # PR_SET_THP_DISABLE
+                ctypes.CDLL(None, use_errno=True).prctl(41, 1, 0, 0, 0)
             except Exception:
                 pass
-            os.environ.setdefault("MALLOC_ARENA_MAX", "2")  # filhos que usam o glibc
+            os.environ.setdefault("MALLOC_ARENA_MAX", "2")
             os.environ.setdefault(
                 "MALLOC_CONF", "narenas:4,background_thread:true,dirty_decay_ms:5000,muzzy_decay_ms:5000"
             )
@@ -203,7 +201,7 @@ class _Loader(importlib.abc.Loader):
         self.inner.exec_module(module)
         try:
             self.patch(module)
-        except Exception as e:  # nunca quebrar a CLI por causa disso
+        except Exception as e:
             print(f"tweaks: {e}", file=sys.stderr)
 
 

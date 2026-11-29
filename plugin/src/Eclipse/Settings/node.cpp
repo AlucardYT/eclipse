@@ -83,7 +83,6 @@ QVariant Node::value(const QString& key) const {
         return {};
     }
 
-    // Generated getters warn on global reads, this silences them as the warning is only for QML reads
     const InternalRead guard(m_rootNode);
     return metaObject()->property(desc->metaIndex).read(this);
 }
@@ -100,7 +99,6 @@ bool Node::setValue(const QString& key, const QVariant& value) {
         return false;
     }
 
-    // Type mismatch, conversion should happen before this function is called
     if (rejectInvalidWrite(key, value))
         return false;
 
@@ -108,17 +106,15 @@ bool Node::setValue(const QString& key, const QVariant& value) {
 }
 
 void Node::resetToDefaults() {
-    // Don't reset global only nodes on overlays, the whole subtree belongs to the global layer
     if (m_globalOnly && m_fallbackNode)
         return;
 
-    m_quarantine.reset(); // Reset quarantine as well
+    m_quarantine.reset();
 
-    // No write scope, callers should create the scope
     for (const auto& desc : schema().descriptors()) {
         if (desc.isNode)
             value(desc.key).value<Node*>()->resetToDefaults();
-        else if (!desc.globalOnly() || !m_fallbackNode) // Skip resetting global options on overlays
+        else if (!desc.globalOnly() || !m_fallbackNode)
             setValue(desc.key, m_fallbackNode ? m_fallbackNode->value(desc.key) : desc.defaultValue());
     }
 }
@@ -205,33 +201,27 @@ bool Node::recordWrite(const QString& key, bool changed) {
 
     bool dirty = changed;
     switch (origin) {
-    // Init does not notify or write to file
     case WriteOrigin::Init:
         return false;
 
-    // File and qml both count as overrides
     case WriteOrigin::File:
     case WriteOrigin::Qml:
         dirty |= !m_overrides.contains(key);
         m_overrides << key;
         break;
 
-    // Layer is not an override, it is a sync with the fallback value
     case WriteOrigin::Layer:
         break;
 
-    // Both resets clear the override
     case WriteOrigin::FileReset:
     case WriteOrigin::QmlReset:
         dirty |= m_overrides.remove(key);
         break;
     }
 
-    // User writes/reset override quarantine
     if (fromUser)
         dirty |= removeQuarantined(key);
 
-    // Both qml and reset write to the file (only write if dirty)
     if (fromUser && dirty)
         m_rootNode->m_batcher->dirty();
 
@@ -269,7 +259,6 @@ void Node::onFallbackNotify(const QString& key) {
     if (m_overrides.contains(key))
         return;
 
-    // Don't mirror global options onto overlays
     const auto* desc = schema().get(key);
     if (desc && desc->globalOnly())
         return;
@@ -278,4 +267,4 @@ void Node::onFallbackNotify(const QString& key) {
     setValue(key, m_fallbackNode->value(key));
 }
 
-} // namespace eclipse::settings
+}

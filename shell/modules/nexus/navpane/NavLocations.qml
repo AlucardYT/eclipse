@@ -15,15 +15,11 @@ VerticalFadeFlickable {
 
     required property NexusState nState
 
-    // fade curto e a lista começa abaixo do seletor de monitor (antes ela passava por
-    // baixo dele e deixava um item "fantasma" aparecendo atrás do cartão)
     fadeAmount: 0.06
     clip: true
     bottomMargin: Tokens.padding.large
     contentHeight: searching ? results.implicitHeight : content.implicitHeight
 
-    // busca: páginas (nome/descrição) + todos os textos das páginas (SearchIndex.js, gerado por
-    // utils/scripts/gerar-busca-nexus.py). Todas as palavras precisam aparecer, sem ligar pra acento.
     readonly property bool searching: query.length > 0
     readonly property string query: norm(nState.searchText.trim())
     readonly property var searchResults: {
@@ -43,7 +39,6 @@ VerticalFadeFlickable {
                 break;
             if (!allowed(e.p))
                 continue;
-            // procura no texto original (pt) e no traduzido para o idioma atual
             const t = Tr.tr(e.t);
             if (matches(e.n) || (t !== e.t && matches(norm(t))))
                 out.push({ p: e.p, s: e.s, t, isPage: false });
@@ -51,7 +46,6 @@ VerticalFadeFlickable {
         return out;
     }
 
-    // páginas que agora ficam no editor do visual (busca e lista levam para lá)
     function secaoDoEditor(p: int, s: int): string {
         if (p === 0)
             return "estilo";
@@ -222,12 +216,10 @@ VerticalFadeFlickable {
                         });
                     }
                 }
-                // "primeiro" vai para o topo da lista (sem mudar os índices)
                 for (const item of arr.filter(a => PageRegistry.pages[a.originalIndex].primeiro)) {
                     arr.splice(arr.indexOf(item), 1);
                     arr.unshift(item);
                 }
-                // páginas com "after" vão para logo depois da página indicada (sem mudar os índices)
                 for (const item of arr.filter(a => PageRegistry.pages[a.originalIndex].after !== undefined)) {
                     arr.splice(arr.indexOf(item), 1);
                     const at = arr.findIndex(a => a.originalIndex === PageRegistry.pages[item.originalIndex].after);

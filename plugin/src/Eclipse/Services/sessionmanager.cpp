@@ -15,7 +15,7 @@ namespace {
 
 Q_LOGGING_CATEGORY(lcSessionManager, "eclipse.services.sessionmanager", QtInfoMsg)
 
-} // namespace
+}
 
 namespace eclipse::services {
 
@@ -29,7 +29,7 @@ const QString k_loginPath = u"/org/freedesktop/login1"_s;
 const QString k_loginIface = u"org.freedesktop.login1.Manager"_s;
 const QString k_sessionIface = u"org.freedesktop.login1.Session"_s;
 
-} // namespace
+}
 
 SessionManager::SessionManager(QObject* parent)
     : QObject(parent) {
@@ -75,13 +75,11 @@ bool SessionManager::exec(const QStringList& command) {
     };
 
     auto cmd = command.first();
-    // Alias systemctl and loginctl to raw dbus calls (only match exact command)
     if ((cmd == u"systemctl"_s || cmd == u"loginctl"_s) && command.size() == 2)
         cmd = command.at(1);
     if (cmd == u"loginctl"_s && command.size() == 3 && command.at(1) == u"terminate-user"_s && command.at(2).isEmpty())
-        cmd = u"logout"_s; // Manual alias `loginctl terminate-user ''` -> logout
+        cmd = u"logout"_s;
 
-    // Normalise command
     cmd = cmd.remove(u'-').remove(u'_').toLower();
 
     const auto methodPtr = k_cmds.value(cmd, nullptr);
@@ -105,7 +103,6 @@ void SessionManager::suspendThenHibernate() {
     if (queryHibernateAvailable()) {
         callManager(u"SuspendThenHibernate"_s);
     } else {
-        // Fall back to suspend when no hibernate
         qCInfo(lcSessionManager) << "SuspendThenHibernate unavailable, falling back to suspend";
         callManager(u"Suspend"_s);
     }
@@ -176,7 +173,7 @@ void SessionManager::call(const QString& path, const QString& iface, const QStri
 }
 
 void SessionManager::callManager(const QString& method) {
-    call(k_loginPath, k_loginIface, method, { /* interactive = */ true });
+    call(k_loginPath, k_loginIface, method, { true });
 }
 
 void SessionManager::callSession(const QString& method) {
@@ -204,4 +201,4 @@ void SessionManager::handleUnlockRequested() {
     emit unlockRequested();
 }
 
-} // namespace eclipse::services
+}

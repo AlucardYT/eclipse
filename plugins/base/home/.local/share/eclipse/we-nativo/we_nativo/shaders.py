@@ -56,7 +56,6 @@ def _json_comentario(linha):
     try:
         return json.loads(t)
     except Exception:
-        # alguns têm vírgula sobrando / aspas estranhas
         try:
             return json.loads(re.sub(r",\s*}", "}", t))
         except Exception:
@@ -67,7 +66,7 @@ class FonteShader:
     """Acha arquivos .vert/.frag/.h nas pastas de busca (projeto, efeito, assets)."""
 
     def __init__(self, ler):
-        self.ler = ler  # ler(caminho_relativo) -> bytes | None
+        self.ler = ler
 
     def texto(self, rel):
         b = self.ler(rel)
@@ -163,7 +162,6 @@ def _analisar(codigo):
     return decl, corpo
 
 
-# uniforms que o motor preenche (fora disso, valor do material/padrão)
 SISTEMA = {
     "g_Time", "g_Daytime", "g_PointerPosition", "g_PointerPositionLast", "g_TexelSize", "g_TexelSizeHalf",
     "g_Screen", "g_ParallaxPosition", "g_EyePosition", "g_Frametime",
@@ -190,7 +188,6 @@ def traduzir(vert_src, frag_src, defines):
     for n, (t, k) in blocos.items():
         if k:
             if t != "float" or k % 4:
-                # raro (luzes); vira constante zerada
                 arrays.append((n, t, k, None))
                 continue
             for i in range(k // 4):
@@ -209,11 +206,9 @@ def traduzir(vert_src, frag_src, defines):
         else:
             init_arr += f"    for (int i = 0; i < {k}; ++i) {n}[i] = {t}(0);\n"
 
-    # varyings: mesma location e mesmo nome nos dois lados (no GL o link é por nome).
-    # Arrays viram um varying por elemento; o código usa globais copiadas de/para eles.
     nomes_var = sorted(set(dv["varying"]) | set(df["varying"]))
     tipo_var = {n: (dv["varying"].get(n) or df["varying"].get(n)) for n in nomes_var}
-    slots = []  # (nome_io, tipo, expr_global)
+    slots = []
     for n in nomes_var:
         t, k = tipo_var[n]
         if k:
@@ -241,7 +236,6 @@ def traduzir(vert_src, frag_src, defines):
         attrs += f"{t} {n};\n"
         if n == "a_Position":
             if clip:
-                # o shader escreve a_Position direto em gl_Position (quad em espaço de recorte)
                 init_attr += f"    {n} = {t}(vec3(qt_MultiTexCoord0.x * 2.0 - 1.0, 1.0 - qt_MultiTexCoord0.y * 2.0, 0.0){', 1.0' if t == 'vec4' else ''});\n"
             else:
                 init_attr += f"    {n} = {t}(qt_Vertex.xyz);\n" if t == "vec3" else f"    {n} = qt_Vertex;\n"

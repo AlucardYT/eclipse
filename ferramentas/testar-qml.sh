@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Compila todos os .qml do shell numa instância separada do quickshell (qs -p),
-# sem mexer na sessão: os atalhos globais viram stub e nada é instanciado.
-#   ferramentas/testar-qml.sh            → usa o plugin instalado no sistema
-#   ferramentas/testar-qml.sh --build    → usa o plugin de build/qml (cmake --build build)
 set -euo pipefail
 
 raiz=$(cd "$(dirname "$0")/.." && pwd)
@@ -10,7 +6,6 @@ tmp=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/eclipse-qmltest.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 
 cp -r "$raiz/shell" "$tmp/shell"
-# o shell.qml de verdade também é compilado (só compilado, não criado)
 cp "$tmp/shell/shell.qml" "$tmp/shell/ShellOriginal.qml"
 cat > "$tmp/shell/components/misc/CustomShortcut.qml" <<'EOF'
 import QtQuick
@@ -64,8 +59,6 @@ if [[ ${1:-} == --build ]]; then
     export QML_IMPORT_PATH="$raiz/build/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
 fi
 
-# o Qt.quit() não encerra o qs: espera a linha TOTAL e mata (antes ficava
-# preso até o timeout de 120 s)
 log="$tmp/saida.log"
 qs -p "$tmp/shell" >"$log" 2>&1 &
 pid=$!

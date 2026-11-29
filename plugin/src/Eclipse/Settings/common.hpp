@@ -13,12 +13,12 @@ Q_DECLARE_LOGGING_CATEGORY(lcSettings)
 class Node;
 
 enum class WriteOrigin : quint8 {
-    Init,      // On init
-    File,      // From the JSON file
-    FileReset, // When option not present in file
-    Layer,     // From the fallback layer
-    Qml,       // From QML
-    QmlReset,  // On option reset
+    Init,
+    File,
+    FileReset,
+    Layer,
+    Qml,
+    QmlReset,
 };
 
 class WriteScope {
@@ -91,4 +91,4 @@ public:
     bool operator==(const Diagnostic& other) const = default;
 };
 
-} // namespace eclipse::settings
+}

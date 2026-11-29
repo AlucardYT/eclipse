@@ -20,7 +20,6 @@ class MeasuredPolygon {
                 measuredCubics.push(
                     new MeasuredCubic(this, cubics[i], startOutlineProgress, outlineProgress[i + 1])
                 )
-                // The next measured cubic will start exactly where this one ends.
                 startOutlineProgress = outlineProgress[i + 1]
             }
         }
@@ -32,33 +31,16 @@ class MeasuredPolygon {
     cutAndShift(cuttingPoint) {
         if (cuttingPoint < Utils.DistanceEpsilon) return this
 
-        // Find the index of cubic we want to cut
         const targetIndex = this.cubics.findIndex(it => cuttingPoint >= it.startOutlineProgress && cuttingPoint <= it.endOutlineProgress)
         const target = this.cubics[targetIndex]
-        // Cut the target cubic.
-        // b1, b2 are two resulting cubics after cut
         const { a: b1, b: b2 } = target.cutAtProgress(cuttingPoint)
 
-        // Construct the list of the cubics we need:
-        // * The second part of the target cubic (after the cut)
-        // * All cubics after the target, until the end + All cubics from the start, before the
-        //   target cubic
-        // * The first part of the target cubic (before the cut)
         const retCubics = [b2.cubic]
         for(let i = 1; i < this.cubics.length; i++) {
             retCubics.push(this.cubics[(i + targetIndex) % this.cubics.length].cubic)
         }
         retCubics.push(b1.cubic)
 
-        // Construct the array of outline progress.
-        // For example, if we have 3 cubics with outline progress [0 .. 0.3], [0.3 .. 0.8] &
-        // [0.8 .. 1.0], and we cut + shift at 0.6:
-        // 0.  0123456789
-        //     |--|--/-|-|
-        // The outline progresses will start at 0 (the cutting point, that shifs to 0.0),
-        // then 0.8 - 0.6 = 0.2, then 1 - 0.6 = 0.4, then 0.3 - 0.6 + 1 = 0.7,
-        // then 1 (the cutting point again),
-        // all together: (0.0, 0.2, 0.4, 0.7, 1.0)
         const retOutlineProgress = []
         for (let i = 0; i < this.cubics.length + 2; i++) {
             if (i === 0) {
@@ -71,13 +53,11 @@ class MeasuredPolygon {
             }
         }
 
-        // Shift the feature's outline progress too.
         const newFeatures = []
         for(let i = 0; i < this.features.length; i++) {
             newFeatures.push(new FeatureMapping.ProgressableFeature(Utils.positiveModulo(this.features[i].progress - cuttingPoint, 1), this.features[i].feature))
         }
 
-        // Filter out all empty cubics (i.e. start and end anchor are (almost) the same point.)
         return new MeasuredPolygon(this.measurer, newFeatures, retCubics, retOutlineProgress)
     }
 
@@ -95,7 +75,7 @@ class MeasuredPolygon {
             }
         }
 
-        const measures = [0] // Initialize with 0 like in Kotlin's scan
+        const measures = [0]
         for (const cubic of cubics) {
             const measurement = measurer.measureCubic(cubic)
             if (measurement < 0) {

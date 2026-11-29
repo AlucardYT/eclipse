@@ -29,9 +29,6 @@ PageBase {
     readonly property string configPath: Quickshell.env("HOME") + "/.config/eclipse/hypr-vars.lua"
     readonly property string defaultsPath: Quickshell.env("HOME") + "/.config/hypr/variables.lua"
 
-    // Uma linha "chave = valor, -- comentário" de um .lua. Separa o comentário fora de
-    // aspas (antes ele virava parte do valor e, ao salvar, ia parar dentro da string,
-    // quebrando o hypr-vars.lua).
     function parseVarLine(line) {
         const m = line.match(/^\s*([a-zA-Z0-9_]+)\s*=\s*(.*)$/);
         if (!m || m[1] === "return" || m[1] === "local") return null;
@@ -54,7 +51,6 @@ PageBase {
         return { key: m[1], raw: raw, comment: comment };
     }
 
-    // Valor cru do Lua → valor mostrado na UI
     function decodeRaw(raw) {
         if (raw === "true") return true;
         if (raw === "false") return false;
@@ -107,7 +103,6 @@ PageBase {
         }
 
         let newContent = needsScheme ? 'local scheme = require("scheme.current")\n\nreturn {\n' : 'return {\n';
-        // Keep bare require() lines (e.g. end4-binddesc, which wraps hl.bind before the keybinds load)
         const preamble = f.lines.filter(l => /^\s*require\(/.test(l)).join("\n");
         if (preamble) newContent = preamble + "\n\n" + newContent;
         let written = {};
@@ -270,7 +265,6 @@ PageBase {
             let mapped = from + v * (to - from);
             mapped = Math.round(mapped / step) * step;
             if (step >= 1) mapped = Math.round(mapped);
-            // Limit to fixed decimals to avoid precision issues
             mapped = Number(mapped.toFixed(step < 1 ? 2 : 0));
             root.saveVar(varKey, mapped);
         }

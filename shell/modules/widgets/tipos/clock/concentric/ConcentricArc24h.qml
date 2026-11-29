@@ -29,17 +29,15 @@ Item {
             var cy = height / 2;
             var r = width * 0.43;
 
-            var startAngle = Math.PI * 1.15; // ~207 deg
-            var endAngle = Math.PI * 1.85;   // ~333 deg
+            var startAngle = Math.PI * 1.15;
+            var endAngle = Math.PI * 1.85;
 
-            // Track
             ctx.beginPath();
             ctx.arc(cx, cy, r, startAngle, endAngle);
             ctx.lineWidth = 1.5;
             ctx.strokeStyle = ColorUtils.applyAlpha(root.subtextColor, 0.25);
             ctx.stroke();
 
-            // Active Arc
             var currentAngle = startAngle + (endAngle - startAngle) * root.progress;
             ctx.beginPath();
             ctx.arc(cx, cy, r, startAngle, currentAngle);

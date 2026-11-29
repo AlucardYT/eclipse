@@ -3,11 +3,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * To-Do Focus (1x1). One task at a time, in big type: finish it with the check
- * key, or pass to the next one. A finished task is struck through and the next
- * rises into its place. With nothing open, a sunny burst says so.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -36,7 +31,6 @@ ExpressiveCardWidget {
             arrival.restart();
     }
 
-    // ── Header: caption + position ──
     StyledText {
         x: root.padding + 2
         y: root.padding
@@ -67,7 +61,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── The task ──
     Item {
         id: stage
         visible: root.count > 0
@@ -124,7 +117,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Empty ──
     Column {
         visible: root.count === 0
         anchors.centerIn: parent
@@ -162,7 +154,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Keys ──
     Row {
         visible: root.count > 0
         x: root.padding
@@ -189,7 +180,6 @@ ExpressiveCardWidget {
             labelAxes: ({ "wght": 650, "wdth": 100, "ROND": 100 })
             colFill: WidgetColorScheme.accentColor
             colContent: WidgetColorScheme.onAccentColor
-            // A pill at rest, a rounded square while the task goes.
             restRadius: root.completing ? Appearance.rounding.normal : root.pill(height)
             onClicked: {
                 if (root.task && !root.completing)

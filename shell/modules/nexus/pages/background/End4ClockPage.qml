@@ -11,9 +11,6 @@ import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
-// Relógio da área de trabalho: estilos Eclipse, cookie e digital, posicionados pelo esquema do end-4
-// (código em modules/end4; o estilo Eclipse usa modules/background/DesktopClock.qml).
-// Edita ~/.config/illogical-impulse/config.json, que o end4 observa e recarrega sozinho.
 PageBase {
     id: root
     title: Tr.tr("Desktop clock")
@@ -30,7 +27,6 @@ PageBase {
         }
     }
 
-    // path: lista de chaves dentro de background.widgets.clock
     function setOption(path, value) {
         let data;
         try {
@@ -66,8 +62,6 @@ PageBase {
         onLoaded: root.readConfig()
     }
 
-    // Seletor de opções em chips (sem menu suspenso: os Menus do Eclipse ficavam invisíveis
-    // mas ativos por cima das linhas de baixo e engoliam os cliques)
     component OptionRow: ConnectedRect {
         id: optionRow
 
@@ -140,12 +134,10 @@ PageBase {
         }
     }
 
-    // Ícone da caixa da frase: aleatório, nenhum ou um fixo (lista curta de fofos, comidas e objetos)
     component QuoteIconRow: ConnectedRect {
         id: iconRow
 
         readonly property string current: root.opt(["quote", "icon"], "random")
-        // Mesma lista do sorteio no end4 (widgets/clock/CookieQuote.qml)
         readonly property var groups: [
             {
                 label: Tr.tr("Cute"),
@@ -164,7 +156,6 @@ PageBase {
                 icons: Object.keys(distroGlyphs).map(d => `distro:${d}`)
             }
         ]
-        // Logos da Nerd Font (mesma tabela do end4); não entram no sorteio do "Aleatório"
         readonly property var distroGlyphs: ({
                 "cachyos": "\uf385", "archlinux": "\uf303", "hyprland": "\uf359", "tux": "\uf31a",
                 "debian": "\uf306", "ubuntu": "\uf31b", "fedora": "\uf30a", "linuxmint": "\uf30e",
@@ -325,8 +316,6 @@ PageBase {
         }
     }
 
-    // Direção da sombra: 8 setas numa grade 3×3 (o meio fica vazio) que gravam o ângulo
-    // (graus, 0 = direita, 90 = para baixo)
     component DirectionRow: ConnectedRect {
         id: dirRow
 
@@ -399,8 +388,6 @@ PageBase {
         }
     }
 
-    // Modo de cor em 3 chips: Automático, Claro⇄Escuro e Personalizada (ex.: Sólida → Dividida → Degradê).
-    // Chip não selecionado seleciona a última escolha dele; chip selecionado alterna/avança.
     component ColorModeRow: ConnectedRect {
         id: modeRow
 
@@ -472,7 +459,6 @@ PageBase {
                         required property var modelData
                         required property int index
                         readonly property bool selected: modelData.selected
-                        // Os chips que alternam mostram uma setinha quando selecionados
                         readonly property bool cycles: selected && (index === 1 || (index === 2 && modeRow.customModes.length > 1))
 
                         implicitWidth: modeChipRow.implicitWidth + Tokens.padding.large * 2
@@ -522,7 +508,6 @@ PageBase {
         }
     }
 
-    // Cor do relógio: dinâmica (segue o wallpaper) ou fixa ("#rrggbb")
     component ColorSpecRow: ConnectedRect {
         id: colorRow
 
@@ -532,13 +517,11 @@ PageBase {
         readonly property string current: root.opt(path, fallback)
         readonly property list<string> dynamicValues: ["primary", "secondary", "tertiary", "primaryContainer", "onSurface"]
         readonly property list<string> dynamicLabels: [Tr.tr("Primary"), Tr.tr("Secondary"), Tr.tr("Tertiary"), Tr.tr("Container"), Tr.tr("Text")]
-        // Tom das cores dinâmicas ("papel@light"/"papel@dark"); fica guardado aqui enquanto a cor escolhida é fixa
         readonly property string currentRole: current.split("@")[0]
         property string tone: current.includes("@dark") ? "dark" : "light"
         onCurrentChanged: if (current.includes("@")) tone = current.split("@")[1]
         readonly property list<string> presets: ["#ffffff", "#1a1a1a", "#ff4d4d", "#ff6fb5", "#a970ff", "#4d7cff", "#3dd6e0", "#4ddb7a", "#ffd84d", "#ff9a3d"]
 
-        // Mesma conta do end4 (ClockWidget.resolveColor) para a bolinha mostrar a cor que vai sair
         function dynamicColour(value: string): color {
             let c;
             switch (value) {
@@ -576,7 +559,6 @@ PageBase {
                 Layout.fillWidth: true
                 spacing: Tokens.spacing.small
 
-                // Alterna entre as cores dinâmicas claras e escuras
                 StyledRect {
                     id: toneChip
 
@@ -723,7 +705,6 @@ PageBase {
         }
     }
 
-    // Grade 3×3 com as 9 posições fixas da tela
     component AnchorRow: ConnectedRect {
         id: anchorRow
 
@@ -749,7 +730,6 @@ PageBase {
                 elide: Text.ElideRight
             }
 
-            // Proporção 16:9, como o monitor
             StyledRect {
                 Layout.preferredWidth: 192
                 Layout.preferredHeight: 108
@@ -868,14 +848,11 @@ PageBase {
             }
         }
 
-        // Opções do estilo Eclipse (ficam no shell.json, em background.desktopClock)
         SectionHeader {
             text: Tr.tr("Eclipse")
             visible: root.opt(["style"], "cookie") === "eclipse"
         }
 
-        // Só monta as opções do estilo escolhido, e aos poucos (fica abaixo da dobra): montar
-        // os três de uma vez travava o clique na página por ~250 ms
         Loader {
             Layout.fillWidth: true
             asynchronous: true
@@ -986,8 +963,6 @@ PageBase {
             visible: root.opt(["style"], "cookie") === "cookie"
         }
 
-        // Só monta as opções do estilo escolhido, e aos poucos (fica abaixo da dobra): montar
-        // os três de uma vez travava o clique na página por ~250 ms
         Loader {
             Layout.fillWidth: true
             asynchronous: true
@@ -1093,8 +1068,6 @@ PageBase {
             visible: root.opt(["style"], "cookie") === "digital"
         }
 
-        // Só monta as opções do estilo escolhido, e aos poucos (fica abaixo da dobra): montar
-        // os três de uma vez travava o clique na página por ~250 ms
         Loader {
             Layout.fillWidth: true
             asynchronous: true
@@ -1324,7 +1297,6 @@ PageBase {
             text: Tr.tr("Rounded background (like the cookie)")
         }
 
-        // O ícone só aparece na caixa (sempre no cookie e no Eclipse; no digital com o fundo ligado)
         QuoteIconRow {
             visible: root.opt(["style"], "cookie") !== "digital" || root.opt(["quote", "background"], false)
         }

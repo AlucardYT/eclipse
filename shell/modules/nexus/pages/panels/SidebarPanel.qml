@@ -58,7 +58,6 @@ PageBase {
             }
         }
 
-        // Visual estilo ii (extras.json)
         SectionHeader {
             text: Tr.tr("Dashboard")
         }
@@ -96,7 +95,6 @@ PageBase {
             onToggled: ShellExtras.sidebarCalendar = checked
         }
 
-        // News
         SectionHeader {
             text: Tr.tr("News")
         }
@@ -116,7 +114,6 @@ PageBase {
             }
         }
 
-        // AI Assistant
         SectionHeader {
             text: Tr.tr("AI Assistant")
         }
@@ -230,7 +227,6 @@ PageBase {
             }
         }
 
-        // Claude (Anthropic) — configurações em ~/.config/eclipse/claude.json
         SectionHeader {
             text: Tr.tr("Claude (Anthropic)")
         }

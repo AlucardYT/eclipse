@@ -9,7 +9,7 @@ Item {
     id: root
 
     property int minute: DateTime.clock.minutes
-    property string minuteStyle: "pill_horizontal" // "pill_horizontal" | "pill_round" | "text_only" | "capsule_extended" | "hide"
+    property string minuteStyle: "pill_horizontal"
     property bool boldFont: false
 
     property color textColor: WidgetColorScheme.textColorOnBg

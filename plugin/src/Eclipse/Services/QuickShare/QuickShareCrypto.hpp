@@ -56,4 +56,4 @@ private:
     QByteArray m_authString;
 };
 
-} // namespace eclipse::services
+}

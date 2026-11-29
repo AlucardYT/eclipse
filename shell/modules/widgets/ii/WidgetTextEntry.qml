@@ -2,14 +2,6 @@ import QtQuick
 import Quickshell
 import qs.modules.widgets.ii
 
-/*
- * Lets a desktop widget's text field take the keyboard. The desktop's surface
- * normally takes none, so a click on the field cannot focus it by itself:
- * `begin()` raises GlobalStates.widgetTypingOwner for this screen, the surface
- * grabs the keyboard (BackgroundWidgetsWindow), and the field gets the keys.
- * The hold ends when the field loses focus after having had it (a click on a
- * window, Escape, `end()`), or when focus never arrives.
- */
 Item {
     id: root
 
@@ -20,8 +12,6 @@ Item {
     readonly property string screenName: (QsWindow.window as QsWindow)?.screen?.name ?? ""
     readonly property string owner: root.screenName + "|" + root._uid
     readonly property bool holding: root._uid !== "" && GlobalStates.widgetTypingOwner === root.owner
-    // The field has had the keyboard since begin(): losing it now means the
-    // user went elsewhere, while before that it is only the surface catching up.
     property bool _hadFocus: false
 
     function begin() {

@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Para quem mantém o Eclipse: traz os arquivos dos plugins da home, atualiza a branch dos
-# dots, commita o que mudou e manda pro GitHub (se o repo tiver remoto).
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
 python3 -B ferramentas/puxar-da-home.py

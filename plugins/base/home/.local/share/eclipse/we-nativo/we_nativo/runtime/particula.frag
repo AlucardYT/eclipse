@@ -32,10 +32,10 @@ layout(std140, binding = 0) uniform buf {
 layout(binding = 1) uniform sampler2D source;
 
 void main() {
-    vec4 tx = texture(source, vTex);          // já pré-multiplicada
+    vec4 tx = texture(source, vTex);
     float a = clamp(vCor.a, 0.0, 1.0) * qt_Opacity;
     vec4 c = vec4(tx.rgb * vCor.rgb, tx.a) * a;
     if (aditivo > 0.5)
-        c.a = 0.0;                            // soma no blend pré-multiplicado do Qt
+        c.a = 0.0;
     fragColor = c;
 }

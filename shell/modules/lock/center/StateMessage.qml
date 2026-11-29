@@ -14,7 +14,6 @@ Item {
     required property Pam pam
 
     readonly property string msg: {
-        // Errors
         if (pam.fprint.state === Pam.Error)
             return Tr.tr("FP ERROR: %1").arg(pam.fprint.message);
         if (pam.howdy.state === Pam.Error)
@@ -22,27 +21,21 @@ Item {
         if (pam.state === Pam.Error)
             return Tr.tr("PW ERROR: %1").arg(pam.passwd.message);
 
-        // Fprint/howdy fail
         if (pam.state !== Pam.MaxTries) {
             if (pam.fprint.state === Pam.Failed)
-                // TRANSLATORS: %1 = attempts used so far, %2 = maximum attempts allowed
                 return Tr.tr("Fingerprint not recognized (%1/%2). Try again or use your password.").arg(pam.fprint.tries).arg(GlobalConfig.lock.maxFprintTries);
             if (pam.howdy.state === Pam.Failed)
-                // TRANSLATORS: %1 = attempts used so far, %2 = maximum attempts allowed
                 return Tr.tr("Face not recognized (%1/%2). Try again or use your password.").arg(pam.howdy.tries).arg(GlobalConfig.lock.maxHowdyTries);
         } else {
             if (pam.fprint.state === Pam.Failed)
-                // TRANSLATORS: %1 = attempts used so far, %2 = maximum attempts allowed
                 return Tr.tr("Fingerprint not recognized (%1/%2). Try again.").arg(pam.fprint.tries).arg(GlobalConfig.lock.maxFprintTries);
             if (pam.howdy.state === Pam.Failed)
-                // TRANSLATORS: %1 = attempts used so far, %2 = maximum attempts allowed
                 return Tr.tr("Face not recognized (%1/%2). Try again.").arg(pam.howdy.tries).arg(GlobalConfig.lock.maxHowdyTries);
         }
 
-        if (pam.lockMessage) // Password max tries message
+        if (pam.lockMessage)
             return pam.lockMessage;
 
-        // Password fail
         if (pam.state === Pam.Failed) {
             if (pam.fprint.available && pam.fprint.state !== Pam.MaxTries)
                 return Tr.tr("Wrong password. Try again or use your fingerprint.");
@@ -51,7 +44,6 @@ Item {
             return Tr.tr("Wrong password. Try again.");
         }
 
-        // Maxed out
         if (pam.state === Pam.MaxTries) {
             if (pam.fprint.available && pam.fprint.state !== Pam.MaxTries)
                 return Tr.tr("Too many password attempts. Use your fingerprint.");
@@ -72,15 +64,11 @@ Item {
     readonly property string stateMsg: {
         if (Hypr.kbLayout !== Hypr.defaultKbLayout) {
             if (Hypr.capsLock && Hypr.numLock)
-                // TRANSLATORS: %1 = the active keyboard layout name, e.g. "English (US)"
                 return Tr.tr("Caps lock and Num lock are ON.\nKeyboard layout: %1").arg(Hypr.kbLayoutFull);
             if (Hypr.capsLock)
-                // TRANSLATORS: %1 = the active keyboard layout name, e.g. "English (US)"
                 return Tr.tr("Caps lock is ON. Keyboard layout: %1").arg(Hypr.kbLayoutFull);
             if (Hypr.numLock)
-                // TRANSLATORS: %1 = the active keyboard layout name, e.g. "English (US)"
                 return Tr.tr("Num lock is ON. Keyboard layout: %1").arg(Hypr.kbLayoutFull);
-            // TRANSLATORS: %1 = the active keyboard layout name, e.g. "English (US)"
             return Tr.tr("Keyboard layout: %1").arg(Hypr.kbLayoutFull);
         }
 

@@ -8,13 +8,6 @@ import qs.services
 import "WeatherMood.js" as Mood
 import qs.modules.widgets.ii
 
-/*
- * Weather Daylight (2x1): where the sun is. On the right, the day as an arc
- * from sunrise to sunset; the part already lived is filled in the accent and
- * the sun's shape sits at this minute's point on it. After dusk the arc is
- * the night's, travelled by the moon. On the left, the temperature in the
- * widest, lightest cut of the font against the sky in narrow heavy capitals.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -27,7 +20,6 @@ ExpressiveCardWidget {
     readonly property date now: DateTime.clock.date
     readonly property real dayProgress: Mood.dayProgress(root.now, root.current?.sunrise, root.current?.sunset)
     readonly property bool night: root.dayProgress < 0 || root.dayProgress > 1
-    // By day, sunrise → sunset; by night, sunset → sunrise over the same arc.
     readonly property real progress: {
         if (!root.night)
             return root.dayProgress;
@@ -43,7 +35,6 @@ ExpressiveCardWidget {
     }
     readonly property string fam: Mood.family(root.current?.wCode ?? 113)
 
-    // ── Left: the reading ──
     StyledText {
         id: cityText
         x: root.padding
@@ -100,7 +91,6 @@ ExpressiveCardWidget {
         font.variableAxes: ({ "wght": 450, "wdth": 100, "slnt": -10, "ROND": 100 })
     }
 
-    // ── Right: the arc ──
     Item {
         id: sky
         x: 236
@@ -151,7 +141,6 @@ ExpressiveCardWidget {
             }
         }
 
-        // The ground the arc stands on, with both ends of the day.
         Rectangle {
             id: ground
             x: 0
@@ -203,8 +192,6 @@ ExpressiveCardWidget {
             }
         }
 
-        // The sun (or the moon) at this minute's point; a ring of card
-        // colour lifts it off the arc.
         Item {
             id: body
             readonly property real size: 50

@@ -16,7 +16,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Capa do player num retângulo arredondado (ou círculo com raio = metade), com ícone sem capa.
 Item {
     id: root
 

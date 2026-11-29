@@ -60,4 +60,4 @@ private:
     SocketPtr makeRequest(const QString& request, const std::function<void(bool, QByteArray)>& callback);
 };
 
-} // namespace eclipse::services::hypr
+}

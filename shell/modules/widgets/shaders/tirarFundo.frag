@@ -1,6 +1,4 @@
 #version 440
-// tira o fundo (cartão) de um widget: a cor do cartão é conhecida; se ela for translúcida, separa
-// exatamente o que foi desenhado por cima (desfaz a mistura); se for opaca, recorta por distância
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {

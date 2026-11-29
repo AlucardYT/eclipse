@@ -6,13 +6,6 @@ import QtQuick.Shapes
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Screen Time (1x1): today's screen time as a pie of the apps that took it.
- * The ring is cut into the four biggest apps' shares, each in its own colour
- * with its icon riding the segment, the rest in one quiet arc. In the middle
- * the total: hours tall and heavy, minutes light beside them. A click opens
- * the Usage app.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -28,7 +21,6 @@ ExpressiveCardWidget {
     readonly property real total: root.apps.reduce((sum, app) => sum + app.seconds, 0)
     readonly property var colors: [WidgetColorScheme.accentColor, WidgetColorScheme.pillFillColor,
         WidgetColorScheme.highlightCircleColor, WidgetColorScheme.innerShapeColor]
-    // [{ key, start, sweep, color }] in degrees from 12 o'clock; the fifth is "the rest".
     readonly property var segments: {
         if (root.total <= 0)
             return [];
@@ -53,7 +45,6 @@ ExpressiveCardWidget {
 
     onCardTapped: GlobalStates.openUsageApp("")
 
-    // Nothing yet today: the empty ring.
     Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
@@ -103,7 +94,6 @@ ExpressiveCardWidget {
                 }
             }
 
-            // The app rides its own segment when the segment is wide enough to hold it.
             WellbeingAppIcon {
                 visible: segment.modelData.key.length > 0 && segment.modelData.sweep >= 24
                 appKey: segment.modelData.key

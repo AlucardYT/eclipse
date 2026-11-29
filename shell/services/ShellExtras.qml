@@ -4,22 +4,14 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Opções extras do shell que não cabem no schema compilado do GlobalConfig.
-// Ficam em ~/.config/eclipse/extras.json (mesmo esquema do DockSettings).
 Singleton {
     id: root
 
-    // Primeiro bloqueio depois de ligar o PC usa a tela de boot (os outros, a clássica)
     property alias firstBootLock: adapter.firstBootLock
-    // Intro animada (anéis + saudação) antes dessa tela
     property alias introEnabled: adapter.introEnabled
-    // Sons do primeiro boot (intro e ao desbloquear)
     property alias introSound: adapter.introSound
-    // Sons novos também nos bloqueios normais
     property alias modernSounds: adapter.modernSounds
-    // Apps abertos ao iniciar a sessão: [{ name, id?, command?, enabled }]
     property alias autostart: adapter.autostart
-    // Painel: aba do Elo e o que aparece nela
     property alias dashElo: adapter.dashElo
     property alias eloBattery: adapter.eloBattery
     property alias eloNotifs: adapter.eloNotifs
@@ -28,12 +20,9 @@ Singleton {
     property alias eloMirrorButton: adapter.eloMirrorButton
     property alias eloOpenButton: adapter.eloOpenButton
     property alias eloWallpaper: adapter.eloWallpaper
-    // Cheatsheet (Super+/): aba de comandos, categorias de atalhos escondidas e
-    // encolher pra caber tudo na tela sem rolar
     property alias cheatsheetCommands: adapter.cheatsheetCommands
     property alias cheatsheetHidden: adapter.cheatsheetHidden
     property alias cheatsheetFit: adapter.cheatsheetFit
-    // Aba Mídia do painel: efeitos opcionais (desligados = mais leve)
     property alias mediaBgShapes: adapter.mediaBgShapes
     property alias mediaVisualiser: adapter.mediaVisualiser
     property alias mediaVisualiserBars: adapter.mediaVisualiserBars
@@ -42,17 +31,10 @@ Singleton {
     property alias mediaLyricGlow: adapter.mediaLyricGlow
     property alias mediaShowLyrics: adapter.mediaShowLyrics
     property alias mediaFullTitle: adapter.mediaFullTitle
-    // Wallpaper no ritmo (services/WallBeat.qml): modo pulsar | balancar | ambos;
-    // wallBeatApps vazio = som de todos os apps
     property alias wallBeat: adapter.wallBeat
     property alias wallBeatMode: adapter.wallBeatMode
     property alias wallBeatIntensity: adapter.wallBeatIntensity
     property alias wallBeatOnlyPlaying: adapter.wallBeatOnlyPlaying
-    // Paralaxe (Nexus › Elementos do plano de fundo › Paralaxe): zoom fixo e o wallpaper
-    // desliza com o workspace (services/Parallax.qml). parallaxDirection = horizontal |
-    // vertical (próximo workspace = vista para a direita / para baixo; parallaxInvert troca).
-    // parallaxWorkspaces 0 = Parallax.maxWorkspaces (20); trava no fim, não dá a volta. parallaxWidgets = relógio,
-    // clima e letras andam junto (parallaxWidgetsFactor × o deslocamento do wallpaper)
     property alias parallax: adapter.parallax
     property alias parallaxZoom: adapter.parallaxZoom
     property alias parallaxDirection: adapter.parallaxDirection
@@ -62,37 +44,24 @@ Singleton {
     property alias parallaxWorkspaces: adapter.parallaxWorkspaces
     property alias parallaxSidebar: adapter.parallaxSidebar
     property alias parallaxDuration: adapter.parallaxDuration
-    // Plugins (Nexus › Plugins)
     property alias pluginTailscale: adapter.pluginTailscale
     property alias wallBeatApps: adapter.wallBeatApps
-    // Launcher: abas Recentes / A–Z / categorias (Nexus › Painéis › Launcher)
     property alias launcherTabs: adapter.launcherTabs
     property alias launcherTabNames: adapter.launcherTabNames
     property alias launcherTabOrder: adapter.launcherTabOrder
     property alias launcherTabsHidden: adapter.launcherTabsHidden
-    // Tema de sons (Nexus › Áudio › Tema de sons): pasta em ~/.local/share/sounds ou
-    // /usr/share/sounds; vazio = sons padrão do Eclipse. soundGen = parâmetros do gerador
     property alias soundTheme: adapter.soundTheme
     property alias soundGen: adapter.soundGen
-    // Som das notificações (os outros sons têm toggle no GlobalConfig.audio.sounds)
     property alias notifSound: adapter.notifSound
-    // Barra lateral (estilo ii): banner = "wallpaper" | "custom" (imagem/gif/vídeo em
-    // sidebarBannerPath; gif/vídeo viram um mp4 pequeno em ~/.cache/eclipse/banner);
-    // sidebarQuick = sliders + blocos + atalhos; sidebarCalendar = calendário embaixo
     property alias sidebarBanner: adapter.sidebarBanner
     property alias sidebarBannerPath: adapter.sidebarBannerPath
     property alias sidebarQuick: adapter.sidebarQuick
     property alias sidebarCalendar: adapter.sidebarCalendar
-    // controles recolhidos (só o cabeçalho) e a página aberta (0 = blocos, 1 = atalhos)
     property alias sidebarControlesRecolhido: adapter.sidebarControlesRecolhido
     property alias sidebarControlesPagina: adapter.sidebarControlesPagina
     property alias sidebarBannerBlur: adapter.sidebarBannerBlur
-    // mês aberto no cartão do calendário da gaveta de baixo (a agenda aparece sempre)
     property alias utilitiesMes: adapter.utilitiesMes
     property alias utilitiesPagina: adapter.utilitiesPagina
-    // Clima: previsão por hora começa recolhida
-    // Não salvo: segura o wallpaper escondido no começo da sessão até o Lock decidir
-    // se é o primeiro boot, pra ele não aparecer antes da intro
     property bool bootHold: true
 
     Timer {

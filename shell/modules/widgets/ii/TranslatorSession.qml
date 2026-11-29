@@ -5,14 +5,6 @@ import Quickshell.Io
 import qs.services
 import qs.modules.widgets.ii
 
-/**
- * One translator surface's translation: debounced, cached, and never out of order.
- *
- * Feed it `text`; it translates with the shared language pair and exposes the helper's
- * whole answer (`result`: translation, transliterations, detected language, spelling
- * correction, alternatives, dictionary, synonyms, definitions, examples). The previous
- * result stays until the new one lands, so panes never flash back to empty while typing.
- */
 Item {
     id: root
     visible: false
@@ -26,7 +18,6 @@ Item {
     readonly property string requestKey: [TranslatorService.engine, TranslatorService.hostLanguage, root.sourceCode, root.targetCode, root.trimmed].join("\u0001")
 
     property var result: null
-    /// "" when fine; otherwise the helper's error ("missing-trans", "timeout", …).
     property string error: ""
     property bool pending: false
 
@@ -34,7 +25,6 @@ Item {
     readonly property string translation: root.hasInput ? (root.result?.translation ?? "") : ""
     readonly property string transliteration: root.hasInput ? (root.result?.transliteration ?? "") : ""
     readonly property string sourceTransliteration: root.hasInput ? (root.result?.sourceTransliteration ?? "") : ""
-    /// The language Google detected, as a code; only meaningful with "Detect language".
     readonly property string detected: root.hasInput ? (root.result?.detected ?? "") : ""
     readonly property string correction: root.hasInput ? (root.result?.correction ?? "") : ""
     readonly property var alternatives: root.hasInput ? (root.result?.alternatives ?? []) : []
@@ -44,7 +34,6 @@ Item {
     readonly property var examples: root.hasInput ? (root.result?.examples ?? []) : []
     readonly property bool hasDictionary: root.synonyms.length > 0 || root.definitions.length > 0 || root.examples.length > 0
 
-    /// The language the text is in: the chosen one, or the detected one.
     readonly property string effectiveSource: root.sourceCode === "auto" ? root.detected : root.sourceCode
 
     onRequestKeyChanged: root.schedule()
@@ -75,7 +64,6 @@ Item {
         if (!root.hasInput)
             return;
         if (proc.running) {
-            // One request at a time; the newest text goes next (see onExited).
             root.pending = true;
             return;
         }
@@ -95,7 +83,6 @@ Item {
         id: proc
         property string key: ""
         property string output: ""
-        // The output stream and the exit arrive in either order; settle on the later.
         property bool streamDone: false
         property bool exitDone: false
 

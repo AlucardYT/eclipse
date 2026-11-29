@@ -24,7 +24,6 @@ StyledRect {
     border.width: 1
     border.color: Colours.palette.m3outlineVariant
 
-    // Sliding indicator
     StyledRect {
         id: indicator
         y: Tokens.padding.extraSmall
@@ -34,7 +33,6 @@ StyledRect {
         border.width: 1
         border.color: Colours.palette.m3primary
 
-        // Calculate x position based on active tab item
         x: {
             let offset = Tokens.padding.extraSmall;
             for (let i = 0; i < OverviewState.activeTab && i < row.children.length; i++) {

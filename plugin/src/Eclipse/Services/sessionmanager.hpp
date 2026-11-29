@@ -49,4 +49,4 @@ private:
     QString m_sessionPath;
 };
 
-} // namespace eclipse::services
+}

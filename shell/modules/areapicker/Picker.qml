@@ -19,7 +19,6 @@ MouseArea {
     required property LazyLoader loader
     required property ShellScreen screen
 
-    // region: arrastar livre | window: clica numa janela | circle: recorte redondo | full: tela inteira
     readonly property bool regionOnly: loader.searchMode || loader.textMode
     readonly property string mode: regionOnly ? "region" : loader.mode
     readonly property bool snapWindows: mode === "window"
@@ -55,11 +54,10 @@ MouseArea {
             return [];
 
         return Hypr.toplevelsForWs(wsId).sort((a, b) => {
-            // Pinned first, then fullscreen, then floating, then any other
             const ac = a?.lastIpcObject;
             const bc = b?.lastIpcObject;
             if (!ac || !bc)
-                return !ac - !bc; // Missing IPC last
+                return !ac - !bc;
             return (bc.pinned - ac.pinned) || ((bc.fullscreen !== 0) - (ac.fullscreen !== 0)) || (bc.floating - ac.floating);
         });
     }
@@ -92,7 +90,6 @@ MouseArea {
         }
     }
 
-    // Seleção inicial de cada modo
     function applyMode(): void {
         onClient = false;
         if (mode === "full") {
@@ -111,7 +108,6 @@ MouseArea {
             }
             checkClientRects(mouseX, mouseY);
         } else {
-            // região/círculo: nada selecionado até arrastar
             sx = ex = mouseX || screen.width / 2;
             sy = ey = mouseY || screen.height / 2;
         }
@@ -122,7 +118,6 @@ MouseArea {
             return;
         loader.mode = m;
         applyMode();
-        // tela inteira não precisa de mais nada: já captura
         if (m === "full")
             capture();
     }
@@ -133,7 +128,6 @@ MouseArea {
         if (root.loader.freeze) {
             save();
         } else {
-            // esconde tudo (sombra, borda, barra) e captura a tela ao vivo
             overlay.visible = border.visible = chrome.visible = false;
             screencopy.visible = false;
             screencopy.active = true;
@@ -146,21 +140,17 @@ MouseArea {
         const circle = mode === "circle" && !isSearch;
         const tmpfile = isSearch
             ? Qt.resolvedUrl("/tmp/eclipse-search.png")
-            // Em $XDG_RUNTIME_DIR (só o usuário lê) e apagado depois que o CLI copia
             : Qt.resolvedUrl(`${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/eclipse-picker-${Quickshell.processId}-${Date.now()}.png`);
-        // valores finais (rsx/sw podem estar no meio da animação)
         const w = Math.floor(Math.abs(sx - ex));
         const h = Math.floor(Math.abs(sy - ey));
         CUtils.saveItem(screencopy, tmpfile, Qt.rect(Math.ceil(Math.min(sx, ex)), Math.ceil(Math.min(sy, ey)), w, h), path => {
             if (isSearch) {
                 Quickshell.execDetached(["touch", "/tmp/eclipse-search.done"]);
             } else if (isText) {
-                // OCR da área e copia o texto (o script apaga a imagem)
                 Quickshell.execDetached([`${Quickshell.env("HOME")}/.local/bin/copiar-texto-tela`, "--file", path]);
             } else {
                 const action = root.editMode ? "--edit" : "--save";
                 if (circle) {
-                    // recorte redondo: fundo transparente fora do círculo
                     const r = Math.min(w, h) / 2;
                     Quickshell.execDetached(["sh", "-c", 'magick "$1" \\( +clone -alpha off -fill black -colorize 100 -fill white -draw "circle $2,$3 $2,$4" \\) -alpha off -compose CopyOpacity -composite "$1"; eclipse screenshot "$5" --file "$1"; rm -f "$1"', "sh", path, String(w / 2), String(h / 2), String(h / 2 - r), action]);
                 } else {
@@ -185,7 +175,6 @@ MouseArea {
     Component.onCompleted: {
         Hypr.extras.refreshOptions();
 
-        // Break binding if frozen
         if (loader.freeze)
             clients = clients;
 
@@ -202,7 +191,6 @@ MouseArea {
     onReleased: {
         if (closeAnim.running)
             return;
-        // clique sem arrastar em região/círculo: não há o que capturar
         if (!hasSelection)
             return;
         capture();
@@ -214,7 +202,7 @@ MouseArea {
 
         if (pressed && mode !== "full") {
             if (mode === "window" && Math.abs(x - ssx) < 4 && Math.abs(y - ssy) < 4)
-                return; // só um clique: mantém a janela escolhida
+                return;
             onClient = false;
             sx = ssx;
             sy = ssy;
@@ -318,7 +306,6 @@ MouseArea {
         }
     }
 
-    // Escurece bem a tela fora da seleção, pra ficar óbvio que está no modo captura
     Rectangle {
         id: overlay
 
@@ -370,13 +357,11 @@ MouseArea {
         }
     }
 
-    // Barra de modos, dica e tamanho (some antes da captura)
     Item {
         id: chrome
 
         anchors.fill: parent
 
-        // tamanho da seleção
         StyledRect {
             readonly property real gap: Tokens.spacing.small
 

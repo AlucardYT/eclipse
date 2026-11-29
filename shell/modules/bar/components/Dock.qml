@@ -42,7 +42,6 @@ Item {
             newArr.push(mData);
         }
         
-        // Only update if arrays are different length or different order
         const currentFavs = GlobalConfig.launcher.favouriteApps || [];
         let changed = currentFavs.length !== newFavs.length;
         if (!changed) {
@@ -81,7 +80,6 @@ Item {
 
         property real preferredY: bar.isHorizontal ? (root.height / 2 - height / 2) : (bar.height / 2 - height / 2 - (root.parent ? root.parent.y : 0))
 
-        // Clamp only if root is larger than container, otherwise just center it
         x: monitorCenter ? (root.width > width ? Math.max(0, Math.min(preferredX, root.width - width)) : root.width / 2 - width / 2) : root.width / 2 - width / 2
         y: monitorCenter ? (root.height > height ? Math.max(0, Math.min(preferredY, root.height - height)) : root.height / 2 - height / 2) : root.height / 2 - height / 2
 
@@ -240,7 +238,6 @@ Item {
                                 if (modelData?.toplevels.length > 0) {
                                     Hypr.dispatch(Hypr.usingLua ? `hl.dsp.focus({ window = "address:0x${modelData?.toplevels[0].address}" })` : `focuswindow address:0x${modelData?.toplevels[0].address}`);
                                 } else if (modelData?.entry) {
-                                    // Mark as launching
                                     let newLaunching = Object.assign({}, root.launchingApps);
                                     newLaunching[modelData?.appClass || modelData?.id] = true;
                                     root.launchingApps = newLaunching;
@@ -405,14 +402,12 @@ Item {
     }
 
     function handleHover(relPos: real, isHorizontal: bool): void {
-        // Don't close dock context menu
         if (bar.popouts.hasCurrent && bar.popouts.currentName === "dockcontext") return;
 
         const itemSize = Tokens.sizes.bar.innerWidth * 0.8;
         const itemWidthWithSpacing = itemSize + spacing;
         const adjustedPos = isHorizontal ? relPos - container.x - padding : relPos - container.y - padding;
         
-        // Only close if cursor is completely outside dock bounds
         if (adjustedPos < 0 || adjustedPos >= modelDataArray.length * itemWidthWithSpacing) {
             bar.popouts.hasCurrent = false;
             return;

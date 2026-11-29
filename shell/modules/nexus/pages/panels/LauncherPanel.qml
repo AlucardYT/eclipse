@@ -17,7 +17,6 @@ PageBase {
     title: Tr.tr("Launcher")
     isSubPage: true
 
-    // Move a aba "id" uma posição (dir = -1 sobe, 1 desce) e salva a ordem inteira
     function moveTab(id: string, dir: int): void {
         const ids = Apps.orderedTabDefs.map(d => d.id);
         const i = ids.indexOf(id);
@@ -44,7 +43,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // General
         SectionHeader {
             first: true
             text: Tr.tr("General")
@@ -98,7 +96,6 @@ PageBase {
             }
         }
 
-        // Display
         SectionHeader {
             text: Tr.tr("Display")
         }
@@ -148,7 +145,6 @@ PageBase {
             }
         }
 
-        // Abas da lista de apps
         SectionHeader {
             text: Tr.tr("Category tabs")
         }
@@ -231,7 +227,6 @@ PageBase {
             }
         }
 
-        // Behaviour
         SectionHeader {
             text: Tr.tr("Behaviour")
         }
@@ -262,7 +257,6 @@ PageBase {
             }
         }
 
-        // Fuzzy search
         SectionHeader {
             text: Tr.tr("Fuzzy search")
         }

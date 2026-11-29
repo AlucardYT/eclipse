@@ -13,7 +13,6 @@ import qs.i18n
 import qs.modules.dashboard.dash as Dash
 import qs.modules.dashboard.performance as Perf
 
-// Clima do dashboard (ícone, temperatura e descrição).
 Cartao {
     id: root
 

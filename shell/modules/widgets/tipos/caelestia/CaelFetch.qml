@@ -12,8 +12,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Mini fastfetch: logo e as linhas de sistema só com ícone (distro, kernel, Hyprland,
-// ligado há).
 Cartao {
     id: root
 
@@ -30,7 +28,6 @@ Cartao {
         { icone: "schedule", rotulo: "uptime", valor: SysInfo.uptimeCompact || SysInfo.uptimeShort }
     ]
 
-    // versão do Hyprland: lida ao abrir e a cada 10 min
     Process {
         id: procHypr
 
@@ -60,7 +57,6 @@ Cartao {
         anchors.centerIn: parent
         spacing: Tokens.spacing.large
 
-        // ---------- logo ----------
         ColumnLayout {
             Layout.alignment: Qt.AlignVCenter
             spacing: Tokens.spacing.medium
@@ -79,7 +75,6 @@ Cartao {
             }
         }
 
-        // ---------- linhas ----------
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 3

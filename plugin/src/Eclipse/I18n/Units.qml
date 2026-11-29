@@ -5,7 +5,6 @@ import Eclipse.Config
 import Eclipse.I18n
 
 QtObject {
-    // Whether to show a 12-hour clock, guessing from the locale when Auto
     readonly property bool twelveHourClock: {
         const format = GlobalConfig.services.clockFormat;
         if (format === ClockFormat.Auto)
@@ -13,7 +12,6 @@ QtObject {
         return format === ClockFormat.TwelveHour;
     }
 
-    // Resolves TemperatureUnit.Auto to a concrete unit based on the locale
     function resolveTempUnit(unit: int): int {
         if (Number(unit) !== TemperatureUnit.Auto)
             return unit;
@@ -21,7 +19,6 @@ QtObject {
         return system === Locale.ImperialUSSystem || system === Locale.ImperialUKSystem ? TemperatureUnit.Fahrenheit : TemperatureUnit.Celsius;
     }
 
-    // Converts a temperature in Celsius to the given TemperatureUnit
     function toTemperature(celsius: real, unitIn: int): real {
         const unit = resolveTempUnit(unitIn);
         if (Number(unit) === TemperatureUnit.Fahrenheit)
@@ -31,7 +28,6 @@ QtObject {
         return celsius;
     }
 
-    // Formats an already converted temperature with the given TemperatureUnit's suffix
     function formatTemp(value: var, unitIn: int, compact = false): string {
         const unit = resolveTempUnit(unitIn);
         if (compact)
@@ -44,13 +40,11 @@ QtObject {
         return Tr.trCtx("%1°C", "temperature").arg(value);
     }
 
-    // Converts and formats a sensor temperature given in Celsius
     function formatSensorTemp(celsius: real): string {
         const unit = GlobalConfig.services.sensorUnits;
         return formatTemp(Math.round(toTemperature(celsius, unit)), unit);
     }
 
-    // Formats an already scaled value with the given data unit suffix
     function withDataUnit(value: var, unit: string): string {
         const formats = {
             "B": Tr.tr("%1 B"),
@@ -95,18 +89,15 @@ QtObject {
         };
     }
 
-    // Scales and formats a raw byte count
     function formatBytes(bytes: real, rate = false): string {
         const s = _scaleBytes(bytes, bytes);
         return withDataUnit(s.value.toFixed(s.value < 10 && s.unit !== "B" ? 1 : 0), s.unit + (rate ? "/s" : ""));
     }
 
-    // Formats a used/total pair given in KiB, both scaled to the total's magnitude
     function formatKibUsage(usedKib: real, totalKib: real): string {
         const refBytes = totalKib * 1024;
         const used = _scaleBytes(usedKib * 1024, refBytes);
         const total = _scaleBytes(refBytes, refBytes);
-        // TRANSLATORS: %1 = used amount, %2 = total amount with unit
         return Tr.trCtx("%1 / %2", "used / total amount").arg(+used.value.toFixed(1)).arg(withDataUnit(+total.value.toFixed(1), total.unit));
     }
 }

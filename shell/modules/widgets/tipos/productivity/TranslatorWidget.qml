@@ -6,14 +6,6 @@ import Quickshell
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Translator (1x2), the Policies sidebar's translator on the desktop. On top,
- * the language pair as two tiles hinged by the swap shape (it turns half a
- * turn per swap); a tap on a tile steps through the quick languages set in
- * Settings. Below, the text to translate - typed after a click, or pasted -
- * and the translation as the hero pane, in the accent, with copy and listen.
- * Same engine, cache and language pair as the sidebar.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -25,7 +17,6 @@ ExpressiveCardWidget {
     readonly property real barHeight: 58
     readonly property real swapSize: 40
     readonly property real sourceHeight: 150
-    // The text being translated, for callers that fill it (and the preview).
     property alias sourceText: field.text
 
     readonly property var quickLanguages: {
@@ -56,7 +47,6 @@ ExpressiveCardWidget {
     }
 
     function cycleTarget() {
-        // Never onto the source itself.
         let next = root.nextIn(root.quickLanguages, TranslatorService.targetLanguage);
         if (TranslatorService.sameLanguage(next, TranslatorService.sourceLanguage) && root.quickLanguages.length > 1)
             next = root.nextIn(root.quickLanguages, next);
@@ -71,7 +61,6 @@ ExpressiveCardWidget {
             field.text = translation;
     }
 
-    // ── Language pair ──
     Item {
         id: bar
         x: root.padding
@@ -101,7 +90,6 @@ ExpressiveCardWidget {
             onTapped: root.cycleTarget()
         }
 
-        // The hinge: turns half a turn per swap, counted, so it never unwinds.
         Item {
             anchors.centerIn: parent
             width: root.swapSize
@@ -145,7 +133,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Source ──
     Rectangle {
         id: sourcePane
         x: root.padding
@@ -204,7 +191,6 @@ ExpressiveCardWidget {
             }
         }
 
-        // Arms the keyboard on the first click; then clicks go to the text.
         MouseArea {
             anchors.fill: sourceFlick
             enabled: root.actionsEnabled && !entry.holding
@@ -256,7 +242,6 @@ ExpressiveCardWidget {
         field: field
     }
 
-    // ── Translation ──
     Rectangle {
         id: resultPane
         x: root.padding
@@ -360,7 +345,6 @@ ExpressiveCardWidget {
         property string innerSide: "right"
         signal tapped
 
-        // Outer corners large, the corners facing the hinge small: one shape.
         readonly property real outer: Appearance.rounding.normal
         readonly property real inner: Appearance.rounding.verysmall
         topLeftRadius: tile.innerSide === "left" ? tile.inner : tile.outer
@@ -391,7 +375,6 @@ ExpressiveCardWidget {
                 width: parent.width
                 text: tile.language
                 elide: Text.ElideRight
-                // Long endonyms narrow before they elide.
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 12
                 color: WidgetColorScheme.textColorOnBg

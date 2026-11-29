@@ -8,22 +8,15 @@ from eclipse.utils.paths import atomic_dump, dots_state_path
 
 @dataclass
 class DotsState:
-    # The AUR helper selected selected at install time
     aur_helper: str = "paru"
 
-    # The git rev of currently applied dots version
     applied_rev: str | None = None
 
-    # The currently enabled components
     enabled_components: list[str] = field(default_factory=list)
 
-    # Previously installed packages/local packages
-    # `packages` maps each desired (manifest) name -> its real installed name (resolving provides, e.g. awk -> gawk)
     packages: dict[str, str] = field(default_factory=dict)
     local_packages: dict[str, list[str]] = field(default_factory=dict)
 
-    # Files placed by the last deploy. Only files, not directories
-    # Maps dest -> src
     deployed_files: dict[str, str] = field(default_factory=dict)
 
     @staticmethod
@@ -36,7 +29,6 @@ class DotsState:
             warn("failed to parse current dots state.")
             return DotsState()
 
-        # Migrate the old list format (name only) to the name -> real-name mapping
         packages = data.get("packages", {})
         if isinstance(packages, list):
             packages = {pkg: pkg for pkg in packages}

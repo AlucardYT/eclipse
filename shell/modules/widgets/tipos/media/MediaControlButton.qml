@@ -1,12 +1,6 @@
 import QtQuick
 import qs.modules.widgets.ii
 
-/*
- * A transport button for the Poster, Deck and Halo widgets. Hover and press are
- * the fill tinted with its own content colour (8 % / 16 %), the M3E card action
- * recipe. `restRadius` is the corner the caller morphs to show state: a pill
- * while paused, a rounded square while playing.
- */
 RippleButton {
     id: root
 
@@ -41,7 +35,6 @@ RippleButton {
             StyledText {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.label !== ""
-                // Long translations shrink to the key instead of spilling out of it.
                 width: Math.min(implicitWidth, root.width - (root.symbol !== "" ? root.symbolSize + 8 : 0) - 28)
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 11

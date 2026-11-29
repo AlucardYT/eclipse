@@ -40,7 +40,6 @@ Item {
         columnSpacing: Tokens.spacing.medium / 2
         rowSpacing: Tokens.spacing.medium / 2
 
-        // Bluetooth icon
         MaterialIcon {
             animate: true
             text: {
@@ -55,7 +54,6 @@ Item {
             fill: 1
         }
 
-        // Connected bluetooth devices
         Repeater {
             model: ScriptModel {
                 values: Bluetooth.devices.values.filter(d => d.state !== BluetoothDeviceState.Disconnected) // qmllint disable unresolved-type

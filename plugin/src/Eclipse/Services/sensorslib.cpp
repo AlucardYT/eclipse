@@ -16,7 +16,7 @@ namespace {
 
 Q_LOGGING_CATEGORY(lcSensorsLib, "eclipse.services.sensorslib", QtInfoMsg)
 
-} // namespace
+}
 
 namespace eclipse::services::sensorslib {
 
@@ -67,7 +67,6 @@ bool labelStartsWith(const QByteArray& label, const char* prefix) {
     return std::cmp_greater_equal(label.size(), n) && std::memcmp(label.constData(), prefix, n) == 0;
 }
 
-// Walks every labelled temperature feature, optionally restricted to one bus type
 template <typename F> void forEachTempFeature(short busType, F&& fn) {
     int chipNr = 0;
     while (const auto* chip = sensors_get_detected_chips(nullptr, &chipNr)) {
@@ -94,8 +93,6 @@ enum class GpuTempKind : std::uint8_t {
     Fallback,
 };
 
-// Indexed tempN labels and the vendor die labels are the reading we want,
-// junction/mem only stand in when no primary sensor exists
 GpuTempKind classifyGpuTempLabel(const QByteArray& label) {
     if (label.isEmpty())
         return GpuTempKind::None;
@@ -129,7 +126,7 @@ std::optional<double> TempAccum::average() const {
     return sum / count;
 }
 
-} // namespace
+}
 
 void ensureInit() {
     std::call_once(g_initFlag, doInit);
@@ -140,8 +137,8 @@ std::optional<double> cpuPackageTemp() {
     if (!g_initOk.load(std::memory_order_acquire))
         return std::nullopt;
 
-    std::optional<double> primary;  // Package id N / Tdie
-    std::optional<double> fallback; // Tctl
+    std::optional<double> primary;
+    std::optional<double> fallback;
 
     forEachTempFeature(
         SENSORS_BUS_TYPE_ANY, [&](const sensors_chip_name* chip, const sensors_feature* feat, const QByteArray& label) {
@@ -186,4 +183,4 @@ std::optional<double> gpuPciAverageTemp() {
     return fallback.average();
 }
 
-} // namespace eclipse::services::sensorslib
+}

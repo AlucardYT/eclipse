@@ -33,7 +33,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // Visible icons
         RowLayout {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.small
@@ -103,7 +102,7 @@ PageBase {
             }
 
             onAccepted: {
-                if (!selectedItem) // Should never happen but just in case
+                if (!selectedItem)
                     return;
 
                 root.targetConfig.bar.statusIcons.insert({
@@ -114,7 +113,6 @@ PageBase {
             }
         }
 
-        // Behaviour
         SectionHeader {
             text: Tr.tr("Behaviour")
         }

@@ -64,7 +64,7 @@ def print_packages() -> tuple[str, str] | None:
         return None
 
     _header("Packages:")
-    installer = ArchInstaller("")  # Dummy helper cause we only use query
+    installer = ArchInstaller("")
     installed = [(pkg, installer.query(pkg)) for pkg in PKGS]
     missing = [(pkg, "not installed") for pkg, result in installed if result is None]
     present = [result for _, result in installed if result is not None]

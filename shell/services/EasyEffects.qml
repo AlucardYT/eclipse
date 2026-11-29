@@ -4,9 +4,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// EasyEffects 8 pela linha de comando: liga/desliga (bypass), presets de saída
-// e um equalizador rápido de 3 bandas que vive no preset próprio "Eclipse".
-// Só consulta o app quando alguém pede (refresh), nada roda em segundo plano.
 Singleton {
     id: root
 
@@ -18,7 +15,6 @@ Singleton {
     property string activePreset: ""
     property list<string> presets: []
 
-    // ganhos em dB (graves 100 Hz shelf, médios 1 kHz bell, agudos 8 kHz shelf)
     property real bass: 0
     property real mid: 0
     property real treble: 0
@@ -94,7 +90,6 @@ Singleton {
         }, null, 2);
     }
 
-    // espera parar de mexer: recarregar o preset a cada passo do slider estala o som
     Timer {
         id: writeTimer
 

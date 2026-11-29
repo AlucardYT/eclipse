@@ -31,19 +31,15 @@ def _find_legacy_repo(path: Path) -> Path | None:
     except (subprocess.CalledProcessError, FileNotFoundError):
         return
 
-    # Check remote
     if remote.strip() != "https://github.com/caelestia-dots/caelestia.git":
         return
 
-    # Ignore anything outside home
     if Path.home() not in path.parents:
         return
 
-    # Walk up parents (capped at home) to find the repo root
     while path != Path.home() and not (path / ".git").is_dir():
         path = path.parent
 
-    # Only return path if didn't hit home (we really don't want to nuke home)
     if path != Path.home():
         return path
 

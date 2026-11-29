@@ -41,10 +41,6 @@ AbstractBackgroundWidget {
 
     property MprisPlayer player: MprisController.activePlayer
 
-    // Desktop-widget CPU contract (see AndroidMediaWidget): the wave only runs
-    // while nothing covers the widget, or while the media UI is open in front of
-    // the user. The active workspace is read with the lock/edit-mode detours the
-    // other media surfaces already need.
     readonly property bool hasActiveWindows: {
         const monName = Hyprland.focusedMonitor?.name ?? "";
         var activeWsId = 0;
@@ -215,16 +211,15 @@ AbstractBackgroundWidget {
                         height: parent.height - 20
                         clip: true
 
-                        // Timer-based rotation for reliable reset control
                         property real _rotationAngle: 0
                         rotation: _rotationAngle
 
                         Timer {
                             id: rotationTimer
                             running: !!(root.player?.isPlaying && root.rotateAlbumArt && root.live)
-                            interval: 16  // ~60fps
+                            interval: 16
                             repeat: true
-                            onTriggered: albumArtItem._rotationAngle = (albumArtItem._rotationAngle + 0.6) % 360  // 360° in 10s
+                            onTriggered: albumArtItem._rotationAngle = (albumArtItem._rotationAngle + 0.6) % 360
                         }
 
                         Image {
@@ -257,7 +252,6 @@ AbstractBackgroundWidget {
                             color: WidgetColorScheme.subtextColorOnBg
                         }
 
-                        // Inset ring border on top of image
                         Rectangle {
                             anchors.fill: parent
                             color: "transparent"
@@ -278,7 +272,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Controls panel
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -354,12 +347,8 @@ AbstractBackgroundWidget {
                                     trackColor: root.colProgressTrack
                                     handleColor: root.colProgressHighlight
                                     value: MprisController.trackProgressOf(root.player)
-                                    // Nothing to seek to while the player publishes no length.
                                     enabled: MprisController.hasTrackLength(root.player)
                                     onMoved: MprisController.seekFraction(root.player, value)
-                                    // QQuickSlider writes `value` itself while the user drags, which destroys
-                                    // the binding below it. Without this the bar froze where the drag left it
-                                    // and never followed the track again.
                                     onPressedChanged: if (!pressed)
                                         value = Qt.binding(() => MprisController.trackProgressOf(root.player))
                                 }
@@ -383,7 +372,6 @@ AbstractBackgroundWidget {
                             }
                         }
 
-                        // Buttons row
                         RowLayout {
                             Layout.fillWidth: true
                             Layout.preferredHeight: root.btnRowHeight

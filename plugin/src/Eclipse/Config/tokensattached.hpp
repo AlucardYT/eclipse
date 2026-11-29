@@ -68,4 +68,4 @@ private:
     AnimTokens* m_anim = nullptr;
 };
 
-} // namespace eclipse::config
+}

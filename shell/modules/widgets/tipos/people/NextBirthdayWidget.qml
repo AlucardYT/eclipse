@@ -5,12 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Next Birthday (1x1): whose birthday comes next, from the phone's contacts.
- * Their photo (or initials) beside the days to go in tall condensed digits;
- * their name in the title face and the age they turn under it. On the day the
- * count gives way to "Today" and three small shapes burst around the photo.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -52,7 +46,6 @@ ExpressiveCardWidget {
             }
         }
 
-        // The day itself: three shapes thrown around the photo.
         Repeater {
             model: [
                 { shape: "Sunny", size: 30, x: 70, y: -8 },
@@ -77,7 +70,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── How long ──
     Column {
         anchors.left: photo.right
         anchors.leftMargin: 14
@@ -103,7 +95,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Who ──
     StyledText {
         id: nameText
         x: root.padding

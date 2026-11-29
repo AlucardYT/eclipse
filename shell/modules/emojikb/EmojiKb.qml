@@ -10,10 +10,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Estado do teclado de emojis (Super+. abre e fecha). O painel em si é uma gaveta
-// das drawers (Wrapper/Content), que sai da borda de baixo como o launcher.
-// A janela das drawers não pega o teclado enquanto ele está aberto, então o emoji
-// clicado é digitado com wtype direto no app focado; só a busca pega o foco.
 Singleton {
     id: root
 
@@ -22,10 +18,8 @@ Singleton {
     property bool searchFocus
     property string query
 
-    // [{c, g, n, t, s?}] gerado por utils/scripts/gerar-emojis.py
     property var all: []
     property var recents: []
-    // emoji base -> variante de tom de pele escolhida por último
     property var tones: ({})
 
     readonly property var groups: [
@@ -64,7 +58,6 @@ Singleton {
             return;
         }
         screenName = Hypr.focusedMonitor?.name ?? "";
-        // Os dois saem do mesmo lugar (meio da borda de baixo)
         ShellState.forActive().launcher = false;
         query = "";
         searchFocus = false;
@@ -79,7 +72,6 @@ Singleton {
         searchFocus = false;
         recents = [ch, ...recents.filter(c => c !== ch)].slice(0, 36);
         saveState();
-        // Espera o foco voltar pro app antes de digitar
         Quickshell.execDetached(["sh", "-c", "sleep 0.06; wl-copy -- \"$1\"; wtype -- \"$1\"", "sh", ch]);
     }
 
@@ -116,7 +108,6 @@ Singleton {
         }
     }
 
-    // Atalho global do Hyprland: mais rápido que `qs ipc call`, que abre um processo novo
     // qmllint disable unresolved-type
     CustomShortcut {
         // qmllint enable unresolved-type

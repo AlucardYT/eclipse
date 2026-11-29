@@ -1,7 +1,4 @@
 #!/bin/sh
-# Traz a versão nova do Eclipse (pacote midnight-shell-git, em /etc/xdg) para a
-# cópia personalizada em ~/.config/quickshell/eclipse e mescla com suas mudanças.
-# Rode depois de atualizar o pacote. Em caso de conflito, o git avisa quais arquivos.
 set -e
 SRC=/etc/xdg/quickshell/eclipse
 DST="$HOME/.config/quickshell/eclipse"

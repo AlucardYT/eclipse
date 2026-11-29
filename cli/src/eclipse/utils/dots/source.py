@@ -18,13 +18,9 @@ class DotsSource:
 
     def __init__(self) -> None:
         cfg = get_config().get("dots", {})
-        # Os dots ficam na pasta dots/ do repo do Eclipse e são publicados na branch
-        # "eclipse-dots" (git subtree split, ferramentas/publicar-dots.sh). Usa o clone local
-        # do repo quando existe, senão o GitHub.
         local = Path.home() / "Projetos/eclipse"
         self.url = cfg.get("url") or (str(local) if (local / ".git").exists() else ECLIPSE_URL)
         self.branch = cfg.get("branch", "eclipse-dots")
-        # Cache git blobs by (ref, relpath); objects are immutable for a given rev
         self._blob_cache: dict[tuple[str, str], bytes] = {}
 
     @property
@@ -90,8 +86,6 @@ class DotsSource:
         """Remove all untracked files in the git repo."""
         self._git("clean", "-fdx")
 
-    # --- Accessors ---
-
     def manifest_at(self, ref: str) -> Manifest:
         return Manifest.parse(self.text_at(ref, "manifest.toml"))
 
@@ -115,10 +109,7 @@ class DotsSource:
         out = self._git("ls-tree", "-r", "--name-only", ref, "--", relpath)
         return [line for line in out.splitlines() if line]
 
-    # --- Helpers ---
-
     def _git(self, *args: str) -> str:
-        # core.quotePath=false so non-ASCII paths come back verbatim, not octal-escaped
         return self._run("git", "-C", str(dots_dir), "-c", "core.quotePath=false", *args)
 
     def _git_bytes(self, *args: str) -> bytes:

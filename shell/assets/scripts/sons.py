@@ -96,7 +96,6 @@ def passa_baixa(x, corte):
     X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR)
     return np.fft.irfft(X / np.sqrt(1 + (f / corte) ** 4), len(x))
 
-# ---------- timbres ----------
 def feltro(f, dur=1.4, forca=1.0):
     """piano abafado / kalimba macia"""
     t = np.arange(int(SR * dur)) / SR
@@ -126,7 +125,6 @@ def brisa(f, dur=2.0, forca=1.0):
 
 TIMBRES = {"feltro": feltro, "gota": gota, "brisa": brisa}
 
-# ---------- montagem ----------
 def colar(partes):
     fim = max(i + len(s) / SR for i, s in partes)
     out = np.zeros(int(SR * fim) + 1)
@@ -164,7 +162,6 @@ def gerar(estilo):
     T = TIMBRES[estilo]
     out = BASE / f"calmo-{estilo}" / "stereo"; out.mkdir(parents=True, exist_ok=True)
     for f in out.glob("*.oga"): f.unlink()
-    # pentatônica de Ré maior (transposta por TRANSPOR), região média (nada agudo)
     D5, E5, Fs5, A5, B5, D6, A4, Fs4 = (nota(n) for n in (74, 76, 78, 81, 83, 86, 69, 66))
     gap = (0.14 if estilo != "brisa" else 0.2) * P["ritmo"]
 
@@ -210,7 +207,7 @@ def main():
     elif cmd == "resolver": resolver(a[1])
     elif cmd == "aplicar": aplicar(a[1] if len(a) > 1 else "")
     elif cmd == "gerar":
-        import numpy  # noqa: só pra falhar cedo com mensagem clara
+        import numpy  # noqa: F401
         estilo = a[1] if len(a) > 1 and not a[1].startswith("--") else "gota"
         i = 1
         while i < len(a):

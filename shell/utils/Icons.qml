@@ -79,7 +79,6 @@ Singleton {
             Office: "content_paste"
         })
 
-    // qmlformat off
     readonly property list<string> networkIcons: [
         "signal_wifi_0_bar",
         "network_wifi_1_bar",
@@ -109,11 +108,7 @@ Singleton {
         [["profile"], "person"],
         [["file"], "folder_copy"]
     ]
-    // qmlformat on
 
-    /**
-     * Checks if a name matches an icon rule. See the IconRule type in the config module.
-     */
     function matchIconRule(name: string, iconRule: var): bool {
         if (!iconRule.icon)
             return false;
@@ -161,10 +156,6 @@ Singleton {
         return fallback;
     }
 
-    /**
-     * Accepts a list of tables containing matching rules (strings) and their corresponding results.
-     * If any of the strings are found in the text, returns the result associated with them. Otherwise returns the fallback.
-     */
     function matchIcon(text: string, rules: var, fallback: string): string {
         for (const [needles, result] of rules)
             if (needles.some(n => text.includes(n)))

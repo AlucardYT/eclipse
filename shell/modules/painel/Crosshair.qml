@@ -4,8 +4,6 @@ import Quickshell.Wayland
 import qs.components.containers
 import qs.services
 
-// Mira no meio da tela: camada pequena sem âncoras (o layer-shell centraliza), sem foco e com
-// máscara vazia, então nunca pega clique. Só existe com a mira ligada.
 StyledWindow {
     id: win
 

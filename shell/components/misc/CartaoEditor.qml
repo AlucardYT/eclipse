@@ -5,20 +5,12 @@ import qs.components
 import qs.components.effects
 import qs.services
 
-// Embrulha o que uma janela desenha na tela inteira (wallpaper, widgets, relógio, barra e
-// dock) e, com o editor aberto nessa tela, encolhe tudo para o cartão do editor (services/
-// Editor.qml), com cantos arredondados. Fechado, é um Item comum do tamanho da tela.
 Item {
     id: root
 
     required property string tela
-    // a janela do wallpaper desenha o fundo da visão do editor: o wallpaper desfocado e
-    // escurecido em volta do cartão, e a sombra do cartão
     property bool pintarFundo: false
-    // imagem para o fundo desfocado (o wallpaper, ou a miniatura se for vídeo/cena)
     property string imagemFundo: ""
-    // no editor com a camada Bloqueio o cartão mostra a prévia da tela de bloqueio (desenhada pela
-    // janela dos widgets): o resto (wallpaper, barra, dock…) some do cartão
     property bool ocultarNoBloqueio: true
     readonly property bool oculto: ocultarNoBloqueio && Editor.noBloqueio && Editor.monitor === tela
     default property alias conteudo: dentro.data
@@ -28,8 +20,6 @@ Item {
     readonly property bool encolhido: g.p > 0
 
     anchors.fill: parent
-
-    // ---- fundo da visão do editor ----
 
     Loader {
         anchors.fill: parent
@@ -69,7 +59,6 @@ Item {
                 color: Qt.alpha(Colours.palette.m3scrim, 0.3)
             }
 
-            // sombra do cartão
             Elevation {
                 x: corte.x
                 y: corte.y
@@ -81,8 +70,6 @@ Item {
         }
     }
 
-    // ---- o cartão ----
-
     Item {
         id: corte
 
@@ -90,7 +77,6 @@ Item {
         y: root.g.y
         width: root.width * root.g.s
         height: root.height * root.g.s
-        // cantos arredondados de verdade só enquanto encolhido (fora do editor, nada de camada)
         layer.enabled: root.encolhido
         layer.effect: Mask {
             maskSource: mascara

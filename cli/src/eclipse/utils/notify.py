@@ -1,8 +1,6 @@
 import subprocess
 
 
-# notify-send com --action só volta quando a notificação fecha, e o histórico do Eclipse
-# guarda as notificações por dias: sem limite o processo da CLI ficava vivo esperando.
 ACTION_TIMEOUT = 30 * 60
 
 

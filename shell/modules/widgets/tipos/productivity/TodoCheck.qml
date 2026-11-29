@@ -2,10 +2,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * A task's check. The shape is the state: a circle on the track while open,
- * a cookie on hover, a sunny burst in the accent with the check once done.
- */
 Item {
     id: root
 

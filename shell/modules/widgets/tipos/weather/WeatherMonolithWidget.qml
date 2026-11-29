@@ -7,14 +7,6 @@ import qs.services
 import "WeatherMood.js" as Mood
 import qs.modules.widgets.ii
 
-/*
- * Weather Monolith (1x1): the temperature is the card. Its digits stand on
- * the card's foot at the narrowest, heaviest cut of the font, half-rounded,
- * with the degree hung light in the accent. Above them, room: the
- * city in wide spaced capitals, the sky in a slanted light line, and the
- * condition's shape alone in the corner. Today's high and low ride the right
- * edge in a condensed cut.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -77,7 +69,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── The number ──
     StyledText {
         id: digits
         x: root.padding - 4
@@ -90,13 +81,11 @@ ExpressiveCardWidget {
         color: WidgetColorScheme.textColorOnBg
         font.family: Appearance.font.family.main
         font.pixelSize: 158
-        // ROND 0 breaks the heavy, narrow "9" (its tail renders torn).
         font.variableAxes: ({ "wght": 880, "wdth": 25, "ROND": 50 })
     }
 
     StyledText {
         x: digits.x + digits.contentWidth + 2
-        // The degree's top on the digits' cap line (cap height ~0.72 em).
         anchors.baseline: digits.baseline
         anchors.baselineOffset: -Math.round((digits.fontInfo.pixelSize - font.pixelSize) * 0.72)
         text: "°"
@@ -106,7 +95,6 @@ ExpressiveCardWidget {
         font.variableAxes: ({ "wght": 260, "wdth": 100, "ROND": 100 })
     }
 
-    // ── High over low ──
     Column {
         anchors.right: parent.right
         anchors.rightMargin: root.padding

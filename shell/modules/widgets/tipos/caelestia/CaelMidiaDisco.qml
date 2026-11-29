@@ -16,7 +16,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Mídia de disco: a capa num CD que gira enquanto toca (ex-"CD Media" do ii).
 Cartao {
     id: root
 
@@ -52,7 +51,6 @@ Cartao {
                 }
             }
 
-            // furo do CD
             StyledRect {
                 anchors.centerIn: parent
                 width: 26

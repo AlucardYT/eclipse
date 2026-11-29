@@ -123,7 +123,6 @@ Region {
         width: panel.width * (1 - root.panels.popoutsWrapper.offsetScale)
     }
 
-    // Abas clicáveis da borda direita (sidebar e utilities) precisam receber clique
     HandleRegion {
         handle: root.win.interactionWrapper?.sidebarHandle ?? null
     }
@@ -145,8 +144,6 @@ Region {
     }
 
     component R: Region {
-        // QtObject regions can never inherit a screen — set it explicitly to
-        // avoid a warning per binding evaluation during fullscreen transitions
         Config.screen: win.screen.name
 
         required property Item panel

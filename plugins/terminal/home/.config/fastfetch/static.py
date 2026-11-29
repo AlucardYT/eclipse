@@ -16,10 +16,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import planet  # noqa: E402
 
 HERE = planet.HERE
-IW = planet.INFO_MAX  # mesma largura interna do painel animado
+IW = planet.INFO_MAX
 RST = "\x1b[0m"
-# coluna da borda direita: logo + espaço + caixa (IW + 2 bordas). Campos de
-# largura variável pulam direto para ela, então a borda sempre fecha alinhada.
 RIGHT = planet.W + planet.GAP + IW + 2
 BOLD = "\x1b[1m"
 
@@ -62,7 +60,6 @@ def main():
         fill = IW - 1 - len(lab)
         return custom(f"{B}{left}─{A}{BOLD}{lab}{RST}{B}{'─' * fill}{right}")
 
-    # prefixo " ICON  key    ✦ " = 13 colunas; o valor ocupa o resto menos 1
     room = IW - 13 - 1
 
     def row(mtype, icon, key, fmt, **extra):
@@ -78,12 +75,10 @@ def main():
         return f"{{{var}<-{room}}}"
 
     def usage(used, total, pct, bar):
-        # " 6.57 GiB / 15.40 GiB      ▰▰▰▱▱▱▱▱ 43%", barra junto da borda
         left = f"{{{used}>9}} / {{{total}<-10}}"
         pad = room - 22 - 8 - 1 - 3
         return f"{left}{' ' * pad}{{{bar}}}{M} {{{pct}}}"
 
-    # mesmo truque do animado: aba à direita, "system" alinhado com os demais
     tab = f" {A}✦ {T}{BOLD}eclipse{RST} {M}shell{RST} "
     tw = len(" ✦ eclipse shell ")
     lab = " ✦ system "

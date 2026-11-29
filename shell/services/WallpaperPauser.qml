@@ -15,8 +15,6 @@ import qs.utils
 Singleton {
     id: root
 
-    // QML Settings is broken here (quickshell app identifiers unset → status 1);
-    // FileView + JsonAdapter persists reliably.
     FileView {
         id: pauserStore
 
@@ -31,9 +29,6 @@ Singleton {
             property bool manualPause: false
             property bool pauseOnBattery: false
             property bool pauseOnWindowOverlap: true
-            // A CLI lê este campo antes de abrir o qs (QT_FFMPEG_DECODING_HW_DEVICE_TYPES).
-            // "auto" = escolha do Qt (aceleração por hardware quando houver). Antes ficava num
-            // hwDecoder.txt no ~/.cache, que a limpeza de cache apagava (vídeo voltava pra CPU)
             property string hwDecoder: "auto"
         }
     }
@@ -49,8 +44,6 @@ Singleton {
     property bool paused: false
     property string pauseReason: "None"
 
-    // Non-visual singleton: read the global config directly (the screen-bound
-    // attached Config has no screen here and only warns).
     readonly property bool cfgVideoPaused: GlobalConfig.background.videoWallpaperPaused
     readonly property bool cfgTransparency: GlobalConfig.utilities.toasts.transparency
 
@@ -58,9 +51,6 @@ Singleton {
         pauserStore.writeAdapter();
     }
 
-    // Setting the decoder must restart the shell: the CLI injects the env var only
-    // at process start. Called from the UI; file-load driven changes never land here,
-    // so a restart can not be triggered from loading pauser.json.
     function setHwDecoder(v: string): void {
         if (v === pauserAdapter.hwDecoder)
             return;
@@ -75,7 +65,6 @@ Singleton {
         let newPaused = false;
         let reason = "None";
 
-        // Rule #0 — Manual / Config Pause
         if (root.cfgVideoPaused || manualPause) {
             newPaused = true;
             reason = "Manual / Config Pause";
@@ -87,15 +76,12 @@ Singleton {
             const ws = monitor && monitor.activeWorkspace ? monitor.activeWorkspace : Hyprland.focusedWorkspace;
 
             if (ws) {
-                // Strictly filter global toplevels to ONLY the focused workspace
                 const toplevels = ws.toplevels.values;
 
-                // Rule #3 — 2+ visible windows
                 if (toplevels.length >= 2) {
                     newPaused = true;
                     reason = "2+ windows (" + toplevels.length + " total)";
                 } else {
-                    // Rule #2 — 70% of monitor area
                     if (monitor) {
                         const screen = Quickshell.screens.find(s => s.name === monitor.name);
                         if (screen) {
@@ -150,7 +136,6 @@ Singleton {
         onTriggered: root.recalculate()
     }
 
-    // Startup timer to ensure we catch the asynchronously loaded Hyprland and Quickshell state
     Timer {
         id: startupTimer
         interval: 1000
@@ -182,8 +167,8 @@ Singleton {
     }
 
     Component.onCompleted: {
-        CUtils.mkdirp(Paths.state + "/wallpaper"); // must exist before the pauser state persists
-        CUtils.mkdirp(Paths.cache); // outros FileViews (cities.json etc.) gravam aqui
+        CUtils.mkdirp(Paths.state + "/wallpaper");
+        CUtils.mkdirp(Paths.cache);
         recalculate();
     }
 }

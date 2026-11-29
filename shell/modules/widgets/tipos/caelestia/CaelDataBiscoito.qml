@@ -16,7 +16,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Data no biscoito: o dia do mês numa forma do Material 3 (ex-"Date Stack" do ii).
 Item {
     id: root
 

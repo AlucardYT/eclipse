@@ -49,23 +49,20 @@ class IconRule : public settings::ObjectNode {
 };
 CONFIG_LIST_TYPE(IconRule, IconRuleList)
 
-} // namespace eclipse::config
+}
 
-// Shorthand for declaring an ID'd entry (bar entries/status icons, quick toggles, etc)
 #define LIST_ENTRY(id, enabled)                                                                                        \
     eclipse::settings::vmap({                                                                                        \
         { u"id"_s, QStringLiteral(#id) },                                                                              \
         { u"enabled"_s, enabled },                                                                                     \
     })
 
-// Shorthand for declaring an icon rule which is matched by name
 #define ICON_RULE_EXACT(name, icon)                                                                                    \
     eclipse::settings::vmap({                                                                                        \
         { u"name"_s, QStringLiteral(name) },                                                                           \
         { u"icon"_s, QStringLiteral(icon) },                                                                           \
     })
 
-// Shorthand for declaring an icon rule which is matched by regex
 #define ICON_RULE_REGEX(regex, flags, icon)                                                                            \
     eclipse::settings::vmap({                                                                                        \
         { u"regex"_s, QStringLiteral(regex) },                                                                         \

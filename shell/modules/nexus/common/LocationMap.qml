@@ -7,15 +7,12 @@ import qs.components.controls
 import qs.services
 import qs.i18n
 
-// Mapa simples de tiles (Esri Canvas, sem chave) para escolher um ponto: arrastar move, roda/botões
-// mudam o zoom, clique escolhe. Sem QtLocation: só Image de tiles 256px em Web Mercator.
 ConnectedRect {
     id: root
 
     property real centerLat: -23.55
     property real centerLon: -46.63
     property int zoom: 10
-    // ponto marcado (NaN = nenhum)
     property real pinLat: NaN
     property real pinLon: NaN
 
@@ -94,7 +91,6 @@ ConnectedRect {
                 cache: true
                 source: `${root.tileBase}_Base/${path}`
 
-                // nomes de cidades/ruas por cima
                 Image {
                     anchors.fill: parent
                     asynchronous: true
@@ -105,7 +101,6 @@ ConnectedRect {
         }
     }
 
-    // Pino no ponto escolhido
     MaterialIcon {
         visible: !isNaN(root.pinLat)
         x: root.lonToX(root.pinLon) - root.cx + root.width / 2 - width / 2

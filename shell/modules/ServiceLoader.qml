@@ -5,7 +5,6 @@ import qs.services
 
 Scope {
     Component.onCompleted: {
-        // Force certain singletons to load on shell init instead of lazily
 
         IdleInhibitor;
         GameMode;

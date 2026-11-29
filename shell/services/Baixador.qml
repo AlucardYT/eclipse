@@ -7,9 +7,6 @@ import Quickshell.Io
 import qs.utils
 import qs.i18n
 
-// Baixador de vídeo/áudio com o yt-dlp (YouTube e tudo que ele suporta), usado pelo
-// modo ">yt" do launcher. Fica aqui (e não no launcher) para o download seguir
-// depois que o launcher fecha.
 Singleton {
     id: root
 
@@ -34,15 +31,12 @@ Singleton {
         { id: "360", nome: "360p" }
     ]
 
-    // Última escolha (sobrevive a reiniciar o shell)
     property alias formato: estado.formato
     property alias qualidade: estado.qualidade
 
-    // Downloads desta sessão (mais novo primeiro)
     property list<QtObject> jobs: []
     readonly property int ativos: jobs.filter(j => j.ativo).length
 
-    // ---------- informações do link (título/capa antes de baixar) ----------
     property string infoUrl: ""
     property bool infoCarregando: false
     property string infoErro: ""
@@ -79,7 +73,6 @@ Singleton {
             return;
         const f = formatos.find(x => x.id === formato) ?? formatos[0];
         const q = f.tipo === "video" ? qualidade : "";
-        // o mesmo link no mesmo formato já baixando: os dois escreveriam no mesmo arquivo
         if (jobs.some(j => j.ativo && j.url === url && j.formato === f.id && j.qualidade === q))
             return;
         const titulo = info && infoUrl === url ? (info.title ?? "") : "";
@@ -124,13 +117,10 @@ Singleton {
 
         if (job.tipo === "audio") {
             cmd.push("-f", "ba/b", "-x", "--audio-format", job.formato === "opus" ? "opus" : job.formato, "--audio-quality", "0");
-            // capa embutida (wav não aceita)
             if (job.formato !== "wav")
                 cmd.push("--embed-thumbnail");
         } else {
-            // -S: até a resolução escolhida, preferindo streams que já vêm no formato pedido
             const ordem = [job.qualidade && job.qualidade !== "best" ? `res:${job.qualidade}` : "res"];
-            // MP4 em H.264 quando a resolução é a mesma (toca em qualquer lugar; AV1 não)
             if (job.formato === "mp4")
                 ordem.push("vcodec:h264", "ext:mp4:m4a");
             else if (job.formato === "webm")
@@ -198,7 +188,6 @@ Singleton {
             property bool playlist
             property string titulo
             property string capa
-            // baixando | convertendo | pronto | erro | cancelado
             property string status: "baixando"
             property real progresso: 0
             property string velocidade: ""

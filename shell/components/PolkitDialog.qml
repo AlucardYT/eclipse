@@ -95,7 +95,6 @@ StyledWindow {
                 Anim { target: dialogContainer; property: "opacity"; to: 1; duration: Tokens.anim.durations.small }
                 Anim { target: dialogContainer; property: "scale"; to: 1; type: Anim.Emphasized; duration: 400 }
             }
-            // Delegate size expansion to Behaviors so they constantly evaluate layout recalculations
             PropertyAction { target: dialogContainer; property: "isExpanded"; value: true }
             ParallelAnimation {
                 Anim { target: lockIcon; property: "scale"; to: 0; type: Anim.Emphasized; duration: 400 }
@@ -118,7 +117,6 @@ StyledWindow {
         id: closeAnim
 
         ParallelAnimation {
-            // Trigger collapse logic via the Behavior state
             PropertyAction { target: dialogContainer; property: "isExpanded"; value: false }
             Anim { target: dialogBg; property: "radius"; to: dialogContainer.initialRadius }
             Anim { target: dialogContent; property: "scale"; to: 0 }
@@ -166,7 +164,6 @@ StyledWindow {
         implicitHeight: isExpanded ? targetHeight : iconSize
         scale: 0
 
-        // This prevents the snapshotting issue by persistently interpolating dynamically updating bindings
         Behavior on implicitWidth { Anim { type: Anim.Emphasized; duration: 500 } }
         Behavior on implicitHeight { Anim { type: Anim.Emphasized; duration: 500 } }
 
@@ -213,7 +210,6 @@ StyledWindow {
                 horizontalAlignment: Text.AlignHCenter
             }
 
-            // Message and Command
             Column {
                 Layout.fillWidth: true
                 spacing: Tokens.spacing.medium

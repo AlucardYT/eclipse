@@ -7,7 +7,6 @@ import qs.i18n
 import qs.modules.lock as L
 import "../caelestia"
 
-// Clima com a previsão por hora, do bloqueio.
 Cartao {
     id: root
 

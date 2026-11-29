@@ -57,4 +57,4 @@ private:
     bool m_physicsUpdated = false;
 };
 
-} // namespace eclipse::blobs
+}

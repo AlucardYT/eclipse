@@ -2,7 +2,6 @@ from pathlib import Path
 
 from eclipse.utils.dots.packages import PackageInstaller
 
-# O plugin do shell e a CLI vêm juntos no pacote eclipse-git (pkg/PKGBUILD do repo)
 CLI_PKG_NAMES = ("eclipse-git",)
 SHELL_PKG_NAMES = ("eclipse-git",)
 

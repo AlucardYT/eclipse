@@ -76,7 +76,6 @@ class FontSizeTokens : public settings::ObjectNode {
     CONFIG_PROPERTY(int, larger, 15)
     CONFIG_PROPERTY(int, large, 18)
     CONFIG_PROPERTY(int, extraLarge, 28)
-    // Monospace font sizes
     CONFIG_PROPERTY(int, monoSmall, 12)
     CONFIG_PROPERTY(int, monoMedium, 14)
     CONFIG_PROPERTY(int, monoLarge, 16)
@@ -253,4 +252,4 @@ class SizeTokens : public settings::ObjectNode {
     CONFIG_SUBOBJECT(NexusTokens, nexus)
 };
 
-} // namespace eclipse::config
+}

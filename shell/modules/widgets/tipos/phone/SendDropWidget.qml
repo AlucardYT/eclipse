@@ -8,13 +8,6 @@ import qs.services
 
 import "../../ii/UtilityFiles.js" as UtilityFiles
 import qs.modules.widgets.ii
-/*
- * Send (2x1): files to a phone over KDE Connect or to a LocalSend device on
- * the network. Drop files anywhere on the card, or choose them. The target
- * shape on the left is the state - a cookie waiting, a burst while a drag is
- * over it, a sunny check once sent; on the right, the way (a two-segment
- * group) and the device as chips, remembered between sessions.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -33,7 +26,6 @@ ExpressiveCardWidget {
     readonly property string localAlias: String(root.options?.localsendAlias ?? "")
     readonly property var localDevices: {
         const list = Array.from(LocalSend.discoveredDevices ?? []);
-        // The remembered device stays pickable even before a scan finds it.
         if (root.localIp && !list.some(device => device.ip === root.localIp))
             list.unshift({ ip: root.localIp, name: root.localAlias || root.localIp });
         return list;
@@ -119,7 +111,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Target ──
     Rectangle {
         id: target
         x: root.padding
@@ -181,7 +172,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Way ──
     Item {
         id: way
         anchors.left: target.right
@@ -225,7 +215,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Devices ──
     Flickable {
         id: devicesFlick
         anchors.left: way.left
@@ -309,7 +298,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Choose ──
     WidgetButton {
         id: chooseKey
         anchors.left: way.left

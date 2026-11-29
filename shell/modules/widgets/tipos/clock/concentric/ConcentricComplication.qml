@@ -8,7 +8,7 @@ import qs.modules.widgets.ii
 Item {
     id: root
 
-    property string type: "battery" // "battery" | "weather_temp" | "none"
+    property string type: "battery"
     property color textColor: WidgetColorScheme.textColorOnBg
     property color subtextColor: WidgetColorScheme.subtextColorOnBg
     property color accentColor: WidgetColorScheme.accentColor
@@ -27,7 +27,6 @@ Item {
             anchors.centerIn: parent
             spacing: 3
 
-            // Battery
             MaterialSymbol {
                 visible: root.type === "battery"
                 text: Battery.isCharging ? "battery_charging_full" : "battery_std"
@@ -44,7 +43,6 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
             }
 
-            // Weather Temp
             MaterialSymbol {
                 visible: root.type === "weather_temp"
                 text: "device_thermostat"

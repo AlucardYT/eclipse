@@ -30,18 +30,15 @@ AbstractBackgroundWidget {
     implicitWidth: 240 * contentScale
     implicitHeight: 120 * contentScale
 
-    // Font Loader for Ndot 57
     FontLoader {
         id: ndotFont
         source: "file://" + Directories.assetsPath + "/fonts/Ndot57-Regular.otf"
     }
 
-    // Resource Data
     readonly property real ramUsagePct: ResourceUsage.memoryUsedPercentage
     readonly property string ramUsedGb: (ResourceUsage.memoryUsed / (1024 * 1024)).toFixed(1)
     readonly property string ramTotalGb: (ResourceUsage.memoryTotal / (1024 * 1024)).toFixed(1)
 
-    // Shadow Effect
     StyledDropShadow {
         id: shadowEffect
         target: mainContainer
@@ -59,7 +56,6 @@ AbstractBackgroundWidget {
             anchors.margins: Math.round(16 * root.contentScale)
             spacing: 0
 
-            // Top Header: Label ("MEMORY") and Percentage ("68%")
             RowLayout {
                 Layout.fillWidth: true
 
@@ -84,7 +80,6 @@ AbstractBackgroundWidget {
 
             Item { Layout.fillHeight: true }
 
-            // Middle: Fine Horizontal Segmented Bar
             Item {
                 id: barContainer
                 Layout.fillWidth: true
@@ -127,7 +122,6 @@ AbstractBackgroundWidget {
 
             Item { Layout.fillHeight: true }
 
-            // Bottom Detail: e.g., "4.2 / 16.0 GB"
             Text {
                 text: root.ramUsedGb + " / " + root.ramTotalGb + " GB"
                 font.family: Appearance.font.family.numbers

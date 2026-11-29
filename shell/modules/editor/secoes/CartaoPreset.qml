@@ -8,14 +8,11 @@ import qs.components.controls
 import qs.services
 import qs.i18n
 
-// Um preset no carrossel do Estilo: a prévia da área de trabalho, o nome e as cores.
-// Clicar aplica; passando o mouse aparecem "atualizar com o visual atual" e "apagar".
 StyledClippingRect {
     id: root
 
     required property var preset
     property string regiao
-    // aplicado e sem mudança de cores ou de wallpaper desde então
     readonly property bool atual: Presets.atual === preset.id && (preset.esquema?.name ?? Colours.scheme) === Colours.scheme && (!preset.wallpaper || preset.wallpaper === Wallpapers.actualCurrent)
     property bool confirmarApagar: false
 
@@ -50,7 +47,6 @@ StyledClippingRect {
                 sourceSize.width: 360
             }
 
-            // sem prévia: as cores do preset
             Row {
                 anchors.centerIn: parent
                 visible: !root.preset.previa
@@ -72,7 +68,6 @@ StyledClippingRect {
                 }
             }
 
-            // aplicado: um check num biscoito
             StyledRect {
                 anchors.top: parent.top
                 anchors.right: parent.right
@@ -133,7 +128,6 @@ StyledClippingRect {
         onClicked: Presets.aplicar(root.preset.id, true)
     }
 
-    // ações ao passar o mouse
     Row {
         anchors.top: parent.top
         anchors.left: parent.left

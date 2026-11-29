@@ -3,12 +3,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * The Phone widgets' view of the active KDE Connect phone and of its scrcpy
- * mirror, with the same actions as the dock's phone button: mirror (or focus
- * the running one), stop, send files, send the clipboard. A send answers with
- * a short "sent" beat the widgets show on the key.
- */
 QtObject {
     id: root
 
@@ -43,7 +37,6 @@ QtObject {
         return Translation.tr("Connected");
     }
 
-    // The last send, for a beat ("clipboard").
     property string sent: ""
     property Timer sentTimer: Timer {
         interval: 1800
@@ -70,7 +63,6 @@ QtObject {
     function sendFile() {
         if (!root.enabled || !root.hasDevice)
             return;
-        // The file picker that opens is its own feedback.
         KdeConnectService.sendFile(root.deviceId);
     }
 

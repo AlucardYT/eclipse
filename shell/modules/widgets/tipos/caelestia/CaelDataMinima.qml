@@ -16,7 +16,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Data mínima: dia da semana, o dia grande e o mês (ex-"Calendar Minimal" do ii).
 Cartao {
     id: root
 

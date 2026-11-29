@@ -34,7 +34,7 @@ PageBase {
 
     function hwDecoderToIndex(val: string): int {
         const v = (val ?? "none").toLowerCase();
-        return v in hwDecoderIndexMap ? hwDecoderIndexMap[v] : 1; // Default to software (none)
+        return v in hwDecoderIndexMap ? hwDecoderIndexMap[v] : 1;
     }
 
     title: Tr.tr("Wallpaper & style")
@@ -212,7 +212,7 @@ PageBase {
                 horizontalPadding: Tokens.padding.extraLarge
                 verticalPadding: Tokens.padding.medium
                 disabled: !Config.background.wallpaperEnabled
-                onClicked: root.nState.openSubPage(1) // Wallpaper page
+                onClicked: root.nState.openSubPage(1)
             }
 
             IconTextButton {
@@ -224,7 +224,7 @@ PageBase {
                 type: IconTextButton.Tonal
                 horizontalPadding: Tokens.padding.extraLarge
                 verticalPadding: Tokens.padding.medium
-                onClicked: root.nState.openSubPage(3) // Colours page
+                onClicked: root.nState.openSubPage(3)
             }
         }
 

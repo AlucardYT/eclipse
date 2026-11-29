@@ -5,14 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Totem (1x2): three cut-outs stacked off-centre, each in its own colour
- * role. An accent arch holds the hour, a twelve-sided cookie in the inner shape colour
- * leans out from under it with the minutes (it morphs round under the
- * pointer), and a capsule at the foot carries the date over a row of the
- * week, today stretched into a filled pill with its initial. The wallpaper
- * shows on the open side of each piece.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -21,11 +13,9 @@ ExpressiveCardWidget {
     designWidth: 240
     designHeight: 492
 
-    // -- Geometry (design units) --
     readonly property real padding: 12
     readonly property real archSize: 204
     readonly property real minutesSize: 172
-    // How far the minutes cookie climbs under the arch.
     readonly property real overlap: 34
     readonly property real weekHeight: 104
 
@@ -41,7 +31,6 @@ ExpressiveCardWidget {
     ShapeClockSurfaces {
         anchors.fill: parent
 
-        // Under the arch, so the arch's flat foot cuts across it.
         MaterialShape {
             id: minutesShape
             x: root.designWidth - root.padding - root.minutesSize
@@ -98,7 +87,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // The part of the cookie below the arch's foot.
     Text {
         readonly property real visibleTop: arch.y + arch.height
         x: minutesShape.x + (minutesShape.width - width) / 2
@@ -146,7 +134,6 @@ ExpressiveCardWidget {
                     required property int index
                     readonly property int weekday: (days.firstDay + index) % 7
                     readonly property bool isToday: day.weekday === days.today
-                    // QML's Locale counts days like Date.getDay: Sunday = 0.
                     readonly property string initial: Qt.locale().dayName(day.weekday, Locale.NarrowFormat)
                     anchors.verticalCenter: parent.verticalCenter
                     width: day.isToday ? days.todayWidth : days.dot

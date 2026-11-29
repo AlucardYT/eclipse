@@ -5,14 +5,8 @@ import QtQuick
 import QtQuick.Controls
 import qs.modules.widgets.ii
 
-/**
- * A button with ripple effect similar to in Material Design.
- */
 Button {
     id: root
-    // The inner MouseArea owns pointer input and follows this flag. Controls
-    // default it to false, which otherwise suppresses both the hand cursor
-    // and the hover state used by tooltips for every ordinary button.
     hoverEnabled: true
     property bool toggled
     property string buttonText
@@ -23,9 +17,6 @@ Button {
     readonly property bool isPressed: root.down
     property int rippleDuration: 1200
     property bool rippleEnabled: true
-    // Some dense, static widgets do not need any motion. Keep the animated
-    // Material behavior as the default, while allowing those widgets to opt
-    // out without duplicating the button implementation.
     property bool animationsEnabled: true
     property bool radiusBehaviorEnabled: true
     property bool opacityBehaviorEnabled: true
@@ -44,8 +35,6 @@ Button {
 
     property bool useDynamicRadius: false
 
-    // Filled in once per container by GroupLayout.js; see GroupPosition.qml.
-    // Only rows with a dynamic radius get one: most buttons never need it.
     property GroupPosition groupPosition: null
     readonly property bool groupSettled: groupPosition?.settled ?? false
     readonly property int itemIndex: useDynamicRadius ? (groupPosition?.index ?? 0) : 0
@@ -72,8 +61,6 @@ Button {
         }
     }
 
-    /// Which way a connected group runs, when the parent's type cannot say: a GridLayout
-    /// that flips between a row and a column. Left undefined, the parent decides.
     property var groupHorizontal: undefined
 
     readonly property bool isHorizontalLayout: {
@@ -185,12 +172,6 @@ Button {
         easing.bezierCurve: Appearance?.animationCurves.standardDecel
     }
 
-    // The cursor belongs to the topmost item under the pointer, and a caller's
-    // label or icon lands in `data` after this component's own children — so it
-    // outranks the MouseArea below and the button kept the arrow. This claims
-    // the hand by z instead. `Qt.NoButton` keeps it out of the way of every
-    // real click, and it stays out of hover so the button's own hover, ripple
-    // and tooltip are untouched.
     MouseArea {
         z: 9999
         anchors.fill: parent
@@ -204,9 +185,6 @@ Button {
         anchors.fill: parent
         hoverEnabled: root.hoverEnabled
         cursorShape: root.pointingHandCursor ? Qt.PointingHandCursor : Qt.ArrowCursor
-        // Only controls with an explicit side-button action should consume
-        // it. Other buttons leave the gesture available to SettingsWindow's
-        // local history handler without depending on a global singleton.
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton | (root.backClickAction ? Qt.BackButton | Qt.ExtraButton1 : Qt.NoButton)
         onEntered: {
             if (root.enteredAction)
@@ -253,13 +231,7 @@ Button {
             longPressTimer.stop();
             if (event.button != Qt.LeftButton)
                 return;
-            // The long press already did the alt action; the release that ends it must not
-            // also fire the primary one, or opening a quick toggle's settings would toggle
-            // it on the way in.
             if (longPressTimer.fired) {
-                // Run the alt action on release, not when the timer fires. Opening a dialog
-                // while the finger is still down put its scrim under that finger, and the
-                // release then dismissed what had just opened.
                 if (root.altAction)
                     root.altAction();
                 if (root.rippleEnabled && root.animationsEnabled)
@@ -273,25 +245,16 @@ Button {
                 return;
             rippleFadeAnim.restart();
         }
-        // A finger has no right button. Everywhere the desktop shell says "right-click to
-        // configure" — a quick toggle's settings dialog, most of all — a touch-first family
-        // has no way in at all, so the same action is reachable by holding, which is what
-        // Android uses for exactly this. Armed only when there IS an alt action, so nothing
-        // else grows a hidden gesture.
         Timer {
             id: longPressTimer
             property bool fired: false
             interval: 500
             onTriggered: {
-                // Only arms the release. The press visual drops so the hold reads as
-                // "something happened" even though the action waits for the finger to lift.
                 longPressTimer.fired = true;
                 root.down = false;
             }
         }
 
-        // The MouseArea replaces Button's built-in pointer handling, so its
-        // double-click must be forwarded explicitly just like clicked above.
         onDoubleClicked: event => {
             if (event.button === Qt.LeftButton)
                 root.doubleClicked();
@@ -357,8 +320,6 @@ Button {
         bottomRightRadius: root.bottomRightRadius
         implicitHeight: 30
         color: root.buttonColor
-        // The layer below no longer runs permanently, so the corners are drawn
-        // by the rectangle itself most of the time.
         antialiasing: true
         border.width: root.borderWidth
         border.color: root.borderColor
@@ -366,8 +327,6 @@ Button {
             enabled: root.animationsEnabled
             animation: Appearance?.animation.elementMoveFast.colorAnimation.createObject(this)
         }
-        // The mask exists only to clip the ripple to the rounded corners, so
-        // the layer is worth its cost only while a ripple is actually painted.
         layer.enabled: root.animationsEnabled && root.rippleEnabled && ripple.rippling
         layer.samples: 8
         layer.smooth: true
@@ -395,8 +354,6 @@ Button {
                 enabled: root.animationsEnabled
                 animation: Appearance?.animation.elementMoveFast.colorAnimation.createObject(this)
             }
-            // Built on the first press instead of with the button: a settings
-            // page holds hundreds of these and most are never clicked.
             Loader {
                 anchors.fill: parent
                 active: root.rippleEverStarted

@@ -11,7 +11,7 @@ Singleton {
 
     readonly property alias temperature: props.temperature
     readonly property alias active: props.active
-    property bool available: true // We assume it's available or we can check with `which hyprsunset`
+    property bool available: true
 
     function nightLightToast(message: string): void {
         Toaster.toast(Tr.tr("Night Light"), Tr.tr(message), "dark_mode");
@@ -58,7 +58,7 @@ Singleton {
         onExited: code => { // qmllint disable signal-handler-parameters
             if (code !== 0 && props.active) {
                 console.error("[HyprSunset] exited with code " + code + ": " + err.text);
-                props.active = false; // Turn off if it crashed
+                props.active = false;
             }
         }
     }

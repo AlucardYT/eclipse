@@ -5,13 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Countdowns (2x1): the dates you are waiting for - a trip, an anniversary,
- * a deadline - set in this widget's Settings page, each once or every year.
- * The nearest one takes the left: its days in the widest, heaviest cut of
- * the font, its name slanted under them, and the weeks left as a field of
- * dots, one per week. The next three wait on the right as rows.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -21,7 +14,6 @@ ExpressiveCardWidget {
 
     readonly property real padding: 18
     readonly property date now: DateTime.clock.date
-    // [{ title, date, days }] soonest first; past one-off dates drop out.
     readonly property var events: {
         const start = new Date(root.now.getFullYear(), root.now.getMonth(), root.now.getDate());
         const out = [];
@@ -44,7 +36,6 @@ ExpressiveCardWidget {
     }
     readonly property var hero: root.events.length > 0 ? root.events[0] : null
 
-    // ── The nearest ──
     Item {
         id: heroBox
         x: root.padding
@@ -66,7 +57,6 @@ ExpressiveCardWidget {
             font.pixelSize: 96
             font.variableAxes: ({ "wght": 900, "wdth": 151, "ROND": 100 })
         }
-        // Nothing to count yet: an empty calendar waiting.
         MaterialShape {
             id: emptyShape
             visible: root.hero === null
@@ -97,7 +87,6 @@ ExpressiveCardWidget {
             font.variableAxes: ({ "wght": 550, "wdth": 100, "slnt": -10, "ROND": 100 })
         }
 
-        // One dot per week left.
         Flow {
             anchors.left: parent.left
             anchors.right: parent.right
@@ -118,7 +107,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── The ones after ──
     Column {
         anchors.left: heroBox.right
         anchors.leftMargin: 14

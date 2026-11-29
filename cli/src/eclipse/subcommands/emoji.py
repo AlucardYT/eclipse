@@ -50,7 +50,6 @@ class Command:
             "󰖳 windows super key",
         ]
 
-        # Fetch emojis
         with urlopen(
             "https://raw.githubusercontent.com/milesj/emojibase/refs/heads/master/packages/data/en/compact.raw.json"
         ) as f:
@@ -72,7 +71,6 @@ class Command:
 
             data.append(" ".join(line))
 
-        # Fetch nerd font glyphs
         with urlopen("https://raw.githubusercontent.com/ryanoasis/nerd-fonts/refs/heads/master/glyphnames.json") as f:
             glyphs = json.load(f)
 
@@ -89,5 +87,4 @@ class Command:
         for glyph, names in buckets.items():
             data.append(f"{glyph}  {' '.join(names)}")
 
-        # Write to file
         (cli_data_dir / "emojis.txt").write_text("\n".join(data))

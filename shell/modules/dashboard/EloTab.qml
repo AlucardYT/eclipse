@@ -12,13 +12,10 @@ import qs.components.widgets
 import qs.services
 import qs.i18n
 
-// Aba do Elo: celular conectado, bateria, notificações e atalhos (enviar arquivo,
-// espelhar a tela, abrir o app). Os dados vêm do serviço Elo (state.json do app).
 Item {
     id: root
 
     readonly property var shownNotifs: Elo.notifs.slice(0, Math.max(1, ShellExtras.eloMaxNotifs))
-    // Pareamento tem prioridade; depois Elo fechado, nenhum celular e o celular conectado
     readonly property string view: Elo.pairing.length > 0 ? "pairing" : !Elo.running ? "closed" : !Elo.connected ? "empty" : "device"
     readonly property var pairReq: Elo.pairing.length > 0 ? Elo.pairing[0] : null
     readonly property var knownDevices: (Elo.devices ?? []).slice().sort((a, b) => (b.online - a.online) || (b.last_seen - a.last_seen))
@@ -60,12 +57,10 @@ Item {
         spacing: Tokens.spacing.medium
         visible: root.view === "device"
 
-        // ---------- celular ----------
         EloHero {
             Layout.fillWidth: true
         }
 
-        // ---------- atalhos (compactos, lado a lado) ----------
         RowLayout {
             Layout.fillWidth: true
             spacing: Tokens.spacing.small
@@ -118,7 +113,6 @@ Item {
             }
         }
 
-        // ---------- tocando no celular ----------
         StyledRect {
             id: mediaCard
 
@@ -211,7 +205,6 @@ Item {
             }
         }
 
-        // ---------- transferências (com progresso e cancelar) ----------
         StyledText {
             Layout.topMargin: Tokens.spacing.small
             visible: Elo.transfers.length > 0
@@ -225,7 +218,6 @@ Item {
             delegate: TransferRow {}
         }
 
-        // ---------- notificações ----------
         RowLayout {
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.small
@@ -271,7 +263,6 @@ Item {
             }
         }
 
-        // lista compacta: uma linha com app · título e outra com o texto
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 2
@@ -384,7 +375,6 @@ Item {
             color: Colours.palette.m3onSurfaceVariant
         }
 
-        // ---------- outros celulares pareados ----------
         StyledText {
             Layout.topMargin: Tokens.spacing.small
             visible: root.otherDevices.length > 0
@@ -399,7 +389,6 @@ Item {
         }
     }
 
-    // ---------- sem celular / Elo fechado ----------
     ColumnLayout {
         id: emptyView
 
@@ -417,7 +406,6 @@ Item {
             GridLayout {
                 id: emptyRow
 
-                // Estreito (painel do assistente): ilustração em cima, texto embaixo
                 readonly property bool narrow: width < 480
 
                 anchors.fill: parent
@@ -426,7 +414,6 @@ Item {
                 rowSpacing: Tokens.spacing.large
                 columnSpacing: Tokens.spacing.extraLarge
 
-                // Celular apagado com ondas procurando o PC
                 Item {
                     Layout.alignment: Qt.AlignHCenter
                     implicitWidth: 120
@@ -530,7 +517,6 @@ Item {
                         wrapMode: Text.Wrap
                     }
 
-                    // Passos
                     ColumnLayout {
                         Layout.fillWidth: true
                         Layout.topMargin: Tokens.spacing.small
@@ -574,7 +560,6 @@ Item {
                         }
                     }
 
-                    // Endereço do PC
                     Flow {
                         Layout.fillWidth: true
                         Layout.topMargin: Tokens.spacing.small
@@ -601,7 +586,6 @@ Item {
             }
         }
 
-        // Celulares já pareados
         StyledText {
             Layout.topMargin: Tokens.spacing.small
             visible: root.view === "empty" && root.knownDevices.length > 0
@@ -634,7 +618,6 @@ Item {
         }
     }
 
-    // ---------- pareamento ----------
     ColumnLayout {
         id: pairView
 
@@ -693,7 +676,6 @@ Item {
                     color: Colours.palette.m3onSurfaceVariant
                 }
 
-                // Código de 6 dígitos, em dois grupos de 3
                 Row {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: Tokens.spacing.small
@@ -771,7 +753,6 @@ Item {
         }
     }
 
-    // Transferência em andamento: nome, barra de progresso e cancelar
     component TransferRow: StyledRect {
         id: xfer
 
@@ -855,7 +836,6 @@ Item {
         }
     }
 
-    // Celular pareado: papel de parede como avatar, status e remover (mesmo desconectado)
     component DeviceRow: StyledRect {
         id: known
 
@@ -867,7 +847,6 @@ Item {
         radius: Tokens.rounding.medium
         color: Colours.tPalette.m3surfaceContainer
 
-        // o "Remover?" volta sozinho se não confirmar
         Timer {
             running: known.confirming
             interval: 4000
@@ -964,7 +943,6 @@ Item {
         }
     }
 
-    // atalho compacto: ícone com o nome embaixo, na cor de destaque secundária
     component QuickAction: StyledRect {
         id: qa
 

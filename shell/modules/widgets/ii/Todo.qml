@@ -4,8 +4,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
-// camada Eclipse — adaptador escrito à mão (ferramentas/portar-widgets.py não sobrescreve).
-// Lista de tarefas simples, guardada em ~/.config/eclipse/tarefas.json.
 Singleton {
     id: root
 
@@ -46,7 +44,7 @@ Singleton {
         path: `${Quickshell.env("HOME")}/.config/eclipse/tarefas.json`
         watchChanges: true
         onFileChanged: reload()
-        onAdapterUpdated: gravarTodo.restart() // gravar com atraso (ver Persistent.qml)
+        onAdapterUpdated: gravarTodo.restart()
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound)
                 writeAdapter();

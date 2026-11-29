@@ -19,7 +19,6 @@ MaterialShape {
     property bool containsIcon
 
     property bool animated: true
-    // Escondido (aba fechada, Loader em fade) não anima: cada quadro redesenharia a janela inteira
     readonly property bool animating: animated && visible
     property int morphAnimRotation: 60
     property real morphScale: 0.14
@@ -71,7 +70,7 @@ MaterialShape {
                 root.springSettled = true;
             } else {
                 const [pos, vel] = root.spring(t);
-                root.morphProgress = Math.min(1, pos); // Overshooting the morph looks weird
+                root.morphProgress = Math.min(1, pos);
                 root.thisLRotation = pos * root.morphAnimRotation;
                 root.scale = 1 + vel * root.morphScale / root.springMaxVelocity;
             }

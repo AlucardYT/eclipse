@@ -8,8 +8,6 @@ import qs.components.widgets
 import qs.services
 import qs.i18n
 
-// Celular do Elo: o cartão da aba Elo (clique abre o app) e, embaixo, os botões de
-// tela, câmera, microfone e arquivo, acesos quando estão transmitindo.
 Cartao {
     id: root
 
@@ -37,7 +35,6 @@ Cartao {
                 onClicked: Elo.openApp()
             }
 
-            // "ao vivo" no canto quando algo está saindo do celular
             StyledRect {
                 anchors.top: parent.top
                 anchors.right: parent.right
@@ -136,7 +133,6 @@ Cartao {
 
         Layout.fillWidth: true
         Layout.preferredWidth: 1
-        // nunca menor que o ícone + texto (antes "Câmera"/"Arquivo" vazavam da pílula)
         Layout.minimumWidth: linha.implicitWidth + Tokens.padding.medium * 2
         implicitHeight: linha.implicitHeight + Tokens.padding.small * 2
         radius: Tokens.rounding.full

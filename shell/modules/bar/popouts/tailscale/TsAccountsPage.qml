@@ -9,7 +9,6 @@ import qs.components.controls
 import qs.services
 import qs.i18n
 
-// Fast user switching between Tailscale accounts (tailscale switch)
 ColumnLayout {
     id: root
 

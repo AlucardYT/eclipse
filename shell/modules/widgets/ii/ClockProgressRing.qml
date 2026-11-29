@@ -2,23 +2,10 @@ import QtQuick
 import QtQuick.Shapes
 import qs.modules.widgets.ii
 
-/**
- * Material 3 Expressive circular progress: a wavy indicator, a flat track, and a gap
- * between them.
- *
- * Two things keep it from looking mechanical. A running countdown moves the value once a
- * second; with `tickDuration` set, each tick glides linearly over exactly that second, so
- * the arc drains continuously instead of stepping and settling. Anything larger than a
- * tick (a reset, +1:00, a new phase) takes the eased spatial curve instead. And the wave
- * never switches off: pausing flattens it and resuming raises it again, over the same
- * motion, so the ring does not swap shapes under you.
- */
 Item {
     id: root
 
     property real value: 0
-    // The curve renderer leaves the ring's edges as hard steps at small sizes; a
-    // multisampled layer smooths them. Off by default: big clock rings do not need it.
     property bool multisample: false
     property real thickness: 10
     property bool wavy: true
@@ -26,9 +13,7 @@ Item {
     property real maxAmplitude: root.thickness * 0.32
     property real gapDegrees: 8
     property real pointsPerDegree: 1
-    /// Duration of one regular tick of `value`, in ms. 0 eases every change.
     property int tickDuration: 0
-    /// Opt-in: the wave travels along the ring while it is on screen.
     property bool animateWave: false
     property real wavePhase: 0
     property color colIndicator: ClockStyle.colPrimary

@@ -2,16 +2,9 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * The metrics the Resource Columns and Resource Tiles widgets can show, in the
- * order the user picked them, and the sampling they need. ResourceUsage only
- * samples disk, temperature, swap and GPU while someone asks; this item holds
- * exactly the requests its keys need, and only while `active`.
- */
 Item {
     id: root
 
-    // Picked keys, in order; unknown keys are dropped.
     property var keys: []
     property bool active: true
 
@@ -21,11 +14,8 @@ Item {
         return picked.length > 0 ? picked : ["cpu"];
     }
 
-    // A load past this reads as "hot": warning colour and the loud shape.
     readonly property real hotThreshold: 0.85
 
-    // What the widget shows. `frozen` stops it following ResourceUsage, so a
-    // covered widget neither redraws nor replays its bar animations each sample.
     property bool frozen: false
     readonly property var liveReadings: ({
         cpuTemp: ResourceUsage.cpuTemp,
@@ -45,7 +35,6 @@ Item {
         batteryIsPluggedIn: Battery.isPluggedIn,
         batteryPercentage: Battery.percentage
     })
-    // Assigned, never bound: a binding would keep following while frozen.
     property var m: ({})
     onLiveReadingsChanged: {
         if (!root.frozen)
@@ -84,7 +73,6 @@ Item {
         return "monitoring";
     }
 
-    // One resting shape per metric, so a row of them does not read as identical dots.
     function shape(key) {
         switch (key) {
         case "cpu": return MaterialShape.Shape.Cookie9Sided;
@@ -99,7 +87,6 @@ Item {
         return MaterialShape.Shape.Circle;
     }
 
-    // 0..1. Temperatures map 0-100 °C.
     function value(key) {
         let v = 0;
         switch (key) {
@@ -115,7 +102,6 @@ Item {
         return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0;
     }
 
-    // Battery is "hot" when it runs low, everything else when it runs high.
     function isHot(key) {
         if (key === "battery")
             return !root.m.batteryIsPluggedIn && root.value(key) <= 0.15;
@@ -126,7 +112,6 @@ Item {
         return key === "cpuTemp" || key === "gpuTemp";
     }
 
-    // The number itself, without its unit.
     function figure(key) {
         if (key === "cpuTemp")
             return String(Math.round(root.m.cpuTemp));
@@ -143,7 +128,6 @@ Item {
         return (kb / (1024 * 1024)).toFixed(1);
     }
 
-    // A second line that adds something the figure does not say.
     function detail(key) {
         switch (key) {
         case "cpu":
@@ -166,7 +150,6 @@ Item {
         return "";
     }
 
-    // ── Sampling requests ──
     readonly property bool wantTemperature: root.active && root.items.some(k => k === "cpu" || k === "cpuTemp")
     readonly property bool wantDisk: root.active && root.items.indexOf("disk") !== -1
     readonly property bool wantSwap: root.active && root.items.indexOf("swap") !== -1

@@ -1,6 +1,4 @@
 #!/bin/sh
-# Volta pro login antigo (autologin no tty1 + lock do primeiro boot do Eclipse)
-# e desliga o SDDM. Pra voltar ao SDDM: ligar-sddm
 set -e
 sudo systemctl disable sddm.service
 sudo install -d /etc/systemd/system/getty@tty1.service.d

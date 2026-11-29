@@ -6,21 +6,16 @@ import qs.components.controls
 import qs.services
 import qs.i18n
 
-// Moldura das janelas do painel: barra arrastável, fixar e fechar; posição salva no JSON.
-// pinnedView = desenhada na camada fixada (painel fechado): sem barra de título nem arraste;
-// janelas "bare" (GIF) ficam também sem fundo, só o conteúdo solto em cima do jogo (como no end-4).
 Card {
     id: root
 
     required property string winId
     property bool pinnedView: false
-    // visível (entra/sai com escala + opacidade); enterDelay faz a cascata ao abrir o painel
     property bool shown: true
     property int enterDelay: 0
     property real appear: pinnedView ? 1 : 0
     readonly property bool expanded: !!saved.expanded
     readonly property bool dragging: dragArea.drag.active
-    // área onde a janela pode ficar (tamanho da tela)
     property real areaWidth: 1920
     property real areaHeight: 1080
 
@@ -28,8 +23,6 @@ Card {
     readonly property var saved: PainelConfig.win(winId)
     readonly property bool pinned: !!saved.pinned
     readonly property bool bare: pinnedView && !!def.bare
-    // centerAnchor (GIF): a posição salva é o meio de cima, então mudar o tamanho cresce para os
-    // dois lados e a janela aberta e a fixada (larguras diferentes) ficam no mesmo lugar
     readonly property bool centerAnchor: !!def.centerAnchor
     readonly property real homeX: centerAnchor ? clampX((saved.cx ?? ((saved.x ?? def.fx * areaWidth) + width / 2)) - width / 2) : clampX(saved.x ?? def.fx * areaWidth)
     readonly property real homeY: clampY(saved.y ?? def.fy * areaHeight)
@@ -78,7 +71,6 @@ Card {
         }
     }
 
-    // posição anima quando muda sozinha (restaurar posições, tela menor); arrastando segue o mouse
     Behavior on x {
         enabled: !root.dragging && !root.pinnedView && root.appear >= 1
 
@@ -112,7 +104,6 @@ Card {
         anchors.left: parent.left
         anchors.right: parent.right
         visible: !root.pinnedView
-        // GIF solto guarda o espaço da barra para não pular ao abrir/fechar o painel
         height: root.pinnedView && !root.bare ? Tokens.padding.large : 44
 
         MouseArea {
@@ -155,7 +146,6 @@ Card {
                 elide: Text.ElideRight
             }
 
-            // setinha: mostra/esconde as configurações da janela
             IconButton {
                 visible: !root.pinnedView && !!root.def.expandable
                 icon: "expand_more"

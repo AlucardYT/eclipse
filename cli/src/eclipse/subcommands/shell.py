@@ -18,26 +18,17 @@ class Command:
 
     def run(self) -> None:
         if self.args.show:
-            # Print the ipc
             self.print_ipc()
         elif self.args.log:
-            # Print the log
             self.print_log()
         elif self.args.kill:
-            # Kill the shell
             self.stop_instances()
         elif self.args.restart:
-            # Restart the shell. Wait for the old instances to exit first,
-            # otherwise `-n` will silently skip the relaunch
             self.stop_instances()
             self.start_shell()
         elif self.args.message:
-            # Send a message
             self.message(*self.args.message)
         else:
-            # Decodificador de vídeo do wallpaper: o Qt só lê a variável ao abrir o processo.
-            # Fica no state (pauser.json): no ~/.cache uma limpeza apagava e o vídeo caía
-            # na CPU (~200 % num 4K60). O hwDecoder.txt antigo só vale se não houver o state.
             decoder = ""
             try:
                 pauser = c_state_dir / "wallpaper/pauser.json"
@@ -52,7 +43,6 @@ class Command:
             if decoder and decoder.lower() != "auto":
                 os.environ["QT_FFMPEG_DECODING_HW_DEVICE_TYPES"] = decoder
 
-            # Start the shell
             self.start_shell()
 
     def shell(self, *args: str) -> str:
@@ -83,7 +73,6 @@ class Command:
         else:
             shell = subprocess.Popen(args, stdout=subprocess.PIPE, universal_newlines=True)
 
-            # Ensure stdout is not None for the type checker
             if shell.stdout:
                 for line in shell.stdout:
                     if self.filter_log(line):
@@ -94,8 +83,6 @@ class Command:
         if proc.returncode != 0:
             fatal(f"failed to list shell instances: {(proc.stderr or proc.stdout).strip()}")
 
-        # `qs list` exits 0 and prints a plain text notice instead of JSON when
-        # there are no instances, so only treat that exact case as empty
         out = proc.stdout.strip()
         if out.startswith("No running instances"):
             return []
@@ -117,7 +104,6 @@ class Command:
         return False
 
     def stop_instances(self) -> None:
-        # Parar pelo systemd primeiro: senão ele vê a saída e (se for forçada) sobe de novo
         if self.usa_servico():
             subprocess.run(["systemctl", "--user", "stop", self.SERVICO], check=False, stderr=subprocess.DEVNULL)
 
@@ -125,17 +111,12 @@ class Command:
         if not pids:
             return
 
-        # Without `--pid`, `qs kill` only kills one instance, so ask each one to
-        # exit. A kill that fails is not fatal here: the force kill below is the
-        # fallback for any instance that does not go away.
         for pid in pids:
             subprocess.run(["qs", "-c", "eclipse", "kill", "--pid", str(pid)], check=False, stdout=subprocess.DEVNULL)
 
-        # Teardown is not instant, so wait for the instances to actually disappear
         if self.wait_for_exit(5):
             return
 
-        # Some instances are stuck; force kill them to ensure they are stopped
         warn("shell did not exit gracefully, killing")
         for pid in self.instance_pids():
             try:
@@ -157,7 +138,6 @@ class Command:
             log = self.shell("log", "-r", self.args.log_rules)
         else:
             log = self.shell("log")
-        # FIXME: remove when logging rules are added/warning is removed
         for line in log.splitlines():
             if self.filter_log(line):
                 print(line)

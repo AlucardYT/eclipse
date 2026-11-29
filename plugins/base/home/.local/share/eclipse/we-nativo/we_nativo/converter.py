@@ -18,7 +18,6 @@ RUNTIME = Path(__file__).with_name("runtime")
 VERSAO = 4
 
 
-# propriedades do usuário da cena atual (project.json general.properties + ajustes do usuário)
 PROPS = {}
 AJUSTES = Path.home() / ".config/eclipse/wenativo"
 
@@ -123,11 +122,11 @@ class Conversor:
         self.avisos = []
         self.sem_suporte = []
         self.qml = []
-        self.scripts = []      # (id_modulo, arquivo)
-        self.ticks = []        # código chamado a cada quadro (scripts)
+        self.scripts = []
+        self.ticks = []
         self.inits = []
-        self.ids_objeto = {}   # id WE → id QML
-        self.nomes = {}        # nome da camada → id QML
+        self.ids_objeto = {}
+        self.nomes = {}
         self.n = 0
         self.usa_tempo = False
         self.usa_audio = False
@@ -135,7 +134,6 @@ class Conversor:
         self.fontes = {}
         self.extras_passe = []
 
-    # ------------------------------------------------------------ util
     def novo_id(self, pref):
         self.n += 1
         return f"{pref}{self.n}"
@@ -144,7 +142,6 @@ class Conversor:
         if msg not in self.avisos:
             self.avisos.append(msg)
 
-    # ------------------------------------------------------------ texturas
     def textura(self, nome, extras=()):
         """nome WE ('masks/x', 'util/noise', '_rt_...') → dict(url, w, h, tipo) ou None."""
         if not nome or nome.startswith("_rt_"):
@@ -163,7 +160,6 @@ class Conversor:
                 self.aviso(f"textura {nome}: {e}")
             break
         if info is None and not nome.endswith(".tex"):
-            # imagens soltas (png/jpg) referenciadas direto
             for rel in (nome, f"materials/{nome}"):
                 b = self.p.ler(rel, extras)
                 if b is not None:
@@ -187,7 +183,6 @@ class Conversor:
     def _salvar_tex(self, nome, dados):
         saidas = pkgtex.converter_tex(dados)
         (self.out / "tex").mkdir(exist_ok=True)
-        # prioridade: vídeo > gif > imagem
         por_ext = {}
         for ext, b in saidas:
             por_ext.setdefault(ext.split(".")[-1], []).append(b)
@@ -222,7 +217,6 @@ class Conversor:
                 return info
         raise ValueError("sem imagem")
 
-    # ------------------------------------------------------------ cena
     def converter(self):
         cena = self.p.json(self.p.projeto.get("file") or "scene.json")
         if cena is None:
@@ -241,7 +235,6 @@ class Conversor:
         self.por_id = {o.get("id"): o for o in objetos}
 
         corpo = []
-        # pilha de grupos para camadas de composição (que capturam tudo que está embaixo)
         for o in objetos:
             try:
                 q = self.objeto(o, corpo)
@@ -249,7 +242,6 @@ class Conversor:
                     corpo.append(q)
             except Exception as e:
                 self.aviso(f"objeto {o.get('name')!r}: {e}")
-                # mantém o id (filhos e scripts podem apontar pra ele)
                 try:
                     self.scripts_de = lambda *a: None
                     corpo.append(self.no_vazio(o))
@@ -343,7 +335,6 @@ Item {{
 }}
 """
 
-    # ------------------------------------------------------------ objetos
     def objeto(self, o, corpo):
         if o.get("image"):
             return self.camada_imagem(o, corpo)
@@ -356,7 +347,6 @@ Item {{
         if o.get("model") or o.get("light"):
             self.sem_suporte.append("modelo 3D/luz: " + str(o.get("name")))
             return self.no_vazio(o)
-        # grupos/objetos vazios: só transformação (pais de outros)
         return self.no_vazio(o)
 
     def transformacao(self, o, qid, w, h, ancora="center"):
@@ -371,7 +361,6 @@ Item {{
         vis = val(o.get("visible"), True)
         alpha = val(o.get("alpha"), 1.0)
         dx, dy = 0.0, 0.0
-        # alinhamento: origem é o ponto indicado, não o centro
         al = str(val(o.get("alignment"), "center") or "center").lower()
         if "left" in al: dx = w / 2
         if "right" in al: dx = -w / 2
@@ -423,7 +412,6 @@ Item {{
         t = self.transformacao(o, qid, 0, 0)
         return f"    Item {{\n        id: {qid}{t}\n    }}\n"
 
-    # ------------------------------------------------------------ imagem
     def camada_imagem(self, o, corpo):
         modelo = self.p.json(o["image"])
         if modelo is None:
@@ -442,9 +430,7 @@ Item {{
             vis = o.get("visible")
             tem_efeito = any(val(e.get("visible"), True) for e in (o.get("effects") or []) if isinstance(e, dict))
             if (vis is False or (isinstance(vis, dict) and not isinstance(vis.get("script"), str) and not val(vis, True))) or not tem_efeito:
-                # camada de composição escondida ou sem efeito: não muda nada na imagem
                 return self.no_vazio(o)
-            # embrulha tudo que já foi desenhado num grupo; a camada copia a região dela
             gid = self.novo_id("g")
             antes = "\n".join(corpo)
             corpo.clear()
@@ -486,7 +472,6 @@ Item {{
                     tex, cx, cy = mont
                     w, h = tex["w"], tex["h"]
                     base_item = self.item_textura(qid + "_b", tex, "anchors.fill: parent")
-                    # a imagem montada não fica centrada na origem do modelo
                     org = vec(o.get("origin"), 3)
                     esc = vec(o.get("scale"), 3, 1.0)
                     corpo.append(self.nos_marionete(o, modelo["puppet"]))
@@ -503,14 +488,12 @@ Item {{
         aditivo = passe.get("blending") == "additive"
         final = ""
         if efeitos or cor != [1, 1, 1] or brilho != 1 or aditivo:
-            # a base vira textura escondida; o último passe (ou a composição) é que aparece
             if cor != [1, 1, 1] or brilho != 1 or aditivo:
                 final = self.compor(qid, saida, cor, brilho, aditivo)
             elif efeitos:
                 pass
         visivel_base = "false" if (efeitos or final) else "true"
         if not efeitos and final:
-            # base direto na composição
             efeitos = f"        ShaderEffectSource {{ id: {qid}_s; anchors.fill: parent; sourceItem: {qid}_b; hideSource: true; textureSize: Qt.size(Math.ceil(width * cena.resolucao), Math.ceil(height * cena.resolucao)) }}\n"
             final = final.replace(f"source: {saida}", f"source: {qid}_s")
         if final:
@@ -520,7 +503,6 @@ Item {{
             base = "        " + base_item.replace("live: true }", "live: true; visible: false }") + "\n"
         q = f"    Item {{\n        id: {qid}{t}\n{base}{efeitos}    }}\n"
         if tela_cheia:
-            # filhos de uma camada de tela cheia usam o espaço da cena (origem 0,0)
             zid = self.novo_id("z")
             q += (f"    Item {{ id: {zid}; readonly property var pai: null; readonly property real ar: 0; "
                   f"readonly property real asx: 1; readonly property real asy: 1; readonly property real ax: 0; "
@@ -585,8 +567,6 @@ Item {{
         if tex["tipo"] == "gif":
             return f"AnimatedImage {{ id: {iid}; {extra}; source: {url}; playing: cena.rodando; smooth: true; cache: false }}"
         if tex["tipo"] == "video":
-            # o VideoOutput para de receber quadros se ficar escondido (hideSource):
-            # a base de vídeo continua visível embaixo dos efeitos
             self.bases_video = getattr(self, "bases_video", set())
             self.bases_video.add(iid)
             return (f"Item {{ id: {iid}; {extra}; "
@@ -610,15 +590,14 @@ Item {{
 """
 
     def garantir_shader_comum(self):
-        pass  # copiados junto com o runtime
+        pass
 
-    # ------------------------------------------------------------ efeitos
     def efeitos(self, o, qid, base_id, w, h):
         """Gera a cadeia de passes. Devolve (qml, id_da_saida)."""
         lista = [e for e in (o.get("effects") or []) if isinstance(e, dict)]
         qml = ""
-        anterior_item = base_id   # item que gera a imagem atual da cadeia
-        anterior_src = None       # ShaderEffectSource da imagem atual
+        anterior_item = base_id
+        anterior_src = None
         ultimo_shader = None
         for ie, ef in enumerate(lista):
             if not val(ef.get("visible"), True):
@@ -633,7 +612,7 @@ Item {{
             nomes_fbo = {}
             for fb in defn.get("fbos") or []:
                 nomes_fbo[fb["name"]] = fb
-            buffers = {}  # nome → id do SES com o conteúdo atual
+            buffers = {}
             passes_scene = ef.get("passes") or []
             ip = 0
             erro = None
@@ -649,7 +628,6 @@ Item {{
                     continue
                 ps = passes_scene[ip] if ip < len(passes_scene) else {}
                 ip += 1
-                # entrada "previous" = cadeia atual
                 if cadeia_src is None:
                     cadeia_src = f"{qid}_s{self.n + 1}"
                     self.n += 1
@@ -663,7 +641,6 @@ Item {{
                     elif nome in buffers:
                         binds[int(b["index"])] = buffers[nome]
                     else:
-                        # buffer de realimentação (quadro anterior, ex.: motion blur): usa a entrada atual
                         binds[int(b["index"])] = cadeia_src
                 if not passe.get("bind"):
                     binds[0] = cadeia_src
@@ -694,7 +671,6 @@ Item {{
                 ultimo_shader = ultimo_local
         if ultimo_shader is None:
             return "", base_id
-        # só o último passe da cadeia aparece
         if anterior_src is None:
             return qml, anterior_item
         return qml, anterior_item
@@ -718,7 +694,6 @@ Item {{
         for k, v in uf.items():
             meta_u.setdefault(k, {}).update(v)
 
-        # texturas: material → cena (null mantém) → binds
         texs = list(mp.get("textures") or [])
         for i, t in enumerate(ps.get("textures") or []):
             while len(texs) <= i:
@@ -727,7 +702,6 @@ Item {{
                 texs[i] = t
         combos = {k: int(c.get("default", 0)) for k, c in meta_combos.items()}
         combos.update({k: int(v) for k, v in (mp.get("combos") or {}).items()})
-        # samplers com "combo": ligado se tiver textura
         amostras = {}
         for nome, m in meta_u.items():
             mm = re.match(r"g_Texture(\d+)$", nome)
@@ -754,7 +728,6 @@ Item {{
         shaders.compilar(vert, self.out / "sh" / f"{h_}.vert.qsb")
         shaders.compilar(frag, self.out / "sh" / f"{h_}.frag.qsb")
 
-        # valores
         consts = {}
         for k, v in (mp.get("constantshadervalues") or {}).items():
             consts[k.lower()] = v
@@ -807,7 +780,6 @@ Item {{
         qt = shaders.TIPOS_QML.get(tipo)
         if qt is None:
             return ""
-        # sistema
         if nome == "g_Time":
             self.usa_tempo = True
             return "property real g_Time: cena.tempo"
@@ -832,7 +804,6 @@ Item {{
         if m:
             self.usa_audio = True
             return f"property vector4d {nome}: cena.aud({m.group(1)}, {0 if m.group(2) == 'Left' else 1}, {m.group(3)})"
-        # material / padrão
         v = None
         chave = str(meta.get("material", "")).lower()
         if chave and chave in consts:
@@ -862,7 +833,6 @@ Item {{
             return f"property vector3d {nome}: Qt.vector3d({', '.join(num(x) for x in p)})"
         return f"property vector4d {nome}: Qt.vector4d({', '.join(num(x) for x in p)})"
 
-    # ------------------------------------------------------------ texto
     def camada_texto(self, o):
         qid = self.novo_id("o")
         tam = vec(o.get("size"), 2) if o.get("size") is not None else [500, 100]
@@ -909,7 +879,6 @@ Item {{
         self.fontes[nome] = fid
         return fid
 
-    # ------------------------------------------------------------ scripts
     PROPS_SCRIPT = {"origin": "vec3", "scale": "vec3", "angles": "vec3", "alpha": "num", "visible": "bool",
                     "text": "str", "color": "vec3"}
 
@@ -941,13 +910,11 @@ Item {{
         mid = f"S{len(self.scripts) + 1}"
         arq = f"s/{mid}.mjs"
         codigo = re.sub(r"^\s*'use strict';?", "", codigo)
-        # imports de módulos do WE → runtime
         codigo = re.sub(r"""^\s*import\s+\*\s+as\s+(\w+)\s+from\s+['"](WE\w+)['"];?""",
                         lambda m: "" if m.group(1) == m.group(2) else f"const {m.group(1)} = RT.{m.group(2)};", codigo, flags=re.M)
         codigo = re.sub(r"""^\s*import\s+\{([^}]*)\}\s+from\s+['"](WE\w+)['"];?""",
                         r"const {\1} = RT.\2;", codigo, flags=re.M)
         codigo = re.sub(r"""^\s*import\s+.*?from\s+['"][^'"]+['"];?""", "", codigo, flags=re.M)
-        # exports viram locais; o corpo roda dentro de criar() (erro no topo não derruba a cena)
         corpo = re.sub(r"^(\s*)export\s+default\s+", r"\1const __padrao = ", codigo, flags=re.M)
         corpo = re.sub(r"^(\s*)export\s+(function|var|let|const|class|async)\b", r"\1\2", corpo, flags=re.M)
         cab = ('import * as RT from "../rt/we.mjs";\n'
@@ -969,7 +936,6 @@ Item {{
         self.scripts.append((mid, arq))
         return mid
 
-    # ------------------------------------------------------------ som
     def som(self, o):
         sons = o.get("sound") or []
         if not sons:
@@ -1006,7 +972,6 @@ Item {{
     }}
 """
 
-    # ------------------------------------------------------------ partículas
     def particulas(self, o):
         from . import particulas
         return particulas.gerar(self, o)
@@ -1040,7 +1005,6 @@ def converter_projeto(pasta, forcar=False):
     carregar_props(proj)
     c = Conversor(proj, tmp)
     info = c.converter()
-    # fontes vão no topo do arquivo
     if getattr(c, "qml_fontes", ""):
         q = (tmp / "cena.qml").read_text("utf-8")
         q = q.replace("    Rectangle { anchors.fill: parent; color:", c.qml_fontes + "    Rectangle { anchors.fill: parent; color:", 1)

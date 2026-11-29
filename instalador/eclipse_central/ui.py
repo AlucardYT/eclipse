@@ -95,13 +95,11 @@ class SeletorPlugins:
         if not self.ao_mudar:
             return
         if row.get_active():
-            self.ao_mudar(p, True)  # as dependências entram no mesmo plano
+            self.ao_mudar(p, True)
         else:
             for q in desligados:
                 self.ao_mudar(q, False)
 
-
-# -- assistente ----------------------------------------------------------------------
 
 class Assistente:
     """Passos da primeira instalação (o AdwNavigationView não deixa herdar)."""
@@ -237,8 +235,6 @@ class Assistente:
         status.set_child(box)
         return self._pagina("Fim", status)
 
-
-# -- Eclipse Central -------------------------------------------------------------------
 
 class PaginaPlugins(Gtk.Box):
     def __init__(self, win):

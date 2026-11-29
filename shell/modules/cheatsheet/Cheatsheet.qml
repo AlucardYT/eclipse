@@ -9,21 +9,15 @@ import qs.services
 import qs.modules.emojikb as Emoji
 import qs.i18n
 
-// Estado do cheatsheet (Super+/ abre e fecha). O painel é uma gaveta das drawers
-// (Wrapper/Content) que sai do meio da borda de baixo, no lugar do launcher.
-// Os atalhos vêm de `hyprctl binds -j`: só entram binds com descrição "Categoria: texto"
-// (descrições em ~/.config/eclipse/end4-binddesc.lua).
 Singleton {
     id: root
 
     property bool open
     property string screenName
     property int tab
-    // Com a aba de comandos desligada no Nexus, fica sempre nos atalhos
     readonly property int currentTab: ShellExtras.cheatsheetCommands ? tab : 0
     property string query
 
-    // [{ name, binds: [{ mods: [], key, desc }] }]
     property var categories: []
 
     readonly property var commandGroups: [
@@ -73,7 +67,6 @@ Singleton {
             "Mídia": "music_note"
         })
 
-    // Filtro da busca: categoria/grupo some se nada dentro dele bate
     readonly property var shownCategories: {
         const hidden = ShellExtras.cheatsheetHidden ?? [];
         const visible = categories.filter(c => !hidden.includes(c.name));
@@ -101,7 +94,6 @@ Singleton {
             return;
         }
         screenName = Hypr.focusedMonitor?.name ?? "";
-        // Os três saem do mesmo lugar (meio da borda de baixo)
         ShellState.forActive().launcher = false;
         Emoji.EmojiKb.open = false;
         query = "";
@@ -140,7 +132,6 @@ Singleton {
         return list;
     }
 
-    // Workspaces 1..0 e direções viram uma linha só: fica a primeira, com nome genérico
     function isRepeat(key: string): bool {
         if (/^[02-9]$/.test(key))
             return true;
@@ -166,7 +157,6 @@ Singleton {
                 desc = desc.replace(/ \b(left|esquerda)\b/i, Tr.tr(" <direction>"));
             }
             const mods = modNames(b.modmask);
-            // Bind só do Super (ex: abrir o launcher) não repete o Super na tecla
             if (b.key === "SUPER_L" && mods[0] === "Super")
                 mods.shift();
             if (!byName[name]) {
@@ -226,7 +216,6 @@ Singleton {
             root.open = false;
         }
 
-        // 0 = atalhos, 1 = comandos
         function openTab(index: int): void {
             root.tab = index;
             if (!root.open)

@@ -11,8 +11,6 @@ import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
-// Nexus › Áudio › Tema de sons: escolhe o tema (freedesktop) usado pelo Eclipse e pelos
-// apps GTK, e edita/gera o tema "calmo" (assets/scripts/sons.py)
 PageBase {
     id: root
 
@@ -58,7 +56,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // espera o Audio reler o tema antes da prévia
         Timer {
             id: previewTimer
 
@@ -253,7 +250,6 @@ PageBase {
         SliderRow {
             icon: "timelapse"
             label: Tr.tr("Echo length")
-            // 0.1x – 1.5x
             value: ((root.gen.cauda ?? 0.6) - 0.1) / 1.4
             valueLabel: (0.1 + value * 1.4).toFixed(1) + "x"
             onMoved: v => root.setGen("cauda", Math.round((0.1 + v * 1.4) * 100) / 100)
@@ -262,7 +258,6 @@ PageBase {
         SliderRow {
             icon: "speed"
             label: Tr.tr("Pace")
-            // espaçamento entre notas: 0.5x (rápido) – 2x (lento)
             value: ((root.gen.ritmo ?? 1.0) - 0.5) / 1.5
             valueLabel: (0.5 + value * 1.5).toFixed(1) + "x"
             onMoved: v => root.setGen("ritmo", Math.round((0.5 + v * 1.5) * 100) / 100)
@@ -271,7 +266,6 @@ PageBase {
         SliderRow {
             icon: "volume_up"
             label: Tr.tr("Theme volume")
-            // 0.3x – 2x
             value: ((root.gen.volume ?? 1.0) - 0.3) / 1.7
             valueLabel: (0.3 + value * 1.7).toFixed(1) + "x"
             onMoved: v => root.setGen("volume", Math.round((0.3 + v * 1.7) * 100) / 100)

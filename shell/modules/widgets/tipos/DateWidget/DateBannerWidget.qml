@@ -3,11 +3,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Date Banner (2x1). An editorial card: the weekday as a headline that fills
- * the width, over a two-by-two grid of monospace captions and values (date,
- * week, day of the year, next event) like an event poster's fact sheet.
- */
 AbstractBackgroundWidget {
     id: root
 
@@ -31,7 +26,6 @@ AbstractBackgroundWidget {
     readonly property bool italicHeadline: root.options?.italicHeadline ?? true
     readonly property bool showNextEvent: root.options?.showNextEvent ?? true
 
-    // -- Geometry (design units) --
     readonly property real designWidth: 492
     readonly property real designHeight: 240
     readonly property real padding: 20
@@ -84,7 +78,6 @@ AbstractBackgroundWidget {
 
             Text {
                 id: headline
-                // Fills what the fact sheet leaves; Fit sizes it to that box.
                 x: root.padding
                 anchors.top: parent.top
                 anchors.topMargin: root.padding - 10

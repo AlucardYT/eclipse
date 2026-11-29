@@ -24,20 +24,16 @@ AbstractBackgroundWidget {
 
     readonly property color normalCardBg: WidgetColorScheme.innerShapeColor
 
-    // Process for IPC toggle to open cheatsheet timetable
     Process {
         id: cheatsheetIpcProcess
         command: ["qs", "ipc", "-c", "eclipse", "call", "drawers", "toggle", "dashboard"]
     }
 
-    // Current system date & time
     readonly property date currDate: DateTime.clock.date
     readonly property int currDay: currDate.getDate()
     readonly property int currMonth: currDate.getMonth()
     readonly property int currYear: currDate.getFullYear()
 
-    // When an event stops being upcoming. khal ends an all-day event at 00:00
-    // or 23:59 of its own day, so it counts until the next midnight.
     function effectiveEnd(evt) {
         if (CalendarService.isAllDayEvent(evt)) {
             const start = new Date(evt.startDate);
@@ -46,7 +42,6 @@ AbstractBackgroundWidget {
         return new Date(evt.endDate).getTime();
     }
 
-    // Every event that has not ended yet, soonest first
     readonly property var upcomingEvents: {
         if (!CalendarService.khalAvailable || !CalendarService.events) return [];
         const now = root.currDate ? root.currDate.getTime() : Date.now();
@@ -55,8 +50,6 @@ AbstractBackgroundWidget {
         return list;
     }
 
-    // The day the card shows: today while something is still ahead on it,
-    // else the next day that has events (khal keeps each event within a day)
     readonly property date focusDate: root.upcomingEvents.length > 0
         && new Date(root.upcomingEvents[0].startDate) > root.currDate
         ? new Date(root.upcomingEvents[0].startDate) : root.currDate
@@ -66,7 +59,6 @@ AbstractBackgroundWidget {
         return Math.round((day - today) / 86400000);
     }
 
-    // The focus day's remaining events
     readonly property var dayEvents: root.upcomingEvents.filter(evt => {
         const start = new Date(evt.startDate);
         return start.getDate() === root.focusDate.getDate() && start.getMonth() === root.focusDate.getMonth()
@@ -75,7 +67,6 @@ AbstractBackgroundWidget {
 
     readonly property var nextEvent: root.dayEvents.length > 0 ? root.dayEvents[0] : null
 
-    // Formatted time string until next event (ex: "in 45m" or "in 1h 10m")
     readonly property string timeUntilNextEvent: {
         let evt = root.nextEvent;
         if (!evt) return "";
@@ -123,7 +114,6 @@ AbstractBackgroundWidget {
         Item {
             anchors.fill: parent
 
-            // Left Section: Weekday, Big Day Number, Time until next event with arrow icon
             Item {
                 id: leftSection
                 anchors.left: parent.left
@@ -194,7 +184,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Right Section: Events List Cards (First event in colPrimary)
             Item {
                 id: rightSection
                 anchors.left: leftSection.right
@@ -265,7 +254,6 @@ AbstractBackgroundWidget {
                         }
                     }
 
-                    // Placeholder when nothing is ahead
                     Item {
                         anchors.fill: parent
                         visible: root.dayEvents.length === 0
@@ -305,7 +293,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Vertical Fade Gradient Overlay at bottom of events list (flat bottom to cover entire list width)
                 Rectangle {
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -319,7 +306,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Floating Circular Add Button (+) opening cheatsheet timetable via IPC
             RippleButton {
                 id: addButton
                 anchors.right: parent.right

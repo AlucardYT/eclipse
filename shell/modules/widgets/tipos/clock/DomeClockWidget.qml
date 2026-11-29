@@ -6,14 +6,6 @@ import QtQuick.Shapes
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Dome (2x1): the clock is a half dial of the day, and the dial is the
- * silhouette - no card. Midnight sits at the left foot, noon at the top,
- * midnight again at the right; one thick hand turns with the hour of the day
- * (the rotation carries the value) from a pill at the pivot that holds the
- * time in the expressive digits. The hours already lived are marked in full,
- * the ones ahead are dimmed.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -22,7 +14,6 @@ ExpressiveCardWidget {
     designWidth: 492
     designHeight: 240
 
-    // -- Geometry (design units) --
     readonly property real domeRadius: 240
     readonly property real footRadius: Appearance.rounding.scale === 0 ? 0 : Appearance.rounding.large
     readonly property real pillWidth: 172
@@ -55,7 +46,6 @@ ExpressiveCardWidget {
                 readonly property real h: root.designHeight
                 readonly property real cx: w / 2
                 readonly property real fr: root.footRadius
-                // Where the dome's arc meets the foot's rounding.
                 readonly property real arcFootY: h - fr
                 readonly property real arcFootDx: Math.sqrt(root.domeRadius * root.domeRadius - fr * fr)
 
@@ -82,7 +72,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Hour marks: 25 stops from midnight to midnight ──
     Repeater {
         model: 25
         delegate: Item {
@@ -119,7 +108,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── The hand ──
     Item {
         id: arm
         x: root.pivot.x
@@ -140,7 +128,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── The pivot: the time on a pill that squares off under the pointer ──
     Rectangle {
         x: root.pivot.x - width / 2
         y: root.pivot.y - height / 2
@@ -197,7 +184,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── The date, one word in each foot ──
     Repeater {
         model: root.showDate ? [
             { text: Qt.locale().toString(root.now, "ddd").replace(".", "").toUpperCase(), left: true },

@@ -12,7 +12,6 @@ import qs.i18n
 PageBase {
     id: root
 
-    // Lyrics backends, ordered to match config::LyricsBackend (Auto, Local, LRCLIB, NetEase)
     readonly property list<MenuItem> lyricsItems: [
         MenuItem {
             text: Tr.trCtx("Auto", "lyrics backend")
@@ -28,7 +27,6 @@ PageBase {
         }
     ]
 
-    // GPU types, ordered to match config::GpuType (Auto, Nvidia, Generic, None)
     readonly property list<MenuItem> gpuItems: [
         MenuItem {
             text: Tr.trCtx("Auto", "gpu type")
@@ -52,7 +50,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // Detected running players, used as default-player options
         Variants {
             id: playerVariants
 
@@ -67,7 +64,6 @@ PageBase {
             }
         }
 
-        // Notifications
         SectionHeader {
             first: true
             text: Tr.tr("Notifications")
@@ -82,7 +78,6 @@ PageBase {
             onClicked: root.nState.openSubPage(1)
         }
 
-        // Connections
         SectionHeader {
             text: Tr.tr("Polling")
         }
@@ -90,7 +85,6 @@ PageBase {
         StepperRow {
             first: true
             label: Tr.tr("Media refresh")
-            // TRANSLATORS: ms is the millisecond unit, leave it untranslated
             subtext: Tr.tr("How often the media position updates (ms)")
             value: GlobalConfig.dashboard.mediaUpdateInterval
             from: 100
@@ -101,7 +95,6 @@ PageBase {
 
         StepperRow {
             label: Tr.tr("System stats refresh")
-            // TRANSLATORS: CPU and GPU are hardware abbreviations, leave them untranslated
             subtext: Tr.tr("CPU, memory and GPU update interval (seconds)")
             value: GlobalConfig.dashboard.resourceUpdateInterval / 1000
             from: 0.5
@@ -121,7 +114,6 @@ PageBase {
             onMoved: v => GlobalConfig.nexus.networkRescanInterval = Math.round(v * 1000)
         }
 
-        // Media & lyrics
         SectionHeader {
             text: Tr.tr("Media & lyrics")
         }
@@ -146,7 +138,6 @@ PageBase {
             onSelected: item => GlobalConfig.services.defaultPlayer = item.text
         }
 
-        // Input increments
         SectionHeader {
             text: Tr.tr("Input increments")
         }
@@ -183,7 +174,6 @@ PageBase {
             onMoved: v => GlobalConfig.services.maxVolume = v / 100
         }
 
-        // Service tuning
         SectionHeader {
             text: Tr.tr("Service tuning")
         }
@@ -197,7 +187,7 @@ PageBase {
         }
 
         NavRow {
-            icon: "chat" // Using chat since discord icon might not be available in Material icons
+            icon: "chat"
             text: Tr.tr("Discord Rich Presence")
             subtext: Tr.tr("Broadcast your status to Vesktop")
             onClicked: root.nState.openSubPage(4)

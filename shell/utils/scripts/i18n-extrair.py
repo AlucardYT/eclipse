@@ -14,7 +14,6 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[2]
 CTX = "\u0004"
 
-# nome -> (índice do texto, índice do plural ou None, índice do contexto ou None)
 FUNCS = {
     "tr": (0, None, None), "trCtx": (0, None, 1), "trN": (0, 1, None), "trCtxN": (0, 1, 3),
     "mark": (0, None, None), "markCtx": (0, None, 1), "markN": (0, 1, None), "markCtxN": (0, 1, 3),
@@ -76,7 +75,7 @@ def literal(arg):
 
 
 def extract():
-    found = {}  # chave -> (plural?, primeiro lugar)
+    found = {}
     files = [p for p in root.rglob("*") if p.suffix in (".qml", ".js") and p.is_file()
              and not any(part.startswith(".") for part in p.relative_to(root).parts)]
     for path in sorted(files):

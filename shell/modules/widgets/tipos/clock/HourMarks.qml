@@ -21,7 +21,6 @@ Item {
         implicitHeight: root.implicitSize
         radius: width / 2
 
-        // Hour mark lines
         Repeater {
             model: 12
 

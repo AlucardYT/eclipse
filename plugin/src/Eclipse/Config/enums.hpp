@@ -29,4 +29,4 @@ ENUM(ClockFormat, Auto, TwelveHour, TwentyFourHour)
 
 #undef ENUM
 
-} // namespace eclipse::config
+}

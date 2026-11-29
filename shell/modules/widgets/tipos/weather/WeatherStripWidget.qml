@@ -7,14 +7,6 @@ import qs.services
 import "WeatherMood.js" as Mood
 import qs.modules.widgets.ii
 
-/*
- * Weather Strip (2x1): five days side by side, one column each. In every
- * column the day's sky shape floats at a height set by its high - the
- * warmest day highest - so across the strip the shapes trace the week's
- * curve. Under them the high in tall condensed digits, the low light, and
- * the day's name in wide capitals. Today's column is the accent; a column
- * under the pointer morphs its shape into the family's second one.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -62,7 +54,6 @@ ExpressiveCardWidget {
                     id: columnHover
                 }
 
-                // The shape rides between the top (warmest) and 56 px lower (coolest).
                 Item {
                     id: sky
                     anchors.horizontalCenter: parent.horizontalCenter

@@ -16,7 +16,6 @@ using util::i18n::mark;
 
 namespace {
 
-// We don't know the option here so it isn't set, it should be set by the caller
 DecodeResult error(DiagnosticType::Type type, const QString& message) {
     Diagnostic error;
     error.type = type;
@@ -37,7 +36,6 @@ template <typename Container> ValueCodec* makeListCodec(const QMetaType& type) {
     return elementCodec ? new ListCodec<Container>(type, elementCodec) : nullptr;
 }
 
-// Unions are keyed by their alternatives in order, since order decides which one wins
 QString unionKey(const QList<QMetaType>& types) {
     QStringList ids;
     ids.reserve(types.size());
@@ -64,7 +62,7 @@ const QHash<int, ListFactory>& listFactories() {
     return k_factories;
 }
 
-} // namespace
+}
 
 ValueCodec::ValueCodec(const QMetaType& type, ExpectedType expected)
     : m_type(type)
@@ -79,10 +77,8 @@ ExpectedType ValueCodec::expected() const {
 }
 
 ValueCodec* ValueCodec::codecFor(const QMetaType& type) {
-    // Cache for codecs, keyed by type id
     static QHash<int, ValueCodec*> s_registry;
 
-    // Cached lookup
     if (const auto it = s_registry.constFind(type.id()); it != s_registry.constEnd())
         return *it;
 
@@ -114,7 +110,6 @@ ValueCodec* ValueCodec::codecFor(const QMetaType& type) {
         break;
     }
 
-    // Cache codec
     if (codec)
         s_registry.insert(type.id(), codec);
 
@@ -122,7 +117,6 @@ ValueCodec* ValueCodec::codecFor(const QMetaType& type) {
 }
 
 ValueCodec* ValueCodec::unionFor(const QList<QMetaType>& types) {
-    // Cache for union codecs, keyed by their alternatives
     static QHash<QString, ValueCodec*> s_registry;
 
     if (types.size() < 2) {
@@ -132,7 +126,6 @@ ValueCodec* ValueCodec::unionFor(const QList<QMetaType>& types) {
 
     const auto key = unionKey(types);
 
-    // Cached lookup
     if (const auto it = s_registry.constFind(key); it != s_registry.constEnd())
         return *it;
 
@@ -159,7 +152,6 @@ QJsonValue BoolCodec::encode(const QVariant& value) const {
 }
 
 DecodeResult BoolCodec::decode(const QJsonValue& value) const {
-    // 1 and "true" are not booleans
     if (!value.isBool())
         return mismatch(ExpectedType::Bool, value);
 
@@ -179,13 +171,11 @@ DecodeResult IntCodec::decode(const QJsonValue& value) const {
     double integral;
     if (std::fpclassify(std::modf(num, &integral)) != FP_ZERO)
         return error(
-            // TRANSLATORS: %1 = the non-integer number that was found
             DiagnosticType::InvalidValue, mark(u"Expected an integer, got the real %1"_s, { QString::number(num) }));
 
     constexpr auto k_min = std::numeric_limits<int>::min();
     constexpr auto k_max = std::numeric_limits<int>::max();
     if (num < static_cast<double>(k_min) || num > static_cast<double>(k_max)) {
-        // TRANSLATORS: %1 = the value given, %2/%3 = the allowed minimum and maximum
         const auto message = mark(u"Integer %1 is out of range, expected between %2 and %3"_s,
             { QString::number(num, 'f', 0), QString::number(k_min), QString::number(k_max) });
         return error(DiagnosticType::InvalidValue, message);
@@ -268,7 +258,6 @@ DecodeResult EnumCodec::decode(const QJsonValue& value) const {
         if (!QMetaType::convert(QMetaType::fromType<int>(), &raw, m_type, decoded.data())) {
             qCCritical(lcSettings, "Failed to convert value %d to enum %s", raw, m_type.name());
             return error(DiagnosticType::InvalidValue,
-                // TRANSLATORS: %1 = a config key name, %2 = a C++ type name; both are untranslated identifiers
                 mark(u"Could not convert %1 to %2"_s, { key, QString::fromUtf8(m_type.name()) }));
         }
 
@@ -281,7 +270,6 @@ DecodeResult EnumCodec::decode(const QJsonValue& value) const {
         options << QString::fromUtf8(m_metaEnum.key(i));
 
     return error(DiagnosticType::InvalidValue,
-        // TRANSLATORS: %1 = a config key name, %2 = a comma-separated list of allowed values; both untranslated
         mark(u"Invalid enum value %1. Expected one of %2"_s, { key, options.join(u", "_s) }));
 }
 
@@ -309,7 +297,6 @@ template <typename Container> DecodeResult ListCodec<Container>::decode(const QJ
     for (qsizetype i = 0; i < array.size(); ++i) {
         auto result = m_elementCodec->decode(array.at(i));
 
-        // Reject the entire list if any element is invalid
         if (result.error) {
             result.indexPath.prepend(i);
             return result;
@@ -332,7 +319,6 @@ UnionCodec::UnionCodec(const QList<const ValueCodec*>& alternatives)
 }
 
 QJsonValue UnionCodec::encode(const QVariant& value) const {
-    // An unset union is simply absent from the file
     if (!value.isValid())
         return QJsonValue::Undefined;
 
@@ -351,15 +337,12 @@ DecodeResult UnionCodec::decode(const QJsonValue& value) const {
     for (const auto* codec : m_alternatives) {
         auto result = codec->decode(value);
 
-        // The first alternative to accept the value wins
         if (!result.error)
             return result;
 
-        // Non-nested type mismatch just means try another alternative
         if (result.indexPath.isEmpty() && result.error->type == DiagnosticType::TypeMismatch)
             continue;
 
-        // Report the deepest error that isn't a type mismatch
         if (!best || result.indexPath.size() > best->indexPath.size())
             best = std::move(result);
     }
@@ -367,12 +350,10 @@ DecodeResult UnionCodec::decode(const QJsonValue& value) const {
     if (best)
         return *best;
 
-    // Nothing matched the shape, so report every alternative
     return mismatch(m_expectedTypes, value);
 }
 
-// Instantiated for types as needed
 template class ListCodec<QStringList>;
 template class ListCodec<QList<qreal>>;
 
-} // namespace eclipse::settings
+}

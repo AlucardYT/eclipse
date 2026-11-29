@@ -1,7 +1,5 @@
 .pragma library
 
-// Canonical Tokenizer for Keybindings and Chords across Hyprland, Personal Libraries, and Editors.
-
 const MODIFIER_ORDER = ["Super", "Ctrl", "Alt", "Shift"];
 
 const MODIFIER_ALIASES = {
@@ -91,12 +89,10 @@ function normalizeKeyName(rawKey) {
     if (KEY_ALIASES[lower]) return KEY_ALIASES[lower];
     if (MODIFIER_ALIASES[lower]) return MODIFIER_ALIASES[lower];
     
-    // Function keys: F1-F24
     if (/^f([1-9]|1[0-9]|2[0-4])$/i.test(clean)) {
         return clean.toUpperCase();
     }
     
-    // Single character letters uppercase for consistency
     if (clean.length === 1 && clean >= 'a' && clean <= 'z') {
         return clean.toUpperCase();
     }
@@ -105,7 +101,6 @@ function normalizeKeyName(rawKey) {
 }
 
 function parseVimNotation(chord) {
-    // Converts Vim notation like <C-S-F> or <M-x> or <leader>ff into canonical format
     let text = String(chord || "").trim();
     
     text = text.replace(/<([CSMAD])-([A-Za-z0-9_+\-<>]+)>/gi, (match, mod, key) => {
@@ -124,7 +119,6 @@ function parseSingleChord(chordStr) {
     const raw = parseVimNotation(chordStr);
     if (!raw) return { modifiers: [], key: "", canonical: "" };
     
-    // Check if chord ends with literal '+' (e.g. "Ctrl++" or "Ctrl+Shift++")
     let working = raw;
     let hasTrailingPlus = false;
     if (working.endsWith("++")) {
@@ -178,10 +172,8 @@ function tokenize(input) {
     const raw = String(input || "").trim();
     if (!raw) return { stages: [], canonical: "", tokens: [] };
     
-    // Split by alternative separator (e.g. " / " or " | ")
     const alternatives = raw.split(/\s*[\/|]\s*/).filter(a => a.length > 0);
     const parsedAlternatives = alternatives.map(alt => {
-        // Split by sequence separator (" then ", " -> ", " , ", or space between chords)
         let normalizedSeq = alt.replace(/\s+then\s+/gi, " ")
                                .replace(/\s*->\s*/g, " ")
                                .replace(/\s*,\s*/g, " ");
@@ -237,7 +229,6 @@ function matchQuery(shortcutStr, query) {
     const normQuery = tokenize(query).canonical.toLowerCase();
     if (normKeybind.includes(normQuery)) return true;
     
-    // Also match raw text search
     const cleanKeybind = String(shortcutStr).toLowerCase();
     const cleanQuery = String(query).toLowerCase().trim();
     return cleanKeybind.includes(cleanQuery);
@@ -247,7 +238,6 @@ function keyEventToString(event, Qt) {
     if (!event) return "";
     const key = event.key;
     
-    // Ignore pure modifier presses
     if (key === 0x01000021 || key === 0x01000020 || key === 0x01000023 || key === 0x01000022 || key === 0x01000024) {
         return "";
     }

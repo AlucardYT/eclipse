@@ -47,8 +47,8 @@ Item {
             PathPolyline {
                 property var pointsList: {
                     var points = []
-                    var cx = shape.width / 2   // center x
-                    var cy = shape.height / 2  // center y
+                    var cx = shape.width / 2
+                    var cy = shape.height / 2
                     var steps = root.renderPoints
                     var radius = root.implicitSize / 2 - root.amplitude
                     for (var i = 0; i <= steps; i++) {

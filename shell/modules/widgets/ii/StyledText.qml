@@ -8,9 +8,6 @@ Text {
     property real animationDistanceX: 0
     property real animationDistanceY: 6
 
-    // NativeRendering rasterizes glyphs before parent transforms. Popup content
-    // uses fractional monitor scaling, so that bitmap becomes jagged when
-    // enlarged. QtRendering keeps glyphs transformable at the final scale.
     renderType: Text.QtRendering
     verticalAlignment: Text.AlignVCenter
     property bool shouldUseNumberFont: /^[0-9\s.,]+$/.test(root.text.trim())
@@ -35,9 +32,6 @@ Text {
         easing.bezierCurve: Appearance?.animation.elementMoveFast.bezierCurve ?? Easing.Linear
     }
 
-    // Most texts never animate; building this set of 13 animations per text
-    // only once animateChange is on keeps every plain label light. Behavior
-    // accepts its animation once, and `enabled` handles turning it off again.
     property Animation textChangeAnimation: null
     function ensureTextChangeAnimation() {
         if (root.animateChange && !root.textChangeAnimation)
@@ -77,7 +71,7 @@ Text {
                     easing.type: Easing.InSine
                 }
             }
-            PropertyAction {} // Tie the text update to this point (we don't want it to happen during the first slide+fade)
+            PropertyAction {}
             PropertyAction {
                 target: textTranslate
                 property: "x"

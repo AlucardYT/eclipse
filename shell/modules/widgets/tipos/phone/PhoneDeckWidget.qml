@@ -5,12 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Phone Deck (2x1). The phone itself on a slab at the left - its drawing or
- * the photo set for it - and on the right its name, its state, the battery as
- * ten cells, and one connected button group: Mirror (wide, in the accent once
- * it runs), File, Clipboard. The pressed segment rounds into a pill.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -28,7 +22,6 @@ ExpressiveCardWidget {
         enabled: root.actionsEnabled
     }
 
-    // ── Phone ──
     Rectangle {
         id: slab
         x: root.padding
@@ -62,7 +55,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Name, state, battery ──
     Column {
         id: info
         anchors.left: slab.right
@@ -139,7 +131,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Connected button group ──
     Item {
         id: group
         anchors.left: info.left
@@ -186,8 +177,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // One segment of the group: outer corners pill, the joins small, all pill
-    // while pressed.
     component GroupKey: WidgetButton {
         id: groupKey
         property bool first: false

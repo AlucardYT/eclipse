@@ -22,9 +22,7 @@ Item {
     readonly property int padding: Tokens.padding.large
     readonly property int rounding: Tokens.rounding.extraLarge
     readonly property int baseItemSize: Tokens.sizes.launcher.itemHeight * 1.2
-    // Quantos ícones o dock mostra agora (fixados + abertos + botão de editar)
     readonly property int itemCount: DockSettings.pinnedApps.length + runningOnlyApps.length + ((!hasContent || editMode) ? 1 : 0)
-    // O dock encolhe quando passa de DockSettings.maxSlots ícones, sem passar de 85% da tela
     readonly property real shrinkFactor: {
         const n = Math.max(1, itemCount);
         const bySlots = Math.max(1, DockSettings.maxSlots) / n;
@@ -58,7 +56,6 @@ Item {
         if (!contextMenuOpen) updateMenuContext = null;
     }
 
-    // Map: entryId -> [toplevels] for pinned app instance tracking
     readonly property var toplevelsByEntryId: {
         const toplevels = Hypr.toplevels.values;
         const map = {};
@@ -74,7 +71,6 @@ Item {
         return map;
     }
 
-    // Running apps NOT in the pinned list, grouped by class
     readonly property var runningOnlyApps: {
         const toplevels = Hypr.toplevels.values;
         const pinnedIds = DockSettings.pinnedApps;
@@ -97,10 +93,8 @@ Item {
         return result;
     }
 
-    // Whether the dock has any visible content (pinned or running apps)
     readonly property bool hasContent: DockSettings.pinnedApps.length > 0 || runningOnlyApps.length > 0
 
-    // Ordem atual na tela (inclui o que foi arrastado e ainda não foi salvo)
     function currentOrder(): var {
         const arr = [];
         if (typeof visualModel !== "undefined" && visualModel.items) {
@@ -125,8 +119,6 @@ Item {
     implicitWidth: row.implicitWidth + padding * 2
     implicitHeight: row.implicitHeight + padding * 2
 
-    // ── Helpers ──────────────────────────────────────────────────────
-
     function getAppEntry(id: string): var {
         if (!id) return null;
         for (let i = 0; i < Apps.list.length; ++i) {
@@ -141,14 +133,12 @@ Item {
         const addr = toplevel.address;
         const wsId = toplevel.workspace?.id;
 
-        // First switch to the workspace (proven pattern)
         if (wsId !== undefined) {
             Hypr.dispatch(Hypr.usingLua
                 ? `hl.dsp.focus({ workspace = "${wsId}" })`
                 : `workspace ${wsId}`);
         }
 
-        // Then focus the specific window
         Hypr.dispatch(Hypr.usingLua
             ? `hl.dsp.window.focus({ window = "address:0x${addr}" })`
             : `focuswindow address:0x${addr}`);
@@ -163,13 +153,10 @@ Item {
             : `closewindow address:0x${addr}`);
     }
 
-    // ── Context menu builders ───────────────────────────────────────
-
     function openContextMenuAt(sourceItem: Item, mouseX: real, mouseY: real, items: var): void {
         if (!contextMenu.parent) return;
         const pos = sourceItem.mapToItem(contextMenu.parent, mouseX, mouseY);
 
-        // Clamp menu X to dock bounds so it stays within the input region
         const dockLeft = root.mapToItem(contextMenu.parent, 0, 0).x;
         const dockRight = root.mapToItem(contextMenu.parent, root.width, 0).x;
         const menuWidth = 260;
@@ -340,8 +327,6 @@ Item {
         openContextMenuAt(sourceItem, mouseX, mouseY, items);
     }
 
-    // ── Connections & background handlers ────────────────────────────
-
     Connections {
         target: root.screenState
         function onDockChanged() {
@@ -352,7 +337,6 @@ Item {
         }
     }
 
-    // Long-press on empty dock space to enter edit mode
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton
@@ -360,7 +344,6 @@ Item {
         z: -1
     }
 
-    // Right-click on empty dock space
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.RightButton
@@ -370,15 +353,11 @@ Item {
         z: -1
     }
 
-    // ── Main layout ─────────────────────────────────────────────────
-
     Row {
         id: row
 
         anchors.centerIn: parent
         spacing: root.itemSpacing
-
-        // ── Pinned apps ─────────────────────────────────────────────
 
         ListView {
             id: listView
@@ -424,7 +403,6 @@ Item {
                         id: contentItem
                         width: root.itemSize
                         height: root.itemSize
-                        // Âncoras fazem o ícone voltar pro lugar depois de soltar
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.verticalCenter: parent.verticalCenter
 
@@ -463,7 +441,6 @@ Item {
                             }
                         ]
 
-                        // Item background
                         Surface {
                             anchors.fill: parent
                             radius: Tokens.rounding.large
@@ -472,7 +449,6 @@ Item {
                         StateLayer {
                             radius: Tokens.rounding.large
                             anchors.fill: parent
-                            // No modo de edição o clique vai pro DragHandler (arrastar pra reordenar)
                             disabled: root.editMode
                             onClicked: {
                                 if (root.editMode) return;
@@ -486,7 +462,6 @@ Item {
                             onPressAndHold: root.editMode = true
                         }
 
-                        // Right-click for context menu
                         MouseArea {
                             anchors.fill: parent
                             acceptedButtons: Qt.RightButton
@@ -503,7 +478,6 @@ Item {
                             anchors.centerIn: parent
                         }
 
-                        // Running instance count badge
                         Rectangle {
                             visible: delegateRoot.instanceCount > 0 && !root.editMode
                             anchors.bottom: parent.bottom
@@ -527,7 +501,6 @@ Item {
                             }
                         }
 
-                        // Edit mode overlay (remove button)
                         Rectangle {
                             visible: root.editMode
                             width: root.iconSize * 0.4
@@ -556,7 +529,6 @@ Item {
                             }
                         }
 
-                        // Subtle wobble animation in edit mode
                         SequentialAnimation on rotation {
                             running: root.editMode && !dragHandler.active
                             loops: Animation.Infinite
@@ -569,8 +541,6 @@ Item {
             }
         }
 
-        // ── Divider between pinned and running-only apps ────────────
-
         Rectangle {
             visible: DockSettings.pinnedApps.length > 0 && root.runningOnlyApps.length > 0
             width: 2
@@ -580,8 +550,6 @@ Item {
             color: Colours.palette.m3outlineVariant
             opacity: 0.6
         }
-
-        // ── Running-only apps (not pinned) ──────────────────────────
 
         Repeater {
             model: root.runningOnlyApps
@@ -599,7 +567,6 @@ Item {
                 width: root.itemSize
                 height: root.itemSize
 
-                // Item background
                 Surface {
                     anchors.fill: parent
                     radius: Tokens.rounding.large
@@ -615,7 +582,6 @@ Item {
                     onPressAndHold: root.editMode = true
                 }
 
-                // Right-click for context menu
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -632,7 +598,6 @@ Item {
                     anchors.centerIn: parent
                 }
 
-                // Running instance count badge
                 Rectangle {
                     visible: runningItem.toplevels.length > 0
                     anchors.bottom: parent.bottom
@@ -657,8 +622,6 @@ Item {
                 }
             }
         }
-
-        // ── Add button (only when dock is completely empty) ─────────
 
         Item {
             width: root.itemSize
@@ -688,8 +651,6 @@ Item {
             }
         }
 
-        // ── Edit button (only when dock is empty, or in edit mode) ──
-
         Item {
             width: root.itemSize
             height: root.itemSize
@@ -708,8 +669,6 @@ Item {
             }
         }
     }
-
-    // ── Context menu ────────────────────────────────────────────────
 
     DockContextMenu {
         id: contextMenu

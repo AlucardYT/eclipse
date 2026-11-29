@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-# Analisa o grave do áudio pro "wallpaper no ritmo" (services/WallBeat.qml).
-# Sem argumentos: escuta a saída padrão inteira (monitor do sink).
-# Com argumentos: cada um é o object.serial de um stream (Stream/Output/Audio) e só
-# o som desses apps conta. Imprime "energia batida" (~60 linhas/s): energia 0..1
-# com ganho automático, batida 0/1 quando o grave sobe de repente. Em silêncio não
-# imprime nada (o QML para de animar), e com o som parado acorda só 10×/s.
 import ctypes
 import os
 import signal
@@ -30,9 +24,6 @@ PR_SET_PDEATHSIG = 1
 
 
 def _die_with_parent():
-    # O pw-record morre junto com este script, mesmo num SIGKILL. Sem isso, cada
-    # reinício do serviço deixava um pw-record órfão preso no stream (stream pausado
-    # não escreve no pipe, então ele nunca percebia que ninguém lia).
     _libc.prctl(PR_SET_PDEATHSIG, signal.SIGTERM)
 
 
@@ -46,8 +37,6 @@ def reader(key, proc):
         n = len(buf) // 4 * 4
         if not n:
             continue
-        # O pw-record manda NaN quando o stream pausa: um NaN no anel deixava tudo NaN
-        # pra sempre e o laço nunca via silêncio
         samples = np.nan_to_num(np.frombuffer(buf[:n], dtype=np.float32), nan=0.0, posinf=0.0, neginf=0.0)
         buf = buf[n:]
         with lock:
@@ -75,7 +64,6 @@ def _on_signal(signum, _frame):
 def main():
     for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
         signal.signal(sig, _on_signal)
-    # Se a shell morrer sem matar a gente, morre junto também
     _libc.prctl(PR_SET_PDEATHSIG, signal.SIGTERM)
 
     targets = sys.argv[1:] or [None]
@@ -92,11 +80,10 @@ def main():
     last_beat = 0.0
     out = sys.stdout
     next_t = time.monotonic()
-    quiet = False  # já avisou o silêncio (não repete a linha "0 0")
+    quiet = False
     idle_since = time.monotonic()
 
     while True:
-        # Sem áudio chegando há mais de 1 s: acorda só 10×/s
         step = 1 / 10 if quiet and time.monotonic() - idle_since > 1 else 1 / 60
         next_t += step
         delay = next_t - time.monotonic()
@@ -111,7 +98,6 @@ def main():
         with lock:
             chunks = {k: np.concatenate(v) for k, v in pending.items() if v}
             pending.clear()
-        # Stream pausado às vezes continua mandando zeros: conta como "sem áudio"
         if chunks and max(float(np.abs(c).max()) for c in chunks.values()) < 1e-5:
             chunks = {}
             if quiet:
@@ -128,17 +114,14 @@ def main():
         elif quiet:
             continue
         else:
-            # Stream pausado não manda nada: o som vai sumindo
             ring *= 0.85
 
         spec = np.abs(np.fft.rfft(ring * window))
         level = float(np.sqrt(np.mean(spec[band] ** 2)))
 
-        # Ganho automático: o pico cai devagar, então música baixa também mexe
         peak = max(level, peak * 0.997, 0.02)
         energy = min(1.0, level / peak)
 
-        # Batida = grave bem acima da média do último segundo, subindo, com intervalo mínimo
         mean = float(hist.mean())
         rising = level >= float(hist[-3:].max())
         hist = np.roll(hist, -1)

@@ -17,7 +17,6 @@ Item {
     implicitWidth: row.implicitWidth + Tokens.padding.large * 2
     implicitHeight: row.implicitHeight + Tokens.padding.medium * 2
 
-    // Polling de 1 s enquanto o painel existe (pausa/parada feitas fora do shell)
     Ref {
         service: Recorder
     }

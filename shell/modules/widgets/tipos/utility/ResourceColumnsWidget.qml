@@ -5,13 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Resource Columns. Each picked metric is a pill that fills like a bar of the
- * Health "Steps" chart, its own shape riding the end of the fill and morphing
- * into a burst when the load runs hot. Bars keep one thickness - three of them
- * make a 1x1 card - so more metrics make a longer card, never fatter bars:
- * horizontal = columns growing up, vertical = rows growing right.
- */
 AbstractBackgroundWidget {
     id: root
 
@@ -34,7 +27,6 @@ AbstractBackgroundWidget {
     readonly property bool isHorizontal: (root.options?.orientation ?? "horizontal") === "horizontal"
     readonly property bool showLabels: root.options?.showLabels ?? true
 
-    // -- Geometry (design units) --
     readonly property real cell: 240
     readonly property real cellGap: 12
     readonly property real padding: 12
@@ -52,7 +44,6 @@ AbstractBackgroundWidget {
     ResourceMetricSource {
         id: metrics
         keys: root.options?.items ?? ["cpu", "ram", "disk"]
-        // Not `visible`: a covered desktop must not keep sampling and redrawing.
         active: root.live
         frozen: !root.live
     }
@@ -74,10 +65,8 @@ AbstractBackgroundWidget {
             radius: Appearance.rounding.large
             color: WidgetColorScheme.tintBackground(WidgetColorScheme.cardBgColor)
 
-            // Centred, so a single bar sits in the middle of its 1x1 card.
             Grid {
                 anchors.centerIn: parent
-                // Columns only: setting rows too trips a transient "more items than cells" while both change.
                 columns: root.isHorizontal ? metrics.items.length : 1
                 spacing: root.barGap
 
@@ -109,21 +98,16 @@ AbstractBackgroundWidget {
         readonly property color colFill: bar.hot ? WidgetColorScheme.warningColor : WidgetColorScheme.accentColor
         readonly property real badgeSize: Math.min(bar.thickness - 16, 52)
         readonly property real inset: (bar.thickness - bar.badgeSize) / 2
-        // The figure sits at the far end of the track, the fill rises towards it.
         readonly property real textExtent: bar.growsUp ? textBlock.height + 18 : textBlock.width + 22
-        // How far the fill reaches along the bar, as drawn (animated).
         readonly property real fillExtent: bar.growsUp ? fillRect.height : fillRect.width
         readonly property bool textCovered: bar.fillExtent > bar.length - bar.textExtent + 6
 
-        // Track
         Rectangle {
             anchors.fill: parent
             radius: Math.min(bar.thickness / 2, Appearance.rounding.full)
             color: WidgetColorScheme.pillBgColor
         }
 
-        // Fill: the circle at the base is the badge's seat and reads as zero;
-        // the value measures the stretch beyond it.
         Rectangle {
             id: fillRect
             readonly property real target: bar.thickness + (bar.length - bar.thickness) * bar.value
@@ -147,7 +131,6 @@ AbstractBackgroundWidget {
             }
         }
 
-        // The metric's shape at the end of the fill; it stops short of the figure.
         MaterialShapeWrappedMaterialSymbol {
             readonly property real along: Math.min(bar.fillExtent - bar.inset - bar.badgeSize,
                                                    bar.length - bar.textExtent - bar.badgeSize - 6)
@@ -163,7 +146,6 @@ AbstractBackgroundWidget {
             colSymbol: bar.colFill
         }
 
-        // Figure and label
         Column {
             id: textBlock
             x: bar.growsUp ? (bar.width - width) / 2 : bar.width - width - 18

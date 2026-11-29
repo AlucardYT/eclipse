@@ -173,8 +173,6 @@ CustomMouseArea {
             delegate: StyledText {
                 required property var model
 
-                // largura explícita: onde o polish do Qt não roda (gaveta de utilitários) a linha
-                // ficava encolhida à esquerda
                 width: (daysRow.width - daysRow.spacing * 6) / 7
                 horizontalAlignment: Text.AlignHCenter
                 text: model.shortName
@@ -186,8 +184,6 @@ CustomMouseArea {
 
         Item {
             Layout.fillWidth: true
-            // o MonthGrid estica as células para a própria altura e tira a altura delas: em alguns
-            // lugares (gaveta de utilitários) isso travava pequeno e as linhas se sobrepunham
             implicitHeight: Math.max(grid.implicitHeight, (medidorDia.implicitHeight + Tokens.padding.small) * 6 + grid.spacing * 5)
 
             StyledText {
@@ -220,7 +216,7 @@ CustomMouseArea {
                     required property var model
                     property var holiday: holidayIndicator.holiday
 
-                    width: Math.max(implicitWidth, (grid.width - grid.spacing * 6) / 7) // idem: preenche a largura
+                    width: Math.max(implicitWidth, (grid.width - grid.spacing * 6) / 7)
                     height: Math.max(implicitHeight, (grid.height - grid.spacing * 5) / 6)
                     implicitWidth: implicitHeight
                     implicitHeight: text.implicitHeight + Tokens.padding.small

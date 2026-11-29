@@ -5,7 +5,6 @@ import Quickshell
 import Eclipse.Config
 import qs.components
 
-// Gaveta do teclado de emojis: sai do meio da borda de baixo, igual ao launcher
 Item {
     id: root
 
@@ -27,7 +26,6 @@ Item {
         Anim {}
     }
 
-    // Abrir o launcher fecha o teclado (os dois ocupam o mesmo lugar)
     Connections {
         target: root.screenState
 
@@ -37,7 +35,6 @@ Item {
         }
     }
 
-    // Sempre montado: criar os 2 mil emojis na hora de abrir travava a animação
     Content {
         id: content
 

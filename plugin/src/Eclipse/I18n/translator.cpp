@@ -15,7 +15,7 @@ namespace {
 
 Q_LOGGING_CATEGORY(lcI18n, "eclipse.i18n", QtInfoMsg)
 
-} // namespace
+}
 
 namespace eclipse::i18n {
 
@@ -27,12 +27,10 @@ constexpr quint32 k_magic = 0x950412de;
 constexpr quint32 k_magicSwapped = 0xde120495;
 constexpr qsizetype k_headerSize = 28;
 
-// .mo header field offsets
 constexpr qsizetype k_countOffset = 8;
 constexpr qsizetype k_origsOffset = 12;
 constexpr qsizetype k_transOffset = 16;
 
-// Table entries are a uint32 length followed by a uint32 offset
 constexpr qsizetype k_entrySize = 8;
 constexpr qsizetype k_entryOffsetField = 4;
 
@@ -41,7 +39,6 @@ QString resourceDir() {
     return k_s;
 }
 
-// Substitutes the count into a plural form. `%n` is plain, `%Ln` is localised
 void substitutePercentN(QString& text, int n) {
     qsizetype pos = 0;
     while ((pos = text.indexOf(u'%', pos)) >= 0) {
@@ -61,7 +58,7 @@ void substitutePercentN(QString& text, int n) {
     }
 }
 
-} // namespace
+}
 
 Translator::Translator(QObject* parent)
     : QObject(parent)
@@ -88,7 +85,6 @@ QString Translator::language() const {
 }
 
 void Translator::setLanguageQml(const QString& language) {
-    // The connection in the ctor will update the lang in this
     config::ConfigSingleton::instance()->general()->set_language(language);
 }
 
@@ -110,7 +106,7 @@ QString Translator::_tr(const QString& text, const QString& context, bool marked
     }
 
     if (markedOnly)
-        return text; // Don't translate unmarked strings when markedOnly
+        return text;
 
     return translate(text, context);
 }
@@ -172,7 +168,6 @@ void Translator::loadTranslations() {
         return;
     }
 
-    // Magic read as big endian to find the file's real byte order
     const auto magic = qFromBigEndian<quint32>(data.constData());
     if (magic != k_magic && magic != k_magicSwapped) {
         qCWarning(lcI18n) << "Bad magic in catalog for" << m_language;
@@ -186,7 +181,6 @@ void Translator::loadTranslations() {
     const auto origs = readU32(k_origsOffset);
     const auto trans = readU32(k_transOffset);
 
-    // Validate tables
     const auto tableSize = k_entrySize * static_cast<qsizetype>(count);
     if (static_cast<qsizetype>(origs) + tableSize > m_catalog.size() ||
         static_cast<qsizetype>(trans) + tableSize > m_catalog.size()) {
@@ -199,7 +193,6 @@ void Translator::loadTranslations() {
     m_origs = origs;
     m_trans = trans;
 
-    // The metadata entry keyed by the empty msgid carries the Plural-Forms rule
     if (!m_plurals.parse(lookupRaw("")))
         qCDebug(lcI18n) << "No usable Plural-Forms for" << m_language << "- assuming the default rule";
 
@@ -221,7 +214,7 @@ QString Translator::segment(QByteArrayView blob, quint32 index) {
     for (quint32 i = 0; i < index; ++i) {
         const auto nul = blob.indexOf('\0');
         if (nul < 0)
-            return {}; // Catalog has fewer forms than the rule asked for
+            return {};
         blob = blob.sliced(nul + 1);
     }
 
@@ -232,7 +225,6 @@ QString Translator::segment(QByteArrayView blob, quint32 index) {
 QByteArrayView Translator::lookupRaw(QByteArrayView key) const {
     const auto* raw = m_catalog.constData();
 
-    // Entries are sorted against msgid, so we can use a binary search
     quint32 lo = 0;
     quint32 hi = m_count;
     while (lo < hi) {
@@ -243,7 +235,6 @@ QByteArrayView Translator::lookupRaw(QByteArrayView key) const {
         if (off + len > m_catalog.size())
             return {};
 
-        // Plural entries store `msgid \0 msgid_plural`, only the msgid is part of the key
         const QByteArrayView orig(raw + off, len);
         const auto nul = orig.indexOf('\0');
         const auto msgid = nul < 0 ? orig : orig.first(nul);
@@ -284,7 +275,7 @@ QString Translator::translate(const QString& text, const QString& context) const
 }
 
 QString Translator::translatePlural(const QString& text, const QString& plural, int n, const QString& context) const {
-    auto result = n == 1 ? text : plural; // Default English plural rule
+    auto result = n == 1 ? text : plural;
 
     if (m_count > 0) {
         const auto translated = lookup(catalogKey(text, context), m_plurals.evaluate(n));
@@ -324,8 +315,8 @@ void Translator::setLanguage(const QString& language) {
         return;
 
     m_language = language;
-    loadTranslations(); // Load before emitting cause trsChangedFlag reuses the signal
+    loadTranslations();
     emit languageChanged();
 }
 
-} // namespace eclipse::i18n
+}

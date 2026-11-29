@@ -101,7 +101,6 @@ AbstractBackgroundWidget {
                 var ry = 80;
                 var rw = mainContainer.width;
                 var rh = mainContainer.height;
-                // Cap radius to half the smallest dimension for valid arcTo paths (pill shapes)
                 var r = Math.min(mainContainer.radius, Math.min(rw, rh) / 2);
 
                 ctx.moveTo(rx + r, ry);

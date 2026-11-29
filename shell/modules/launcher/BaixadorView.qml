@@ -11,15 +11,11 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Modo ">yt" do launcher (ou colar um link direto na busca): baixa vídeo/áudio
-// do YouTube e dos outros sites do yt-dlp. Enter baixa, Tab troca o formato,
-// ↑/↓ trocam a qualidade (vídeo).
 Item {
     id: root
 
     required property string url
     required property ScreenState screenState
-    // Vira "" depois de começar um download (o launcher limpa o link)
     signal iniciado
 
     property bool playlist: false
@@ -28,7 +24,6 @@ Item {
     readonly property var formatoAtual: Baixador.formatos.find(f => f.id === Baixador.formato) ?? Baixador.formatos[0]
     readonly property bool ehVideo: formatoAtual.tipo === "video"
 
-    // a lista do ContentList espera isso (sem itens = não mostra "Nenhum resultado")
     readonly property int count: 1
     readonly property var currentItem: null
 
@@ -42,7 +37,6 @@ Item {
         iniciado();
     }
 
-    // ↑/↓ do launcher (ele chama como se fosse uma lista): ↑ = mais qualidade
     function decrementCurrentIndex(): void {
         proximaQualidade(-1);
     }
@@ -75,7 +69,6 @@ Item {
         onTriggered: Baixador.consultar(root.url)
     }
 
-    // rola quando a lista de downloads passa da altura do launcher
     StyledFlickable {
         id: flick
 
@@ -90,7 +83,6 @@ Item {
             width: flick.width
             spacing: Tokens.spacing.medium
 
-            // ---------- o link: capa + título ----------
             Surface {
                 Layout.fillWidth: true
                 implicitHeight: infoRow.implicitHeight + Tokens.padding.medium * 2
@@ -179,7 +171,6 @@ Item {
                 }
             }
 
-            // ---------- formato ----------
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Tokens.spacing.small
@@ -227,7 +218,6 @@ Item {
                 }
             }
 
-            // ---------- qualidade (só vídeo) ----------
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Tokens.spacing.small
@@ -255,7 +245,6 @@ Item {
                 }
             }
 
-            // ---------- baixar ----------
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Tokens.spacing.small
@@ -299,7 +288,6 @@ Item {
                 }
             }
 
-            // ---------- downloads ----------
             RowLayout {
                 Layout.fillWidth: true
                 Layout.topMargin: Tokens.spacing.small

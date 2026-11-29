@@ -16,16 +16,15 @@ struct Annotation {
     QVariant defaultValue;
     bool globalOnly = false;
     // NOLINTNEXTLINE(readability-redundant-member-init) callers will get missing field init warnings without
-    QList<QMetaType> allowedTypes = {}; // For QVariant properties
+    QList<QMetaType> allowedTypes = {};
 };
 
 namespace detail {
 
-// Return trivially copyable types (e.g. bool) by value and others (e.g. QVariant) by const ref
 template <typename T>
 using AnnotationReturn = std::conditional_t<std::is_trivially_copyable_v<T> && sizeof(T) <= sizeof(void*), T, const T&>;
 
-} // namespace detail
+}
 
 #define ANNOTATION(Type, name)                                                                                         \
     Q_PROPERTY(Type name READ name)                                                                                    \
@@ -55,7 +54,7 @@ public:
     int metaIndex;
     bool isNode;
     Annotation annotation;
-    const ValueCodec* codec = nullptr; // Null for nodes and unsupported types
+    const ValueCodec* codec = nullptr;
 
     [[nodiscard]] QString typeString() const;
     [[nodiscard]] bool accepts(const QMetaType& valueType) const;
@@ -78,4 +77,4 @@ private:
     QHash<QString, qsizetype> m_keyToIndex;
 };
 
-} // namespace eclipse::settings
+}

@@ -5,15 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Home (1x2): the smart lights (SmartDevicesService, the same devices as the
- * Smart Devices quick toggle) as a column of tiles. A lit tile fills from the
- * left to its brightness in the light's own colour - its hue, or the warmth
- * of its white - and its bulb's circle opens into a sun. A click switches a
- * light, the wheel dims it, and the − / + keys step it by a tenth. The header
- * switches everything at once. Clicks arrive through cardTapped and the wheel
- * never takes the press, so the widget still moves from anywhere.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -24,7 +15,6 @@ ExpressiveCardWidget {
     readonly property real padding: 14
     readonly property var devices: SmartDevicesService.devices ?? []
 
-    // What a light looks like right now: its hue at full value, or its white.
     function lightColor(device) {
         if (device?.mode === "white") {
             const t = Math.max(0, Math.min(1, ((device.temperature ?? 4000) - 2700) / (6500 - 2700)));
@@ -47,7 +37,6 @@ ExpressiveCardWidget {
             SmartDevicesService.toggleDevice(tile.modelData.id);
     }
 
-    // ── Header ──
     Item {
         id: header
         x: root.padding
@@ -92,7 +81,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Lights ──
     Flickable {
         id: list
         x: root.padding
@@ -121,10 +109,8 @@ ExpressiveCardWidget {
                     readonly property bool online: tile.modelData.online !== false
                     readonly property color light: root.lightColor(tile.modelData)
                     readonly property real level: Math.max(0, Math.min(1, (tile.modelData.brightness ?? 0) / 100))
-                    // A tall tile is a column of light filling from its foot.
                     readonly property bool column: tile.height > tile.width * 1.1
                     width: tiles.width
-                    // The lights share the column; a long list scrolls.
                     height: Math.max(88, (list.height - tiles.spacing * (root.devices.length - 1)) / Math.max(1, root.devices.length))
                     radius: Appearance.rounding.large
                     color: WidgetColorScheme.pillBgColor
@@ -136,7 +122,6 @@ ExpressiveCardWidget {
                         onWheel: event => root.setBrightness(tile.modelData, (tile.modelData.brightness ?? 0) + (event.angleDelta.y > 0 ? 5 : -5))
                     }
 
-                    // The brightness, in the light's colour.
                     Rectangle {
                         y: tile.column ? tile.height - height : 0
                         width: tile.column ? tile.width : (tile.on ? Math.max(tile.radius * 2, tile.width * tile.level) : 0)

@@ -48,7 +48,6 @@ def extract_thumbnail(video_path: Path, output_path: Path):
         ).stdout.strip()
         duration = float(duration) if duration else 0
 
-        # Seek to 30% into the clip, capped so we never land past the end
         seek = max(0.1, min(duration * 0.3, duration - 0.1)) if duration > 0.3 else 0.1
         
         subprocess.run(
@@ -126,7 +125,6 @@ def get_smart_opts(wall: Path, cache: Path) -> dict:
         opts["variant"] = get_variant(img)
         img.thumbnail((1, 1), Image.Resampling.BOX)
 
-        # Cast the pixel to a tuple of 3 integers to safely unpack it
         pixel = cast(tuple[int, int, int], img.getpixel((0, 0)))
         hct = Hct.from_int(argb_from_rgb(*pixel))
 
@@ -287,7 +285,6 @@ def extract_all_video_thumbs() -> None:
             h = djb2_hash(str(resolved_path))
             thumb_path = videothumbs_dir / f"{h}.jpg"
 
-            # Smart check: extract if missing OR if the existing file is a low-res placeholder
             should_extract = True
             if thumb_path.exists():
                 try:
@@ -321,7 +318,6 @@ def extract_all_video_thumbs() -> None:
 
 
 def set_wallpaper(wall: Path, no_smart: bool) -> None:
-    # Make path absolute
     wall = Path(wall).resolve()
 
     if not is_valid_image(wall) and not is_video(wall):
@@ -334,7 +330,6 @@ def set_wallpaper(wall: Path, no_smart: bool) -> None:
     else:
         wall_cache = wall
 
-    # Update files
     wallpaper_path_path.parent.mkdir(parents=True, exist_ok=True)
     wallpaper_path_path.write_text(str(wall))
     wallpaper_link_path.parent.mkdir(parents=True, exist_ok=True)
@@ -343,7 +338,6 @@ def set_wallpaper(wall: Path, no_smart: bool) -> None:
 
     cache = wallpapers_cache_dir / compute_hash(wall_cache)
 
-    # Generate thumbnail or get from cache
     thumb = get_thumb(wall_cache, cache)
     wallpaper_thumbnail_path.parent.mkdir(parents=True, exist_ok=True)
     wallpaper_thumbnail_path.unlink(missing_ok=True)
@@ -360,17 +354,14 @@ def set_wallpaper(wall: Path, no_smart: bool) -> None:
 
     scheme = get_scheme()
 
-    # Change mode and variant based on wallpaper colour
     if scheme.name == "dynamic" and not no_smart:
         smart_opts = get_smart_opts(wall_cache, cache)
         scheme.mode = smart_opts["mode"]
         scheme.variant = smart_opts["variant"]
 
-    # Update colours
     scheme.update_colours()
     apply_colours(scheme.colours, scheme.mode)
 
-    # Run custom post-hook if configured
     cfg = get_config().get("wallpaper", {})
     if post_hook := cfg.get("postHook"):
         subprocess.run(

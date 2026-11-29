@@ -14,12 +14,10 @@ AbstractBackgroundWidget {
     implicitWidth: 240
     implicitHeight: 240
 
-    // Color tokens from WidgetColorScheme
     readonly property color cardBgColor: WidgetColorScheme.cardBgColor
     readonly property color textColorOnBg: WidgetColorScheme.textColorOnBg
     readonly property color subtextColorOnBg: WidgetColorScheme.subtextColorOnBg
     readonly property color accentColor: WidgetColorScheme.accentColor
-    // "onAccentColor" colide com o handler de "accentColor": ligação direta ficava preta
     property color onAccentColor
     Binding {
         target: root
@@ -34,7 +32,6 @@ AbstractBackgroundWidget {
         visible: Config.options.background.widgets.enableShadows ?? false
     }
 
-    // Outer Container
     Rectangle {
         id: bgRect
         anchors.fill: parent
@@ -51,7 +48,6 @@ AbstractBackgroundWidget {
             spread: 0.0
         }
 
-        // Mask container for rounded corner clipping
         Item {
             id: contentContainer
             anchors.fill: parent
@@ -69,7 +65,6 @@ AbstractBackgroundWidget {
                 anchors.margins: 16
                 spacing: 0
 
-                // Top: Single Spark Icon in Accent color (56px)
                 Item {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 64
@@ -95,12 +90,10 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Vertical spacer for space-between layout
                 Item {
                     Layout.fillHeight: true
                 }
 
-                // Middle: Title Text
                 StyledText {
                     Layout.fillWidth: true
                     text: Translation.tr("How can I help you\nwith today?")
@@ -112,12 +105,10 @@ AbstractBackgroundWidget {
                     lineHeight: 1.1
                 }
 
-                // Vertical spacer for space-between layout
                 Item {
                     Layout.fillHeight: true
                 }
 
-                // Bottom: Ask Something Button
                 RippleButton {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 44

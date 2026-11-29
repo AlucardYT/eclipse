@@ -19,7 +19,7 @@ constexpr qint32 k_constantRotationDegrees = 1520;
 constexpr std::array<qint32, k_totalCycles> k_delayToExpandInMs = { 0, 1350, 2700, 4050 };
 constexpr std::array<qint32, k_totalCycles> k_delayToCollapseInMs = { 667, 2017, 3367, 4717 };
 
-} // namespace advance
+}
 
 namespace retreat {
 
@@ -32,23 +32,18 @@ constexpr qint32 k_delayGrowActiveInMs = 0;
 constexpr qint32 k_delayShrinkActiveInMs = 3000;
 constexpr qint32 k_durationToCompleteEndInMs = 500;
 
-// Constants for animation values.
-
-// The total degrees that a constant rotation goes by.
 constexpr qint32 k_constantRotationDegrees = 1080;
-// Despite of the constant rotation, there are also 5 extra rotations the entire animation. The
-// total degrees that each extra rotation goes by.
 constexpr qint32 k_spinRotationDegrees = 90;
 constexpr std::array<qreal, 2> k_endFractionRange = { 0.10, 0.87 };
 
-} // namespace retreat
+}
 
 inline qreal getFractionInRange(qreal playtime, qreal start, qreal duration) {
     const auto fraction = (playtime - start) / duration;
     return std::clamp(fraction, 0.0, 1.0);
 }
 
-} // namespace
+}
 
 namespace eclipse::components {
 
@@ -61,7 +56,6 @@ CircularIndicatorManager::CircularIndicatorManager(QObject* parent)
     , m_endFraction(0)
     , m_rotation(0)
     , m_completeEndProgress(0) {
-    // Fast out slow in
     m_curve.addCubicBezierSegment({ 0.4, 0.0 }, { 0.2, 1.0 }, { 1.0, 1.0 });
 }
 
@@ -144,9 +138,7 @@ void CircularIndicatorManager::updateRetreat(qreal progress) {
     using namespace retreat;
     const auto playtime = progress * k_totalDurationInMs;
 
-    // Constant rotation.
     const qreal constantRotation = k_constantRotationDegrees * progress;
-    // Extra rotation for the faster spinning.
     qreal spinRotation = 0;
     for (const int spinDelay : k_delaySpinsInMs) {
         spinRotation += m_curve.valueForProgress(getFractionInRange(playtime, spinDelay, k_durationSpinInMs)) *
@@ -157,7 +149,6 @@ void CircularIndicatorManager::updateRetreat(qreal progress) {
     if (!qFuzzyCompare(m_rotation + 1.0, oldRotation + 1.0))
         emit rotationChanged();
 
-    // Grow active indicator.
     qreal fraction =
         m_curve.valueForProgress(getFractionInRange(playtime, k_delayGrowActiveInMs, k_durationGrowActiveInMs));
     fraction -=
@@ -170,7 +161,6 @@ void CircularIndicatorManager::updateRetreat(qreal progress) {
     const auto oldEndFrac = m_endFraction;
     m_endFraction = std::lerp(k_endFractionRange[0], k_endFractionRange[1], fraction);
 
-    // Completing animation.
     if (m_completeEndProgress > 0) {
         m_endFraction *= 1 - m_completeEndProgress;
     }
@@ -186,22 +176,17 @@ void CircularIndicatorManager::updateAdvance(qreal progress) {
     const auto oldStart = m_startFraction;
     const auto oldEnd = m_endFraction;
 
-    // Adds constant rotation to segment positions.
     m_startFraction = k_constantRotationDegrees * progress + k_tailDegreesOffset;
     m_endFraction = k_constantRotationDegrees * progress;
 
-    // Adds cycle specific rotation to segment positions.
     for (size_t cycleIndex = 0; cycleIndex < k_totalCycles; ++cycleIndex) {
-        // While expanding.
         qreal fraction = getFractionInRange(playtime, k_delayToExpandInMs[cycleIndex], k_durationToExpandInMs);
         m_endFraction += m_curve.valueForProgress(fraction) * k_extraDegreesPerCycle;
 
-        // While collapsing.
         fraction = getFractionInRange(playtime, k_delayToCollapseInMs[cycleIndex], k_durationToCollapseInMs);
         m_startFraction += m_curve.valueForProgress(fraction) * k_extraDegreesPerCycle;
     }
 
-    // Closes the gap between head and tail for complete end.
     m_startFraction += (m_endFraction - m_startFraction) * m_completeEndProgress;
 
     m_startFraction /= 360.0;
@@ -213,4 +198,4 @@ void CircularIndicatorManager::updateAdvance(qreal progress) {
         emit endFractionChanged();
 }
 
-} // namespace eclipse::components
+}

@@ -4,9 +4,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Ponte com o Vice (clipes estilo Medal: https://github.com/splitshotz/Vice), que já guarda o
-// replay em memória. Fala pelo socket dele (/tmp/vice/vice.sock: "status", "clip") e liga/desliga
-// pelo serviço de usuário vice.service. Só consulta quando alguém pede (sem polling).
 Singleton {
     id: root
 
@@ -18,7 +15,6 @@ Singleton {
     property string clipKey: ""
     property bool busy: false
 
-    // depois de cada consulta de status (com ou sem resposta)
     signal statusUpdated
 
     function refresh(): void {
@@ -42,7 +38,6 @@ Singleton {
 
     function stop(): void {
         busy = true;
-        // vice stop vale também para um Vice aberto fora do systemd
         Quickshell.execDetached(["sh", "-c", "systemctl --user stop vice.service; vice stop >/dev/null 2>&1; true"]);
         later.restart();
     }
@@ -99,7 +94,6 @@ Singleton {
         }
     }
 
-    // o Vice leva uns segundos para subir/salvar: consulta de novo depois
     Timer {
         id: later
 

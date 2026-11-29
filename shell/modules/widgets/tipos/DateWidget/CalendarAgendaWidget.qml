@@ -22,7 +22,6 @@ AbstractBackgroundWidget {
     readonly property color highlightCircleColor: WidgetColorScheme.highlightCircleColor
     readonly property color highlightTextColor: WidgetColorScheme.highlightTextColor
 
-    // Current system date & week strip dates (7 days)
     readonly property date currDate: DateTime.clock.date
     readonly property int currDay: currDate.getDate()
     readonly property int currMonth: currDate.getMonth()
@@ -48,12 +47,11 @@ AbstractBackgroundWidget {
         return list;
     }
 
-    // Days in week strip (Mon, Tue, Wed, Thu, Fri, Sat, Sun) of current week
     readonly property var weekStripDays: {
         let list = [];
         let now = root.currDate;
         if (!now) now = new Date();
-        let dayOfWeek = (now.getDay() + 6) % 7; // Mon=0 .. Sun=6
+        let dayOfWeek = (now.getDay() + 6) % 7;
         let monday = new Date(now);
         monday.setDate(now.getDate() - dayOfWeek);
 
@@ -107,7 +105,6 @@ AbstractBackgroundWidget {
         Item {
             anchors.fill: parent
 
-            // Header Month & Year (ex: "Sep 2024")
             StyledText {
                 id: monthYearText
                 anchors.left: parent.left
@@ -123,7 +120,6 @@ AbstractBackgroundWidget {
                 color: root.textColorOnBg
             }
 
-            // Top Section: Weekday Header & Day Number Strip
             Item {
                 id: weekStripSection
                 anchors.left: parent.left
@@ -136,7 +132,6 @@ AbstractBackgroundWidget {
 
                 readonly property real cellWidth: width / 7
 
-                // Row of Weekday Initials (S M T W T F S)
                 Repeater {
                     model: Translation.iniciaisDias(true)
                     delegate: Item {
@@ -160,7 +155,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Row of Day Numbers + Highlight Circle + Dot Indicator
                 Repeater {
                     model: root.weekStripDays
                     delegate: Item {
@@ -171,7 +165,6 @@ AbstractBackgroundWidget {
                         width: weekStripSection.cellWidth
                         height: 34
 
-                        // Today Circle Highlight with DropShadow
                         Item {
                             anchors.centerIn: parent
                             width: 26
@@ -207,7 +200,6 @@ AbstractBackgroundWidget {
                             color: modelData.isToday ? root.highlightTextColor : root.textColorOnBg
                         }
 
-                        // Event Indicator Dot below non-today days
                         Rectangle {
                             anchors.bottom: parent.bottom
                             anchors.bottomMargin: 1
@@ -222,7 +214,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Bottom Section: Agenda Events List Card taking full width and bottom without margins
             Item {
                 id: agendaContainer
                 anchors.left: parent.left
@@ -236,7 +227,6 @@ AbstractBackgroundWidget {
                     color: root.agendaCardColor
                     radius: bgRect.radius
 
-                    // Events ListView
                     ListView {
                         id: eventsListView
                         anchors.fill: parent
@@ -283,7 +273,6 @@ AbstractBackgroundWidget {
                                 Layout.fillWidth: true
                             }
 
-                            // Separator line between events
                             Rectangle {
                                 Layout.fillWidth: true
                                 Layout.topMargin: 6
@@ -293,7 +282,6 @@ AbstractBackgroundWidget {
                             }
                         }
 
-                        // Placeholder when no events today
                         Item {
                             anchors.fill: parent
                             visible: root.todayEvents.length === 0
@@ -328,7 +316,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Vertical Fade Gradient Overlay at the bottom
                 Rectangle {
                     anchors.left: parent.left
                     anchors.right: parent.right

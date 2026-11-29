@@ -15,15 +15,15 @@ Item {
     implicitWidth: layout.implicitWidth + layout.anchors.margins * 2
 
     ServiceRef {
-        service: root.visible ? Cpu : null // só com o painel aberto
+        service: root.visible ? Cpu : null
     }
 
     ServiceRef {
-        service: root.visible ? Memory : null // só com o painel aberto
+        service: root.visible ? Memory : null
     }
 
     ServiceRef {
-        service: root.visible ? Storage : null // só com o painel aberto
+        service: root.visible ? Storage : null
     }
 
     ColumnLayout {
@@ -58,8 +58,6 @@ Item {
         required property string icon
 
         Layout.fillHeight: true
-        // o layout divide a altura por igual sem ler a altura natural (implicitSize: height
-        // devolve a própria altura: tamanho que depende de si mesmo é receita de laço de layout)
         Layout.preferredHeight: 0
         implicitSize: height
         strokeWidth: Tokens.sizes.dashboard.resourceProgressThickness

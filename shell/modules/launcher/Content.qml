@@ -94,15 +94,12 @@ Item {
         Keys.onEscapePressed: root.screenState.launcher = false
 
         Keys.onPressed: event => {
-            // Baixador: Tab/Shift+Tab trocam o formato (↑/↓ = qualidade, pela "lista")
             if (list.showDownloader && (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)) {
                 list.currentList?.proximoFormato(event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier) ? -1 : 1);
                 event.accepted = true;
                 return;
             }
 
-            // Carrossel de wallpapers: ←/→ trocam Todos/Estáticos/Animados, Tab sorteia,
-            // Shift+Tab passa pelas pastas de cor, Ctrl+R atualiza
             if (list.showWallpapers) {
                 if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
                     list.cycleWallpaperMode(event.key === Qt.Key_Right ? 1 : -1);
@@ -157,7 +154,6 @@ Item {
         Connections {
             function onLauncherChanged(): void {
                 if (root.screenState.launcher) {
-                    // outro painel (ex.: assistente) pode ter pego o foco com o launcher carregado
                     search.forceActiveFocus();
                     if (Visibilities.launcherInitialSearch) {
                         search.text = Visibilities.launcherInitialSearch;

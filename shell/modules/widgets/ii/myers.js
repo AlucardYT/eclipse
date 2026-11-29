@@ -1,30 +1,10 @@
-// Bit-parallel approximate string matching — Myers (1999).
-// Time: O(n · ⌈m/WORD_SIZE⌉) after prepare(); O(n) for typical short queries.
-//
-// Ported from end-4/dots-hyprland#3447, with a word-aware scorer added on top
-// (see scoreBest) because whole-string edit distance buries the one word a
-// query is actually aimed at under the length of everything around it.
-
-// 30, not 32: JS bitwise ops work on signed 32-bit integers, so
-// (1 << 31) = -2147483648 and (1 << 32) wraps to 1. 30 keeps all
-// mask values positive and avoids sign-bit surprises throughout.
 const WORD_SIZE = 30;
 
-// ─── Normalization ────────────────────────────────────────────────────────────
-
-// Single normalization function used by every public API.
-// NFC composes canonically equivalent sequences so "é" and "é"
-// use the same representation and hash to the same character in Peq.
-// Guard against older Qt/QML runtimes where String.normalize may be absent.
 function normalize(value) {
     const str = String(value == null ? "" : value).toLowerCase();
     return typeof str.normalize === "function" ? str.normalize("NFC") : str;
 }
 
-// ─── Public API ───────────────────────────────────────────────────────────────
-
-// Precompute equality bitmasks for a pattern.
-// Call once per query; reuse the result across all candidate comparisons.
 function prepare(pattern) {
     const norm = normalize(pattern);
     const m = norm.length;
@@ -44,9 +24,6 @@ function prepare(pattern) {
     return { Peq, m, words, text: norm };
 }
 
-// Raw edit distance. text must already be normalized.
-// Keeping normalization out of the hot path lets callers normalize once per batch.
-// Use distance() or score() if you want automatic normalization.
 function distanceNormalized(prepared, text) {
     const Peq = prepared.Peq, m = prepared.m, words = prepared.words;
     const n = text.length;
@@ -57,12 +34,10 @@ function distanceNormalized(prepared, text) {
         : _distMulti(Peq, m, words, text, n);
 }
 
-// Edit distance with automatic text normalization. Safe to call with any string.
 function distance(prepared, text) {
     return distanceNormalized(prepared, normalize(text));
 }
 
-// Normalized similarity in [0, 1]. 1 = identical, 0 = completely different.
 function scoreNormalized(prepared, normText) {
     const maxLen = Math.max(prepared.m, normText.length);
     if (maxLen === 0) return 1.0;
@@ -73,18 +48,6 @@ function score(prepared, text) {
     return scoreNormalized(prepared, normalize(text));
 }
 
-/**
- * Best similarity across the whole text and each of its words.
- *
- * A query is normally aimed at one word of a name — "vscdoe" at the "Code" in
- * "Visual Studio Code" — and whole-string edit distance charges it for every
- * character of the rest, so the right answer scores no better than a dozen
- * unrelated names of similar length. Scoring the words too, and keeping the
- * best, is what makes the tier rank rather than merely match.
- *
- * A word only competes when it is at least as long as the pattern minus its
- * error budget; otherwise short words win by being short.
- */
 function scoreBestNormalized(prepared, normText) {
     let best = scoreNormalized(prepared, normText);
     if (prepared.m === 0 || normText.length <= prepared.m)
@@ -110,7 +73,6 @@ function scoreBest(prepared, text) {
     return scoreBestNormalized(prepared, normalize(text));
 }
 
-// Fewest edits to the whole text or to any word that scoreBest lets compete.
 function bestDistanceNormalized(prepared, normText) {
     let best = distanceNormalized(prepared, normText);
     if (prepared.m === 0 || normText.length <= prepared.m)
@@ -128,25 +90,14 @@ function bestDistanceNormalized(prepared, normText) {
     return best;
 }
 
-// One-off score without a separate prepare() call.
 function computeScore(pattern, text) {
     return score(prepare(pattern), text);
 }
 
-// Drop-in replacement for levendist.js computeTextMatchScore.
 function computeTextMatchScore(s1, s2) {
     return computeScore(s1, s2);
 }
 
-// Rank candidates by descending similarity.
-// opts.key       — property name to extract text from each candidate (null = use candidate directly)
-// opts.threshold — minimum score to include; results with score <= threshold are dropped.
-//                  Uses > not >= so threshold=0 means "include anything with a positive score."
-// opts.limit     — maximum number of results.
-// opts.wordAware — score words as well as the whole text (default true).
-// opts.maxEdits  — also drop candidates more than this many edits from the text or any
-//                  of its words. A ratio alone lets a long query reach any name of
-//                  similar length: ~60% wrong still clears a 0.30 threshold.
 function search(prepared, candidates, opts) {
     const key = opts != null ? opts.key : null;
     const threshold = opts != null && opts.threshold != null ? opts.threshold : 0;
@@ -171,8 +122,6 @@ function search(prepared, candidates, opts) {
         results.push({ item: c, s: s, i: i });
     }
 
-    // Secondary sort by original index keeps equal-score results stable
-    // so the list doesn't visually shuffle between keystrokes.
     results.sort((a, b) => (b.s - a.s) || (a.i - b.i));
 
     const count = limit >= 0 ? Math.min(limit, results.length) : results.length;
@@ -180,8 +129,6 @@ function search(prepared, candidates, opts) {
     for (let i = 0; i < count; i++) out[i] = results[i].item;
     return out;
 }
-
-// ─── Single-word Myers  (m ≤ WORD_SIZE = 30) ─────────────────────────────────
 
 function _distSingle(peq, m, text, n) {
     const FULL = (1 << m) - 1;
@@ -208,11 +155,6 @@ function _distSingle(peq, m, text, n) {
 
     return score;
 }
-
-// ─── Multi-word Myers  (m > WORD_SIZE) ───────────────────────────────────────
-//
-// Shared scratch buffers to avoid per-call allocation.
-// Safe for synchronous JS; do not call re-entrantly (e.g. from a callback inside distance()).
 
 let _sharedPv = new Int32Array(16);
 let _sharedMv = new Int32Array(16);

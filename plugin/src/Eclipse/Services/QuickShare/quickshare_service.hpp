@@ -51,7 +51,6 @@ signals:
     
     void errorOccurred(const QString& message);
 
-    // UI notifications
     void incomingTransferRequested(const QString& deviceName, const QString& fileName, qint64 fileSize);
     void incomingTransferPinReady(const QString& pinCode);
     void transferProgress(const QString& deviceId, qint64 bytesSent, qint64 bytesTotal);
@@ -76,9 +75,8 @@ private:
     QList<QuickShareDevice> m_devices;
     QVariantList m_transferHistory;
     
-    // Active connections
     QMap<QString, QuickShareConnection*> m_activeConnections;
     QuickShareConnection* m_pendingIncomingConnection = nullptr;
 };
 
-} // namespace eclipse::services
+}

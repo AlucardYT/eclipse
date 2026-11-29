@@ -47,7 +47,7 @@ QtObject {
     property string appIcon
     property string appName
     property string image
-    property var hints // Hints are not persisted across restarts
+    property var hints
     property real expireTimeout: GlobalConfig.notifs.defaultExpireTimeout
     property int urgency: NotificationUrgency.Normal
     property bool resident
@@ -55,8 +55,6 @@ QtObject {
     property bool forceExpand
     property list<var> actions
 
-    // Só importa enquanto é pop-up (decide quando o pop-up some). Sem o `popup &&` cada
-    // notificação do histórico (eram 170+) reavaliava isto a cada mudança de janela no Hyprland
     readonly property bool hasFullscreen: {
         if (!notif.popup)
             return false;
@@ -73,7 +71,6 @@ QtObject {
         running: true
         interval: notif.expireTimeout > 0 ? notif.expireTimeout : notif.hasFullscreen ? GlobalConfig.notifs.fullscreenExpireTimeout : GlobalConfig.notifs.defaultExpireTimeout
         onTriggered: {
-            // Always expire if the active workspace has a fullscreen window
             if (GlobalConfig.notifs.expire || notif.hasFullscreen)
                 notif.popup = false;
         }

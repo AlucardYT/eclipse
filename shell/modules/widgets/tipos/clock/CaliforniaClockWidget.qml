@@ -8,9 +8,6 @@ import qs.services
 import "RoundedRectRay.js" as Ray
 import qs.modules.widgets.ii
 
-// Apple Watch "California" in its full-screen cut: Roman numerals across the
-// top, Arabic below, all pushed out to hug the card's rounded outline, a minute
-// track on the very edge and an accent second hand.
 AbstractBackgroundWidget {
     id: root
 
@@ -31,13 +28,11 @@ AbstractBackgroundWidget {
     implicitWidth: designSize * contentScale
     implicitHeight: designSize * contentScale
 
-    // -- Colors (WidgetColorScheme) --
     property color colCardBg: WidgetColorScheme.cardBgColor
     property color colText: WidgetColorScheme.textColorOnBg
     property color colSubText: WidgetColorScheme.subtextColorOnBg
     property color colAccent: WidgetColorScheme.accentColor
 
-    // -- Time --
     SystemClock {
         id: secondsClock
         enabled: root.showSeconds && root.live
@@ -48,14 +43,11 @@ AbstractBackgroundWidget {
     readonly property real minuteAngle: (now.getMinutes() + (secondsClock.enabled ? now.getSeconds() / 60 : 0)) * 6
     readonly property real secondAngle: now.getSeconds() * 6
 
-    // -- Typography --
-    // Tall, narrow numerals from the font's width axis.
     readonly property var numeralAxes: ({ "wdth": 25, "wght": 700 })
     readonly property real numeralPixelSize: 36
     readonly property var numerals: ["XII", "I", "II", "3", "4", "5", "6", "7", "8", "9", "X", "XI"]
     readonly property var dateAxes: ({ "wght": 600 })
 
-    // -- Geometry (design units) --
     readonly property real trackInset: 8
     readonly property real trackMajorLength: 10
     readonly property real trackMinorLength: 6
@@ -93,7 +85,6 @@ AbstractBackgroundWidget {
             radius: Appearance.rounding.verylarge
             color: WidgetColorScheme.tintBackground(root.colCardBg)
 
-            // Minute track on the outermost edge, following the outline.
             Repeater {
                 model: 60
 
@@ -115,7 +106,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Hour numerals, upright, centred on the inset outline.
             Repeater {
                 model: 12
 
@@ -133,7 +123,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Date complication, between the pivot and the 6.
             Row {
                 visible: root.showDate
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -169,8 +158,6 @@ AbstractBackgroundWidget {
                 visible: secondsClock.enabled
                 anchors.fill: parent
                 rotation: root.secondAngle
-                // Ticks like a quartz movement. A sweep animated every second kept this
-                // full-screen layer rendering ~12 frames a second; a tick is one.
 
                 Rectangle {
                     width: root.secondHandWidth
@@ -201,8 +188,6 @@ AbstractBackgroundWidget {
         }
     }
 
-    // Apple Watch hand: hairline neck, then a wide capsule with a core line
-    // in the card colour running down its middle.
     component WatchHand: Item {
         id: hand
         property real angle

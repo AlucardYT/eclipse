@@ -4,12 +4,6 @@ import QtQuick.Effects
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * The card behind the Weight, Width and Stack type clocks, which can be turned
- * off. Without it the type sits straight on the wallpaper, optionally with a
- * soft shadow under it to keep it legible on busy pictures. Children go in
- * `content`, a box of the design size.
- */
 Item {
     id: root
 

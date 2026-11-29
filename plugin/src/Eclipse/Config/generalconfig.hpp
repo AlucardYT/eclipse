@@ -113,4 +113,4 @@ class GeneralConfig : public settings::ObjectNode {
     CONFIG_GLOBAL_PROPERTY(bool, developerMode, false)
 };
 
-} // namespace eclipse::config
+}

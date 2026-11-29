@@ -2,31 +2,10 @@ import QtQuick
 
 import "../../ii/UtilityFiles.js" as UtilityFiles
 import qs.modules.widgets.ii
-/**
- * Drop target for the photo widgets: drag an image out of a file manager (or
- * anything that offers a file:// text/uri-list) onto the widget and it becomes
- * the widget's picture.
- *
- * Place it over the widget's picture area. It only listens to the drag-and-drop
- * protocol, so mouse presses, widget dragging and the picker click underneath
- * are not affected.
- *
- * Where the picture goes (autoPersist):
- * - this widget's own entry (Config.updateWidgetImagePath) when `instanceId` is
- *   still on the desktop, so two instances of the same widget keep their own;
- * - else the widget type's shared `imagePath` (`entryName`).
- * Hosts that store the picture elsewhere (the quick toggle tile) turn
- * autoPersist off and handle `imageDropped` themselves.
- *
- * The overlay follows the widget's geometry through `shapeMode`:
- * "rectangle" (uses `radius`), "circle", or "materialShape" (uses `materialShape`).
- */
 DropArea {
     id: root
 
-    /** The widget's instance id (AbstractBackgroundWidget.widgetInstance.id). */
     property string instanceId: ""
-    /** The widget type's config entry, the fallback destination. */
     property string entryName: ""
     property bool autoPersist: true
 
@@ -34,15 +13,12 @@ DropArea {
     property real radius: Appearance.rounding.windowRounding
     property var materialShape: MaterialShape.Shape.Cookie12Sided
 
-    /** Emitted with the absolute path of the dropped image. */
     signal imageDropped(string path)
 
-    /** True while an acceptable drag hovers the area. */
     readonly property bool dragOver: root.containsDrag
 
     keys: ["text/uri-list"]
 
-    // Local images only: everything else is ignored rather than half-handled.
     function imagePaths(urls) {
         return UtilityFiles.dedupe(Array.from(urls ?? [])).filter(p => p.startsWith("/") && UtilityFiles.isImage(p));
     }
@@ -53,7 +29,7 @@ DropArea {
         root.imageDropped(path);
         if (!root.autoPersist)
             return;
-        if (root.instanceId !== "") { // Eclipse: cada widget guarda a própria foto (opcoes.imagePath)
+        if (root.instanceId !== "") {
             Config.updateWidgetImagePath(root.instanceId, path);
             return;
         }
@@ -63,8 +39,6 @@ DropArea {
     }
 
     onEntered: drag => {
-        // The URI list may not be readable yet while the drag is in flight: only
-        // refuse when it is there and holds no image.
         const urls = Array.from(drag.urls ?? []);
         if (urls.length > 0 && root.imagePaths(urls).length === 0)
             drag.accepted = false;
@@ -76,7 +50,6 @@ DropArea {
             drop.accepted = false;
             return;
         }
-        // Copy, never move: the file manager must not delete the original.
         drop.accept(Qt.CopyAction);
         root.applyPath(paths[0]);
     }

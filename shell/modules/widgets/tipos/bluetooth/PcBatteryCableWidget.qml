@@ -13,7 +13,6 @@ AbstractBackgroundWidget {
     implicitWidth: 240
     implicitHeight: 240
 
-    // PC Battery system info
     readonly property real batteryPct: Math.round((Battery.percentage ?? 0.74) * 100)
     readonly property bool isCharging: Battery.isCharging || Battery.isPluggedIn
 
@@ -36,7 +35,6 @@ AbstractBackgroundWidget {
             anchors.fill: parent
             anchors.margins: 0
 
-            // Top-Left Custom Cable Plug & Bolt Icon made using simple Rectangles
             Item {
                 id: chargerCableGroup
                 anchors.left: parent.left
@@ -45,7 +43,6 @@ AbstractBackgroundWidget {
                 width: 140
                 height: 40
 
-                // Horizontal Cable Wire flush to left margin 0
                 Rectangle {
                     id: cableWire
                     anchors.left: parent.left
@@ -55,7 +52,6 @@ AbstractBackgroundWidget {
                     color: root.fgColor
                 }
 
-                // Charger Plug Body
                 Rectangle {
                     id: plugBody
                     anchors.left: cableWire.right
@@ -66,7 +62,6 @@ AbstractBackgroundWidget {
                     color: root.fgColor
                 }
 
-                // Charger Connector Tip (Outline Rectangle seamlessly attached to plug body)
                 Rectangle {
                     anchors.left: plugBody.right
                     anchors.verticalCenter: plugBody.verticalCenter
@@ -79,7 +74,6 @@ AbstractBackgroundWidget {
                     border.width: 1
                 }
 
-                // Charging Bolt Icon (if charging)
                 MaterialSymbol {
                     anchors.left: plugBody.right
                     anchors.leftMargin: 28
@@ -91,7 +85,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Bottom-Right Percentage Text (thinner, matching image reference)
             ColumnLayout {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom

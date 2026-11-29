@@ -7,12 +7,6 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Water Glass (2x1), on the Water Reminder's counter (WaterReminderService):
- * a tall glass fills to today's share of the goal, with a tick for every
- * glass; adding one sloshes the surface once and settles. Beside it, the count
- * in tall digits, the week as small bars, and the keys to add or take back.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -39,7 +33,6 @@ ExpressiveCardWidget {
             WaterReminderService.ensureToday();
     }
 
-    // One slosh per change: 1 at the change, eased back to calm.
     property real slosh: 0
     property real wavePhase: 0
     onGlassesChanged: {
@@ -53,7 +46,6 @@ ExpressiveCardWidget {
         NumberAnimation { target: root; property: "wavePhase"; from: 0; to: Math.PI * 4; duration: 1400; easing.type: Easing.OutCubic }
     }
 
-    // ── Glass ──
     ClippingRectangle {
         id: glass
         x: root.padding
@@ -68,7 +60,6 @@ ExpressiveCardWidget {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            // Never quite empty: a film on the bottom says where it fills from.
             height: Math.max(10, glass.height * root.level)
 
             Behavior on height {
@@ -110,7 +101,6 @@ ExpressiveCardWidget {
             }
         }
 
-        // A tick at every glass, on the right edge.
         Repeater {
             model: root.goal - 1
 
@@ -139,7 +129,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Header ──
     StyledText {
         anchors.left: glass.right
         anchors.leftMargin: 18
@@ -170,7 +159,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Count ──
     Row {
         anchors.left: glass.right
         anchors.leftMargin: 14
@@ -188,7 +176,6 @@ ExpressiveCardWidget {
         }
 
         Column {
-            // Sits on the digits' baseline, under the descender space.
             y: countText.baselineOffset - height + 6
             spacing: 0
 
@@ -207,7 +194,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Week ──
     Row {
         id: weekRow
         anchors.left: glass.right
@@ -263,7 +249,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Keys ──
     Row {
         anchors.right: parent.right
         anchors.rightMargin: root.padding
@@ -289,7 +274,6 @@ ExpressiveCardWidget {
             labelAxes: ({ "wght": 650, "wdth": 100, "ROND": 100 })
             colFill: WidgetColorScheme.accentColor
             colContent: WidgetColorScheme.onAccentColor
-            // Drops into a rounded square for a beat after each glass.
             restRadius: sloshAnim.running ? Appearance.rounding.normal : root.pill(height)
             onClicked: WaterReminderService.drink(1)
         }

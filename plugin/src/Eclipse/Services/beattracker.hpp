@@ -50,4 +50,4 @@ private:
     void updateBpm(smpl_t bpm);
 };
 
-} // namespace eclipse::services
+}

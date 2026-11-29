@@ -8,7 +8,7 @@ Item {
     id: root
     anchors.fill: parent
 
-    required property real clockSecond // fracionário enquanto o relógio gira (CookieClock.smoothSecond)
+    required property real clockSecond
     property real handWidth: 2
     property real handLength: 95
     property real dotSize: 20
@@ -35,7 +35,6 @@ Item {
         }
     }
 
-    // Classic style dot in the middle of the hand
     FadeLoader {
         id: classicDotLoader
         anchors {

@@ -46,34 +46,33 @@ ShellRoot {
     ServiceLoader {}
 
     Background {}
-    // Plugins do shell (services/Plugins.qml): desligado = nada carregado
     LazyLoader {
         active: Plugins.ativo("letras")
         DesktopLyricsOverlay {}
     }
     LazyLoader {
         active: Plugins.ativo("end4")
-        End4.End4 {} // relógio do fundo
+        End4.End4 {}
     }
     LazyLoader {
         active: Plugins.ativo("widgets")
-        WidgetsMod.Camada {} // widgets da área de trabalho (editados no editor, Super + Alt + W)
+        WidgetsMod.Camada {}
     }
     LazyLoader {
         active: MenuDesktop.aberto
-        MenuMod.JanelaMenuDesktop {} // menu do botão direito na área de trabalho
+        MenuMod.JanelaMenuDesktop {}
     }
     LazyLoader {
         active: Editor.visivel
-        EditorMod.EditorRoot {} // editor do visual (Super + Alt + W)
+        EditorMod.EditorRoot {}
     }
     LazyLoader {
         active: Plugins.ativo("painel")
-        PainelMod.PainelRoot {} // painel de jogo (Super + G); fechado = nada carregado
+        PainelMod.PainelRoot {}
     }
     LazyLoader {
         active: Plugins.ativo("osk")
-        OskMod.OskWindow {} // teclado virtual (Super + Ctrl + /); fechado = nada carregado
+        OskMod.OskWindow {}
     }
 
     Drawers {}
@@ -100,19 +99,16 @@ ShellRoot {
     BluetoothReconnect {}
     Autostart {}
 
-    // Force service initialization
     property var _arpcInit: DiscordRPC
     property var _gameModeInit: GameMode
     property var _pipInit: PipManager
     property var _systemTrayInit: SystemTray
-    // Os singletons dos plugins só são criados se o plugin estiver ligado; desligar
-    // depois de criado só vale ao reiniciar o shell
-    property var _emojiKbInit: Plugins.ativo("emojikb") ? EmojiKb : null // atalho Super+. e o IPC
-    property var _cheatsheetInit: Plugins.ativo("cheatsheet") ? Cheatsheet : null // atalho Super+/ e o IPC
-    property var _oskInit: Plugins.ativo("osk") ? OskMod.Osk : null // atalho Super+Ctrl+/, IPC e o eclipse-osk
-    property var _avisosInit: Plugins.ativo("avisos") ? AvisosMod.Avisos : null // IPC do eclipse-avisos (ilha do topo)
-    property var _painelInit: Plugins.ativo("painel") ? PainelMod.Painel : null // atalho Super+G e o IPC
-    property var _widgetsInit: Plugins.ativo("widgets") ? Widgets : null // IPC "widgets" (editar, adicionar, pronto)
-    property var _editorInit: Editor // IPC "editor" (abrir, fechar, alternar)
-    property var _menuInit: MenuDesktop // IPC "menuDesktop"
+    property var _emojiKbInit: Plugins.ativo("emojikb") ? EmojiKb : null
+    property var _cheatsheetInit: Plugins.ativo("cheatsheet") ? Cheatsheet : null
+    property var _oskInit: Plugins.ativo("osk") ? OskMod.Osk : null
+    property var _avisosInit: Plugins.ativo("avisos") ? AvisosMod.Avisos : null
+    property var _painelInit: Plugins.ativo("painel") ? PainelMod.Painel : null
+    property var _widgetsInit: Plugins.ativo("widgets") ? Widgets : null
+    property var _editorInit: Editor
+    property var _menuInit: MenuDesktop
 }

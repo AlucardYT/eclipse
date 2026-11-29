@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Tema do SDDM, cores do wallpaper e troca do autologin pelo SDDM (desfazer: voltar-autologin)
 set -e
 aqui="$(cd "$(dirname "$0")" && pwd)"
 tema=/usr/share/sddm/themes/eclipse-espaco

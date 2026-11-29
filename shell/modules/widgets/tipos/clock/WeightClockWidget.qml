@@ -3,12 +3,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Weight Clock (1x1). Heavy hours stacked over the minutes, whose weight is
- * the hour's progress: a hairline at :00, as heavy as the hours by :59. The
- * axis eases on every minute instead of stepping. Weekday, day and month sit
- * stacked in monospace beside the figures.
- */
 AbstractBackgroundWidget {
     id: root
 
@@ -31,11 +25,9 @@ AbstractBackgroundWidget {
     readonly property real contentScale: (root.options?.widgetSize ?? 100) / 100.0
     readonly property bool weightFollowsMinutes: root.options?.weightFollowsMinutes ?? true
 
-    // -- Geometry (design units) --
     readonly property real designSize: 240
     readonly property real padding: 18
     readonly property real figureSize: 118
-    // Baseline-to-baseline of the two figure lines, tighter than the font's own.
     readonly property real lineStep: 96
     readonly property real heavyWeight: 900
     readonly property real lightWeight: 90
@@ -46,7 +38,6 @@ AbstractBackgroundWidget {
 
     readonly property date now: DateTime.clock.date
     readonly property real hourProgress: root.now.getMinutes() / 59
-    // Eased copy of the progress, so the weight glides into each new minute.
     property real easedProgress: root.hourProgress
     Behavior on easedProgress {
         enabled: !Appearance.reducedMotion
@@ -90,7 +81,6 @@ AbstractBackgroundWidget {
                 renderType: Text.QtRendering
             }
 
-            // Date, stacked in monospace down the right edge
             Column {
                 anchors.right: parent.right
                 anchors.rightMargin: root.padding

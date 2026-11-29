@@ -1,24 +1,3 @@
-// eclipse-osk: ponte entre o teclado virtual do Eclipse (QML) e o Hyprland.
-//
-// - É o "input method" do seat (zwp_input_method_v2): fica sabendo quando um campo de
-//   texto ganha ou perde o foco (activate/deactivate), o tipo do campo e o texto em volta
-//   do cursor, e digita com commit_string (unicode direto, sem trocar o keymap do app).
-// - Teclas especiais (BackSpace, Return, setas...) vão por um teclado virtual próprio.
-// - Sem campo ativo (app sem text-input-v3), o texto cai no wtype.
-// - Recebe os botões do controle (controle-xbox) num socket datagrama e repassa pro shell
-//   enquanto o teclado está aberto.
-//
-// Entrada (stdin, uma linha por comando):
-//   open 0|1                 teclado aberto/fechado (cria/apaga $XDG_RUNTIME_DIR/eclipse-osk.aberto)
-//   text <texto>             digita
-//   replace <bytes> <chars> <texto>   apaga antes do cursor e digita (sugestão de palavra)
-//   key <keysym>             aperta e solta uma tecla (BackSpace, Return, Left...)
-// Saída (stdout, JSON por linha):
-//   {"ev":"ativo","v":true,"purpose":0,"hint":0,"pad":12.3}
-//   {"ev":"texto","antes":"...","sensivel":false}
-//   {"ev":"pad","b":"A","v":1}
-//   {"ev":"mover","x":5,"y":-3}       analógico direito arrastando o teclado
-//   {"ev":"erro","msg":"..."}
 #define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
@@ -58,7 +37,6 @@ static struct xkb_keymap *keymap;
 static uint32_t serial;
 static bool im_unavailable;
 
-// estado aplicado (no done) e pendente
 static bool active, pending_active;
 static uint32_t purpose, hint, pending_purpose, pending_hint;
 static char *surrounding, *pending_surrounding;
@@ -100,7 +78,7 @@ static void json_str(FILE *f, const char *s) {
 }
 
 static bool sensitive(void) {
-    return (hint & 0x80) /* sensitive_data */ || purpose == 8 || purpose == 9;
+    return (hint & 0x80) || purpose == 8 || purpose == 9;
 }
 
 static void emit_active(void) {
@@ -113,7 +91,6 @@ static void emit_active(void) {
 }
 
 static void emit_text(void) {
-    // só o que vem antes do cursor (as últimas ~200 bytes, sem cortar um caractere ao meio)
     const char *s = surrounding ? surrounding : "";
     size_t len = strlen(s);
     size_t end = cursor_pos <= len ? cursor_pos : len;
@@ -135,12 +112,9 @@ static void emit_error(const char *msg) {
     fflush(stdout);
 }
 
-// ---- input method -------------------------------------------------------
-
 static void im_activate(void *data, struct zwp_input_method_v2 *m) {
     (void)data; (void)m;
     pending_active = true;
-    // activate zera o estado anterior
     free(pending_surrounding);
     pending_surrounding = NULL;
     pending_cursor = 0;
@@ -210,8 +184,6 @@ static const struct zwp_input_method_v2_listener im_listener = {
     .unavailable = im_unavailable_ev,
 };
 
-// ---- registry -----------------------------------------------------------
-
 static void reg_global(void *data, struct wl_registry *reg, uint32_t name, const char *iface, uint32_t version) {
     (void)data; (void)version;
     if (!strcmp(iface, wl_seat_interface.name) && !seat)
@@ -227,8 +199,6 @@ static void reg_remove(void *data, struct wl_registry *reg, uint32_t name) {
 }
 
 static const struct wl_registry_listener reg_listener = {reg_global, reg_remove};
-
-// ---- teclado virtual ----------------------------------------------------
 
 static bool setup_vk(void) {
     if (!vk_manager)
@@ -272,10 +242,9 @@ static xkb_keycode_t find_keycode(xkb_keysym_t sym) {
 static void run_wtype(char *const argv[]) {
     pid_t pid;
     if (posix_spawnp(&pid, "wtype", NULL, NULL, argv, environ) == 0)
-        waitpid(pid, NULL, 0); // em ordem: o próximo comando só depois deste
+        waitpid(pid, NULL, 0);
 }
 
-// "BackSpace" ou com modificador: "ctrl+BackSpace"
 static void press_key(const char *spec) {
     bool ctrl = false;
     if (!strncmp(spec, "ctrl+", 5)) {
@@ -316,7 +285,6 @@ static void type_text(const char *text, unsigned del_bytes, unsigned del_chars) 
         wl_display_flush(display);
         return;
     }
-    // sem campo ativo: tudo pelo wtype, numa chamada só (mantém a ordem)
     char **argv = calloc(del_chars * 2 + 4, sizeof(char *));
     int n = 0;
     argv[n++] = "wtype";
@@ -333,8 +301,6 @@ static void type_text(const char *text, unsigned del_bytes, unsigned del_chars) 
         run_wtype(argv);
     free(argv);
 }
-
-// ---- comandos do shell --------------------------------------------------
 
 static void set_open(bool is_open) {
     osk_open = is_open;
@@ -422,7 +388,6 @@ int main(void) {
         emit_error("sem teclado virtual: teclas especiais vão pelo wtype");
     wl_display_roundtrip(display);
 
-    // socket do controle
     int sock = socket(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
     struct sockaddr_un addr = {.sun_family = AF_UNIX};
     snprintf(addr.sun_path, sizeof addr.sun_path, "%s", sock_path);
@@ -473,7 +438,7 @@ int main(void) {
             }
             ssize_t n = read(STDIN_FILENO, inbuf + inlen, incap - inlen - 1);
             if (n <= 0)
-                break; // shell fechou: sai junto
+                break;
             inlen += (size_t)n;
             inbuf[inlen] = 0;
             char *start = inbuf, *nl;

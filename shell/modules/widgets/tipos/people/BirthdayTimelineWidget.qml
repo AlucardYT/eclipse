@@ -5,13 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Birthdays (2x1): the next birthdays on a line that is time itself. Today
- * is the left end; each person's photo sits as far along as their birthday
- * is away, hanging above or below the line in turn so close ones never
- * cover each other, with their name and date beside it. The scale stretches
- * to the furthest of the five, so a crowded month spreads out.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -59,7 +52,6 @@ ExpressiveCardWidget {
         readonly property real lineY: lane.height / 2
         readonly property real photo: 52
 
-        // The line: today at the left end.
         Rectangle {
             x: 0
             y: lane.lineY - 2
@@ -89,7 +81,6 @@ ExpressiveCardWidget {
                 width: lane.photo
                 height: lane.height
 
-                // A short stem from the line to the photo.
                 Rectangle {
                     x: lane.photo / 2 - 1.5
                     y: person.above ? lane.lineY - 14 : lane.lineY

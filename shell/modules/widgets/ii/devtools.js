@@ -1,12 +1,5 @@
 .pragma library
 
-/**
- * DevTools pure JavaScript execution engine for Quickshell Search.
- * All functions are deterministic and dependency-free.
- */
-
-// ─── UTF-8 & Base64 Helpers ──────────────────────────────────────────────────
-
 function utf8Encode(str) {
     if (typeof TextEncoder !== "undefined") {
         return new TextEncoder().encode(str);
@@ -24,7 +17,6 @@ function utf8Encode(str) {
                       0x80 | ((charcode >> 6) & 0x3f),
                       0x80 | (charcode & 0x3f));
         } else {
-            // Surrogate pair
             i++;
             charcode = 0x10000 + (((charcode & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff));
             utf8.push(0xf0 | (charcode >> 18),
@@ -135,8 +127,6 @@ function base64ToBytes(str, urlSafe = false) {
     return bytes;
 }
 
-// ─── 1. Generators ────────────────────────────────────────────────────────────
-
 function generateUuid(options = {}) {
     const uppercase = Boolean(options.uppercase);
     const hyphens = options.hyphens !== false;
@@ -145,7 +135,6 @@ function generateUuid(options = {}) {
     const version = String(options.version ?? "4") === "7" ? 7 : 4;
 
     const hex = () => Math.floor(Math.random() * 16).toString(16);
-    // v7 (RFC 9562): 48-bit Unix milliseconds first, so the IDs sort by creation.
     const createV7 = () => {
         const random = count => Array.from({ length: count }, hex).join("");
         const variant = (8 + Math.floor(Math.random() * 4)).toString(16);
@@ -228,7 +217,6 @@ function generatePassword(options = {}) {
         while (chars.length < length) {
             chars.push(pool[Math.floor(Math.random() * pool.length)]);
         }
-        // Shuffle
         for (let i = chars.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             const temp = chars[i];
@@ -264,7 +252,7 @@ const LOREM_WORDS = [
 ];
 
 function generateLorem(options = {}) {
-    const unit = options.unit || "paragraphs"; // paragraphs, sentences, words
+    const unit = options.unit || "paragraphs";
     const count = Math.max(1, Math.min(100, Number(options.count) || (unit === "paragraphs" ? 1 : (unit === "sentences" ? 3 : 20))));
     const startWithLorem = options.startWithLorem !== false;
 
@@ -321,7 +309,6 @@ function generateLorem(options = {}) {
         return { output: sentences.join(" "), meta: { sentences: count } };
     }
 
-    // paragraphs
     const paragraphs = [];
     for (let i = 0; i < count; i++) {
         paragraphs.push(createParagraph(3, 6, i === 0));
@@ -329,11 +316,9 @@ function generateLorem(options = {}) {
     return { output: paragraphs.join("\n\n"), meta: { paragraphs: count } };
 }
 
-// ─── 2. Encoders & Decoders ──────────────────────────────────────────────────
-
 function toolBase64(input = "", options = {}) {
     const text = String(input);
-    const mode = options.mode || "encode"; // encode, decode
+    const mode = options.mode || "encode";
     const urlSafe = Boolean(options.urlSafe);
 
     if (text.length === 0) {
@@ -450,7 +435,6 @@ function toolJwtDecode(input = "", options = {}) {
 
         let summary = "⚠️ Note: Signature is not verified (offline client-side decode)\n\n";
 
-        // Claims info
         const claims = [];
         if (payload.iss) claims.push(`• Issuer (iss): ${payload.iss}`);
         if (payload.sub) claims.push(`• Subject (sub): ${payload.sub}`);
@@ -494,8 +478,6 @@ function toolJwtDecode(input = "", options = {}) {
     }
 }
 
-// ─── 3. Text Operations ───────────────────────────────────────────────────────
-
 function splitWords(str) {
     if (!str) return [];
     return str
@@ -509,7 +491,7 @@ function splitWords(str) {
 
 function toolCaseConvert(input = "", options = {}) {
     const text = String(input);
-    const target = options.target || "camel"; // camel, pascal, snake, kebab, constant, title, upper, lower, dot
+    const target = options.target || "camel";
 
     if (text.length === 0) {
         return { output: "" };
@@ -558,8 +540,8 @@ function toolCaseConvert(input = "", options = {}) {
 
 function toolEscapeString(input = "", options = {}) {
     const text = String(input);
-    const mode = options.mode || "json"; // json, regex, shell_single, shell_double, sql
-    const action = options.action || "escape"; // escape, unescape
+    const mode = options.mode || "json";
+    const action = options.action || "escape";
 
     if (text.length === 0) {
         return { output: "" };
@@ -651,7 +633,7 @@ function toolLineTools(input = "", options = {}) {
     const text = String(input);
     if (text.length === 0) return { output: "" };
 
-    const operation = options.operation || "sort_az"; // sort_az, sort_za, sort_length_asc, sort_length_desc, dedupe, reverse, number, filter_empty, shuffle
+    const operation = options.operation || "sort_az";
     const caseSensitive = Boolean(options.caseSensitive);
 
     let hasTrailingNewline = text.endsWith("\n");
@@ -712,7 +694,7 @@ function toolWhitespace(input = "", options = {}) {
     const text = String(input);
     if (text.length === 0) return { output: "" };
 
-    const operation = options.operation || "trim"; // trim, collapse, remove_blank, tabs_to_spaces, spaces_to_tabs, remove_all
+    const operation = options.operation || "trim";
     const tabSize = Math.max(1, Math.min(8, Number(options.tabSize) || 4));
 
     let output = "";
@@ -796,14 +778,14 @@ function toolSlugify(input = "", options = {}) {
 
     if (text.length === 0) return { output: "" };
 
-    let slug = text.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); // remove accents
+    let slug = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     if (lowercase) {
         slug = slug.toLowerCase();
     }
-    slug = slug.replace(/[^\w\s-]/g, "") // remove non-word chars
+    slug = slug.replace(/[^\w\s-]/g, "")
                .trim()
-               .replace(/[-\s]+/g, separator) // replace spaces/hyphens with separator
-               .replace(new RegExp(`^\\${separator}+|\\${separator}+$`, "g"), ""); // trim separator
+               .replace(/[-\s]+/g, separator)
+               .replace(new RegExp(`^\\${separator}+|\\${separator}+$`, "g"), "");
 
     return { output: slug };
 }
@@ -828,11 +810,9 @@ function toolTextDiff(input = "", options = {}) {
     const origLines = original.split(/\r?\n/);
     const modLines = modified.split(/\r?\n/);
 
-    // LCS-based line diff
     const n = origLines.length;
     const m = modLines.length;
 
-    // dp matrix for LCS
     const dp = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
     for (let i = 0; i < n; i++) {
         for (let j = 0; j < m; j++) {
@@ -844,7 +824,6 @@ function toolTextDiff(input = "", options = {}) {
         }
     }
 
-    // Backtrack to build diff
     let i = n;
     let j = m;
     const diff = [];
@@ -885,8 +864,6 @@ function toolTextDiff(input = "", options = {}) {
         }
     };
 }
-
-// ─── 4. Converters & Formatters ───────────────────────────────────────────────
 
 function toolNumberBase(input = "", options = {}) {
     const text = String(input).trim();
@@ -938,7 +915,6 @@ function toolNumberBase(input = "", options = {}) {
     const decStr = numVal.toString(10);
     const hexStr = (isNegative ? "-" : "") + absVal.toString(16).toUpperCase();
 
-    // Grouping for readability
     const binGrouped = binStr.replace(/\B(?=(\d{4})+(?!\d))/g, " ");
     const hexGrouped = hexStr.replace(/\B(?=([0-9A-F]{4})+(?![0-9A-F]))/g, " ");
 
@@ -968,7 +944,6 @@ function toolUnixTimestamp(input = "", options = {}) {
         date = new Date();
     } else if (/^-?\d+$/.test(text)) {
         const num = Number(text);
-        // If digits <= 11, it's seconds, otherwise milliseconds
         if (text.length <= 11) {
             date = new Date(num * 1000);
         } else {
@@ -1031,7 +1006,6 @@ function parseColor(str) {
     const text = String(str || "").trim().toLowerCase();
     if (!text) return null;
 
-    // Hex #RGB, #RGBA, #RRGGBB, #RRGGBBAA
     const hexMatch = text.match(/^#?([0-9a-f]{3,8})$/);
     if (hexMatch) {
         let hex = hexMatch[1];
@@ -1060,7 +1034,6 @@ function parseColor(str) {
         return { r, g, b, a };
     }
 
-    // rgb(r, g, b) or rgba(r, g, b, a)
     const rgbMatch = text.match(/^rgba?\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/);
     if (rgbMatch) {
         return {
@@ -1071,7 +1044,6 @@ function parseColor(str) {
         };
     }
 
-    // hsl(h, s%, l%) or hsla(h, s%, l%, a)
     const hslMatch = text.match(/^hsla?\s*\(\s*(\d+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%\s*(?:,\s*([\d.]+)\s*)?\)$/);
     if (hslMatch) {
         const h = parseInt(hslMatch[1], 10) % 360;
@@ -1112,16 +1084,13 @@ function toolColorConverter(input = "", options = {}) {
 
     const { r, g, b, a } = color;
 
-    // Hex
     const toHex2 = n => n.toString(16).padStart(2, "0").toUpperCase();
     const hex = `#${toHex2(r)}${toHex2(g)}${toHex2(b)}`;
     const hexAlpha = a < 1 ? `${hex}${toHex2(Math.round(a * 255))}` : hex;
 
-    // RGB & RGBA
     const rgbStr = `rgb(${r}, ${g}, ${b})`;
     const rgbaStr = `rgba(${r}, ${g}, ${b}, ${Math.round(a * 100) / 100})`;
 
-    // HSL
     const rNorm = r / 255;
     const gNorm = g / 255;
     const bNorm = b / 255;
@@ -1171,7 +1140,7 @@ function toolJsonFormatter(input = "", options = {}) {
     const text = String(input).trim();
     if (text.length === 0) return { output: "" };
 
-    const indentMode = options.indent || "2"; // 2, 4, tab, minified
+    const indentMode = options.indent || "2";
     const sortKeys = Boolean(options.sortKeys);
 
     let space = 2;
@@ -1205,7 +1174,6 @@ function toolJsonFormatter(input = "", options = {}) {
             }
         };
     } catch (err) {
-        // Detailed syntax error position locating
         let line = 1;
         let col = 1;
         const msg = err.message || "Invalid JSON";
@@ -1227,11 +1195,6 @@ function toolJsonFormatter(input = "", options = {}) {
     }
 }
 
-// ─── Master Tool Runner ───────────────────────────────────────────────────────
-
-// ─── 5. Identifiers ───────────────────────────────────────────────────────────
-
-// NanoID's own URL-safe alphabet (64 symbols) and Crockford's base32 for ULID.
 const NANOID_ALPHABET = "useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict";
 const ULID_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
@@ -1266,11 +1229,6 @@ function generateIds(options = {}) {
     return quantity === 1 ? { output: list[0] } : { output: list.join("\n"), meta: { count: quantity } };
 }
 
-// ─── 6. Hashes ────────────────────────────────────────────────────────────────
-//
-// Plain JavaScript on purpose: the QML engine has no crypto API beyond MD5, and
-// the Node test runner checks every digest against published test vectors.
-
 function bytesToHex(bytes) {
     let out = "";
     for (let i = 0; i < bytes.length; i++)
@@ -1278,7 +1236,6 @@ function bytesToHex(bytes) {
     return out;
 }
 
-// Merkle–Damgård padding: MD5 stores the bit length little-endian, SHA big-endian.
 function padMessage(bytes, littleEndian) {
     const length = bytes.length;
     const paddedLength = Math.ceil((length + 9) / 64) * 64;
@@ -1420,8 +1377,6 @@ function sha1Bytes(bytes) {
     return wordsToBytesBigEndian(h);
 }
 
-// FIPS 180-4 derives SHA-256's constants from the first primes: the first 32
-// bits of the fractional parts of their cube roots (K) and square roots (H).
 const SHA256_PRIMES = (() => {
     const primes = [];
     for (let n = 2; primes.length < 64; n++) {
@@ -1543,8 +1498,6 @@ function toolHexText(input = "", options = {}) {
     return { output: parts.join(separator), meta: { bytes: bytes.length } };
 }
 
-// ─── 7. Data converters ───────────────────────────────────────────────────────
-
 function csvEscape(value, delimiter) {
     const text = value === null || value === undefined ? "" : (typeof value === "object" ? JSON.stringify(value) : String(value));
     return /["\r\n]/.test(text) || text.includes(delimiter) ? `"${text.replace(/"/g, '""')}"` : text;
@@ -1648,7 +1601,6 @@ function toolJsonCsv(input = "", options = {}) {
     return { output: lines.join("\n"), meta: { rows: records.length, columns: headers.length } };
 }
 
-// Single letters (K, M, G) follow dd and `ls -h`, which mean binary units.
 const BYTE_UNITS = {
     b: 1, byte: 1, bytes: 1,
     kb: 1e3, mb: 1e6, gb: 1e9, tb: 1e12, pb: 1e15,
@@ -1685,8 +1637,6 @@ function toolByteSize(input = "") {
         lines.push("", `"${match[2]}" is read as a binary unit, as dd and ls -h do.`);
     return { output: lines.join("\n"), meta: { bytes } };
 }
-
-// ─── 8. Web & system ──────────────────────────────────────────────────────────
 
 function decodeUrlComponent(text) {
     try {
@@ -1870,7 +1820,6 @@ function describeCronField(text, values, formatValue, unit) {
     const everyStep = text.match(/^\*\/(\d+)$/);
     if (everyStep)
         return `every ${everyStep[1]} ${unit}s`;
-    // Consecutive runs collapse: 1,2,3,5 reads as "1–3, 5".
     const sorted = Array.from(values).sort((a, b) => a - b);
     const parts = [];
     for (let i = 0; i < sorted.length; i++) {
@@ -1910,7 +1859,6 @@ function toolCronExplainer(input = "", options = {}) {
     } catch (err) {
         return { output: "", error: err.message };
     }
-    // Both 0 and 7 mean Sunday.
     if (weekdays.has(7)) {
         weekdays.delete(7);
         weekdays.add(0);
@@ -1928,7 +1876,6 @@ function toolCronExplainer(input = "", options = {}) {
 
     const count = Math.max(1, Math.min(50, Number(options.count) || 5));
     const now = options.now !== undefined ? new Date(Number(options.now)) : new Date();
-    // Vixie cron: when both day fields are restricted, either one may match.
     const bothDaysRestricted = fields[2] !== "*" && fields[4] !== "*";
     const sortedHours = Array.from(hours).sort((a, b) => a - b);
     const sortedMinutes = Array.from(minutes).sort((a, b) => a - b);
@@ -1967,7 +1914,6 @@ function toolChmod(input = "") {
             special = all.shift();
         digits = all;
     } else {
-        // `ls -l` prints a file-type character first.
         const symbolic = text.length === 10 ? text.slice(1) : text;
         if (!/^[r-][w-][xsS-][r-][w-][xsS-][r-][w-][xtT-]$/.test(symbolic))
             return { output: "", error: "Enter octal (755, 0644) or symbolic (rwxr-xr-x, -rw-r--r--) permissions." };
@@ -2063,7 +2009,6 @@ function runTool(toolId, input = "", options = {}) {
     }
 }
 
-// Node.js module export for testing
 if (typeof module !== "undefined" && module.exports) {
     module.exports = {
         utf8Encode,

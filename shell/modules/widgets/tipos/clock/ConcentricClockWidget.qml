@@ -28,7 +28,6 @@ AbstractBackgroundWidget {
     implicitWidth: 240 * contentScale
     implicitHeight: 240 * contentScale
 
-    // Config options with safe fallbacks
     readonly property string cfgDialStyle: Config.ready ? (Config.options.background.widgets.concentric_clock.dialStyle ?? "concentric") : "concentric"
     readonly property string cfgFrameStyle: Config.ready ? (Config.options.background.widgets.concentric_clock.frameStyle ?? "none") : "none"
     readonly property bool cfgBoldFont: Config.ready ? (Config.options.background.widgets.concentric_clock.boldFont ?? false) : false
@@ -62,7 +61,6 @@ AbstractBackgroundWidget {
 
     readonly property color clockBgColor: root.cfgUseBlackBg ? Appearance.m3colors.m3shadow : WidgetColorScheme.cardBgColor
 
-    // Dynamic offset for sub-dials based on dialStyle to prevent overlapping numbers
     readonly property real dialInnerMargin: ((cfgDialStyle === "concentric" || cfgDialStyle === "inner_only" || cfgDialStyle === "full_dense") ? 0.08 : 0.02) + cfgSubdialMarginOffset
 
     property int clockSecond: DateTime.clock.seconds
@@ -83,13 +81,11 @@ AbstractBackgroundWidget {
         anchors.centerIn: parent
         spacing: 10
 
-        // Main Clock Container
         Item {
             id: clockContainer
             width: root.implicitWidth
             height: root.implicitHeight
 
-            // Background Circle (Card / Black) with CLIP: TRUE containing all dial elements
             Rectangle {
                 id: clockBgCircle
                 anchors.fill: parent
@@ -97,7 +93,6 @@ AbstractBackgroundWidget {
                 color: WidgetColorScheme.tintBackground(root.clockBgColor)
                 clip: true
 
-                // 1. Dial Canvas
                 ConcentricDialCanvas {
                     anchors.fill: parent
                     dialStyle: root.cfgDialStyle
@@ -107,7 +102,6 @@ AbstractBackgroundWidget {
                     hideMinutePillArea: root.cfgMinuteStyle !== "hide"
                 }
 
-                // Cookie Clock Big Hour Numbers overlay (Style 7: numbers)
                 FadeLoader {
                     anchors.fill: parent
                     shown: root.cfgDialStyle === "numbers"
@@ -119,7 +113,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // 2. Outer Frame Overlay
                 Rectangle {
                     anchors.fill: parent
                     radius: width / 2
@@ -129,7 +122,6 @@ AbstractBackgroundWidget {
                     visible: root.cfgFrameStyle === "ring_thin" || root.cfgFrameStyle === "ring_thick"
                 }
 
-                // Dot Ring Frame Overlay
                 Item {
                     anchors.fill: parent
                     visible: root.cfgFrameStyle === "dot_ring"
@@ -151,14 +143,12 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // 3. Arc 24h (Top)
                 FadeLoader {
                     anchors.fill: parent
                     shown: root.cfgShowArc24h
                     sourceComponent: ConcentricArc24h {}
                 }
 
-                // 4. Hour Sub-Dial (Bottom-Left 7:30)
                 FadeLoader {
                     anchors.left: parent.left
                     anchors.bottom: parent.bottom
@@ -170,7 +160,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // 5. Sunset Sub-Dial (Top-Center)
                 FadeLoader {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.top: parent.top
@@ -180,7 +169,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // 6. Bottom Complication (Battery / Weather)
                 FadeLoader {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
@@ -191,7 +179,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // 7. Large Hour Display (Centered in widget)
                 FadeLoader {
                     anchors.centerIn: parent
                     shown: root.cfgShowHourText
@@ -206,7 +193,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // 8. Minute Pill (Positioned right at 3:00 / 15 minute tick, clipped by clockBgCircle)
                 FadeLoader {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
@@ -220,7 +206,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // 9. Hour Marks (Center overlay)
             FadeLoader {
                 id: hourMarksLoader
                 anchors.centerIn: parent
@@ -230,7 +215,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // 10. Minute Hand (Center overlay)
             FadeLoader {
                 anchors.fill: parent
                 z: 1
@@ -243,7 +227,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // 11. Hour Hand (Center overlay)
             FadeLoader {
                 anchors.fill: parent
                 z: (item && item.style === "hollow") ? 0 : 2
@@ -256,7 +239,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // 12. Second Hand (Center overlay)
             FadeLoader {
                 z: (root.cfgSecondHandStyle === "line") ? 2 : 3
                 shown: root.cfgSecondHandStyle !== "hide"
@@ -268,7 +250,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // 13. Center Pivot Dot
             FadeLoader {
                 z: 4
                 anchors.centerIn: parent
@@ -281,7 +262,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // 14. 3D Glass Dome Reflection Overlay
             Item {
                 id: glassReflectionOverlay
                 anchors.fill: parent
@@ -310,7 +290,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Top-Right Crescent Reflection
                 Item {
                     id: topReflectionContainer
                     anchors.fill: parent
@@ -377,7 +356,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Bottom-Left Crescent Reflection
                 Item {
                     id: bottomReflectionContainer
                     anchors.fill: parent
@@ -446,7 +424,6 @@ AbstractBackgroundWidget {
             }
         }
 
-        // Quote below widget
         FadeLoader {
             anchors.horizontalCenter: parent.horizontalCenter
             shown: root.cfgQuoteEnable && root.cfgQuoteText !== ""

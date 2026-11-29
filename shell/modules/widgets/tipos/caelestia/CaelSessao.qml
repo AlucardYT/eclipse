@@ -11,8 +11,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Sessão (ex-"Session 1x1" do ii): os botões da tela de sessão. Bloquear é direto; os outros
-// pedem um segundo clique (o botão fica vermelho por 3 s) pra não desligar sem querer.
 Cartao {
     id: root
 

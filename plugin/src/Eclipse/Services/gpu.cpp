@@ -91,8 +91,6 @@ QString parseLspciName(const QByteArray& out) {
         return cleanName(bracket.captured(1));
     }
 
-    // Split on a colon followed by whitespace so the PCI slot ("00:02.0") is not
-    // mistaken for the class/name separator ("controller: Device").
     static const QRegularExpression k_colonRe(u":\\s+(.+)"_s);
     const auto colon = k_colonRe.match(match);
     if (colon.hasMatch()) {
@@ -108,8 +106,6 @@ struct NameSource {
     QString (*parse)(const QByteArray&);
 };
 
-// Name probes in priority order; the first non-empty result wins. Which of them run
-// depends on the resolved type.
 const std::array<NameSource, 3>& nameSources() {
     static const std::array<NameSource, 3> k_sources = {
         {
@@ -133,11 +129,10 @@ const std::array<NameSource, 3>& nameSources() {
     return k_sources;
 }
 
-// Indices within nameSources(): nvidia-smi, then the driver-agnostic probes.
 constexpr int k_nvidiaSource = 0;
 constexpr int k_firstGenericSource = 1;
 
-} // namespace
+}
 
 Gpu::Gpu(QObject* parent)
     : TickingService(parent) {
@@ -216,7 +211,6 @@ void Gpu::tick() {
 }
 
 void Gpu::resolveGpu() {
-    // Supersede any chain still in flight so its callbacks cannot write stale state
     const int generation = ++m_generation;
 
     if (m_userType != GpuType::Auto) {
@@ -247,11 +241,9 @@ void Gpu::tryNameSource(int index, int generation) {
 
 void Gpu::finishNameSource(int index, int generation, QString name) {
     if (generation != m_generation) {
-        return; // superseded by a newer resolution
+        return;
     }
 
-    // Under Auto the NVIDIA name probe doubles as the type probe: a non-empty result
-    // means an NVIDIA GPU is present and queryable.
     if (m_userType == GpuType::Auto && index == k_nvidiaSource) {
         if (!name.isEmpty())
             setType(GpuType::Nvidia);
@@ -271,7 +263,6 @@ void Gpu::finishNameSource(int index, int generation, QString name) {
         return;
     }
 
-    // Fall through to the next applicable source
     const int next = index + 1;
     if (next < probeEnd()) {
         tryNameSource(next, generation);
@@ -285,16 +276,13 @@ void Gpu::runProcess(const QString& program, const QStringList& args, std::funct
     auto* proc = new QProcess(this);
     proc->setStandardErrorFile(QProcess::nullDevice());
 
-    // Deliver the result exactly once, then tear the process down. A crash, a missing
-    // binary or a failed run yields empty output so the caller can fall through
-    // gracefully: only FailedToStart skips finished(), and a crash reports CrashExit there.
     const auto finish = [proc, callback = std::move(callback)](const QByteArray& out) {
         callback(out);
         proc->deleteLater();
     };
 
     QObject::connect(proc, &QProcess::finished, this, [finish, proc](int code, QProcess::ExitStatus status) {
-        const bool ok = status == QProcess::NormalExit && code == 0; // Fail on crashes and non-zero exit codes
+        const bool ok = status == QProcess::NormalExit && code == 0;
         finish(ok ? proc->readAllStandardOutput() : QByteArray());
     });
     QObject::connect(proc, &QProcess::errorOccurred, this, [finish](QProcess::ProcessError err) {
@@ -340,7 +328,6 @@ void Gpu::startNvidiaUsage() {
         [this, generation](const QByteArray& out) {
             m_nvidiaQuerying = false;
 
-            // The type moved out from under the sample, so it no longer describes the GPU
             if (generation != m_generation) {
                 return;
             }
@@ -384,4 +371,4 @@ void Gpu::resetUsage() {
     }
 }
 
-} // namespace eclipse::services
+}

@@ -5,15 +5,6 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * A photo and nothing else: the picture cropped to fill a rounded rectangle,
- * no border, no text. The base of the Plain Photo 1x1, 2x1 and 1x2 widgets,
- * which only set their entry and their size in design units.
- *
- * The picture is this instance's own (picked from its Edit Mode page), else
- * the type's, else the wallpaper. It is decoded at the size it is shown at,
- * like Photo1x1Widget, and an animated one only plays while it can be seen.
- */
 AbstractBackgroundWidget {
     id: root
 
@@ -35,7 +26,6 @@ AbstractBackgroundWidget {
 
     readonly property var options: Config.options?.background?.widgets?.[root.configEntryName] ?? ({})
     readonly property real contentScale: (root.options?.widgetSize ?? 100) / 100.0
-    // Sized in real pixels, not by `scale`: the picture is decoded for the box it fills.
     implicitWidth: root.designWidth * root.contentScale
     implicitHeight: root.designHeight * root.contentScale
 
@@ -51,7 +41,7 @@ AbstractBackgroundWidget {
         const own = root.instanceImagePath !== undefined ? root.instanceImagePath : root.options?.imagePath;
         if (own && own !== "")
             return root.fileUrl(own);
-        return root.fileUrl(Config.options?.background?.wallpaperPath || Wallpapers.actualCurrent || ""); // sem foto: o wallpaper atual
+        return root.fileUrl(Config.options?.background?.wallpaperPath || Wallpapers.actualCurrent || "");
     }
 
     readonly property bool isAnimated: {
@@ -62,9 +52,6 @@ AbstractBackgroundWidget {
                                      && !GlobalStates.screenLocked
                                      && !GlobalStates.activeWorkspaceHasWindows
 
-    // Decode box: the shown size times the window's DPR (high-water mark - it
-    // churns while the window is set up) and the render scale, quantised so
-    // small changes do not re-decode, and held while the resize grip runs.
     readonly property real windowDpr: Math.max(1, (QsWindow.window as QsWindow)?.devicePixelRatio ?? 1)
     property real dprLatched: 1
     readonly property real decodeScale: root.dprLatched * root.renderScale
@@ -110,7 +97,6 @@ AbstractBackgroundWidget {
             sourceSize: Qt.size(root.decodeWidth, root.decodeHeight)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
-            // Keep the frame on screen across a re-decode.
             retainWhileLoading: true
             visible: !root.isAnimated
         }
@@ -127,7 +113,6 @@ AbstractBackgroundWidget {
         }
     }
 
-    // Drop an image from the file manager to replace this widget's picture.
     PhotoDropArea {
         anchors.fill: frame
         entryName: root.configEntryName

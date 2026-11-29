@@ -9,12 +9,10 @@ AbstractBackgroundWidget {
     id: root
 
     property bool wallpaperSafetyTriggered: false
-    // Color Scheme Integration
     readonly property color cardBgColor: WidgetColorScheme.cardBgColor
     readonly property color textColorOnBg: WidgetColorScheme.textColorOnBg
     readonly property color subtextColorOnBg: WidgetColorScheme.subtextColorOnBg
     readonly property color accentColor: WidgetColorScheme.accentColor
-    // Media State
     readonly property var player: MprisController.activePlayer
     readonly property bool hasMedia: player !== null && (player.trackTitle || "").length > 0
     readonly property bool isPlaying: MprisController.isPlaying
@@ -27,7 +25,6 @@ AbstractBackgroundWidget {
     implicitWidth: 240
     implicitHeight: 240
 
-    // Shadow Effect
     StyledDropShadow {
         id: shadowEffect
 
@@ -42,7 +39,6 @@ AbstractBackgroundWidget {
         radius: Appearance.rounding.large
         color: WidgetColorScheme.tintBackground(root.cardBgColor)
 
-        // --- 360-Degree Circular Progress Gauge ---
         Canvas {
             id: ringCanvas
 
@@ -64,15 +60,13 @@ AbstractBackgroundWidget {
                 var centerX = width / 2;
                 var centerY = height / 2;
                 var radius = (width - strokeWidth - 8) / 2;
-                var startAngle = -Math.PI / 2; // -90° (top center / 12 o'clock)
-                var totalSweep = 2 * Math.PI; // 360° full circle
-                // 1. Draw Background Track (Full 360° Muted Circle)
+                var startAngle = -Math.PI / 2;
+                var totalSweep = 2 * Math.PI;
                 ctx.beginPath();
                 ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI, false);
                 ctx.lineWidth = strokeWidth;
                 ctx.strokeStyle = trackColor;
                 ctx.stroke();
-                // 2. Draw Active Progress Arc (if has progress)
                 if (ringProgress > 0) {
                     var activeSweep = Math.min(1, Math.max(0, ringProgress)) * totalSweep;
                     var endAngle = startAngle + activeSweep;
@@ -82,7 +76,6 @@ AbstractBackgroundWidget {
                     ctx.strokeStyle = progressColor;
                     ctx.lineCap = "round";
                     ctx.stroke();
-                    // 3. Draw Circular Handle Dot at end of arc
                     var handleX = centerX + radius * Math.cos(endAngle);
                     var handleY = centerY + radius * Math.sin(endAngle);
                     ctx.beginPath();
@@ -96,7 +89,6 @@ AbstractBackgroundWidget {
             }
         }
 
-        // --- Center Content (Music Note + Percentage / Empty State) ---
         Column {
             anchors.centerIn: parent
             spacing: 6

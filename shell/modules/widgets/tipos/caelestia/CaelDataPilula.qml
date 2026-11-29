@@ -16,7 +16,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Data em pílula: dia da semana e o dia (ex-"Calendar Pill" do ii).
 Cartao {
     id: root
 

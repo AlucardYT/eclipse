@@ -15,14 +15,12 @@ AbstractBackgroundWidget {
     implicitWidth: halfSize ? 120 : 240
     implicitHeight: halfSize ? 240 : 492
 
-    // Device & Battery detection
     readonly property var activeDevices: BluetoothStatus.connectedDevices
     readonly property var primaryDevice: activeDevices.length > 0 ? activeDevices[0] : null
     readonly property bool isConnected: primaryDevice !== null
     readonly property real batteryLevel: (primaryDevice && primaryDevice.batteryAvailable) ? (primaryDevice.battery ?? 0.8) : 0.8
     readonly property int batteryPercent: Math.round(batteryLevel * 100)
 
-    // Palette tokens from WidgetColorScheme
     readonly property color cardBgColor: WidgetColorScheme.cardBgColor
     readonly property color textColorOnBg: WidgetColorScheme.textColorOnBg
 
@@ -38,7 +36,6 @@ AbstractBackgroundWidget {
         color: WidgetColorScheme.tintBackground(root.cardBgColor)
         radius: Appearance.rounding.windowRounding
 
-        // Perfect rounded-corner mask for all content inside the card
         layer.enabled: true
         layer.smooth: true
         layer.effect: OpacityMask {
@@ -54,7 +51,6 @@ AbstractBackgroundWidget {
             id: container
             anchors.fill: parent
 
-            // === 1. HEADPHONE HERO IMAGE (Filling 100% of widget with bottom blur + opacity gradient) ===
             Item {
                 id: headphoneGroup
                 anchors.fill: parent
@@ -66,7 +62,6 @@ AbstractBackgroundWidget {
 
                 readonly property string headphoneImageSource: Qt.resolvedUrl("../../ii/assets/images/devices/pixel_headphone1.png")
 
-                // Raw Headphone Image Source
                 Item {
                     id: headphoneSourceItem
                     anchors.fill: parent
@@ -81,7 +76,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Render sharp headphone image
                 Image {
                     source: headphoneGroup.headphoneImageSource
                     anchors.fill: parent
@@ -90,7 +84,6 @@ AbstractBackgroundWidget {
                     mipmap: true
                 }
 
-                // Blurred Headphone Image Source (for bottom area - doubled blur strength)
                 FastBlur {
                     id: blurredHeadphoneSource
                     anchors.fill: parent
@@ -99,14 +92,12 @@ AbstractBackgroundWidget {
                     visible: false
                 }
 
-                // Masked blurred bottom portion of headphone image
                 OpacityMask {
                     anchors.fill: parent
                     source: blurredHeadphoneSource
                     maskSource: headphoneBottomBlurMask
                 }
 
-                // Overlay gradient at the bottom for text contrast using cardBgColor transparency steps
                 Rectangle {
                     anchors.fill: parent
                     gradient: Gradient {
@@ -117,7 +108,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Linear gradient mask for headphone bottom blur (Strengthened & extended higher)
                 Item {
                     id: headphoneBottomBlurMask
                     anchors.fill: parent
@@ -137,7 +127,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // === 2. PERCENTAGE TEXT AT BOTTOM (With top-right 45-degree corner blur mask) ===
             Item {
                 id: percentageContainer
                 anchors.left: parent.left
@@ -149,7 +138,6 @@ AbstractBackgroundWidget {
                 height: root.halfSize ? 60 : 120
                 visible: root.isConnected
 
-                // Raw Text Source Component
                 Item {
                     id: textSourceItem
                     anchors.fill: parent
@@ -169,7 +157,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Blurred Text Source (Scales radius proportionally to 24 in half-size)
                 FastBlur {
                     id: textBlurTipSource
                     anchors.fill: parent
@@ -178,21 +165,18 @@ AbstractBackgroundWidget {
                     visible: false
                 }
 
-                // Sharp text layer
                 ShaderEffectSource {
                     anchors.fill: parent
                     sourceItem: textSourceItem
                     live: true
                 }
 
-                // Top-Right Tip Blur Overlay (at 45 degree angle tip only)
                 OpacityMask {
                     anchors.fill: parent
                     source: textBlurTipSource
                     maskSource: topRightTipMask
                 }
 
-                // Mask for top-right 45° angle tip blur
                 Item {
                     id: topRightTipMask
                     anchors.fill: parent
@@ -211,7 +195,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Vertical background-colored gradient overlay (from bottom up, 40% opacity) over text
                 Rectangle {
                     anchors.fill: parent
                     gradient: Gradient {
@@ -223,7 +206,6 @@ AbstractBackgroundWidget {
             }
         }
 
-        // Inner shadow Canvas mask
         Canvas {
             id: shadowMaskCanvas
             x: -80

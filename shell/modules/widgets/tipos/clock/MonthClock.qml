@@ -4,19 +4,12 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-// MonthClock: 100% faithful circular calendar dial canvas
-//   Outer ring  – Continuous Hug-Width month names. Pill width exact to text width + padding.
-//   Middle ring – Day numbers 1..31 right below month names
-//   Inner ring  – Weekday initials at top + dense chronograph ticks with clean symmetric margins.
-//   Colors     – 100% dynamic from WidgetColorScheme
-
 Canvas {
     id: root
 
     implicitWidth: 240
     implicitHeight: 240
 
-    // ── Config toggles ────────────────────────────────────────────────────────
     property bool useBlackBg:            true
     property bool enableGlassReflection: false
     property bool showMonthRing:         true
@@ -28,7 +21,6 @@ Canvas {
     property bool showTickMarks:         true
     property bool boldFont:              true
 
-    // ── Colors (WidgetColorScheme) ────────────────────────────────────────────
     property color colBg:          useBlackBg ? Appearance.m3colors.m3shadow
                                               : WidgetColorScheme.cardBgColor
     property color colText:        WidgetColorScheme.textColorOnBg
@@ -40,9 +32,7 @@ Canvas {
     property color colInnerShape:  WidgetColorScheme.innerShapeColor
     readonly property color tintedBgColor: WidgetColorScheme.tintBackground(root.colBg)
 
-    // ── Static data ───────────────────────────────────────────────────────────
     readonly property var fullMonthNames: Translation.nomesMeses()
-    // S M T W T F S (Sun..Sat)
     readonly property var weekdayInitials: Translation.iniciaisDias(true)
 
     contextType: "2d"
@@ -79,19 +69,17 @@ Canvas {
         var fontStyle = "900 ";
 
         var now        = DateTime.clock.date;
-        var todayMonth = now.getMonth();     // 0-11
-        var todayDay   = now.getDate();      // 1-31
-        var todayDow   = now.getDay();       // 0=Sun..6=Sat
+        var todayMonth = now.getMonth();
+        var todayDay   = now.getDate();
+        var todayDow   = now.getDay();
 
-        // ── Radii ─────────────────────────────────────────────────────────────
         var rOuterRim   = W * 0.495;
-        var rMonthText  = W * 0.446; // Outer ring month text radius
-        var rDayMid     = W * 0.380; // Middle ring day numbers radius
-        var rWeekMid    = W * 0.315; // Inner tick ring
+        var rMonthText  = W * 0.446;
+        var rDayMid     = W * 0.380;
+        var rWeekMid    = W * 0.315;
 
         function ac(col, a) { return ColorUtils.applyAlpha(col, a); }
 
-        // ── Helper: Pill ──────────────────────────────────────────────────────
         function drawPill(px, py, angle, pw, ph, fillCol) {
             var r = ph / 2;
             ctx.save();
@@ -113,13 +101,11 @@ Canvas {
             ctx.restore();
         }
 
-        // ── 1. BACKGROUND CIRCLE ──────────────────────────────────────────────
         ctx.beginPath();
         ctx.arc(cx, cy, rOuterRim, 0, 2 * Math.PI);
         ctx.fillStyle = root.tintedBgColor;
         ctx.fill();
 
-        // ── 2. OUTER RING: HUG-WIDTH CONTINUOUS STREAM OF MONTH NAMES ─────────
         if (showMonthRing) {
             var mFontPx = Math.round(W * 0.040);
             ctx.font = fontStyle + mFontPx + "px sans-serif";
@@ -157,7 +143,6 @@ Canvas {
                 var tx_m = cx + Math.cos(mMidAngle) * rMonthText;
                 var ty_m = cy + Math.sin(mMidAngle) * rMonthText;
 
-                // Pill width exact to text width + padding
                 if (showMonthPill && isCurM) {
                     var pw = mData.width + (W * 0.048);
                     drawPill(tx_m, ty_m, mMidAngle, pw, W * 0.058, colPillFill);
@@ -197,7 +182,6 @@ Canvas {
             }
         }
 
-        // ── 3. MIDDLE RING: DAY NUMBERS (1..31) ───────────────────────────────
         if (showDayRing) {
             var dim    = new Date(now.getFullYear(), todayMonth + 1, 0).getDate();
             var dStep  = (2 * Math.PI) / dim;
@@ -233,9 +217,7 @@ Canvas {
             }
         }
 
-        // ── 4. INNER RING: WEEKDAY INITIALS (TOP) + DENSE TICKS ──────────────
         if (showWeekRing) {
-            // Symmetrical top arc (-PI*0.70 to -PI*0.30)
             var wStartAngle = -Math.PI * 0.70;
             var wEndAngle   = -Math.PI * 0.30;
             var wStep       = (wEndAngle - wStartAngle) / 6;
@@ -269,17 +251,14 @@ Canvas {
                 ctx.restore();
             }
 
-            // ── DENSE CHRONOGRAPH TICKS (Clean symmetrical margin around weekdays)
             if (showTickMarks) {
                 ctx.save();
                 var totalTicks = 120;
-                // Protection margin around weekday arc
                 var protectMargin = 0.22;
 
                 for (var i = 0; i < totalTicks; i++) {
                     var tAngle = -Math.PI / 2 + (i * 2 * Math.PI / totalTicks);
 
-                    // Skip top arc where weekdays are rendered (symmetrical check)
                     if (tAngle >= wStartAngle - protectMargin && tAngle <= wEndAngle + protectMargin)
                         continue;
 

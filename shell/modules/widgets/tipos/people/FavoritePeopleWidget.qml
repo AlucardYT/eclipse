@@ -5,13 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Favorite People (1x2): the contacts starred in the phone sidebar, six at
- * most, as big round faces with their first name. A click on a face opens
- * the phone's dialer with their number (KDE Connect + ADB); under the
- * pointer the face shrinks a little and a message key rises beside it.
- * Whoever has a birthday today wears the accent around the name.
- */
 ExpressiveCardWidget {
     id: root
 

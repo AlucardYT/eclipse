@@ -5,12 +5,6 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Cover Media (1x2). The cover bleeds over the whole card. The title is set big
- * and wide over a scrim at the top with the artist on a chip; the bottom of the
- * cover melts into a blur that carries the transport as one connected button
- * group. No seek line: the cover is the widget.
- */
 AbstractBackgroundWidget {
     id: root
 
@@ -34,20 +28,16 @@ AbstractBackgroundWidget {
     implicitWidth: root.designWidth * contentScale
     implicitHeight: root.designHeight * contentScale
 
-    // -- Geometry (design units) --
     readonly property real designWidth: 240
     readonly property real designHeight: 492
     readonly property real padding: 16
     readonly property real contentWidth: root.designWidth - root.padding * 2
-    // The cover is drawn past the card on every side so the blur's falloff at
-    // the image border lands outside the clip, not along the card's edge.
     readonly property real bleed: 40
     readonly property real titleBoxHeight: 150
     readonly property real titleMaxSize: 46
     readonly property real titleMinSize: 20
     readonly property real groupHeight: 60
     readonly property real groupGap: 3
-    // Where the blur starts fading in and where it is fully on, as card fractions.
     readonly property real blurClearAt: 0.6
     readonly property real blurSolidAt: 0.8
 
@@ -82,7 +72,6 @@ AbstractBackgroundWidget {
                 animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
             }
 
-            // -- No cover --
             MaterialSymbol {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
@@ -94,7 +83,6 @@ AbstractBackgroundWidget {
                 color: ColorUtils.transparentize(media.colText, 0.6)
             }
 
-            // -- The cover, full bleed --
             Image {
                 id: art
                 readonly property bool ready: status === Image.Ready && media.artSource !== ""
@@ -114,7 +102,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // -- Blur band: the same picture blurred, faded in towards the bottom --
             Item {
                 anchors.fill: parent
                 visible: art.ready && root.blurStrength > 0
@@ -141,7 +128,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // -- Scrims: the scheme's surface, so text and keys keep their contrast --
             Rectangle {
                 anchors.left: parent.left
                 anchors.right: parent.right
@@ -165,7 +151,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // -- Title and artist --
             Text {
                 id: title
                 x: root.padding
@@ -209,7 +194,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // -- Transport: one connected group [ << ][   ▶   ][ >> ] --
             Item {
                 id: group
                 anchors.left: parent.left
@@ -218,8 +202,6 @@ AbstractBackgroundWidget {
                 anchors.margins: root.padding
                 height: root.groupHeight
 
-                // Outer corners are pills; the joins open up while a segment is
-                // pressed, and the middle one turns square while music plays.
                 readonly property real outer: Appearance.rounding.full
                 readonly property real join: Appearance.rounding.verysmall
                 readonly property real sideWidth: 62
@@ -272,19 +254,12 @@ AbstractBackgroundWidget {
         }
     }
 
-    // A segment of the connected group: the transport button with its two
-    // sides' corners set apart and eased through one animated value each
-    // (RippleButton keeps its own corner Behaviors for grouped layouts).
     component CoverGroupButton: MediaControlButton {
         id: segment
-        // Over the cover a faded key lets the picture through; keep the fill
-        // solid and let the glyph carry the disabled state instead.
         opacity: 1
         property real leftCorner: 0
         property real rightCorner: 0
         readonly property real cap: segment.height / 2
-        // Capped before the ease, so a pill-to-join change animates over the
-        // whole duration instead of idling above the cap and then snapping.
         property real leftAnimated: Math.min(segment.cap, segment.leftCorner)
         property real rightAnimated: Math.min(segment.cap, segment.rightCorner)
         Behavior on leftAnimated {

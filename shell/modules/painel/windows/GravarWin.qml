@@ -7,7 +7,6 @@ import qs.services
 import qs.modules.painel
 import qs.i18n
 
-// Gravação pelo serviço Recorder do Eclipse (gpu-screen-recorder via eclipse record)
 ColumnLayout {
     id: root
 

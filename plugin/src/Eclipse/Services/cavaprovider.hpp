@@ -63,4 +63,4 @@ private:
     void updateValues(const QVector<double>& values);
 };
 
-} // namespace eclipse::services
+}

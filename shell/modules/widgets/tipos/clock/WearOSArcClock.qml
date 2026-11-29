@@ -13,7 +13,6 @@ import qs.modules.widgets.ii
 Item {
     id: root
 
-    // Configuration shortcuts
     readonly property var cfg: Config.options.background.widgets.wearos_arc_clock
     readonly property bool cfgBlackBg: cfg ? (cfg.blackBackground ?? false) : false
     readonly property bool cfgReflection: cfg ? (cfg.enableGlassReflection ?? true) : true
@@ -23,20 +22,17 @@ Item {
     readonly property string cfgBottomComp: cfg ? (cfg.bottomComplication ?? "calendar") : "calendar"
     readonly property bool cfgShadows: cfg ? (cfg.enableShadows ?? false) : false
 
-    // Color tokens (Strictly dynamic via Appearance & WidgetColorScheme)
     readonly property color cardBgColor: cfgBlackBg ? "#000000" : WidgetColorScheme.cardBgColor
     readonly property color textColor: cfgBlackBg ? "#FFFFFF" : WidgetColorScheme.textColorOnBg
     readonly property color subtextColor: cfgBlackBg ? "#A0A0A0" : WidgetColorScheme.subtextColorOnBg
     readonly property color accentColor: WidgetColorScheme.accentColor
     readonly property color trackColor: cfgBlackBg ? "#242424" : WidgetColorScheme.innerShapeColor
 
-    // DateTime binding
     readonly property var currentTime: DateTime.clock.date
     readonly property int hourVal: currentTime.getHours()
     readonly property int minVal: currentTime.getMinutes()
     readonly property int dateVal: currentTime.getDate()
 
-    // Helper functions for dates & minutes formatting
     function formatMin(m) {
         let val = (m + 60) % 60;
         return val < 10 ? "0" + val : "" + val;
@@ -48,7 +44,6 @@ Item {
         return d.getDate();
     }
 
-    // Complications state models
     readonly property var leftData: getComplicationData(cfgLeftComp)
     readonly property var rightData: getComplicationData(cfgRightComp)
     readonly property var bottomData: getBottomComplicationData(cfgBottomComp)
@@ -186,14 +181,12 @@ Item {
         }
     }
 
-    // Outer shadow
     StyledDropShadow {
         id: shadowEffect
         target: mainCircle
         visible: root.cfgShadows
     }
 
-    // Main Face Circle
     Rectangle {
         id: mainCircle
         anchors.fill: parent
@@ -205,7 +198,6 @@ Item {
             ColorAnimation { duration: 250 }
         }
 
-        // Canvas for dotted pattern, arc gauges, radial dials, and curved bottom texts
         Canvas {
             id: dialCanvas
             anchors.fill: parent
@@ -220,12 +212,10 @@ Item {
                 var cy = height / 2;
                 var r_mask = width / 2 - 1.5;
 
-                // Enforce strict circular clip to prevent any drawing from bleeding outside watch face
                 ctx.beginPath();
                 ctx.arc(cx, cy, r_mask, 0, 2 * Math.PI);
                 ctx.clip();
 
-                // 1. Dotted Background Pattern with radial gradient transparency
                 if (root.cfgPattern) {
                     let dotSpacing = 11;
                     for (let x = dotSpacing / 2; x < width; x += dotSpacing) {
@@ -244,53 +234,45 @@ Item {
                     }
                 }
 
-                // 2. Compact Complication gauges: Horseshoe arcs open at the BOTTOM (centerAngle = -Math.PI / 2)
-                // Left gauge (bottom-left ~7:30)
                 if (root.cfgLeftComp !== "none") {
                     let cx_l = cx - width * 0.25;
                     let cy_l = cy + height * 0.20;
                     drawConcentricComplicationArc(ctx, cx_l, cy_l, root.leftData.pct, root.accentColor, root.trackColor);
                 }
-                // Right gauge (middle-right ~3:30, higher and further right)
                 if (root.cfgRightComp !== "none") {
                     let cx_r = cx + width * 0.27;
                     let cy_r = cy - height * 0.02;
                     drawConcentricComplicationArc(ctx, cx_r, cy_r, root.rightData.pct, root.accentColor, root.trackColor);
                 }
 
-                // 3. Curved Stacked Bottom Text Complications at 5 o'clock position (~Math.PI * 0.38)
                 if (root.cfgBottomComp !== "none" && root.bottomData.title !== "") {
                     let hasSub = root.bottomData.subtitle !== "";
-                    let posAngle = Math.PI * 0.38; // Positioned around 5 o'clock
+                    let posAngle = Math.PI * 0.38;
                     if (hasSub) {
                         let line1Text = root.bottomData.subtitle;
                         if (root.cfgBottomComp === "calendar") {
                             line1Text = "[" + root.dateVal + "] " + line1Text;
                         }
-                        // Line 1 (inner curve): Subtitle / time range in accent color
                         drawCurvedText(ctx, cx, cy, width * 0.405, posAngle, line1Text, Math.round(width * 0.033), root.accentColor);
-                        // Line 2 (outer curve): Title in main text color
                         drawCurvedText(ctx, cx, cy, width * 0.458, posAngle, root.bottomData.title, Math.round(width * 0.040), root.textColor);
                     } else {
                         drawCurvedText(ctx, cx, cy, width * 0.442, posAngle, root.bottomData.title, Math.round(width * 0.040), root.textColor);
                     }
                 }
 
-                // 4. Radial Date and Minute Dial (r_date = 0.395, r_min = 0.270, angle_step = 21.0°)
-                let angle_c = -106 * Math.PI / 180; // ~ 11:20 position
-                let angle_step = 21.0 * Math.PI / 180; // 21 degrees arc step to prevent text overlap
-                let r_date = width * 0.395; // Outer date arc radius
-                let r_min = width * 0.270;  // Inner minute arc radius
+                let angle_c = -106 * Math.PI / 180;
+                let angle_step = 21.0 * Math.PI / 180;
+                let r_date = width * 0.395;
+                let r_min = width * 0.270;
 
-                // Draw Open-Top U-Chute Capsule Selector TILTED RADIALLY along angle_c with generous padding
                 ctx.save();
                 ctx.translate(cx, cy);
                 ctx.rotate(angle_c + Math.PI / 2);
                 ctx.beginPath();
-                let capW = width * 0.145; // Pill width
+                let capW = width * 0.145;
                 let capR = capW / 2;
-                let topY = -r_date - width * 0.030; // Outer top end extending past date digit
-                let botY = -r_min + width * 0.035;  // Inner bottom end wrapping around active minute
+                let topY = -r_date - width * 0.030;
+                let botY = -r_min + width * 0.035;
 
                 ctx.moveTo(-capR, topY);
                 ctx.lineTo(-capR, botY - capR);
@@ -303,7 +285,6 @@ Item {
                 ctx.stroke();
                 ctx.restore();
 
-                // Draw short discrete radial divider ticks between columns (no long rays!)
                 ctx.save();
                 ctx.strokeStyle = ColorUtils.applyAlpha(root.textColor, 0.32);
                 ctx.lineWidth = 1.4;
@@ -311,7 +292,6 @@ Item {
                     let angle = angle_c + i * angle_step;
 
                     if (i !== 0) {
-                        // Short tick between date and minute
                         let r1 = r_min + width * 0.030;
                         let r2 = r_date - width * 0.030;
                         ctx.beginPath();
@@ -320,7 +300,6 @@ Item {
                         ctx.stroke();
                     }
 
-                    // Short tick mark above date arc (~6px dash)
                     let r3 = r_date + width * 0.020;
                     let r4 = r_date + width * 0.050;
                     ctx.beginPath();
@@ -330,14 +309,12 @@ Item {
                 }
                 ctx.restore();
 
-                // Draw central capsule divider dot inside active column
                 ctx.fillStyle = ColorUtils.applyAlpha(root.textColor, 0.45);
                 ctx.beginPath();
                 let r_dot = (r_date + r_min) / 2;
                 ctx.arc(cx + Math.cos(angle_c) * r_dot, cy + Math.sin(angle_c) * r_dot, 1.8, 0, 2 * Math.PI);
                 ctx.fill();
 
-                // Render Radial Date Digits (26, 27, 28) - ROTATED ALONG RADIAL RAY
                 ctx.save();
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
@@ -360,7 +337,6 @@ Item {
                 }
                 ctx.restore();
 
-                // Render Radial Minute Digits (55, 56, 57, 58, 59) - PROPORTIONAL NON-OVERLAPPING SIZES
                 ctx.save();
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
@@ -386,9 +362,9 @@ Item {
             }
 
             function drawConcentricComplicationArc(ctx, cx_g, cy_g, pct, colorAccent, colorTrack) {
-                let r_g = width * 0.088; // Compact gauge radius snug around content
-                let arcSpan = Math.PI * 1.35; // ~243 degrees horseshoe
-                let centerAngle = -Math.PI / 2; // Horseshoe open at bottom!
+                let r_g = width * 0.088;
+                let arcSpan = Math.PI * 1.35;
+                let centerAngle = -Math.PI / 2;
                 let startAngle = centerAngle - arcSpan / 2;
                 let endAngle = centerAngle + arcSpan / 2;
                 let amount = Math.min(1.0, Math.max(0.0, pct));
@@ -451,7 +427,6 @@ Item {
                 ctx.restore();
             }
 
-            // Refresh canvas on state updates
             Connections {
                 target: root
                 function onCfgLeftCompChanged() { dialCanvas.requestPaint(); }
@@ -470,7 +445,6 @@ Item {
             }
         }
 
-        // Left Complication Content (Snug inside gauge, Value Text on TOP, Icon on BOTTOM)
         Column {
             id: leftComplicationContent
             anchors.centerIn: parent
@@ -513,7 +487,6 @@ Item {
             }
         }
 
-        // Right Complication Content (Snug inside gauge, higher up & right, Value Text on TOP, Icon on BOTTOM)
         Column {
             id: rightComplicationContent
             anchors.centerIn: parent
@@ -548,7 +521,6 @@ Item {
             }
         }
 
-        // Large Central Hour Display (Medium-Large, compact bold "12")
         StyledText {
             id: hourText
             text: root.hourVal
@@ -560,7 +532,6 @@ Item {
         }
     }
 
-    // 3D Glass Dome Reflection Overlay
     Item {
         id: glassReflectionOverlay
         anchors.fill: parent
@@ -589,7 +560,6 @@ Item {
             }
         }
 
-        // Top-Right Crescent Reflection
         Item {
             id: topReflectionContainer
             anchors.fill: parent
@@ -644,7 +614,6 @@ Item {
             }
         }
 
-        // Bottom-Left Crescent Reflection
         Item {
             id: bottomReflectionContainer
             anchors.fill: parent

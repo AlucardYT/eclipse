@@ -15,7 +15,6 @@ import qs.i18n
 PageBase {
     id: root
 
-    // Temperature units (there must be one for each value of the TemperatureUnit enum)
     readonly property list<MenuItem> tempItems: [
         MenuItem {
             text: Tr.tr("Auto")
@@ -35,7 +34,6 @@ PageBase {
         }
     ]
 
-    // Data size units (there must be one for each value of the DataUnit enum)
     readonly property list<MenuItem> dataItems: [
         MenuItem {
             text: Tr.tr("Binary (KiB, MiB)")
@@ -47,7 +45,6 @@ PageBase {
         }
     ]
 
-    // Clock formats (there must be one for each value of the ClockFormat enum)
     readonly property list<MenuItem> clockItems: [
         MenuItem {
             text: Tr.tr("Auto")
@@ -63,7 +60,6 @@ PageBase {
         }
     ]
 
-    // Idiomas com catálogo (o português é o idioma-fonte); nomes sempre no próprio idioma
     readonly property list<MenuItem> langItems: [
         MenuItem {
             text: Tr.tr("Automatic (system)")
@@ -79,7 +75,6 @@ PageBase {
         }
     ]
 
-    // Atalho pra trocar de layout do teclado (opção grp: do xkb)
     readonly property list<MenuItem> switchKeyItems: [
         MenuItem {
             text: Tr.tr("Alt + Shift")
@@ -103,7 +98,6 @@ PageBase {
         }
     ]
 
-    // Regiões: o locale define formato de hora e unidades automáticas (e a ordem das datas)
     readonly property list<MenuItem> regionItems: [
         MenuItem {
             text: Tr.tr("Automatic (system)")
@@ -163,7 +157,6 @@ PageBase {
         }
     ]
 
-    // Localização do clima: "lat,lon" salvo, ou a detectada pelo IP quando automático
     readonly property bool autoLocation: !GlobalConfig.services.weatherLocation
     readonly property var currentCoords: {
         const parts = (Weather.loc || "").split(",").map(Number);
@@ -217,7 +210,6 @@ PageBase {
             onTriggered: root.search(query)
         }
 
-        // Language
         SectionHeader {
             first: true
             text: Tr.tr("Language")
@@ -241,7 +233,6 @@ PageBase {
             onSelected: item => Tr.regionSetting = item.value
         }
 
-        // Keyboard
         SectionHeader {
             text: Tr.tr("Keyboard")
         }
@@ -295,7 +286,6 @@ PageBase {
             onClicked: Teclado.next()
         }
 
-        // Weather
         SectionHeader {
             text: Tr.tr("Weather location")
         }
@@ -327,7 +317,6 @@ PageBase {
         TextFieldRow {
             id: searchRow
 
-            // O mapa saiu (escolher clicando era inútil): o local é só pela busca
             last: root.searchResults.length === 0
             label: Tr.tr("Search city")
             subtext: root.searching ? Tr.tr("Searching…") : Tr.tr("Type the name and pick from the list")
@@ -360,7 +349,6 @@ PageBase {
             }
         }
 
-        // Units
         SectionHeader {
             text: Tr.tr("Units")
         }
@@ -391,7 +379,6 @@ PageBase {
             onSelected: item => GlobalConfig.services.dataUnits = item.value
         }
 
-        // Time & date
         SectionHeader {
             text: Tr.tr("Time & date")
         }

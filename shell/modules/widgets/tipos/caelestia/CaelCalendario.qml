@@ -13,7 +13,6 @@ import qs.i18n
 import qs.modules.dashboard.dash as Dash
 import qs.modules.dashboard.performance as Perf
 
-// Calendário do dashboard (setas trocam o mês, clique volta pra hoje).
 Cartao {
     id: root
 

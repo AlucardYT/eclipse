@@ -24,8 +24,6 @@ SHELL_LINK = os.path.join(HOME, ".config/quickshell/eclipse")
 BACKUP = os.path.join(HOME, ".cache/eclipse")
 MANIFESTO_DOTS = os.path.join(REPO, "dots/manifest.toml")
 MIGRAR = os.path.join(REPO, "ferramentas/migrar-de-caelestia.sh")
-# Compila e instala numa transação só. O eclipse-git conflita com os midnight-*/caelestia-*:
-# com --noconfirm o pacman responde "não" para remover o conflitante, então --ask 4 diz sim.
 INSTALAR_PACOTE = ("(cd pkg && makepkg -sf --noconfirm --needed && "
                    "sudo pacman -U --noconfirm --ask 4 $(makepkg --packagelist))")
 
@@ -39,7 +37,7 @@ class Plugin:
     id: str
     nome: str
     descricao: str
-    tipo: str = "sistema"           # shell | sistema
+    tipo: str = "sistema"
     padrao: bool = True
     obrigatorio: bool = False
     deps: list = field(default_factory=list)
@@ -47,8 +45,8 @@ class Plugin:
     servicos: list = field(default_factory=list)
     home: list = field(default_factory=list)
     etc: list = field(default_factory=list)
-    shell: list = field(default_factory=list)   # chaves do services/Plugins.qml
-    preservar: list = field(default_factory=list)  # configs que não são sobrescritas
+    shell: list = field(default_factory=list)
+    preservar: list = field(default_factory=list)
     extra: str = ""
 
     @property
@@ -123,8 +121,6 @@ def validar():
     return erros
 
 
-# -- estado ------------------------------------------------------------------------
-
 def _ler_json(caminho, padrao):
     try:
         with open(caminho) as f:
@@ -169,8 +165,6 @@ def ligar_shell(plugin, ligado):
     gravar_desligados(atual)
 
 
-# -- dots (Hyprland, fish, foot… pelo `eclipse install`) ----------------------------
-
 @dataclass
 class ComponenteDots:
     id: str
@@ -191,20 +185,18 @@ def dots_instalados():
     return None if estado is None else estado.get("enabled_components", [])
 
 
-# -- plano ------------------------------------------------------------------------
-
 @dataclass
 class Plano:
     plugins: list
-    arquivos: list            # (destino relativo à home, "novo" | "substitui" | "mantém")
-    etc: list                 # (plugin, caminho relativo a /etc)
-    pacotes: list             # só os que faltam
+    arquivos: list
+    etc: list
+    pacotes: list
     servicos: list
-    pos: list                 # plugins com pos.sh
-    desligados: list          # chaves de shell desligadas (plugins de shell não escolhidos)
-    pacote_eclipse: bool      # precisa compilar/instalar o eclipse-git
-    migrar: bool              # tem instalação antiga do Caelestia pra trazer
-    dots: list = None         # componentes dos dots a aplicar (None = não mexe)
+    pos: list
+    desligados: list
+    pacote_eclipse: bool
+    migrar: bool
+    dots: list = None
     dots_fora: list = None
 
     @property
@@ -239,7 +231,6 @@ def pacote_instalado():
         subprocess.run(["pacman", "-Q", "eclipse-git"], capture_output=True).returncode == 0
 
 
-# Pastas que a migração renomeia (o plano é calculado antes dela rodar)
 _MIGRADAS = (".config/eclipse/", ".local/state/eclipse/", ".cache/eclipse/", ".local/share/eclipse/")
 
 
@@ -335,7 +326,6 @@ def script(pl):
         passo("Iniciando o Eclipse")
         linhas.append("hyprctl reload >/dev/null 2>&1 || true")
         linhas.append("setsid -f eclipse shell -d >/dev/null 2>&1 || true")
-    # Passos numerados e coloridos: "[2/6] Pacote eclipse-git…"
     total = sum(1 for x in linhas if isinstance(x, tuple))
     saida, n = [], 0
     for x in linhas:
@@ -347,8 +337,6 @@ def script(pl):
     saida.append("printf '\\n\\033[1;32mTudo pronto.\\033[0m\\n'")
     return "\n".join(saida) + "\n"
 
-
-# -- execução (sem sudo) -----------------------------------------------------------
 
 def _texto(caminho):
     with open(caminho, "rb") as f:

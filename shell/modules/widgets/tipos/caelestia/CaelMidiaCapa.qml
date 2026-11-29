@@ -17,7 +17,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Mídia de capa: a capa grande em cima, música e controles embaixo (ex-"Poster/Cover Media" do ii).
 Cartao {
     id: root
 

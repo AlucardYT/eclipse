@@ -4,13 +4,10 @@ set -l has_opt '__fish_contains_opt'
 set -l commands shell toggle scheme screenshot record clipboard emoji-picker wallpaper resizer install update
 set -l not_seen "not $seen $commands"
 
-# Disable file completions
 complete -c eclipse -f
 
-# Add help for any command
 complete -c eclipse -s 'h' -l 'help' -d 'Show help'
 
-# Subcommands
 complete -c eclipse -n $not_seen -a 'shell' -d 'Start the shell or message it'
 complete -c eclipse -n $not_seen -a 'toggle' -d 'Toggle a special workspace'
 complete -c eclipse -n $not_seen -a 'scheme' -d 'Manage the colour scheme'
@@ -23,7 +20,6 @@ complete -c eclipse -n $not_seen -a 'resizer' -d 'Window resizer'
 complete -c eclipse -n $not_seen -a 'install' -d 'Install the Eclipse dotfiles'
 complete -c eclipse -n $not_seen -a 'update' -d 'Update the Eclipse dotfiles'
 
-# Shell
 set -l commands mpris drawers wallpaper notifs
 set -l not_seen "$seen shell && not $seen $commands"
 complete -c eclipse -n $not_seen -s 'd' -l 'daemon' -d 'Start the shell detached'
@@ -73,11 +69,9 @@ complete -c eclipse -n "$seen shell && $seen wallpaper && $seen set" -F
 
 complete -c eclipse -n "$seen shell && $seen notifs && not $seen clear" -a 'clear' -d 'Clear popup notifications'
 
-# Toggles
 set -l commands communication music specialws sysmon todo
 complete -c eclipse -n "$seen toggle && not $seen drawers && not $seen $commands" -a "$commands" -d 'toggle'
 
-# Scheme
 set -l commands list get set
 set -l not_seen "$seen scheme && not $seen $commands"
 complete -c eclipse -n $not_seen -a 'list' -d 'List available schemes'
@@ -101,7 +95,6 @@ complete -c eclipse -n "$seen scheme && $seen set" -s 'f' -l 'flavour' -d 'Set s
 complete -c eclipse -n "$seen scheme && $seen set" -s 'm' -l 'mode' -d 'Set scheme mode' -a "$(eclipse scheme list -m)" -r
 complete -c eclipse -n "$seen scheme && $seen set" -s 'v' -l 'variant' -d 'Set scheme variant' -a "$(eclipse scheme list -v)" -r
 
-# Screenshot
 complete -c eclipse -n "$seen screenshot" -s 'r' -l 'region' -d 'Capture region'
 complete -c eclipse -n "$seen screenshot" -s 'f' -l 'freeze' -d 'Freeze while selecting region'
 complete -c eclipse -n "$seen screenshot" -s 'c' -l 'copy' -l 'clipboard' -d 'Copy to clipboard without opening an app'
@@ -111,16 +104,13 @@ complete -c eclipse -n "$seen screenshot" -s 'n' -l 'notify' -d 'Show interactiv
 complete -c eclipse -n "$seen screenshot" -s 'a' -l 'app' -d 'Application to open screenshot with' -r
 complete -c eclipse -n "$seen screenshot" -l 'action' -d 'Action to perform on screenshot' -a 'edit open save copy clipboard notify' -r
 
-# Record
 complete -c eclipse -n "$seen record" -s 'r' -l 'region' -d 'Capture region'
 complete -c eclipse -n "$seen record" -s 's' -l 'sound' -d 'Capture sound'
 complete -c eclipse -n "$seen record" -s 'c' -l 'clipboard' -d 'Copy recording path to clipboard'
 complete -c eclipse -n "$seen record" -s 'f' -l 'fps' -d 'Recording frame rate'
 
-# Clipboard
 complete -c eclipse -n "$seen clipboard" -s 'd' -l 'delete' -d 'Delete from cliboard history'
 
-# Wallpaper
 complete -c eclipse -n "$seen wallpaper" -s 'p' -l 'print' -d 'Print the scheme for a wallpaper' -rF
 complete -c eclipse -n "$seen wallpaper" -s 'r' -l 'random' -d 'Switch to a random wallpaper' -rF
 complete -c eclipse -n "$seen wallpaper" -s 'f' -l 'file' -d 'The file to switch to' -rF
@@ -128,21 +118,17 @@ complete -c eclipse -n "$seen wallpaper" -s 'n' -l 'no-filter' -d 'Do not filter
 complete -c eclipse -n "$seen wallpaper" -s 't' -l 'threshold' -d 'The threshold to filter by' -r
 complete -c eclipse -n "$seen wallpaper" -s 'N' -l 'no-smart' -d 'Disable smart mode switching'
 
-# Emoji
 complete -c eclipse -n "$seen emoji" -s 'p' -l 'picker' -d 'Open emoji/glyph picker'
 complete -c eclipse -n "$seen emoji" -s 'f' -l 'fetch' -d 'Fetch emoji/glyph data from remote'
 
-# Resizer
 complete -c eclipse -n "$seen resizer" -s 'd' -l 'daemon' -d 'Start in daemon mode'
 complete -c eclipse -n "$seen resizer" -a 'pip' -d 'Quick pip mode'
 complete -c eclipse -n "$seen resizer" -a 'active' -d 'Select the active window'
 
-# Install (component flags come from the manifest, so are not completed statically)
 complete -c eclipse -n "$seen install" -l 'aur-helper' -d 'The AUR helper to use' -a 'yay paru' -r
 complete -c eclipse -n "$seen install" -l 'enable-components' -d 'List of components to enable' -r
 complete -c eclipse -n "$seen install" -l 'disable-components' -d 'List of components to disable' -r
 complete -c eclipse -n "$seen install" -l 'noconfirm' -d 'Use defaults for all prompts'
 
-# Update
 complete -c eclipse -n "$seen update" -l 'aur-helper' -d 'The AUR helper to use' -a 'yay paru' -r
 complete -c eclipse -n "$seen update" -l 'noconfirm' -d 'Use defaults for all prompts'

@@ -3,12 +3,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Poster Media (1x2). A tall card read top to bottom like a gig poster: the
- * cover cut to a Material shape, the title set big in condensed italic, then
- * the transport as a block of chunky controls - a labelled play pill beside
- * "previous", "next" beside the wavy seek line.
- */
 AbstractBackgroundWidget {
     id: root
 
@@ -32,7 +26,6 @@ AbstractBackgroundWidget {
     implicitWidth: root.designWidth * contentScale
     implicitHeight: root.designHeight * contentScale
 
-    // -- Geometry (design units) --
     readonly property real designWidth: 240
     readonly property real designHeight: 492
     readonly property real padding: 14
@@ -91,8 +84,6 @@ AbstractBackgroundWidget {
 
             Text {
                 id: title
-                // The title and artist travel as one block, centred in what the
-                // cover and the transport leave free.
                 readonly property real blockHeight: Math.min(title.height, title.contentHeight) + 4 + artist.height
                 readonly property real freeTop: art.y + art.height
                 y: Math.max(title.freeTop + 8, Math.round(title.freeTop + (transport.y - title.freeTop - title.blockHeight) / 2))
@@ -116,8 +107,6 @@ AbstractBackgroundWidget {
 
             StyledText {
                 id: artist
-                // Under the fitted text, not the fit box: a one-line title leaves
-                // the slack below the pair instead of between them.
                 y: title.y + Math.min(title.height, title.contentHeight) + 4
                 anchors.left: title.left
                 width: root.contentWidth
@@ -129,7 +118,6 @@ AbstractBackgroundWidget {
                 maximumLineCount: 1
             }
 
-            // -- Transport: [ PLAY ][ << ] over [ >> ][ seek ] --
             Item {
                 id: transport
                 anchors.left: parent.left

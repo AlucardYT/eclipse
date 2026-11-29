@@ -8,7 +8,6 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[2]
 nexus = root / "modules/nexus"
 
-# subpáginas que dependem de estado (dispositivo/rede/app selecionado): o resultado abre a página raiz
 NEEDS_STATE = {"AppInfo", "BtDeviceInfo", "BluetoothPairing", "NetworkDetailPage", "EthernetDetailPage",
                "AddVpnPage", "WallpaperCategory", "GameModeTargetsPage", "WorkspaceRulePage"}
 
@@ -21,7 +20,6 @@ def norm(s):
     return "".join(ch for ch in s if unicodedata.category(ch) != "Mn")
 
 
-# PageCompRegistry: cada "Component {" no nível 0 é uma página; dentro dele, cada "Component { Nome {}" é uma subpágina
 reg = (nexus / "PageCompRegistry.qml").read_text()
 reg = reg[reg.index("pageComps"):reg.index("placeholderComp")]
 pages, depth = [], 0

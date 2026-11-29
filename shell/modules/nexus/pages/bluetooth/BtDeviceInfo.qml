@@ -24,7 +24,6 @@ PageBase {
         if (!device)
             return "";
         if (connected && device.batteryAvailable)
-            // TRANSLATORS: %1 = battery level, already formatted as a percentage
             return Tr.trCtx("Connected • %1", "bluetooth device state with battery").arg(Strings.percentOne(device.battery));
         if (connected)
             return Tr.trCtx("Connected", "bluetooth device state");
@@ -32,7 +31,6 @@ PageBase {
     }
 
     onDeviceChanged: {
-        // Auto close when device lost
         if (!device)
             nState.closeSubPage();
     }
@@ -46,7 +44,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // Big buttons
         ButtonRow {
             Layout.bottomMargin: Tokens.spacing.large - parent.spacing
             Layout.alignment: Qt.AlignHCenter
@@ -150,7 +147,6 @@ PageBase {
             }
         }
 
-        // Connection group
         ToggleRow {
             verticalPadding: Tokens.padding.large
             first: true
@@ -211,7 +207,6 @@ PageBase {
             }
         }
 
-        // Information
         ConnectedRect {
             Layout.topMargin: Tokens.spacing.large - parent.spacing
             Layout.fillWidth: true

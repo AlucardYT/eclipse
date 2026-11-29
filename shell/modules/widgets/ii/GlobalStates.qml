@@ -4,8 +4,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.services
-// camada Eclipse — adaptador escrito à mão (ferramentas/portar-widgets.py não sobrescreve).
-// Estado global do ii que os widgets consultam, ligado ao do Eclipse onde existe.
 Singleton {
     readonly property bool screenLocked: ShellState.telaBloqueada
     readonly property bool lockScreenCentered: false
@@ -39,7 +37,6 @@ Singleton {
         const s = ShellState.forActive();
         s.launcher = !s.launcher;
     }
-    // painel do assistente do Eclipse (Super+A): "ai", "tradutor", "midia", "telefone"
     function abrirAssistente(aba: string): void {
         const s = ShellState.forActive();
         s.assistantTab = aba;
@@ -48,7 +45,6 @@ Singleton {
     function abrirWallpapers(): void {
         Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "launcher", "openWallpapers"]);
     }
-    // launcher do Eclipse já no modo pedido (clipboard/emojis); o resto abre a busca normal
     function openSearchPanel(tipo) {
         if (tipo === "clipboard")
             Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "launcher", "openClipboard"]);

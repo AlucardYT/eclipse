@@ -11,8 +11,6 @@ import qs.components.controls
 import qs.services
 import qs.i18n
 
-// This machine and the other devices on the tailnet. Click a name to copy its
-// MagicDNS name, the copy button copies its Tailscale IP.
 ColumnLayout {
     id: root
 

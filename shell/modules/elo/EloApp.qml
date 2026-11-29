@@ -4,8 +4,6 @@ import QtQuick
 import Quickshell
 import qs.services
 
-// App do Elo dentro do shell (janela do Quickshell, como o Nexus). Uma janela só:
-// abrir de novo traz a mesma. Abre por Elo.openApp() ou `qs -c eclipse ipc call elo app`.
 Singleton {
     id: root
 

@@ -5,13 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Search with Shortcuts (2x0.5): the search bar on a card, with a row of
- * four shortcuts under it - the Pixel bar with its suggestion chips. The bar
- * opens the launcher's search and carries one accent key at its end; the
- * shortcuts are a connected button group whose pressed key rounds into a
- * pill. Every key is picked in Settings.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -35,14 +28,11 @@ ExpressiveCardWidget {
         id: actions
     }
 
-    // The bar searches through the widget's own pointer area (cardTapped): a
-    // button there would take the press, and the widget could not be moved.
     onCardTapped: at => {
         if (bar.contains(bar.mapFromItem(root.contentItem, at.x, at.y)))
             actions.run("search");
     }
 
-    // ── The bar ──
     Rectangle {
         id: bar
         x: root.padding
@@ -113,7 +103,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Shortcuts: a connected button group ──
     Row {
         id: chips
         x: root.padding

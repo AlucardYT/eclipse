@@ -240,7 +240,6 @@ void FileSystemModel::watchDirIfRecursive(const QString& path) {
         });
         future.then(this, [currentDir, showHidden, this](const QStringList& paths) {
             if (currentDir == m_dir && showHidden == m_showHidden && !paths.isEmpty()) {
-                // Ignore if dir or showHidden has changed
                 m_watcher.addPaths(paths);
             }
         });
@@ -341,7 +340,6 @@ FileSystemModel::ScanFilters FileSystemModel::filtersFor(
         };
     }
 
-    // Video extensions for the wallpaper picker
     if (filter == Filter::Videos) {
         static const QStringList videoExtensions = {
             u"mp4"_s, u"webm"_s, u"mkv"_s, u"avi"_s, u"mov"_s, u"wmv"_s, u"flv"_s
@@ -398,7 +396,6 @@ void FileSystemModel::applyChanges(const QSet<QString>& removedPaths, const QSet
     }
     std::ranges::sort(removedIndices, std::greater<>());
 
-    // Batch remove old entries
     int start = -1;
     int end = -1;
     for (const int idx : std::as_const(removedIndices)) {
@@ -426,7 +423,6 @@ void FileSystemModel::applyChanges(const QSet<QString>& removedPaths, const QSet
         endRemoveRows();
     }
 
-    // Create new entries
     QSet<QString> existing;
     for (const auto& entry : std::as_const(m_entries))
         existing << entry->path();
@@ -439,7 +435,6 @@ void FileSystemModel::applyChanges(const QSet<QString>& removedPaths, const QSet
         return compareEntries(a, b);
     });
 
-    // Batch insert new entries (each run lands contiguously before m_entries[row])
     int i = 0;
     while (i < newEntries.size()) {
         const auto it = std::ranges::lower_bound(
@@ -448,7 +443,6 @@ void FileSystemModel::applyChanges(const QSet<QString>& removedPaths, const QSet
             });
         const auto row = static_cast<int>(it - m_entries.begin());
 
-        // Extend the run while the next new entry still sorts before the existing element at row
         int j = i + 1;
         while (j < newEntries.size() && (row >= m_entries.size() || compareEntries(newEntries[j], m_entries[row]))) {
             ++j;
@@ -474,4 +468,4 @@ bool FileSystemModel::compareEntries(const FileSystemEntry* a, const FileSystemE
     return m_sortReverse ? cmp > 0 : cmp < 0;
 }
 
-} // namespace eclipse::models
+}

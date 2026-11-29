@@ -2,18 +2,11 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Date arithmetic shared by the Date Stack, Date Banner, Week Strip, Week
- * Agenda and Month Tall widgets: today, the user's week start
- * (Config.time.firstDayOfWeek, 0 = Monday … 6 = Sunday), the current week and
- * month as Date lists, and the khal events of a day from CalendarService.
- */
 QtObject {
     id: root
 
     readonly property date today: DateTime.clock.date
     readonly property var locale: Qt.locale()
-    // JS getDay() index of the first day of the week.
     readonly property int firstDay: ((Config.options?.time?.firstDayOfWeek ?? 6) + 1) % 7
 
     function sameDay(a, b) {
@@ -35,7 +28,6 @@ QtObject {
         return start;
     }
 
-    // The seven days of the week holding `date`, in the user's order.
     function weekOf(date) {
         const start = root.startOfWeek(date);
         const days = [];
@@ -46,7 +38,6 @@ QtObject {
 
     readonly property var currentWeek: root.weekOf(root.today)
 
-    // Whole weeks covering the month of `date`: 4 to 6 rows of seven.
     function monthCells(date) {
         const first = new Date(date.getFullYear(), date.getMonth(), 1);
         const last = new Date(date.getFullYear(), date.getMonth() + 1, 0);
@@ -62,10 +53,8 @@ QtObject {
 
     readonly property var currentMonthCells: root.monthCells(root.today)
 
-    // Narrow weekday names (M T W …) in the user's week order.
     readonly property var narrowDayNames: root.currentWeek.map(d => root.locale.dayName(d.getDay(), Locale.NarrowFormat))
 
-    // ISO-8601 week number.
     function weekNumber(date) {
         const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
         const day = d.getUTCDay() || 7;
@@ -96,7 +85,6 @@ QtObject {
         return Qt.locale().toString(event.startDate, Config.options?.time?.format ?? "hh:mm");
     }
 
-    // The next event from now on, today or later this week; null when none.
     readonly property var nextEvent: {
         const now = DateTime.clock.date;
         for (let i = 0; i < 7; i++) {

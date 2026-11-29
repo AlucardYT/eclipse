@@ -97,7 +97,6 @@ ColumnLayout {
 
             Layout.fillWidth: true
             value: Players.active && !root.hasUnknownLength ? Math.min(1, Players.active.position / (root.trackLength || 1)) : 0
-            // continua ativo durante o arrasto: desativar no meio deixa o MouseArea preso em "pressed"
             enabled: dragging || ((Players.active?.canSeek ?? false) && !root.hasUnknownLength)
             wavy: ShellExtras.mediaWavyProgress
             animateWave: wavy && (Players.active?.isPlaying ?? false)

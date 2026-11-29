@@ -31,7 +31,6 @@ Searcher {
         Action {}
     }
 
-    // Ações do próprio Eclipse que não estão na lista padrão do plugin
     Variants {
         id: extras
 

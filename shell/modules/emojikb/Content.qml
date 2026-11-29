@@ -10,7 +10,6 @@ import qs.components.controls
 import qs.services
 import qs.i18n
 
-// Conteúdo da gaveta do teclado de emojis (o fundo é o blob das drawers)
 Item {
     id: panel
 
@@ -63,7 +62,6 @@ Item {
             }
         }
 
-        // Lista de seções (ou resultados da busca)
         StyledListView {
             id: list
 
@@ -131,7 +129,6 @@ Item {
             }
         }
 
-        // Abas de categoria
         RowLayout {
             Layout.fillWidth: true
             visible: !EmojiKb.query.trim()
@@ -180,7 +177,6 @@ Item {
         }
     }
 
-    // Escolha de tom de pele (clique direito ou segurar)
     MouseArea {
         anchors.fill: parent
         visible: skinPopup.entry !== null
@@ -313,7 +309,6 @@ Item {
             }
         }
 
-        // Cantinho indicando que tem tons de pele
         StyledRect {
             visible: cell.hasSkins
             anchors.right: parent.right

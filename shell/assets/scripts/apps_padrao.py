@@ -69,7 +69,6 @@ OFFICE = ["application/vnd.oasis.opendocument.text", "application/vnd.oasis.open
           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
           "application/vnd.openxmlformats-officedocument.presentationml.presentation"]
 
-# a primeira mime de cada lista é a que define o app mostrado como padrão atual
 CATEGORIAS = {
     "navegador": ["x-scheme-handler/http", "x-scheme-handler/https", "x-scheme-handler/about",
                   "x-scheme-handler/unknown"],
@@ -165,7 +164,7 @@ def listar():
     for cat, mimes in CATEGORIAS.items():
         ms = set(mimes)
         if cat == "codigo":
-            ms.add("text/plain")  # qualquer editor de texto abre código
+            ms.add("text/plain")
         suportam = sorted(did for did, (_, am, oculto) in apps.items()
                           if not oculto and (am & ms or any(m.endswith("/*") and any(x.startswith(m[:-1]) for x in ms) for m in am)))
         out[cat] = {"padrao": padrao(mimes[0], apps), "suportam": suportam}
@@ -197,7 +196,6 @@ def definir(cat, did):
             linhas[:] = [l for l in linhas if l is not None]
     for sec, linhas in secoes:
         if sec == "Default Applications":
-            # novas linhas antes das linhas em branco do fim da seção
             fim = len(linhas)
             while fim and not linhas[fim - 1].strip():
                 fim -= 1

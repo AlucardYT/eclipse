@@ -11,7 +11,6 @@ import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
-// Add or edit a VPN provider. editingVpnIndex (-1 = add) is read from NexusState.
 PageBase {
     id: root
 
@@ -97,7 +96,6 @@ PageBase {
         StyledText {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.small
-            // TRANSLATORS: the four names in brackets are provider identifiers, leave them untranslated
             text: Tr.tr("Known names (wireguard, warp, tailscale, netbird) fill in their commands. Others need connect/disconnect commands.")
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.small
@@ -111,7 +109,6 @@ PageBase {
             Layout.topMargin: Tokens.spacing.small
             placeholderText: Tr.tr("Provider name")
             leadingIcon: "vpn_key"
-            // TRANSLATORS: id here means the provider identifier, e.g. wireguard
             supportingText: Tr.tr("Built-in id or a custom name")
             errorText: Tr.tr("Provider name is required")
             inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
@@ -124,7 +121,6 @@ PageBase {
 
             Layout.fillWidth: true
             placeholderText: Tr.tr("Display name")
-            // TRANSLATORS: the name shown in the VPN provider list on the network page
             supportingText: Tr.tr("Shown in the list")
             leadingIcon: "label"
             inputMethodHints: Qt.ImhNoPredictiveText

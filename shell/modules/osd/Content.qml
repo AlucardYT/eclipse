@@ -27,7 +27,6 @@ Item {
 
     signal toggleExpanded
 
-    // One entry per app playing audio (an app can own several streams)
     readonly property var appGroups: {
         const groups = [];
         const index = {};
@@ -67,7 +66,6 @@ Item {
             }
         }
 
-        // Per-app volumes (opened by the "more" button)
         Item {
             Layout.alignment: Qt.AlignBottom
             Layout.preferredWidth: root.expanded ? apps.implicitWidth : 0
@@ -102,7 +100,6 @@ Item {
                     AppSlider {}
                 }
 
-                // Nothing playing
                 StyledRect {
                     visible: root.appGroups.length === 0
                     Layout.fillHeight: true
@@ -127,7 +124,6 @@ Item {
             Layout.alignment: Qt.AlignBottom
             spacing: Tokens.spacing.medium
 
-            // Toggle per-app volumes
             IconButton {
                 Layout.alignment: Qt.AlignHCenter
                 type: IconButton.Text
@@ -135,7 +131,6 @@ Item {
                 onClicked: root.toggleExpanded()
             }
 
-            // Speaker volume
             CustomMouseArea {
                 Layout.alignment: Qt.AlignHCenter
 
@@ -159,7 +154,6 @@ Item {
                 }
             }
 
-            // Microphone volume
             WrappedLoader {
                 Layout.alignment: Qt.AlignHCenter
                 shouldBeActive: Config.osd.enableMicrophone && (!Config.osd.enableBrightness || !root.screenState.session)
@@ -188,7 +182,6 @@ Item {
                 }
             }
 
-            // Brightness
             WrappedLoader {
                 Layout.alignment: Qt.AlignHCenter
                 shouldBeActive: Config.osd.enableBrightness
@@ -289,7 +282,6 @@ Item {
                 }
             }
 
-            // App name written along the bar on hover, recoloured where it crosses the fill
             Item {
                 id: nameOverlay
 
@@ -303,7 +295,6 @@ Item {
                     }
                 }
 
-                // Above the handle: empty track
                 AppName {
                     clipY: 0
                     clipHeight: slider.handle.y
@@ -312,7 +303,6 @@ Item {
                     label: app.displayName
                 }
 
-                // Below the handle: filled part
                 AppName {
                     clipY: slider.handle.y + slider.handle.height
                     clipHeight: nameOverlay.height - clipY
@@ -339,7 +329,6 @@ Item {
         clip: true
 
         Item {
-            // Laid out horizontally, then turned to read bottom to top
             x: (part.area.width - width) / 2
             y: (part.area.height - height) / 2 - part.clipY
             width: part.area.height - Tokens.padding.large * 2

@@ -4,8 +4,6 @@ import Eclipse.Services
 import qs.components
 import qs.services
 
-// Letra sincronizada dentro do painel: uma frase por vez, em cima do dock
-// (serviço Lyrics do Eclipse: LRCLIB com cache). Só existe com o painel aberto e "Letras" ligado.
 Item {
     id: root
 
@@ -26,7 +24,6 @@ Item {
     implicitHeight: pill.height
     Component.onCompleted: reloadTrack()
 
-    // a posição do MPRIS não tem sinal: confere a linha só tocando
     Timer {
         running: !!root.player?.isPlaying && Lyrics.hasLyrics
         interval: 250

@@ -34,7 +34,6 @@ Surface {
             if (item.id === "vpn") {
                 return GlobalConfig.utilities.vpn.selectedProvider.length > 0;
             }
-            // Sem o hardware o atalho não faz nada: some (volta sozinho se aparecer um adaptador)
             if (item.id === "bluetooth")
                 return !!Bluetooth.defaultAdapter; // qmllint disable unresolved-type
             if (item.id === "wifi")
@@ -44,7 +43,6 @@ Surface {
         });
     }
 
-    // embutido em outro cartão (barra lateral): sem fundo, título nem margem
     property bool embedded: false
 
     readonly property int splitIndex: Math.ceil(quickToggles.length / 2)
@@ -56,10 +54,6 @@ Surface {
     color: embedded ? "transparent" : levelColour(level)
     rim: !embedded && Sunrice.rims
 
-    // Os botões são criados junto com o painel e o ButtonRow só os distribui alguns quadros depois:
-    // nesse meio-tempo apareciam empilhados por cima do título. O cartão só aparece já arrumado.
-    // Verificado por timer: um binding em itemAt() às vezes era avaliado com o botão ainda nulo
-    // e nunca mais reavaliado, deixando o cartão invisível.
     property bool laidOut
     opacity: laidOut ? 1 : 0
 
@@ -70,7 +64,6 @@ Surface {
         onTriggered: root.laidOut = row1.isLaidOut() && (!row2.visible || row2.isLaidOut())
     }
 
-    // segurança: nunca deixar o cartão escondido
     Timer {
         running: !root.laidOut
         interval: 1000
@@ -112,7 +105,6 @@ Surface {
 
     component QuickToggleRow: ButtonRow {
         property alias model: repeater.model
-        // distribuído = o último botão já saiu da posição inicial (x 0) e tem largura
         function isLaidOut(): bool {
             const last = repeater.count > 0 ? repeater.itemAt(repeater.count - 1) : null;
             return repeater.count === 0 || (!!last && last.width > 0 && (repeater.count === 1 || last.x > 0));
@@ -173,7 +165,6 @@ Surface {
                 }
                 DelegateChoice {
                     roleValue: "gameMode"
-                    // o modo jogo virou bloco na gaveta: aqui o atalho é a luz noturna (hyprsunset)
                     delegate: Toggle {
                         icon: "bedtime"
                         checked: HyprSunset.active

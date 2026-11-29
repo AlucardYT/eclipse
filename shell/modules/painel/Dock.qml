@@ -8,8 +8,6 @@ import qs.components.controls
 import qs.services
 import qs.i18n
 
-// Dock de baixo: um ícone por botão de alternar (como a barra do overlay do end-4).
-// Nome e estado aparecem num balão ao passar o mouse.
 Card {
     id: root
 
@@ -71,7 +69,6 @@ Card {
                     }
                 }
 
-                // função da fase 2 (só guarda o estado)
                 StyledRect {
                     visible: !!btn.modelData.soon
                     anchors.right: parent.right
@@ -86,7 +83,6 @@ Card {
         }
     }
 
-    // balão com nome + estado acima do ícone
     StyledRect {
         id: tip
 

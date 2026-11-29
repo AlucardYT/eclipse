@@ -41,7 +41,7 @@ StyledWindow {
     }
 
     property real fsTransitionProg: hasFullscreen ? 1 : 0
-    readonly property real sdfBorderOffset: 2 * fsTransitionProg // SDFs joins are not exact, so offset by 2px to ensure nothing shows
+    readonly property real sdfBorderOffset: 2 * fsTransitionProg
     readonly property real borderThickness: contentItem.Config.border.thickness * (1 - fsTransitionProg)
     readonly property real borderRounding: contentItem.Config.border.rounding * (1 - fsTransitionProg)
     readonly property real shadowOpacity: 0.7 * (1 - fsTransitionProg)
@@ -74,10 +74,8 @@ StyledWindow {
     name: "drawers"
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: (fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (hasSpecialWorkspace && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top
-    // Teclado de emojis aberto não pega o teclado (o emoji é digitado no app focado), só a busca dele
     WlrLayershell.keyboardFocus: EmojiKb.searchFocus && panels.emojiKb.shouldBeActive ? WlrKeyboardFocus.Exclusive : panels.cheatsheet.shouldBeActive || screenState.launcher || screenState.session || screenState.dashboard || screenState.sidebar || screenState.assistant || panels.popouts.hasCurrent ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-    // no editor do visual a barra é só prévia: os cliques vão para o cartão (widgets/atalhos)
     mask: hasFullscreen || cartaoEditor.encolhido ? emptyRegion : regions
 
     anchors.top: true
@@ -149,8 +147,6 @@ StyledWindow {
         }
     }
 
-    // Atalhos (tela cheia, de borda a borda) e painel do assistente não convivem: com o
-    // painel aberto a borda esquerda cresce e o fundo do cheatsheet some
     Connections {
         target: root.screenState
         function onAssistantChanged(): void {
@@ -167,8 +163,6 @@ StyledWindow {
         }
     }
 
-    // Editor do visual aberto nesta tela: a barra, a dock e os painéis encolhem junto com o
-    // fundo para o cartão do editor (services/Editor.qml)
     CartaoEditor {
         id: cartaoEditor
 
@@ -203,15 +197,13 @@ StyledWindow {
                 id: blobGroup
 
                 color: GlobalConfig.appearance.pitchBlack ? "#000000" : root.surfaceColour
-                // Ilhas: suavização maior que o vão entre a ilha da barra e os painéis, para
-                // eles se ligarem à barra com uma "ponte" líquida (o modo fluido) ao abrir
                 smoothing: GlobalConfig.appearance.islands ? Math.max(root.contentItem.Config.border.smoothing, Tokens.spacing.extraLarge * 1.5) : root.contentItem.Config.border.smoothing
             }
 
             BlobInvertedRect {
                 Config.screen: root.screen.name
                 anchors.fill: parent
-                anchors.margins: -50 // Make border thicker to smooth out bulge from closed drawers
+                anchors.margins: -50
                 group: GlobalConfig.appearance.islands ? null : blobGroup
                 visible: !GlobalConfig.appearance.islands
                 radius: root.borderRounding
@@ -327,8 +319,6 @@ StyledWindow {
 
                 panel: panels.assistant
                 deformAmount: 0.03
-                // empurrando a barra o painel fica dentro da borda (borderLeft), sem blob próprio:
-                // o blob dele furava a borda na faixa da barra
                 visible: panel.visible && !panel.pushesBar
                 group: visible ? blobGroup : null
 
@@ -374,9 +364,6 @@ StyledWindow {
             PanelBg {
                 id: popoutBg
 
-                // Extra width/height to prevent dynamic movement deformation partially detaching panel from bar
-                // nas ilhas o popout é uma ilha solta: sem a sobra, que puxava o fundo dele por
-                // baixo do vão até a barra e grudava os dois (o "calombo" e o conteúdo fora do lugar)
                 property real extraShift: panels.popouts.isDetached || GlobalConfig.appearance.islands ? 0 : 0.2
                 property bool connectedToSidebar: (bar.position === "top" || bar.position === "bottom") && panels.popouts.sidebarOpen && panels.popouts.currentSection === "end" && panels.popouts.implicitWidth <= Tokens.sizes.sidebar.width + 1 && !panels.popouts.isDockPopout
 
@@ -632,14 +619,10 @@ StyledWindow {
         property real deformAmount: 0.15
         Config.screen: root.screen.name
 
-        // retângulo do painel (as instâncias mudam estes, não x/y/tamanho direto)
         property real bx: panel.x + panels.leftMargin
         property real by: panel.y + panels.topMargin
         property real bw: panel.width
         property real bh: panel.height
-        // Ilhas: o fundo não passa da margem das ilhas. Fechando, o painel desliza para trás
-        // da barra e sobrava um pedaço no vão entre a borda da tela e a ilha (a "sombra"
-        // grudada na barra); cortado na margem, ele some dentro da barra, que é o efeito fluido.
         readonly property real margemIlha: GlobalConfig.appearance.islands ? Tokens.spacing.extraLarge : -100000
         readonly property real x1: Math.max(bx, margemIlha)
         readonly property real y1: Math.max(by, margemIlha)

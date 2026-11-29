@@ -1,8 +1,3 @@
-/*
- * GTK 3.0 colors and components
- */
-
-/* Accents */
 @define-color accent_color #{{ primary.hex }};
 @define-color accent_fg_color #{{ onPrimary.hex }};
 @define-color accent_bg_color #{{ primary.hex }};
@@ -26,7 +21,6 @@
 @define-color tonal_active_bg_color mix(@sidebar_row_active_bg_color, @sidebar_row_active_fg_color, 0.35);
 @define-color tonal_hover_fg_color #ffffff;
 
-/* Base surfaces */
 @define-color window_bg_color #{{ background.hex }};
 @define-color window_fg_color #{{ onBackground.hex }};
 @define-color headerbar_bg_color #{{ surfaceContainer.hex }};
@@ -48,7 +42,6 @@
 @define-color overview_bg_color #{{ surfaceContainerLowest.hex }};
 @define-color overview_fg_color #{{ onSurface.hex }};
 
-/* Popups */
 @define-color popover_bg_color #{{ surfaceContainerHighest.hex }};
 @define-color popover_fg_color #{{ onSurface.hex }};
 @define-color popover_fg_hover_color rgba({{ onSurface.red }}, {{ onSurface.green }}, {{ onSurface.blue }}, 0.08);
@@ -58,7 +51,6 @@
 @define-color thumbnail_bg_color #{{ surfaceContainerHigh.hex }};
 @define-color thumbnail_fg_color #{{ onSurface.hex }};
 
-/* Material */
 @define-color inverse_on_surface #{{ inverseOnSurface.hex }};
 @define-color inverse_primary #{{ inversePrimary.hex }};
 @define-color inverse_surface #{{ inverseSurface.hex }};
@@ -69,7 +61,6 @@
 @define-color outline #{{ outline.hex }};
 @define-color outline_variant #{{ outlineVariant.hex }};
 
-/* Compat aliases */
 @define-color theme_selected_bg_color @accent_color;
 @define-color theme_selected_fg_color @accent_fg_color;
 
@@ -81,16 +72,11 @@ window {
   background: @window_bg_color;
 }
 
-/* =============================================================================
-   Sliders (Material 3 Expressive Scale matching StyledSlider.qml)
-   ============================================================================= */
-
 scale {
   min-height: 36px;
   padding: 8px 0;
 }
 
-/* Horizontal scale */
 scale.horizontal trough,
 scale:not(.vertical) trough {
   min-height: 16px;
@@ -146,7 +132,6 @@ scale:not(.vertical):active slider {
   transform: scaleY(1.25);
 }
 
-/* Vertical scale */
 scale.vertical trough {
   min-width: 16px;
   border-radius: 4px;
@@ -194,7 +179,6 @@ scale.vertical:active slider {
   transform: scaleX(1.25);
 }
 
-/* Disabled scale */
 scale:disabled trough {
   background-color: alpha(@on_surface_variant, 0.12);
   background-image: none;
@@ -209,11 +193,6 @@ scale:disabled slider {
   box-shadow: 0 0 0 3px @window_bg_color;
 }
 
-/* =============================================================================
-   Toggles (Switch, CheckButton, RadioButton matching StyledSwitch / StyledRadioButton)
-   ============================================================================= */
-
-/* Switch */
 switch {
   min-width: 46px;
   min-height: 24px;
@@ -298,7 +277,6 @@ switch:disabled:checked slider {
   background-image: none;
 }
 
-/* Check buttons */
 checkbutton {
 }
 
@@ -347,7 +325,6 @@ check:checked:disabled {
   color: @window_bg_color;
 }
 
-/* Radio buttons */
 checkbutton radio,
 radio {
   min-width: 18px;
@@ -383,11 +360,6 @@ radio:checked:disabled {
   color: alpha(@accent_color, 0.38);
 }
 
-/* =============================================================================
-   Drop Downs (ComboBox, Popovers, Menus matching SelectRow / SplitButton / Menu.qml)
-   ============================================================================= */
-
-/* ComboBox & Dropdown trigger buttons */
 combobox {
   background: transparent;
   border: none;
@@ -492,7 +464,6 @@ combobox button:hover arrow {
   -gtk-icon-transform: rotate(180deg);
 }
 
-/* Popover & Menus (matching quickshell Menu.qml & media_1788458933825.png) */
 popover > arrow,
 .menu > arrow,
 menu > arrow {
@@ -571,10 +542,6 @@ menu menuitem:not(:first-child):hover,
   border-radius: 4px;
 }
 
-/* =============================================================================
-   Rollers / Steppers (SpinButton matching StyledSpinBox.qml)
-   ============================================================================= */
-
 spinbutton {
   background: transparent;
   border: none;
@@ -582,7 +549,6 @@ spinbutton {
   padding: 0;
 }
 
-/* Horizontal spinbutton / stepper: unified pill with clean segment separation */
 spinbutton:not(.vertical) {
   min-height: 36px;
   background: transparent;
@@ -616,7 +582,6 @@ spinbutton:not(.vertical) button:active {
   color: @accent_color;
 }
 
-/* Clear Libadwaita default button borders and margins */
 spinbutton:not(.vertical) > button.image-button.up:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque),
 spinbutton:not(.vertical) > button.image-button.down:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque) {
   border: none;
@@ -625,7 +590,6 @@ spinbutton:not(.vertical) > button.image-button.down:not(.flat):not(.raised):not
   margin: 0;
 }
 
-/* First button in horizontal (decrement): rounded left pill cap (18px), 4px right edge */
 spinbutton:not(.vertical) > button.image-button.up:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):dir(ltr):first-child,
 spinbutton:not(.vertical) > button.image-button.down:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):dir(ltr):first-child,
 spinbutton:not(.vertical) > button.image-button.up:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):first-child,
@@ -636,7 +600,6 @@ spinbutton:not(.vertical) > button:first-child {
   margin: 0 2px 0 0;
 }
 
-/* Last button in horizontal (increment): 4px left edge, rounded right pill cap (18px) */
 spinbutton:not(.vertical) > button.image-button.up:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):dir(ltr):last-child,
 spinbutton:not(.vertical) > button.image-button.down:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):dir(ltr):last-child,
 spinbutton:not(.vertical) > button.image-button.up:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):last-child,
@@ -672,7 +635,6 @@ spinbutton:not(.vertical) entry:first-child {
   margin: 0 2px 0 0;
 }
 
-/* Vertical spinbutton with clean segment separation */
 spinbutton.vertical {
   min-width: 36px;
   background: transparent;
@@ -702,7 +664,6 @@ spinbutton.vertical > button.image-button.down:not(.flat):not(.raised):not(.sugg
   margin: 0;
 }
 
-/* First button in vertical (top): rounded top pill (18px), 4px bottom edge */
 spinbutton.vertical > button.image-button.up:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):dir(ltr):first-child,
 spinbutton.vertical > button.image-button.down:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):dir(ltr):first-child,
 spinbutton.vertical > button.image-button.up:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):first-child,
@@ -713,7 +674,6 @@ spinbutton.vertical > button:first-child {
   margin: 0 0 2px 0;
 }
 
-/* Last button in vertical (bottom): 4px top edge, rounded bottom pill (18px) */
 spinbutton.vertical > button.image-button.up:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):dir(ltr):last-child,
 spinbutton.vertical > button.image-button.down:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):dir(ltr):last-child,
 spinbutton.vertical > button.image-button.up:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):last-child,
@@ -755,28 +715,20 @@ spinbutton.vertical text {
   border-radius: 4px;
 }
 
-/* =============================================================================
-   Hyprmod Style Row Indicators & Components
-   ============================================================================= */
-
-/* Managed indicator: option is saved in config file */
 row.option-managed,
 .option-managed {
   border-left: 3px solid @accent_bg_color;
 }
 
-/* Dirty indicator: changed but not yet saved */
 row.option-dirty,
 .option-dirty {
   border-left: 3px solid @warning_bg_color;
 }
 
-/* Default value: slightly muted subtitle */
 .option-default .subtitle {
   opacity: 0.55;
 }
 
-/* Reset button / action buttons strip */
 .reset-button {
   opacity: 0.85;
   transition: opacity 150ms ease-in-out;
@@ -789,14 +741,12 @@ row:hover .reset-button,
   opacity: 1;
 }
 
-/* Active profile card — accent border + subtle tint */
 .profile-active,
 row.profile-active {
   border-left: 3px solid @accent_bg_color;
   background-color: alpha(@accent_bg_color, 0.06);
 }
 
-/* Active badge pill */
 .profile-badge-active {
   background-color: alpha(@accent_bg_color, 0.25);
   color: @accent_color;

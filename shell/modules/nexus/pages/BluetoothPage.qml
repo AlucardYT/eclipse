@@ -128,7 +128,6 @@ PageBase {
                                 if (!device.connected)
                                     return Tr.trCtx("Saved", "bluetooth device state");
                                 if (device.modelData?.batteryAvailable)
-                                    // TRANSLATORS: %1 = battery level, already formatted as a percentage
                                     return Tr.trCtx("Connected • %1", "bluetooth device state with battery").arg(Strings.percentOne(device.modelData.battery));
                                 return Tr.trCtx("Connected", "bluetooth device state");
                             }
@@ -159,7 +158,7 @@ PageBase {
 
                                     onClicked: {
                                         root.nState.selectedBtDevice = device.modelData;
-                                        root.nState.openSubPage(1); // Per device info page
+                                        root.nState.openSubPage(1);
                                     }
                                 }
                             }
@@ -189,7 +188,6 @@ PageBase {
             Layout.topMargin: Tokens.spacing.large - parent.spacing
 
             first: true
-            // TRANSLATORS: adjective: other devices can find this computer
             text: Tr.trCtx("Discoverable", "bluetooth setting")
             subtext: Tr.tr("Allow nearby devices to find this one")
             disabled: !root.btEnabled
@@ -206,7 +204,6 @@ PageBase {
 
         ToggleRow {
             last: true
-            // TRANSLATORS: adjective: other devices are allowed to pair with this computer
             text: Tr.trCtx("Pairable", "bluetooth setting")
             subtext: Tr.tr("Allow nearby devices to pair with this one")
             disabled: !root.btEnabled

@@ -67,7 +67,6 @@ Item {
         }
     }
 
-    // Empty State if no scratchpads exist
     Column {
         anchors.centerIn: parent
         spacing: Tokens.spacing.medium

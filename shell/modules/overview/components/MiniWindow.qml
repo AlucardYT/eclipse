@@ -46,7 +46,6 @@ Item {
     Behavior on width { Anim {} }
     Behavior on height { Anim {} }
 
-    // Drag support
     Drag.active: dragArea.drag.active
     Drag.source: root.modelData
     Drag.hotSpot.x: width / 2
@@ -94,7 +93,6 @@ Item {
             }
         }
 
-        // Live Window Preview + Header clipped cleanly to rounded corners
         ClippingWrapperRectangle {
             anchors.fill: parent
             anchors.margins: 1
@@ -114,7 +112,6 @@ Item {
                     visible: captureSource !== null
                 }
 
-                // Top bar overlay on top of the live screencopy
                 StyledRect {
                     id: topBar
                     anchors.top: parent.top
@@ -157,7 +154,6 @@ Item {
                         }
                     }
 
-                    // Close button on hover
                     IconButton {
                         id: closeBtn
                         anchors.right: parent.right

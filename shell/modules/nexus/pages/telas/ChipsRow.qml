@@ -7,7 +7,6 @@ import qs.components
 import qs.services
 import qs.modules.nexus.common
 
-// Linha com rótulo e chips de escolha única (escala, rotação, tela)
 ConnectedRect {
     id: root
 
@@ -16,7 +15,6 @@ ConnectedRect {
     property var values: []
     property var labels: []
     property var current
-    // valores que a tela não suporta: aparecem apagados e não clicam
     property var disabledValues: []
     signal picked(var value)
 

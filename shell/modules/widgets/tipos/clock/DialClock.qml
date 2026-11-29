@@ -24,7 +24,6 @@ Item {
     readonly property int clockMinute: DateTime.clock.minutes
     property int clockSecond: DateTime.clock.seconds
 
-    /** Set by the widget hosting this dial: false while the desktop is covered. */
     property bool live: true
 
     Timer {
@@ -38,7 +37,6 @@ Item {
     implicitWidth: implicitSize
     implicitHeight: implicitSize
 
-    // ── Config-driven toggles ──
     readonly property bool showTicks: Config.ready ? (Config.options.background.widgets.clock_dial.showTicks ?? true) : true
     readonly property bool showMinuteHand: Config.ready ? (Config.options.background.widgets.clock_dial.showMinuteHand ?? true) : true
     readonly property bool showSecondHand: Config.ready ? (Config.options.background.widgets.clock_dial.showSecondHand ?? false) : false
@@ -47,14 +45,12 @@ Item {
     readonly property string secondHandStyle: Config.ready ? (Config.options.background.widgets.clock_dial.secondHandStyle ?? "dot") : "dot"
     readonly property bool showNumberRing: Config.ready ? (Config.options.background.widgets.clock_dial.showNumberRing ?? false) : false
 
-    // Outer drop shadow support
     StyledDropShadow {
         id: outerShadow
         target: dialBody
         visible: Config.ready ? (Config.options.background.widgets.clock_dial.enableShadows ?? true) : true
     }
 
-    // Base Dial Plate
     Rectangle {
         id: dialBody
         anchors.fill: parent
@@ -62,7 +58,6 @@ Item {
         radius: width / 2
         clip: true
 
-        // Inner shadow container
         Item {
             id: shadowContainer
             anchors.fill: parent
@@ -117,7 +112,6 @@ Item {
             }
         }
 
-        // Outer Thin Ring Accent
         Rectangle {
             width: parent.width - 12
             height: parent.height - 12
@@ -128,7 +122,6 @@ Item {
             anchors.centerIn: parent
         }
 
-        // Inner Thick Ring Accent
         Rectangle {
             width: parent.width - 24
             height: parent.height - 24
@@ -140,7 +133,6 @@ Item {
             opacity: 0.15
         }
 
-        // Ticks track (120 radial lines)
         Canvas {
             id: ticksCanvas
             anchors.fill: parent
@@ -166,7 +158,6 @@ Item {
             }
         }
 
-        // Bigger background digits (12, 3, 6, 9) — configurable via showNumberRing
         Text {
             text: "12"
             font.family: Appearance.font.family.main
@@ -235,7 +226,6 @@ Item {
             }
         }
 
-        // ── Hour hand (CookieClock HourHand component) ──
         FadeLoader {
             anchors.fill: parent
             z: (item && item.style === "hollow") ? 0 : 2
@@ -250,7 +240,6 @@ Item {
             }
         }
 
-        // ── Minute hand (CookieClock MinuteHand component) ──
         FadeLoader {
             anchors.fill: parent
             z: 1
@@ -264,7 +253,6 @@ Item {
             }
         }
 
-        // ── Second hand (CookieClock SecondHand component) — disabled by default ──
         FadeLoader {
             id: secondHandLoader
             z: (root.secondHandStyle === "line") ? 2 : 3

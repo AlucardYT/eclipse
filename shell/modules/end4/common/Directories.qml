@@ -8,7 +8,6 @@ import QtQuick
 import Quickshell
 
 Singleton {
-    // XDG Dirs, with "file://"
     readonly property string home: StandardPaths.standardLocations(StandardPaths.HomeLocation)[0]
     readonly property string config: StandardPaths.standardLocations(StandardPaths.ConfigLocation)[0]
     readonly property string state: StandardPaths.standardLocations(StandardPaths.StateLocation)[0]
@@ -20,7 +19,6 @@ Singleton {
     readonly property string music: StandardPaths.standardLocations(StandardPaths.MusicLocation)[0]
     readonly property string videos: StandardPaths.standardLocations(StandardPaths.MoviesLocation)[0]
 
-    // Other dirs used by the shell, without "file://"
     property string assetsPath: Quickshell.shellPath("modules/end4/assets")
     property string scriptPath: Quickshell.shellPath("modules/end4/scripts")
     property string favicons: FileUtils.trimFileProtocol(`${Directories.cache}/media/favicons`)
@@ -51,7 +49,5 @@ Singleton {
     property string userAvatarPathAccountsService: FileUtils.trimFileProtocol(`/var/lib/AccountsService/icons/${Quickshell.env("USER")}`)
     property string userAvatarPathRicersAndWeirdSystems: FileUtils.trimFileProtocol(`${Directories.home}.face`)
     property string userAvatarPathRicersAndWeirdSystems2: FileUtils.trimFileProtocol(`${Directories.home}.face.icon`)
-    // Do end-4 aqui só roda o relógio do fundo: os caches de mídia/booru/latex/cliphist
-    // (que o original apagava com `rm -rf` em /tmp a cada início) não são usados
     Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", shellConfig])
 }

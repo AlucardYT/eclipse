@@ -16,7 +16,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Relógio por extenso, em português (ex-"Word Clock" do ii).
 Cartao {
     id: root
 

@@ -104,4 +104,4 @@ private:
     qreal m_fullAngleRad;
 };
 
-} // namespace eclipse::components
+}

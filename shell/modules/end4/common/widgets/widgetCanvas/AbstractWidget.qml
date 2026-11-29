@@ -2,9 +2,6 @@ import QtQuick
 import Quickshell
 import qs.modules.end4.common
 
-/*
- * Widget to be placed on a WidgetCanvas
- */
 MouseArea {
     id: root
 

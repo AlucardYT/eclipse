@@ -8,7 +8,7 @@ import qs.modules.widgets.ii
 Item {
     id: root
 
-    property string type: "hour" // "hour" | "sunset"
+    property string type: "hour"
     property color textColor: WidgetColorScheme.textColorOnBg
     property color subtextColor: WidgetColorScheme.subtextColorOnBg
     property color accentColor: WidgetColorScheme.accentColor
@@ -21,12 +21,10 @@ Item {
     implicitWidth: parent.width * 0.22
     implicitHeight: implicitWidth
 
-    // ── TYPE 1: HOUR SUB-DIAL ──
     Item {
         anchors.fill: parent
         visible: root.type === "hour"
 
-        // Current hour text
         StyledText {
             text: root.hour % 12 === 0 ? 12 : root.hour % 12
             color: root.textColor
@@ -36,7 +34,6 @@ Item {
         }
     }
 
-    // ── TYPE 2: SUNSET SUB-DIAL ──
     Item {
         anchors.fill: parent
         visible: root.type === "sunset"

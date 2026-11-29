@@ -20,7 +20,7 @@ Singleton {
 
     Timer {
         id: updateDebouncer
-        interval: 100 // Wait for Wayland exclusive zone & QML bindings to settle
+        interval: 100
         running: false
         repeat: false
         onTriggered: root.checkPip()
@@ -49,8 +49,8 @@ Singleton {
     Connections {
         target: GlobalConfig.services
         function onPipPositionChanged(): void {
-            root.tempPipPosition = ""; // Reset temporary override on explicit setting change
-            root.lastPipMoveTime = Date.now(); // Block drag-detection from falsely re-triggering
+            root.tempPipPosition = "";
+            root.lastPipMoveTime = Date.now();
             root.checkPip();
         }
         function onPipFollowFocusChanged(): void {
@@ -103,7 +103,7 @@ Singleton {
         if (GlobalConfig.services.pipPaused) return;
 
         if (Hyprland.activeToplevel && Hyprland.activeToplevel.address === t.address) {
-            return; // Pause auto-alignment while the user is interacting with the window!
+            return;
         }
 
         const addr = "address:0x" + t.address;
@@ -211,7 +211,7 @@ Singleton {
         } else if (pos.includes("right")) {
             base_x += avail_w - offset;
         } else {
-            base_x += offset; // left
+            base_x += offset;
         }
 
         if (pos.includes("middle")) {
@@ -219,7 +219,7 @@ Singleton {
         } else if (pos.includes("bottom")) {
             base_y += avail_h - offset;
         } else {
-            base_y += offset; // top
+            base_y += offset;
         }
 
         const move_x = Math.floor(base_x);

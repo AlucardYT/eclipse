@@ -2,12 +2,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * "Add a task": a pill that becomes a text field on click. The desktop takes
- * the keyboard while it is being typed in (WidgetTextEntry); Enter adds the
- * task and keeps the field open for the next, Escape lets it go. The shape
- * beside it morphs from a clover to a sunny burst while it has the keys.
- */
 Rectangle {
     id: root
 
@@ -30,8 +24,6 @@ Rectangle {
         cursorShape: Qt.IBeamCursor
     }
 
-    // Over the field until it has the keys: a press there must arm the
-    // keyboard first; once typing, presses go to the field for the cursor.
     MouseArea {
         anchors.fill: parent
         z: 2

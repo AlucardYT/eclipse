@@ -8,7 +8,6 @@ Item {
     id: root
 
     readonly property string quoteText: Config.options.background.widgets.clock.quote.text
-    // Frases compridas quebram linha a partir dessa largura (inclusive palavras sem espaço)
     property real maxTextWidth: 320
 
     implicitWidth: quoteBox.implicitWidth
@@ -40,12 +39,10 @@ Item {
             
             MaterialSymbol {
                 id: quoteIcon
-                // quote.icon: "random" sorteia da lista (de novo a cada 15 min), "none" esconde, ou um nome fixo
                 readonly property string iconOption: Config.options.background.widgets.clock.quote.icon
                 visible: iconOption !== "none" && !iconOption.startsWith("distro:")
                 anchors.top: parent.top
                 iconSize: Appearance.font.pixelSize.huge
-                // Mesma lista do seletor no Nexus (End4ClockPage.qml)
                 readonly property var icons: ["favorite", "star", "pets", "cruelty_free", "flutter_dash", "emoji_nature",
                     "local_florist", "auto_awesome", "bedtime", "cloud", "cookie", "icecream", "cake", "bakery_dining",
                     "coffee", "local_pizza", "ramen_dining", "egg", "music_note", "diamond", "toys", "redeem", "palette",
@@ -67,7 +64,6 @@ Item {
                 }
                 color: Appearance.colors.colOnSecondaryContainer
             }
-            // Logos de distro ("distro:nome") vêm da Nerd Font; mesma lista do seletor no Nexus
             StyledText {
                 id: distroIcon
                 readonly property var glyphs: ({
@@ -79,8 +75,6 @@ Item {
                     })
                 readonly property string distro: quoteIcon.iconOption.startsWith("distro:") ? quoteIcon.iconOption.slice(7) : ""
                 visible: distro !== ""
-                // A Nerd Font tem a linha mais alta que a do texto: prende na altura da primeira linha e
-                // centraliza nela, senão a caixa cresce e o logo fica mais baixo que as letras
                 height: quoteStyledText.height / Math.max(1, quoteStyledText.lineCount)
                 verticalAlignment: Text.AlignVCenter
                 anchors.top: parent.top

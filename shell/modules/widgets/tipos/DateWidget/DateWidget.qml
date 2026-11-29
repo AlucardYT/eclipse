@@ -29,7 +29,6 @@ AbstractBackgroundWidget {
         color: WidgetColorScheme.tintBackground(WidgetColorScheme.cardBgColor)
         radius: Appearance.rounding.windowRounding
 
-        // Recorte da camada ativado apenas se a sombra interna estiver ligada
         layer.enabled: Config.options.background.widgets.enableInnerShadow ?? true
         layer.smooth: true
         layer.effect: OpacityMask {
@@ -88,7 +87,6 @@ AbstractBackgroundWidget {
             }
         }
 
-        // Moldura do Canvas com recorte (furo) para projetar a sombra para dentro
         Canvas {
             id: shadowMaskCanvas
             x: -80
@@ -108,7 +106,6 @@ AbstractBackgroundWidget {
                 var ry = 80;
                 var rw = bgRect.width;
                 var rh = bgRect.height;
-                // Reduzimos o raio do cutout na moldura para compensar a sobreposição da sombra nos cantos
                 var r = Math.max(0, bgRect.radius - 8);
                 
                 ctx.moveTo(rx + r, ry);
@@ -136,7 +133,7 @@ AbstractBackgroundWidget {
             width: shadowMaskCanvas.width
             height: shadowMaskCanvas.height
             source: shadowMaskCanvas
-            radius: 24 // Soft blur equilibrado para o tamanho do widget
+            radius: 24
             samples: 49
             color: Qt.rgba(0, 0, 0, 0.35)
             horizontalOffset: 0

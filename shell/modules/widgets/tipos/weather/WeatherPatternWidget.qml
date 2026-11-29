@@ -7,14 +7,6 @@ import qs.services
 import "WeatherMood.js" as Mood
 import qs.modules.widgets.ii
 
-/*
- * Weather Pattern (1x1): the sky as a halftone, almost no words. An 8x8 grid
- * of marks whose drawing is the condition - dots swelling out of the upper
- * corner for the sun, a band of fat dots for clouds, slanted streaks for
- * rain, scattered specks for snow, flat dashes for fog, streaks crossed by a
- * bolt of warning dots for storms. The lower-left corner is left empty for
- * the one number, small.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -31,20 +23,16 @@ ExpressiveCardWidget {
         id: tints
     }
 
-    // A stable pseudo-random 0..1 per cell, so the specks never jump.
     function noise(col, row) {
         const v = Math.sin(col * 12.9898 + row * 78.233) * 43758.5453;
         return v - Math.floor(v);
     }
-    // The bolt: a zigzag down the middle columns.
     function onBolt(col, row) {
         return col === [4, 4, 3, 3, 4, 4, 3, 3][row] && row > 0 && row < 7;
     }
-    // Width, height, corner, rotation and colour of one mark.
     function mark(col, row) {
         const c = root.cell;
         const dot = (size, color) => ({ w: size, h: size, r: size / 2, rot: 0, color: color });
-        // The number's corner stays clear.
         if (col < 3 && row > 5)
             return dot(0, "transparent");
         switch (root.fam) {

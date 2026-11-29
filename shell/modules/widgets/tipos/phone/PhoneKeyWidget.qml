@@ -3,13 +3,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Phone Key (1x1). The mirror is one big shaped key in the middle: a cookie
- * while it waits, a burst while scrcpy starts, a rounded square in the accent
- * while the phone is on screen (a press then brings the window forward, the
- * small key on its shoulder stops it). The phone's name and battery above,
- * send-file and send-clipboard below.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -26,7 +19,6 @@ ExpressiveCardWidget {
         enabled: root.actionsEnabled
     }
 
-    // ── Header ──
     StyledText {
         x: root.padding + 2
         y: root.padding - 2
@@ -71,7 +63,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Mirror key ──
     Item {
         id: key
         anchors.horizontalCenter: parent.horizontalCenter
@@ -118,7 +109,6 @@ ExpressiveCardWidget {
             onTapped: phone.mirror()
         }
 
-        // Stop, on the key's shoulder while the mirror runs.
         WidgetButton {
             x: parent.width - width + 8
             y: -8
@@ -133,7 +123,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Send ──
     Row {
         x: root.padding
         anchors.bottom: parent.bottom

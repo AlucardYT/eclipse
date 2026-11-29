@@ -6,8 +6,6 @@ import Quickshell
 import qs.services
 import qs.modules.widgets.ii
 
-// iOS analog widget: a card, an inner dial, twelve bar indices and the Apple
-// hands (thin neck, wide rounded body).
 AbstractBackgroundWidget {
     id: root
 
@@ -28,15 +26,11 @@ AbstractBackgroundWidget {
     implicitWidth: designSize * contentScale
     implicitHeight: designSize * contentScale
 
-    // -- Colors (WidgetColorScheme) --
     property color colCardBg: WidgetColorScheme.cardBgColor
     property color colDial: WidgetColorScheme.innerShapeColor
     property color colHands: WidgetColorScheme.textColorOnBg
     property color colSeconds: WidgetColorScheme.accentColor
 
-    // -- Time --
-    // The shell clock ticks per minute unless the user asked for seconds, so
-    // the second hand keeps its own clock — alive only while it is drawn.
     SystemClock {
         id: secondsClock
         enabled: root.showSeconds && root.live
@@ -47,7 +41,6 @@ AbstractBackgroundWidget {
     readonly property real minuteAngle: (now.getMinutes() + (secondsClock.enabled ? now.getSeconds() / 60 : 0)) * 6
     readonly property real secondAngle: now.getSeconds() * 6
 
-    // -- Geometry (design units) --
     readonly property real dialInset: 16
     readonly property real indexDistance: 82
     readonly property real indexLength: 20
@@ -119,8 +112,6 @@ AbstractBackgroundWidget {
                 visible: secondsClock.enabled
                 anchors.fill: parent
                 rotation: root.secondAngle
-                // Ticks like a quartz movement. A sweep animated every second kept this
-                // full-screen layer rendering ~12 frames a second; a tick is one.
 
                 Rectangle {
                     width: root.secondHandWidth
@@ -143,7 +134,6 @@ AbstractBackgroundWidget {
         }
     }
 
-    // A full-size rotor: a short neck from the pivot, then the rounded body.
     component AppleHand: Item {
         id: hand
         property real angle

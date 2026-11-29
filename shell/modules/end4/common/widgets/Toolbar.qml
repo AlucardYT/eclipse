@@ -3,10 +3,6 @@ import QtQuick.Layouts
 import qs.modules.end4.common
 import qs.modules.end4.common.widgets
 
-/**
- * Material 3 expressive style toolbar.
- * https://m3.material.io/components/toolbars
- */
 Item {
     id: root
 

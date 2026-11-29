@@ -185,7 +185,6 @@ Item {
                     }
                 }
 
-                // Content Panel Stack
                 Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -222,7 +221,6 @@ Item {
             }
         }
 
-        // Utilities Separator
         StyledRect {
             visible: utilities && utilities.offsetScale < 1
             Layout.row: Config.bar.position === "bottom" ? 0 : (Config.bar.position === "top" ? 2 : 1)
@@ -234,7 +232,6 @@ Item {
             color: Colours.tPalette.m3outlineVariant
         }
 
-        // Popout Separator
         StyledRect {
             visible: showPopoutSeparator
             Layout.row: Config.bar.position === "bottom" ? 2 : 0

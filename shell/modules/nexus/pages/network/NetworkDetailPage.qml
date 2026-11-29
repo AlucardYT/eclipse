@@ -12,8 +12,6 @@ import qs.utils
 import qs.modules.nexus.common
 import qs.i18n
 
-// Detail / settings sub-page for the active Wi-Fi network. Reached by tapping
-// the active network row (settings icon) on NetworkPage.
 PageBase {
     id: root
 
@@ -22,14 +20,11 @@ PageBase {
     readonly property var details: Nmcli.wirelessDeviceDetails
     readonly property bool isActive: !!Nmcli.active && Nmcli.active.ssid === root.ssid
 
-    // Locally-edited IPv4 form state.
-    property string ipMethod: "auto" // "auto" | "auto-dns" | "manual"
+    property string ipMethod: "auto"
     property bool ipLoaded: false
     property bool savingIp: false
     property bool autoconnect: true
 
-    // Snapshot of the saved IPv4 config, so the Apply button only shows up once
-    // something actually changed.
     property string origMethod: "auto"
     property string origAddress: ""
     property string origGateway: ""
@@ -44,7 +39,7 @@ PageBase {
         Nmcli.getIpv4Config(root.ssid, cfg => {
             if (!cfg)
                 return;
-            root.ipMethod = cfg.method; // "auto" | "auto-dns" | "manual"
+            root.ipMethod = cfg.method;
             methodSelect.active = cfg.method === "manual" ? manualItem : (cfg.method === "auto-dns" ? autoDnsItem : autoItem);
             addressField.text = cfg.address;
             gatewayField.text = cfg.gateway;
@@ -83,8 +78,6 @@ PageBase {
         });
     }
 
-    // Close if the network is no longer active (e.g. disconnected elsewhere).
-    // ...But not when the page was opened from saved networks
     onApChanged: {
         if (!nState.networkDetailsFromSaved && root.ipLoaded && !root.ap)
             nState.closeSubPage();
@@ -104,7 +97,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // ---- Action buttons --------------------------------------------------
         ButtonRow {
             Layout.bottomMargin: Tokens.spacing.large - parent.spacing
             Layout.alignment: Qt.AlignHCenter
@@ -189,7 +181,6 @@ PageBase {
             }
         }
 
-        // ---- Connection info (only shows when active) ---------------------------------
         SectionHeader {
             first: true
             text: Tr.tr("Connection")
@@ -214,7 +205,6 @@ PageBase {
         InfoRow {
             icon: "graphic_eq"
             label: Tr.tr("Frequency")
-            // TRANSLATORS: %1 = channel frequency; MHz is a unit, leave it untranslated
             value: root.ap && root.ap.frequency > 0 ? Tr.tr("%1 MHz").arg(root.ap.frequency) : "—"
             visible: root.isActive
         }
@@ -241,7 +231,6 @@ PageBase {
             visible: root.isActive
         }
 
-        // ---- Behaviour -------------------------------------------------------
         SectionHeader {
             first: !root.isActive
             text: Tr.tr("Behaviour")
@@ -261,7 +250,6 @@ PageBase {
             }
         }
 
-        // ---- IPv4 ------------------------------------------------------------
         SectionHeader {
             text: Tr.tr("IPv4")
         }
@@ -272,7 +260,6 @@ PageBase {
             first: true
             last: root.ipMethod === "auto"
             label: Tr.tr("IP assignment")
-            // TRANSLATORS: DHCP and DNS are protocol names, leave them untranslated
             fallbackText: Tr.tr("Automatic (DHCP)")
             fallbackIcon: "lan"
 
@@ -312,7 +299,6 @@ PageBase {
             }
         }
 
-        // Address + gateway: manual only. DNS: manual and DNS-only.
         Item {
             Layout.fillWidth: true
             Layout.topMargin: root.showDnsSettings ? Tokens.spacing.large : -parent.spacing
@@ -378,7 +364,6 @@ PageBase {
                             id: addressField
 
                             Layout.fillWidth: true
-                            // TRANSLATORS: CIDR is a networking term, leave it untranslated
                             placeholderText: Tr.tr("Address (CIDR)")
                             leadingIcon: "router"
                             supportingText: Tr.tr("IP and prefix, e.g. 192.168.1.50/24")
@@ -406,7 +391,6 @@ PageBase {
                     Layout.fillWidth: true
                     placeholderText: Tr.tr("DNS servers")
                     leadingIcon: "dns"
-                    // TRANSLATORS: describes the DNS servers field above: several addresses separated by commas
                     supportingText: Tr.tr("Comma-separated")
                     errorText: Tr.tr("Enter valid DNS server addresses")
                     inputMethodHints: Qt.ImhNoPredictiveText
@@ -415,9 +399,6 @@ PageBase {
             }
         }
 
-        // Apply button — swaps to a loading spinner while applying, matching the
-        // connect animation used in the Wi-Fi list. Only shown once the form
-        // actually diverges from the saved config.
         Item {
             Layout.alignment: Qt.AlignRight
             implicitWidth: applyBtn.implicitWidth

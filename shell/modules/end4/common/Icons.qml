@@ -1,7 +1,5 @@
 pragma Singleton
 
-// From https://github.com/caelestia-dots/shell (GPLv3)
-
 import Quickshell
 import qs.modules.end4.services
 

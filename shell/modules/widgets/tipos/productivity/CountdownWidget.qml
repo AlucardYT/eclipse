@@ -5,13 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Countdown (1x1). The card is the hourglass: a fill rises from the foot to
- * the share of time still left and sinks second by second; the digits and the
- * label are drawn twice, so the part under the fill turns to the fill's own
- * content colour. With no timer, quick-start keys; a timer that ran out
- * turns the fill to the warning colour until it is restarted or dismissed.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -23,7 +16,6 @@ ExpressiveCardWidget {
     readonly property real digitSize: 84
     readonly property real keyHeight: 44
 
-    // The Clock app's presets (seconds), the first four.
     readonly property var presets: {
         const list = Array.from(Config.options?.time?.timer?.presets ?? []).map(Number).filter(n => n > 0);
         return list.length > 0 ? list.slice(0, 4) : [60, 300, 600, 1500];
@@ -38,7 +30,6 @@ ExpressiveCardWidget {
     }
 
     readonly property var countdowns: Array.from(TimerService.countdowns ?? [])
-    // Shown: the one that runs (or waits paused) first, else the last to ring.
     readonly property var current: root.countdowns.find(c => !c.notified) ?? root.countdowns.find(c => c.notified) ?? null
     readonly property int others: Math.max(0, root.countdowns.filter(c => !c.notified).length - (root.current && !root.current.notified ? 1 : 0))
     readonly property bool finished: root.current?.notified === true
@@ -56,7 +47,6 @@ ExpressiveCardWidget {
     }
 
     readonly property color fillColor: root.finished ? WidgetColorScheme.warningColor : WidgetColorScheme.accentColor
-    // "onFillColor" colide com o handler de "fillColor": ligação direta ficava preta
     property color onFillColor
     Binding {
         target: root
@@ -64,7 +54,6 @@ ExpressiveCardWidget {
         value: root.finished ? root.contentOn(WidgetColorScheme.warningColor) : WidgetColorScheme.onAccentColor
     }
 
-    // ── Hourglass fill ──
     Rectangle {
         id: fill
         visible: root.current !== null
@@ -72,14 +61,12 @@ ExpressiveCardWidget {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: parent.height * root.leftFraction
-        // Square at the waterline unless it reaches the card's own top corners.
         topLeftRadius: height > parent.height - Appearance.rounding.large ? Appearance.rounding.large : 0
         topRightRadius: topLeftRadius
         bottomLeftRadius: Appearance.rounding.large
         bottomRightRadius: Appearance.rounding.large
         color: root.fillColor
 
-        // A tick glides over exactly its second; a jump (+1:00, restart) eases.
         Behavior on height {
             enabled: !Appearance.reducedMotion
             NumberAnimation {
@@ -92,7 +79,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // The readout, drawn once above the fill and once clipped to it.
     component Readout: Item {
         id: readout
         property color colMain
@@ -147,7 +133,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // More timers than the one shown.
     Rectangle {
         visible: root.others > 0
         anchors.right: parent.right
@@ -168,7 +153,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Keys for a timer ──
     Row {
         visible: root.current !== null
         x: root.padding
@@ -177,8 +161,6 @@ ExpressiveCardWidget {
         spacing: 6
 
         readonly property real keyWidth: (root.designWidth - root.padding * 2 - spacing * 2) / 3
-        // On the fill the keys take its content colour as their fill, so they
-        // stay keys instead of holes.
         readonly property color keyFill: ColorUtils.applyAlpha(root.onFillColor, 0.18)
 
         WidgetButton {
@@ -219,7 +201,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── No timer: quick start ──
     Item {
         visible: root.current === null
         anchors.fill: parent

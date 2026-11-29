@@ -16,7 +16,6 @@ Item {
     implicitWidth: parent.width
     implicitHeight: segmentedNav.implicitHeight + Tokens.padding.large * 2
 
-    // Centered Segmented Navigation Tabs
     SegmentedNav {
         id: segmentedNav
         anchors.horizontalCenter: parent.horizontalCenter
@@ -24,7 +23,6 @@ Item {
         anchors.topMargin: Tokens.padding.large
     }
 
-    // Top Right Close Pill Button
     StyledRect {
         anchors.top: parent.top
         anchors.right: parent.right

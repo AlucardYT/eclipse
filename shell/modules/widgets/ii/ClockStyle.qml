@@ -4,17 +4,9 @@ import QtQuick
 import Quickshell
 import qs.modules.widgets.ii
 
-/**
- * Every colour, radius, size and motion token of the clock app.
- *
- * Change a value here and every tab follows. Nothing below is a raw number the design
- * system already has a token for; the numbers that remain are layout measurements the
- * app owns (breakpoints, card sizes), all on the 4 px grid.
- */
 Singleton {
     id: root
 
-    // ── Surfaces ────────────────────────────────────────────────────────
     readonly property color colBackground: Appearance.colors.colLayer0
     readonly property color colOnBackground: Appearance.colors.colOnLayer0
     readonly property color colSurface: Appearance.colors.colSurfaceContainerLow
@@ -28,7 +20,6 @@ Singleton {
     readonly property color colScrim: Appearance.colors.colScrim
     readonly property color colOutline: Appearance.colors.colOutlineVariant
 
-    // ── Accents ─────────────────────────────────────────────────────────
     readonly property color colPrimary: Appearance.colors.colPrimary
     readonly property color colPrimaryHover: Appearance.colors.colPrimaryHover
     readonly property color colPrimaryActive: Appearance.colors.colPrimaryActive
@@ -53,9 +44,6 @@ Singleton {
     readonly property color colErrorContainerHover: Appearance.colors.colErrorContainerHover
     readonly property color colOnErrorContainer: Appearance.colors.colOnErrorContainer
 
-    // Per-tab accent pairs. An enabled alarm is a primary container and its switch the
-    // primary itself — one hue family, so the control reads as part of the card instead of
-    // a blue sticker on an orange one. Idle cards sit one step above the window.
     readonly property color colActiveCard: root.colPrimaryContainer
     readonly property color colActiveCardHover: root.colPrimaryContainerHover
     readonly property color colOnActiveCard: root.colOnPrimaryContainer
@@ -65,8 +53,6 @@ Singleton {
     readonly property color colFocus: root.colPrimary
     readonly property color colBreak: root.colTertiary
 
-    // Panes: the rail and the side sheet are slabs on layer 1; rows inside a sheet sit on
-    // the highest container, the way the timetable's event rail builds its form.
     readonly property color colPane: Appearance.colors.colLayer1
     readonly property color colSheet: Appearance.m3colors.m3surfaceContainerHigh
     readonly property color colField: Appearance.m3colors.m3surfaceContainerHighest
@@ -75,7 +61,6 @@ Singleton {
     readonly property color colRailRowHover: Appearance.colors.colLayer2Hover
     readonly property color colRailRowActive: Appearance.colors.colLayer2Active
 
-    // ── Shape ───────────────────────────────────────────────────────────
     readonly property real radiusSmall: Appearance.rounding.small
     readonly property real radiusNormal: Appearance.rounding.normal
     readonly property real radiusLarge: Appearance.rounding.large
@@ -91,9 +76,6 @@ Singleton {
         return Math.min(height / 2, root.radiusFull);
     }
 
-    // ── Shape ───────────────────────────────────────────────────────────
-    // The shape a row's icon morphs into on focus, hover or "on": a relative of its idle
-    // shape, so a state change reads as the same badge changing, not a spin.
     readonly property var morphs: ({
         [MaterialShape.Shape.Circle]: MaterialShape.Shape.Cookie4Sided,
         [MaterialShape.Shape.Cookie4Sided]: MaterialShape.Shape.Cookie6Sided,
@@ -118,7 +100,6 @@ Singleton {
         return root.morphs[shape] ?? MaterialShape.Shape.SoftBurst;
     }
 
-    // ── Type ────────────────────────────────────────────────────────────
     readonly property string fontMain: Appearance.font.family.main
     readonly property string fontTitle: Appearance.font.family.title
     readonly property string fontNumbers: Appearance.font.family.numbers
@@ -135,7 +116,6 @@ Singleton {
     readonly property real iconNormal: Appearance.font.pixelSize.larger + 3
     readonly property real iconLarge: Appearance.font.pixelSize.huge + 6
 
-    // ── Spacing (4 px grid) ─────────────────────────────────────────────
     readonly property int gapTiny: 4
     readonly property int gapSmall: 8
     readonly property int gap: 12
@@ -145,11 +125,9 @@ Singleton {
     readonly property int pagePaddingWide: 24
     readonly property int cardPadding: 20
 
-    // ── Sizes ───────────────────────────────────────────────────────────
     readonly property int iconButton: 40
     readonly property int fabSize: 64
     readonly property int fabSizeLarge: 88
-    /// Room a scrolling page keeps free under its last row for the page FAB.
     readonly property int fabClearance: 88 + 16 * 2
     readonly property int navBarHeight: 76
     readonly property int topBarHeight: 64
@@ -181,13 +159,10 @@ Singleton {
     readonly property int windowMinWidth: 360
     readonly property int windowMinHeight: 480
 
-    // ── Breakpoints (window width) ──────────────────────────────────────
     readonly property int compactMax: 700
     readonly property int mediumMax: 900
-    /// Below this the rail stays collapsed whatever was saved.
     readonly property int railExpandMin: 1100
 
-    // ── Motion ──────────────────────────────────────────────────────────
     readonly property var motionFast: Appearance.animation.elementMoveFast
     readonly property var motionSpatial: Appearance.animation.elementMoveSmall
     readonly property var motionDefault: Appearance.animation.elementMove

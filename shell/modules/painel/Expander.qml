@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Eclipse.Config
 import qs.components
 
-// Área de configurações que abre/fecha com a setinha da janela (altura e opacidade animadas)
 Item {
     id: root
 

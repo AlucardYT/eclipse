@@ -20,13 +20,10 @@ Item {
     required property BarPopouts.Wrapper popouts
     required property matrix4x4 deformMatrix
 
-    // O card de gravação só aparece gravando ou com uma gravação recém-terminada
     readonly property bool recordVisible: Recorder.running || Recorder.finishedPath !== ""
     readonly property bool mediaActive: recordVisible || QuickShare.isEnabled
     readonly property int enabledCards: (calendario.active ? 1 : 0) + (idleInhibit.active ? 1 : 0) + (mediaActive ? 1 : 0) + (toggles.active ? 1 : 0)
     
-    // Calculate nonAnimHeight
-    // For mediaLoader, we take the nonAnimHeight of the active SwipeView page, or its implicitHeight, plus the indicator height
     readonly property real nonAnimHeight: {
         let h = 0;
         if (calendario.active)
@@ -50,8 +47,6 @@ Item {
         anchors.right: parent.right
         spacing: Tokens.spacing.medium
 
-        // perfil: banner, foto, tempo ligado e reiniciar shell / configurar / desligar
-        // (no lugar do calendário; é o cabeçalho que era da barra lateral)
         Loader {
             id: calendario
 
@@ -65,7 +60,6 @@ Item {
             }
         }
 
-        // gravação, acordado, EasyEffects, modo jogo (botão direito: configuração de cada um)
         Loader {
             id: idleInhibit
 

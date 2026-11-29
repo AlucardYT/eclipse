@@ -53,7 +53,6 @@ PageBase {
             WallItem {
                 required property FileSystemEntry modelData
 
-                // Empty placeholders for sizing
                 opacity: modelData ? 1 : 0
                 enabled: modelData
 

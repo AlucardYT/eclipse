@@ -7,7 +7,6 @@ import qs.i18n
 import qs.modules.lock as L
 import "../caelestia"
 
-// Fetch da tela de bloqueio (logo, sistema, cores) como widget.
 Cartao {
     id: root
 

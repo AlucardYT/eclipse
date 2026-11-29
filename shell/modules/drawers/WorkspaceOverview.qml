@@ -64,7 +64,6 @@ Item {
                     id: wsDelegate
                     required property int index
                     readonly property int workspaceId: index + 1
-                    // Fallback to Hyprland.activeWorkspace if monitor activeWorkspace is not ready yet
                     readonly property int activeWsId: Hypr.monitorFor(root.screen)?.activeWorkspace?.id ?? Hyprland.activeWorkspace?.id ?? 1
                     readonly property bool isActive: activeWsId === workspaceId
                     
@@ -204,7 +203,6 @@ Item {
                             source: Wallpapers.current ? (Wallpapers.getThumbnailPath(Wallpapers.current) || "") : ""
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
-                            // Tamanho fixo (a largura anima com a gaveta e cada mudança decodificaria de novo)
                             sourceSize.width: 960
                             cache: true
                             smooth: true
@@ -262,7 +260,6 @@ Item {
                     Item {
                         anchors.fill: parent
                         anchors.margins: Tokens.spacing.small
-                        // Do not clip here so the drag target can float out
 
                         Repeater {
                             id: windowRepeater

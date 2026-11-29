@@ -9,7 +9,6 @@ import sys
 DEFAULT_IMAGE_PATH = '/tmp/quickshell/media/screenshot/image'
 
 def iou(boxA, boxB):
-    # Compute intersection over union for two boxes
     xA = max(boxA['x'], boxB['x'])
     yA = max(boxA['y'], boxB['y'])
     xB = min(boxA['x'] + boxA['width'], boxB['x'] + boxB['width'])
@@ -23,7 +22,6 @@ def iou(boxA, boxB):
     return iou
 
 def non_max_suppression(regions, iou_threshold=0.7):
-    # Sort by area (largest first)
     regions = sorted(regions, key=lambda r: r['width'] * r['height'], reverse=True)
     keep = []
     while regions:
@@ -49,21 +47,18 @@ def find_regions(image_path, min_width, min_height, max_width=None, max_height=N
     rects = ss.process()
     regions = []
     for (x, y, w, h) in rects:
-        # Scale regions back to original image size if resized
         if resize_factor != 1.0:
             x = int(x / resize_factor)
             y = int(y / resize_factor)
             w = int(w / resize_factor)
             h = int(h / resize_factor)
-        # Filter out region that is exactly the same size as the original image
         if w == orig_w and h == orig_h and x == 0 and y == 0:
             continue
         if w > min_width and h > min_height:
             if (max_width is None or w < max_width) and (max_height is None or h < max_height):
                 regions.append({'x': int(x), 'y': int(y), 'width': int(w), 'height': int(h)})
-    # Remove duplicates/overlaps
     regions = non_max_suppression(regions, iou_threshold=0.7)
-    return regions, cv2.imread(image_path)  # Return original image for drawing
+    return regions, cv2.imread(image_path)
 
 def draw_regions(image, regions, output_path):
     for region in regions:

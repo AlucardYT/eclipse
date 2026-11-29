@@ -73,4 +73,4 @@ private:
     bool m_settled = true;
 };
 
-} // namespace eclipse::components
+}

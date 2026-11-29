@@ -3,12 +3,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Width Clock (2x1). The time on one line whose width axis trades sides as
- * the hour passes: the hours start wide and narrow down while the minutes
- * widen, so the colon drifts left through the hour. The line always fills the
- * card. Above it, the part of the day in italic and the date in monospace.
- */
 AbstractBackgroundWidget {
     id: root
 
@@ -32,7 +26,6 @@ AbstractBackgroundWidget {
     readonly property bool widthFollowsHour: root.options?.widthFollowsHour ?? true
     readonly property bool showPartOfDay: root.options?.showPartOfDay ?? true
 
-    // -- Geometry (design units) --
     readonly property real designWidth: 492
     readonly property real designHeight: 240
     readonly property real padding: 22
@@ -71,7 +64,6 @@ AbstractBackgroundWidget {
     }
 
     function axes(width, weight) {
-        // Width is quantised to 5-unit steps: a width per minute would open a font face each.
         return { "wght": weight, "wdth": Math.round(width / 5) * 5, "ROND": 100, "opsz": 144 };
     }
 
@@ -110,7 +102,6 @@ AbstractBackgroundWidget {
                 font.letterSpacing: 1.5
             }
 
-            // The line at a fixed size, transparent: its width sizes the real one.
             Row {
                 id: measure
                 opacity: 0

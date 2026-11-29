@@ -15,7 +15,7 @@ namespace {
 
 Q_LOGGING_CATEGORY(lcCacher, "eclipse.images.cacher", QtInfoMsg)
 
-} // namespace
+}
 
 namespace eclipse::images {
 
@@ -48,7 +48,7 @@ QString fillSuffix(ImageCacher::FillMode fillMode) {
     }
 }
 
-} // namespace
+}
 
 const QString& ImageCacher::cacheDir() {
     static const QString k_dir = [] {
@@ -162,4 +162,4 @@ void ImageCacher::runJob(const QString& sourcePath, const QString& cachePath, co
     qCDebug(lcCacher).noquote() << "Saved to" << cachePath;
 }
 
-} // namespace eclipse::images
+}

@@ -57,8 +57,6 @@ Singleton {
                 ipApiRequestPending = false;
                 recordIpApiRateLimit(metadata);
 
-                // Protect against stale responses overwriting the manually-set location,
-                // in case the config was updated while this request was in-flight.
                 if (GlobalConfig.services.weatherLocation)
                     return;
 
@@ -114,7 +112,6 @@ Singleton {
         if (!cityName)
             return "";
         const mapping = {
-            // Polish
             "Poznan": "Poznań",
             "Wroclaw": "Wrocław",
             "Krakow": "Kraków",
@@ -132,13 +129,11 @@ Singleton {
             "Zielona Gora": "Zielona Góra",
             "Slupsk": "Słupsk",
 
-            // German
             "Munchen": "München",
             "Koln": "Köln",
             "Dusseldorf": "Düsseldorf",
             "Nurnberg": "Nürnberg",
 
-            // French & Spanish & Portuguese
             "Sao Paulo": "São Paulo",
             "Montreal": "Montréal",
             "Quebec": "Québec",
@@ -146,11 +141,9 @@ Singleton {
             "Medellin": "Medellín",
             "Cordoba": "Córdoba",
 
-            // Turkish
             "Istanbul": "İstanbul",
             "Izmir": "İzmir",
 
-            // Scandinavian & others
             "Malmo": "Malmö",
             "Goteborg": "Göteborg",
             "Zurich": "Zürich",
@@ -170,7 +163,6 @@ Singleton {
             return;
         }
 
-        // Defer until cache is loaded
         if (!citiesLoaded) {
             pendingCoords = coords;
             return;
@@ -340,7 +332,6 @@ Singleton {
 
     Connections {
         function onWeatherLocationChanged(): void {
-            // voltou para o automático: esquece o local manual e busca de novo pelo IP
             if (!GlobalConfig.services.weatherLocation)
                 root.loc = "";
             root.reload();
@@ -350,7 +341,7 @@ Singleton {
     }
 
     Timer {
-        interval: 3600000 // 1 hour
+        interval: 3600000
         running: true
         repeat: true
         onTriggered: fetchWeatherData()

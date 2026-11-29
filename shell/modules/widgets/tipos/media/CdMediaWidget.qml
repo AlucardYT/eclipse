@@ -23,7 +23,6 @@ AbstractBackgroundWidget {
     readonly property color subtextColorOnBg: useDynamicColors ? ColorUtils.transparentize(blendedColors.colOnPrimaryContainer, 0.6) : WidgetColorScheme.subtextColorOnBg
     readonly property color accentColor: useDynamicColors ? blendedColors.colPrimary : WidgetColorScheme.accentColor
 
-    // ── Dynamic album colors (same pattern as MediaWidget) ──
     readonly property bool useDynamicColors: (Config.options.background.widgets.media_cd.dynamicAlbumColors ?? false) && root.effectiveArtSource !== ""
 
     ColorQuantizer {
@@ -79,7 +78,6 @@ AbstractBackgroundWidget {
         visible: Config.options.background.widgets.media_cd.enableShadows ?? true
     }
 
-    // Main Card background
     Rectangle {
         id: bgRect
         anchors.fill: parent
@@ -100,7 +98,6 @@ AbstractBackgroundWidget {
         Item {
             anchors.fill: parent
 
-            // 1. Album Art Circle Container (Anchored to top, height: 100)
             Item {
                 id: topCircleContainer
                 anchors.top: parent.top
@@ -114,7 +111,7 @@ AbstractBackgroundWidget {
                     width: 176
                     height: 176
                     anchors.top: parent.top
-                    anchors.topMargin: -86 // Exposes bottom 100px arc inside topCircleContainer
+                    anchors.topMargin: -86
                     anchors.horizontalCenter: parent.horizontalCenter
 
                     Image {
@@ -143,7 +140,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // This is outside the clipped album-art viewport so its lower fade is not cut off.
             DropShadow {
                 id: albumArtShadow
                 source: circleMaskArea
@@ -161,7 +157,6 @@ AbstractBackgroundWidget {
                 visible: Config.options.background.widgets.media_cd.enableShadows ?? true
             }
 
-            // 2. Bottom Content Layout (Anchored strictly to topCircleContainer.bottom)
             ColumnLayout {
                 anchors.top: topCircleContainer.bottom
                 anchors.topMargin: 4
@@ -173,7 +168,6 @@ AbstractBackgroundWidget {
                 anchors.rightMargin: 12
                 spacing: 3
 
-                // Author Name (Reduced opacity subtext)
                 StyledText {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignHCenter
@@ -186,7 +180,6 @@ AbstractBackgroundWidget {
                     maximumLineCount: 1
                 }
 
-                // Song Name
                 StyledText {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignHCenter
@@ -202,7 +195,6 @@ AbstractBackgroundWidget {
 
                 Item { Layout.preferredHeight: 1 }
 
-                // Line Progress Slider
                 Item {
                     id: progressTrack
                     Layout.alignment: Qt.AlignHCenter
@@ -225,7 +217,6 @@ AbstractBackgroundWidget {
 
                 Item { Layout.preferredHeight: 1 }
 
-                // Time Display: 2:43 / 4:18 (Current time bold, Total time reduced opacity)
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
                     spacing: 4

@@ -6,13 +6,9 @@ import Quickshell
 import Eclipse.Config
 import qs.services as S
 import qs.i18n
-// camada Eclipse — adaptador escrito à mão (ferramentas/portar-widgets.py não sobrescreve).
-// O clima do Eclipse (services/Weather.qml, Open-Meteo) no formato dos widgets do ii
-// (códigos WWO, textos com unidade).
 Singleton {
     id: root
 
-    // mesma unidade do clima do Eclipse (Nexus › Idioma e região)
     readonly property bool useUSCS: Number(Units.resolveTempUnit(GlobalConfig.services.weatherUnits)) === TemperatureUnit.Fahrenheit
     readonly property bool forecastLoading: !S.Weather.cc
     readonly property var data: {
@@ -54,7 +50,6 @@ Singleton {
                 code: String(wmoToWwo(h.weatherCode))
             }))
 
-    // sem a barra/painel do Eclipse pedirem o clima, ninguém chamava reload(): widgets ficavam em "--"
     Component.onCompleted: if (!S.Weather.cc)
         S.Weather.reload()
 
@@ -63,19 +58,19 @@ Singleton {
     }
 
     function wmoToWwo(wmo) {
-        if (wmo === 0 || wmo === 1) return 113; // Clear
-        if (wmo === 2) return 116; // Partly Cloudy
-        if (wmo === 3) return 122; // Overcast
-        if (wmo === 45 || wmo === 48) return 248; // Fog
-        if (wmo === 51 || wmo === 53 || wmo === 55) return 266; // Drizzle
-        if (wmo === 56 || wmo === 57) return 284; // Freezing Drizzle
-        if (wmo === 61 || wmo === 63 || wmo === 65) return 296; // Rain
-        if (wmo === 66 || wmo === 67) return 311; // Freezing Rain
-        if (wmo === 71 || wmo === 73 || wmo === 75 || wmo === 77) return 332; // Snow
-        if (wmo === 80 || wmo === 81 || wmo === 82) return 353; // Rain Showers
-        if (wmo === 85 || wmo === 86) return 368; // Snow Showers
-        if (wmo === 95) return 386; // Thunderstorm
-        if (wmo === 96 || wmo === 99) return 389; // Thunderstorm with hail
+        if (wmo === 0 || wmo === 1) return 113;
+        if (wmo === 2) return 116;
+        if (wmo === 3) return 122;
+        if (wmo === 45 || wmo === 48) return 248;
+        if (wmo === 51 || wmo === 53 || wmo === 55) return 266;
+        if (wmo === 56 || wmo === 57) return 284;
+        if (wmo === 61 || wmo === 63 || wmo === 65) return 296;
+        if (wmo === 66 || wmo === 67) return 311;
+        if (wmo === 71 || wmo === 73 || wmo === 75 || wmo === 77) return 332;
+        if (wmo === 80 || wmo === 81 || wmo === 82) return 353;
+        if (wmo === 85 || wmo === 86) return 368;
+        if (wmo === 95) return 386;
+        if (wmo === 96 || wmo === 99) return 389;
         return 113;
     }
 

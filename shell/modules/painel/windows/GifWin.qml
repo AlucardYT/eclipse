@@ -11,9 +11,6 @@ import qs.services
 import qs.modules.painel
 import qs.i18n
 
-// GIF solto em cima do jogo (como a imagem flutuante do end-4; padrão = kuru kuru).
-// URLs são baixadas uma vez para ~/.cache/eclipse/painel/gifs. Scroll muda o tamanho.
-// Com o painel aberto aparecem as miniaturas, + (colar URL ou caminho) e remover.
 ColumnLayout {
     id: root
 
@@ -23,9 +20,7 @@ ColumnLayout {
     readonly property string cacheDir: `${Quickshell.env("HOME")}/.cache/eclipse/painel/gifs`
     property string shown: ""
     property bool failed: false
-    // escala ao vivo durante o scroll; salva no JSON depois de parar
     property real liveScale: PainelConfig.gifScale
-    // lado da caixa do GIF: 100% = 300 px
     readonly property real side: Math.round(300 * liveScale)
 
     function isLocal(s: string): bool {
@@ -93,7 +88,6 @@ ColumnLayout {
     }
 
     Item {
-        // caixa quadrada (1:1); o GIF fica centralizado dentro sem esticar
         Layout.alignment: Qt.AlignHCenter
         implicitWidth: root.side
         implicitHeight: root.side
@@ -117,7 +111,6 @@ ColumnLayout {
             smooth: true
         }
 
-        // carregando / sem GIF (só com o painel aberto; fixado não mostra nada)
         StyledText {
             anchors.centerIn: parent
             visible: Painel.open && gif.status !== AnimatedImage.Ready
@@ -135,11 +128,9 @@ ColumnLayout {
         }
     }
 
-    // miniaturas + adicionar/remover: abrem na setinha da janela (só com o painel aberto)
     Expander {
         expanded: Painel.open && !!PainelConfig.win("gif").expanded
 
-        // miniaturas + adicionar/remover (só no painel aberto)
         RowLayout {
             Layout.bottomMargin: Tokens.padding.small
             spacing: Tokens.spacing.small
@@ -165,7 +156,6 @@ ColumnLayout {
 
                         anchors.fill: parent
                         anchors.margins: 3
-                        // relê quando um download termina (root.shown muda)
                         source: root.shown === "" ? "" : `file://${root.localPath(thumb.modelData)}`
                         cache: false
                         sourceSize.width: 80
@@ -209,7 +199,6 @@ ColumnLayout {
             }
         }
 
-        // tamanho do GIF (o scroll em cima dele também muda)
         RowLayout {
             Layout.fillWidth: true
             spacing: Tokens.spacing.small
@@ -226,7 +215,6 @@ ColumnLayout {
                 from: 0.1
                 to: 3
                 value: root.liveScale
-                // o StyledSlider avisa por interaction(posição 0–1)
                 onInteraction: v => {
                     root.liveScale = Math.round((0.1 + v * 2.9) * 100) / 100;
                     saveScale.restart();

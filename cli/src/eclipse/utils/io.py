@@ -95,7 +95,7 @@ def prompt_selection(items: list[str], header: str) -> list[str]:
 
     def valid_idx(v: str) -> int:
         try:
-            idx = int(v, base=10) - 1  # -1 to translate to 0 index
+            idx = int(v, base=10) - 1
         except ValueError:
             raise ValueError(f'Given value "{v}" must be an integer.')
         if idx < 0 or idx >= len(items):
@@ -136,4 +136,4 @@ def pause() -> None:
         return
 
     _input("\n\033[2m\033[3m(Ctrl+C to exit, enter to continue)\033[0m")
-    print("\033[1A\r\033[2K\033[1A\r\033[2K", end="")  # Clear pause prompt
+    print("\033[1A\r\033[2K\033[1A\r\033[2K", end="")

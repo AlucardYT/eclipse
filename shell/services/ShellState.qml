@@ -8,7 +8,6 @@ import qs.services
 
 Singleton {
     property ShellRoot shellRoot
-    // tela bloqueada (o Lock escreve); os widgets da área de trabalho mudam no bloqueio
     property bool telaBloqueada: false
 
     function anySidebarOpen(): bool {

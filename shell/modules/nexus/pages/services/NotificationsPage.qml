@@ -10,7 +10,6 @@ import qs.i18n
 PageBase {
     id: root
 
-    // Notification fullscreen visibility, ordered to match config::NotifsFullscreen (On, Off)
     readonly property list<MenuItem> notifFullscreenItems: [
         MenuItem {
             text: Tr.trCtx("On", "show notifications over fullscreen apps")
@@ -22,7 +21,6 @@ PageBase {
         }
     ]
 
-    // Toast fullscreen visibility, mapped to GlobalConfig.utilities.toasts.fullscreen
     readonly property list<MenuItem> toastFullscreenItems: [
         MenuItem {
             text: Tr.trCtx("Off", "show toasts over fullscreen apps")
@@ -48,7 +46,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // Notifications
         SectionHeader {
             first: true
             text: Tr.tr("Notifications")
@@ -61,7 +58,7 @@ PageBase {
             configNode: root.targetConfig.notifs
             propertyName: "fullscreen"
             menuItems: root.notifFullscreenItems
-            active: root.notifFullscreenItems[Math.max(0, Math.min(1, root.targetConfig.notifs.fullscreen))] // enum On=0, Off=1
+            active: root.notifFullscreenItems[Math.max(0, Math.min(1, root.targetConfig.notifs.fullscreen))]
             onSelected: item => {
                 root.targetConfig.notifs.fullscreen = root.notifFullscreenItems.indexOf(item);
                 root.targetConfig.save();
@@ -123,7 +120,6 @@ PageBase {
             }
         }
 
-        // Toasts
         SectionHeader {
             text: Tr.tr("Toasts")
         }
@@ -183,7 +179,6 @@ PageBase {
             }
         }
 
-        // Lembretes do Google Agenda (services/GoogleCalendar.qml)
         SectionHeader {
             text: Tr.tr("Events")
         }
@@ -241,7 +236,6 @@ PageBase {
             }
         }
 
-        // Toast events
         SectionHeader {
             text: Tr.tr("Toast events")
         }

@@ -12,7 +12,6 @@ import qs.i18n
 Item {
     id: root
 
-    // Sem wallpaper (no relógio do end-4, que fica em outra janela) não tem como desfocar o fundo
     property Item wallpaper: null
     property real absX
     property real absY

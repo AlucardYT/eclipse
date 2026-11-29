@@ -15,7 +15,7 @@ Item {
 
         Item {
             required property int index
-            anchors.fill: parent // Ensures rotation works properly
+            anchors.fill: parent
             rotation: 360 / 12 * index
 
             Rectangle {

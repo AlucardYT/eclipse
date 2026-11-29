@@ -115,7 +115,7 @@ PageBase {
             }
 
             onAccepted: {
-                if (!selectedItem) // Should never happen but just in case
+                if (!selectedItem)
                     return;
 
                 sectionEditor.targetList.insert({

@@ -16,7 +16,7 @@ ItemList {
     id: root
 
     required property NexusState nState
-    property int limit: 0 // 0 = show all
+    property int limit: 0
     property bool enableFilter
 
     signal networkSelected(ap: Nmcli.AccessPoint)
@@ -28,13 +28,12 @@ ItemList {
     showList: Nmcli.wifiEnabled
     placeholderIcon: Nmcli.wifiEnabled ? "wifi_find" : "signal_wifi_off"
     placeholderText: Nmcli.wifiEnabled ? Tr.tr("No networks found") : Tr.tr("Wi-Fi disabled")
-    extraHeight: Nmcli.scanning ? Tokens.rounding.extraSmall : 0 // Inline so it isn't affected by anim
+    extraHeight: Nmcli.scanning ? Tokens.rounding.extraSmall : 0
     list.anchors.top: scanningIndicator.bottom
 
     model: ScriptModel {
         values: {
             const connecting = Nmcli.connectingSsid();
-            // Lower rank sorts higher in the list
             const rank = n => n.active ? 0 : n.ssid === connecting ? 1 : Nmcli.hasSavedProfile(n.ssid) ? 2 : 3;
             const sorted = [...Nmcli.networks].sort((a, b) => rank(a) - rank(b) || b.strength - a.strength);
             if (root.limit > 0 && sorted.length > root.limit)
@@ -67,7 +66,6 @@ ItemList {
                 currentSelected = true;
                 root.networkSelected(modelData);
             } else {
-                // Active network: open its detail/settings sub-page.
                 root.nState.selectedNetworkSsid = modelData.ssid;
                 root.nState.networkDetailsFromSaved = false;
                 root.nState.openSubPage(3);
@@ -136,7 +134,6 @@ ItemList {
                         else if (Nmcli.hasSavedProfile(net.ssid))
                             status = Tr.trCtx("Saved", "network saved");
                         if (status)
-                            // TRANSLATORS: %1 = security type, %2 = connection status
                             return Tr.trCtx("Security: %1 • %2", "network security and status").arg(net.security).arg(status);
                         return Tr.trCtx("Security: %1", "network security").arg(net.security);
                     }

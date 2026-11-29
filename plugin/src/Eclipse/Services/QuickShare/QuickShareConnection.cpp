@@ -67,7 +67,7 @@ QuickShareConnection::QuickShareConnection(const QString& host, int port, QObjec
         req->set_endpoint_name(hostname.toStdString());
 
         QByteArray endpointInfo;
-        endpointInfo.append(static_cast<char>(3 << 1)); // Laptop
+        endpointInfo.append(static_cast<char>(3 << 1));
         for (int i = 0; i < 16; i++) {
             endpointInfo.append(static_cast<char>(QRandomGenerator::global()->generate()));
         }
@@ -421,8 +421,6 @@ void QuickShareConnection::handlePostHandshake(const QByteArray& data) {
     } else {
     }
 
-    // If we are the Server (receiver), we must send our CONNECTION_RESPONSE now.
-    // If we are the Client (sender), we already sent it immediately after CLIENT_FINISH.
     if (!m_crypto.isClient()) {
         location::nearby::connections::OfflineFrame respFrame;
         respFrame.set_version(location::nearby::connections::OfflineFrame::V1);
@@ -689,7 +687,7 @@ void QuickShareConnection::handlePayloadTransfer(const QByteArray& plaintext) {
                                 QFile file(m_outgoingFilePath);
                                 if (file.open(QIODevice::ReadOnly)) {
                                     qint64 offset = 0;
-                                    const qint64 CHUNK_SIZE = 1024 * 1024; // 1MB chunks
+                                    const qint64 CHUNK_SIZE = 1024 * 1024;
                                     
                                     while (!file.atEnd()) {
                                         QByteArray fileData = file.read(CHUNK_SIZE);
@@ -724,7 +722,6 @@ void QuickShareConnection::handlePayloadTransfer(const QByteArray& plaintext) {
                                     }
                                     file.close();
                                     
-                                    // Send empty last chunk
                                     location::nearby::connections::PayloadTransferFrame ptfLast;
                                     auto* headerL = ptfLast.mutable_payload_header();
                                     headerL->set_id(m_outgoingFilePayloadId);
@@ -736,7 +733,7 @@ void QuickShareConnection::handlePayloadTransfer(const QByteArray& plaintext) {
                                     ptfLast.set_packet_type(location::nearby::connections::PayloadTransferFrame::DATA);
                                     auto* chunkL = ptfLast.mutable_payload_chunk();
                                     chunkL->set_offset(m_outgoingFileSize);
-                                    chunkL->set_flags(1); // LAST_CHUNK
+                                    chunkL->set_flags(1);
                                     chunkL->set_body("");
                                     
                                     location::nearby::connections::OfflineFrame offlineLast;
@@ -750,12 +747,11 @@ void QuickShareConnection::handlePayloadTransfer(const QByteArray& plaintext) {
                                     (void)offlineLast.SerializeToArray(outLast.data(), static_cast<int>(outLast.size()));
                                     encryptAndSendOfflineFrameBytes(outLast);
                                     
-                                    // Send Disconnection
                                     location::nearby::connections::OfflineFrame offlineDisc;
                                     offlineDisc.set_version(location::nearby::connections::OfflineFrame::V1);
                                     auto* v1Disc = offlineDisc.mutable_v1();
                                     v1Disc->set_type(location::nearby::connections::V1Frame::DISCONNECTION);
-                                    v1Disc->mutable_disconnection(); // Create empty disconnection frame
+                                    v1Disc->mutable_disconnection();
                                     
                                     QByteArray discBytes;
                                     discBytes.resize(offlineDisc.ByteSizeLong());
@@ -797,4 +793,4 @@ void QuickShareConnection::onError(QAbstractSocket::SocketError socketError) {
     emit transferFinished(false);
 }
 
-} // namespace eclipse::services
+}

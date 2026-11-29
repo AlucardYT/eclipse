@@ -10,7 +10,6 @@ import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
-// Barra: em que lado da tela ela fica, como aparece e os atalhos para os itens.
 StyledFlickable {
     id: root
 
@@ -36,7 +35,6 @@ StyledFlickable {
             text: Tr.tr("Position")
         }
 
-        // quatro telinhas, cada uma com a barra num lado
         GridLayout {
             Layout.fillWidth: true
             Layout.bottomMargin: Tokens.spacing.large
@@ -87,7 +85,6 @@ StyledFlickable {
                         anchors.margins: Tokens.padding.small
                         spacing: Tokens.spacing.extraSmall
 
-                        // a telinha
                         StyledRect {
                             Layout.alignment: Qt.AlignHCenter
                             implicitWidth: 64

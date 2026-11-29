@@ -10,9 +10,6 @@ import qs.services
 import qs.i18n
 import qs.modules.dashboard as Dash
 
-// Janela do Elo (app novo, em QML no próprio shell). À esquerda o celular (mesma aba Elo do
-// dashboard: cartão, mídia, transferências, notificações, pareamento); à direita os controles
-// (tela, câmera, microfone, tocar, enviar arquivo/cópia, wallpaper, parear).
 FloatingWindow {
     id: win
 
@@ -43,7 +40,6 @@ FloatingWindow {
         anchors.margins: Tokens.padding.extraLarge
         spacing: Tokens.spacing.extraLarge
 
-        // ================= celular =================
         ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -120,7 +116,6 @@ FloatingWindow {
             }
         }
 
-        // ================= controles =================
         ColumnLayout {
             Layout.preferredWidth: 340
             Layout.maximumWidth: 340
@@ -207,7 +202,6 @@ FloatingWindow {
                 }
             }
 
-            // ---------- webcam: lado e formato ----------
             Surface {
                 Layout.fillWidth: true
                 implicitHeight: camCol.implicitHeight + Tokens.padding.large * 2
@@ -307,7 +301,6 @@ FloatingWindow {
                 Layout.fillHeight: true
             }
 
-            // ---------- rodapé: o app antigo (GTK) ----------
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Tokens.spacing.small

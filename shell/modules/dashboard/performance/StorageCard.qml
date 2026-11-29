@@ -22,7 +22,7 @@ Surface {
     implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
 
     ServiceRef {
-        service: root.visible ? Storage : null // só com o painel aberto
+        service: root.visible ? Storage : null
     }
 
     ColumnLayout {

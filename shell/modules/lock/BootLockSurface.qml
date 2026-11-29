@@ -18,11 +18,6 @@ import qs.utils
 import "center"
 import qs.i18n
 
-// Tela do primeiro boot (só o primeiro bloqueio depois de ligar; os outros usam a
-// LockSurface clássica). 2D e calma, tema espacial: céu estrelado, planeta com anel e
-// lua; na intro o planeta nasce no centro e depois vai pro canto. Relógio,
-// balão de pensamento na foto, clima, mini fetch e botões de energia.
-// Sempre escura: usa só as cores "Fixed" do tema, que não mudam entre claro/escuro.
 WlSessionLockSurface {
     id: root
 
@@ -46,7 +41,6 @@ WlSessionLockSurface {
         return Tr.tr("Good evening");
     }
 
-    // ── Paleta escura fixa ──────────────────────────────────────────
     readonly property color cBg: Qt.tint("#0c0d11", Qt.alpha(Colours.palette.m3primaryFixedDim, 0.05))
     readonly property color cCard: Qt.alpha("#ffffff", 0.045)
     readonly property color cCardHi: Qt.alpha("#ffffff", 0.08)
@@ -84,8 +78,6 @@ WlSessionLockSurface {
         }
     }
 
-    // ── Estado da cena ──────────────────────────────────────────────
-    // phase: 0 = planeta no centro (intro), 1 = planeta no canto (tela de bloqueio)
     property real starsIn: playIntro ? 0 : 1
     property real planetIn: playIntro ? 0 : 1
     property real ringIn: playIntro ? 0 : 1
@@ -93,9 +85,6 @@ WlSessionLockSurface {
     property real words: 0
     property real phase: playIntro ? 0 : 1
 
-    // ── Animações ───────────────────────────────────────────────────
-
-    // Sem intro: a cena aparece direto na pose de bloqueio
     ParallelAnimation {
         id: enterAnim
 
@@ -173,7 +162,6 @@ WlSessionLockSurface {
         PauseAnimation {
             duration: 500
         }
-        // o planeta vai pro canto e a tela de bloqueio entra
         ParallelAnimation {
             NumberAnimation {
                 target: root
@@ -263,8 +251,6 @@ WlSessionLockSurface {
         }
     }
 
-    // ── Cena: céu estrelado 2D com planeta, anel e lua ──────────────
-
     Item {
         id: backdrop
 
@@ -276,7 +262,6 @@ WlSessionLockSurface {
             color: root.cBg
         }
 
-        // nebulosa: duas manchas de cor bem fracas
         Item {
             anchors.fill: parent
             opacity: root.starsIn * 0.16
@@ -297,7 +282,6 @@ WlSessionLockSurface {
             }
         }
 
-        // estrelas (posições fixas, geradas com semente)
         Item {
             id: sky
 
@@ -358,7 +342,6 @@ WlSessionLockSurface {
                 }
             }
 
-            // estrela cadente de vez em quando
             Rectangle {
                 id: meteor
 
@@ -411,7 +394,6 @@ WlSessionLockSurface {
             }
         }
 
-        // planetinha distante
         Planet {
             r: root.height * 0.022
             x: root.width * 0.86 - r
@@ -423,7 +405,6 @@ WlSessionLockSurface {
             showRing: false
         }
 
-        // o planeta principal
         Planet {
             id: planet
 
@@ -445,7 +426,6 @@ WlSessionLockSurface {
             showMoon: true
         }
 
-        // vinheta
         Rectangle {
             anchors.fill: parent
             gradient: Gradient {
@@ -464,8 +444,6 @@ WlSessionLockSurface {
             }
         }
     }
-
-    // ── Saudação da intro (embaixo do planeta) ──────────────────────
 
     ColumnLayout {
         id: greetingCol
@@ -492,8 +470,6 @@ WlSessionLockSurface {
     }
 
 
-    // ── Tela de bloqueio ────────────────────────────────────────────
-
     Item {
         id: ui
 
@@ -505,7 +481,6 @@ WlSessionLockSurface {
             y: ui.slide
         }
 
-        // Data + relógio
         ColumnLayout {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
@@ -563,7 +538,6 @@ WlSessionLockSurface {
             }
         }
 
-        // Clima (esquerda)
         Card {
             id: weatherCard
 
@@ -630,7 +604,6 @@ WlSessionLockSurface {
                     }
                 }
 
-                // próximas horas
                 Row {
                     Layout.topMargin: Tokens.spacing.small * root.sc
                     visible: Weather.hourlyForecast.length > 0
@@ -671,7 +644,6 @@ WlSessionLockSurface {
             }
         }
 
-        // Mini fetch (direita)
         Card {
             id: fetchCard
 
@@ -770,7 +742,6 @@ WlSessionLockSurface {
             }
         }
 
-        // Foto + balão + nome + senha
         ColumnLayout {
             id: centerCol
 
@@ -792,7 +763,6 @@ WlSessionLockSurface {
                     anchors.centerIn: parent
                     implicitSize: parent.width
                     shape: GlobalConfig.lock.profilePicShape
-                    // opaco: a máscara corta onde alpha < 0.5
                     color: Qt.tint(root.cBg, root.cCardHi)
                     layer.enabled: true
                 }
@@ -805,7 +775,6 @@ WlSessionLockSurface {
                     visible: pfp.status !== Image.Ready
                 }
 
-                // .face é um GIF animado (o 1º quadro é vazio): AnimatedImage
                 AnimatedImage {
                     id: pfp
 
@@ -821,7 +790,6 @@ WlSessionLockSurface {
                     }
                 }
 
-                // Balão de pensamento (igual ao do dashboard)
                 Rectangle {
                     id: dot1
 
@@ -883,7 +851,6 @@ WlSessionLockSurface {
                 font: Tokens.font.title.builders.large.scale(1.05 * root.sc).weight(Font.DemiBold).build()
             }
 
-            // Campo de senha próprio (o PasswordInput usa a paleta do tema, que pode ser clara)
             Rectangle {
                 id: field
 
@@ -1037,7 +1004,6 @@ WlSessionLockSurface {
                 }
             }
 
-            // Mensagens (senha errada, caps lock...) vêm do StateMessage escondido
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: 520 * root.sc
@@ -1064,7 +1030,6 @@ WlSessionLockSurface {
             }
         }
 
-        // Energia (canto inferior direito): clique duas vezes pra confirmar
         Row {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
@@ -1094,8 +1059,6 @@ WlSessionLockSurface {
         }
     }
 
-    // ── Dados do fetch (CPU/GPU/RAM/pacotes) ────────────────────────
-
     QtObject {
         id: hw
 
@@ -1119,7 +1082,6 @@ WlSessionLockSurface {
         }
     }
 
-    // no boot a rede pode demorar: tenta o clima de novo até chegar
     Timer {
         running: !Weather.cc
         repeat: true
@@ -1146,8 +1108,6 @@ WlSessionLockSurface {
             colour: root.cAccent
         }
     }
-
-    // ── Componentes ─────────────────────────────────────────────────
 
     component Card: Rectangle {
         readonly property real pad: 22 * root.sc
@@ -1204,8 +1164,6 @@ WlSessionLockSurface {
         }
     }
 
-    // Item por fora (sem clip) segura a dica; o fundo com clip anima a largura.
-    // Antes a dica era filha do Row e virava mais um item dele, empurrando os botões.
     component PowerButton: Item {
         id: pbtn
 
@@ -1289,7 +1247,6 @@ WlSessionLockSurface {
             onTriggered: pbtn.armed = false
         }
 
-        // dica com o nome ao passar o mouse
         StyledText {
             x: bg.x + bg.width / 2 - width / 2
             y: bg.y - height - 8 * root.sc
@@ -1306,7 +1263,6 @@ WlSessionLockSurface {
         }
     }
 
-    // mancha redonda com degradê radial (borda some sozinha, sem blur)
     component Blob: Shape {
         id: blob
 
@@ -1365,9 +1321,6 @@ WlSessionLockSurface {
         }
     }
 
-    // Planeta 2D chapado: faixas de cor, sombra em crescente, anel inclinado
-    // (metade de trás atrás do corpo, metade da frente na frente) e lua em órbita.
-    // O item tem tamanho 2r x 2r; anel e órbita vazam para fora.
     component Planet: Item {
         id: pl
 
@@ -1393,7 +1346,6 @@ WlSessionLockSurface {
             duration: 60000
         }
 
-        // órbita da lua (linha bem fraca)
         PlanetEllipse {
             visible: pl.showMoon
             z: -2
@@ -1406,7 +1358,6 @@ WlSessionLockSurface {
             lineW: 1
         }
 
-        // anel: metade de trás
         PlanetEllipse {
             visible: pl.showRing
             z: -1
@@ -1425,7 +1376,6 @@ WlSessionLockSurface {
             z: -1
         }
 
-        // corpo: faixas chapadas (paradas de cor duplicadas = borda dura)
         Shape {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
@@ -1482,7 +1432,6 @@ WlSessionLockSurface {
                 }
             }
 
-            // sombra em crescente: escurece a borda de baixo/direita
             ShapePath {
                 strokeWidth: -1
                 fillGradient: RadialGradient {
@@ -1521,7 +1470,6 @@ WlSessionLockSurface {
             }
         }
 
-        // anel: metade da frente
         PlanetEllipse {
             visible: pl.showRing
             z: 1
@@ -1541,7 +1489,6 @@ WlSessionLockSurface {
         }
     }
 
-    // lua do Planet (componente inline não pode ficar aninhado)
     component PlanetMoon: Rectangle {
         required property Planet host
 
@@ -1549,14 +1496,12 @@ WlSessionLockSurface {
         readonly property real ox: Math.cos(a) * host.r * 2.7
         readonly property real oy: Math.sin(a) * host.r * 0.75
 
-        // mesma inclinação da órbita (-12°)
         x: host.r + ox * Math.cos(-12 * Math.PI / 180) - oy * Math.sin(-12 * Math.PI / 180) - width / 2
         y: host.r + ox * Math.sin(-12 * Math.PI / 180) + oy * Math.cos(-12 * Math.PI / 180) - height / 2
         width: host.r * 0.26
         height: width
         radius: width / 2
         opacity: host.moonA
-        // luz de cima, sombra embaixo
         gradient: Gradient {
             GradientStop {
                 position: 0.2
@@ -1569,7 +1514,6 @@ WlSessionLockSurface {
         }
     }
 
-    // elipse (ou arco dela) centrada no planeta
     component PlanetEllipse: Shape {
         id: el
 

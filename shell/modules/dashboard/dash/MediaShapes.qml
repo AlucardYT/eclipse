@@ -30,7 +30,7 @@ Item {
     ]
 
     ServiceRef {
-        service: root.visible ? Audio.cava : null // só com o painel aberto
+        service: root.visible ? Audio.cava : null
     }
 
     MaterialShape {

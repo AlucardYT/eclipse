@@ -47,4 +47,4 @@ void RootNode::save() {
     saveToFile();
 }
 
-} // namespace eclipse::settings
+}

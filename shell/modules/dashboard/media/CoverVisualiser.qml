@@ -21,14 +21,13 @@ Item {
     readonly property int barCount: Math.max(4, ShellExtras.mediaVisualiserBars)
 
     ServiceRef {
-        service: root.visible && ShellExtras.mediaVisualiser ? Audio.cava : null // só com o painel aberto
+        service: root.visible && ShellExtras.mediaVisualiser ? Audio.cava : null
     }
 
     Loader {
         anchors.fill: parent
         active: ShellExtras.mediaVisualiser
 
-        // Variants fora do Shape: como filho, ele cairia no `data` que é sobrescrito abaixo
         sourceComponent: Item {
             Shape {
                 anchors.fill: parent
@@ -53,7 +52,7 @@ Item {
                     readonly property real angle: modelData * 2 * Math.PI / root.barCount
                     readonly property real dist: shapeEdgeDist + value * root.maxMagnitude
                     readonly property real shapeEdgeDist: {
-                        cover.shape.rotation; // Update when shape rotation changes
+                        cover.shape.rotation;
                         const sDist = cover.shape.distanceAtAngle(modelData * 360 / root.barCount + 90);
                         return sDist + root.spacing + strokeWidth / 2;
                     }

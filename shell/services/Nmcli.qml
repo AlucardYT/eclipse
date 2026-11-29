@@ -23,7 +23,6 @@ Singleton {
     readonly property AccessPoint active: networks.find(n => n.active) ?? null
     property list<string> savedConnections: []
     property list<string> savedConnectionSsids: []
-    // Map of saved Wi-Fi SSID (lowercased) -> security type
     property var savedConnectionSecurity: ({})
 
     property var wifiConnectionQueue: []
@@ -32,20 +31,15 @@ Singleton {
     property var wirelessDeviceDetails: null
     property var ethernetDeviceDetails: null
     property string ethernetDataUsage: ""
-    // Link speed of the active ethernet interface (from sysfs), e.g. "1 Gbps".
     property string ethernetSpeed: ""
     readonly property list<EthernetDevice> ethernetDevices: []
     readonly property EthernetDevice activeEthernet: ethernetDevices.find(d => d.connected) ?? null
-    // True when at least one wired device has a carrier (cable plugged in).
-    // nmcli reports "unavailable" for ethernet NICs with no link, so we treat
-    // anything other than that as a usable connection.
     readonly property bool hasAvailableEthernet: ethernetDevices.some(d => d.state !== "unavailable")
     property list<var> activeProcesses: []
 
     readonly property alias connectionCheckTimer: connectionCheckTimer
     readonly property alias immediateCheckTimer: immediateCheckTimer
 
-    // Constants
     readonly property string deviceTypeWifi: "wifi"
     readonly property string deviceTypeEthernet: "ethernet"
     readonly property string connectionTypeWireless: "802-11-wireless"
@@ -252,11 +246,6 @@ Singleton {
                 return;
             }
 
-            // NetworkManager reports container/VM veth pairs (Docker, Podman,
-            // etc.) as type "ethernet" too, so they'd show up here like real
-            // connections. A physical NIC always has
-            // /sys/class/net/<iface>/device; veth/bridge/tun interfaces
-            // never do, so that's how we tell them apart.
             const proc = physicalCheckProc.createObject(root);
             proc.callback = result => {
                 if (!result.success) {
@@ -275,7 +264,6 @@ Singleton {
         });
     }
 
-    // Sync a list of ethernet devices to the existing device list. Same logic as getNetworks
     function syncEthernetDevices(devices: list<var>): void {
         const rDevices = root.ethernetDevices;
 
@@ -646,7 +634,6 @@ Singleton {
         }
     }
 
-    // Cached security label for a saved SSID, or "" if unknown (e.g. not loaded).
     function savedSecurityFor(ssid: string): string {
         if (!ssid || ssid.length === 0)
             return "";
@@ -677,9 +664,6 @@ Singleton {
         return hasConnectionName;
     }
 
-    // Adds and connects to an SSID by name. When hidden is true the profile is
-    // created with 802-11-wireless.hidden=yes so NetworkManager actively probes
-    // for it.
     function addHiddenNetwork(ssid: string, password: string, security: string, hidden: bool, callback: var): void {
         if (!ssid || ssid.length === 0) {
             if (callback)
@@ -694,7 +678,6 @@ Singleton {
 
         const isSecure = security && security !== "none";
 
-        // Remove any stale profile with the same name first so we don't collide.
         checkAndDeleteConnection(ssid, () => {
             let cmd = [root.nmcliCommandConnection, "add", root.connectionParamType, root.deviceTypeWifi, root.connectionParamConName, ssid, root.connectionParamIfname, "*", root.connectionParamSsid, ssid, root.connectionParamHidden, hidden ? "yes" : "no"];
 
@@ -720,7 +703,6 @@ Singleton {
         });
     }
 
-    // Reads whether a saved connection auto-connects.
     function getAutoconnect(connectionName: string, callback: var): void {
         if (!connectionName || connectionName.length === 0) {
             if (callback)
@@ -740,10 +722,6 @@ Singleton {
         });
     }
 
-    // Toggles auto-connect for a saved connection. When turned OFF, also makes
-    // NetworkManager ask for the password on the next manual connect instead of
-    // silently reusing the stored one (psk-flags 2 = "not saved, always ask");
-    // turning it back ON restores psk-flags 0 so the next password is saved.
     function setAutoconnect(connectionName: string, enabled: bool, callback: var): void {
         if (!connectionName || connectionName.length === 0) {
             if (callback)
@@ -766,8 +744,6 @@ Singleton {
         }
 
         executeCommand(cmd, result => {
-            // For open networks the security fields don't exist; nmcli then
-            // errors. Retry with just the autoconnect change so it still works.
             if (!result.success && result.error && (result.error.includes("802-11-wireless-security") || result.error.includes("is not a valid property") || result.error.includes("Error: invalid"))) {
                 executeCommand([root.nmcliCommandConnection, "modify", connectionName, "connection.autoconnect", enabled ? "yes" : "no"], retryResult => {
                     if (callback)
@@ -1166,8 +1142,6 @@ Singleton {
         });
     }
 
-    // Reads the IPv4 configuration (method, address, gateway, DNS, autoconnect)
-    // of a connection profile for the ethernet detail page.
     function getIpv4Config(connectionName: string, callback: var): void {
         if (!connectionName || connectionName.length === 0) {
             if (callback)
@@ -1217,7 +1191,6 @@ Singleton {
                     cfg.dns = value.replace(/;\s*$/, "").split(/[;,]/).map(d => d.trim()).filter(d => d.length > 0).join(", ");
             }
 
-            // Distinguish "automatic + custom DNS only" from plain DHCP.
             if (cfg.method === "auto" && cfg.ignoreAutoDns)
                 cfg.method = "auto-dns";
 
@@ -1226,8 +1199,6 @@ Singleton {
         });
     }
 
-    // Writes an IPv4 configuration to a connection profile and reactivates it so
-    // the change takes effect immediately.
     function setIpv4Config(connectionName: string, config: var, callback: var): void {
         if (!connectionName || connectionName.length === 0) {
             if (callback)
@@ -1250,14 +1221,12 @@ Singleton {
             cmd.push("ipv4.dns", dnsList);
             cmd.push("ipv4.ignore-auto-dns", "yes");
         } else if (config.method === "auto-dns") {
-            // DHCP addressing, custom DNS only.
             cmd.push("ipv4.method", "auto");
             cmd.push("ipv4.addresses", "");
             cmd.push("ipv4.gateway", "");
             cmd.push("ipv4.dns", dnsList);
             cmd.push("ipv4.ignore-auto-dns", "yes");
         } else {
-            // Full DHCP: clear manual fields and re-enable auto DNS.
             cmd.push("ipv4.method", "auto");
             cmd.push("ipv4.addresses", "");
             cmd.push("ipv4.gateway", "");
@@ -1271,7 +1240,6 @@ Singleton {
                     callback(result);
                 return;
             }
-            // Reactivate so changes take effect immediately.
             executeCommand([root.nmcliCommandConnection, "up", connectionName], upResult => {
                 Qt.callLater(() => {
                     refreshOnConnectionChange();
@@ -1282,11 +1250,6 @@ Singleton {
         });
     }
 
-    // Reads cumulative since-boot byte counters from sysfs for an interface and
-    // returns a human-readable total via the callback.
-    // Reads the negotiated link speed (Mbit/s) from sysfs and stores a
-    // human-readable form in ethernetSpeed. nmcli `device show` doesn't expose
-    // link speed, so sysfs is the root-free source.
     function getEthernetSpeed(interfaceName: string): void {
         if (!interfaceName || interfaceName.length === 0) {
             root.ethernetSpeed = "";
@@ -1324,9 +1287,6 @@ Singleton {
 
         executeCommand(["device", "show", interfaceName], result => {
             if (!result.success || !result.output) {
-                // Transient failure (e.g. nmcli busy during a toggle). Keep the
-                // previous details so dependent UI (gateway, IP/DNS) doesn't
-                // blink out and back.
                 if (callback)
                     callback(root.ethernetDeviceDetails);
                 return;
@@ -1432,7 +1392,7 @@ Singleton {
         getNetworks(() => {});
         loadSavedConnections(() => {});
         getEthernetInterfaces(() => {});
-        getWirelessInterfaces(() => {}); // o atalho de Wi-Fi só aparece se houver placa
+        getWirelessInterfaces(() => {});
 
         Qt.callLater(() => {
             if (root.wirelessInterfaces.length > 0) {
@@ -1678,15 +1638,12 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 const mbit = parseInt(text.trim(), 10);
-                // Disconnected/virtual interfaces report -1 or nothing.
                 if (isNaN(mbit) || mbit <= 0) {
                     root.ethernetSpeed = "";
                 } else if (mbit >= 1000) {
                     const gbps = mbit / 1000;
-                    // TRANSLATORS: %1 = a number
                     root.ethernetSpeed = Tr.tr("%1 Gbps").arg(Number.isInteger(gbps) ? gbps : gbps.toFixed(1));
                 } else {
-                    // TRANSLATORS: %1 = a number
                     root.ethernetSpeed = Tr.tr("%1 Mbps").arg(mbit);
                 }
             }

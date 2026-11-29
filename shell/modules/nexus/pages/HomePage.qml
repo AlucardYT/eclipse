@@ -12,15 +12,12 @@ import qs.modules.nexus
 import qs.modules.nexus.common
 import qs.i18n
 
-// Início do Nexus: o visual (wallpaper, cores, presets) com atalhos para o editor, os
-// botões rápidos do sistema e atalhos para as outras páginas.
 PageBase {
     id: root
 
     readonly property int hora: new Date().getHours()
     readonly property string saudacao: hora < 5 ? Tr.tr("Good evening") : hora < 12 ? Tr.tr("Good morning") : hora < 18 ? Tr.tr("Good afternoon") : Tr.tr("Good evening")
 
-    // atalhos: página do Nexus (índice do PageRegistry) ou seção do editor
     readonly property var atalhos: [
         {
             pagina: 11,
@@ -84,8 +81,6 @@ PageBase {
         anchors.top: parent.top
         width: root.cappedWidth
         spacing: Tokens.spacing.large
-
-        // ---- o visual ----
 
         SurfaceClip {
             id: heroi
@@ -162,7 +157,6 @@ PageBase {
             }
         }
 
-        // cores e modo
         RowLayout {
             Layout.fillWidth: true
             spacing: Tokens.spacing.small
@@ -193,7 +187,6 @@ PageBase {
             }
         }
 
-        // presets salvos
         ColumnLayout {
             Layout.fillWidth: true
             visible: Presets.visiveis.length > 0
@@ -260,7 +253,6 @@ PageBase {
             }
         }
 
-        // botões rápidos do sistema
         SectionHeader {
             first: !Presets.visiveis.length
             text: Tr.tr("Quick")
@@ -300,8 +292,6 @@ PageBase {
                 onClicado: HyprSunset.toggle(HyprSunset.temperature)
             }
         }
-
-        // ---- área de trabalho (as páginas que saíram da lista: relógio, letras…) ----
 
         SectionHeader {
             text: Tr.tr("Desktop")
@@ -355,8 +345,6 @@ PageBase {
                 onClicked: root.editor("widgets")
             }
         }
-
-        // ---- atalhos ----
 
         SectionHeader {
             text: Tr.tr("Settings")
@@ -423,8 +411,6 @@ PageBase {
             }
         }
     }
-
-    // ---- componentes ----
 
     component Bloco: Surface {
         id: bloco

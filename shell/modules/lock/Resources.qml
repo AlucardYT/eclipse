@@ -20,7 +20,7 @@ Surface {
 
     readonly property bool sessionControlsShown: GlobalConfig.lock.enableSessionControls && hover.hovered
     readonly property real fontScale: {
-        const diff = width / 391 - 1; // 391 is the width at 1080 height screen
+        const diff = width / 391 - 1;
         return 1 + Math.pow(Math.abs(diff), 0.8) * Math.sign(diff);
     }
 
@@ -101,7 +101,7 @@ Surface {
                     color: Cpu.temperature > 90 ? Colours.palette.m3errorContainer : Colours.palette.m3secondaryContainer
                     implicitSize: {
                         const size = Math.round(tempLabel.implicitHeight * 2);
-                        return size % 2 === 0 ? size : size + 1; // Ensure even size so center works properly
+                        return size % 2 === 0 ? size : size + 1;
                     }
 
                     Behavior on color {

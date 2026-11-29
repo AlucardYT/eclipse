@@ -6,7 +6,6 @@ import qs.components
 import qs.components.controls
 import qs.services
 
-// Os anéis de CPU, memória e disco do dashboard, deitados (versão horizontal do Recursos).
 Cartao {
     id: root
 

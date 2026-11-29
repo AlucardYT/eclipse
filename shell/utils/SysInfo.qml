@@ -19,9 +19,8 @@ Singleton {
     property bool isDefaultLogo: true
 
     property string uptime
-    // Uptime trimmed to its two largest components
     property string uptimeShort
-    property string uptimeCompact // "1h 13min", "2d 3h"
+    property string uptimeCompact
     readonly property string user: Quickshell.env("USER")
     readonly property string wm: Quickshell.env("XDG_CURRENT_DESKTOP") || Quickshell.env("XDG_SESSION_DESKTOP")
     readonly property string shell: Quickshell.env("SHELL").split("/").pop()
@@ -41,7 +40,6 @@ Singleton {
         }
     }
 
-    // DMI vendor/model, combined into a single human-readable device name
     property string boardVendor
     property string boardName
     readonly property string device: {
@@ -52,7 +50,6 @@ Singleton {
         return `${boardVendor} ${boardName}`;
     }
 
-    // Strips the placeholder strings OEMs commonly leave in DMI fields
     function sanitiseDmi(s: string): string {
         const t = s.trim();
         const junk = ["to be filled by o.e.m.", "system product name", "system manufacturer", "system version", "default string", "o.e.m.", "not specified", "not applicable", "unknown", "none", ""];
@@ -130,7 +127,6 @@ Singleton {
         onTriggered: fileUptime.reload()
     }
 
-    // retraduz o tempo ligado na hora ao trocar de idioma
     Connections {
         function onRevChanged(): void {
             fileUptime.reload();
@@ -150,7 +146,6 @@ Singleton {
             const hours = Math.floor((up % 86400) / 3600);
             const minutes = Math.floor((up % 3600) / 60);
 
-            // TRANSLATORS: joins uptime components, e.g. "2 days, 3 hours"
             const sep = Tr.trCtx(", ", "uptime component separator");
 
             const parts = [];

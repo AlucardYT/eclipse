@@ -3,8 +3,6 @@ import Quickshell
 import Quickshell.Wayland
 import qs.components.containers
 
-// Janela fixada com o painel fechado: camada pequena (só do tamanho da janela), sem foco
-// e com máscara vazia, então o clique passa direto para o jogo.
 StyledWindow {
     id: layer
 
@@ -14,7 +12,6 @@ StyledWindow {
     screen: Quickshell.screens.find(s => s.name === Painel.screenName) ?? Quickshell.screens[0]
     anchors.top: true
     anchors.left: true
-    // folga em volta para a sombra
     margins.left: Math.max(0, frame.homeX - 16)
     margins.top: Math.max(0, frame.homeY - 16)
     implicitWidth: frame.width + 32

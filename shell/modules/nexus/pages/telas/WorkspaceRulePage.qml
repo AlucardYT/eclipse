@@ -10,7 +10,6 @@ import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
-// Edita uma regra de workspace (Telas.editingRule); cada mudança salva e recarrega o Hyprland
 PageBase {
     id: root
 

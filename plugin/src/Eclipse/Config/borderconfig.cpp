@@ -12,4 +12,4 @@ int BorderConfig::clampedThickness() const {
     return std::max(minThickness(), m_thickness);
 }
 
-} // namespace eclipse::config
+}

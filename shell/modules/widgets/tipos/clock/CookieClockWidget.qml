@@ -37,7 +37,6 @@ AbstractBackgroundWidget {
             sourceComponent: CookieQuote {}
         }
 
-        // Status row
         Item {
             id: statusText
             implicitHeight: statusTextBg.implicitHeight

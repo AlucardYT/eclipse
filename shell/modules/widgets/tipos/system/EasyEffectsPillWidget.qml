@@ -8,8 +8,7 @@ AbstractBackgroundWidget {
     id: root
 
     property bool wallpaperSafetyTriggered: false
-    // State from EasyEffects service
-    readonly property bool isActive: EasyEffects.running && !EasyEffects.bypass // API do services/EasyEffects do Eclipse
+    readonly property bool isActive: EasyEffects.running && !EasyEffects.bypass
     readonly property color pillBgColor: isActive ? WidgetColorScheme.accentColor : WidgetColorScheme.cardBgColor
     readonly property color contentColor: isActive ? WidgetColorScheme.onAccentColor : WidgetColorScheme.textColorOnBg
 
@@ -20,7 +19,6 @@ AbstractBackgroundWidget {
         EasyEffects.refresh();
     }
 
-    // Shadow Effect
     StyledDropShadow {
         id: shadowEffect
 
@@ -35,7 +33,6 @@ AbstractBackgroundWidget {
         radius: height / 2
         color: WidgetColorScheme.tintBackground(root.pillBgColor)
 
-        // Icon Button (Large circular click area on the left)
         RippleButton {
             id: iconButton
 
@@ -75,7 +72,6 @@ AbstractBackgroundWidget {
 
         }
 
-        // Label Text (Positioned close to the Icon Button)
         StyledText {
             anchors.left: iconButton.right
             anchors.leftMargin: 0

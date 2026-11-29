@@ -3,9 +3,6 @@ import QtQuick
 import QtQuick.Controls
 import qs.modules.widgets.ii
 
-/**
- * Does not include visual layout, but includes the easily neglected colors.
- */
 TextArea {
     id: root
 

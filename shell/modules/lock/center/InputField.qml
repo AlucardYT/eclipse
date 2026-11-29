@@ -89,7 +89,7 @@ Item {
             let w = (count - 1) * spacing;
             for (let i = 0; i < count; i++)
                 w += ((itemAtIndex(i) as CharItem)?.nonAnimWidthScale ?? 1) * implicitHeight;
-            return w + implicitHeight; // Extra padding at ends
+            return w + implicitHeight;
         }
 
         function bindImWidth(): void {

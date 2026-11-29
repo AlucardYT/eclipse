@@ -32,7 +32,6 @@ Searcher {
     property string rollbackMode: ""
     property bool isTrackingRollback: false
     
-    // Track and restore the last used wallpaper per mode using low-overhead execution
     property string lastStatic: ""
     property string lastAnimated: ""
 
@@ -43,7 +42,6 @@ Searcher {
         interval: 180 
         repeat: false
         onTriggered: {
-            // Safety check: only clear the preview if no new lock has been engaged
             if (!previewColourLock && pendingPreviewClear) {
                 Colours.showPreview = false;
                 pendingPreviewClear = false;
@@ -80,7 +78,6 @@ Searcher {
         return validVideoExtensions.includes(ext);
     }
 
-    // Launcher: só duas abas. As pastas de cor do Main viram filtros (bolinhas) via colorFolders
     readonly property var categories: ["Main", "Wallpaper Engine"]
 
     readonly property var colorFolders: {
@@ -93,7 +90,6 @@ Searcher {
         return cats.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
     }
 
-    // vídeos/imagens adicionados pelo app Wallpaper Engine (~/Projetos/wallpaper-engine-gui)
     readonly property string localDir: Quickshell.env("HOME") + "/.local/share/wallpaper-engine-gui/local"
 
     readonly property var grouped: {
@@ -103,14 +99,13 @@ Searcher {
             if (w.parentDir.includes("steamapps/workshop/content/431960"))
                 grp["Wallpaper Engine"].push(w);
             else if (w.parentDir === root.localDir && root.isVideo(w.path))
-                grp["Wallpaper Engine"].push(w);  // vídeo local vai pros Animados
+                grp["Wallpaper Engine"].push(w);
             else
                 grp["Main"].push(w);
         }
         return grp;
     }
 
-    // Pasta de primeiro nível dentro de wallsdir ("" se estiver na raiz ou for da Workshop)
     function colorFolderFor(w: FileSystemEntry): string {
         const baseDir = Paths.wallsdir;
         const p = w.parentDir;
@@ -166,8 +161,6 @@ Searcher {
         }
     }
 
-    // Gravação direta (antes era `sh -c "echo '<caminho>'"`: um nome de arquivo com aspas,
-    // como o "preview" de um project.json do Workshop, executava comandos)
     function writeState(name: string, value: string): void {
         CUtils.mkdirp(`${Paths.state}/wallpaper`);
         CUtils.writeFile(`${Paths.state}/wallpaper/${name}`, value + "\n");
@@ -292,7 +285,6 @@ Searcher {
             forward: false
         })
 
-    // cena nativa reconvertida (ajustes no editor): o fundo recarrega se for a atual
     signal nativoMudou(string dir)
 
     IpcHandler {
@@ -388,25 +380,17 @@ Searcher {
 
     property alias weVolume: weAdapter.volume
     property alias weSilent: weAdapter.silent
-    // Slider é percentual; ganho real em curva cúbica (como o PulseAudio): 50% ≈ -18 dB, 1% ≈ mudo
     readonly property real weGain: Math.pow(weVolume, 3)
     property alias weAutomute: weAdapter.automute
     property alias weFps: weAdapter.fps
-    // cenas do WE convertidas para QML (eclipse-we-nativo) em vez do linux-wallpaperengine
     property alias weNativo: weAdapter.nativo
 
-    // Ajustes por wallpaper do app Wallpaper Engine (per-wallpaper.json):
-    // { "<pasta do projeto WE ou arquivo local>": { fps, speed, video } }
-    //   fps   = --fps do linux-wallpaperengine (cenas)
-    //   speed = velocidade do vídeo (playbackRate)
-    //   video = versão reduzida (resolução/fps) que toca no lugar do original
     property var perWall: ({})
 
     function wallOpts(key: string): var {
         return (key && root.perWall[key]) || ({});
     }
 
-    // Vídeo que toca de fato: a versão reduzida, se existir
     function optimizedVideo(key: string): string {
         const v = root.wallOpts(key).video;
         return v && CUtils.fileExists(v) ? v : "";
@@ -445,10 +429,7 @@ Searcher {
 
             property real volume: 0.15
             property bool silent: false
-            // o linux-wallpaperengine se cala sozinho quando outro app toca som
-            // (Discord/navegador abertos = wallpaper sempre mudo); false passa --noautomute
             property bool automute: false
-            // limite de FPS do linux-wallpaperengine (o padrão dele é 30)
             property int fps: 90
             property bool nativo: true
         }
@@ -485,7 +466,6 @@ Searcher {
 
         property string currentProcessingPath: ""
 
-        // project.json do Wallpaper Engine: as cores saem da imagem de prévia dele
         command: ["eclipse", "wallpaper", "-p", currentProcessingPath.endsWith("project.json") ? root.getThumbnailPath(currentProcessingPath) : currentProcessingPath, ...root.smartArg]
 
         function startFor(path) {
@@ -505,7 +485,6 @@ Searcher {
                         Colours.load(raw, true);
                         Colours.showPreview = true;
                     } catch (e) {
-                        // Ignore incomplete or invalid output
                     }
                 }
 

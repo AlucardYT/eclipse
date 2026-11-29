@@ -29,7 +29,6 @@ QtObject {
                 } catch (e) {
                     console.error("Failed to parse lua keybinds: " + e);
                 }
-                // If Lua parsing failed or returned invalid data, try fallback
                 if (!initialized && !fallbackReader.running) {
                     fallbackReader.running = true;
                 }
@@ -126,19 +125,16 @@ QtObject {
         if (!item)
             return;
 
-        // 1. Direct shell command execution (apps, scripts, cli commands)
         if (item.cmd) {
             Quickshell.execDetached(["sh", "-c", item.cmd]);
             return;
         }
 
-        // 2. Direct Lua evaluation in Hyprland
         if (Hypr.usingLua && item.lua) {
             Quickshell.execDetached(["hyprctl", "eval", item.lua]);
             return;
         }
 
-        // 3. Fallback handlers for raw action string
         const action = (item.action || "").trim();
         if (!action)
             return;

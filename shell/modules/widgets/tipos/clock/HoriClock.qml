@@ -15,7 +15,6 @@ AbstractBackgroundWidget {
     implicitWidth: 320 * contentScale
     implicitHeight: 200 * contentScale
 
-    // ── Time extraction (same approach as FlexClock) ──
     readonly property string hour:   DateTime.time.split(":")[0].padStart(2, "0")
     readonly property string minute: DateTime.time.split(":")[1].split(" ")[0].padStart(2, "0")
 
@@ -24,12 +23,10 @@ AbstractBackgroundWidget {
     readonly property string d2: minute.charAt(0)
     readonly property string d3: minute.charAt(1)
 
-    // ── Colors (WidgetColorScheme tokens, same pattern as FlexClock) ──
     readonly property bool useAltColors: Config.options.background.widgets.clock_hori.useAltColors ?? false
     readonly property color tintSoft: useAltColors ? WidgetColorScheme.cardBgColor : WidgetColorScheme.textColorOnBg
     readonly property color tintBold: WidgetColorScheme.accentColor
 
-    // ── Layout geometry (horizontal, 320×200) ──
     readonly property real tileW:      root.width  * 0.22
     readonly property real tileH:      root.height * 0.72
     readonly property real glyphSize:  root.height * 0.60
@@ -46,7 +43,6 @@ AbstractBackgroundWidget {
 
     readonly property real fringeSize: root.height * 0.02
 
-    // ── Fringe / stroke samples (PixelClock style) ──
     function ringSamples(count, radius) {
         let pts = [{ dx: 0, dy: 0 }]
         for (let i = 0; i < count; i++) {
@@ -57,14 +53,12 @@ AbstractBackgroundWidget {
     }
     readonly property var fringeSamples: ringSamples(16, root.fringeSize)
 
-    // ── Drop shadow ──
     StyledDropShadow {
         id: glyphShadow
         target: glyphStage
         visible: Config.options.background.widgets.enableShadows ?? false
     }
 
-    // ── Main stage ──
     Item {
         id: glyphStage
         anchors.fill: parent
@@ -83,7 +77,6 @@ AbstractBackgroundWidget {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // ── Layer 0: d0 (H0) cut by d1, d2, d3 ──
         Item {
             id: layer0Face
             anchors.fill: parent
@@ -116,7 +109,6 @@ AbstractBackgroundWidget {
             z: 0
         }
 
-        // ── Layer 1: d1 (H1) cut by d2, d3 ──
         Item {
             id: layer1Face
             anchors.fill: parent
@@ -148,7 +140,6 @@ AbstractBackgroundWidget {
             z: 1
         }
 
-        // ── Layer 2: d2 (M0) cut by d3 ──
         Item {
             id: layer2Face
             anchors.fill: parent
@@ -179,14 +170,12 @@ AbstractBackgroundWidget {
             z: 2
         }
 
-        // ── Layer 3: d3 (M1) intact ──
         GlyphTile {
             x: root.pos3X; y: root.posY
             text: root.d3; color: root.tintSoft
             z: 3
         }
 
-        // ── Colon separator between H1 and M0 ──
         Column {
             x: root.colonX
             y: root.posY + root.tileH / 2 - height / 2

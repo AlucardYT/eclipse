@@ -18,7 +18,7 @@ namespace {
 
 Q_LOGGING_CATEGORY(lcCUtils, "eclipse.cutils", QtInfoMsg)
 
-} // namespace
+}
 
 namespace eclipse {
 
@@ -187,8 +187,6 @@ QString CUtils::enumToString(QObject* target, const QString& property, const QVa
 
 namespace {
 
-// DFS over the visual item tree (childItems), returning the first descendant matching the predicate. Unlike
-// QObject::findChild, this walks parentItem/childItems relationships so it traverses the QML visual hierarchy.
 template <typename Predicate> QQuickItem* findChildDfs(QQuickItem* root, Predicate&& match) {
     const auto children = root->childItems();
     for (QQuickItem* const child : children) {
@@ -202,7 +200,6 @@ template <typename Predicate> QQuickItem* findChildDfs(QQuickItem* root, Predica
     return nullptr;
 }
 
-// DFS over the visual item tree, appending every descendant matching the predicate to out.
 template <typename Predicate> void findChildrenDfs(QQuickItem* root, Predicate&& match, QList<QQuickItem*>& out) {
     const auto children = root->childItems();
     for (QQuickItem* const child : children) {
@@ -213,7 +210,7 @@ template <typename Predicate> void findChildrenDfs(QQuickItem* root, Predicate&&
     }
 }
 
-} // namespace
+}
 
 QQuickItem* CUtils::findChild(QQuickItem* root, const QString& name) {
     if (!root) {
@@ -264,10 +261,8 @@ QString CUtils::qtVersion() {
     return QStringLiteral(QT_VERSION_STR);
 }
 
-// Creates a directory tree (like QDir::mkpath). Needed because QSettings and
-// friends do not create missing parent directories on their own.
 bool CUtils::mkdirp(const QString& path) {
     return QDir().mkpath(path);
 }
 
-} // namespace eclipse
+}

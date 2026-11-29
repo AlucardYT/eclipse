@@ -11,8 +11,6 @@ import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
-// Detail / settings sub-page for an ethernet device. Reached by tapping an
-// ethernet row on NetworkPage.
 PageBase {
     id: root
 
@@ -21,12 +19,10 @@ PageBase {
     readonly property var details: Nmcli.ethernetDeviceDetails
     readonly property string connectionName: root.device?.connection ?? ""
 
-    // Locally-edited IPv4 form state.
-    property string ipMethod: "auto" // "auto" | "auto-dns" | "manual"
+    property string ipMethod: "auto"
     property bool ipLoaded: false
     property bool savingIp: false
 
-    // Original loaded values, so the Apply button only shows on a real change.
     property string origMethod: "auto"
     property string origAddress: ""
     property string origGateway: ""
@@ -57,7 +53,6 @@ PageBase {
         if (!root.connectionName)
             return;
 
-        // Bail out and flag the offending field before touching nmcli.
         if (root.ipMethod === "manual") {
             if (!addressField.valid) {
                 addressField.isError = true;
@@ -87,8 +82,6 @@ PageBase {
                 else
                     dnsField.isError = true;
             } else {
-                // Persisted — make the current values the new baseline so the
-                // Apply button hides again until something else changes.
                 root.origMethod = root.ipMethod;
                 root.origAddress = addressField.text.trim();
                 root.origGateway = gatewayField.text.trim();
@@ -112,7 +105,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // ---- Action button --------------------------------------------------
         ButtonRow {
             Layout.bottomMargin: Tokens.spacing.large - parent.spacing
             Layout.alignment: Qt.AlignHCenter
@@ -160,7 +152,6 @@ PageBase {
             }
         }
 
-        // ---- Connection info ------------------------------------------------
         SectionHeader {
             first: true
             text: Tr.tr("Connection")
@@ -205,7 +196,6 @@ PageBase {
             value: root.details?.macAddress || "—"
         }
 
-        // ---- IPv4 ------------------------------------------------------------
         SectionHeader {
             text: Tr.tr("IPv4")
         }
@@ -290,8 +280,6 @@ PageBase {
             }
         }
 
-        // Apply button — swaps to a loading spinner while applying. Shown only
-        // when the IP assignment has unsaved changes.
         RowLayout {
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.large

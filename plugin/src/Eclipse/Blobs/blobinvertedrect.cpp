@@ -16,28 +16,24 @@ BlobInvertedRect::BlobInvertedRect(QQuickItem* parent)
 namespace {
 
 void setFrameIndices(quint16* idx) {
-    // Top strip: 0-1-4, 1-5-4
     idx[0] = 0;
     idx[1] = 1;
     idx[2] = 4;
     idx[3] = 1;
     idx[4] = 5;
     idx[5] = 4;
-    // Right strip: 1-2-5, 2-6-5
     idx[6] = 1;
     idx[7] = 2;
     idx[8] = 5;
     idx[9] = 2;
     idx[10] = 6;
     idx[11] = 5;
-    // Bottom strip: 2-3-6, 3-7-6
     idx[12] = 2;
     idx[13] = 3;
     idx[14] = 6;
     idx[15] = 3;
     idx[16] = 7;
     idx[17] = 6;
-    // Left strip: 3-0-7, 0-4-7
     idx[18] = 3;
     idx[19] = 0;
     idx[20] = 7;
@@ -46,7 +42,7 @@ void setFrameIndices(quint16* idx) {
     idx[23] = 7;
 }
 
-} // namespace
+}
 
 QSGNode* BlobInvertedRect::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData* data) {
     Q_UNUSED(data);
@@ -58,15 +54,12 @@ QSGNode* BlobInvertedRect::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData
 
     const auto pad = static_cast<float>(m_group->smoothing());
 
-    // Compute inner hole boundary in local coords
-    // Inset past the inner border edge by 2x smoothing to cover the blend zone
     const float inset = pad * 2.0f;
     const float holeLeft = static_cast<float>(m_borderLeft) + inset;
     const float holeTop = static_cast<float>(m_borderTop) + inset;
     const float holeRight = static_cast<float>(width() - m_borderRight) - inset;
     const float holeBot = static_cast<float>(height() - m_borderBottom) - inset;
 
-    // If the hole is too small or invalid, fall back to full quad
     if (holeLeft >= holeRight || holeTop >= holeBot)
         return BlobShape::updatePaintNode(oldNode, nullptr);
 
@@ -92,7 +85,6 @@ QSGNode* BlobInvertedRect::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData
         node->setFlag(QSGNode::OwnsMaterial);
     }
 
-    // Outer bounds (local coords)
     const auto x0 = static_cast<float>(m_localPaddedRect.x());
     const auto y0 = static_cast<float>(m_localPaddedRect.y());
     const float x1 = x0 + static_cast<float>(m_localPaddedRect.width());
@@ -100,15 +92,12 @@ QSGNode* BlobInvertedRect::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData
     const float w = x1 - x0;
     const float h = y1 - y0;
 
-    // Update vertex positions and texture coordinates
     auto* v = node->geometry()->vertexDataAsTexturedPoint2D();
 
-    // Outer corners
     v[0].set(x0, y0, 0.0f, 0.0f);
     v[1].set(x1, y0, 1.0f, 0.0f);
     v[2].set(x1, y1, 1.0f, 1.0f);
     v[3].set(x0, y1, 0.0f, 1.0f);
-    // Inner corners (hole)
     v[4].set(holeLeft, holeTop, (holeLeft - x0) / w, (holeTop - y0) / h);
     v[5].set(holeRight, holeTop, (holeRight - x0) / w, (holeTop - y0) / h);
     v[6].set(holeRight, holeBot, (holeRight - x0) / w, (holeBot - y0) / h);
@@ -116,7 +105,6 @@ QSGNode* BlobInvertedRect::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData
 
     node->markDirty(QSGNode::DirtyGeometry);
 
-    // Update material uniforms
     auto* material = static_cast<BlobMaterial*>(node->material());
     material->m_paddedX = m_cachedPaddedX;
     material->m_paddedY = m_cachedPaddedY;
@@ -211,4 +199,4 @@ void BlobInvertedRect::unregisterFromGroup() {
         m_group->clearInvertedRect(this);
 }
 
-} // namespace eclipse::blobs
+}

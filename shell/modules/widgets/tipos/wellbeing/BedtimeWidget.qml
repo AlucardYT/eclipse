@@ -5,15 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Bedtime (2x1): tonight and the week behind it, from the Clock's Bedtime.
- * On the left a crescent moon - a disc with a bite of the card taken out of
- * it, the bite growing into a full disc once bedtime arrives - over the
- * target time in a wide light cut and how long until it. On the right the
- * last seven nights hang from the target line: a bar up for each night that
- * ended early, down for each that ran late, faded when only estimated from
- * screen time.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -48,7 +39,6 @@ ExpressiveCardWidget {
 
     onCardTapped: GlobalStates.openClockApp("bedtime")
 
-    // ── Tonight ──
     Item {
         id: moon
         x: root.padding + 4
@@ -64,7 +54,6 @@ ExpressiveCardWidget {
                 animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
             }
         }
-        // The bite: card colour over the disc. It slides off as bedtime comes.
         Rectangle {
             width: parent.width * 0.86
             height: width
@@ -103,7 +92,6 @@ ExpressiveCardWidget {
         font.variableAxes: ({ "wght": 620, "wdth": 92, "ROND": 100 })
     }
 
-    // ── The week ──
     Rectangle {
         id: chart
         x: 236
@@ -117,7 +105,6 @@ ExpressiveCardWidget {
         readonly property real targetY: (chart.height - chart.labelHeight) / 2 + 4
         readonly property real reach: chart.targetY - 16
 
-        // The target line.
         Rectangle {
             x: 12
             y: chart.targetY - 1
@@ -149,7 +136,6 @@ ExpressiveCardWidget {
                         visible: night.known
                         width: parent.width
                         height: night.barLength
-                        // Late hangs below the line, early stands above it.
                         y: night.swing > 0 ? chart.targetY - 5 : chart.targetY + 5 - height
                         radius: root.pill(width)
                         opacity: night.modelData.estimated ? 0.5 : 1
@@ -169,7 +155,6 @@ ExpressiveCardWidget {
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: 6
-                        // The evening the night belongs to, not the morning a late target falls on.
                         text: Qt.locale().toString(new Date(night.modelData.night + "T12:00:00"), "ddd").charAt(0).toUpperCase()
                         color: WidgetColorScheme.subtextColorOnBg
                         font.family: Appearance.font.family.main

@@ -51,7 +51,7 @@ void QuickShareService::setEnabled(bool enabled) {
         emit isEnabledChanged();
 
         if (!m_server->isListening()) {
-            m_server->listen(QHostAddress::Any, 0); // Bind to any available port
+            m_server->listen(QHostAddress::Any, 0);
         }
         
         m_bleScanner->startScanning();
@@ -134,7 +134,6 @@ void QuickShareService::sendFile(const QString& deviceId, const QString& filePat
         }
     });
     
-    // We send file once handshake completes
     connect(conn, &QuickShareConnection::stateChanged, this, [conn, filePath](QuickShareConnection::State state) {
         if (state == QuickShareConnection::ConnectionAccepted) {
             conn->sendFile(filePath);
@@ -261,4 +260,4 @@ void QuickShareService::saveHistory() {
     }
 }
 
-} // namespace eclipse::services
+}

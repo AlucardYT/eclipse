@@ -1,26 +1,16 @@
 #!/usr/bin/env bash
-# Traz uma instalação do Caelestia (caelestia-shell + caelestia-alucard + midnight-*) para
-# o Eclipse. Quem chama é o instalador (python3 -m eclipse_central instalar), em dois passos:
-#
-#   migrar-de-caelestia.sh --preparar   antes de trocar os pacotes: compila o pacote de volta
-#                                       (mesmos arquivos do midnight) para o voltar-para-caelestia.sh
-#   migrar-de-caelestia.sh              depois do eclipse-git instalado: move pastas, ajusta
-#                                       Hyprland, serviços, esquema de cores e senhas
-#
-# Tudo que é tirado do lugar fica em ~/.local/share/eclipse-migracao/ (o voltar usa).
-# ECLIPSE_MIGRAR_TESTE=1 só mostra os comandos de sistema (systemctl, qs, hyprctl, pacman…).
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 GUARDA="$HOME/.local/share/eclipse-migracao"
-PACOTE_VOLTA_COMMIT=b2a4803  # fase 1: Eclipse ainda com os nomes do Caelestia/midnight
+PACOTE_VOLTA_COMMIT=b2a4803
 TESTE="${ECLIPSE_MIGRAR_TESTE:-0}"
 
-sis() { # comando de sistema (pula no modo teste)
+sis() {
     if [ "$TESTE" = 1 ]; then echo "   [teste] $*"; else "$@"; fi
 }
 
-guardar() { # move ~/<rel> para a guarda (mantendo o caminho)
+guardar() {
     local rel="$1"
     [ -e "$HOME/$rel" ] || [ -L "$HOME/$rel" ] || return 0
     mkdir -p "$GUARDA/home/$(dirname "$rel")"
@@ -28,7 +18,7 @@ guardar() { # move ~/<rel> para a guarda (mantendo o caminho)
     echo "$rel" >> "$GUARDA/guardados.txt"
 }
 
-copiar_guarda() { # cópia (o original continua no lugar, para ser editado)
+copiar_guarda() {
     local rel="$1"
     [ -e "$HOME/$rel" ] || return 0
     mkdir -p "$GUARDA/copia/$(dirname "$rel")"
@@ -47,14 +37,13 @@ preparar() {
     arvore="$(mktemp -d "$GUARDA/arvore.XXXXXX")"
     git -C "$REPO" archive "$PACOTE_VOLTA_COMMIT" | tar -x -C "$arvore"
     git -C "$REPO" rev-parse --short "$PACOTE_VOLTA_COMMIT" > "$arvore/.revisao"
-    # o PKGBUILD da fase 1 lê a revisão do git: sem .git, troca pela gravada
     sed -i "s|git -C \"\$_raiz\" rev-list --count HEAD|echo 102|; s|git -C \"\$_raiz\" rev-parse --short=7 HEAD|cat \"\$_raiz/.revisao\"|; s|git -C \"\$_raiz\" rev-parse --short HEAD|cat \"\$_raiz/.revisao\"|" "$arvore/pkg/PKGBUILD"
     (cd "$arvore/pkg" && PKGDEST="$destino" makepkg -f --noconfirm 2>&1 | tee "$GUARDA/pacote.log"; exit "${PIPESTATUS[0]}") || { echo "   falhou: veja $GUARDA/pacote.log"; rm -rf "${arvore:?}"; return 1; }
     rm -rf "$arvore"
     echo "   pacote de volta em $destino"
 }
 
-mover_pasta() { # ~/<de> → ~/<para>, com symlink no lugar antigo
+mover_pasta() {
     local de="$1" para="$2"
     [ -d "$HOME/$de" ] && [ ! -L "$HOME/$de" ] || return 0
     if [ -e "$HOME/$para" ]; then
@@ -68,7 +57,6 @@ mover_pasta() { # ~/<de> → ~/<para>, com symlink no lugar antigo
     echo "   ~/$de → ~/$para"
 }
 
-# Só os padrões que mudaram de nome; o resto (caelestia como tema de app etc.) fica
 SED_HYPR=(
     -e 's/global\("caelestia:/global("eclipse:/g'
     -e 's/qs -c caelestia/qs -c eclipse/g'

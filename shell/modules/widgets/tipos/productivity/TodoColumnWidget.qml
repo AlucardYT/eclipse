@@ -5,12 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * To-Do Column (1x2). The day's list, tall: a title with what is left, a
- * segmented bar of today (one segment per task, the finished ones filled, the
- * one being checked filling as it goes), the open tasks with their checks and
- * due days, and the field to add more at the foot.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -28,7 +22,6 @@ ExpressiveCardWidget {
     readonly property int finished: tasks.doneToday
     readonly property int total: tasks.openCount + root.finished
 
-    // ── Header ──
     Column {
         id: header
         x: root.padding + 4
@@ -54,7 +47,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Today, segmented ──
     Row {
         id: segments
         visible: root.total > 0 && (root.options?.showProgress ?? true)
@@ -101,7 +93,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Tasks ──
     ListView {
         id: list
         anchors.top: segments.visible ? segments.bottom : header.bottom

@@ -15,7 +15,6 @@ AbstractBackgroundWidget {
 
     property bool wallpaperSafetyTriggered: false
 
-    // Dynamic config options
     readonly property var widgetOpts: Config.options.background.widgets.clock_nothing || ({})
     readonly property bool use24h: root.widgetOpts.use24h ?? true
     readonly property bool showAmPmChip: root.widgetOpts.showAmPmChip ?? true
@@ -23,7 +22,6 @@ AbstractBackgroundWidget {
     readonly property bool showDate: root.widgetOpts.showDate ?? true
     readonly property bool useAccentColor: root.widgetOpts.useAccentColor ?? false
 
-    // Color Scheme Integration
     readonly property color cardBgColor: WidgetColorScheme.cardBgColor
     readonly property color textColorOnBg: WidgetColorScheme.textColorOnBg
     readonly property color subtextColorOnBg: WidgetColorScheme.subtextColorOnBg
@@ -31,13 +29,11 @@ AbstractBackgroundWidget {
     readonly property color pillFillColor: WidgetColorScheme.pillFillColor
     readonly property color textColorOnPillFill: WidgetColorScheme.textColorOnPillFill
 
-    // Font Loader for Ndot 57
     FontLoader {
         id: ndotFont
         source: "file://" + Directories.assetsPath + "/fonts/Ndot57-Regular.otf"
     }
 
-    // Time calculations
     readonly property int rawHour: DateTime.clock.hours
     readonly property int rawMinute: DateTime.clock.minutes
     readonly property string hourString: {
@@ -51,10 +47,8 @@ AbstractBackgroundWidget {
     readonly property string minuteString: rawMinute.toString().padStart(2, "0")
     readonly property string amPmString: rawHour >= 12 ? "PM" : "AM"
 
-    // Date string (e.g., "SAT, 8 AUG")
     readonly property string dateString: Qt.locale().toString(DateTime.clock.date, "ddd, d MMM").toUpperCase()
 
-    // Shadow Effect
     StyledDropShadow {
         id: shadowEffect
         target: mainContainer
@@ -67,7 +61,6 @@ AbstractBackgroundWidget {
         radius: Appearance.rounding.windowRounding
         color: WidgetColorScheme.tintBackground(root.cardBgColor)
 
-        // Top Header: TIME label or AM/PM chip
         Row {
             id: topHeader
             anchors.left: parent.left
@@ -75,7 +68,6 @@ AbstractBackgroundWidget {
             anchors.margins: 18
             spacing: 6
 
-            // AM/PM Chip
             Rectangle {
                 visible: !root.use24h && root.showAmPmChip
                 implicitWidth: chipText.implicitWidth + 12
@@ -94,7 +86,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Top Label ("TIME")
             Text {
                 visible: root.showTopLabel && (root.use24h || !root.showAmPmChip)
                 text: "TIME"
@@ -105,7 +96,6 @@ AbstractBackgroundWidget {
             }
         }
 
-        // Dummy text item to measure the standard full-width digit ("0") in Ndot 57
         Text {
             id: sampleDigit
             visible: false
@@ -115,7 +105,6 @@ AbstractBackgroundWidget {
             renderType: Text.QtRendering
         }
 
-        // Center: Stacked Digital Time (Hours / Minutes)
         Column {
             id: timeColumn
             anchors.centerIn: parent
@@ -125,7 +114,6 @@ AbstractBackgroundWidget {
             readonly property real fontSize: Math.round(root.height * 0.38)
             readonly property real digitWidth: Math.ceil(sampleDigit.implicitWidth)
 
-            // Hours Row (Tens + Units)
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
 
@@ -150,7 +138,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Minutes Row (Tens + Units)
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
 
@@ -176,7 +163,6 @@ AbstractBackgroundWidget {
             }
         }
 
-        // Bottom: Date (e.g., "SAT, 8 AUG")
         Text {
             id: dateText
             visible: root.showDate

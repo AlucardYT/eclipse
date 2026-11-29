@@ -3,12 +3,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Halo Media (1x1). The cover inside the shell's M3E wavy progress ring: the
- * ring fills with the track and flattens on pause, and the cover's cut morphs
- * from a circle into a scalloped cookie while music plays. A tall play key and
- * a "next" key stand beside it; the title and artist sit underneath.
- */
 AbstractBackgroundWidget {
     id: root
 
@@ -32,7 +26,6 @@ AbstractBackgroundWidget {
     implicitWidth: root.designSize * contentScale
     implicitHeight: root.designSize * contentScale
 
-    // -- Geometry (design units) --
     readonly property real designSize: 240
     readonly property real padding: 14
     readonly property real ringSize: 156

@@ -73,8 +73,6 @@ def main():
         enviar(seq_de(scheme))
     elif cmd == "restaurar":
         g = gen()
-        # dá tempo de um "aplicar" gravar o tema novo (hook foot) antes de voltar;
-        # se outra prévia começou nesse meio-tempo, não mexe
         time.sleep(float(sys.argv[2]) if len(sys.argv) > 2 else 1.5)
         if gen() != g:
             return

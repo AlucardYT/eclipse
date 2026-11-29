@@ -16,7 +16,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Ponteiro de relógio analógico: gira em volta do centro do pai.
 StyledRect {
     id: root
 

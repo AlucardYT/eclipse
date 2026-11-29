@@ -5,11 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Week Strip (2x0.5). The seven days of this week as chips: pills for the
- * other days, and today as a wider rounded square filled with the accent,
- * carrying its short weekday name. Days with events get dots under the number.
- */
 AbstractBackgroundWidget {
     id: root
 
@@ -33,12 +28,10 @@ AbstractBackgroundWidget {
     readonly property bool showEventDots: root.options?.showEventDots ?? true
     readonly property bool dimPastDays: root.options?.dimPastDays ?? true
 
-    // -- Geometry (design units) --
     readonly property real designWidth: 492
     readonly property real designHeight: 120
     readonly property real padding: 12
     readonly property real chipGap: 6
-    // Today's chip is this many times as wide as another day's.
     readonly property real todayWeight: 2.2
     readonly property real chipWidth: (root.designWidth - root.padding * 2 - root.chipGap * 6) / (6 + root.todayWeight)
     readonly property real dotSize: 6

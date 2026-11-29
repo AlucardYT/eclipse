@@ -5,9 +5,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.i18n
-// camada Eclipse — adaptador escrito à mão (ferramentas/portar-widgets.py não sobrescreve).
-// Os widgets do ii trazem textos em inglês. Em português usam traducao-pt.json (ao lado);
-// o que não estiver lá passa pelo tradutor do Eclipse.
 Singleton {
     id: root
 
@@ -21,7 +18,6 @@ Singleton {
         return Tr.tr(texto);
     }
 
-    // iniciais dos dias no idioma da interface (Qt: 1 = segunda … 7 = domingo)
     function iniciaisDias(comecaNoDomingo: bool): var {
         const dias = comecaNoDomingo ? [7, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 7];
         return dias.map(d => Tr.locale.dayName(d, Locale.NarrowFormat).toUpperCase());

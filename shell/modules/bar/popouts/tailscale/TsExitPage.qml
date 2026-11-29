@@ -10,7 +10,6 @@ import qs.components.controls
 import qs.services
 import qs.i18n
 
-// Route internet traffic through another device
 ColumnLayout {
     id: root
 

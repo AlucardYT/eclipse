@@ -15,7 +15,6 @@ AbstractBackgroundWidget {
     implicitWidth: 240 * contentScale
     implicitHeight: 240 * contentScale
 
-    // Time extraction
     readonly property string hour: DateTime.time.split(":")[0].padStart(2, "0")
     readonly property string minute: DateTime.time.split(":")[1].split(" ")[0].padStart(2, "0")
 
@@ -24,19 +23,15 @@ AbstractBackgroundWidget {
     readonly property string d2: minute.charAt(0)
     readonly property string d3: minute.charAt(1)
 
-    // Colors from WidgetColorScheme (Diagonal pattern)
     readonly property bool useAltColors: Config.options.background.widgets.clock_flex.useAltColors ?? false
     readonly property color colorDiagonalA: WidgetColorScheme.textColorOnBg
     readonly property color colorDiagonalB: WidgetColorScheme.accentColor
 
-    // Stroke thickness around upper elements (die-cut margin)
     readonly property real strokeWidth: root.width * 0.020
 
-    // Tight grid 2x2 cell dimensions
     readonly property real cellW: root.width * 0.66
     readonly property real cellH: root.height * 0.66
 
-    // Cell positions (fine-tuned spacing)
     readonly property real col0X: root.width * 0.00
     readonly property real col1X: root.width * 0.30
     readonly property real row0Y: root.height * -0.04
@@ -44,7 +39,6 @@ AbstractBackgroundWidget {
 
     readonly property real glyphPixelSize: root.height * 0.66
 
-    // Smooth circle sample offset model for clean outline masks without sharp corner artifacts
     readonly property var strokeOffsets: [
         { dx: 0, dy: 0 },
         { dx: -strokeWidth, dy: 0 },
@@ -75,7 +69,6 @@ AbstractBackgroundWidget {
         id: container
         anchors.fill: parent
 
-        // Reusable Digit template
         component Digit: Text {
             width: root.cellW
             height: root.cellH
@@ -90,10 +83,6 @@ AbstractBackgroundWidget {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // =============================================================
-        // LAYER 1: BASE LAYER (d0 - Top-Left H1) [z: 0]
-        // Cut out by: d1, d2, d3
-        // =============================================================
         Item {
             id: layer0Source
             anchors.fill: parent
@@ -119,21 +108,18 @@ AbstractBackgroundWidget {
                     required property var modelData
                     anchors.fill: parent
 
-                    // Cutout d1
                     Digit {
                         x: root.col1X + strokeDel0.modelData.dx
                         y: root.row0Y + strokeDel0.modelData.dy
                         text: root.d1
                         color: "black"
                     }
-                    // Cutout d2
                     Digit {
                         x: root.col0X + strokeDel0.modelData.dx
                         y: root.row1Y + strokeDel0.modelData.dy
                         text: root.d2
                         color: "black"
                     }
-                    // Cutout d3
                     Digit {
                         x: root.col1X + strokeDel0.modelData.dx
                         y: root.row1Y + strokeDel0.modelData.dy
@@ -152,10 +138,6 @@ AbstractBackgroundWidget {
             z: 0
         }
 
-        // =============================================================
-        // LAYER 2: TOP-RIGHT DIGIT (d1 - Top-Right H2) [z: 1]
-        // Cut out by: d2, d3
-        // =============================================================
         Item {
             id: layer1Source
             anchors.fill: parent
@@ -181,14 +163,12 @@ AbstractBackgroundWidget {
                     required property var modelData
                     anchors.fill: parent
 
-                    // Cutout d2
                     Digit {
                         x: root.col0X + strokeDel1.modelData.dx
                         y: root.row1Y + strokeDel1.modelData.dy
                         text: root.d2
                         color: "black"
                     }
-                    // Cutout d3
                     Digit {
                         x: root.col1X + strokeDel1.modelData.dx
                         y: root.row1Y + strokeDel1.modelData.dy
@@ -207,10 +187,6 @@ AbstractBackgroundWidget {
             z: 1
         }
 
-        // =============================================================
-        // LAYER 3: BOTTOM-LEFT DIGIT (d2 - Bottom-Left M1) [z: 2]
-        // Cut out by: d3
-        // =============================================================
         Item {
             id: layer2Source
             anchors.fill: parent
@@ -236,7 +212,6 @@ AbstractBackgroundWidget {
                     required property var modelData
                     anchors.fill: parent
 
-                    // Cutout d3
                     Digit {
                         x: root.col1X + strokeDel2.modelData.dx
                         y: root.row1Y + strokeDel2.modelData.dy
@@ -255,10 +230,6 @@ AbstractBackgroundWidget {
             z: 2
         }
 
-        // =============================================================
-        // LAYER 4: BOTTOM-RIGHT DIGIT (d3 - Bottom-Right M2) [z: 3]
-        // Topmost element — stays 100% intact, no mask cutout
-        // =============================================================
         Digit {
             x: root.col1X
             y: root.row1Y

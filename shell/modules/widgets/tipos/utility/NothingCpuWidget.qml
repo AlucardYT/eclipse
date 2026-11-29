@@ -30,13 +30,11 @@ AbstractBackgroundWidget {
     implicitWidth: 240 * contentScale
     implicitHeight: 120 * contentScale
 
-    // Font Loader for Ndot 57
     FontLoader {
         id: ndotFont
         source: "file://" + Directories.assetsPath + "/fonts/Ndot57-Regular.otf"
     }
 
-    // Resource Data
     readonly property real cpuUsagePct: ResourceUsage.cpuUsage
     readonly property real cpuTemp: ResourceUsage.cpuTemp
     property bool _temperatureMetricRequested: false
@@ -63,7 +61,6 @@ AbstractBackgroundWidget {
         return Translation.tr("PROCESSOR");
     }
 
-    // Shadow Effect
     StyledDropShadow {
         id: shadowEffect
         target: mainContainer
@@ -81,7 +78,6 @@ AbstractBackgroundWidget {
             anchors.margins: Math.round(16 * root.contentScale)
             spacing: 0
 
-            // Top Header: Label ("CPU") and Percentage ("45%")
             RowLayout {
                 Layout.fillWidth: true
 
@@ -106,7 +102,6 @@ AbstractBackgroundWidget {
 
             Item { Layout.fillHeight: true }
 
-            // Middle: Fine Horizontal Segmented Bar
             Item {
                 id: barContainer
                 Layout.fillWidth: true
@@ -149,7 +144,6 @@ AbstractBackgroundWidget {
 
             Item { Layout.fillHeight: true }
 
-            // Bottom Detail: e.g., "42°C · PROCESSOR"
             Text {
                 text: root.detailText
                 font.family: Appearance.font.family.numbers

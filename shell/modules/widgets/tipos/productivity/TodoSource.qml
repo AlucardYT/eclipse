@@ -3,17 +3,10 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * The To-Do widgets' view of the Todo service: the open tasks in the user's
- * order, today's finished count, and completion with a beat of delay so the
- * row can show its check before it leaves the list.
- */
 QtObject {
     id: root
 
-    // Completion waits this long, so the check and the strike are seen.
     property int completeDelay: 650
-    // Ids being completed; the row reads it to draw itself checked.
     property var completing: ({})
 
     readonly property var openTasks: Array.from(Todo.list ?? []).filter(task => task && task.done !== true)

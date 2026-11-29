@@ -12,7 +12,7 @@ namespace {
 
 IUtils* s_instance = nullptr;
 
-} // namespace
+}
 
 IUtils* IUtils::getInstance() {
     return s_instance;
@@ -38,13 +38,13 @@ QUrl IUtils::urlForPath(const QString& path, int fillMode) {
 
     QString prefix;
     switch (fillMode) {
-    case 1: // Image.PreserveAspectFit
+    case 1:
         prefix = u"fcache"_s;
         break;
-    case 2: // Image.PreserveAspectCrop
+    case 2:
         prefix = u"ccache"_s;
         break;
-    default: // Image.Stretch or any other ones
+    default:
         prefix = u"scache"_s;
         break;
     }
@@ -81,4 +81,4 @@ bool IUtils::isVideo(const QString& path) {
     return videoExtensions.contains(suffix);
 }
 
-} // namespace eclipse::images
+}

@@ -14,7 +14,6 @@ namespace eclipse::blobs {
 namespace {
 
 float deformPadding(const QMatrix4x4& dm, float hw, float hh) {
-    // Bounding box of the deformed shape: |M * corners|
     const float dm00 = dm(0, 0);
     const float dm01 = dm(0, 1);
     const float dm10 = dm(1, 0);
@@ -40,18 +39,11 @@ float cpuSmoothstep(float edge0, float edge1, float x) {
 }
 
 float cornerFillFactor(float sd, float smoothFactor) {
-    // Continuous two-sided window. The corner is squared (factor -> 0) only within
-    // ±smoothFactor of the neighbour's edge (the visible junction); it keeps its full
-    // radius both far outside the neighbour and deep inside it (where it is buried and
-    // squaring would only crease the interior). C0-continuous across sd = 0 — unlike the
-    // old `if (sd >= 0)` branch, which snapped the radius full<->square (factor 1<->0) on
-    // sub-pixel motion as a corner crossed the edge, flickering the fill bridge in/out.
-    const float outside = cpuSmoothstep(0.0f, smoothFactor, sd); // 0 at edge, ->1 far outside
-    const float inside = cpuSmoothstep(0.0f, -smoothFactor, sd); // 0 at edge, ->1 deep inside
+    const float outside = cpuSmoothstep(0.0f, smoothFactor, sd);
+    const float inside = cpuSmoothstep(0.0f, -smoothFactor, sd);
     return std::max(outside, inside);
 }
 
-// Corner order matches BlobRectData::radius: TR, BR, BL, TL
 void rectCorners(const BlobRectData& r, float outX[4], float outY[4]) {
     outX[0] = r.cx + r.hw;
     outY[0] = r.cy - r.hh;
@@ -63,7 +55,7 @@ void rectCorners(const BlobRectData& r, float outX[4], float outY[4]) {
     outY[3] = r.cy - r.hh;
 }
 
-} // namespace
+}
 
 BlobShape::BlobShape(QQuickItem* parent)
     : QQuickItem(parent) {
@@ -118,7 +110,6 @@ void BlobShape::geometryChange(const QRectF& newGeometry, const QRectF& oldGeome
     QQuickItem::geometryChange(newGeometry, oldGeometry);
     updateCenteredDeformMatrix();
     if (m_group) {
-        // Accumulate sub-pixel drift so slow movements don't desync the shader
         m_pendingDx += static_cast<float>(newGeometry.x() - oldGeometry.x());
         m_pendingDy += static_cast<float>(newGeometry.y() - oldGeometry.y());
         const auto dw = std::abs(newGeometry.width() - oldGeometry.width());
@@ -183,14 +174,12 @@ void BlobShape::updatePolish() {
     if (!m_group)
         return;
 
-    // Ensure all shapes have up-to-date physics (only once per frame)
     m_group->ensurePhysicsUpdated();
 
     const auto pad = static_cast<float>(m_group->smoothing());
 
     updatePaddedBounds(pad);
 
-    // Tracks shape pointers parallel to m_cachedRects for pairwise exclusion lookups
     QVector<BlobShape*> rectShapes;
     collectNearbyRects(pad, rectShapes);
     computeExcludeMasks(rectShapes);
@@ -238,7 +227,6 @@ void BlobShape::writeRectData(BlobRectData& r, const QPointF& scenePos) const {
     r.offsetX = dm(0, 3);
     r.offsetY = dm(1, 3);
 
-    // Pre-compute inverse deformation matrix
     const float det = m00 * m11 - m01 * m10;
     const float invDet = std::abs(det) > 1e-6f ? 1.0f / det : 1.0f;
     r.invDeform[0] = m11 * invDet;
@@ -246,12 +234,10 @@ void BlobShape::writeRectData(BlobRectData& r, const QPointF& scenePos) const {
     r.invDeform[2] = -m01 * invDet;
     r.invDeform[3] = m00 * invDet;
 
-    // Pre-compute minimum eigenvalue (avoids per-pixel sqrt)
     const float halfTr = 0.5f * (m00 + m11);
     const float halfDiff = 0.5f * (m00 - m11);
     r.minEig = halfTr - std::sqrt(halfDiff * halfDiff + m01 * m01);
 
-    // Pre-compute screen-space AABB half-extents
     r.screenHalfX = std::abs(m00) * r.hw + std::abs(m01) * r.hh;
     r.screenHalfY = std::abs(m10) * r.hw + std::abs(m11) * r.hh;
 }
@@ -274,7 +260,6 @@ void BlobShape::collectNearbyRects(float pad, QVector<BlobShape*>& rectShapes) {
         if (other->isInvertedRect())
             continue;
 
-        // Skip zero-size rects
         if (other->width() <= 0 || other->height() <= 0)
             continue;
 
@@ -283,7 +268,6 @@ void BlobShape::collectNearbyRects(float pad, QVector<BlobShape*>& rectShapes) {
 
         const QPointF otherScene = other->mapToScene(QPointF(0, 0));
 
-        // An inverted rect smins against every shape, others only against overlapping ones
         if (!inverted && !myPadded.intersects(other->paddedSceneRect(otherScene, pad)))
             continue;
 
@@ -301,8 +285,6 @@ void BlobShape::collectNearbyRects(float pad, QVector<BlobShape*>& rectShapes) {
 }
 
 void BlobShape::computeExcludeMasks(const QVector<BlobShape*>& rectShapes) {
-    // Bit j in entry i is set iff rect i excludes rect j or rect j excludes rect i.
-    // The shader uses this to avoid smin between excluded pairs.
     const auto cachedCount = m_cachedRects.size();
     for (qsizetype i = 0; i < cachedCount; ++i) {
         quint32 mask = 0;
@@ -324,7 +306,6 @@ bool BlobShape::isNearInvertedBorder(float cx, float cy, float hw, float hh, flo
     const float myHW = m_cachedPaddedW * 0.5f;
     const float myHH = m_cachedPaddedH * 0.5f;
 
-    // Near border if any edge of padded rect is within margin of inner edge
     return (myCX - myHW < cx - hw + margin) || (myCX + myHW > cx + hw - margin) || (myCY - myHH < cy - hh + margin) ||
            (myCY + myHH > cy + hh - margin);
 }
@@ -350,7 +331,6 @@ void BlobShape::cacheInvertedRect(float pad) {
     const float innerHW = outerHW - static_cast<float>((inv->borderLeft() + inv->borderRight()) / 2.0);
     const float innerHH = outerHH - static_cast<float>((inv->borderTop() + inv->borderBottom()) / 2.0);
 
-    // Only rects near the border (within 2x smoothing of the inner edge) need it
     if (!isInvertedRect() && !isNearInvertedBorder(innerCX, innerCY, innerHW, innerHH, pad * 2.0f))
         return;
 
@@ -384,8 +364,6 @@ void BlobShape::accumulateNeighbourFill(qsizetype index, const QVector<BlobShape
         if (si->isCornerExcluded(sj) || sj->isCornerExcluded(si))
             continue;
 
-        // Square each corner only near rj's edge; keep full radius far outside AND
-        // deep inside rj (buried, so it can't crease the visible junction).
         const auto& rj = m_cachedRects[j];
         for (int k = 0; k < 4; ++k) {
             const float sd = cpuSdBox(cornerX[k], cornerY[k], rj.cx, rj.cy, rj.hw, rj.hh);
@@ -408,7 +386,6 @@ void BlobShape::accumulateInvertedFill(
 }
 
 void BlobShape::applyCornerFill(float smoothFactor, const QVector<BlobShape*>& rectShapes) {
-    // Pre-computes effective per-corner radii (moves O(N^2) work from GPU to CPU)
     constexpr float k_minR = 2.0f;
     const bool cornerFill = m_group->cornerFill();
     const auto rectCount = m_cachedRects.size();
@@ -425,7 +402,6 @@ void BlobShape::applyCornerFill(float smoothFactor, const QVector<BlobShape*>& r
                 accumulateInvertedFill(cornerX, cornerY, smoothFactor, factors);
         }
 
-        // Combine base radii with fill factors into effective per-corner radii
         auto& ri = m_cachedRects[i];
         for (int k = 0; k < 4; ++k) {
             ri.radius[k] = std::max(ri.radius[k] * factors[k], k_minR);
@@ -456,7 +432,6 @@ QSGNode* BlobShape::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData* data)
         node->setFlag(QSGNode::OwnsMaterial);
     }
 
-    // Update geometry
     auto* geometry = node->geometry();
     auto* v = geometry->vertexDataAsTexturedPoint2D();
 
@@ -472,7 +447,6 @@ QSGNode* BlobShape::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData* data)
 
     node->markDirty(QSGNode::DirtyGeometry);
 
-    // Update material
     auto* material = static_cast<BlobMaterial*>(node->material());
     material->m_paddedX = m_cachedPaddedX;
     material->m_paddedY = m_cachedPaddedY;
@@ -496,4 +470,4 @@ QSGNode* BlobShape::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData* data)
     return node;
 }
 
-} // namespace eclipse::blobs
+}

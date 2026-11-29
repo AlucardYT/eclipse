@@ -11,8 +11,6 @@ import qs.modules.nexus.common
 import qs.modules.painel
 import qs.i18n
 
-// Painel de jogo (Super+G / Guide): liga, aparência, métricas e janelas.
-// Edita ~/.config/eclipse/painel.json pelo singleton PainelConfig (o mesmo do `qs ipc call painel`).
 PageBase {
     id: root
 
@@ -239,7 +237,6 @@ PageBase {
             onToggled: PainelConfig.stopClipsOnExit = checked
         }
 
-        // lista de apps: regex da classe da janela (hyprctl clients mostra a classe)
         Repeater {
             model: PainelConfig.games ?? []
 

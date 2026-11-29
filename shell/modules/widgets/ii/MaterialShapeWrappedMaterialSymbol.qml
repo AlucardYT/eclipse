@@ -16,30 +16,12 @@ MaterialShape {
     shape: MaterialShape.Shape.Clover4Leaf
     implicitSize: iconSize + padding * 2
 
-    /**
-     * Rotation here is a target that callers move repeatedly — a slider value, a
-     * spin per keystroke — not a one-shot A→B.
-     *
-     * A fixed-duration NumberAnimation restarts from scratch on every retarget,
-     * so a stream of small changes reads as a stutter rather than a spin.
-     * SmoothedAnimation carries its velocity across retargets, which is exactly
-     * the "keeps up while you type" behaviour. 720°/s puts a full turn at the
-     * same half second the elementMove token would have given it.
-     */
     Behavior on rotation {
         SmoothedAnimation {
             velocity: 720
         }
     }
 
-    // The glyph must cancel the spin about the *same* point the shape spins
-    // around, which is the polygon's centre, not the item's. Counter-rotating
-    // about the item's centre would leave the glyph drifting by exactly the
-    // offset the shape no longer has.
-    //
-    // The counter-rotation lives on this holder rather than on the symbol,
-    // because StyledText already owns its `transform` list for the text-change
-    // animation and assigning another would drop it.
     Item {
         id: glyphHolder
         anchors.fill: parent
@@ -55,8 +37,6 @@ MaterialShape {
             anchors.centerIn: parent
             color: root.colSymbol
             iconSize: root.iconSize
-            // Rotation is safe with MaterialSymbol's CurveRendering: the outline
-            // is re-evaluated at every angle instead of a pre-snapped raster.
         }
     }
 }

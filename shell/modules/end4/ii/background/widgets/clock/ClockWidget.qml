@@ -21,8 +21,6 @@ AbstractBackgroundWidget {
     readonly property bool forceCenter: (GlobalStates.screenLocked && Config.options.lock.centerClock)
     readonly property bool shouldShow: (!Config.options.background.widgets.clock.showOnlyWhenLocked || GlobalStates.screenLocked)
     property bool wallpaperSafetyTriggered: false
-    // Cor do relógio digital: "auto" segue o wallpaper, "light"/"dark" forçam,
-    // "solid" usa uma cor só, "split" uma cor por parte, "gradient" um degradê
     readonly property var digitalOptions: Config.options.background.widgets.clock.digital
     readonly property string digitalColorMode: digitalOptions.colorMode
     readonly property color digitalColText: {
@@ -40,8 +38,6 @@ AbstractBackgroundWidget {
     readonly property color digitalColDate: digitalSplit ? resolveColor(digitalOptions.split.date) : digitalColText
     readonly property color digitalColQuote: digitalSplit ? resolveColor(digitalOptions.split.quote) : digitalColText
 
-    // "#rrggbb" é cor fixa; "papel@light"/"papel@dark" é a cor do esquema do wallpaper no tom claro ou escuro.
-    // Papel sem tom (configs antigas) segue o fundo, como o "auto"
     function resolveColor(spec) {
         if (typeof spec === "string" && /^#[0-9a-fA-F]{6}$/.test(spec))
             return spec;
@@ -56,7 +52,6 @@ AbstractBackgroundWidget {
         default: return root.colText;
         }
         const light = tone === "light" ? true : tone === "dark" ? false : root.dominantColorIsDark;
-        // Mantém um pouco da diferença de luminosidade entre os papéis, para o degradê não ficar chapado
         const lightness = (light ? 0.75 : 0.32) + (role.hslLightness - 0.5) * 0.2;
         return ColorUtils.colorWithLightness(role, Math.max(0.05, Math.min(0.95, lightness)));
     }
@@ -98,7 +93,6 @@ AbstractBackgroundWidget {
             }
         }
 
-        // Relógio do próprio Eclipse, posicionado pelo esquema do end-4 (o loader nativo dele fica desligado)
         FadeLoader {
             id: eclipseClockLoader
             anchors.horizontalCenter: parent.horizontalCenter

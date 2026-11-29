@@ -5,13 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Pixel Search Bar (2x0.5): the Pixel home screen's bar. A tall pill with the
- * logo, the hint and two round keys inside opens the launcher's search; the
- * circle beside it is the bar's third key in the accent colour (AI by
- * default), and it softens into a cookie under the pointer. All three keys
- * are picked in Settings.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -30,8 +23,6 @@ ExpressiveCardWidget {
         id: actions
     }
 
-    // The bar searches through the widget's own pointer area (cardTapped): a
-    // button there would take the press, and the widget could not be moved.
     onCardTapped: at => {
         if (pill.contains(pill.mapFromItem(root.contentItem, at.x, at.y)))
             actions.run("search");
@@ -132,7 +123,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── The side key: a circle that turns into a cookie under the pointer ──
     Item {
         id: side
         x: root.designWidth - width

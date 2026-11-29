@@ -69,7 +69,6 @@ def main() -> None:
                 timed.setdefault(local.date().isoformat(), set()).add(
                     (local.isoformat(), fim.isoformat() if isinstance(fim, dt.datetime) else local.isoformat(), summary))
             else:
-                # Evento de dia inteiro: DTEND é exclusivo; marca todos os dias que ele cobre
                 d = dtstart
                 last = max(dtstart, dtend - dt.timedelta(days=1))
                 while d <= last:

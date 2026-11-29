@@ -5,13 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Phone Tower (1x2). The phone stands at full height on the card with its
- * battery on a burst badge at its foot; under it the name and state, then the
- * three actions as one grouped list - Mirror, Send file, Send clipboard - each
- * row with its own shape. The row being pressed (or the mirror while it runs)
- * rounds into a pill and its neighbours follow.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -29,7 +22,6 @@ ExpressiveCardWidget {
         enabled: root.actionsEnabled
     }
 
-    // ── Phone ──
     Image {
         id: phoneImage
         anchors.horizontalCenter: parent.horizontalCenter
@@ -84,7 +76,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Name ──
     Column {
         id: info
         x: root.padding + 4
@@ -115,7 +106,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Actions, one grouped list ──
     Column {
         id: list
         x: root.padding
@@ -124,7 +114,6 @@ ExpressiveCardWidget {
         width: root.designWidth - root.padding * 2
         spacing: root.rowGap
 
-        // Which row is a pill: the pressed one, else the running mirror.
         property int pillIndex: -1
         readonly property int effectivePill: list.pillIndex >= 0 ? list.pillIndex : (phone.mirrorRunning ? 0 : -1)
 

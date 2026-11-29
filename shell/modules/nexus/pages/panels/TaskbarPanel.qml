@@ -42,7 +42,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // Behaviour
         SectionHeader {
             first: true
             text: Tr.tr("Behaviour")
@@ -109,7 +108,6 @@ PageBase {
             }
         }
 
-        // Components
         SectionHeader {
             text: Tr.tr("Components")
         }
@@ -179,7 +177,6 @@ PageBase {
             onClicked: root.nState.openSubPage(14)
         }
 
-        // Scroll actions
         SectionHeader {
             text: Tr.tr("Scroll actions")
         }

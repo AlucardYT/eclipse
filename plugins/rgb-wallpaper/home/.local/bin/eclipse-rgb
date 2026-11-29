@@ -47,7 +47,6 @@ from openrgb.utils import RGBColor
 STATE_DIR = os.path.expanduser("~/.local/state/eclipse")
 SCHEME = os.path.join(STATE_DIR, "scheme.json")
 LAST = os.path.expanduser("~/.cache/eclipse-rgb-last")
-# Dispositivos/zonas que o servidor mostra, pro Editor de LED desenhar
 LAYOUT = os.path.expanduser("~/.cache/eclipse-rgb-layout.json")
 CONFIG_DIR = os.path.expanduser("~/.config/eclipse-rgb")
 CONFIG = os.path.join(CONFIG_DIR, "config.json")
@@ -56,29 +55,16 @@ DEFAULT_CONFIG = {"enabled": True, "mode": "dynamic", "speed": 5, "color": "FF00
                   "dualSource": "custom", "dualSwap": False, "dualMap": {},
                   "fanLeds": 16, "fanRing": 4, "argbSize": 120}
 EFFECT_FPS = 20
-# Modos animados (desenhados aqui, quadro a quadro) e quantas vezes mais rápidos que o rainbow
 EFFECTS = {"rainbow": 1, "swirl": 3, "breathe": 2, "wave": 2}
 EFFECT_COLOURS = ("wallpaper", "custom", "rainbow")
-# Ventoinhas nos headers ARGB (mapeado com foto em 2026-11-06): 16 LEDs cada, em série.
-# Ordem dentro de cada uma: anel do meio (4), faixa do canto que sobe pela esquerda (6),
-# faixa que desce pela direita (6). Os efeitos rodam por ventoinha, não pela fita inteira.
-# O servidor do OpenRGB começa com 32 LEDs por header (só 2 ventoinhas); o eclipse-rgb
-# aumenta pra argbSize ao conectar.
 DUAL_RINGS = ("split", "a", "b")
-# Redemoinho: tamanho do rastro (fração da volta) e brilho do resto da fita
 SWIRL_TAIL = 0.6
 SWIRL_BASE = 0.04
 
-# Os tons do Material You são pastel; no LED isso vira quase branco.
-# Mantém o matiz e força saturação e brilho altos.
 MIN_SATURATION = 0.85
 FPS = 30
 DEBOUNCE = 0.15
-# De quanto em quanto tempo confere se a placa-mãe/RAM apareceram ou foram resetadas
 RESYNC = 5
-# Depois de suspender, o hardware volta pro efeito de fábrica mas o servidor do OpenRGB
-# continua achando que está em Direct. Reaplica tudo algumas vezes depois de acordar,
-# porque o barramento da RAM às vezes demora pra responder.
 RESUME_RETRIES = (2, 5, 10)
 
 
@@ -91,7 +77,6 @@ def led_colour(hex_colour: str) -> str:
     r, g, b = (int(hex_colour[i:i + 2], 16) / 255 for i in (0, 2, 4))
     h, s, v = colorsys.rgb_to_hsv(r, g, b)
     if s < 0.08:
-        # Esquema praticamente cinza: branco fica melhor que um matiz aleatório
         return "FFFFFF"
     r, g, b = colorsys.hsv_to_rgb(h, max(s, MIN_SATURATION), 1.0)
     return "".join(f"{round(c * 255):02X}" for c in (r, g, b))
@@ -192,16 +177,13 @@ def wallpaper_pair() -> tuple[str, str] | None:
     except (OSError, ValueError, KeyError):
         return None
     def key(role):
-        # A "key color" da paleta é o tom mais vivo dela (os primary/tertiary do tema são pastel)
         return colours.get(f"{role}_paletteKeyColor") or colours.get(f"{role}PaletteKeyColor") or colours.get(role)
     if not key("primary"):
         return None
     a = led_colour(key("primary"))
-    # Cinza vira branco no LED: não serve de segunda cor
     cands = [c for c in (led_colour(key(r)) for r in ("tertiary", "secondary") if key(r)) if c != "FFFFFF"]
     b = max(cands, key=lambda c: hue_gap(a, c)) if cands else a
     if hue_gap(a, b) < 25:
-        # Wallpaper de uma cor só: a 2ª vira o mesmo tom girado 60°
         h, s, v = colorsys.rgb_to_hsv(*(c / 255 for c in to_rgb(a)))
         r, g, bb = colorsys.hsv_to_rgb((h + 1 / 6) % 1, s, v)
         b = "".join(f"{round(c * 255):02X}" for c in (r, g, bb))
@@ -253,16 +235,14 @@ def effect_frame(mode: str, phase: float, hue: float, base: tuple[float, float] 
         return lambda i, n: ((phase + i / n) % 1, 1.0, 1.0)
     if mode == "swirl":
         def swirl(i: int, n: int):
-            # Fita comprida (fan/ARGB) ganha dois braços, como um redemoinho
             arms = 2 if n >= 12 else 1
-            behind = (phase * arms - i * arms / n) % 1  # 0 = cabeça do braço
+            behind = (phase * arms - i * arms / n) % 1
             v = SWIRL_BASE + (1 - SWIRL_BASE) * max(0.0, 1 - behind / SWIRL_TAIL) ** 2
             return (*colour(i, n), v)
         return swirl
     if mode == "breathe":
         v = 0.06 + 0.94 * (0.5 - 0.5 * math.cos(2 * math.pi * phase))
         return lambda i, n: (*colour(i, n), v)
-    # wave
     return lambda i, n: (*colour(i, n), 0.1 + 0.9 * (0.5 + 0.5 * math.sin(2 * math.pi * (i / n - phase))))
 
 
@@ -282,14 +262,11 @@ def ease(t: float) -> float:
 class Leds:
     def __init__(self) -> None:
         self.client = None
-        # Ao trocar pro modo Direct os LEDs começam apagados, então a primeira cor sobe do preto
         self.current = (0, 0, 0)
-        # 0-1, aplicado só na hora de enviar (self.current guarda a cor sem o brilho)
         self.brightness = 1.0
         self.saturation = 1.0
         self.known = 0
         self.no_direct: set[str] = set()
-        # Padrão por LED (modo dual): rgb_at(i, n) -> (r, g, b) 0-1; None = cor única em self.current
         self.pattern = None
         self.fan_leds = DEFAULT_CONFIG["fanLeds"]
         self.fan_ring = DEFAULT_CONFIG["fanRing"]
@@ -340,18 +317,14 @@ class Leds:
         return changed
 
     def connect(self) -> None:
-        # O servidor pode ainda estar detectando os dispositivos no boot
         for attempt in range(60):
             try:
-                # Protocolo 4 com o OpenRGB 1.0 trava 10 s na negociação; o 3 conecta na hora
                 self.client = OpenRGBClient(name="eclipse-rgb", protocol_version=3)
                 break
             except (ConnectionError, OSError):
                 time.sleep(1)
         else:
             raise SystemExit("não consegui conectar no servidor do OpenRGB (openrgb-server.service)")
-        # O servidor aceita conexão antes de terminar a detecção; espera a lista de
-        # dispositivos parar de crescer, senão a cor vai pra uma lista vazia ou incompleta
         count, stable_since, t0 = -1, time.monotonic(), time.monotonic()
         while time.monotonic() - t0 < 30:
             self.client.update()
@@ -422,7 +395,6 @@ class Leds:
     def _send(self, rgb: tuple[int, int, int]) -> None:
         if self.client is None:
             self.connect()
-        # Curva quadrática: o olho percebe brilho de LED de forma logarítmica
         h, s, v = colorsys.rgb_to_hsv(*(c / 255 for c in rgb))
         colour = RGBColor(*(round(c * 255) for c in colorsys.hsv_to_rgb(h, s * self.saturation, v * self.brightness ** 2)))
         try:
@@ -430,7 +402,6 @@ class Leds:
                 if dev is not None:
                     dev.set_color(colour, fast=True)
         except (ConnectionError, OSError, BrokenPipeError):
-            # Servidor reiniciou: reconecta e tenta de novo
             self.client = None
             self.connect()
             for dev in self.client.devices:
@@ -508,7 +479,6 @@ class Leds:
                 break
             wait = t0 + f / FPS - time.monotonic()
             if interrupt and interrupt(max(wait, 0)):
-                # Para no meio: o próximo modo começa do padrão até aqui
                 self.pattern = lambda i, n, *z, k=k: tuple(a + (b - a) * k for a, b in zip(start_at(i, n, *z), target_at(i, n, *z)))
                 return
             elif not interrupt and wait > 0:
@@ -520,7 +490,6 @@ class Leds:
         """Transição até a cor. `interrupt()` devolve True se chegou uma cor nova no meio."""
         target = to_rgb(hex_colour)
         if self.pattern is not None:
-            # Saindo do modo dual: funde o padrão na cor nova e segue daí
             rgb = tuple(c / 255 for c in target)
             self.fade_pattern(lambda i, n, *_: rgb, duration, interrupt)
             if self.pattern is not None and self.pattern(0, 1) == rgb:
@@ -589,13 +558,13 @@ def watch(leds: Leds, duration: float) -> None:
 
     cfg = load_config()
     leds.configure(cfg)
-    pending = True  # aplica o modo atual ao iniciar
+    pending = True
     slept = sleep_offset()
     resume_at: list[float] = []
     phase = hue = 0.0
     anim_mode = None
     base = None
-    shown = None  # modo estático aceso agora (pra saber se é edição do padrão)
+    shown = None
     last_frame = last_resync = time.monotonic()
 
     def relevant(ev: set[str]) -> bool:
@@ -625,7 +594,6 @@ def watch(leds: Leds, duration: float) -> None:
 
         animated = cfg["enabled"] and cfg["mode"] in EFFECTS
         if pending:
-            # Agrupa as várias escritas de uma troca de wallpaper / de config
             while (ev := wait_event(DEBOUNCE)):
                 relevant(ev)
             pending = False
@@ -633,7 +601,6 @@ def watch(leds: Leds, duration: float) -> None:
             if animated:
                 shown = None
                 if cfg["mode"] != anim_mode:
-                    # Começa o arco-íris do matiz em que os LEDs já estão
                     h, s, v = colorsys.rgb_to_hsv(*(c / 255 for c in leds.current))
                     phase = hue = h if s > 0.1 and v > 0.1 else 0.0
                     if cfg["mode"] != "rainbow":
@@ -652,7 +619,6 @@ def watch(leds: Leds, duration: float) -> None:
                 target = cfg["color"]
             elif cfg["mode"] in ("dual", "pattern"):
                 interrupted = []
-                # Editando no Editor de LED: cada pincelada aparece quase na hora
                 editing = cfg["mode"] == "pattern" and shown == "pattern"
                 shown = cfg["mode"]
                 leds.fade_pattern(dual_pattern(cfg) if cfg["mode"] == "dual" else custom_pattern(cfg),
@@ -671,7 +637,6 @@ def watch(leds: Leds, duration: float) -> None:
                 if not primary:
                     continue
                 target = led_colour(primary)
-            # Se algo mudar no meio da transição, para e recomeça da cor atual
             interrupted = []
             leds.fade_to(target, duration,
                          interrupt=lambda wait: bool(relevant(wait_event(wait)) and not interrupted.append(1)))

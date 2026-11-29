@@ -12,7 +12,7 @@ namespace {
 
 Q_LOGGING_CATEGORY(lcHypr, "eclipse.services.hypr", QtInfoMsg)
 
-} // namespace
+}
 
 namespace eclipse::services::hypr {
 
@@ -178,7 +178,7 @@ void HyprExtras::readEvent() {
         if (rawEvent.isEmpty()) {
             break;
         }
-        rawEvent.truncate(rawEvent.length() - 1); // Remove trailing \n
+        rawEvent.truncate(rawEvent.length() - 1);
         const auto sep = rawEvent.indexOf(">>");
         if (sep < 0) {
             qCWarning(lcHypr) << "readEvent: malformed event (no >> separator):" << rawEvent;
@@ -233,4 +233,4 @@ HyprExtras::SocketPtr HyprExtras::makeRequest(
     return socket;
 }
 
-} // namespace eclipse::services::hypr
+}

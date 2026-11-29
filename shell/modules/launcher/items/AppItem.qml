@@ -28,7 +28,6 @@ Item {
         radius: Tokens.rounding.large
         acceptedButtons: Qt.LeftButton
         onClicked: {
-            // Dock pediu para escolher um app para fixar
             if (root.screenState.launcherPickCallback) {
                 root.screenState.launcherPickCallback(root.modelData);
                 root.screenState.launcherPickCallback = undefined;
@@ -91,7 +90,6 @@ Item {
 
             readonly property bool hidden: Strings.testRegexList(GlobalConfig.launcher.hiddenApps, root.modelData?.id)
 
-            // Olho só na Recentes (ocultar) e na Ocultos (mostrar de novo)
             visible: Apps.tab === "recentes" || Apps.tab === "ocultos"
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: parent.right

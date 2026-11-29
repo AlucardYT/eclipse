@@ -17,7 +17,6 @@ qt_standard_project_setup(REQUIRES 6.9)
 include(cmake/pch.cmake)
 include(cmake/qml-module.cmake)
 
-# Header only helpers
 add_library(eclipse-util INTERFACE)
 target_include_directories(eclipse-util INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 

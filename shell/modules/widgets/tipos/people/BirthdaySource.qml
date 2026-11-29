@@ -2,12 +2,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * The contacts' birthdays, soonest first: [{ id, name, avatar, date, days, age }]
- * where `date` is the next time it comes (today included), `days` how far that
- * is and `age` the age then (-1 when the year is unknown). Read straight from
- * the phone's contacts, so it works whether or not the timetable shows them.
- */
 QtObject {
     id: source
 

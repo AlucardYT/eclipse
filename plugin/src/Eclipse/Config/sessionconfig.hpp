@@ -14,9 +14,6 @@ namespace eclipse::config {
 
 using Qt::StringLiterals::operator""_s;
 
-// Custom (user-defined) session buttons are stored as extra keys in the
-// `icons` / `commands` objects in the config file. Unknown keys are captured
-// during syncJson and re-emitted in toJson.
 class SessionIcons : public settings::ObjectNode {
     CONFIG_NODE(SessionIcons, settings::ObjectNode)
 
@@ -93,4 +90,4 @@ private:
     void refreshButtons();
 };
 
-} // namespace eclipse::config
+}

@@ -11,10 +11,6 @@ import qs.i18n
 import qs.modules.emojikb as Emoji
 import "dict.js" as Dict
 
-// Teclado virtual (estilo end-4). Abre sozinho quando um campo de texto ganha o foco
-// (o eclipse-osk é o "input method" do seat e avisa) ou com Super+Ctrl+/.
-// Não pega o foco do teclado: o texto vai pro app focado pelo próprio input method
-// (commit_string), e o controle chega pelo controle-xbox → socket do eclipse-osk.
 Singleton {
     id: root
 
@@ -23,16 +19,13 @@ Singleton {
     property string screenName
     property bool hovered
 
-    // preferências (guardadas em osk.json)
-    property string mode: "nunca" // sempre | controle | nunca
+    property string mode: "nunca"
     property bool pinned
-    property string lang: "pt" // dicionário das sugestões: pt | en (independe do idioma do shell)
+    property string lang: "pt"
     property var userWords: ({})
-    // posição (analógico direito arrasta; RS volta pro meio), em px a partir do centro de baixo
     property real offsetX
     property real offsetY
 
-    // campo de texto focado (vem do eclipse-osk)
     property bool daemonOk
     property string daemonError
     property bool fieldActive
@@ -43,18 +36,15 @@ Singleton {
     property bool sensitive
     property real padAge: -1
 
-    // estado do teclado
     property bool shift
     property bool caps
-    property int layer // 0 letras, 1 símbolos
+    property int layer
     property string deadKey
     property string localWord
     property bool padUsed
-    // seleção do controle: linha -1 = barra de sugestões
     property int selRow: 2
     property int selCol: 5
 
-    // tecla apertada pelo controle (a tecla pisca)
     signal padActionDone(int r, int c)
 
     readonly property bool terminal: purpose === 13
@@ -76,7 +66,6 @@ Singleton {
             "`": { a: "à", e: "è", o: "ò" }
         })
 
-    // w = largura em unidades (cada linha soma 12)
     readonly property var layers: [
         [
             [k("1"), k("2"), k("3"), k("4"), k("5"), k("6"), k("7"), k("8"), k("9"), k("0"), s("back", 2)],
@@ -104,8 +93,6 @@ Singleton {
     function s(t: string, w: real): var {
         return { t: t, c: "", w: w || 1 };
     }
-
-    // ---- abrir/fechar ------------------------------------------------------
 
     function show(auto: bool): void {
         hideTimer.stop();
@@ -140,15 +127,12 @@ Singleton {
             return false;
         if (mode === "controle" && (padAge < 0 || padAge > 120))
             return false;
-        // os campos do próprio shell (launcher, busca de emoji) ficam no mesmo lugar
         if (ShellState.forActive()?.launcher || Emoji.EmojiKb.open)
             return false;
         return true;
     }
 
     onOpenChanged: send(`open ${open ? 1 : 0}`)
-
-    // ---- digitar -----------------------------------------------------------
 
     function send(cmd: string): void {
         if (proc.running)
@@ -163,7 +147,6 @@ Singleton {
             learn(localWord);
             localWord = "";
         }
-        // texto conhecido só chega depois do commit: adianta pra sugestão não piscar
         if (fieldActive && knownText)
             before += t;
     }
@@ -279,8 +262,6 @@ Singleton {
         saveTimer.restart();
     }
 
-    // ---- controle ----------------------------------------------------------
-
     function keyCenter(row: int, col: int): real {
         const r = rows[row];
         let x = 0;
@@ -316,7 +297,6 @@ Singleton {
             selCol = row < 0 ? Math.min(nSug - 1, Math.floor(x / 4)) : colAt(row, x);
             return;
         }
-        // LB/RB e ←/→: anda na ordem das teclas, passando de uma linha pra outra
         if (selRow < 0) {
             selCol = (selCol + dx + nSug) % nSug;
             return;
@@ -366,7 +346,6 @@ Singleton {
             flashType("shift");
             pressShift();
             break;
-        // LB/RB andam com o cursor no texto (uma letra pra trás/pra frente)
         case "LB":
         case "RB":
             flashType(b === "LB" ? "left" : "right");
@@ -434,7 +413,6 @@ Singleton {
                     hideTimer.restart();
             }
             sensitive = (hint & 0x80) !== 0 || purpose === 8 || purpose === 9;
-            // auto_capitalization: maiúscula no começo de frase
             if ((hint & 0x4) && fieldActive && !caps)
                 shift = /(^|[.!?]\s+)$/.test(before);
         } else if (m.ev === "texto") {
@@ -460,7 +438,6 @@ Singleton {
         } else if (m.ev === "mover") {
             if (!open)
                 return;
-            // presa dentro da tela (o teclado tem ~800×400)
             const scr = Quickshell.screens.find(sc => sc.name === screenName);
             const w = scr?.width ?? 1920, h = scr?.height ?? 1080;
             offsetX = Math.max(-(w - 800) / 2, Math.min((w - 800) / 2, offsetX + m.x));
@@ -471,8 +448,6 @@ Singleton {
             console.warn("eclipse-osk:", m.msg);
         }
     }
-
-    // ---- processos e timers ------------------------------------------------
 
     Process {
         id: proc
@@ -507,7 +482,6 @@ Singleton {
         onTriggered: proc.running = true
     }
 
-    // espera um pouco: páginas que focam e desfocam campo na hora não fazem o teclado piscar
     Timer {
         id: showTimer
 
@@ -559,7 +533,6 @@ Singleton {
     }
 
     function save(): void {
-        // só as 3000 palavras mais usadas
         const entries = Object.entries(userWords).sort((a, b) => b[1] - a[1]).slice(0, 3000);
         stateFile.setText(JSON.stringify({
             mode: mode,
@@ -597,7 +570,6 @@ Singleton {
         }
     }
 
-    // dicionário carregado só na primeira vez que o teclado abre
     FileView {
         path: root.open || root.dictLoaded ? Qt.resolvedUrl(`../../assets/osk/${root.lang}.json`) : ""
         onLoaded: {
@@ -647,12 +619,10 @@ Singleton {
                 sugestoes: root.suggestions
             });
         }
-        // teste: osk digitar "nao" (como se as teclas fossem apertadas)
         function digitar(t: string): void {
             for (const c of t)
                 root.press(c === " " ? { t: "space" } : "´~^`".includes(c) ? { t: "dead", c: c } : { t: "char", c: c });
         }
-        // teste sem controle: osk pad A
         function pad(b: string): void {
             root.handle({ ev: "pad", b: b, v: 1 });
             root.handle({ ev: "pad", b: b, v: 0 });

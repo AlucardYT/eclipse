@@ -8,10 +8,7 @@ from pathlib import Path
 
 II = Path.home() / "Projetos/ii-p3drovfx/dots/.config/quickshell/ii/modules/ii/background/widgets/WidgetsRegistry.qml"
 SHELL = Path(__file__).resolve().parent.parent.parent / "shell"
-# dependem de partes grandes do ii que não vieram (overlay de notas, editor do EasyEffects)
 SEM_SUPORTE = {"NotesWidget", "NotesWidget2x1", "EasyEffectsPresetWidget",
-               # serviços do ii que o Eclipse não tem (e-mail, casa inteligente, prateleira de
-               # arquivos, tempo de tela, LocalSend, tradutor, painel de busca/IA do ii)
                "EmailWidget", "EmailWidget2x1", "HomeDevicesWidget", "AtAGlanceWidget",
                "ShelfWidget1x1", "ShelfWidget2x1", "ShelfWidget1x2", "TranslatorWidget", "SendDropWidget",
                "ScreenTimeRingWidget", "ScreenTimeLimitsWidget", "BedtimeWidget", "BreakWidget",

@@ -15,7 +15,6 @@ Item {
     property bool isFetching: false
     property string errorMessage: ""
     
-    // Bind colors at the root to avoid delegate scope resolution issues
     readonly property color cBgHigh: Colours.tPalette.m3surfaceContainerHigh
     readonly property color cOnSurface: Colours.palette.m3onSurface
     readonly property color cOnSurfaceVariant: Colours.palette.m3onSurfaceVariant
@@ -31,8 +30,6 @@ Item {
         var xhr = new XMLHttpRequest();
         xhr.open("GET", "https://archlinux.org/feeds/news/");
         xhr.onreadystatechange = function() {
-            // The sidebar can be destroyed while the request is in flight;
-            // the captured context dies with it, so bail out instead of writing.
             if (!root)
                 return;
             if (xhr.readyState === XMLHttpRequest.DONE) {
@@ -64,11 +61,9 @@ Item {
             var dateMatch = dateRegex.exec(itemContent);
             
             if (titleMatch && linkMatch && dateMatch) {
-                // Remove CDATA if present or unescape basic HTML entities
                 var title = titleMatch[1].replace(/<!\[CDATA\[(.*?)\]\]>/g, "$1").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#039;/g, "'");
                 var dateStr = dateMatch[1];
                 
-                // Format date nicely
                 var dateObj = new Date(dateStr);
                 var formattedDate = dateObj.toLocaleDateString(Tr.locale, Locale.ShortFormat);
                 if (formattedDate === "Invalid Date") formattedDate = dateStr;

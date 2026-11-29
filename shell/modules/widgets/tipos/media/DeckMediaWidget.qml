@@ -4,12 +4,6 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Deck Media (2x1). The cover as a square slab on the left with the player's
- * name tagged on it; on the right a monospace status caption, the title and
- * artist, an inline wavy seek line between its two times, and the transport:
- * two tonal circles around a wide primary play key.
- */
 AbstractBackgroundWidget {
     id: root
 
@@ -33,7 +27,6 @@ AbstractBackgroundWidget {
     implicitWidth: root.designWidth * contentScale
     implicitHeight: root.designHeight * contentScale
 
-    // -- Geometry (design units) --
     readonly property real designWidth: 492
     readonly property real designHeight: 240
     readonly property real padding: 14
@@ -76,7 +69,6 @@ AbstractBackgroundWidget {
                 animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
             }
 
-            // -- Cover slab --
             ClippingRectangle {
                 id: art
                 x: root.padding
@@ -110,7 +102,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Player tag
                 Rectangle {
                     anchors.left: parent.left
                     anchors.bottom: parent.bottom
@@ -148,7 +139,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // -- Info and transport --
             Item {
                 id: panel
                 anchors.left: art.right

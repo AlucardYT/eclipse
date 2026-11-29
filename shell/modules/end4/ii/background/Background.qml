@@ -29,40 +29,36 @@ Variants {
 
         required property var modelData
 
-        // Hide when fullscreen
         property list<HyprlandWorkspace> workspacesForMonitor: Hyprland.workspaces.values.filter(workspace => workspace.monitor && workspace.monitor.name == monitor.name)
         property var activeWorkspaceWithFullscreen: workspacesForMonitor.filter(workspace => ((workspace.toplevels.values.filter(window => window.wayland?.fullscreen)[0] != undefined) && workspace.active))[0]
         visible: GlobalStates.screenLocked || (!(activeWorkspaceWithFullscreen != undefined)) || !Config?.options.background.hideWhenFullscreen
 
-        // Workspaces
         property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
         property list<var> relevantWindows: !HyprlandData.clientsWanted ? [] : HyprlandData.windowList.filter(win => win.monitor == monitor?.id && win.workspace.id >= 0).sort((a, b) => a.workspace.id - b.workspace.id)
         property int firstWorkspaceId: relevantWindows[0]?.workspace.id || 1
         property int lastWorkspaceId: relevantWindows[relevantWindows.length - 1]?.workspace.id || 10
         property int workspaceChunkSize: Config?.options.bar.workspaces.shown ?? 10
         property int totalWorkspaces: Math.ceil(lastWorkspaceId / workspaceChunkSize) * workspaceChunkSize
-        // Wallpaper
         property bool wallpaperIsVideo: Config.options.background.wallpaperPath.endsWith(".mp4") || Config.options.background.wallpaperPath.endsWith(".webm") || Config.options.background.wallpaperPath.endsWith(".mkv") || Config.options.background.wallpaperPath.endsWith(".avi") || Config.options.background.wallpaperPath.endsWith(".mov")
         property string wallpaperPath: wallpaperIsVideo ? Config.options.background.thumbnailPath : Config.options.background.wallpaperPath
         property bool wallpaperSafetyTriggered: {
             const enabled = Config.options.workSafety.enable.wallpaper;
             const sensitiveWallpaper = (CF.StringUtils.stringListContainsSubstring(wallpaperPath.toLowerCase(), Config.options.workSafety.triggerCondition.fileKeywords));
-            const sensitiveNetwork = (false /* sem serviço de rede do end4 aqui */);
+            const sensitiveNetwork = (false);
             return enabled && sensitiveWallpaper && sensitiveNetwork;
         }
         readonly property real parallaxRation: Config.options.background.parallax.workspaceZoom
-        property real minSuitableScale: 1 // Some reasonable init, to be updated
+        property real minSuitableScale: 1
         property real effectiveWallpaperScale: minSuitableScale * parallaxRation
-        property int wallpaperWidth: modelData.width // Some reasonable init value, to be updated
-        property int wallpaperHeight: modelData.height // Some reasonable init value, to be updated
+        property int wallpaperWidth: modelData.width
+        property int wallpaperHeight: modelData.height
         property real scaledWallpaperWidth: wallpaperWidth * effectiveWallpaperScale
         property real scaledWallpaperHeight: wallpaperHeight * effectiveWallpaperScale
         property real parallaxTotalPixelsX: Math.max(0, scaledWallpaperWidth - screen.width)
         property real parallaxTotalPixelsY: Math.max(0, scaledWallpaperHeight - screen.height)
         readonly property bool verticalParallax: (Config.options.background.parallax.autoVertical && wallpaperHeight > wallpaperWidth) || Config.options.background.parallax.vertical
-        // Colors
         property bool shouldBlur: (GlobalStates.screenLocked && Config.options.lock.blur.enable)
-        property color dominantColor: Appearance.colors.colPrimary // Default, to be changed
+        property color dominantColor: Appearance.colors.colPrimary
         property bool dominantColorIsDark: dominantColor.hslLightness < 0.5
         property color colText: {
             if (wallpaperSafetyTriggered)
@@ -73,14 +69,10 @@ Variants {
             animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
         }
 
-        // Layer props
         screen: modelData
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: (GlobalStates.screenLocked && !scaleAnim.running) ? WlrLayer.Overlay : WlrLayer.Bottom
-        // WlrLayershell.layer: WlrLayer.Bottom
         WlrLayershell.namespace: "quickshell:background"
-        // só desenho: os cliques na área de trabalho vão para a janela dos widgets do Eclipse
-        // (modules/widgets/Camada.qml), que abre o menu do botão direito
         mask: Region {}
         anchors {
             top: true
@@ -99,14 +91,11 @@ Variants {
 
         onWallpaperPathChanged: {
             bgRoot.updateZoomScale();
-            // Clock position gets updated after zoom scale is updated
         }
 
-        // O wallpaper é do Eclipse; o tamanho dele só importa pro paralaxe
         readonly property bool parallaxActive: Config.options.background.parallax.enableWorkspace || Config.options.background.parallax.enableSidebar || Config.options.background.parallax.widgetsFactor !== 0
         onParallaxActiveChanged: updateZoomScale()
 
-        // Wallpaper zoom scale
         function updateZoomScale() {
             if (!bgRoot.wallpaperPath || !bgRoot.parallaxActive) {
                 bgRoot.minSuitableScale = 1;
@@ -130,26 +119,19 @@ Variants {
                     bgRoot.wallpaperWidth = width;
                     bgRoot.wallpaperHeight = height;
 
-                    // Perfect image; scale = 1
-                    // Small picture; scale > 1; will zoom in the picture
-                    // Big picture; scale < 1; will zoom out the picture
-                    // Choose max number so every side will fit
                     bgRoot.minSuitableScale = Math.max(screenWidth / width, screenHeight / height);
                 }
             }
         }
 
-        // Editor do Eclipse aberto nesta tela: o relógio encolhe junto com o fundo
         EM.CartaoEditor {
             tela: bgRoot.modelData.name
 
         Item {
             anchors.fill: parent
 
-            // Wallpaper
             StyledImage {
                 id: wallpaper
-                // Wallpaper é desenhado pelo Eclipse; aqui só o relógio
                 visible: false
                 opacity: 0
                 cache: false
@@ -158,8 +140,6 @@ Variants {
                 property int workspaceIndex: (bgRoot.monitor.activeWorkspace?.id ?? 1) - 1
                 property real middleFraction: 0.5
                 property real fraction: {
-                    // 0 - start of the picture
-                    // 1 - end of the picture
                     if (bgRoot.totalWorkspaces <= 1) {
                         return middleFraction;
                     }
@@ -187,14 +167,12 @@ Variants {
 
                 x: {
                     if (bgRoot.screen.width > width) {
-                        // Center the picture
                         return (bgRoot.screen.width - width) / 2;
                     }
                     return - bgRoot.parallaxTotalPixelsX * usedFractionX;
                 }
                 y: {
                     if (bgRoot.screen.height > height) {
-                        // Center the picture
                         return (bgRoot.screen.height - height) / 2;
                     }
                     return - bgRoot.parallaxTotalPixelsY * usedFractionY;
@@ -257,8 +235,6 @@ Variants {
                 readonly property real wallpaperTotalOffsetX: wallpaper.x - baseWallpaperOffsetX
                 readonly property real wallpaperTotalOffsetY: wallpaper.y - baseWallpaperOffsetY
                 readonly property bool locked: GlobalStates.screenLocked
-                // Paralaxe do Eclipse (qs.services Parallax): com "mover os widgets" ligado o
-                // relógio/clima andam junto com o wallpaper (× widgetsFactor)
                 readonly property bool eclipseParaOn: C.Parallax.enabled && C.Parallax.widgets && !locked
                 readonly property var eclipseParaView: C.Parallax.view(bgRoot.modelData)
                 property real eclipseParaX: eclipseParaOn ? eclipseParaView[0] : 0
@@ -282,7 +258,6 @@ Variants {
                         easing.type: Easing.OutCubic
                     }
                 }
-                // Limites para nenhum widget sair da tela: [esq, dir, cima, baixo] ocupados
                 readonly property var widgetBounds: {
                     let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity;
                     for (const c of children) {

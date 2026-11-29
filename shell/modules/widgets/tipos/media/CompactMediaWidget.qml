@@ -18,10 +18,8 @@ AbstractBackgroundWidget {
     implicitWidth: 492 * contentScale
     implicitHeight: 240 * contentScale
 
-    // --- Mpris ---
     property MprisPlayer player: MprisController.activePlayer
 
-    // ── Dynamic album colors pipeline ──
     readonly property bool useDynamicColors: (Config.options.background.widgets.compact_media.dynamicAlbumColors ?? false) && root.artSource !== ""
     readonly property string artUrl: MprisController.artUrl
     readonly property string artSource: CoverArt.source(root.artUrl)
@@ -47,7 +45,6 @@ AbstractBackgroundWidget {
     readonly property string trackTitle: player?.trackTitle || Translation.tr("No media")
     readonly property string trackArtist: player?.trackArtist || Translation.tr("Unknown Artist")
 
-    // --- Colors (WidgetColorScheme with dynamic album colors support) ---
     readonly property color colSectionOne: useDynamicColors ? blendedColors.colPrimaryContainer : WidgetColorScheme.cardBgColor
     readonly property color colSectionTwo: useDynamicColors ? blendedColors.colSecondaryContainer : WidgetColorScheme.innerShapeColor
     readonly property color colSectionThree: useDynamicColors ? blendedColors.colPrimary : WidgetColorScheme.accentColor
@@ -56,7 +53,6 @@ AbstractBackgroundWidget {
     readonly property color colIconOnTwo: useDynamicColors ? blendedColors.colOnSecondaryContainer : WidgetColorScheme.textColorOnBg
     readonly property color colIconOnThree: useDynamicColors ? blendedColors.colOnPrimary : WidgetColorScheme.onAccentColor
 
-    // --- Layout proportions 6:4:2 (total 12) ---
     readonly property int gap: 6
     readonly property real totalGap: root.gap * 2
     readonly property real availableWidth: root.width - root.totalGap
@@ -66,7 +62,6 @@ AbstractBackgroundWidget {
 
     readonly property int globalRadius: Appearance.rounding.large
 
-    // --- Shadow ---
     StyledRectangularShadow {
         id: bgShadow
         target: mainContainer
@@ -79,7 +74,6 @@ AbstractBackgroundWidget {
         anchors.margins: 8
         spacing: root.gap
 
-        // ─── SECTION 1: Title + Artist (6/12) ───
         Rectangle {
             id: sectionOne
             width: root.sectionOneWidth
@@ -95,7 +89,6 @@ AbstractBackgroundWidget {
                 anchors.bottomMargin: 12
                 spacing: 4
 
-                // Song title — variable axis font, heavy weight + wide, max 3 lines
                 Text {
                     id: titleText
                     Layout.fillWidth: true
@@ -113,7 +106,6 @@ AbstractBackgroundWidget {
                     renderType: Text.QtRendering
                 }
 
-                // Artist name — thinner, smaller, right below title
                 Text {
                     Layout.fillWidth: true
                     text: root.trackArtist
@@ -134,7 +126,6 @@ AbstractBackgroundWidget {
             }
         }
 
-        // ─── SECTION 2: Play/Pause (4/12) ───
         Rectangle {
             id: sectionTwo
             readonly property real pressExpansion: sectionTwoMouse.pressed ? 12 : 0
@@ -176,7 +167,6 @@ AbstractBackgroundWidget {
             }
         }
 
-        // ─── SECTION 3: Next (2/12) ───
         Rectangle {
             id: sectionThree
             readonly property real pressExpansion: sectionThreeMouse.pressed ? 12 : 0

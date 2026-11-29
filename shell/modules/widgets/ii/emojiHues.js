@@ -1,8 +1,5 @@
 .pragma library
 
-// Emoji glyphs are text, so sampling a representative pixel is neither
-// stable nor cheap. These category offsets keep the selected cell expressive
-// while still deriving every actual colour from the active Material palette.
 function hueForCategory(category) {
     switch (String(category ?? "")) {
     case "people": return 28;

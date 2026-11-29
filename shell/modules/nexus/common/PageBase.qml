@@ -17,7 +17,7 @@ ColumnLayout {
     readonly property var targetConfig: nState.targetScreen === "" ? GlobalConfig : GlobalConfig.forScreen(nState.targetScreen)
     property bool isSubPage
     property bool scrollable: true
-    property bool scrollLocked // trava só o arraste/rolagem, sem mudar o tamanho do conteúdo
+    property bool scrollLocked
     readonly property int cappedWidth: Math.min(Tokens.sizes.nexus.maxContentWidth, width)
     readonly property alias flickable: flickable
 
@@ -25,11 +25,11 @@ ColumnLayout {
 
     spacing: Tokens.spacing.extraLargeIncreased
 
-    MouseArea { // Prevent clicks from reaching flickable
+    MouseArea {
         z: 1
         implicitWidth: header.implicitWidth
         implicitHeight: header.implicitHeight - Layout.bottomMargin
-        Layout.bottomMargin: -flickable.topMargin // Extra height to block clicks on flickable top margin
+        Layout.bottomMargin: -flickable.topMargin
         onClicked: focus = true
 
         RowLayout {

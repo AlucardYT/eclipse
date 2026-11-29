@@ -14,7 +14,7 @@ namespace {
 Q_LOGGING_CATEGORY(lcCava, "eclipse.services.cava", QtInfoMsg)
 Q_LOGGING_CATEGORY(lcCavaProcessor, "eclipse.services.cava.processor", QtInfoMsg)
 
-} // namespace
+}
 
 namespace eclipse::services {
 
@@ -37,13 +37,10 @@ void CavaProcessor::process() {
 
     const int count = static_cast<int>(AudioCollector::instance().readChunk(m_in));
 
-    // Process in data via cava
     cava_execute(m_in, count, m_out, m_plan);
 
-    // Apply monstercat filter
     QVector<double> values(m_bars);
 
-    // Left to right pass
     const double inv = 1.0 / 1.5;
     double carry = 0.0;
     for (int i = 0; i < m_bars; ++i) {
@@ -51,14 +48,12 @@ void CavaProcessor::process() {
         values[i] = carry;
     }
 
-    // Right to left pass and combine
     carry = 0.0;
     for (int i = m_bars - 1; i >= 0; --i) {
         carry = std::max(m_out[i], carry * inv);
         values[i] = std::max(values[i], carry);
     }
 
-    // Update values
     if (values != m_values) {
         m_values = std::move(values);
         emit valuesChanged(m_values);
@@ -147,4 +142,4 @@ void CavaProvider::updateValues(const QVector<double>& values) {
     }
 }
 
-} // namespace eclipse::services
+}

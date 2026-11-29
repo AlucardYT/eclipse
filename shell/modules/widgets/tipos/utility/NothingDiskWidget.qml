@@ -30,13 +30,11 @@ AbstractBackgroundWidget {
     implicitWidth: 240 * contentScale
     implicitHeight: 120 * contentScale
 
-    // Font Loader for Ndot 57
     FontLoader {
         id: ndotFont
         source: "file://" + Directories.assetsPath + "/fonts/Ndot57-Regular.otf"
     }
 
-    // Resource Data
     readonly property real diskUsagePct: ResourceUsage.diskUsedPercentage
     readonly property string diskUsedGb: (ResourceUsage.diskUsed / (1024 * 1024 * 1024)).toFixed(0)
     readonly property string diskTotalGb: (ResourceUsage.diskTotal / (1024 * 1024 * 1024)).toFixed(0)
@@ -58,7 +56,6 @@ AbstractBackgroundWidget {
     onVisibleChanged: syncDiskMetricRequest()
     onIsPreviewChanged: syncDiskMetricRequest()
 
-    // Shadow Effect
     StyledDropShadow {
         id: shadowEffect
         target: mainContainer
@@ -76,7 +73,6 @@ AbstractBackgroundWidget {
             anchors.margins: Math.round(16 * root.contentScale)
             spacing: 0
 
-            // Top Header: Label ("STORAGE") and Percentage ("11%")
             RowLayout {
                 Layout.fillWidth: true
 
@@ -101,7 +97,6 @@ AbstractBackgroundWidget {
 
             Item { Layout.fillHeight: true }
 
-            // Middle: Fine Horizontal Segmented Bar
             Item {
                 id: barContainer
                 Layout.fillWidth: true
@@ -144,7 +139,6 @@ AbstractBackgroundWidget {
 
             Item { Layout.fillHeight: true }
 
-            // Bottom Detail: e.g., "50 / 476 GB"
             Text {
                 text: root.diskUsedGb + " / " + root.diskTotalGb + " GB"
                 font.family: Appearance.font.family.numbers

@@ -141,7 +141,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // General
         SectionHeader {
             first: true
             text: Tr.tr("General")
@@ -230,7 +229,6 @@ PageBase {
             }
         }
 
-        // Tabs
         SectionHeader {
             text: Tr.tr("Tabs")
         }
@@ -302,7 +300,6 @@ PageBase {
             }
         }
 
-        // General
         SectionHeader {
             text: Tr.tr("General")
         }
@@ -322,7 +319,6 @@ PageBase {
             }
         }
 
-        // Media
         SectionHeader {
             text: Tr.tr("Media")
         }
@@ -394,7 +390,6 @@ PageBase {
             }
         }
 
-        // Media tab (efeitos opcionais)
         SectionHeader {
             text: Tr.tr("Media tab")
         }
@@ -500,7 +495,6 @@ PageBase {
             onToggled: ShellExtras.mediaBgShapes = checked
         }
 
-        // Weather
         SectionHeader {
             text: Tr.tr("Weather")
         }
@@ -520,7 +514,6 @@ PageBase {
             }
         }
 
-        // Elo
         SectionHeader {
             text: Tr.tr("Elo")
         }
@@ -583,7 +576,6 @@ PageBase {
             onToggled: ShellExtras.eloOpenButton = checked
         }
 
-        // Performance widgets
         SectionHeader {
             text: Tr.tr("Performance widgets")
         }
@@ -656,7 +648,6 @@ PageBase {
             }
         }
 
-        // Behaviour
         SectionHeader {
             text: Tr.tr("Behaviour")
         }

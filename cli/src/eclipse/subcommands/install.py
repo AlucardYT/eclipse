@@ -93,7 +93,7 @@ class Command:
 
         self.print_greeting()
         self.create_backup()
-        legacy_dir = detect_legacy_repo()  # Detect legacy repo first cause deploy overwrites legacy syms
+        legacy_dir = detect_legacy_repo()
 
         source, tip, manifest = self.fetch_manifest()
         try:
@@ -101,11 +101,10 @@ class Command:
         except PackageError as e:
             fatal(e)
         run_hooks(manifest, "post_package")
-        self.dereference_legacy(legacy_dir)  # Copy legacy content into place before deploy overwrites the symlinks
+        self.dereference_legacy(legacy_dir)
         deployed = self.deploy_configs(source, manifest)
         run_hooks(manifest, "post_install")
 
-        # Install shell with intelligent detection of existing installations
         _install_shell_with_pkgit(installer, self.args.noconfirm)
 
         DotsState(
@@ -122,7 +121,7 @@ class Command:
 
     def print_greeting(self) -> None:
         print(
-            "\033[38;2;150;241;241m"  # Eclipse colour
+            "\033[38;2;150;241;241m"
             + textwrap.dedent(
                 r"""
                 ╭─────────────────────────────────────────────────╮
@@ -177,7 +176,6 @@ class Command:
         try:
             manifest = source.manifest_at(tip)
 
-            # No flags given, prompt user for non-default components
             if enable is None and disable is None:
                 optional = [name for name, comp in manifest.components.items() if not comp.default]
                 if optional:
@@ -223,7 +221,6 @@ class Command:
         if desired:
             print()
             log("Installing packages...")
-            # Record each desired name -> its real installed name so removal later is exact
             packages = dict(zip(desired, installer.install(desired)))
 
         local_packages = {}

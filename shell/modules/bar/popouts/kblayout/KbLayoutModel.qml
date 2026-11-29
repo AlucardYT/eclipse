@@ -7,8 +7,6 @@ import Eclipse.Config
 import Eclipse.I18n
 import qs.i18n
 
-// TODO: handle this better later
-
 Item {
     id: model
 
@@ -75,7 +73,6 @@ Item {
         const lang = m[1].trim();
         const region = m[2].trim();
         const code = (region.split(/[,\s-]/)[0] || region).slice(0, 2).toUpperCase();
-        // TRANSLATORS: %1 = language, %2 = layout code
         return Tr.trCtx("%1 (%2)", "keyboard layout language and code").arg(lang).arg(code);
     }
 
@@ -120,9 +117,7 @@ Item {
     function _pretty(token) {
         const code = token.replace(/\(.*\)$/, "").trim();
         if (_xkbMap[code])
-            // TRANSLATORS: %1 = layout code, %2 = layout name
             return Tr.trCtx("%1 - %2", "keyboard layout code and name").arg(code.toUpperCase()).arg(_xkbMap[code]);
-        // TRANSLATORS: %1 = layout code, %2 = layout name
         return Tr.trCtx("%1 - %2", "keyboard layout code and name").arg(code.toUpperCase()).arg(code);
     }
 

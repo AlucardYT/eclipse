@@ -15,8 +15,6 @@ def ler_malha(b):
     if i < 0:
         raise ValueError("sem material")
     i += 6
-    # o tamanho do bloco de vértices vem algumas palavras depois; o passo do vértice varia
-    # (84 ou 80 bytes): uv nas 2 últimas palavras, pesos nas 4 antes, ossos nas 4 antes disso
     for off in range(i, i + 64):
         n = struct.unpack_from("<I", b, off)[0]
         if n == 0 or off + 4 + n + 4 > len(b):
@@ -76,9 +74,9 @@ def ler_quadro0(b, nossos):
     nanim = struct.unpack_from("<I", b, p)[0]; p += 4
     if nanim < 1:
         return None
-    p += 8  # id, 0
-    _, p = _cstr(b, p)   # nome
-    _, p = _cstr(b, p)   # modo (loop...)
+    p += 8
+    _, p = _cstr(b, p)
+    _, p = _cstr(b, p)
     fps, nq, _, nb = struct.unpack_from("<fiii", b, p); p += 16
     quadros = []
     for _ in range(min(nb, nossos)):
@@ -122,7 +120,7 @@ def pose(mdl, pos, ossos_v):
     pais = [o[0] for o in ossos]
     bind_local = []
     for _, m, _n in ossos:
-        mm = m.T.copy()  # gravado em colunas (translação em m[3][0..2])
+        mm = m.T.copy()
         bind_local.append(mm)
     anim_local = [_local(f) for f in q0] + bind_local[len(q0):]
     wb = _mundo(bind_local, pais)
@@ -152,7 +150,6 @@ def desenhar(mdl, atlas):
     if w * h > 8192 * 8192:
         raise ValueError("malha grande demais")
     out = np.zeros((h, w, 4), dtype=np.uint8)
-    # destino em pixels (y pra baixo)
     px = pos[:, 0] - x0
     py = y1 - pos[:, 1]
     for a, bb, c in tri:
@@ -179,7 +176,6 @@ def desenhar(mdl, atlas):
         cor = at[ty, tx]
         reg = out[mny:mxy + 1, mnx:mxx + 1]
         m = dentro & (cor[..., 3] > 0)
-        # "por cima" com alfa (pedaços sobrepostos)
         src = cor[m].astype(np.float32)
         dst = reg[m].astype(np.float32)
         a_s = src[:, 3:4] / 255.0
@@ -204,7 +200,6 @@ def ossos_mundo(mdl):
     bind_local = [m.T.copy() for _, m, _n in ossos]
     anim_local = [_local(f) for f in q0] + bind_local[len(q0):]
     wa = _mundo(anim_local, pais)
-    # MDAT: pontos de encaixe (nome → osso + matriz local) usados por "attachment" dos filhos
     pontos = []
     i = mdl.find(b"MDAT")
     if i >= 0:

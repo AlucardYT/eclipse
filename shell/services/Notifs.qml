@@ -23,8 +23,6 @@ Singleton {
 
     property bool loaded
 
-    // Histórico limitado: no máximo 100 notificações e nenhuma com mais de 7 dias
-    // (havia 176 guardadas, cada uma um objeto vivo com timers e bindings)
     readonly property int maxHistory: 100
     readonly property real maxAgeMs: 7 * 24 * 3600 * 1000
 
@@ -159,7 +157,6 @@ Singleton {
         path: `${Paths.state}/notifs.json`
         onLoaded: {
             const all = JSON.parse(text());
-            // Nem cria o que passou do limite (mais antigas que 7 dias ou além das 100 mais novas)
             const now = Date.now();
             const data = all.filter(n => !(now - new Date(n.time).getTime() > root.maxAgeMs))
                 .sort((a, b) => new Date(b.time) - new Date(a.time))
@@ -167,7 +164,6 @@ Singleton {
             for (const notif of data) {
                 const properties = Object.assign({}, notif);
 
-                // Backwards compatibility for old notifications
                 if (properties.notificationId === undefined && properties.id !== undefined)
                     properties.notificationId = properties.id;
 
@@ -177,7 +173,7 @@ Singleton {
             root.list.sort((a, b) => b.time - a.time);
             root.loaded = true;
             if (data.length < all.length)
-                saveTimer.restart(); // regrava o arquivo já sem as antigas
+                saveTimer.restart();
         }
         onLoadFailed: err => {
             if (err === FileViewError.FileNotFound) {

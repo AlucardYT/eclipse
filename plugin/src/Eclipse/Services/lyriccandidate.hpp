@@ -45,4 +45,4 @@ private:
     qreal m_duration = 0.0;
 };
 
-} // namespace eclipse::services
+}

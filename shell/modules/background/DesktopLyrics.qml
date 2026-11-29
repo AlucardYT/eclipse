@@ -178,9 +178,6 @@ Item {
         interval: GlobalConfig.dashboard.mediaUpdateInterval
         triggeredOnStart: true
         repeat: true
-        // Ler `position` já devolve a posição atual. Sem positionChanged(): ele reavaliava,
-        // a cada 500 ms, todo binding de posição do shell (dashboard pré-carregado e fechado,
-        // popouts) só para as letras do fundo trocarem de linha
         onTriggered: {
             if (!Players.active)
                 return;
@@ -219,7 +216,6 @@ Item {
         id: lyricsContainer
 
         anchors.fill: parent
-        // Removed clip: true from here so the shadow doesn't get cut off
 
         layer.enabled: Config.background.desktopLyrics.shadow.enabled
         layer.effect: MultiEffect {
@@ -306,7 +302,6 @@ Item {
             }
         }
 
-        // --- NEW INNER CONTAINER FOR FADE MASK ---
         Item {
             id: fadeContainer
 
@@ -342,11 +337,11 @@ Item {
                     }
                     GradientStop {
                         color: Qt.alpha("black", 1)
-                        position: 0.25 // fadeMargin
+                        position: 0.25
                     }
                     GradientStop {
                         color: Qt.alpha("black", 1)
-                        position: 0.75 // 1 - fadeMargin
+                        position: 0.75
                     }
                     GradientStop {
                         color: Qt.alpha("black", 0)
@@ -355,7 +350,6 @@ Item {
                 }
             }
 
-            // --- Previous Lyric ---
             Item {
                 id: prevLyricItem
 
@@ -388,7 +382,6 @@ Item {
                 }
             }
 
-            // --- Current Lyric ---
             Item {
                 id: lyricContainer
 

@@ -33,8 +33,6 @@ Item {
         }
     }
 
-    // O dashboard fica pré-carregado: com ele fechado nada aqui pode animar (cada
-    // atualização redesenharia a janela das gavetas, que cobre a tela inteira)
     Timer {
         running: root.visible && (Players.active?.isPlaying ?? false)
         interval: GlobalConfig.dashboard.mediaUpdateInterval
@@ -44,7 +42,7 @@ Item {
     }
 
     ServiceRef {
-        service: root.visible ? Audio.beatTracker : null // só com o painel aberto
+        service: root.visible ? Audio.beatTracker : null
     }
 
     CircularProgress {

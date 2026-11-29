@@ -7,19 +7,12 @@ import Eclipse
 import Eclipse.Config
 import qs.services
 
-// Presets do visual (editor do Eclipse › Estilo): uma cópia das opções do shell, dos widgets
-// (posições e opções), do relógio, com o wallpaper e o esquema de cores da hora, para voltar
-// a ela num clique. Ficam em ~/.config/eclipse/presets/<id>/ (os arquivos + preset.json +
-// previa.jpg); a ordem é o presets/indice.json. Aplicar copia os arquivos de volta (cada
-// serviço recarrega sozinho quando o arquivo dele muda) e troca wallpaper e cores. Antes de
-// aplicar, o estado atual vai para "_anterior" (desfazer).
 Singleton {
     id: root
 
     readonly property string home: Quickshell.env("HOME")
     readonly property string config: `${home}/.config/eclipse`
     readonly property string pasta: `${config}/presets`
-    // o que entra num preset: nome dentro da pasta do preset → arquivo de verdade
     readonly property var arquivos: ({
             "shell.json": `${config}/shell.json`,
             "shell-tokens.json": `${config}/shell-tokens.json`,
@@ -32,13 +25,10 @@ Singleton {
         })
     readonly property string idAnterior: "_anterior"
 
-    // [{ id, nome, criado (ms), wallpaper, esquema: { name, flavour, mode, variant }, cores: [hex], previa }]
     property var lista: []
     readonly property var visiveis: lista.filter(p => p.id !== idAnterior)
     readonly property bool temAnterior: lista.some(p => p.id === idAnterior)
-    // último preset aplicado ou salvo (fica marcado na lista)
     property string atual: ""
-    // muda a cada gravação, para as prévias recarregarem a imagem
     property int revisao: 0
 
     function recarregar(): void {
@@ -79,7 +69,6 @@ Singleton {
         }) + "\n");
     }
 
-    // nome → id seguro para nome de pasta, sem repetir um que já existe
     function _novoId(nome: string): string {
         let base = nome.toLowerCase();
         try {
@@ -123,8 +112,6 @@ Singleton {
         CUtils.writeFile(`${dir}/preset.json`, JSON.stringify(meta, null, 2) + "\n");
     }
 
-    // O plugin grava o shell.json um pouco depois da última mudança: toda operação que copia
-    // arquivos pede a gravação do que está na memória e espera chegar no disco antes de copiar.
     property var _fila: []
     readonly property bool ocupado: _fila.length > 0
 
@@ -148,8 +135,6 @@ Singleton {
         }
     }
 
-    // Guarda o visual atual como preset novo; regiao = "x,y wxh" (coordenadas globais) da
-    // área de trabalho na tela, para a prévia. Devolve o id.
     function salvar(nome: string, regiao: string): string {
         nome = nome.trim() || "Preset";
         const id = _novoId(nome);
@@ -162,7 +147,6 @@ Singleton {
         return id;
     }
 
-    // regrava um preset que já existe com o visual atual
     function atualizar(id: string, regiao: string): void {
         const p = lista.find(p => p.id === id);
         if (!p)
@@ -177,7 +161,6 @@ Singleton {
     function _previa(id: string, regiao: string): void {
         if (!regiao)
             return;
-        // id vem de _novoId (só [a-z0-9-]) e regiao é montada pelo editor: argv, sem shell
         procPrevia.command = ["grim", "-g", regiao, "-s", "0.5", "-t", "jpeg", "-q", "85", `${pasta}/${id}/previa.jpg`];
         procPrevia.running = true;
     }
@@ -209,14 +192,12 @@ Singleton {
         if (!lista.some(p => p.id === id))
             return;
         _gravarIndice(lista.map(p => p.id).filter(i => i !== id));
-        // o id vem da nossa lista (só [a-z0-9-_]); vai como argumento, nunca dentro de um sh -c
         Quickshell.execDetached(["rm", "-r", "--", `${pasta}/${id}`]);
         if (atual === id)
             _marcarAtual("");
         recarregar();
     }
 
-    // aplica o preset; comVisual = troca também o wallpaper e o esquema de cores
     function aplicar(id: string, comVisual: bool): void {
         if (!lista.some(p => p.id === id))
             return;
@@ -228,7 +209,6 @@ Singleton {
         if (!p)
             return;
         if (id !== idAnterior) {
-            // desfazer: o que estava antes fica em "_anterior"
             _copiarPara(idAnterior, "Antes do último preset");
             if (!temAnterior)
                 _gravarIndice([...lista.map(p => p.id), idAnterior]);
@@ -237,7 +217,6 @@ Singleton {
         for (const [a, real] of Object.entries(arquivos)) {
             if ((p.arquivos ?? []).includes(a))
                 CUtils.copyFile(_url(`${dir}/${a}`), _url(real), true);
-            // o que o preset não tinha fica como está
         }
         if (comVisual)
             _aplicarVisual(p);
@@ -248,7 +227,6 @@ Singleton {
         aplicar(idAnterior, true);
     }
 
-    // wallpaper primeiro e o esquema depois (o esquema "dynamic" sai do wallpaper)
     function _aplicarVisual(p: var): void {
         const e = p.esquema ?? {};
         const cores = ["eclipse", "scheme", "set"];

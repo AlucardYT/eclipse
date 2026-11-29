@@ -145,4 +145,4 @@ private:
     bool m_settingFromPrefs = false;
 };
 
-} // namespace eclipse::services
+}

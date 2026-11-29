@@ -15,10 +15,7 @@ Scope {
         property bool closing
         property bool clipboardOnly
         property bool searchMode
-        // Copiar texto (OCR): só região, sem barra de modos
         property bool textMode
-        // Modo da captura escolhido na barra do topo (lembrado entre usos):
-        // region | window | circle | full
         property string mode: "region"
 
         Variants {

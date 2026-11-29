@@ -12,8 +12,6 @@ import qs.services
 import qs.i18n
 import qs.modules.dashboard.dash as Dash
 
-// O player do dashboard deitado: capa com o arco de progresso à esquerda, música e
-// controles no meio e o gato (ou as formas) à direita.
 Cartao {
     id: root
 
@@ -52,7 +50,6 @@ Cartao {
         anchors.margins: Tokens.padding.large
         spacing: Tokens.spacing.large
 
-        // capa + arco
         Item {
             implicitWidth: prog.implicitSize
             implicitHeight: prog.implicitSize
@@ -81,7 +78,6 @@ Cartao {
             }
         }
 
-        // música + controles
         ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
@@ -149,7 +145,6 @@ Cartao {
             }
         }
 
-        // gato / formas, como no dashboard
         Item {
             Layout.preferredWidth: 96
             Layout.fillHeight: true

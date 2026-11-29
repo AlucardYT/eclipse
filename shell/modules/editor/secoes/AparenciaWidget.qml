@@ -11,8 +11,6 @@ import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
-// O widget selecionado no cartão: tamanho, opacidade, fundo desfocado, cor e sombra
-// (opcoes.aparencia da instância, aplicada em modules/widgets/Moldura.qml).
 StyledFlickable {
     id: root
 
@@ -54,7 +52,6 @@ StyledFlickable {
         }
     ]
 
-    // com vários selecionados, tudo vale para todos (um passo só no desfazer)
     readonly property var ids: Widgets.alvos(id_)
     function paraTodos(fn: var): void {
         const l = ids;
@@ -66,7 +63,6 @@ StyledFlickable {
     function definir(campos: var): void {
         if (ids.length === 1)
             return Widgets.definirAparencia(id_, campos);
-        // o arraste dos sliders chama muitas vezes: junta por chave como num widget só
         Widgets._guardar(`aparencia:${ids.join(",")}:${Object.keys(campos).join(",")}`);
         Widgets._lote = true;
         ids.forEach(i => Widgets.definirAparencia(i, campos));
@@ -87,7 +83,6 @@ StyledFlickable {
         width: root.width
         spacing: Tokens.spacing.extraSmall / 2
 
-        // cabeçalho: nome e ações
         RowLayout {
             Layout.fillWidth: true
             Layout.bottomMargin: Tokens.spacing.medium
@@ -184,7 +179,6 @@ StyledFlickable {
             }
         }
 
-        // vários selecionados: alinhar e distribuir
         SectionHeader {
             first: true
             visible: root.ids.length > 1
@@ -258,8 +252,6 @@ StyledFlickable {
             }
         }
 
-        // relógio end-4/Caelestia e letras: as opções completas (cores, cookie, digital, frase,
-        // fonte, sombra…) ficam na página do Nexus de cada um; a posição é a do widget
         IconTextButton {
             Layout.fillWidth: true
             Layout.bottomMargin: Tokens.spacing.medium
@@ -275,7 +267,6 @@ StyledFlickable {
             }
         }
 
-        // tamanho e opacidade
         SliderRow {
             first: true
             label: Tr.tr("Size")
@@ -302,7 +293,6 @@ StyledFlickable {
                 })
         }
 
-        // fundo
         SectionHeader {
             text: Tr.trCtx("Background", "widget fill")
         }
@@ -329,7 +319,6 @@ StyledFlickable {
                 })
         }
 
-        // cor
         SectionHeader {
             text: Tr.tr("Color")
         }
@@ -373,7 +362,6 @@ StyledFlickable {
                             border.width: 1
                             border.color: Colours.palette.m3outline
 
-                            // "original": um risco na diagonal
                             Rectangle {
                                 anchors.centerIn: parent
                                 visible: opcaoCor.modelData.id === ""
@@ -407,7 +395,6 @@ StyledFlickable {
                 })
         }
 
-        // mais
         SectionHeader {
             text: Tr.tr("More")
         }
@@ -437,7 +424,6 @@ StyledFlickable {
             text: Tr.tr("Reset appearance")
             type: TextButton.Text
             onClicked: {
-                // sem a chave "aparencia" (undefined some ao gravar o JSON)
                 Widgets.definirOpcao(root.id_, "aparencia", undefined);
             }
         }

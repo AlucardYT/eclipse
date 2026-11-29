@@ -1,10 +1,8 @@
 #!/usr/bin/env fish
 
 function message -a msg
-    # The message byte length as a 4-byte little-endian integer
     set -l x (printf '%08X' (printf '%s' $msg | wc -c | string trim))
     printf '%b' "\\x$(string sub -s 7 -l 2 $x)\\x$(string sub -s 5 -l 2 $x)\\x$(string sub -s 3 -l 2 $x)\\x$(string sub -s 1 -l 2 $x)"
-    # Write the message itself
     printf '%s' $msg
 end
 

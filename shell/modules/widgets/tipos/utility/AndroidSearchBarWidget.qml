@@ -34,7 +34,7 @@ AbstractBackgroundWidget {
         if (root.aspectRatio === "4x1") return 960 * root.contentScale;
         if (root.aspectRatio === "3x1") return 720 * root.contentScale;
         if (root.aspectRatio === "2x1") return 480 * root.contentScale;
-        return 340 * root.contentScale; // "0.5x2" default
+        return 340 * root.contentScale;
     }
     implicitHeight: 60 * root.contentScale
 
@@ -99,7 +99,6 @@ AbstractBackgroundWidget {
         visible: Config.options.background.widgets.enableShadows ?? true
     }
 
-    // ── Outer Capsule Container (Dynamic Theme Colors) ───────────────────────
     Rectangle {
         id: outerCapsule
         anchors.fill: parent
@@ -111,7 +110,6 @@ AbstractBackgroundWidget {
             anchors.margins: 4 * root.contentScale
             spacing: 6 * root.contentScale
 
-            // ── Inner Search Bar Pill Container ─────────────────────────────────
             Rectangle {
                 id: innerPill
                 Layout.fillWidth: true
@@ -119,7 +117,6 @@ AbstractBackgroundWidget {
                 radius: height / 2
                 color: WidgetColorScheme.tintBackground(root.colInnerBg)
 
-                // Click area for opening Search overlay on inner bar
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
@@ -132,7 +129,6 @@ AbstractBackgroundWidget {
                     anchors.rightMargin: 6 * root.contentScale
                     spacing: 6 * root.contentScale
 
-                    // ── Dynamic Google "G" SVG Icon from assets/icons ─────────
                     CustomIcon {
                         implicitWidth:  24 * root.contentScale
                         implicitHeight: 24 * root.contentScale
@@ -142,9 +138,8 @@ AbstractBackgroundWidget {
                         color: root.colIconText
                     }
 
-                    Item { Layout.fillWidth: true } // Spacer
+                    Item { Layout.fillWidth: true }
 
-                    // ── Inner Button 1 (Action 1) ────────────────────────────
                     RippleButton {
                         implicitWidth:  40 * root.contentScale
                         implicitHeight: 40 * root.contentScale
@@ -167,7 +162,6 @@ AbstractBackgroundWidget {
                         onClicked: root.runAction(root.action1Key)
                     }
 
-                    // ── Inner Button 2 (Action 2) ────────────────────────────
                     RippleButton {
                         implicitWidth:  40 * root.contentScale
                         implicitHeight: 40 * root.contentScale
@@ -192,7 +186,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // ── Outer Right Circle Button (Action 3) ─────────────────────────
             RippleButton {
                 implicitWidth:  parent.height
                 implicitHeight: parent.height

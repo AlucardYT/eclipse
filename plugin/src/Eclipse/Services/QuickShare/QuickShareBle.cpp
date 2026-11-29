@@ -8,10 +8,6 @@
 
 using Qt::StringLiterals::operator""_s;
 
-// --------------------------------------------------------------------------------
-// QuickShareBleAdvertisementAdaptor
-// --------------------------------------------------------------------------------
-
 QuickShareBleAdvertisementAdaptor::QuickShareBleAdvertisementAdaptor(QObject *parent)
     : QDBusAbstractAdaptor(parent)
 {
@@ -31,10 +27,6 @@ QVariantMap QuickShareBleAdvertisementAdaptor::serviceData() const {
 void QuickShareBleAdvertisementAdaptor::Release() {
     qDebug() << u"QuickShareBleAdvertisement released by BlueZ"_s;
 }
-
-// --------------------------------------------------------------------------------
-// QuickShareBleAdvertiser
-// --------------------------------------------------------------------------------
 
 QuickShareBleAdvertiser::QuickShareBleAdvertiser(QObject* parent)
     : QObject(parent), m_objectPath(u"/org/eclipse/QuickShareBleAdvertisement"_s), m_isAdvertising(false)
@@ -63,7 +55,7 @@ void QuickShareBleAdvertiser::stopAdvertising() {
     QDBusMessage msg = QDBusMessage::createMethodCall(
         u"org.bluez"_s, m_adapterPath, u"org.bluez.LEAdvertisingManager1"_s, u"UnregisterAdvertisement"_s);
     msg << QVariant::fromValue(QDBusObjectPath(m_objectPath));
-    QDBusConnection::systemBus().call(msg); // sync call is fine here for cleanup
+    QDBusConnection::systemBus().call(msg);
     m_isAdvertising = false;
 }
 
@@ -92,7 +84,7 @@ void QuickShareBleAdvertiser::onGetManagedObjectsFinished(const QDBusMessage& re
     QDBusMessage msg = QDBusMessage::createMethodCall(
         u"org.bluez"_s, m_adapterPath, u"org.bluez.LEAdvertisingManager1"_s, u"RegisterAdvertisement"_s);
     msg << QVariant::fromValue(QDBusObjectPath(m_objectPath));
-    msg << QVariantMap(); // empty dict
+    msg << QVariantMap();
 
     QDBusConnection::systemBus().callWithCallback(msg, this, SLOT(onRegisterAdvertisementFinished(QDBusMessage)));
 }
@@ -105,10 +97,6 @@ void QuickShareBleAdvertiser::onRegisterAdvertisementFinished(const QDBusMessage
         m_isAdvertising = true;
     }
 }
-
-// --------------------------------------------------------------------------------
-// QuickShareBleScanner
-// --------------------------------------------------------------------------------
 
 QuickShareBleScanner::QuickShareBleScanner(QObject* parent)
     : QObject(parent), m_isScanning(false)
@@ -213,7 +201,6 @@ void QuickShareBleScanner::checkDeviceProperties(const QVariantMap& props) {
         QMap<QString, QVariant> serviceData;
         arg >> serviceData;
         
-        // Sometimes QDBusArgument converts to QMap<QString, QByteArray> or QVariant
         if (serviceData.contains(u"0000fe2c-0000-1000-8000-00805f9b34fb"_s)) {
             QByteArray data;
             QVariant val = serviceData.value(u"0000fe2c-0000-1000-8000-00805f9b34fb"_s);

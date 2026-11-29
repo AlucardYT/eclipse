@@ -4,36 +4,27 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Tradutor do shell. Substitui o Tr do plugin (Eclipse.I18n), que só lê catálogos .mo embutidos
-// no .so do pacote. Os textos do código já são em português (idioma-fonte); os outros idiomas vêm de
-// i18n/<idioma>.json, gerado por utils/scripts/i18n-extrair.py. Mesma API do plugin, então basta
-// `import qs.i18n` depois do `import Eclipse.I18n` (o último import ganha).
-// Idioma e região ficam em ~/.config/eclipse/i18n.json (vazio = automático pelo sistema).
 Singleton {
     id: root
 
     readonly property string sourceLanguage: "en"
     readonly property list<string> supportedLanguages: ["pt_BR", "en"]
 
-    // Escolhas do usuário ("" = automático)
     property alias languageSetting: adapter.language
     property alias regionSetting: adapter.region
 
     readonly property string systemLanguage: Qt.locale().name.startsWith("pt") ? "pt_BR" : "en"
     readonly property string language: supportedLanguages.includes(languageSetting) ? languageSetting : systemLanguage
 
-    // Região: um locale completo (ex.: "pt_BR", "en_US"). Define formato de hora e unidades automáticas.
     readonly property var regionLocale: regionSetting ? Qt.locale(regionSetting) : Qt.locale()
     readonly property string country: (regionSetting || Qt.locale().name).split("_")[1] ?? "BR"
-    // Locale usado para formatar datas: nomes de dias/meses no idioma da interface
     readonly property var locale: Qt.locale(`${language.split("_")[0]}_${country}`)
 
-    // Muda a cada troca de idioma; as funções leem isso para os bindings retraduzirem sozinhos
     property int rev: 0
     property var catalog: ({})
 
     function _tr(text: string, context: string): string {
-        rev; // dependência do binding
+        rev;
         if (!text)
             return text;
         if (text.charAt(0) === "\x01")
@@ -47,13 +38,12 @@ Singleton {
         const forms = catalog[context ? `${context}\x04${text}` : text];
         let result;
         if (Array.isArray(forms) && forms.length >= 2)
-            result = n === 0 || n === 1 ? forms[0] : forms[1]; // regra do português
+            result = n === 0 || n === 1 ? forms[0] : forms[1];
         else
-            result = n === 1 ? text : plural; // regra do inglês
+            result = n === 1 ? text : plural;
         return result.replace(/%L?n/g, String(n));
     }
 
-    // Formato marcado do plugin: \x01 {arg \x02} [contexto \x04] texto [\x03 plural \x03 n]
     function _trMarked(text: string): string {
         const parts = text.slice(1).split("\x02");
         let rest = parts.pop();
@@ -86,7 +76,6 @@ Singleton {
         return _trN(text, plural, n, context);
     }
 
-    // Só traduz strings marcadas (vindas de serviços); o resto passa direto
     function trMarked(text: string): string {
         rev;
         return text && text.charAt(0) === "\x01" ? _trMarked(text) : text;
@@ -120,7 +109,6 @@ Singleton {
         return _mark(text, plural, n, context, args);
     }
 
-    // Data/hora no idioma e região escolhidos
     function formatDate(date: var, fmt: string): string {
         return date.toLocaleString(locale, fmt);
     }
@@ -139,7 +127,6 @@ Singleton {
     onLanguageChanged: {
         if (language === sourceLanguage)
             loadCatalog("");
-        // senão o FileView do catálogo recarrega pelo path novo
     }
 
     FileView {

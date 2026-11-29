@@ -1,5 +1,4 @@
 @media (prefers-color-scheme: light) {
-    /* Accents */
     @define-color accent_color #{{ primary.hex }};
     @define-color accent_hover_color rgba({{ primary.red }}, {{ primary.green }}, {{ primary.blue }}, 0.08);
     @define-color accent_vibrant_hover_color rgba({{ primary.red }}, {{ primary.green }}, {{ primary.blue }}, 0.18);
@@ -21,7 +20,6 @@
     @define-color tonal_hover_bg_color mix(@sidebar_row_active_bg_color, @sidebar_row_active_fg_color, 0.15);
     @define-color tonal_active_bg_color mix(@sidebar_row_active_bg_color, @sidebar_row_active_fg_color, 0.25);
     @define-color tonal_hover_fg_color @sidebar_row_active_fg_color;
-    /* Base surfaces */
     @define-color window_bg_color #{{ background.hex }};
     @define-color window_fg_color #{{ onBackground.hex }};
     @define-color headerbar_bg_color #{{ surfaceContainer.hex }};
@@ -42,7 +40,6 @@
     @define-color view_fg_color #{{ onSurface.hex }};
     @define-color overview_bg_color #{{ surfaceContainerLowest.hex }};
     @define-color overview_fg_color #{{ onSurface.hex }};
-    /* Popups */
     @define-color popover_bg_color #{{ surfaceContainerHighest.hex }};
     @define-color popover_fg_color #{{ onSurface.hex }};
     @define-color popover_fg_hover_color rgba({{ onSurface.red }}, {{ onSurface.green }}, {{ onSurface.blue }}, 0.08);
@@ -52,7 +49,6 @@
     @define-color thumbnail_bg_color #{{ surfaceContainerHigh.hex }};
     @define-color thumbnail_fg_color #{{ onSurface.hex }};
 
-    /* Material */
     @define-color inverse_on_surface #{{ inverseOnSurface.hex }};
     @define-color inverse_primary #{{ inversePrimary.hex }};
     @define-color inverse_surface #{{ inverseSurface.hex }};
@@ -63,7 +59,6 @@
 
     @define-color outline #{{ outline.hex }};
 
-    /* Material state layers */
     @define-color inverse_on_surface_hover rgba({{ inverseOnSurface.red }}, {{ inverseOnSurface.green }}, {{ inverseOnSurface.blue }}, 0.08);
     @define-color inverse_on_surface_active rgba({{ inverseOnSurface.red }}, {{ inverseOnSurface.green }}, {{ inverseOnSurface.blue }}, 0.18);
     @define-color inverse_primary_hover rgba({{ inversePrimary.red }}, {{ inversePrimary.green }}, {{ inversePrimary.blue }}, 0.08);
@@ -71,7 +66,6 @@
 }
 
 @media (prefers-color-scheme: dark) {
-    /* Accents */
     @define-color accent_color #{{ primary.hex }};
     @define-color accent_hover_color rgba({{ primary.red }}, {{ primary.green }}, {{ primary.blue }}, 0.08);
     @define-color accent_vibrant_hover_color rgba({{ primary.red }}, {{ primary.green }}, {{ primary.blue }}, 0.18);
@@ -93,7 +87,6 @@
     @define-color tonal_hover_bg_color mix(@sidebar_row_active_bg_color, @sidebar_row_active_fg_color, 0.20);
     @define-color tonal_active_bg_color mix(@sidebar_row_active_bg_color, @sidebar_row_active_fg_color, 0.35);
     @define-color tonal_hover_fg_color #ffffff;
-    /* Base surfaces */
     @define-color window_bg_color #{{ background.hex }};
     @define-color window_fg_color #{{ onBackground.hex }};
     @define-color headerbar_bg_color #{{ surfaceContainer.hex }};
@@ -114,7 +107,6 @@
     @define-color view_fg_color #{{ onSurface.hex }};
     @define-color overview_bg_color #{{ surfaceContainerLowest.hex }};
     @define-color overview_fg_color #{{ onSurface.hex }};
-    /* Popups */
     @define-color popover_bg_color #{{ surfaceContainerHighest.hex }};
     @define-color popover_fg_color #{{ onSurface.hex }};
     @define-color popover_fg_hover_color rgba({{ onSurface.red }}, {{ onSurface.green }}, {{ onSurface.blue }}, 0.08);
@@ -124,7 +116,6 @@
     @define-color thumbnail_bg_color #{{ surfaceContainerHigh.hex }};
     @define-color thumbnail_fg_color #{{ onSurface.hex }};
 
-    /* Material */
     @define-color inverse_on_surface #{{ inverseOnSurface.hex }};
     @define-color inverse_primary #{{ inversePrimary.hex }};
     @define-color inverse_surface #{{ inverseSurface.hex }};
@@ -135,7 +126,6 @@
 
     @define-color outline #{{ outline.hex }};
 
-    /* Material state layers */
     @define-color inverse_on_surface_hover rgba({{ inverseOnSurface.red }}, {{ inverseOnSurface.green }}, {{ inverseOnSurface.blue }}, 0.08);
     @define-color inverse_on_surface_active rgba({{ inverseOnSurface.red }}, {{ inverseOnSurface.green }}, {{ inverseOnSurface.blue }}, 0.18);
     @define-color inverse_primary_hover rgba({{ inversePrimary.red }}, {{ inversePrimary.green }}, {{ inversePrimary.blue }}, 0.08);
@@ -260,7 +250,6 @@ splitbutton menubutton button:active arrow {
   -gtk-icon-transform: rotate(180deg);
 }
 
-/* Suggested & Destructive SplitButtons (like Hyprmod Save banner) */
 splitbutton.suggested-action > button {
   background-color: @accent_bg_color;
   color: @accent_fg_color;
@@ -513,16 +502,11 @@ button.back:active {
   background-color: @accent_active_color;
 }
 
-/* =============================================================================
-   Sliders (Material 3 Expressive Scale matching StyledSlider.qml)
-   ============================================================================= */
-
 scale {
   min-height: 36px;
   padding: 8px 0;
 }
 
-/* Horizontal scale */
 scale.horizontal > trough,
 scale:not(.vertical) > trough {
   min-height: 16px;
@@ -582,7 +566,6 @@ scale:not(.vertical) > trough > slider:active {
   transform: scaleY(1.25);
 }
 
-/* Vertical scale */
 scale.vertical > trough {
   min-width: 16px;
   border-radius: 4px;
@@ -632,7 +615,6 @@ scale.vertical > trough > slider:active {
   transform: scaleX(1.25);
 }
 
-/* Disabled scale */
 scale:disabled > trough {
   background-color: alpha(@on_surface_variant, 0.12);
   background-image: none;
@@ -647,11 +629,6 @@ scale:disabled > trough > slider {
   box-shadow: 0 0 0 3px @window_bg_color;
 }
 
-/* =============================================================================
-   Toggles (Switch, CheckButton, RadioButton matching StyledSwitch / StyledRadioButton)
-   ============================================================================= */
-
-/* Switch */
 switch {
   min-width: 46px;
   min-height: 24px;
@@ -736,7 +713,6 @@ switch:disabled:checked slider {
   background-image: none;
 }
 
-/* Check buttons */
 checkbutton {
   border-spacing: 8px;
 }
@@ -778,7 +754,6 @@ checkbutton check:checked:disabled {
   color: @window_bg_color;
 }
 
-/* Radio buttons */
 checkbutton radio {
   min-width: 18px;
   min-height: 18px;
@@ -808,8 +783,6 @@ checkbutton radio:checked:disabled {
   border-color: alpha(@accent_color, 0.38);
   color: alpha(@accent_color, 0.38);
 }
-
-/* toast */
 
 toast {
   border-radius: 999px;
@@ -890,8 +863,6 @@ tab:selected .tab-title label {
   color: @accent_color;
 }
 
-/* popup menu */
-
 popover listview.view row,
 popover listview.view row:first-child,
 popover listview.view row:last-child {
@@ -931,18 +902,12 @@ tooltip {
   padding: 5px 9px;
 }
 
-/* search */
-
 .entry-completion.entry-completion.entry-completion contents {
 	padding: 0;
 }
 .image-button.flat arrow {
   background: transparent;
 }
-
-/* =============================================================================
-   Drop Downs (DropDown, ComboBox, Popover Menu matching SelectRow / Menu.qml)
-   ============================================================================= */
 
 dropdown {
   background: transparent;
@@ -1021,7 +986,6 @@ dropdown > button:active > box > arrow {
   -gtk-icon-transform: rotate(180deg);
 }
 
-/* Popover & Menus (matching quickshell Menu.qml & media_1788458933825.png) */
 popover,
 popover.menu,
 dropdown > popover {
@@ -1055,7 +1019,6 @@ dropdown > popover contents {
   box-shadow: none;
 }
 
-/* Ensure internal boxes have zero extra padding/margin so card padding is strictly 4px */
 popover.menu contents scrolledwindow,
 popover.menu contents viewport,
 popover.menu contents stack,
@@ -1067,7 +1030,6 @@ dropdown > popover contents listview {
   border: none;
 }
 
-/* Completely remove check and radio widgets */
 popover.menu check,
 popover.menu radio,
 popover check,
@@ -1082,7 +1044,6 @@ dropdown > popover listview row image {
   opacity: 0;
 }
 
-/* Menu items: compact height and clean padding */
 popover.menu modelbutton,
 popover.menu modelbutton.flat,
 popover modelbutton,
@@ -1112,7 +1073,6 @@ dropdown > popover listview row:last-child {
   border-bottom-right-radius: 12px;
 }
 
-/* Selected option: rounded pill (12px), bright accent background, dark text */
 popover.menu modelbutton.selected,
 popover.menu modelbutton:selected,
 popover.menu modelbutton:checked,
@@ -1140,7 +1100,6 @@ popover.menu listview row:selected label {
   color: @on_tertiary_container;
 }
 
-/* Selected option retains tertiary container background and pill rounding on hover */
 popover.menu modelbutton.selected:hover,
 popover.menu modelbutton:selected:hover,
 popover.menu modelbutton:checked:hover,
@@ -1155,7 +1114,6 @@ popover.menu listview row:selected:hover {
   border-radius: 12px;
 }
 
-/* Hover highlight: sharper (4px) than selection (12px), surface tint #1e2625 with light text */
 popover.menu modelbutton:not(:first-child):not(.selected):not(:checked):hover,
 popover.menu modelbutton:not(:first-child):not(.selected):not(:checked):hover label,
 popover modelbutton:not(:first-child):not(.selected):not(:checked):hover,
@@ -1166,10 +1124,6 @@ dropdown > popover listview row:not(:first-child):not(:selected):hover label {
   border-radius: 4px;
 }
 
-/* =============================================================================
-   Rollers / Steppers (SpinButton matching StyledSpinBox.qml)
-   ============================================================================= */
-
 spinbutton {
   background: transparent;
   border: none;
@@ -1177,7 +1131,6 @@ spinbutton {
   padding: 0;
 }
 
-/* Horizontal spinbutton / stepper: unified pill with clean segment separation */
 spinbutton:not(.vertical) {
   min-height: 36px;
   background: transparent;
@@ -1211,7 +1164,6 @@ spinbutton:not(.vertical) button:active {
   color: @accent_color;
 }
 
-/* Clear Libadwaita default button borders and margins */
 spinbutton:not(.vertical) > button.image-button.up:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque),
 spinbutton:not(.vertical) > button.image-button.down:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque) {
   border: none;
@@ -1220,7 +1172,6 @@ spinbutton:not(.vertical) > button.image-button.down:not(.flat):not(.raised):not
   margin: 0;
 }
 
-/* First button in horizontal (decrement): rounded left pill cap (18px), 4px right edge */
 spinbutton:not(.vertical) > button.image-button.up:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):dir(ltr):first-child,
 spinbutton:not(.vertical) > button.image-button.down:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):dir(ltr):first-child,
 spinbutton:not(.vertical) > button.image-button.up:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):first-child,
@@ -1231,7 +1182,6 @@ spinbutton:not(.vertical) > button:first-child {
   margin: 0 2px 0 0;
 }
 
-/* Last button in horizontal (increment): 4px left edge, rounded right pill cap (18px) */
 spinbutton:not(.vertical) > button.image-button.up:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):dir(ltr):last-child,
 spinbutton:not(.vertical) > button.image-button.down:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):dir(ltr):last-child,
 spinbutton:not(.vertical) > button.image-button.up:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):last-child,
@@ -1267,7 +1217,6 @@ spinbutton:not(.vertical) entry:first-child {
   margin: 0 2px 0 0;
 }
 
-/* Vertical spinbutton with clean segment separation */
 spinbutton.vertical {
   min-width: 36px;
   background: transparent;
@@ -1297,7 +1246,6 @@ spinbutton.vertical > button.image-button.down:not(.flat):not(.raised):not(.sugg
   margin: 0;
 }
 
-/* First button in vertical (top): rounded top pill (18px), 4px bottom edge */
 spinbutton.vertical > button.image-button.up:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):dir(ltr):first-child,
 spinbutton.vertical > button.image-button.down:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):dir(ltr):first-child,
 spinbutton.vertical > button.image-button.up:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):first-child,
@@ -1308,7 +1256,6 @@ spinbutton.vertical > button:first-child {
   margin: 0 0 2px 0;
 }
 
-/* Last button in vertical (bottom): 4px top edge, rounded bottom pill (18px) */
 spinbutton.vertical > button.image-button.up:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):dir(ltr):last-child,
 spinbutton.vertical > button.image-button.down:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):dir(ltr):last-child,
 spinbutton.vertical > button.image-button.up:not(.flat):not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque):last-child,
@@ -1350,28 +1297,20 @@ spinbutton.vertical text {
   border-radius: 4px;
 }
 
-/* =============================================================================
-   Hyprmod Style Row Indicators & Components
-   ============================================================================= */
-
-/* Managed indicator: option is saved in config file */
 row.option-managed,
 .option-managed {
   border-left: 3px solid @accent_bg_color;
 }
 
-/* Dirty indicator: changed but not yet saved */
 row.option-dirty,
 .option-dirty {
   border-left: 3px solid @warning_bg_color;
 }
 
-/* Default value: slightly muted subtitle */
 .option-default .subtitle {
   opacity: 0.55;
 }
 
-/* Reset button / action buttons strip */
 .reset-button {
   opacity: 0.85;
   transition: opacity 150ms ease-in-out;
@@ -1384,14 +1323,12 @@ row:hover .reset-button,
   opacity: 1;
 }
 
-/* Active profile card — accent border + subtle tint */
 .profile-active,
 row.profile-active {
   border-left: 3px solid @accent_bg_color;
   background-color: alpha(@accent_bg_color, 0.06);
 }
 
-/* Active badge pill */
 .profile-badge-active {
   background-color: alpha(@accent_bg_color, 0.25);
   color: @accent_color;
@@ -1402,7 +1339,6 @@ row.profile-active {
   letter-spacing: 0.03em;
 }
 
-/* ButtonRow styling */
 .boxed-list row.button.suggested-action label,
 .boxed-list row.button.suggested-action image {
   color: @accent_color;
@@ -1415,10 +1351,6 @@ row.profile-active {
   font-weight: 600;
 }
 
-/* =============================================================================
-   Adw.ComboRow (SelectRow with SplitButton suffix & Eclipse menu)
-   ============================================================================= */
-
 row.combo > box.header > .suffixes {
   border-spacing: 2px;
 }
@@ -1428,7 +1360,6 @@ row.combo > box.header > .suffixes > box {
   padding: 0;
 }
 
-/* Single unified pill for text area (no inner double pill) */
 row.combo listview.inline {
   background-color: @sidebar_row_active_bg_color;
   color: @sidebar_row_active_fg_color;
@@ -1466,7 +1397,6 @@ row.combo listview.inline row label {
   transition: color 150ms ease;
 }
 
-/* Hover: clean bright highlight on the hovered control */
 row.combo listview.inline:hover {
   background-color: @tonal_hover_bg_color;
   color: @tonal_hover_fg_color;
@@ -1481,7 +1411,6 @@ row.combo listview.inline:active {
   color: @tonal_hover_fg_color;
 }
 
-/* Morphing arrow button with smooth CSS rotation transition */
 row.combo image.dropdown-arrow {
   background-color: @sidebar_row_active_bg_color;
   color: @sidebar_row_active_fg_color;
@@ -1513,7 +1442,6 @@ row.combo image.dropdown-arrow:active {
   color: @tonal_hover_fg_color;
 }
 
-/* Popover for Adw.ComboRow */
 row.combo popover {
   background: transparent;
   padding: 0;
@@ -1545,7 +1473,6 @@ row.combo popover contents listview {
   border: none;
 }
 
-/* Hide checkmarks in ComboRow & all popover listviews */
 row.combo popover listview image,
 row.combo popover listview row image,
 popover.menu listview.view row image,
@@ -1559,7 +1486,6 @@ popover.menu listview row image {
   opacity: 0;
 }
 
-/* Menu rows in ComboRow */
 row.combo popover listview > row,
 row.combo popover listview row,
 popover.menu listview.view row {

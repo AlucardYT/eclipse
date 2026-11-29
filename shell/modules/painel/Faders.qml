@@ -6,7 +6,6 @@ import qs.components.controls
 import qs.services
 import qs.utils
 
-// Um fader vertical (o mesmo FilledSlider do OSD): volume (PipeWire) ou brilho (ddcutil via Brightness)
 Card {
     id: root
 

@@ -102,9 +102,8 @@ Item {
 
     function updatePresence() {
         if (!active || !DiscordIpc.connected) return;
-        if (fetchingSteam) return; // Prevent loop during async fetch
+        if (fetchingSteam) return;
 
-        // Priority 0: Manual Override
         if (GlobalConfig.services.arpcManualOverride && (GlobalConfig.services.arpcAppName || GlobalConfig.services.arpcDetails || GlobalConfig.services.arpcState)) {
             root.currentSteamAppId = "";
             root.sendActivity({
@@ -142,7 +141,6 @@ Item {
             }
         }
 
-        // Priority 1: Steam Games
         if (topSteamClass !== "") {
             let appId = topSteamClass.replace("steam_app_", "");
             if (appId !== root.currentSteamAppId || !root.currentSteamData) {
@@ -164,7 +162,6 @@ Item {
             root.currentSteamAppId = "";
         }
 
-        // Priority 2: Custom Apps (Target Windows)
         if (topTargetClass !== "") {
             root.sendActivity({
                 details: topTargetTitle,
@@ -176,7 +173,6 @@ Item {
             return;
         }
 
-        // Priority 3: Eclipse Info
         if (GlobalConfig.services.arpcEclipseInfo) {
             let os = SysInfo.osPrettyName || SysInfo.osName || "Linux";
             let kernel = SysInfo.kernel ? SysInfo.kernel : "";
@@ -314,7 +310,7 @@ Item {
         if (!active) {
             DiscordIpc.disconnectIpc();
         } else {
-            readTokenProc.running = true; // refresh token just in case
+            readTokenProc.running = true;
             DiscordIpc.connectIpc(root.clientId);
         }
     }

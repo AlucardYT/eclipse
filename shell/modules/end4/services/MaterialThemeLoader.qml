@@ -6,10 +6,6 @@ import QtQuick
 import Quickshell
 import qs.services as C
 
-/**
- * Adaptado: as cores do end-4 seguem a paleta do Eclipse (Colours.palette) ao vivo,
- * inclusive a prévia do seletor de wallpaper, em vez do colors.json gerado pelo matugen.
- */
 Singleton {
     id: root
 

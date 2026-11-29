@@ -17,9 +17,6 @@ AbstractBackgroundWidget {
     implicitWidth: 240 * contentScale
     implicitHeight: 240 * contentScale
 
-    // Supersampled: WearOSArcClock is a Canvas, so it rasterises at its own
-    // item size. Without this it would be a stretched bitmap once the widget
-    // grows — either by the size slider or by the corner grip.
     Supersampled {
         anchors.fill: parent
         factor: root.renderScale

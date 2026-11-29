@@ -4,9 +4,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Plugins do shell que dá pra desligar (quem grava é o Eclipse Central / instalador).
-// ~/.config/eclipse/plugins.json = { "desligados": ["end4", ...] }; sem o arquivo, tudo ligado.
-// Lido de forma síncrona na criação: plugin desligado nunca chega a ser instanciado.
 Singleton {
     id: root
 

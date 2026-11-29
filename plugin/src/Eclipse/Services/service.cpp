@@ -20,4 +20,4 @@ void Service::unref(QObject* sender) {
     }
 }
 
-} // namespace eclipse::services
+}

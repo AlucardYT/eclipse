@@ -4,8 +4,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
-// camada Eclipse — adaptador escrito à mão (ferramentas/portar-widgets.py não sobrescreve).
-// Este PC não tem Bluetooth hoje; os widgets mostram "desligado" sem quebrar.
 Singleton {
     readonly property var adaptador: Bluetooth.defaultAdapter
     readonly property bool available: !!adaptador

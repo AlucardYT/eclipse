@@ -128,7 +128,6 @@ AbstractBackgroundWidget {
                         return Appearance.colors.colPrimary;
                     }
                     readonly property color containerColor: {
-                        // Eclipse: o mesmo fundo nos três (os containers claros apagavam o texto)
                         return Appearance.colors.colSurfaceContainerHigh;
                     }
                     readonly property string cardSymbol: {
@@ -184,7 +183,6 @@ AbstractBackgroundWidget {
                             }
                         }
 
-                        // Bottom Liquid Fill Level Indicator
                         Rectangle {
                             anchors.left: parent.left
                             anchors.right: parent.right
@@ -202,7 +200,6 @@ AbstractBackgroundWidget {
                             anchors.margins: 16 * root.contentScale
                             spacing: 0
 
-                            // Top Badge Icon Container
                             Rectangle {
                                 Layout.preferredWidth: 54 * root.contentScale
                                 Layout.preferredHeight: 54 * root.contentScale
@@ -220,7 +217,6 @@ AbstractBackgroundWidget {
 
                             Item { Layout.fillHeight: true }
 
-                            // Metric Title & Subtitle Text
                             StyledText {
                                 Layout.fillWidth: true
                                 text: cardItem.cardTitle
@@ -239,7 +235,6 @@ AbstractBackgroundWidget {
                                 elide: Text.ElideRight
                             }
 
-                            // Large Fill Value Text
                             Text {
                                 Layout.topMargin: 4 * root.contentScale
                                 text: cardItem.cardValueText

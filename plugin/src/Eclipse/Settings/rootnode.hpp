@@ -18,8 +18,6 @@ public:
 
     void load();
 
-    // Explicit save for QML callers; writes are otherwise auto-saved via the
-    // change batcher.
     Q_INVOKABLE void save();
 
 signals:
@@ -36,4 +34,4 @@ private:
     void saveToFile();
 };
 
-} // namespace eclipse::settings
+}

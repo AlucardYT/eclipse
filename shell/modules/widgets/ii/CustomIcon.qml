@@ -10,7 +10,7 @@ Item {
     property bool colorize: false
     property color color
     property string source: ""
-    property string iconFolder: Qt.resolvedUrl("assets/icons")  // The folder to check first
+    property string iconFolder: Qt.resolvedUrl("assets/icons")
     width: 30
     height: 30
     

@@ -16,7 +16,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Semana: os 7 dias em chips, hoje largo e preenchido (ex-"Week Strip" do ii).
 Cartao {
     id: root
 

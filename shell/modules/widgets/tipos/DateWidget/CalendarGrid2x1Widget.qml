@@ -50,7 +50,6 @@ AbstractBackgroundWidget {
             anchors.fill: parent
             anchors.margins: 20
 
-            // Left Section: Month, Weekday, Big Day Number
             Item {
                 id: leftSection
                 anchors.left: parent.left
@@ -103,7 +102,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Right Section: Monthly Calendar Grid
             Item {
                 id: gridScope
                 anchors.left: leftSection.right
@@ -117,9 +115,7 @@ AbstractBackgroundWidget {
                 readonly property int currMonth: currDate.getMonth()
                 readonly property int currYear: currDate.getFullYear()
 
-                // Calculate first day of month (0 = Sun, 1 = Mon, ..., 6 = Sat)
                 readonly property int firstDayOfWeekRaw: new Date(currYear, currMonth, 1).getDay()
-                // Convert to Mon=0, Tue=1, ..., Sun=6
                 readonly property int firstDayOfWeek: (firstDayOfWeekRaw + 6) % 7
                 readonly property int daysInMonth: new Date(currYear, currMonth + 1, 0).getDate()
                 readonly property int totalRowsNeeded: Math.ceil((firstDayOfWeek + daysInMonth) / 7)
@@ -128,7 +124,6 @@ AbstractBackgroundWidget {
                 readonly property real headerHeight: 24
                 readonly property real cellHeight: (height - headerHeight) / totalRowsNeeded
 
-                // Days of week header (M T W T F S S)
                 Repeater {
                     model: Translation.iniciaisDias(false)
                     delegate: Item {
@@ -152,7 +147,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Days Grid: 42 cells positioning x and y explicitly
                 Repeater {
                     model: 42
                     delegate: Item {

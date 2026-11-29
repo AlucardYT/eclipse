@@ -11,7 +11,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Previsão (ex-"Weather Strip/Forecast" do ii): agora + os próximos 5 dias, no jeito da aba Clima.
 Cartao {
     id: root
 

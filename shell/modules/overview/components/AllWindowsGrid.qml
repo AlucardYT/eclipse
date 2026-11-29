@@ -67,7 +67,6 @@ Item {
                         Behavior on color { CAnim {} }
                         Behavior on border.color { CAnim {} }
 
-                        // Clipped window content
                         ClippingWrapperRectangle {
                             anchors.fill: parent
                             anchors.margins: 1
@@ -77,7 +76,6 @@ Item {
                             Item {
                                 anchors.fill: parent
 
-                                // Live Wayland Screencopy preview of the window
                                 ScreencopyView {
                                     id: screencopy
                                     anchors.fill: parent
@@ -123,7 +121,6 @@ Item {
                                     }
                                 }
 
-                                // Bottom Workspace Pill
                                 StyledRect {
                                     anchors.bottom: parent.bottom
                                     anchors.left: parent.left
@@ -180,7 +177,6 @@ Item {
         }
     }
 
-    // Empty state when no windows are open
     Column {
         anchors.centerIn: parent
         spacing: Tokens.spacing.small

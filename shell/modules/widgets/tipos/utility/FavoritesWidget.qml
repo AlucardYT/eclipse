@@ -5,17 +5,9 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Favorites: the dock's favorite sites on the desktop, one click each - the
- * same list, edited in Settings → Dock → Favorites. Four slots, as a 2x2 grid
- * (1x1) or a single row (1x0.5). Each favicon sits on a rounded plate that
- * rounds into a circle under the pointer; an empty slot is a "+" that opens
- * the list's editor. Dropping a link from the browser on the card adds it.
- */
 ExpressiveCardWidget {
     id: root
 
-    // "grid" (2x2, 1x1) or "row" (1x4, 1x0.5); set by the wrappers.
     property string arrangement: "grid"
     readonly property bool row: root.arrangement === "row"
 
@@ -46,7 +38,6 @@ ExpressiveCardWidget {
         if (root.actionsEnabled)
             GlobalStates.openSettingsPage("dock", "widgets/DockUtilitiesConfig.qml");
     }
-    // A link dropped from a browser joins the list, named after its host.
     function addLinks(urls) {
         if (!root.actionsEnabled)
             return;
@@ -81,7 +72,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── One slot: a site, or the way to add one ──
     component Slot: Item {
         id: slot
 
@@ -115,7 +105,6 @@ ExpressiveCardWidget {
                 title: slot.site?.title ?? ""
                 colPlate: WidgetColorScheme.pillBgColor
                 iconScale: root.row ? 0.68 : 0.6
-                // Rounded square at rest; a circle under the pointer.
                 radius: slot.hovered ? width / 2 : Math.round(width * 0.3)
                 Behavior on radius {
                     animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
@@ -190,7 +179,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── A link held over the card ──
     Item {
         anchors.fill: parent
         opacity: root.dragOver ? 1 : 0

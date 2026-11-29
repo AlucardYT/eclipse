@@ -8,7 +8,6 @@ import qs.i18n
 import qs.modules.lock as L
 import "../caelestia"
 
-// Saudação com o nome do usuário (bom dia / boa tarde / boa noite), sobre o fundo.
 Cartao {
     id: root
 

@@ -8,9 +8,6 @@ import Quickshell.Io
 import QtQuick
 import qs.modules.widgets.ii
 
-/**
- * Simple Pomodoro time manager.
- */
 Singleton {
     id: root
 
@@ -22,34 +19,28 @@ Singleton {
     property bool pomodoroRunning: Persistent.states.timer.pomodoro.running
     property bool pomodoroBreak: Persistent.states.timer.pomodoro.isBreak
     property bool pomodoroLongBreak: Persistent.states.timer.pomodoro.isBreak && (pomodoroCycle + 1 == cyclesBeforeLongBreak);
-    property int pomodoroLapDuration: pomodoroLongBreak ? longBreakTime : pomodoroBreak ? breakTime : focusTime // This is a binding that's to be kept
-    property int pomodoroSecondsLeft: pomodoroLapDuration // Reasonable init value, to be changed
+    property int pomodoroLapDuration: pomodoroLongBreak ? longBreakTime : pomodoroBreak ? breakTime : focusTime
+    property int pomodoroSecondsLeft: pomodoroLapDuration
     property int pomodoroCycle: Persistent.states.timer.pomodoro.cycle
 
     property bool stopwatchRunning: Persistent.states.timer.stopwatch.running
     property int stopwatchTime: 0
-    property real stopwatchStart: Persistent.states.timer.stopwatch.start // real: em 10 ms passa do int
+    property real stopwatchStart: Persistent.states.timer.stopwatch.start
     property var stopwatchLaps: Persistent.states.timer.stopwatch.laps
     readonly property var countdowns: Persistent.states.timer.countdowns
-    // Shared display clock for every countdown consumer. The list stores an
-    // absolute end date, so views bind to this tick instead of each owning a
-    // one-second Timer solely to refresh their remaining-time labels.
     property int countdownTick: 0
-    // Monotonic suffix for timer ids: two timers created in the same
-    // millisecond would otherwise share one id and be cancelled together.
     property int countdownSerial: 0
 
-    // General
     Component.onCompleted: {
         if (!stopwatchRunning)
             stopwatchReset();
     }
 
-    function getCurrentTimeInSeconds() {  // Pomodoro uses Seconds
+    function getCurrentTimeInSeconds() {
         return Math.floor(Date.now() / 1000);
     }
 
-    function getCurrentTimeIn10ms() {  // Stopwatch uses 10ms
+    function getCurrentTimeIn10ms() {
         return Math.floor(Date.now() / 10);
     }
 
@@ -81,8 +72,6 @@ Singleton {
             .find(countdown => String(countdown?.id ?? "") === id) ?? null;
     }
 
-    // Timers are stored as a plain list, so every mutation rebuilds it: the
-    // JsonAdapter only notifies on a new reference, never on an in-place edit.
     function updateCountdown(countdownId, changes) {
         const id = String(countdownId ?? "");
         let changed = false;
@@ -165,7 +154,6 @@ Singleton {
         });
     }
 
-    /** Android's "+1:00": adds time to a running or paused timer, or rings a finished one again. */
     function extendCountdown(countdownId, seconds = 60) {
         const countdown = root.findCountdown(countdownId);
         if (!countdown)
@@ -194,7 +182,6 @@ Singleton {
         root.updateCountdown(countdownId, { label: text.length > 0 ? text : root.defaultCountdownLabel(countdown.durationSeconds) });
     }
 
-    /** Fraction of the timer already elapsed, 0..1. */
     function countdownProgress(countdown) {
         const total = Math.max(1, Number(countdown?.durationSeconds ?? 1));
         return Math.max(0, Math.min(1, 1 - root.countdownSecondsLeft(countdown) / total));
@@ -211,8 +198,6 @@ Singleton {
         Persistent.states.timer.countdowns = next;
     }
 
-    // The sidebar's duration picker persists its dials here, so a keybind can
-    // start the drafted timer without the tab being loaded.
     function draftCountdownSeconds() {
         const draft = Persistent.states.timer.countdownDraft;
         return Math.max(0, (Number(draft?.hours ?? 0) * 3600)
@@ -227,11 +212,8 @@ Singleton {
         return root.addCountdownSeconds(seconds);
     }
 
-    /// A countdown reached zero (Modes' "A timer finishes" event).
     signal countdownFinished(var countdown)
 
-    /// What the full-screen timer popup shows: { kind: "focus" | "break" | "longBreak" | "countdown",
-    /// label, minutes }. Null while none is up.
     property var alert: null
 
     function dismissAlert() {
@@ -278,15 +260,11 @@ Singleton {
         }
     }
 
-    // Pomodoro
     function refreshPomodoro() {
-        // Work <-> break ?
         if (getCurrentTimeInSeconds() >= Persistent.states.timer.pomodoro.start + pomodoroLapDuration) {
-            // Reset counts
             Persistent.states.timer.pomodoro.isBreak = !Persistent.states.timer.pomodoro.isBreak;
             Persistent.states.timer.pomodoro.start = getCurrentTimeInSeconds();
 
-            // Send notification
             let notificationMessage;
             if (Persistent.states.timer.pomodoro.isBreak && (pomodoroCycle + 1 == cyclesBeforeLongBreak)) {
                 notificationMessage = Translation.tr(`🌿 Long break: %1 minutes`).arg(Math.floor(longBreakTime / 60));
@@ -328,7 +306,6 @@ Singleton {
     function togglePomodoro() {
         Persistent.states.timer.pomodoro.running = !pomodoroRunning;
         if (Persistent.states.timer.pomodoro.running) {
-            // Start/Resume
             Persistent.states.timer.pomodoro.start = getCurrentTimeInSeconds() + pomodoroSecondsLeft - pomodoroLapDuration;
         }
     }
@@ -341,7 +318,6 @@ Singleton {
         refreshPomodoro();
     }
 
-    /** Ends the current phase now: focus goes to its break, a break back to focus. */
     function skipPomodoroPhase() {
         Persistent.states.timer.pomodoro.start = getCurrentTimeInSeconds() - pomodoroLapDuration;
         refreshPomodoro();
@@ -354,7 +330,6 @@ Singleton {
         return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
     }
 
-    /** Focus sessions finished today; a stored count from another day reads as 0. */
     readonly property int pomodoroFocusToday: Persistent.states.timer.pomodoro.todayDate === root.todayKey()
         ? Persistent.states.timer.pomodoro.todayCount : 0
 
@@ -365,7 +340,6 @@ Singleton {
         state.todayDate = today;
     }
 
-    /** Fraction of the current pomodoro phase already spent, 0..1. */
     readonly property real pomodoroProgress: pomodoroLapDuration > 0
         ? Math.max(0, Math.min(1, 1 - pomodoroSecondsLeft / pomodoroLapDuration)) : 0
 
@@ -395,8 +369,7 @@ Singleton {
         refreshPomodoro();
     }
 
-    // Stopwatch
-    function refreshStopwatch() {  // Stopwatch stores time in 10ms
+    function refreshStopwatch() {
         stopwatchTime = getCurrentTimeIn10ms() - stopwatchStart;
     }
 

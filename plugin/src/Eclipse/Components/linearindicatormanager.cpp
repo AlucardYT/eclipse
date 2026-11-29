@@ -4,8 +4,6 @@
 
 namespace {
 
-// See
-// https://github.com/material-components/material-components-android/blob/master/lib/java/com/google/android/material/progressindicator/LinearIndeterminateDisjointAnimatorDelegate.java#L44-L46
 constexpr int k_totalDurationInMs = 1800;
 constexpr std::array k_durationToMoveSegmentEnds = { 533, 567, 850, 750 };
 constexpr std::array k_delayToMoveSegmentEnds = { 1267, 1000, 333, 0 };
@@ -21,7 +19,7 @@ qreal getFractionInRange(qreal playtime, int start, int duration) {
     return std::clamp(fraction, 0.0, 1.0);
 }
 
-} // namespace
+}
 
 namespace eclipse::components {
 
@@ -115,4 +113,4 @@ void LinearIndicatorManager::updateCompleteEndProgress(qreal progress) {
     update(m_progress);
 }
 
-} // namespace eclipse::components
+}

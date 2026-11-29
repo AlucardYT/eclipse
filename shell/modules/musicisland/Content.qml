@@ -4,7 +4,6 @@ import Eclipse.Config
 import qs.components
 import qs.services
 
-// Conteúdo da ilha da música: capa pequena + "música · cantor"
 Item {
     id: root
 

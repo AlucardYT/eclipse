@@ -4,33 +4,23 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Config do painel de jogo: ~/.config/eclipse/painel.json (o Nexus e o `qs ipc` mexem aqui).
-// Objetos (buttons/windows) são trocados inteiros para o JsonAdapter perceber e salvar.
 Singleton {
     id: root
 
     property alias enabled: adapter.enabled
-    // escurecimento do jogo com o painel aberto (0–1)
     property alias dim: adapter.dim
     property alias metricsInterval: adapter.metricsInterval
     property alias guideButton: adapter.guideButton
-    // estado dos botões sem janela própria: { id: bool }
     property alias buttons: adapter.buttons
-    // { id: { x, y, open, pinned } } (x/y ausentes = posição padrão)
     property alias windows: adapter.windows
-    // GIFs da janela GIF (URLs ou caminhos), o atual e o tamanho (escala do original)
     property alias gifs: adapter.gifs
     property alias gifIndex: adapter.gifIndex
     property alias gifScale: adapter.gifScale
-    // Jogos: regex da classe da janela (lista editável no Nexus)
     property alias games: adapter.games
-    // Com um jogo aberto: Não perturbe e clipes (Vice) ligam sozinhos
     property alias autoDnd: adapter.autoDnd
     property alias autoClips: adapter.autoClips
     property alias stopClipsOnExit: adapter.stopClipsOnExit
-    // Mira: { style, color, size, thickness, gap, outline }
     property alias mira: adapter.mira
-    // Aparência do HUD do MangoHud (o hook hooks.d/mangohud junta com as cores do wallpaper)
     property alias mangohud: adapter.mangohud
 
     function setMira(patch: var): void {
@@ -83,7 +73,6 @@ Singleton {
         path: `${Quickshell.env("HOME")}/.config/eclipse/painel.json`
         watchChanges: true
         onFileChanged: reload()
-        // junta mudanças seguidas (sliders) numa escrita só
         onAdapterUpdated: saveTimer.restart()
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound)

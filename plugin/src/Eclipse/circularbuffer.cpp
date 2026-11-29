@@ -24,7 +24,6 @@ void CircularBuffer::setCapacity(int capacity) {
     m_head = 0;
     m_count = 0;
 
-    // Re-push old values, keeping the most recent ones
     const auto start = old.size() > capacity ? old.size() - capacity : 0;
     for (auto i = start; i < old.size(); ++i) {
         m_data[m_head] = old[i];
@@ -90,4 +89,4 @@ qreal CircularBuffer::at(int index) const {
     return m_data[actualIndex];
 }
 
-} // namespace eclipse
+}

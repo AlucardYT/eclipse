@@ -16,7 +16,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Relógio empilhado: hora em cima, minuto embaixo, num quadrado (ex-"Flex/Stack Clock" do ii).
 Cartao {
     id: root
 

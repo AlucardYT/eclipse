@@ -471,4 +471,4 @@ QByteArray QuickShareCrypto::decryptPayload(const QByteArray& ciphertextBytes) {
     return plaintext;
 }
 
-} // namespace eclipse::services
+}

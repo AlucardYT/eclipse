@@ -7,20 +7,17 @@ namespace {
 
 Q_LOGGING_CATEGORY(lcSchema, "eclipse.settings.schema", QtInfoMsg)
 
-} // namespace
+}
 
 namespace eclipse::settings {
 
 namespace {
 
-// Descriptor annotations are stored here by Schema::annotate, which is called in the CONFIG_XXX macros.
-// Schema::build then takes them from here.
 QHash<const QMetaObject*, QHash<QString, Annotation>>& annotationCache() {
     static QHash<const QMetaObject*, QHash<QString, Annotation>> s_cache;
     return s_cache;
 }
 
-// Union options carry their alternatives in the annotation, everything else goes by property type
 const ValueCodec* resolveCodec(Descriptor& desc) {
     auto& allowed = desc.annotation.allowedTypes;
 
@@ -48,7 +45,7 @@ bool isNodeType(const QMetaType& type) {
     return meta && meta->inherits(&Node::staticMetaObject);
 }
 
-} // namespace
+}
 
 QString Descriptor::typeString() const {
     if (annotation.allowedTypes.isEmpty())
@@ -63,7 +60,6 @@ QString Descriptor::typeString() const {
 }
 
 bool Descriptor::accepts(const QMetaType& valueType) const {
-    // Unset is a valid state for QVariant options, they are simply absent from the file
     if (type.id() == QMetaType::QVariant && !valueType.isValid())
         return true;
 
@@ -77,7 +73,6 @@ Schema Schema::build(const QMetaObject* meta, int baseOffset, bool includeReadOn
     Schema schema;
     schema.m_descriptors.reserve(meta->propertyCount() - baseOffset);
 
-    // Descriptors are taken from cache since this should be called exactly once per class
     const auto annotations = annotationCache().take(meta);
 
     qCDebug(lcSchema) << "Building schema for" << meta->className();
@@ -87,7 +82,6 @@ Schema Schema::build(const QMetaObject* meta, int baseOffset, bool includeReadOn
         const auto key = QString::fromUtf8(prop.name());
         const auto isNode = isNodeType(prop.metaType());
 
-        // Skip read only properties (unless includeReadOnly)
         if (!isNode && !includeReadOnly && !prop.isWritable()) {
             qCDebug(lcSchema) << "  Skipping computed property" << key;
             continue;
@@ -130,4 +124,4 @@ const Descriptor* Schema::get(const QString& key) const {
     return it != m_keyToIndex.end() ? &m_descriptors[it.value()] : nullptr;
 }
 
-} // namespace eclipse::settings
+}

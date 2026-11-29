@@ -10,8 +10,6 @@ import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
-// Telas: disposição (arrastar), resolução, taxa, escala, rotação, VRR, espelho; workspaces numa subpágina.
-// Toda a lógica fica no singleton Telas (o "Manter / Reverter" continua contando com o Nexus fechado).
 PageBase {
     id: root
 
@@ -176,7 +174,6 @@ PageBase {
             onPicked: v => Telas.setField(root.sel, { transform: v })
         }
 
-        // Ideia do caelestia-screens: só libera o que o EDID da tela diz que ela aguenta
         ChipsRow {
             visible: !!root.cfg && !root.cfg.disabled
             label: Tr.tr("Color")

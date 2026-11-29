@@ -9,8 +9,6 @@ import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
-// Widgets: o catálogo (prévias ao vivo). Clicar põe no meio do cartão; arrastar leva o widget
-// até onde for solto no cartão. No cartão: arrastar move, o canto muda o tamanho.
 ColumnLayout {
     id: root
 
@@ -24,7 +22,6 @@ ColumnLayout {
         return !categoria || t.categoria === categoria;
     })
     readonly property int naTela: Widgets.doMonitor(painel.monitor).length
-    // widget selecionado nesta tela: o painel mostra a aparência dele no lugar do catálogo
     readonly property bool comSelecao: !!Widgets.selecionado && Widgets.instancias.some(i => i.id === Widgets.selecionado && i.monitor === painel.monitor)
 
     readonly property var nomes: ({
@@ -52,13 +49,11 @@ ColumnLayout {
             People: "group"
         })
 
-    // arraste em andamento
     property var arrastado: null
     property Item fonteArraste: null
     property point posArraste
     property size tamanhoNatural
     readonly property bool arrastando: arrastado !== null
-    // em cima do painel = cancela
     readonly property bool sobrePainel: arrastando && posArraste.x > painel.x
 
     function adicionarNoMeio(tipo: var, w: real, h: real): void {
@@ -81,7 +76,6 @@ ColumnLayout {
         visible: root.comSelecao
     }
 
-    // grade: liga/desliga e, ligada, o tamanho da célula (colunas) e o espaço do ímã
     ColumnLayout {
         Layout.fillWidth: true
         visible: !root.comSelecao
@@ -102,7 +96,6 @@ ColumnLayout {
             visible: Widgets.gradeAtiva
             label: Tr.tr("Cell size")
             valueLabel: Math.round(root.painel.larguraTela / Math.max(4, Widgets.gradeColunas)) + " px"
-            // mais à direita = célula maior (menos colunas): 160 → 8 colunas
             value: (160 - Widgets.gradeColunas) / 152
             onMoved: v => Widgets.definirGrade({
                     colunas: Math.round(160 - v * 152)
@@ -150,7 +143,6 @@ ColumnLayout {
         }
     }
 
-    // categorias: uma linha só que rola de lado (roda do mouse também)
     Flickable {
         id: faixaCategorias
 
@@ -174,7 +166,6 @@ ColumnLayout {
             spacing: Tokens.spacing.small
 
         Repeater {
-            // na camada Bloqueio a categoria do bloqueio vem primeiro
             model: ["", ...Widgets.categorias]
 
             StyledRect {
@@ -231,14 +222,11 @@ ColumnLayout {
         clip: true
         cellWidth: Math.floor(width / 2)
         cellHeight: Math.round(cellWidth * 0.95)
-        // o arraste dos cartões é do DragHandler; a rolagem fica com a roda
         interactive: false
-        // uma tela de folga para cima e para baixo: as prévias já estão prontas quando chegam
         cacheBuffer: Math.max(0, height)
         model: Editor.ativo ? root.lista : []
         bottomMargin: Tokens.padding.large
 
-        // rolagem suave: a roda acumula um alvo e o contentY anda até ele
         property real alvoY: 0
         readonly property real maxY: Math.max(originY, contentHeight - height + originY + bottomMargin)
 
@@ -264,9 +252,6 @@ ColumnLayout {
 
         WheelHandler {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-            // roda do mouse: uma linha de cartões por entalhe (o Hyprland manda pixelDelta de ~15 px
-            // também na roda, e usar ele deixava a rolagem lerda). Entalhe = angleDelta múltiplo de
-            // 120 (o tipo do aparelho não serve: mouse virtual aparece como touchpad); touchpad segue o dedo
             onWheel: event => {
                 const entalhe = event.angleDelta.y !== 0 && event.angleDelta.y % 120 === 0;
                 if (!entalhe && event.pixelDelta.y !== 0)
@@ -318,7 +303,6 @@ ColumnLayout {
                         Loader {
                             id: previa
 
-                            // célula da grade (como na Moldura): o cartão ocupa a célula, o conteúdo encolhe se não couber
                             readonly property var celula: cartao.modelData.celula ?? null
                             readonly property real ajuste: celula && item ? Math.min(1, celula[0] / Math.max(1, item.implicitWidth), celula[1] / Math.max(1, item.implicitHeight)) : 1
                             readonly property real baseW: celula ? celula[0] : (item?.implicitWidth ?? 0)
@@ -337,8 +321,6 @@ ColumnLayout {
                             })
                         }
 
-                        // a prévia vira foto parada (30 widgets ao vivo travavam a rolagem);
-                        // com o mouse em cima volta a mexer
                         ShaderEffectSource {
                             id: foto
 
@@ -384,7 +366,6 @@ ColumnLayout {
                         elide: Text.ElideRight
                     }
 
-                    // quantos deste já estão nesta tela
                     StyledRect {
                         readonly property int n: Widgets.doMonitor(root.painel.monitor).filter(i => i.tipo === cartao.modelData.id).length
 
@@ -462,7 +443,6 @@ ColumnLayout {
         }
     }
 
-    // fantasma do arraste, na janela inteira do editor, no tamanho que o widget vai ter no cartão
     Item {
         id: fantasma
 

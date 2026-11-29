@@ -16,8 +16,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Relógio no biscoito: forma do Material 3 girando devagar, ponteiros e a data
-// (ex-"Cookie Clock" do ii).
 Item {
     id: root
 

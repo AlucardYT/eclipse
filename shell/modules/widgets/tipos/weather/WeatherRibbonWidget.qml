@@ -8,13 +8,6 @@ import qs.services
 import "WeatherMood.js" as Mood
 import qs.modules.widgets.ii
 
-/*
- * Weather Ribbon (2x1): the next day as a landscape. The hourly temperatures
- * (three-hour steps) draw one smooth ridge across the card's lower half, a
- * filled relief standing on a base line, each step's reading over its point
- * and its hour under the line. Above, the contrast of the type: the
- * temperature in a hairline weight beside the sky in the heaviest one.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -27,7 +20,6 @@ ExpressiveCardWidget {
     readonly property var today: (Weather.forecastData ?? []).length > 0 ? Weather.forecastData[0] : null
     readonly property string fam: Mood.family(root.current?.wCode ?? 113)
 
-    // The next eight three-hour steps from the current one.
     readonly property var steps: {
         const list = Array.from(Weather.hourlyData ?? []);
         if (list.length === 0)
@@ -44,7 +36,6 @@ ExpressiveCardWidget {
     readonly property real low: root.steps.length ? Math.min.apply(null, root.steps.map(s => s.temp)) : 0
     readonly property real high: root.steps.length ? Math.max.apply(null, root.steps.map(s => s.temp)) : 1
 
-    // ── Top: hairline number, heavy sky ──
     StyledText {
         id: tempText
         x: root.padding - 4
@@ -119,7 +110,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── The ridge ──
     Item {
         id: relief
         x: root.padding
@@ -135,7 +125,6 @@ ExpressiveCardWidget {
             x: relief.inset + (relief.width - relief.inset * 2) * (root.steps.length > 1 ? i / (root.steps.length - 1) : 0.5),
             y: relief.ridgeBottom - (relief.ridgeBottom - relief.ridgeTop) * ((step.temp - root.low) / Math.max(1, root.high - root.low))
         }))
-        // A smooth ridge through every point (cubic segments, horizontal tangents).
         readonly property string ridge: {
             const p = relief.points;
             if (p.length === 0)
@@ -210,7 +199,6 @@ ExpressiveCardWidget {
             }
         }
 
-        // Now: a stem from the ridge down to the base line.
         Rectangle {
             visible: relief.points.length > 0
             x: (relief.points[0]?.x ?? 0) - width / 2

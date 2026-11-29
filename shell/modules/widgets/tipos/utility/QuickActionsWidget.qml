@@ -14,7 +14,6 @@ AbstractBackgroundWidget {
     implicitWidth: 240
     implicitHeight: 240
 
-    // Color tokens from WidgetColorScheme
     readonly property color cardBgColor: WidgetColorScheme.cardBgColor
     readonly property color textColorOnBg: WidgetColorScheme.textColorOnBg
     readonly property color subtextColorOnBg: WidgetColorScheme.subtextColorOnBg
@@ -22,11 +21,6 @@ AbstractBackgroundWidget {
     readonly property color onAccentColor: WidgetColorScheme.onAccentColor
     readonly property color innerShapeColor: WidgetColorScheme.innerShapeColor
 
-    // Sidebar Policies tabs (same order as SidebarPoliciesContent.qml)
-    // `Ai.enabled` is a Config mirror read, not a property of the Ai
-    // singleton: touching `Ai` here would construct the whole AI graph
-    // (toolbox, integrations, model catalog) every time this widget is
-    // placed, for what is one policy boolean.
     readonly property var policiesTabs: [
         { "name": "Intelligence", "enabled": SearchPanelRegistry.aiPolicyEnabled },
         { "name": "Translator", "enabled": Config.options.policies.translator !== 0 },
@@ -49,7 +43,6 @@ AbstractBackgroundWidget {
         Persistent.states.sidebar.policies.tab = findActiveTabIndex(tabName);
     }
 
-    // Module definitions for configurable bottom buttons
     readonly property var moduleMap: ({
         "translator": {
             "icon": "translate",
@@ -104,7 +97,6 @@ AbstractBackgroundWidget {
         visible: Config.options.background.widgets.enableShadows ?? false
     }
 
-    // Outer Container
     Rectangle {
         id: bgRect
         anchors.fill: parent
@@ -124,7 +116,6 @@ AbstractBackgroundWidget {
             spread: 0.0
         }
 
-        // Mask container for asymmetric rounding (top=large, bottom=windowRounding)
         Item {
             id: contentContainer
             anchors.fill: parent
@@ -145,7 +136,6 @@ AbstractBackgroundWidget {
                 anchors.margins: 16
                 spacing: 16
 
-                // Top: Gemini / AI button (pill shape, accent color)
                 RippleButton {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 64
@@ -177,13 +167,11 @@ AbstractBackgroundWidget {
                     onClicked: root.openPoliciesTab("Intelligence")
                 }
 
-                // Bottom row: two configurable action buttons
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     spacing: 12
 
-                    // Button 1
                     RippleButton {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
@@ -215,7 +203,6 @@ AbstractBackgroundWidget {
                         onClicked: root.triggerModule(root.button1Module)
                     }
 
-                    // Button 2
                     RippleButton {
                         Layout.fillWidth: true
                         Layout.fillHeight: true

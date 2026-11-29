@@ -14,12 +14,10 @@ AbstractBackgroundWidget {
     implicitWidth: 240
     implicitHeight: 240
 
-    // Theme palette tokens from WidgetColorScheme (same usage as other utility widgets).
     readonly property color cardBgColor: WidgetColorScheme.cardBgColor
     readonly property color textColorOnBg: WidgetColorScheme.textColorOnBg
     readonly property color subtextColorOnBg: WidgetColorScheme.subtextColorOnBg
     readonly property color accentColor: WidgetColorScheme.accentColor
-    // "onAccentColor" colide com o handler de "accentColor": ligação direta ficava preta
     property color onAccentColor
     Binding {
         target: root
@@ -28,7 +26,6 @@ AbstractBackgroundWidget {
     }
     readonly property color innerShapeColor: WidgetColorScheme.innerShapeColor
 
-    // Water accent: filled glasses and action button use the accent/on-accent pair.
     readonly property color glassFillColor: root.accentColor
     readonly property color glassCheckColor: root.onAccentColor
     readonly property color trackColor: innerShapeColor
@@ -38,7 +35,6 @@ AbstractBackgroundWidget {
     readonly property int remaining: Math.max(0, dailyGoal - filled)
     readonly property bool goalReached: filled >= dailyGoal
 
-    // Geometry — adaptive with fixed, deterministic slot positions for any dailyGoal.
     readonly property real cardMargin: 16
     readonly property real pillW: root.width - cardMargin * 2
     readonly property real trackPadding: 6
@@ -83,7 +79,6 @@ AbstractBackgroundWidget {
             spread: 0.0
         }
 
-        // ------- Progress track (top) -------
         Rectangle {
             id: pillTrack
             anchors.top: parent.top
@@ -98,9 +93,6 @@ AbstractBackgroundWidget {
                 id: pillContent
                 anchors.fill: parent
 
-                // Fixed slots for all dailyGoal glasses:
-                // Unfilled glasses show as fixed circular markers.
-                // Taken glasses show as the larger checkmark circles in the exact same positions.
                 Repeater {
                     model: root.dailyGoal
                     delegate: Item {
@@ -116,7 +108,6 @@ AbstractBackgroundWidget {
                         height: root.circleDiam
                         z: slotItem.index
 
-                        // Unfilled marker: circle/dot centered at the fixed slot position
                         Rectangle {
                             anchors.centerIn: parent
                             width: root.dotDiam
@@ -135,7 +126,6 @@ AbstractBackgroundWidget {
                             }
                         }
 
-                        // Filled marker: larger circle with checkmark at the exact same position
                         Item {
                             id: filledCircle
                             anchors.fill: parent
@@ -180,7 +170,6 @@ AbstractBackgroundWidget {
             }
         }
 
-        // ------- Bottom text (left) -------
         ColumnLayout {
             id: bottomText
             anchors.left: parent.left
@@ -210,7 +199,6 @@ AbstractBackgroundWidget {
             }
         }
 
-        // ------- Action button (bottom-right) -------
         RippleButton {
             id: waterButton
             anchors.right: parent.right

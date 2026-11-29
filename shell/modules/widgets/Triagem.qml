@@ -12,10 +12,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// "Tinder" dos widgets: mostra um widget do catálogo por vez e você diz sim (→, arrastar pra
-// direita) ou não (←, arrastar pra esquerda). Os votos ficam em
-// ~/.config/eclipse/widgets-triagem.json { votos: { <id>: "sim" | "nao" } }.
-// Abre com `qs -c eclipse ipc call triagem abrir`.
 Singleton {
     id: root
 
@@ -76,7 +72,6 @@ Singleton {
         FloatingWindow {
             id: win
 
-            // ordem: primeiro os que ainda não têm voto
             readonly property var fila: Widgets.catalogo
             property int indice: 0
             Component.onCompleted: indice = proximo(0)
@@ -137,7 +132,6 @@ Singleton {
                 anchors.margins: Tokens.padding.extraLarge
                 spacing: Tokens.spacing.large
 
-                // ---------- cabeçalho ----------
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Tokens.spacing.medium
@@ -167,7 +161,6 @@ Singleton {
                     }
                 }
 
-                // progresso
                 StyledRect {
                     Layout.fillWidth: true
                     implicitHeight: 6
@@ -193,7 +186,6 @@ Singleton {
                     font: Tokens.font.body.small
                 }
 
-                // ---------- carta ----------
                 Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -232,7 +224,6 @@ Singleton {
                         rotation: arraste / 30
                         Component.onCompleted: carregar()
 
-                        // sim/não aparecendo conforme arrasta
                         StyledRect {
                             anchors.fill: parent
                             radius: parent.radius
@@ -259,7 +250,6 @@ Singleton {
                             anchors.margins: Tokens.padding.large
                             spacing: Tokens.spacing.medium
 
-                            // palco da prévia (sobre o wallpaper, como na área de trabalho)
                             StyledClippingRect {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
@@ -385,7 +375,6 @@ Singleton {
                         }
                     }
 
-                    // fim
                     ColumnLayout {
                         anchors.centerIn: parent
                         visible: !win.atual
@@ -412,7 +401,6 @@ Singleton {
                     }
                 }
 
-                // ---------- botões ----------
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
                     spacing: Tokens.spacing.large

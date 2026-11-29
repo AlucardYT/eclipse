@@ -80,16 +80,14 @@ PageBase {
             }
         }
 
-        // All networks button, only when > max networks
         RowButton {
             Layout.preferredHeight: Nmcli.wifiEnabled && Nmcli.networks.length > GlobalConfig.nexus.maxNetworksShown ? implicitHeight : 0
             clip: true
 
             icon: "expand_content"
-            // TRANSLATORS: %1 = number of networks found
             text: Tr.tr("Show all networks (%1)").arg(Nmcli.networks.length)
             trailingIcon: "chevron_right"
-            onClicked: root.nState.openSubPage(5) // All networks sub-page
+            onClicked: root.nState.openSubPage(5)
 
             Behavior on Layout.preferredHeight {
                 Anim {
@@ -98,12 +96,11 @@ PageBase {
             }
         }
 
-        // Saved networks button
         RowButton {
             icon: "bookmark"
             text: Tr.tr("Saved networks")
             trailingIcon: "chevron_right"
-            onClicked: root.nState.openSubPage(6) // Saved networks sub-page
+            onClicked: root.nState.openSubPage(6)
         }
 
         RowButton {
@@ -111,10 +108,9 @@ PageBase {
             icon: "add"
             text: Tr.tr("Add network")
             disabled: !Nmcli.wifiEnabled
-            onClicked: root.nState.openSubPage(2) // Add network sub-page
+            onClicked: root.nState.openSubPage(2)
         }
 
-        // ---- VPN -------------------------------------------------------------
         ToggleRow {
             Layout.topMargin: Tokens.spacing.large
             Layout.fillWidth: true
@@ -123,7 +119,6 @@ PageBase {
             font: Tokens.font.body.medium
             horizontalPadding: Tokens.padding.largeIncreased
             checked: VPN.connected
-            // Connectable as long as there's a provider and we're not mid-switch.
             disabled: VPN.connecting || VPN.disconnecting || VPN.providers.length === 0
             onToggled: VPN.toggle()
 
@@ -154,7 +149,7 @@ PageBase {
             delegate: Item {
                 id: provider
 
-                required property var modelData // QML types are annoying (causes null errors on destruction if typed correctly)
+                required property var modelData
                 required property int index
                 readonly property bool isSelected: modelData.id === VPN.selectedProvider
                 readonly property bool isConnected: isSelected && VPN.connected
@@ -334,21 +329,20 @@ PageBase {
                         icon: "edit"
                         onClicked: {
                             root.nState.editingVpnIndex = provider.index;
-                            root.nState.openSubPage(4); // Add/edit provider sub-page
+                            root.nState.openSubPage(4);
                         }
                     }
                 }
             }
         }
 
-        // Add provider
         RowButton {
             last: true
             icon: "add"
             text: Tr.tr("Add provider")
             onClicked: {
                 root.nState.editingVpnIndex = -1;
-                root.nState.openSubPage(4); // Add/edit provider sub-page
+                root.nState.openSubPage(4);
             }
         }
     }

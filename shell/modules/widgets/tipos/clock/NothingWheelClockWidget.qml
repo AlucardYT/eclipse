@@ -8,12 +8,10 @@ AbstractBackgroundWidget {
     id: root
 
     property bool wallpaperSafetyTriggered: false
-    // Color Scheme Integration
     readonly property color cardBgColor: WidgetColorScheme.cardBgColor
     readonly property color textColorOnBg: WidgetColorScheme.textColorOnBg
     readonly property color subtextColorOnBg: WidgetColorScheme.subtextColorOnBg
     readonly property color accentColor: WidgetColorScheme.accentColor
-    // Time calculations
     readonly property bool use24h: {
         const fmt = Config.options.time.format || "";
         return fmt.toLowerCase().includes("hh") || !fmt.toLowerCase().includes("a");
@@ -33,7 +31,6 @@ AbstractBackgroundWidget {
     readonly property string prevMinString: prevMin.toString().padStart(2, "0")
     readonly property string currentMinString: currentMin.toString().padStart(2, "0")
     readonly property string nextMinString: nextMin.toString().padStart(2, "0")
-    // Date calculations (Today, Tomorrow, Day after tomorrow)
     readonly property var todayDate: DateTime.clock.date
     readonly property var tomorrowDate: new Date(todayDate.getTime() + 8.64e+07)
     readonly property var afterTomorrowDate: new Date(todayDate.getTime() + 1.728e+08)
@@ -51,7 +48,6 @@ AbstractBackgroundWidget {
     implicitWidth: 240
     implicitHeight: 240
 
-    // Shadow Effect
     StyledDropShadow {
         id: shadowEffect
 
@@ -66,7 +62,6 @@ AbstractBackgroundWidget {
         radius: Appearance.rounding.large
         color: WidgetColorScheme.tintBackground(root.cardBgColor)
 
-        // --- Top Header: 3 Days Calendar Strip ---
         RowLayout {
             id: dateHeader
 
@@ -78,7 +73,6 @@ AbstractBackgroundWidget {
             anchors.topMargin: 18
             spacing: 0
 
-            // Column 1: Today (Active)
             Column {
                 Layout.fillWidth: true
                 spacing: 1
@@ -99,7 +93,6 @@ AbstractBackgroundWidget {
 
             }
 
-            // Column 2: Tomorrow (Muted)
             Column {
                 Layout.fillWidth: true
                 spacing: 1
@@ -120,7 +113,6 @@ AbstractBackgroundWidget {
 
             }
 
-            // Column 3: Day After Tomorrow (Muted)
             Column {
                 Layout.fillWidth: true
                 spacing: 1
@@ -143,7 +135,6 @@ AbstractBackgroundWidget {
 
         }
 
-        // --- Main Content Area (Centered Hours & Minutes) ---
         Item {
             anchors.left: parent.left
             anchors.right: parent.right
@@ -154,7 +145,6 @@ AbstractBackgroundWidget {
             anchors.bottomMargin: 10
             clip: true
 
-            // 3-Dot Indicator at Bottom Left
             Row {
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
@@ -184,7 +174,6 @@ AbstractBackgroundWidget {
 
             }
 
-            // Centered Time Group (Hours + Minute Wheel side-by-side)
             Row {
                 id: timeGroup
 
@@ -192,7 +181,6 @@ AbstractBackgroundWidget {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 6
 
-                // Hour String
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.hourString
@@ -201,14 +189,12 @@ AbstractBackgroundWidget {
                     color: root.textColorOnBg
                 }
 
-                // Vertical Minute Wheel (Previous, Current [Accent], Next)
                 ColumnLayout {
                     id: minuteWheel
 
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: -24
 
-                    // Top Minute (Previous)
                     StyledText {
                         Layout.alignment: Qt.AlignRight
                         text: root.prevMinString
@@ -218,7 +204,6 @@ AbstractBackgroundWidget {
                         opacity: 0.88
                     }
 
-                    // Middle Minute (Current - Primary Accent Color!)
                     StyledText {
                         Layout.alignment: Qt.AlignRight
                         text: root.currentMinString
@@ -227,7 +212,6 @@ AbstractBackgroundWidget {
                         color: root.accentColor
                     }
 
-                    // Bottom Minute (Next)
                     StyledText {
                         Layout.alignment: Qt.AlignRight
                         text: root.nextMinString

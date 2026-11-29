@@ -5,14 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Daily Limits (2x1): how much is left of each limit set in Usage → Daily
- * limits. One row per limit that applies today - the app (or the screen for
- * the total), the time left in condensed digits, and a bar that fills as the
- * budget is spent, turning to the warning colour in its last minutes and
- * folding into a stripe once spent. With no limits yet, the rows are today's
- * biggest apps against the biggest one, and the header offers to set one.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -29,7 +21,6 @@ ExpressiveCardWidget {
     }
     readonly property bool hasRules: root.rules.length > 0
     readonly property var topApps: ScreenTimeLimits.todayApps().slice(0, root.maxRows)
-    // Rows in one shape: { key, name, used, budget (0 = none), state }.
     readonly property var rows: root.hasRules
         ? root.rules.map(rule => ({
             key: rule.kind === "total" ? "" : String((rule.keys ?? [])[0] ?? ""),
@@ -55,7 +46,6 @@ ExpressiveCardWidget {
         return WidgetColorScheme.accentColor;
     }
 
-    // ── Header ──
     Item {
         id: header
         x: root.padding
@@ -103,7 +93,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Rows ──
     Column {
         x: root.padding
         anchors.top: header.bottom
@@ -174,7 +163,6 @@ ExpressiveCardWidget {
                     font.variableAxes: ({ "wght": 750, "wdth": 70, "ROND": 100 })
                 }
 
-                // The budget: a track that fills; spent, it folds into a stripe.
                 Rectangle {
                     id: track
                     anchors.left: nameText.left

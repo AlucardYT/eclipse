@@ -6,19 +6,12 @@ import QtQuick.Layouts
 import QtQuick.Shapes
 import M3Shapes
 
-// Login do SDDM no visual do lock do primeiro boot do Eclipse
-// (modules/lock/BootLockSurface.qml): 2D e calmo, céu estrelado, planeta com anel e
-// lua; na intro o planeta nasce no centro e depois vai pro canto. Relógio, foto com
-// balão de pensamento, sessão, mini fetch e botões de energia.
-// Sem Quickshell aqui: as cores e os dados do fetch vêm do theme.conf.user, escrito
-// pelo hook ~/.config/eclipse/hooks.d/sddm a cada troca de wallpaper.
 Rectangle {
     id: root
 
     readonly property real sc: Math.max(0.6, Math.min(1.4, height / 1080))
     readonly property bool wide: width > 1300 * sc
 
-    // ── Fontes (mesmos tamanhos dos tokens do Eclipse) ────────────
     readonly property string fSans: "Rubik"
     readonly property string fMono: "CaskaydiaCove Nerd Font Mono"
     readonly property string fIcon: "Material Symbols Rounded"
@@ -28,7 +21,6 @@ Rectangle {
     readonly property real szBody: 14
     readonly property real szSmall: 12
 
-    // ── Paleta escura fixa (cores "Fixed" do tema) ──────────────────
     function cfg(key, fallback) {
         const v = config[key];
         return v !== undefined && v !== null && String(v).length > 0 ? String(v) : fallback;
@@ -47,7 +39,6 @@ Rectangle {
     readonly property color cFaint: Qt.alpha(cText, 0.35)
     readonly property color cError: "#f2b8b5"
 
-    // ── Usuário e sessão escolhidos ─────────────────────────────────
     property int userIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
     property int sessionIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
     property string userLogin: ""
@@ -118,7 +109,6 @@ Rectangle {
         password.forceActiveFocus();
     }
 
-    // Repeaters invisíveis só pra ler nome/foto do usuário e nome da sessão
     Repeater {
         model: userModel
 
@@ -175,16 +165,12 @@ Rectangle {
         }
     }
 
-    // ── Estado da cena ──────────────────────────────────────────────
-    // phase: 0 = planeta no centro (intro), 1 = planeta no canto (tela de login)
     property real starsIn: 0
     property real planetIn: 0
     property real ringIn: 0
     property real moonIn: 0
     property real words: 0
     property real phase: 0
-
-    // ── Animações ───────────────────────────────────────────────────
 
     SequentialAnimation {
         id: introAnim
@@ -248,7 +234,6 @@ Rectangle {
         PauseAnimation {
             duration: 500
         }
-        // o planeta vai pro canto e a tela de login entra
         ParallelAnimation {
             NumberAnimation {
                 target: root
@@ -331,15 +316,11 @@ Rectangle {
         }
     }
 
-    // ── Cena: céu estrelado 2D com planeta, anel e lua ──────────────
-
     Item {
         id: backdrop
 
         anchors.fill: parent
 
-        // nebulosa: duas manchas de cor bem fracas (camada em float: sem ela o
-        // degradê fraco vira anéis coloridos no X11 do greeter)
         Item {
             anchors.fill: parent
             opacity: root.starsIn * 0.16
@@ -362,7 +343,6 @@ Rectangle {
             }
         }
 
-        // estrelas (posições fixas, geradas com semente)
         Item {
             id: sky
 
@@ -423,7 +403,6 @@ Rectangle {
                 }
             }
 
-            // estrela cadente de vez em quando
             Rectangle {
                 id: meteor
 
@@ -476,7 +455,6 @@ Rectangle {
             }
         }
 
-        // planetinha distante
         Planet {
             r: root.height * 0.022
             x: root.width * 0.86 - r
@@ -488,7 +466,6 @@ Rectangle {
             showRing: false
         }
 
-        // o planeta principal
         Planet {
             id: planet
 
@@ -510,7 +487,6 @@ Rectangle {
             showMoon: true
         }
 
-        // vinheta
         Rectangle {
             anchors.fill: parent
             gradient: Gradient {
@@ -529,8 +505,6 @@ Rectangle {
             }
         }
     }
-
-    // ── Saudação da intro (embaixo do planeta) ──────────────────────
 
     Column {
         id: greetingCol
@@ -556,8 +530,6 @@ Rectangle {
         }
     }
 
-    // ── Tela de login ───────────────────────────────────────────────
-
     Item {
         id: ui
 
@@ -569,7 +541,6 @@ Rectangle {
             y: ui.slide
         }
 
-        // Data + relógio
         Column {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
@@ -631,7 +602,6 @@ Rectangle {
             }
         }
 
-        // Sessão + usuário (esquerda; no lock aqui fica o clima)
         Card {
             id: sessionCard
 
@@ -698,7 +668,6 @@ Rectangle {
             }
         }
 
-        // Mini fetch (direita)
         Card {
             id: fetchCard
 
@@ -801,7 +770,6 @@ Rectangle {
             }
         }
 
-        // Foto + balão + nome + senha
         ColumnLayout {
             id: centerCol
 
@@ -823,7 +791,6 @@ Rectangle {
                     anchors.centerIn: parent
                     implicitSize: parent.width
                     shape: parseInt(root.cfg("pfpShape", "17"))
-                    // opaco: a máscara corta onde alpha < 0.5
                     color: Qt.tint(root.cBg, root.cCardHi)
                     layer.enabled: true
                 }
@@ -836,7 +803,6 @@ Rectangle {
                     visible: pfp.status !== Image.Ready
                 }
 
-                // .face é um GIF animado (o 1º quadro é vazio): AnimatedImage
                 AnimatedImage {
                     id: pfp
 
@@ -855,7 +821,6 @@ Rectangle {
                     }
                 }
 
-                // Balão de pensamento (frase do hyprctl splash, igual ao dashboard)
                 Rectangle {
                     id: dot1
 
@@ -917,7 +882,6 @@ Rectangle {
                 font.weight: Font.DemiBold
             }
 
-            // Campo de senha
             Rectangle {
                 id: field
 
@@ -964,7 +928,6 @@ Rectangle {
                     }
                 }
 
-                // entrada de verdade, invisível: os pontinhos abaixo mostram o tamanho
                 TextInput {
                     id: password
 
@@ -1063,7 +1026,6 @@ Rectangle {
                 }
             }
 
-            // Mensagens (senha errada, caps lock...)
             Label {
                 readonly property bool caps: keyboard.capsLock
 
@@ -1085,7 +1047,6 @@ Rectangle {
             }
         }
 
-        // Energia (canto inferior direito): clique duas vezes pra confirmar
         Row {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
@@ -1112,8 +1073,6 @@ Rectangle {
             }
         }
     }
-
-    // ── Componentes ─────────────────────────────────────────────────
 
     component Label: Text {
         property real size: root.szBody
@@ -1163,7 +1122,6 @@ Rectangle {
         }
     }
 
-    // linha clicável da sessão/usuário: pílula cheia quando escolhida
     component Choice: Rectangle {
         id: choice
 
@@ -1223,7 +1181,6 @@ Rectangle {
         }
     }
 
-    // Item por fora (sem clip) segura a dica; o fundo com clip anima a largura.
     component PowerButton: Item {
         id: pbtn
 
@@ -1307,7 +1264,6 @@ Rectangle {
             onTriggered: pbtn.armed = false
         }
 
-        // dica com o nome ao passar o mouse
         Label {
             x: bg.x + bg.width / 2 - width / 2
             y: bg.y - height - 8 * root.sc
@@ -1324,7 +1280,6 @@ Rectangle {
         }
     }
 
-    // mancha redonda com degradê radial (borda some sozinha, sem blur)
     component Blob: Shape {
         id: blob
 
@@ -1383,9 +1338,6 @@ Rectangle {
         }
     }
 
-    // Planeta 2D chapado: faixas de cor, sombra em crescente, anel inclinado
-    // (metade de trás atrás do corpo, metade da frente na frente) e lua em órbita.
-    // O item tem tamanho 2r x 2r; anel e órbita vazam para fora.
     component Planet: Item {
         id: pl
 
@@ -1411,7 +1363,6 @@ Rectangle {
             duration: 60000
         }
 
-        // órbita da lua (linha bem fraca)
         PlanetEllipse {
             visible: pl.showMoon
             z: -2
@@ -1424,7 +1375,6 @@ Rectangle {
             lineW: 1
         }
 
-        // anel: metade de trás
         PlanetEllipse {
             visible: pl.showRing
             z: -1
@@ -1443,7 +1393,6 @@ Rectangle {
             z: -1
         }
 
-        // corpo: faixas chapadas (paradas de cor duplicadas = borda dura)
         Shape {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
@@ -1500,7 +1449,6 @@ Rectangle {
                 }
             }
 
-            // sombra em crescente: escurece a borda de baixo/direita
             ShapePath {
                 strokeWidth: -1
                 fillGradient: RadialGradient {
@@ -1539,7 +1487,6 @@ Rectangle {
             }
         }
 
-        // anel: metade da frente
         PlanetEllipse {
             visible: pl.showRing
             z: 1
@@ -1559,7 +1506,6 @@ Rectangle {
         }
     }
 
-    // lua do Planet (componente inline não pode ficar aninhado)
     component PlanetMoon: Rectangle {
         required property Planet host
 
@@ -1567,14 +1513,12 @@ Rectangle {
         readonly property real ox: Math.cos(a) * host.r * 2.7
         readonly property real oy: Math.sin(a) * host.r * 0.75
 
-        // mesma inclinação da órbita (-12°)
         x: host.r + ox * Math.cos(-12 * Math.PI / 180) - oy * Math.sin(-12 * Math.PI / 180) - width / 2
         y: host.r + ox * Math.sin(-12 * Math.PI / 180) + oy * Math.cos(-12 * Math.PI / 180) - height / 2
         width: host.r * 0.26
         height: width
         radius: width / 2
         opacity: host.moonA
-        // luz de cima, sombra embaixo
         gradient: Gradient {
             GradientStop {
                 position: 0.2
@@ -1587,7 +1531,6 @@ Rectangle {
         }
     }
 
-    // elipse (ou arco dela) centrada no planeta
     component PlanetEllipse: Shape {
         id: el
 

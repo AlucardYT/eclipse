@@ -8,7 +8,6 @@ Singleton {
     property var _regexCache: ({})
 
     function percent(value: int): string {
-        // TRANSLATORS: %1 = a number
         return Tr.tr("%1%").arg(value);
     }
 

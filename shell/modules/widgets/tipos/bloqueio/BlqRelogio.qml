@@ -10,7 +10,6 @@ import "../caelestia"
 
 import "../../../lock/center" as LC
 
-// Relógio grande com a data embaixo, direto sobre o fundo (sem cartão).
 Cartao {
     id: root
 

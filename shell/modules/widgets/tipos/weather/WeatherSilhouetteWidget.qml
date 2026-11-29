@@ -7,13 +7,6 @@ import qs.services
 import "WeatherMood.js" as Mood
 import qs.modules.widgets.ii
 
-/*
- * Weather Silhouette (1x2): the next two days as one silhouette and nothing
- * to read but now. Every three hours is a pill centred on the card, as wide
- * as it is warm and coloured by its sky; stacked tight they draw a vase that
- * swells in the afternoons and narrows at night, and a little air opens at
- * each midnight. The top pill is now.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -27,7 +20,6 @@ ExpressiveCardWidget {
     readonly property real midnightGap: 12
     readonly property var current: Weather.data
 
-    // From the current three-hour step on, up to 48 hours.
     readonly property var steps: {
         const list = Array.from(Weather.hourlyData ?? []);
         const hour = DateTime.clock.date.getHours();
@@ -50,7 +42,6 @@ ExpressiveCardWidget {
         id: tints
     }
 
-    // ── Now, and only now ──
     Row {
         x: root.padding
         y: root.padding
@@ -73,7 +64,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── The silhouette ──
     Column {
         x: root.padding
         y: root.padding + root.headerHeight

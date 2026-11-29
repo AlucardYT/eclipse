@@ -5,13 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Numeral Clock (1x1). An analog face with no hour hand: the twelve numerals
- * are the dial, and each one's weight and size follow how close the hour is
- * to it - the current hour heavy and large, its neighbours medium, the far
- * side hairline. The hour moves continuously, so the emphasis slides from one
- * numeral to the next through the hour. A slim pill is the minute hand.
- */
 AbstractBackgroundWidget {
     id: root
 
@@ -35,14 +28,12 @@ AbstractBackgroundWidget {
     readonly property bool romanNumerals: root.options?.romanNumerals ?? false
     readonly property bool showDate: root.options?.showDate ?? true
 
-    // -- Geometry (design units) --
     readonly property real designSize: 240
     readonly property real numeralRadius: 90
     readonly property real minNumeralSize: 17
     readonly property real maxNumeralSize: 40
     readonly property real lightWeight: 120
     readonly property real heavyWeight: 950
-    // How many hours away a numeral still feels the hour's pull.
     readonly property real reach: 2.6
     readonly property real minuteHandLength: 60
     readonly property real minuteHandWidth: 7
@@ -52,12 +43,10 @@ AbstractBackgroundWidget {
     implicitHeight: root.designSize * root.contentScale
 
     readonly property date now: DateTime.clock.date
-    // 0..12, continuous through the hour.
     readonly property real hourPosition: (root.now.getHours() % 12) + root.now.getMinutes() / 60
     property real easedHour: root.hourPosition
     Behavior on easedHour {
         enabled: !Appearance.reducedMotion
-        // Midnight and noon wrap 12 -> 0; that jump is a reset, not motion.
         NumberAnimation {
             duration: Math.abs(root.easedHour - root.hourPosition) > 6 ? 0 : Appearance.animation.elementMove.duration
             easing.type: Easing.OutCubic
@@ -70,7 +59,6 @@ AbstractBackgroundWidget {
         const raw = Math.abs(index - root.easedHour) % 12;
         const distance = Math.min(raw, 12 - raw);
         const t = Math.max(0, 1 - distance / root.reach);
-        // Eased, so the pull falls off softly instead of in a cone.
         return t * t * (3 - 2 * t);
     }
 
@@ -113,7 +101,6 @@ AbstractBackgroundWidget {
 
             StyledText {
                 visible: root.showDate
-                // Always in the half the minute hand is not sweeping.
                 readonly property bool handBelow: root.now.getMinutes() > 15 && root.now.getMinutes() < 45
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: handBelow ? frame.height / 2 - 26 - height : frame.height / 2 + 26
@@ -124,7 +111,6 @@ AbstractBackgroundWidget {
                 font.letterSpacing: 1.5
             }
 
-            // Minute hand
             Rectangle {
                 x: frame.width / 2 - width / 2
                 y: frame.height / 2 - height

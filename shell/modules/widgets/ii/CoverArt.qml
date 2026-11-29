@@ -6,21 +6,9 @@ import Quickshell
 import Quickshell.Io
 import qs.modules.widgets.ii
 
-/**
- * The one cover-art cache every media surface reads.
- *
- * Each widget used to run its own curl into the same `<md5>.tmp`: on a track
- * change a dozen of them raced, the losers' `mv` failed and they marked the
- * cover missing, and a curl with no timeout left its downloader `running`
- * forever, so every later track was ignored until a restart.
- *
- * Here a URL is fetched once, one at a time, into a private temp file with
- * timeouts, and `source(url)` is a binding-friendly lookup.
- */
 Singleton {
     id: root
 
-    // Bumped whenever a download lands; `source()` reads it so bindings re-run.
     property int revision: 0
     property var _ready: ({})
     property var _failedAt: ({})
@@ -35,7 +23,6 @@ Singleton {
         return `${Directories.coverArt}/${Qt.md5(url)}`;
     }
 
-    // A loadable source for `url`, or "" until its download finishes.
     function source(url: string): string {
         root.revision;
         if (!url)
@@ -48,7 +35,6 @@ Singleton {
         return "";
     }
 
-    // The same, as a filesystem path, for consumers that read the file itself.
     function localPath(url: string): string {
         const src = root.source(url);
         return src === "" ? "" : FileUtils.trimFileProtocol(src);
@@ -67,7 +53,6 @@ Singleton {
         Qt.callLater(root._pump);
     }
 
-    // A user-asked retry skips the wait after a failure.
     function retry(url: string): void {
         delete root._failedAt[url];
         root.request(url);
@@ -84,8 +69,6 @@ Singleton {
         downloader.running = true;
     }
 
-    // A failed cover gets asked for again once its wait is over, through the
-    // bindings still showing it.
     Timer {
         id: retryTimer
         interval: root.retryAfterMs + 100

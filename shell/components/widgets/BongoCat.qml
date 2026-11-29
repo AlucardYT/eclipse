@@ -5,15 +5,6 @@ import Eclipse.Services
 import qs.services
 import qs.utils
 
-// Gato do player, batendo no ritmo das batidas do BeatTracker (aubio).
-// - gif de 3 quadros (padrão: parado, pata esquerda, pata direita): a cada
-//   batida desce uma pata (alternando) e volta a ficar com as duas no alto;
-//   sem batida (intro, voz sozinha, pausado) fica parado.
-// - gif de 2 quadros (uma pata em cada): cada batida troca a pata.
-// - gif com mais quadros: roda com a velocidade proporcional ao BPM.
-// A cor (colorizar) é aplicada em camada no próprio item, então o pulo da
-// batida mexe gato e cor juntos (antes a cópia colorida ficava parada por
-// cima do gif original e aparecia a borda branca dele a cada batida).
 Item {
     id: root
 
@@ -64,8 +55,6 @@ Item {
         fillMode: AnimatedImage.PreserveAspectFit
         smooth: true
         mipmap: true
-        // Quadros controlados à mão nunca tocam sozinhos (nem no instante em
-        // que o gif ainda está carregando e frameCount é 0)
         playing: root.tocando && root.quadros > 3
         speed: root.bpm / Config.general.mediaGifSpeedAdjustment
 
@@ -88,7 +77,6 @@ Item {
         }
     }
 
-    // Volta às duas patas no alto depois da batida
     Timer {
         id: soltar
 

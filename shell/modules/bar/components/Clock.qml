@@ -17,9 +17,6 @@ StyledRect {
     readonly property var font: Tokens.font.body.builders.small.scale(1.1)
 
     function fontFor(text: string, metricWidth: int): font {
-        // We don't count seconds for the max width because it changes too often.
-        // Metrics can be null while their owners are still incubating — fall back
-        // to the requested width so the binding doesn't error out permanently.
         const hourW = hourMetrics?.width ?? metricWidth;
         const minW = minMetrics?.width ?? metricWidth;
         const scale = text === "11" ? 1.15 : Math.min(1.05, Math.max(hourW, minW) / metricWidth);

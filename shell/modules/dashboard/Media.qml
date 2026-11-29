@@ -16,7 +16,6 @@ Item {
     implicitWidth: Tokens.sizes.dashboard.mediaTabWidth
     implicitHeight: Tokens.sizes.dashboard.mediaTabHeight
 
-    // formas flutuando: movidas em JS a cada frame, por isso só se ligadas no Nexus
     Loader {
         anchors.fill: parent
         active: ShellExtras.mediaBgShapes
@@ -135,7 +134,6 @@ Item {
                 id: content
 
                 anchors.fill: parent
-                // síncrono: async espalhava a criação por vários frames e a aba levava ~1s pra aparecer
                 active: opacity > 0
 
                 sourceComponent: RowLayout {

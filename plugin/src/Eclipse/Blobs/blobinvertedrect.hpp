@@ -51,4 +51,4 @@ private:
     qreal m_borderBottom = 0;
 };
 
-} // namespace eclipse::blobs
+}

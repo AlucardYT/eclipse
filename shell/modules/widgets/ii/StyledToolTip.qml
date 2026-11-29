@@ -9,9 +9,6 @@ ToolTip {
     id: root
     property bool extraVisibleCondition: true
     property bool alternativeVisibleCondition: false
-    // Tooltips started out as a sidebar-only thing, so they stay hidden unless
-    // some overlay is open. Bar widgets, which are hovered with nothing else on
-    // screen, opt out of that gate.
     property bool requireOverlay: true
 
     readonly property bool sidebarOpen: !!(!GlobalStates || GlobalStates.sidebarRightOpen || GlobalStates.sidebarLeftOpen || GlobalStates.settingsOpen || GlobalStates.osdVolumeOpen || GlobalStates.wallpaperSelectorOpen || GlobalStates.cheatsheetOpen || GlobalStates.notesAppOpen || GlobalStates.clockAppOpen || GlobalStates.healthAppOpen || GlobalStates.sessionOpen || GlobalStates.usageOpen || GlobalStates.overviewOpen || GlobalStates.modesOpen || GlobalStates.editMode || GlobalStates.islandDashboardOpen || GlobalStates.overlayOpen)
@@ -36,7 +33,7 @@ ToolTip {
         family: Appearance.font.family.main
         variableAxes: Appearance.font.variableAxes.main
         pixelSize: Appearance?.font.pixelSize.smaller ?? 14
-        hintingPreference: Font.PreferNoHinting // Prevent shaky text
+        hintingPreference: Font.PreferNoHinting
     }
     
 
@@ -44,13 +41,6 @@ ToolTip {
     enabled: Config.options.bar.tooltips.enableTooltips
     visible: internalVisibleCondition
     
-    // Hundreds of tooltips exist per shell and almost none are ever on screen, so the
-    // bubble (text layout, three animated Behaviors) is built on show and dropped once
-    // its exit animation has settled. It is created hidden and revealed a turn later,
-    // so the grow-in animation still plays on every show.
-    // `lingering` mirrors the bubble's `isVisible` imperatively: read in the `active`
-    // binding, it re-evaluated `active` while the Loader was creating or destroying
-    // the bubble - a binding loop on every show and hide.
     contentItem: Loader {
         id: contentLoader
         property bool revealed: false

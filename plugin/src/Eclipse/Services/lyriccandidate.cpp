@@ -47,4 +47,4 @@ bool LyricCandidate::operator!=(const LyricCandidate& o) const noexcept {
     return !(*this == o);
 }
 
-} // namespace eclipse::services
+}

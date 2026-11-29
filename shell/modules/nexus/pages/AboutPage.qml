@@ -13,7 +13,6 @@ import qs.i18n
 PageBase {
     id: root
 
-    // Relógio end-4, fetch do terminal e OpenRGB (ver PluginsPage.qml)
     readonly property int pluginCount: 3
 
     property string quickshellVersion
@@ -27,7 +26,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // e.g. "Quickshell 0.3.0 (revision ...)"
         Process {
             running: true
             command: ["quickshell", "--version"]
@@ -36,8 +34,6 @@ PageBase {
             }
         }
 
-        // Parsed from the eclipse CLI's package listing; the sh wrapper avoids a
-        // warning when the (optional) CLI isn't installed
         Process {
             running: true
             command: ["sh", "-c", "eclipse --version 2>/dev/null"]
@@ -49,7 +45,6 @@ PageBase {
             }
         }
 
-        // Hero
         ConnectedRect {
             Layout.fillWidth: true
             first: true
@@ -116,7 +111,6 @@ PageBase {
             }
         }
 
-        // System
         SectionHeader {
             text: Tr.tr("System")
         }
@@ -144,12 +138,10 @@ PageBase {
 
         InfoRow {
             last: true
-            // TRANSLATORS: BIOS or UEFI firmware version
             label: Tr.tr("Firmware")
             value: SysInfo.firmware
         }
 
-        // Software
         SectionHeader {
             text: Tr.tr("Software")
         }
@@ -176,7 +168,6 @@ PageBase {
             value: CUtils.qtVersion || "…"
         }
 
-        // Plugins
         SectionHeader {
             text: Tr.tr("Plugins")
         }

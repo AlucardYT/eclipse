@@ -15,7 +15,7 @@ namespace {
 
 Q_LOGGING_CATEGORY(lcCProv, "eclipse.images.cacheprovider", QtInfoMsg)
 
-} // namespace
+}
 
 namespace eclipse::images {
 
@@ -78,7 +78,6 @@ void CachingImageResponse::process() {
     const bool needsW = size.width() <= 0;
     const bool needsH = size.height() <= 0;
 
-    // If both dimensions are missing, return the original directly
     if (needsW && needsH) {
         qCDebug(lcCProv).noquote() << "Given source size is invalid, returning original:" << path;
         m_image = QImage(path);
@@ -89,7 +88,6 @@ void CachingImageResponse::process() {
         return;
     }
 
-    // If one dimension is missing, derive it from the source aspect ratio
     if (needsW || needsH) {
         const QImageReader sourceReader(path);
         const QSize sourceSize = sourceReader.size();
@@ -105,7 +103,6 @@ void CachingImageResponse::process() {
             size.setHeight(qRound(size.width() * sourceSize.height() / static_cast<qreal>(sourceSize.width())));
     }
 
-    // Try to use cached image
     const auto cachePath = ImageCacher::cachePathFor(path, size, m_fillMode);
     if (!cachePath.isEmpty()) {
         QImageReader cacheReader(cachePath);
@@ -116,7 +113,6 @@ void CachingImageResponse::process() {
         }
     }
 
-    // Schedule cache job (this call will return the original image, but later ones will use cache)
     ImageCacher::instance()->schedule(path, cachePath, size, m_fillMode);
 
     m_image = QImage(path);
@@ -126,7 +122,7 @@ void CachingImageResponse::process() {
     }
 }
 
-} // namespace
+}
 
 CachingImageProvider::CachingImageProvider(FillMode fillMode)
     : m_fillMode(fillMode) {}
@@ -137,4 +133,4 @@ QQuickImageResponse* CachingImageProvider::requestImageResponse(const QString& i
     return response;
 }
 
-} // namespace eclipse::images
+}

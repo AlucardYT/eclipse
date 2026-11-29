@@ -62,7 +62,6 @@ Item {
             Layout.topMargin: -(((item as StyledText)?.font.pointSize ?? 0) * 0.4)
             Layout.alignment: Qt.AlignHCenter
             asynchronous: true
-            // O dashboard fica pré-carregado: os segundos só existem com ele aberto
             active: Config.dashboard.showClockSeconds && root.visible
             visible: active
 

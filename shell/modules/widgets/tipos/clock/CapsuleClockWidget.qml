@@ -6,13 +6,6 @@ import QtQuick.Shapes
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Capsule (2x1): the Cookie clock's scalloped edge stretched into a wide
- * capsule, and the capsule is the clock - no card. The time runs on one line
- * in two voices (heavy condensed hours in the accent, light wide minutes),
- * with the date stacked small beside it. Under the pointer the scallops
- * deepen (the edge morphs; nothing turns).
- */
 ExpressiveCardWidget {
     id: root
 
@@ -21,7 +14,6 @@ ExpressiveCardWidget {
     designWidth: 492
     designHeight: 240
 
-    // -- Geometry (design units) --
     readonly property real capsuleHeight: 196
     readonly property real figureSize: 150
     readonly property real padding: 40
@@ -34,7 +26,6 @@ ExpressiveCardWidget {
         enabled: root.actionsEnabled
     }
 
-    // The scallops: how deep, and how many round the whole edge.
     property real amplitude: hover.hovered ? 7 : 4
     readonly property int bumps: 30
     Behavior on amplitude {
@@ -56,9 +47,6 @@ ExpressiveCardWidget {
                 fillColor: WidgetColorScheme.tintBackground(WidgetColorScheme.cardBgColor)
                 pathHints: ShapePath.PathSolid & ShapePath.PathNonIntersecting
 
-                // A stadium walked by arc length, each point pushed along its
-                // normal by a sine whose period divides the perimeter, so the
-                // waves close on themselves.
                 PathPolyline {
                     path: {
                         const a = root.amplitude;
@@ -67,22 +55,21 @@ ExpressiveCardWidget {
                         const r = h / 2;
                         const straight = w - h;
                         const perimeter = straight * 2 + Math.PI * h;
-                        // Whole waves only, or the seam shows.
                         const waves = root.bumps;
                         const steps = 720;
                         const points = [];
                         for (let i = 0; i <= steps; i++) {
                             const s = i / steps * perimeter;
                             let x, y, nx, ny;
-                            if (s < straight) {                         // top, left to right
+                            if (s < straight) {
                                 x = r + s; y = 0; nx = 0; ny = -1;
-                            } else if (s < straight + Math.PI * r) {    // right end
+                            } else if (s < straight + Math.PI * r) {
                                 const t = (s - straight) / r - Math.PI / 2;
                                 nx = Math.cos(t); ny = Math.sin(t);
                                 x = w - r + nx * r; y = r + ny * r;
-                            } else if (s < straight * 2 + Math.PI * r) { // bottom, right to left
+                            } else if (s < straight * 2 + Math.PI * r) {
                                 x = w - r - (s - straight - Math.PI * r); y = h; nx = 0; ny = 1;
-                            } else {                                     // left end
+                            } else {
                                 const t = (s - straight * 2 - Math.PI * r) / r + Math.PI / 2;
                                 nx = Math.cos(t); ny = Math.sin(t);
                                 x = r + nx * r; y = r + ny * r;

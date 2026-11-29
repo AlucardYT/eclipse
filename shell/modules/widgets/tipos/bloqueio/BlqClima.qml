@@ -7,7 +7,6 @@ import qs.i18n
 import qs.modules.lock as L
 import "../caelestia"
 
-// Clima da tela de bloqueio (agora, sem a previsão) como widget.
 Cartao {
     id: root
 

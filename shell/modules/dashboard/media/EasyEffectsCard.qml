@@ -8,7 +8,6 @@ import qs.components.controls
 import qs.services
 import qs.i18n
 
-// EasyEffects no player: liga/desliga, presets de saída e equalizador rápido.
 Surface {
     id: root
 
@@ -81,7 +80,6 @@ Surface {
             }
         }
 
-        // presets
         Flow {
             Layout.fillWidth: true
             spacing: Tokens.spacing.small
@@ -119,7 +117,6 @@ Surface {
             }
         }
 
-        // equalizador rápido
         Repeater {
             model: [
                 {
@@ -163,7 +160,7 @@ Surface {
                     to: 12
                     stepSize: 0.5
                     value: eqRow.gain
-                    onInteraction: v => { // v = posição 0–1
+                    onInteraction: v => {
                         EasyEffects.setEq(eqRow.modelData.band, from + v * (to - from));
                         if (EasyEffects.activePreset !== EasyEffects.eqPreset)
                             EasyEffects.activePreset = EasyEffects.eqPreset;

@@ -11,22 +11,16 @@ import qs.services
 import qs.i18n
 import qs.modules.widgets.ii as IIWCS
 
-// Um widget colocado na área de trabalho: carrega o tipo (modules/widgets/tipos/…), põe na
-// posição e no tamanho guardados e, no modo de edição, deixa arrastar, redimensionar,
-// duplicar e tirar. Posições encaixam numa grade de 10 px.
 Item {
     id: root
 
     required property string idInstancia
-    // a instância atual (a lista é trocada a cada mudança; a moldura fica e só lê a nova).
-    // Guarda a última para não quebrar no instante em que ela sai da lista
     readonly property var atual: Widgets.instancias.find(i => i.id === idInstancia) ?? null
     property var ultima: atual ?? ({
             id: idInstancia,
             tipo: ""
         })
     readonly property var instancia: atual ?? ultima
-    // mudança só de tamanho não desliza (o centro fica parado e o slider do editor anda junto)
     property real escalaAnterior: 1
     onAtualChanged: {
         const soEscala = atual && (atual.escala ?? 1) !== escalaAnterior;
@@ -37,7 +31,6 @@ Item {
         if (pronto && !soEscala)
             deslizar();
     }
-    // deslocamento do paralaxe (Camada.qml), preso a 16 px das bordas da tela
     property real paraDx: 0
     property real paraDy: 0
     readonly property real offX: paraDx === 0 ? 0 : Math.max(16 - baseX, Math.min(larguraTela - 16 - baseX - width, paraDx))
@@ -46,21 +39,16 @@ Item {
     readonly property real baseY: instancia.y * alturaTela
     property bool editando
     property bool pausado
-    // na tela de bloqueio só os de mídia recebem clique (nada abre atrás do bloqueio)
     property bool interativo: true
     property real larguraTela
     property real alturaTela
-    // escala do cartão do editor: os controles ficam no tamanho normal mesmo encolhidos
     property real escalaCartao: 1
 
     readonly property var tipo: Widgets.porTipo[instancia.tipo]
     readonly property bool selecionado: editando && Widgets.selecionado === instancia.id
     readonly property bool naSelecao: editando && Widgets.selecao.includes(instancia.id)
-    // outro widget da seleção está sendo arrastado: este anda junto
     readonly property bool levado: naSelecao && Widgets.arrasteOrigem !== "" && Widgets.arrasteOrigem !== instancia.id
     readonly property real escala: arrastandoTamanho ? escalaAoVivo : (instancia.escala ?? 1)
-    // célula da grade do ii (catálogo "celula": [w, h] em px: 240 = 1, 492 = 2, 120 = meia): o cartão
-    // ocupa a célula inteira; se o conteúdo natural não cabe, encolhe por igual (ajuste < 1)
     readonly property var celula: tipo?.celula ?? null
     readonly property real ajuste: celula && conteudo.item ? Math.min(1, celula[0] / Math.max(1, conteudo.item.implicitWidth), celula[1] / Math.max(1, conteudo.item.implicitHeight)) : 1
     readonly property real escalaEfetiva: escala * ajuste
@@ -68,18 +56,14 @@ Item {
     readonly property real alturaBase: conteudo.height * ajuste
     readonly property real larguraVisivel: larguraBase * escala
     readonly property real alturaVisivel: alturaBase * escala
-    // área que recebe clique fora do modo de edição (o tamanho que aparece na tela)
     readonly property alias areaClique: area
 
     property bool arrastandoTamanho: false
     property real escalaAoVivo: 1
-    // redimensionar ancora no centro: enquanto puxa, desloca metade do que cresceu
-    // ponto que fica parado enquanto o tamanho muda (fração do widget): o canto oposto ao puxado
     property real pivoX: 0.5
     property real pivoY: 0.5
     readonly property real centroDx: arrastandoTamanho ? larguraBase * ((instancia.escala ?? 1) - escalaAoVivo) * pivoX : 0
     readonly property real centroDy: arrastandoTamanho ? alturaBase * ((instancia.escala ?? 1) - escalaAoVivo) * pivoY : 0
-    // o serviço precisa do tamanho natural e da tela para manter o centro em Widgets.escalar
     function registrarTamanho(): void {
         if (conteudo.width <= 0 || larguraTela <= 0)
             return;
@@ -95,9 +79,6 @@ Item {
     onLarguraTelaChanged: registrarTamanho()
     onAlturaTelaChanged: registrarTamanho()
 
-    // nitidez quando escalado: texto nativo e camadas (layer) rasterizam no tamanho natural e o
-    // scale só estica o bitmap (borrado). Escalado ≠ 1 → texto vira CurveRendering (vetorial) e
-    // as camadas renderizam no tamanho final; volta ao original na escala 1
     readonly property bool escalado: Math.abs(escalaEfetiva - 1) > 0.01
     onEscaladoChanged: nitidez.agendar()
     QtObject {
@@ -151,18 +132,14 @@ Item {
             nitidez.aplicar(conteudo.item)
     }
 
-    // aparência escolhida no editor (opcoes.aparencia): opacidade, fundo desfocado, cor, sombra
     readonly property var aparencia: instancia.opcoes?.aparencia ?? ({})
     readonly property real opacidade: aparencia.opacidade ?? 1
     readonly property bool desfoque: aparencia.desfoque ?? false
     readonly property string cor: aparencia.cor ?? ""
     readonly property bool sombra: aparencia.sombra ?? false
-    // inverte claro/escuro (luminosidade, mantém matiz) — shaders/inverterClaro.frag
     readonly property bool invertido: aparencia.invertido ?? false
-    // sem o cartão de fundo: nos cael_* o próprio Cartao some; nos do ii um shader tira a cor do cartão
     readonly property bool semFundo: aparencia.fundo === "nenhum"
     readonly property bool ehCael: (tipo?.arquivo ?? "").startsWith("caelestia/")
-    // travado: não arrasta nem muda de tamanho (seleciona e configura normalmente)
     readonly property bool travado: aparencia.travado ?? false
     readonly property color corEscolhida: {
         switch (cor) {
@@ -180,8 +157,6 @@ Item {
         return "transparent";
     }
 
-    // procura vizinhos a menos de "alcance" px: encosta (com Widgets.espacoIma de folga) ou alinha
-    // bordas. Também devolve as réguas (a borda em comum, do topo ao pé dos dois)
     function imantar(px: real, py: real): var {
         const alcance = 24, folga = Widgets.espacoIma;
         const w = width, h = height;
@@ -189,13 +164,11 @@ Item {
         for (const o of parent.children) {
             if (o === root || o.idInstancia === undefined || !o.visible || o.width <= 0)
                 continue;
-            // os da mesma seleção andam juntos: não servem de ímã
             if (root.naSelecao && o.naSelecao)
                 continue;
             const ox = o.baseX, oy = o.baseY, ow = o.width, oh = o.height;
             const cruzaY = py < oy + oh + alcance && py + h > oy - alcance;
             const cruzaX = px < ox + ow + alcance && px + w > ox - alcance;
-            // [posição, linha da régua, espaço entre os dois]
             const candX = cruzaY ? [[ox + ow + folga, ox + ow, folga], [ox - folga - w, ox, folga], [ox, ox, 0], [ox + ow - w, ox + ow, 0]] : [];
             const candY = cruzaX ? [[oy + oh + folga, oy + oh, folga], [oy - folga - h, oy, folga], [oy, oy, 0], [oy + oh - h, oy + oh, 0]] : [];
             for (const c of candX)
@@ -230,7 +203,6 @@ Item {
         };
     }
 
-    // réguas ao vivo durante o arraste (não em grupo; Shift desliga o ímã)
     function atualizarReguas(): void {
         if (!arrastando.active || arrastando.soltoComShift || Widgets.varios) {
             if (Widgets.reguas.length)
@@ -244,8 +216,6 @@ Item {
         return Math.round(v / 10) * 10;
     }
 
-    // a posição guardada vale sempre, menos durante o arraste (o DragHandler move à mão).
-    // Arredondada para o pixel: texto em posição fracionada (ex. 652,8 px) sai borrado
     Binding on x {
         when: !arrastando.active
         value: Math.round(root.baseX + root.offX + root.centroDx + (root.levado ? Widgets.arrasteDx : 0))
@@ -255,7 +225,6 @@ Item {
         value: Math.round(root.baseY + root.offY + root.centroDy + (root.levado ? Widgets.arrasteDy : 0))
     }
 
-    // ao soltar, encaixar, desfazer ou empurrar: desliza até o lugar em vez de pular
     property bool pronto: false
     property bool deslizando: false
 
@@ -296,7 +265,6 @@ Item {
 
     width: larguraVisivel
     height: alturaVisivel
-    // o selecionado fica por cima (os controles dele não somem atrás de outro widget)
     z: arrastando.active || arrastandoTamanho || levado ? 10 : selecionado ? 5 : 0
 
     Item {
@@ -305,9 +273,6 @@ Item {
         anchors.fill: parent
     }
 
-    // vidro + widget numa camada só quando invertido (as bordas folgam pra sombra)
-    // entrada: ao subir o shell (ou ao entrar pela galeria) o widget aparece crescendo, um depois
-    // do outro pela ordem da lista
     property real entrada: 0
     readonly property int ordem: Math.max(0, Widgets.instancias.findIndex(i => i.id === idInstancia))
 
@@ -326,7 +291,6 @@ Item {
         }
     }
 
-    // garantia: se o Loader já estava pronto (ou falhou), aparece mesmo assim
     Timer {
         running: true
         interval: 1600
@@ -360,10 +324,6 @@ Item {
             fragmentShader: Qt.resolvedUrl("shaders/inverterClaro.frag.qsb")
         }
 
-        // "vidro do sistema" atrás do widget: a mesma cor e transparência da dock e dos painéis,
-        // com o blur do Hyprland (regra da camada eclipse-widgets em services/Colours.qml)
-        // sombra desenhada à parte, atrás do widget: o conteúdo continua nativo (nítido em
-        // qualquer escala); antes a sombra virava camada do widget inteiro e borrava tudo
         RectangularShadow {
             anchors.fill: parent
             anchors.margins: pintura.folga
@@ -385,7 +345,6 @@ Item {
             opacity: GlobalConfig.appearance.pitchBlack ? 1 : (Colours.transparency.enabled ? Colours.transparency.base : 1)
         }
 
-        // tira o fundo dos widgets do ii (cor do cartão conhecida → shaders/tirarFundo.frag)
         Item {
             id: recorte
 
@@ -400,7 +359,6 @@ Item {
                 fragmentShader: Qt.resolvedUrl("shaders/tirarFundo.frag.qsb")
             }
 
-        // o widget em si, no tamanho natural dele e escalado a partir do canto (o ponto parado vem de Widgets.escalar)
         Loader {
             id: conteudo
 
@@ -415,7 +373,6 @@ Item {
             asynchronous: true
             enabled: !root.editando && root.interativo
             opacity: root.opacidade
-            // só a cor precisa da camada (a sombra é desenhada à parte, lá atrás)
             layer.enabled: root.cor !== ""
             layer.textureSize: root.escalado ? Qt.size(Math.ceil(width * root.escalaEfetiva * root.dpr), Math.ceil(height * root.escalaEfetiva * root.dpr)) : Qt.size(0, 0)
             layer.effect: MultiEffect {
@@ -452,7 +409,6 @@ Item {
         }
     }
 
-    // contorno e controles do modo de edição
     StyledRect {
         anchors.fill: parent
         anchors.margins: -4
@@ -463,7 +419,6 @@ Item {
         border.color: arrastando.active || root.naSelecao ? Colours.palette.m3primary : Qt.alpha(Colours.palette.m3onSurface, pairarMoldura.hovered ? 0.7 : 0.35)
     }
 
-    // acabou de entrar pela galeria: um anel que pulsa duas vezes
     StyledRect {
         id: anelNovo
 
@@ -476,8 +431,6 @@ Item {
         border.width: 3
         border.color: Colours.palette.m3primary
 
-        // alwaysRunToEnd + onStopped: se a camada não desenhar (tela sem quadros) e "recente" limpar no
-        // meio do pulso, o anel ficava parado visível para sempre
         SequentialAnimation {
             running: Widgets.recente === root.instancia.id
             loops: 2
@@ -501,7 +454,6 @@ Item {
         }
     }
 
-    // encaixa no meio da tela (com guia) a menos de 16 px; fora disso, numa grade de 10 px
     readonly property real folgaGuia: 16
     readonly property bool noMeioX: arrastando.active && !Widgets.gradeAtiva && Math.abs(x + width / 2 - larguraTela / 2) < folgaGuia
     readonly property bool noMeioY: arrastando.active && !Widgets.gradeAtiva && Math.abs(y + height / 2 - alturaTela / 2) < folgaGuia
@@ -515,12 +467,10 @@ Item {
         enabled: root.editando && !root.travado
         target: root
         cursorShape: Qt.ClosedHandCursor
-        // toma o arraste do laço de seleção (Camada.qml) e não deixa ninguém tomar de volta
         grabPermissions: PointerHandler.CanTakeOverFromAnything
         property bool soltoComShift: false
         onCentroidChanged: if (active)
             soltoComShift = (centroid.modifiers & Qt.ShiftModifier) !== 0
-        // em grupo: os outros da seleção seguem (Widgets.arrasteDx/Dy)
         readonly property bool emGrupo: Widgets.arrasteOrigem === root.instancia.id
         function fimGrupo(x: real, y: real): void {
             const dx = (x - root.baseX - root.offX) / root.larguraTela;
@@ -533,7 +483,6 @@ Item {
         }
         onActiveChanged: {
             if (active) {
-                // arrastar um da seleção leva todos; um de fora vira a seleção sozinho
                 Widgets.selecionado = root.instancia.id;
                 if (Widgets.varios && Widgets.selecao.includes(root.instancia.id)) {
                     Widgets.arrasteDx = 0;
@@ -544,7 +493,6 @@ Item {
             }
             Widgets.reguas = [];
             const grupo = emGrupo;
-            // Shift ao soltar: fica exatamente onde está (sem grade, guia nem ímã)
             if (arrastando.soltoComShift) {
                 Widgets.guiaX = -1;
                 Widgets.guiaY = -1;
@@ -561,7 +509,6 @@ Item {
                 x = p.x;
                 y = p.y;
             }
-            // ímã: perto de outro widget gruda nele com um espaço fixo (vence a grade)
             const ima = root.imantar(root.x, root.y);
             if (ima.x !== null)
                 x = ima.x;
@@ -590,7 +537,6 @@ Item {
             atualizarReguas();
     }
 
-    // clique seleciona (Ctrl/Shift+clique soma ou tira da seleção); duplo clique traz para a frente
     TapHandler {
         id: toque
 
@@ -697,7 +643,6 @@ Item {
         }
     }
 
-    // as quatro quinas redimensionam (mantém a proporção); o canto oposto fica parado
     property bool cantoPairado: false
 
     Repeater {
@@ -764,7 +709,6 @@ Item {
                         return;
                     const w0 = Math.max(1, root.larguraBase * inicial);
                     const h0 = Math.max(1, root.alturaBase * inicial);
-                    // crescimento pela média dos dois eixos, no sentido da quina puxada
                     const f = 1 + (quina.modelData.sx * translation.x / w0 + quina.modelData.sy * translation.y / h0) / 2;
                     root.escalaAoVivo = Math.max(0.4, Math.min(3, inicial * f));
                 }

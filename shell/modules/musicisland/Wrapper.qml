@@ -8,10 +8,6 @@ import qs.services
 import qs.modules.painel
 import qs.modules.avisos as AvisosMod
 
-// Ilha da música: desce da borda de cima (como as outras gavetas do Eclipse) quando a faixa
-// troca, mostra "música · cantor" e sobe sozinha depois de alguns segundos, como um aviso push.
-// Ligada pelo "Aviso da música" do mini player do painel de jogo.
-// Os avisos remotos (eclipse-avisos) também usam a ilha: "título · texto" com um ícone.
 Item {
     id: root
 
@@ -19,7 +15,6 @@ Item {
     required property ScreenState screenState
 
     property bool showing: false
-    // não aparece logo que o shell inicia (a faixa atual "troca" ao carregar)
     property bool armed: false
     property var track: ({ title: "", artist: "", art: "", icon: "" })
     readonly property bool shouldBeActive: showing && Hypr.focusedMonitor?.name === screen.name && !screenState.dashboard
@@ -35,7 +30,6 @@ Item {
         hideTimer.restart();
     }
 
-    // combo: aviso igual chegando com a ilha ainda na tela soma (x2, x3…)
     property int combo: 0
     property string avisoTitulo
 

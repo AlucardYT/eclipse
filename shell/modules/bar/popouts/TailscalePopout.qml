@@ -21,12 +21,10 @@ ColumnLayout {
     implicitWidth: 380
     spacing: Tokens.spacing.small
 
-    // Enquanto aberto o serviço consulta a cada 3 s (fechado, a cada 30 s)
     Ref {
         service: Tailscale
     }
 
-    // Header
     RowLayout {
         Layout.fillWidth: true
         Layout.topMargin: Tokens.padding.medium
@@ -107,7 +105,6 @@ ColumnLayout {
         }
     }
 
-    // Permission banner
     StyledRect {
         Layout.fillWidth: true
         visible: !Tailscale.isOperator
@@ -143,7 +140,6 @@ ColumnLayout {
         }
     }
 
-    // Error banner
     StyledRect {
         Layout.fillWidth: true
         visible: Tailscale.lastError !== ""
@@ -179,7 +175,6 @@ ColumnLayout {
         }
     }
 
-    // Logged out
     IconTextButton {
         Layout.fillWidth: true
         visible: Tailscale.backendState === "NeedsLogin"
@@ -190,7 +185,6 @@ ColumnLayout {
         onClicked: Tailscale.addAccount()
     }
 
-    // Tabs
     RowLayout {
         Layout.fillWidth: true
         visible: Tailscale.daemonOnline && Tailscale.page !== "settings"
@@ -244,7 +238,6 @@ ColumnLayout {
         }
     }
 
-    // Footer
     RowLayout {
         Layout.fillWidth: true
         Layout.topMargin: Tokens.spacing.small

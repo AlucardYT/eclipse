@@ -26,9 +26,7 @@ QtObject {
     id: root
 
     readonly property list<Component> pageComps: [
-        // Appearance
         Component {
-            // Wallpaper & style
             StackPage {
                 Component {
                     WallpaperAndStyle {}
@@ -42,11 +40,9 @@ QtObject {
                 Component {
                     ColourSelect {}
                 }
-                // Konachan/Wallhaven e Wallpaper Engine agora abrem o app Eclipse Wallpapers
             }
         },
         Component {
-            // Background elements
             StackPage {
                 Component {
                     BackgroundPage {}
@@ -72,7 +68,6 @@ QtObject {
             }
         },
         Component {
-            // Shell Tokens
             StackPage {
                 Component {
                     TokensPage {}
@@ -95,9 +90,7 @@ QtObject {
             }
         },
 
-        // Connectivity
         Component {
-            // Network
             StackPage {
                 Component {
                     NetworkPage {}
@@ -123,7 +116,6 @@ QtObject {
             }
         },
         Component {
-            // Bluetooth
             StackPage {
                 Component {
                     BluetoothPage {}
@@ -137,7 +129,6 @@ QtObject {
             }
         },
         Component {
-            // Audio
             StackPage {
                 Component {
                     AudioPage {}
@@ -152,9 +143,7 @@ QtObject {
         },
 
 
-        // Shell
         Component {
-            // Panels
             StackPage {
                 Component {
                     PanelsPage {}
@@ -175,7 +164,6 @@ QtObject {
                     UtilitiesPanel {}
                 }
 
-                // Taskbar component sub-pages
                 Component {
                     BarComponents {}
                 }
@@ -204,19 +192,16 @@ QtObject {
                     BarSpotify {}
                 }
 
-                // Dock flutuante (op-eclipse), subpágina 15
                 Component {
                     DockPanel {}
                 }
 
-                // Cheatsheet (Super + /), subpágina 16
                 Component {
                     CheatsheetPanel {}
                 }
             }
         },
         Component {
-            // Apps
             StackPage {
                 Component {
                     AppsPage {}
@@ -230,7 +215,6 @@ QtObject {
             }
         },
         Component {
-            // Inicialização
             StackPage {
                 Component {
                     StartupPage {}
@@ -238,7 +222,6 @@ QtObject {
             }
         },
         Component {
-            // Hyprland
             StackPage {
                 Component {
                     HyprlandPage {}
@@ -255,7 +238,6 @@ QtObject {
             }
         },
         Component {
-            // Services
             StackPage {
                 Component {
                     ServicesPage {}
@@ -281,9 +263,7 @@ QtObject {
             }
         },
 
-        // Sistema
         Component {
-            // Telas (pages/telas)
             StackPage {
                 Component {
                     TelasPage {}
@@ -297,7 +277,6 @@ QtObject {
             }
         },
         Component {
-            // Extras (fetch do terminal, RGB)
             StackPage {
                 Component {
                     PluginsPage {}
@@ -305,7 +284,6 @@ QtObject {
             }
         },
         Component {
-            // Painel de jogo (modules/painel)
             StackPage {
                 Component {
                     PainelPage {}
@@ -313,7 +291,6 @@ QtObject {
             }
         },
         Component {
-            // Language & region
             StackPage {
                 Component {
                     LanguageAndRegion {}
@@ -328,7 +305,6 @@ QtObject {
                 }
             }
         },
-        // Início (índice 16): fica no topo da lista pelo "primeiro" do PageRegistry
         Component {
             StackPage {
                 Component {
@@ -343,7 +319,7 @@ QtObject {
     }
 
     component PlaceholderComp: Item {
-        property NexusState nState // To avoid the warning from non-existent property
+        property NexusState nState
 
         ColumnLayout {
             anchors.centerIn: parent

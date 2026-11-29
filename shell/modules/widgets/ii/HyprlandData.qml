@@ -4,7 +4,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 
-// camada Eclipse — escrito à mão. O HyprlandData do ii em cima do Quickshell.Hyprland.
 Singleton {
     readonly property var windowList: Hyprland.toplevels.values.map(t => t.lastIpcObject ?? ({}))
     readonly property var activeWorkspace: Hyprland.focusedWorkspace?.lastIpcObject ?? ({

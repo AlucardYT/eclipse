@@ -23,12 +23,10 @@ COMUNS = ["StyledText", "MaterialSymbol", "MaterialShape", "StyledDropShadow", "
           "MaterialShapeWrappedMaterialSymbol", "StyledProgressBar", "StyledSlider", "ResizeGrip", "SineCookie",
           "MaterialCookie", "StyledImage", "RadialWaveVisualizer"]
 FUNCOES = ["ColorUtils", "StringUtils", "DateUtils", "ObjectUtils", "FileUtils"]
-# arquivos da camada escritos à mão: nunca sobrescrever
 MANUAIS = set()
 
 RE_IMPORT_II = re.compile(r"^import qs(\.modules\.common(\.[\w.]+)?|\.modules\.ii\.background\.widgets|\.modules\.ii\.[\w.]+)?\s*$", re.M)
 RE_SUBPASTA = re.compile(r"^import qs\.modules\.ii\.background\.widgets\.([\w.]+)\s*$", re.M)
-# componentes avulsos de outras partes do ii que alguns widgets usam: vão para a camada
 EXTRAS = [
     "modules/common/models/AdaptedMaterialScheme.qml",
     "modules/common/media/AndroidMediaArtwork.qml",
@@ -53,9 +51,7 @@ RE_JS_FORA = re.compile(r"""^import "((?:\.\./)+)(?:[\w]+/)*(\w+\.js)" as (\w+)\
 
 
 def reescrever(texto: str, destino: Path = None) -> str:
-    # subpastas dos próprios widgets: apontam para o lugar novo
     texto = RE_SUBPASTA.sub(lambda m: f"import qs.modules.widgets.tipos.{m.group(1)}", texto)
-    # .js de fora da pasta dos widgets: a cópia fica na camada
     if destino is not None:
         rel = os.path.relpath(DEST_II, destino.parent)
         texto = RE_JS_FORA.sub(lambda m: f'import "{rel}/{m.group(2)}" as {m.group(3)}', texto)
@@ -71,7 +67,6 @@ def reescrever(texto: str, destino: Path = None) -> str:
 def assets_relativos(texto: str, destino: Path) -> str:
     """"../../assets/x" do ii → caminho relativo até shell/modules/widgets/ii/assets/x"""
     rel = os.path.relpath(DEST_II / "assets", destino.parent)
-    # pasta de ícones do ii (no Eclipse, shell/assets/icons não tem os dele)
     texto = texto.replace('Qt.resolvedUrl(Quickshell.shellPath("assets/icons"))', f'Qt.resolvedUrl("{rel}/icons")')
     return re.sub(r"""(["'])(?:\.\./)+assets/""", lambda m: f"{m.group(1)}{rel}/", texto)
 
@@ -113,7 +108,6 @@ def main():
         if nome not in MANUAIS:
             copiar(II / rel, DEST_II / nome)
             n += 1
-    # singletons do ii que vêm inteiros (só os imports trocados)
     for rel in ("services/WidgetColorScheme.qml", "modules/common/WeatherIcons.qml", "services/TimerService.qml",
                 "services/CoverArt.qml", "services/WaterReminderService.qml", "modules/ii/clock/components/ClockStyle.qml"):
         nome = Path(rel).name
@@ -140,13 +134,11 @@ def main():
     total = 0
     for cat in sorted(p for p in origem.iterdir() if p.is_dir()):
         for f in cat.rglob("*"):
-            # dependem de partes grandes do ii que não vieram (overlay de notas, editor do EasyEffectsPreset)
             if f.stem in ("NotesWidget", "NotesWidget2x1", "EasyEffectsPresetWidget"):
                 continue
             if f.is_file() and f.name != "qmldir":
                 copiar(f, DEST_TIPOS / cat.name / f.relative_to(cat))
                 total += f.suffix == ".qml"
-    # utilitários do próprio diretório de widgets que os tipos usam
     for nome in ("WidgetButton.qml", "WidgetTextEntry.qml", "ExpressiveCardWidget.qml", "Supersampled.qml", "MissingWidgetPlaceholder.qml", "WidgetDragMath.js"):
         if (origem / nome).exists() and nome not in MANUAIS:
             copiar(origem / nome, DEST_II / nome)
@@ -154,12 +146,7 @@ def main():
     ajustes()
 
 
-# correções pequenas nos arquivos portados (refeitas a cada port)
 AJUSTES = [
-    # botões anterior/próximo dos widgets de mídia: o ícone (onSecondaryContainer misturado
-    # com a cor da capa) sumia no fundo; usa a cor do título, que sempre tem contraste
-    # botões tonais (anterior/próximo): fundo com um toque da cor da capa e o ícone na cor
-    # de destaque da capa (antes, container secundário escuro com ícone quase da mesma cor)
     ("media/MediaPlayerSource.qml",
      "readonly property color colTonal: root.useAlbumColors ? root.albumScheme.colSecondaryContainer : WidgetColorScheme.pillFillColor",
      "readonly property color colTonal: root.useAlbumColors ? ColorUtils.mix(root.albumScheme.colPrimary, root.colCard, 0.22) : WidgetColorScheme.pillFillColor"),
@@ -167,8 +154,6 @@ AJUSTES = [
      "readonly property color colOnTonal: root.useAlbumColors ? root.albumScheme.colOnSecondaryContainer : WidgetColorScheme.textColorOnPillFill",
      "readonly property color colOnTonal: root.useAlbumColors ? root.albumScheme.colPrimary : WidgetColorScheme.textColorOnPillFill"),
 ]
-# anterior/próximo apagados (40 %) quando o player não diz que pode: ficavam quase invisíveis;
-# o botão fica sempre aceso (sem efeito se o player não suportar)
 for _w in ("DeckMediaWidget", "PosterMediaWidget", "CoverMediaWidget"):
     AJUSTES += [
         (f"media/{_w}.qml", "enabled: media.player?.canGoPrevious ?? false", "enabled: media.hasPlayer"),

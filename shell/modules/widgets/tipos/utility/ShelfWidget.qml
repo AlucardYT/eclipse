@@ -7,23 +7,12 @@ import qs.services
 
 import "../../ii/UtilityFiles.js" as UtilityFiles
 import qs.modules.widgets.ii
-/*
- * Drop Shelf: a place to leave files halfway through a drag and pick them up
- * later - the same shelf as the dock's Shelf tile and the island's (FileShelf).
- * Drop files anywhere on the card. The deck (the newest file on a short stack)
- * hands every file over at once when dragged into another app; each file in
- * the list goes on its own, and a click opens it. Three footprints share the
- * pieces: 1x1 is the deck alone, 2x1 puts the files in a grid beside it, 1x2
- * lists them under it.
- */
 ExpressiveCardWidget {
     id: root
 
-    // "1x1", "2x1" or "1x2"; set by the wrappers.
     property string footprint: "1x1"
     readonly property bool wide: root.footprint === "2x1"
     readonly property bool tall: root.footprint === "1x2"
-    // Empty, every footprint is the header over one big drop target.
     readonly property bool sideBySide: root.wide && root.entryCount > 0
 
     designWidth: root.wide ? 492 : 240
@@ -34,12 +23,9 @@ ExpressiveCardWidget {
 
     readonly property var items: FileShelf.items
     readonly property int count: FileShelf.count
-    // What the list shows, newest first: the phone's recents (they stay on the phone until
-    // dragged), then the files left on the shelf. The deck above is only the shelf's own.
     readonly property var newestFirst: FileShelf.entries
     readonly property int entryCount: FileShelf.entryCount
 
-    // The phone's recents are watched only while a real card is showing.
     property bool _watching: false
     Component.onCompleted: {
         if (!root.isPreview) {
@@ -71,7 +57,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Header: glyph, name, count, clear ──
     Item {
         id: header
         x: root.sideBySide ? deckBlock.x + deckBlock.width + 12 : root.padding
@@ -150,7 +135,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── The deck: every file at once ──
     Rectangle {
         id: deckBlock
         x: root.padding
@@ -175,7 +159,6 @@ ExpressiveCardWidget {
         readonly property real cardX: (deckBlock.width - deckBlock.card) / 2 - deckBlock.step / 2
         readonly property real cardY: (deckBlock.height - deckCaption.height - 10 - deckBlock.card) / 2 + deckBlock.step / 2
 
-        // Up to two plain cards behind the newest.
         Repeater {
             model: Math.min(2, Math.max(0, root.count - 1))
             delegate: Rectangle {
@@ -207,7 +190,6 @@ ExpressiveCardWidget {
             }
         }
 
-        // Empty: the shelf waiting, a square that softens under the pointer.
         Item {
             visible: root.count === 0
             anchors.horizontalCenter: parent.horizontalCenter
@@ -258,7 +240,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── One file: its picture, dragged on its own, removable on hover ──
     component FileCell: Item {
         id: cell
 
@@ -335,7 +316,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── 2x1: the files in a grid beside the deck; 1x2: listed under it ──
     Flickable {
         id: listFlick
         visible: (root.wide || root.tall) && root.entryCount > 0
@@ -375,7 +355,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Files held over the card ──
     Item {
         anchors.fill: parent
         opacity: root.dragOver ? 1 : 0

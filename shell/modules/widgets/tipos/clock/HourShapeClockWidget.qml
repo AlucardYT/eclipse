@@ -5,27 +5,16 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Hour Shape (1x1): no card, the clock is its own silhouette. Every hour of
- * the dial has a shape of its own - a circle at twelve, a four-sided cookie at
- * one, up to a twelve-sided one at eleven - and the body morphs into the next
- * one when the hour turns. The hour fills it in heavy condensed type. The
- * minutes ride a moon on its rim, carried round by the minute (the one
- * rotation, and it carries the value); its face stays upright.
- */
 ExpressiveCardWidget {
     id: root
 
     configEntryName: "clock_hour_shape"
     showCard: false
 
-    // One shape per hour of the dial, rounder as the day climbs.
     readonly property list<string> hourShapes: ["Circle", "Cookie4Sided", "Clover4Leaf", "Pentagon", "Cookie6Sided", "Sunny", "Cookie7Sided", "Flower", "Clover8Leaf", "Cookie9Sided", "SoftBurst", "Cookie12Sided"]
 
-    // -- Geometry (design units) --
     readonly property real bodySize: 180
     readonly property real moonSize: 72
-    // The moon's centre sits just inside the body's rim, so it bites the edge.
     readonly property real orbitRadius: 84
     readonly property real hourSize: 100
 
@@ -48,7 +37,6 @@ ExpressiveCardWidget {
             color: WidgetColorScheme.accentColor
         }
 
-        // The arm turns; only the moon at its tip shows.
         Item {
             id: arm
             visible: root.showMoon
@@ -99,7 +87,6 @@ ExpressiveCardWidget {
         font.variableAxes: ({ "wght": 700, "wdth": 125 })
     }
 
-    // The moon's face: placed where the arm puts it, never turned.
     Text {
         visible: root.showMoon
         readonly property real angle: arm.rotation * Math.PI / 180

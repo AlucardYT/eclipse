@@ -5,12 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Stack Clock (1x2). The four digits of the time stacked down the card, set
- * wide, with a weight ramp from the top digit to the bottom one (or the other
- * way). Between the hours and the minutes runs a thin band: a sunny shape,
- * the weekday and day in monospace, and AM/PM on a 12-hour clock.
- */
 AbstractBackgroundWidget {
     id: root
 
@@ -33,14 +27,12 @@ AbstractBackgroundWidget {
     readonly property real contentScale: (root.options?.widgetSize ?? 100) / 100.0
     readonly property bool heavyTop: root.options?.heavyTop ?? true
 
-    // -- Geometry (design units) --
     readonly property real designWidth: 240
     readonly property real designHeight: 492
     readonly property real padding: 18
     readonly property real bandHeight: 34
     readonly property real digitStep: (root.designHeight - root.padding * 2 - root.bandHeight) / 4
     readonly property real digitSize: Math.round(root.digitStep * 1.24)
-    // Where a digit's cap top sits inside its Text box, as a share of the size.
     readonly property real capOffset: 0.23
     readonly property var weights: root.heavyTop ? [920, 680, 420, 150] : [150, 420, 680, 920]
 
@@ -78,7 +70,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // The band between hours and minutes
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: root.padding + root.digitStep * 2 + (root.bandHeight - height) / 2

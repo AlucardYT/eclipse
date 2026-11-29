@@ -48,7 +48,6 @@ AbstractBackgroundWidget {
         visible: Config.options.background.widgets.enableShadows ?? true
     }
 
-    // Outer Container
     Rectangle {
         id: bgRect
         anchors.fill: parent
@@ -65,7 +64,6 @@ AbstractBackgroundWidget {
             spread: 0.0
         }
 
-        // Mask container for rounded corner clipping
         Item {
             id: contentContainer
             anchors.fill: parent
@@ -86,7 +84,6 @@ AbstractBackgroundWidget {
                 anchors.bottomMargin: 0
                 spacing: 8
 
-                // Header: "Inbox (X)" + Edit / Compose Pencil Button
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
@@ -130,7 +127,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Unauthenticated / Loading / Empty fallback view
                 Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -157,7 +153,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Scrollable Email ListView (up to 6 items scrollable)
                 ListView {
                     id: emailListView
                     Layout.fillWidth: true
@@ -220,7 +215,6 @@ AbstractBackgroundWidget {
                                 }
                             }
 
-                            // Trailing Timestamp display
                             StyledText {
                                 text: itemRect.timeDisplay
                                 font.pixelSize: Appearance.font.pixelSize.smaller

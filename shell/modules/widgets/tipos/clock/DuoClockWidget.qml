@@ -5,12 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Duo Clock (2x1). Two sub-dials, as on a watch: hours on a cookie with a
- * thick pill hand and the four cardinal numerals, minutes on a circle wrapped
- * in the shell's wavy progress ring with a slim hand. The date stands between
- * them in monospace.
- */
 AbstractBackgroundWidget {
     id: root
 
@@ -34,7 +28,6 @@ AbstractBackgroundWidget {
     readonly property bool wavyRing: root.options?.wavyRing ?? true
     readonly property bool showNumerals: root.options?.showNumerals ?? true
 
-    // -- Geometry (design units) --
     readonly property real designWidth: 492
     readonly property real designHeight: 240
     readonly property real padding: 16
@@ -62,7 +55,6 @@ AbstractBackgroundWidget {
             showBackground: root.options?.showBackground ?? true
             textShadow: root.options?.textShadow ?? true
 
-            // -- Hours --
             Item {
                 id: hourDial
                 x: root.padding
@@ -110,7 +102,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // -- Date between the dials --
             Column {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
@@ -137,7 +128,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // -- Minutes --
             Item {
                 id: minuteDial
                 anchors.right: parent.right
@@ -180,7 +170,6 @@ AbstractBackgroundWidget {
         }
     }
 
-    // A pill from the dial's centre, turning on the shortest arc.
     component Hand: Rectangle {
         id: hand
         property real length: 60
@@ -191,8 +180,6 @@ AbstractBackgroundWidget {
         width: hand.thickness
         height: hand.length + hand.thickness / 2
         radius: width / 2
-        // The pill runs half a thickness past the centre, so it pivots on the
-        // centre itself rather than on its own end.
         transform: Rotation {
             origin.x: hand.width / 2
             origin.y: hand.height - hand.thickness / 2

@@ -20,10 +20,8 @@ Item {
         filters: Images.validImageExtensions
         onAccepted: path => {
             if (CUtils.copyFile(Qt.resolvedUrl(path), Qt.resolvedUrl(`${Paths.home}/.face`)))
-                // TRANSLATORS: %1 = a file path
                 Quickshell.execDetached(["notify-send", "-a", "eclipse-shell", "-u", "low", "-h", `STRING:image-path:${path}`, Tr.tr("Profile picture changed"), Tr.tr("Profile picture changed to %1").arg(Paths.shortenHome(path))]);
             else
-                // TRANSLATORS: %1 = a file path
                 Quickshell.execDetached(["notify-send", "-a", "eclipse-shell", "-u", "critical", Tr.tr("Unable to change profile picture"), Tr.tr("Failed to change profile picture to %1").arg(Paths.shortenHome(path))]);
         }
     }
@@ -35,7 +33,7 @@ Item {
     visible: offsetScale < 1
     anchors.topMargin: (-implicitHeight - 5) * offsetScale
     implicitHeight: content.implicitHeight
-    implicitWidth: content.implicitWidth || 854 // Hard coded fallback for first open
+    implicitWidth: content.implicitWidth || 854
     opacity: 1 - offsetScale
 
     Behavior on offsetScale {
@@ -48,7 +46,6 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
 
-        // Pré-carregado: montado quando a shell inicia, pra abrir sem engasgar
         active: true
 
         sourceComponent: Content {

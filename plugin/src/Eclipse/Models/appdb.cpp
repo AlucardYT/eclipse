@@ -11,7 +11,7 @@ namespace {
 
 Q_LOGGING_CATEGORY(lcAppDb, "eclipse.appdb", QtInfoMsg)
 
-} // namespace
+}
 
 namespace eclipse::models {
 
@@ -236,7 +236,6 @@ void AppDb::incrementFrequency(const QString& id) {
 QList<AppEntry*>& AppDb::getSortedApps() const {
     m_sortedApps = m_apps.values();
 
-    // Pre-compute favourite status to avoid repeated regex matching during sort
     QSet<QString> favSet;
     favSet.reserve(m_sortedApps.size());
     for (const auto* app : std::as_const(m_sortedApps)) {
@@ -327,4 +326,4 @@ void AppDb::updateApps() {
     }
 }
 
-} // namespace eclipse::models
+}

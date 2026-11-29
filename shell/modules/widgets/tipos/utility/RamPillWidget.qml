@@ -76,7 +76,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // ── Track Text Layer (Unfilled side) ──
                 RowLayout {
                     id: trackTextRow
                     anchors.fill: parent
@@ -112,7 +111,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // ── Progress Fill Layer (Clipped overlay) ──
                 Rectangle {
                     id: progressFill
                     anchors.left: parent.left

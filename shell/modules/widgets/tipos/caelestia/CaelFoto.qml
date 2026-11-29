@@ -13,8 +13,6 @@ import qs.i18n
 
 import QtQuick.Effects
 
-// Foto (ex-"Photo/Plain Photo" do ii): uma imagem num cartão arredondado. Sem foto escolhida
-// mostra o wallpaper; clique escolhe outra (fica guardada só nesta instância).
 Cartao {
     id: root
 

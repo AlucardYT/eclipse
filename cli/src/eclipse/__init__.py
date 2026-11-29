@@ -1,9 +1,5 @@
 from eclipse import tweaks
 
-# Os ajustes (tema, gravação, lançamento do shell) entram quando o módulo é importado;
-# o parser importa os subcomandos logo abaixo, então o finder tem que estar instalado
-# antes disso. Instalado só no main() (como era), shell/theme/record já tinham sido
-# importados e ficavam sem ajuste: qs com THP e Qt em "Sans Serif 12" desde o corte.
 tweaks.install()
 
 from eclipse.parser import parse_args  # noqa: E402

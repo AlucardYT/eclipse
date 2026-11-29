@@ -2,12 +2,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * One open task on a To-Do widget: its check, the title, and the due day in
- * monospace (warning colour once overdue). Completing it strikes the title
- * through from the left while the check bursts; the source removes the task
- * once that has been seen.
- */
 Item {
     id: row
 
@@ -79,7 +73,6 @@ Item {
                 }
             }
 
-            // The strike, drawn from the left across the first line.
             Rectangle {
                 y: Math.round(title.font.pixelSize * 0.62)
                 height: 2

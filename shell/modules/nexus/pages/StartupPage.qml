@@ -11,8 +11,6 @@ import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
-// Inicialização: apps que abrem ao entrar na sessão, intro e tela de bloqueio.
-// Tudo fica em ~/.config/eclipse/extras.json (ver services/ShellExtras.qml).
 PageBase {
     id: root
 

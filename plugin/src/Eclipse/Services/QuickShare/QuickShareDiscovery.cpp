@@ -39,11 +39,11 @@ bool QuickShareDiscovery::startDiscovery() {
     }
 
     QDBusReply<QDBusObjectPath> browserPath = avahiServer.call(u"ServiceBrowserNew"_s,
-        -1, // AVAHI_IF_UNSPEC
-        -1, // AVAHI_PROTO_UNSPEC
+        -1,
+        -1,
         u"_FC9F5ED42C8A._tcp"_s,
         u"local"_s,
-        (uint)0); // flags
+        (uint)0);
 
     if (!browserPath.isValid()) {
         qWarning() << u"QuickShareDiscovery: Failed to create ServiceBrowser:"_s << browserPath.error().message();
@@ -118,17 +118,17 @@ bool QuickShareDiscovery::advertise(const QString& deviceName, int port) {
     }
 
     QByteArray nameB;
-    nameB.append(static_cast<char>(0x23)); // pcp
+    nameB.append(static_cast<char>(0x23));
     nameB.append(endpointId);
-    nameB.append(static_cast<char>(0xFC)); // service_id
+    nameB.append(static_cast<char>(0xFC));
     nameB.append(static_cast<char>(0x9F));
     nameB.append(static_cast<char>(0x5E));
-    nameB.append(static_cast<char>(0x00)); // unknown bytes
+    nameB.append(static_cast<char>(0x00));
     nameB.append(static_cast<char>(0x00));
     QString serviceName = QString::fromLatin1(nameB.toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals));
 
     QByteArray recordBytes;
-    char deviceType = 3; // laptop
+    char deviceType = 3;
     recordBytes.append(static_cast<char>(deviceType << 1));
 
     for (int i = 0; i < 16; i++) {
@@ -148,13 +148,13 @@ bool QuickShareDiscovery::advertise(const QString& deviceName, int port) {
     txtRecord.append(QByteArray("n=") + endpointInfo.toUtf8());
 
     QDBusMessage reply = m_entryGroup->call(u"AddService"_s,
-        -1, // AVAHI_IF_UNSPEC
-        -1, // AVAHI_PROTO_UNSPEC
-        (uint)0,  // flags
+        -1,
+        -1,
+        (uint)0,
         serviceName,
         u"_FC9F5ED42C8A._tcp"_s,
         u"local"_s,
-        u""_s, // host
+        u""_s,
         QVariant::fromValue<quint16>(port),
         QVariant::fromValue(txtRecord));
         
@@ -189,7 +189,7 @@ void QuickShareDiscovery::stopAdvertising() {
 
 void QuickShareDiscovery::triggerTemporaryAdvertising(const QString& deviceName, int port) {
     if (m_isAdvertising && !m_isTempAdvertising) {
-        return; // Already permanently advertising
+        return;
     }
     
     if (!m_isAdvertising) {
@@ -199,7 +199,7 @@ void QuickShareDiscovery::triggerTemporaryAdvertising(const QString& deviceName,
     }
     
     if (m_isAdvertising && m_isTempAdvertising) {
-        m_tempAdvertiseTimer->start(30000); // 30 seconds
+        m_tempAdvertiseTimer->start(30000);
     }
 }
 
@@ -238,7 +238,7 @@ void QuickShareDiscovery::onServiceResolved(const QDBusMessage& msg) {
     if (args.size() >= 10) {
         QuickShareDevice device;
         device.id = args[2].toString();
-        device.name = device.id; // fallback
+        device.name = device.id;
         
         QList<QByteArray> txtRecords;
         if (args[9].userType() == qMetaTypeId<QDBusArgument>()) {
@@ -264,7 +264,6 @@ void QuickShareDiscovery::onServiceResolved(const QDBusMessage& msg) {
         
         device.address = args[7].toString();
         
-        // args[8] is quint16 port
         if (args[8].userType() == QMetaType::UShort) {
             device.port = args[8].value<quint16>();
         } else {
@@ -285,4 +284,4 @@ void QuickShareDiscovery::onItemRemove(int interface, int protocol, const QStrin
     emit deviceLost(name);
 }
 
-} // namespace eclipse::services
+}

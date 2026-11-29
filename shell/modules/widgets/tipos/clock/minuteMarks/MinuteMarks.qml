@@ -7,10 +7,9 @@ Item {
     id: root
 
     property color color: WidgetColorScheme.textColorOnBg
-    property string style: Config.options.background.widgets.clock_cookie.dialNumberStyle // "dots", "numbers", "full", "hide"
+    property string style: Config.options.background.widgets.clock_cookie.dialNumberStyle
     property string dateStyle : Config.options.background.widgets.clock_cookie.dateStyle
 
-    // 12 Dots
     FadeLoader {
         id: dotsLoader
         anchors {
@@ -24,7 +23,6 @@ Item {
         }
     }
 
-    // 3-6-9-12 hour numbers (pls don't realize you can have more than 4 numbers)
     FadeLoader {
         id: bigHourNumbersLoader
         anchors.fill: parent
@@ -36,7 +34,6 @@ Item {
         }
     }
 
-    // Lines
     FadeLoader {
         id: linesLoader
         anchors {
@@ -50,7 +47,6 @@ Item {
         }
     }
 
-    // Material Shapes
     FadeLoader {
         id: shapesLoader
         anchors {

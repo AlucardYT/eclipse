@@ -42,8 +42,6 @@ with open(src, encoding="utf-8") as f:
         if len(items) >= limit:
             break
 
-# Variantes raras da mesma palavra sem acento são erro de digitação da legenda ("nâo" ao lado
-# de "não"); as boas ficam ("esta"/"está", "pais"/"país")
 best = {}
 for k, w, r in items:
     best[k] = min(best.get(k, r), r)

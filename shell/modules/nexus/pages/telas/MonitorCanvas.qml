@@ -9,7 +9,6 @@ import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
-// Disposição das telas em miniatura: arraste para mudar a posição (encaixa na borda das outras)
 ConnectedRect {
     id: root
 
@@ -22,7 +21,6 @@ ConnectedRect {
         return { x, y, w: Math.max(...rs.map(r => r.x + r.w)) - x, h: Math.max(...rs.map(r => r.y + r.h)) - y };
     }
 
-    // congelado durante o arraste para a miniatura não "fugir" do mouse
     property bool dragging
     property real frozenFactor: 1
     readonly property real liveFactor: Math.min(area.width / (box.w * 1.35), area.height / (box.h * 1.25))
@@ -111,7 +109,7 @@ ConnectedRect {
                     property point start
 
                     anchors.fill: parent
-                    preventStealing: true // a página não rouba o arraste vertical
+                    preventStealing: true
                     cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
                     enabled: !Telas.pending
 

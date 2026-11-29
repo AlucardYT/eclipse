@@ -30,17 +30,14 @@ class Command:
         if state.applied_rev is None:
             fatal("dots not installed yet. Run `eclipse install` first.")
 
-        # Run system update
         try:
             installer = PackageInstaller.get(self.args.aur_helper or state.aur_helper, self.args.noconfirm)
             installer.system_update()
         except PackageError as e:
             fatal(e)
 
-        # Get manifest or exit if up to date
         source, tip, manifest = self.fetch_manifest(state, state.applied_rev)
 
-        # Apply file changes
         entries = manifest.enabled_entries()
         try:
             changeset = Changeset.compute(source, state.applied_rev, tip, entries, state.deployed_files)
@@ -49,7 +46,6 @@ class Command:
             fatal(e)
         new_files, revived_files, placed = self.deploy_changeset(source, changeset)
 
-        # Persist file changes immediately so a later failure can't lose track of them
         deployed = dict(state.deployed_files)
         for dest in (*changeset.deletes, *changeset.stale, *changeset.untracked):
             deployed.pop(str(dest), None)
@@ -59,7 +55,6 @@ class Command:
         state.deployed_files = deployed
         state.save()
 
-        # Install new/remove old packages
         desired = manifest.enabled_packages()
         desired_local = manifest.enabled_local_packages()
         try:
@@ -70,13 +65,10 @@ class Command:
         except PackageError as e:
             fatal(e)
 
-        # Run hooks
         run_hooks(manifest, "post_update")
 
-        # Update shell with optional pkgit support
         _update_shell_with_pkgit(installer, self.args.noconfirm)
 
-        # Mark the new revision applied
         state.applied_rev = tip
         state.enabled_components = manifest.enabled_components
         state.aur_helper = getattr(installer, "helper", state.aur_helper)
@@ -99,19 +91,16 @@ class Command:
             if source.has_rev(applied_rev):
                 known = set(source.manifest_at(applied_rev).components)
             else:
-                # Treat all components as known if rev is invalid so we don't overwrite existing prefs
                 known = set(manifest.components)
         except (SourceError, ManifestError) as e:
             fatal(e)
 
-        # Enable components recorded at install time + any new components that are default on
         enabled = [
             name
             for name, comp in manifest.components.items()
             if name in state.enabled_components or (name not in known and comp.default)
         ]
 
-        # Let the user opt into any new optional components
         new_comps = [name for name, comp in manifest.components.items() if name not in known and not comp.default]
         if new_comps:
             info(f"New components: {', '.join(new_comps)}")
@@ -182,7 +171,6 @@ class Command:
         if to_install:
             print()
             info(f"Installing new packages: {', '.join(to_install)}")
-            # Record each desired name -> its real installed name so removal later is exact
             installed.update(zip(to_install, installer.install(to_install)))
 
         if to_remove:
@@ -243,7 +231,6 @@ class Command:
                 if installer.needs_rebuild(directory, current[path]):
                     outdated.append(path)
             except PackageError as e:
-                # Failed to read PKGBUILD, leave it as-is
                 warn(f"could not check {path} for updates, leaving as-is: {e}")
 
         return outdated

@@ -14,4 +14,4 @@ class OsdConfig : public settings::ObjectNode {
     CONFIG_PROPERTY(bool, enableMicrophone, false)
 };
 
-} // namespace eclipse::config
+}

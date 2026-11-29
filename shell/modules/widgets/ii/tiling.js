@@ -1,25 +1,5 @@
-// Geometry engine for the window tiling assistant.
-//
-// Everything here is pure: no Quickshell, no Hyprland, no side effects. Callers
-// hand in plain numbers and get plain numbers back, which keeps the tricky part
-// of the feature (coordinate spaces) testable and out of the QML layer.
-//
-// Coordinate spaces
-//   - Monitor rects are Hyprland *logical* coordinates: the global desktop space
-//     that window positions and `reserved` are already expressed in. Physical
-//     pixels only show up when dividing by scale.
-//   - Zones are fractions (0..1) of the usable area, never pixels, so a saved
-//     layout survives a resolution, scale or bar-height change.
-//
-// Gap model mirrors Hyprland's own: a zone edge sitting on the boundary of the
-// usable area is inset by `outer` (gaps_out), an edge shared with another zone
-// is inset by `inner` (gaps_in), so the visible gutter between two zones ends up
-// 2 * inner, exactly like two dwindle-tiled windows.
-
 .pragma library
 
-// Fraction tolerance. About 2 px on a 1440 px axis - loose enough to absorb the
-// rounding of a hand-drawn zone, tight enough not to merge real neighbours.
 var EPS = 0.0015;
 
 var SIDES = ["left", "top", "right", "bottom"];
@@ -29,8 +9,6 @@ var OPPOSITE = {
     top: "bottom",
     bottom: "top"
 };
-
-// ---------------------------------------------------------------- rect helpers
 
 function makeRect(x, y, w, h) {
     return {
@@ -59,17 +37,12 @@ function rectsEqual(a, b, tolerance) {
     return Math.abs(a.x - b.x) <= t && Math.abs(a.y - b.y) <= t && Math.abs(a.width - b.width) <= t && Math.abs(a.height - b.height) <= t;
 }
 
-// Distance from a point to the nearest point of a rect. 0 when inside.
 function rectDistance(r, px, py) {
     var dx = Math.max(r.x - px, 0, px - (r.x + r.width));
     var dy = Math.max(r.y - py, 0, py - (r.y + r.height));
     return Math.sqrt(dx * dx + dy * dy);
 }
 
-// Shrinks a rect on every side. Hyprland reports and accepts window geometry
-// without its border, so the border width has to come off a zone rect before it
-// becomes a window, and go back on before a window is matched to a zone. A
-// negative amount grows the rect, which is that reverse direction.
 function insetRect(r, amount) {
     if (!r) return makeRect(0, 0, 0, 0);
     return makeRect(r.x + amount, r.y + amount, Math.max(0, r.width - 2 * amount), Math.max(0, r.height - 2 * amount));
@@ -79,11 +52,6 @@ function clamp(v, lo, hi) {
     return v < lo ? lo : (v > hi ? hi : v);
 }
 
-// -------------------------------------------------------------- monitor / area
-
-// Logical size of a monitor. `width`/`height` from hyprctl are the mode
-// resolution in physical pixels; a 90 or 270 degree transform (odd values, and
-// the flipped variants 5 and 7) swaps the two before scaling.
 function monitorLogicalRect(monitor) {
     if (!monitor) return makeRect(0, 0, 0, 0);
     var scale = monitor.scale > 0 ? monitor.scale : 1;
@@ -93,8 +61,6 @@ function monitorLogicalRect(monitor) {
     return makeRect(monitor.x ?? 0, monitor.y ?? 0, w, h);
 }
 
-// Monitor area minus whatever layer-shell surfaces reserved (bar, docks...).
-// `reserved` is [left, top, right, bottom] in logical pixels.
 function usableArea(monitor) {
     var full = monitorLogicalRect(monitor);
     var res = monitor?.reserved ?? [0, 0, 0, 0];
@@ -105,8 +71,6 @@ function usableArea(monitor) {
     return makeRect(full.x + left, full.y + top, Math.max(0, full.width - left - right), Math.max(0, full.height - top - bottom));
 }
 
-// Hyprland reports gap options as a css-style string ("5 5 5 5"). We only ever
-// use one number, so take the first and fall back to the given default.
 function firstCssValue(css, fallback) {
     if (typeof css !== "string") return fallback;
     var first = parseFloat(css.trim().split(/\s+/)[0]);
@@ -119,8 +83,6 @@ function normalizeGaps(gaps) {
         inner: Math.max(0, gaps?.inner ?? 0)
     };
 }
-
-// ------------------------------------------------------------------ zone rects
 
 function normalizeZone(zone) {
     var x = clamp(Number(zone?.x ?? 0), 0, 1);
@@ -137,8 +99,6 @@ function normalizeZone(zone) {
     return out;
 }
 
-// Drops anything degenerate so a half-finished zone from the editor can never
-// produce a zero-width window.
 function sanitizeZones(zones, minSize) {
     var min = minSize === undefined ? 0.02 : minSize;
     var list = zones ? Array.from(zones) : [];
@@ -165,8 +125,6 @@ function zoneEdge(zone, side) {
     return NaN;
 }
 
-// Pixel rect of a zone, gaps applied. Outer gap on edges that touch the usable
-// area, inner gap on edges shared with a neighbour.
 function zoneRect(zone, usable, gaps) {
     var z = normalizeZone(zone);
     var g = normalizeGaps(gaps);
@@ -191,9 +149,6 @@ function zoneRects(zones, usable, gaps) {
     return out;
 }
 
-// ---------------------------------------------------------------- hit testing
-
-// Point (logical pixels, global) to zone fraction space.
 function pointToFraction(usable, px, py) {
     if (!usable || usable.width <= 0 || usable.height <= 0) return null;
     return {
@@ -202,8 +157,6 @@ function pointToFraction(usable, px, py) {
     };
 }
 
-// Hit tests against the ungapped zone, so the gutter between two zones still
-// resolves to one of them instead of being a dead strip.
 function zoneIndexAt(zones, usable, px, py) {
     var f = pointToFraction(usable, px, py);
     if (!f) return -1;
@@ -215,8 +168,6 @@ function zoneIndexAt(zones, usable, px, py) {
     return -1;
 }
 
-// Falls back to the closest zone when the cursor sits outside every zone, which
-// happens with layouts that do not cover the whole screen.
 function nearestZoneIndex(zones, usable, px, py) {
     var hit = zoneIndexAt(zones, usable, px, py);
     if (hit >= 0) return hit;
@@ -236,8 +187,6 @@ function nearestZoneIndex(zones, usable, px, py) {
     return best;
 }
 
-// Which zone, if any, a window is currently sitting in. Used to decide whether a
-// drag is leaving a zone (untile) or moving between zones.
 function zoneIndexForRect(zones, usable, gaps, rect, tolerance) {
     var t = tolerance === undefined ? 4 : tolerance;
     var rects = zoneRects(zones, usable, gaps);
@@ -246,8 +195,6 @@ function zoneIndexForRect(zones, usable, gaps, rect, tolerance) {
     }
     return -1;
 }
-
-// ---------------------------------------------------------- direction resolution
 
 function normalizeDirection(direction) {
     switch (direction) {
@@ -269,8 +216,6 @@ function normalizeDirection(direction) {
     return "";
 }
 
-// Entry zone for a direction when the window is not tiled yet: the one furthest
-// towards that edge, preferring whichever straddles the middle of the screen.
 function edgeZoneIndex(zones, direction) {
     var dir = normalizeDirection(direction);
     var list = zones ? Array.from(zones) : [];
@@ -294,10 +239,6 @@ function edgeZoneIndex(zones, direction) {
     return best;
 }
 
-// Nearest zone in a direction that still overlaps on the perpendicular axis, so
-// arrowing right from a tall left zone lands on the neighbour it actually
-// touches rather than a far corner. Returns `fromIndex` when there is nothing
-// that way, which makes repeated presses idle instead of wrapping around.
 function resolveDirection(zones, fromIndex, direction) {
     var dir = normalizeDirection(direction);
     var list = zones ? Array.from(zones) : [];
@@ -336,10 +277,6 @@ function resolveDirection(zones, fromIndex, direction) {
     return best >= 0 ? best : fromIndex;
 }
 
-// ----------------------------------------------------------------- shared edges
-
-// Zones whose opposite edge butts against `side` of the given zone, restricted
-// to those that actually overlap it. These are the neighbours a resize pushes.
 function sharedEdgeNeighbours(zones, index, side, tolerance) {
     var t = tolerance === undefined ? EPS : tolerance;
     var list = zones ? Array.from(zones) : [];
@@ -364,11 +301,6 @@ function sharedEdgeNeighbours(zones, index, side, tolerance) {
     return out;
 }
 
-// Everything sitting on the same divider line, whether it is the zone's own side
-// or the facing side of a neighbour. Dragging the divider has to move both sets
-// together or the layout tears open a hole. Overlap is deliberately not required
-// here: a full-height column divider should move as one piece even where the
-// zones on either side are split differently.
 function edgeGroup(zones, index, side, tolerance) {
     var t = tolerance === undefined ? EPS : tolerance;
     var list = zones ? Array.from(zones) : [];
@@ -389,9 +321,6 @@ function edgeGroup(zones, index, side, tolerance) {
     return group;
 }
 
-// Which side of a zone rect a pixel position is grabbing, or "" when the point
-// is not near any edge. Lets the resize path tell a divider drag from a plain
-// corner-stretch that no neighbour should follow.
 function edgeAt(rect, px, py, tolerancePx) {
     var t = tolerancePx === undefined ? 8 : tolerancePx;
     if (!rect) return "";
@@ -404,9 +333,6 @@ function edgeAt(rect, px, py, tolerancePx) {
     return "";
 }
 
-// Inverse of zoneRect for one edge: the fraction a divider sits at, given the
-// pixel a window ends at. The gutter is drawn inside the zone, so the divider
-// itself is half a gutter further out than the window edge.
 function edgeFraction(usable, gaps, side, pixel) {
     var g = normalizeGaps(gaps);
     var horizontal = (side === "left" || side === "right");
@@ -417,7 +343,6 @@ function edgeFraction(usable, gaps, side, pixel) {
     return (pixel + (near ? -g.inner : g.inner) - origin) / span;
 }
 
-// How far an edge may travel before the zone behind it collapses.
 function edgeBounds(zone, side, min) {
     var z = normalizeZone(zone);
     switch (side) {
@@ -448,7 +373,6 @@ function edgeBounds(zone, side, min) {
     };
 }
 
-// The same zone with one edge moved and the opposite one pinned.
 function zoneWithEdge(zone, side, value) {
     var z = normalizeZone(zone);
     var out = {
@@ -477,13 +401,6 @@ function zoneWithEdge(zone, side, value) {
     return normalizeZone(out);
 }
 
-// Moves a divider to a new fraction, taking every zone attached to it along:
-// zones sharing that edge follow with theirs, zones facing it across the line
-// follow with their opposite edge, so the layout never tears open a hole. The
-// move is clamped so nothing on either side collapses. A line with nothing on
-// the far side is the monitor boundary rather than a divider and does not move
-// at all - that resize is a window growing on its own. Returns a new list, or
-// null when nothing moved.
 function moveEdge(zones, index, side, fraction, minSize) {
     var min = minSize === undefined ? 0.05 : minSize;
     var list = zones ? Array.from(zones) : [];
@@ -516,10 +433,6 @@ function moveEdge(zones, index, side, fraction, minSize) {
     return out;
 }
 
-// ---------------------------------------------------------------------- presets
-
-// Derived from where the zone sits rather than stored, so hand-drawn zones from
-// the editor get a sensible name for free.
 function positionLabel(zone) {
     var z = normalizeZone(zone);
     var cx = z.x + z.w / 2;
@@ -569,8 +482,6 @@ function columnZones(fractions) {
 }
 
 var PRESETS = {
-    // Left half plus a stacked right column - the master/stack layout KDE's
-    // tiling popup ships with.
     kde: [
         {
             x: 0,
@@ -619,8 +530,6 @@ var PRESET_ICONS = {
     custom: "draw"
 };
 
-// A hand-drawn layout has no entry above and is the only thing an unknown id
-// can be, since the settings page writes "custom" for exactly that.
 function presetName(id) {
     return PRESET_NAMES[id] ?? "Custom";
 }
@@ -629,15 +538,11 @@ function presetIcon(id) {
     return PRESET_ICONS[id] ?? "grid_view";
 }
 
-// Custom layouts carry their own zones, so an unknown id has to resolve to
-// something rather than leaving the overlay empty.
 function presetZones(id) {
     var zones = PRESETS[id] ?? PRESETS.kde;
     return sanitizeZones(zones);
 }
 
-// Zones for a monitor, honouring its per-monitor entry and falling back to the
-// global default preset. `monitors` is the raw config list.
 function zonesForMonitor(monitors, name, defaultPreset) {
     var list = monitors ? Array.from(monitors) : [];
     for (var i = 0; i < list.length; i++) {

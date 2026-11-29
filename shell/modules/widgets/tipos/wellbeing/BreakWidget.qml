@@ -5,15 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Take a Break (1x1): how long you have been at the screen without a pause.
- * A session starts when you come back - from idle (AppStats' idle timeout) or
- * the lock screen - or when you press "I took a break". Five cells, one per
- * fifth of the break interval, fill as the session runs; past the interval
- * they turn to the warning colour and square their corners, and the number
- * says so. Nothing ticks here: the session is two timestamps and the shell's
- * minute clock.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -28,7 +19,6 @@ ExpressiveCardWidget {
     readonly property real progress: root.minutes / root.interval
     readonly property bool due: root.progress >= 1
 
-    // Coming back from idle or the lock screen starts a fresh session.
     onAwayChanged: if (!root.away) root.sessionStart = Date.now()
 
     StyledText {
@@ -55,7 +45,6 @@ ExpressiveCardWidget {
         font.variableAxes: ({ "wght": 500, "wdth": 100, "slnt": -10, "ROND": 100 })
     }
 
-    // ── The cells ──
     Row {
         id: cellRow
         x: root.padding

@@ -53,7 +53,6 @@ def read_webpage(url):
             page = browser.new_page()
             page.goto(url, timeout=15000)
             
-            # Extract main text body, strip scripts and styles
             text = page.evaluate('''() => {
                 const elementsToRemove = document.querySelectorAll('script, style, nav, footer, header, aside');
                 elementsToRemove.forEach(el => el.remove());
@@ -62,7 +61,6 @@ def read_webpage(url):
             
             browser.close()
             
-            # Truncate text to avoid blowing up the context window
             text = text.strip()
             if len(text) > 10000:
                 text = text[:10000] + "\n\n[Content truncated due to length]"

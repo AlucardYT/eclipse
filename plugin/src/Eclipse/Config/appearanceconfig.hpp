@@ -11,7 +11,6 @@ namespace eclipse::config {
 
 using Qt::StringLiterals::operator""_s;
 
-// Forward declare token types from tokens.hpp
 class RoundingTokens;
 class SpacingTokens;
 class PaddingTokens;
@@ -128,7 +127,7 @@ struct FontConfig {
     QVariantMap vaxes = { { u"ROND"_s, 25 } };
 };
 
-} // namespace detail
+}
 
 #define ARG(...) __VA_ARGS__
 #define FONT(...) detail::FontConfig __VA_ARGS__
@@ -136,7 +135,7 @@ struct FontConfig {
     class FontConfig##Style##Size : public settings::ObjectNode {                                                      \
         CONFIG_NODE(FontConfig##Style##Size, settings::ObjectNode)                                                     \
                                                                                                                        \
-        CONFIG_PROPERTY(QString, family, ARG(props).family) /* Empty inherits the style family */                      \
+        CONFIG_PROPERTY(QString, family, ARG(props).family)                      \
         CONFIG_PROPERTY(int, size, ARG(props).size)                                                                    \
         CONFIG_PROPERTY(int, weight, ARG(props).weight)                                                                \
         CONFIG_PROPERTY(bool, italic, ARG(props).italic)                                                               \
@@ -215,7 +214,6 @@ class AppearanceFont : public settings::ObjectNode {
     CONFIG_SUBOBJECT(FontStyleMono, mono)
     CONFIG_SUBOBJECT(FontStyleIcon, icon)
     CONFIG_PROPERTY(QString, clock, u"Rubik"_s)
-    // Google Sans Flex doesn't play well with unicode symbols apparently, so use Rubik instead
     CONFIG_PROPERTY(QString, workspaces, u"Rubik"_s)
 };
 
@@ -284,4 +282,4 @@ class AppearanceConfig : public settings::ObjectNode {
     CONFIG_GLOBAL_PROPERTY(bool, islands, false)
 };
 
-} // namespace eclipse::config
+}

@@ -16,18 +16,15 @@ import qs.utils
 import qs.i18n
 import qs.modules.nexus as Nexus
 
-// Cabeçalho da barra lateral (estilo ii): banner (wallpaper ou imagem/gif/vídeo
-// escolhido), foto ~/.face em forma de cookie, tempo ligado e botões.
 SurfaceClip {
     id: root
 
     required property ScreenState screenState
-    property bool active: true // só anima (vídeo/gif) com o painel aberto
+    property bool active: true
 
     readonly property int bannerHeight: 132
     readonly property int avatarSize: 72
 
-    // ---------- banner ----------
     readonly property bool custom: ShellExtras.sidebarBanner === "custom" && ShellExtras.sidebarBannerPath !== ""
     readonly property string customPath: ShellExtras.sidebarBannerPath
     readonly property bool customMoves: custom && (Images.isValidVideoByName(customPath.toLowerCase()) || customPath.toLowerCase().endsWith(".gif"))
@@ -39,7 +36,7 @@ SurfaceClip {
         if (custom && !customMoves)
             return customPath;
         if (custom && customMoves && !cacheReady)
-            return ""; // convertendo
+            return "";
         if (!custom)
             return Wallpapers.getThumbnailPath(Wallpapers.actualCurrent);
         return "";
@@ -227,7 +224,6 @@ SurfaceClip {
         }
     }
 
-    // ---------- foto ----------
     Item {
         id: avatar
 
@@ -282,7 +278,6 @@ SurfaceClip {
         }
     }
 
-    // ---------- tempo ligado + botões ----------
     RowLayout {
         id: infoRow
 
@@ -307,7 +302,6 @@ SurfaceClip {
 
             StyledText {
                 Layout.fillWidth: true
-                // TRANSLATORS: %1 = system uptime, e.g. "1 hour, 17 minutes"
                 text: Tr.trCtx("up %1", "system uptime").arg(SysInfo.uptimeCompact || SysInfo.uptimeShort)
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.small
@@ -319,7 +313,7 @@ SurfaceClip {
             type: IconButton.Text
             icon: "restart_alt"
             font: Tokens.font.icon.small
-            onClicked: Quickshell.execDetached(["systemctl", "--user", "restart", "eclipse-shell"]) // reinicia o shell (antes recarregava o Hyprland)
+            onClicked: Quickshell.execDetached(["systemctl", "--user", "restart", "eclipse-shell"])
         }
 
         IconButton {

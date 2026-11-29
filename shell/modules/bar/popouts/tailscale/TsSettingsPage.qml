@@ -9,7 +9,6 @@ import qs.components.controls
 import qs.services
 import qs.i18n
 
-// Tailscale preferences, health warnings and widget settings
 ColumnLayout {
     id: root
 

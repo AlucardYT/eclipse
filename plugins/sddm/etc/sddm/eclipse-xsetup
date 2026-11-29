@@ -1,3 +1,2 @@
 #!/bin/sh
-# Xsetup do SDDM (tema eclipse-espaco): teclado igual ao do Hyprland
 setxkbmap us

@@ -13,14 +13,12 @@ Singleton {
     readonly property date enabledSince: props.enabledSince ? new Date(props.enabledSince) : new Date()
 
     onEnabledChanged: {
-        // Ao carregar do arquivo o horário salvo é mantido
         if (!enabled)
             props.enabledSince = "";
         else if (!props.enabledSince)
             props.enabledSince = new Date().toISOString();
     }
 
-    // Salvo em arquivo (PersistentProperties só sobrevive a reload, não a reiniciar o shell)
     FileView {
         id: store
 

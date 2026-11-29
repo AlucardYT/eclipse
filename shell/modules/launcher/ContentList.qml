@@ -27,7 +27,6 @@ Item {
     required property int rounding
 
     readonly property bool showWallpapers: search.text.startsWith(`${GlobalConfig.launcher.actionPrefix}wallpaper `) || search.text === `${GlobalConfig.launcher.actionPrefix}wallpaper`
-    // Abre sempre em "Todos", com o wallpaper atual no centro do carrossel
     onShowWallpapersChanged: {
         if (showWallpapers) {
             currentWallpaperTab = "Todos";
@@ -37,7 +36,6 @@ Item {
     readonly property bool showWindowSwitcher: search.text.startsWith(`${GlobalConfig.launcher.actionPrefix}windows `) || search.text === `${GlobalConfig.launcher.actionPrefix}windows`
     readonly property bool showKeybinds: search.text.startsWith(`${GlobalConfig.launcher.actionPrefix}keybinds `) || search.text === `${GlobalConfig.launcher.actionPrefix}keybinds`
     readonly property bool showAnimations: search.text.startsWith(`${GlobalConfig.launcher.actionPrefix}animations `) || search.text === `${GlobalConfig.launcher.actionPrefix}animations`
-    // Baixador: ">yt" ou um link colado direto na busca
     readonly property string downloaderPrefix: {
         const t = search.text;
         const p = GlobalConfig.launcher.actionPrefix;
@@ -47,7 +45,6 @@ Item {
     readonly property string downloaderUrl: showDownloader ? search.text.slice(downloaderPrefix.length).trim() : ""
     readonly property var currentList: showDownloader ? downloaderView.item : (showWallpapers ? wallpaperList.item : (showWindowSwitcher ? windowSwitcherList.item : (showAnimations ? animationsList.item : (showKeybinds ? keybindsList.item : appList.item))))
 
-    // "Todos" | "Main" (estáticos, pastas de cor) | "Wallpaper Engine" (animados)
     property string currentWallpaperTab: "Todos"
     property string currentColor: ""
     readonly property var wallpaperModes: ["Todos", "Main", "Wallpaper Engine"]
@@ -57,7 +54,6 @@ Item {
         currentWallpaperTab = wallpaperModes[(i + step + wallpaperModes.length) % wallpaperModes.length];
     }
 
-    // Cor escolhida na barra; os do Wallpaper Engine não têm pasta de cor, então sai dessa aba
     function selectColor(folder: string): void {
         currentColor = currentColor === folder ? "" : folder;
         if (currentColor && currentWallpaperTab === "Wallpaper Engine")
@@ -85,7 +81,6 @@ Item {
         list.currentIndex = idx;
     }
 
-    // Atualizar = gera as capas que faltam do Wallpaper Engine (a lista já se atualiza sozinha)
     function refreshWallpapers(): void {
         if (!refreshProc.running)
             refreshProc.running = true;
@@ -96,7 +91,6 @@ Item {
         command: ["eclipse-we-capas"]
     }
 
-    // Nomes que a busca entende como cor (pasta em minúsculas → apelidos sem acento)
     readonly property var colorAliases: ({
         "black and white": ["preto e branco", "preto", "branco", "cinza", "black and white", "black", "white", "gray", "grey", "bw", "pb"],
         "blue": ["azul", "blue"],
@@ -108,9 +102,7 @@ Item {
         "yellow": ["amarelo", "yellow"]
     })
 
-    // Texto digitado depois de ">wallpaper " (ex.: "azul")
     readonly property string wallpaperQuery: showWallpapers ? search.text.split(" ").slice(1).join(" ").trim() : ""
-    // Pasta de cor que a busca escolheu ("" se o texto não for uma cor)
     readonly property string searchColor: {
         const q = wallpaperQuery.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
         if (q.length < 2)
@@ -122,15 +114,12 @@ Item {
         }
         return "";
     }
-    // Cor efetiva: a da busca tem prioridade sobre a bolinha clicada
     readonly property string activeColor: currentWallpaperTab !== "Wallpaper Engine" ? (searchColor || currentColor) : ""
-    // Buscar uma cor sai da aba do Wallpaper Engine (eles não têm pasta de cor)
     onSearchColorChanged: {
         if (searchColor && currentWallpaperTab === "Wallpaper Engine")
             currentWallpaperTab = "Main";
     }
 
-    // Cor de cada bolinha (nome da pasta em minúsculas); pasta desconhecida fica cinza
     readonly property var colorSwatches: ({
         "black and white": "bw",
         "blue": "#3b82f6",
@@ -207,7 +196,6 @@ Item {
             PropertyChanges {
                 target: root
                 implicitWidth: Math.max(root.Tokens.sizes.launcher.itemWidth * 1.2, wallpaperList.implicitWidth, wallpaperFilterBar.implicitWidth + root.padding * 2, wallpaperChips.implicitWidth + root.padding * 2)
-                // + spacing.large: espaço pro título do card central (Wallpaper Engine) não encostar nos botões
                 implicitHeight: wallpaperFilterBar.implicitHeight + Tokens.spacing.small + root.Tokens.sizes.launcher.wallpaperHeight + Tokens.spacing.large + wallpaperChips.implicitHeight + Tokens.spacing.small + Tokens.padding.medium
             }
             PropertyChanges {
@@ -282,7 +270,6 @@ Item {
         }
     }
 
-    // Abas da lista de apps: Recentes | A–Z | categorias
     StyledFlickable {
         id: appTabs
 
@@ -296,7 +283,6 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         clip: true
 
-        // Roda do mouse rola as abas para o lado
         WheelHandler {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             onWheel: e => {
@@ -320,7 +306,6 @@ Item {
                     inactiveColour: Colours.tPalette.m3surfaceContainerHigh
                     inactiveOnColour: Colours.palette.m3onSurface
                     icon: modelData.icon
-                    // Sem nome: só o ícone (Nexus › Launcher › Mostrar nomes)
                     text: ShellExtras.launcherTabNames ? modelData.text : ""
                     spacing: ShellExtras.launcherTabNames ? Tokens.spacing.small : 0
                     onClicked: Apps.tab = modelData.id
@@ -340,7 +325,6 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        // A lista rola por baixo das abas sem isso
         clip: true
 
         sourceComponent: AppList {
@@ -374,8 +358,6 @@ Item {
         }
     }
 
-    // Barra de cima (como no Caelestia-Live-Wallpapers-Integration): pasta de cor ativa,
-    // bolinhas das pastas de cor e atalho pra Oficina
     StyledRect {
         id: wallpaperFilterBar
 
@@ -395,7 +377,6 @@ Item {
             anchors.centerIn: parent
             spacing: Tokens.spacing.medium
 
-            // Pasta ativa (clique limpa)
             StyledRect {
                 id: activeBadge
 
@@ -487,7 +468,6 @@ Item {
                             border.color: pill.current ? Colours.palette.m3onSurface : Qt.alpha(Colours.palette.m3outline, 0.6)
                             scale: pillState.containsMouse ? 1.15 : (pill.current ? 1.08 : 1)
 
-                            // metade branca da Black and White
                             Rectangle {
                                 visible: pill.swatch === "bw"
                                 anchors.right: parent.right
@@ -522,7 +502,6 @@ Item {
                 color: Colours.palette.m3outlineVariant
             }
 
-            // Oficina do Wallpaper Engine
             StyledRect {
                 anchors.verticalCenter: parent.verticalCenter
                 implicitWidth: 26
@@ -550,7 +529,6 @@ Item {
         }
     }
 
-    // Embaixo do carrossel: tipo (Todos / Estáticos / Animados), aleatório e atualizar
     Row {
         id: wallpaperChips
 
@@ -570,7 +548,6 @@ Item {
             delegate: IconTextButton {
                 required property var modelData
 
-                // Só o selecionado fica colorido (sem isToggle o botão Filled seria sempre primary)
                 internalChecked: root.currentWallpaperTab === modelData.id
                 inactiveColour: Colours.tPalette.m3surfaceContainerHigh
                 inactiveOnColour: Colours.palette.m3onSurface
@@ -657,7 +634,6 @@ Item {
         sourceComponent: BaixadorView {
             url: root.downloaderUrl
             screenState: root.screenState
-            // depois de começar, deixa a busca pronta pro próximo link
             onIniciado: root.search.text = `${GlobalConfig.launcher.actionPrefix}yt `
         }
     }

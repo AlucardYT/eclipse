@@ -5,10 +5,6 @@ import Quickshell
 import QtQuick
 import qs.modules.widgets.ii
 
-// Water Reminder background widget service.
-// Tracks daily glasses drunk and periodically sends a system notification
-// every `intervalHours` until the daily goal is reached. The counter resets
-// each day and persists across restarts via Persistent.state.
 Singleton {
     id: root
 
@@ -17,12 +13,10 @@ Singleton {
     readonly property int dailyGoal: configured ? (Config.options.background.widgets.water_reminder.dailyGoal || 8) : 8
     readonly property int intervalHours: configured ? (Config.options.background.widgets.water_reminder.intervalHours || 2) : 2
 
-    // Current glasses drunk this day (0..dailyGoal), reactive for the widget UI.
     property int glassesDrunk: 0
     property bool goalReached: dailyGoal > 0 && glassesDrunk >= dailyGoal
     property string _lastDate: ""
     property real _lastNotify: 0
-    // Glasses per day, last 14 days, today included.
     property var history: ({})
 
     function _todayKey() {
@@ -40,7 +34,6 @@ Singleton {
         w.glassesDrunk = root.glassesDrunk;
         w.lastDate = root._lastDate;
         w.lastNotify = root._lastNotify;
-        // Today's count into the history, keeping two weeks.
         const next = {};
         const oldest = new Date();
         oldest.setDate(oldest.getDate() - 13);
@@ -57,7 +50,6 @@ Singleton {
         w.historyJson = JSON.stringify(next);
     }
 
-    /** The last seven days, oldest first: [{ date, glasses }]. */
     function week() {
         const out = [];
         for (let i = 6; i >= 0; i--) {
@@ -69,7 +61,6 @@ Singleton {
         return out;
     }
 
-    /** A new day starts the count again, whether or not reminders are on. */
     function ensureToday() {
         if (root._lastDate !== root._todayKey()) {
             root.glassesDrunk = 0;
@@ -78,7 +69,6 @@ Singleton {
         }
     }
 
-    /** Add (or take back) glasses, uncapped: the dock widget's counter. */
     function drink(delta) {
         root.ensureToday();
         const before = root.glassesDrunk;
@@ -105,7 +95,6 @@ Singleton {
         root._lastDate = w.lastDate || "";
         root._lastNotify = w.lastNotify || 0;
         if (root._lastDate !== root._todayKey()) {
-            // New day: reset counter.
             root.glassesDrunk = 0;
             root._lastDate = root._todayKey();
             root._save();
@@ -114,7 +103,6 @@ Singleton {
         }
     }
 
-    // Called by the widget action button.
     function addGlass() {
         const goal = root.dailyGoal;
         if (goal <= 0) return;
@@ -134,7 +122,6 @@ Singleton {
         }
     }
 
-    // Reset the current day's counter (used from the settings page).
     function resetCounter() {
         root.glassesDrunk = 0;
         root._save();
@@ -151,8 +138,6 @@ Singleton {
     }
 
     function _check() {
-        // Day rollover reset (also covered by _load on boot), for the dock
-        // widget too, so it runs before the reminder gate.
         if (Persistent.ready)
             root.ensureToday();
         if (!root.enabled) return;

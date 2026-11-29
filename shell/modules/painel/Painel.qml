@@ -8,26 +8,20 @@ import qs.components.misc
 import qs.services
 import qs.i18n
 
-// Painel de jogo (Super+G / Guide do controle). Este singleton é a única parte sempre viva:
-// atalho, IPC e estado. A interface (PainelRoot) só carrega com o painel aberto ou algo fixado.
 Singleton {
     id: root
 
     property bool open: false
-    // fechando: o overlay continua vivo até a animação de saída terminar
     property bool closing: false
     property string screenName: ""
-    // janela focada quando o painel abriu e o resumo dela: { pid, cls, title }
     property var targetTop: null
     readonly property var target: {
         const o = targetTop?.lastIpcObject;
         return o?.pid > 0 ? { pid: o.pid, cls: o.class ?? "", title: o.title || targetTop.title || "" } : null;
     }
-    // link do overlay com o daemon (para encerrar o jogo); null com o painel fechado
     property var link: null
     property real lastGuide: 0
 
-    // Botões do dock (Não perturbe fica na barra do topo). win = abre uma janela
     readonly property var tiles: [
         { id: "modojogo", icon: "sports_esports", label: Tr.tr("Game mode") },
         { id: "desempenho", icon: "speed", label: Tr.tr("Performance"), win: true },
@@ -40,9 +34,6 @@ Singleton {
         { id: "elo", icon: "smartphone", label: Tr.tr("Elo"), win: true }
     ]
 
-    // Janelas: título, ícone e posição padrão (fração da tela) até o usuário arrastar.
-    // bare = sem fundo nem barra quando fixada (o GIF fica solto em cima do jogo, como no end-4)
-    // expandable = setinha na barra que mostra/esconde as configurações da janela
     readonly property var windowDefs: ({
         elo: { title: Tr.tr("Elo · Device Link"), icon: "smartphone", fx: 0.04, fy: 0.02 },
         relogio: { title: Tr.tr("Clock"), icon: "schedule", fx: 0.04, fy: 0.43 },
@@ -55,8 +46,6 @@ Singleton {
         mangohud: { title: Tr.tr("MangoHud overlay"), icon: "tune", fx: 0.3, fy: 0.12 }
     })
 
-    // ---------- jogo aberto (lista de apps do Nexus + jogos registrados no gamemode) ----------
-    // Tudo por evento: a lista de janelas do Hyprland e os sinais D-Bus do gamemode.
     readonly property var gameRegexes: (PainelConfig.games ?? []).map(r => {
         try {
             return new RegExp(r);
@@ -67,7 +56,6 @@ Singleton {
     readonly property var gameTop: Hypr.toplevels.values.find(t => root.isGame(t)) ?? null
     readonly property string gameName: gameTop ? (gameTop.title || gameTop.lastIpcObject?.class || "") : ""
     property int gamemodeGames: 0
-    // classe do último app focado fora do shell (para o Nexus adicionar o jogo à lista)
     property string lastClass: ""
 
     Connections {
@@ -81,10 +69,6 @@ Singleton {
         }
     }
     readonly property bool gameRunning: !!gameTop || gamemodeGames > 0
-    // o que o painel ligou sozinho (para desligar só isso quando o jogo fechar). Fica num
-    // arquivo da sessão: antes vivia só na memória, então reiniciar o shell com o jogo
-    // aberto fazia o Vice (≈13% de CPU, gravando a tela) e o Não perturbe ficarem ligados
-    // pra sempre depois que o jogo fechava.
     property alias dndByGame: autoState.dnd
     property alias clipsByGame: autoState.clips
     property bool wantClips: false
@@ -116,8 +100,6 @@ Singleton {
         }
     }
 
-    // depois de reiniciar o shell a classe das janelas (lastIpcObject) vem vazia até um refresh.
-    // Depois disso, reconcilia o que ficou ligado de antes (jogo fechou com o shell reiniciando).
     Component.onCompleted: {
         Hyprland.refreshToplevels();
         startupSettle.start();
@@ -135,7 +117,6 @@ Singleton {
         return cls !== "" && gameRegexes.some(r => r.test(cls));
     }
 
-    // espera 1,5 s: janelas que piscam (launcher, tela de carregamento) não ligam/desligam nada
     onGameRunningChanged: gameSettle.restart()
 
     Timer {
@@ -151,7 +132,6 @@ Singleton {
                 Notifs.dnd = true;
                 dndByGame = true;
             }
-            // só liga (e depois desliga) o Vice se ele já não estava rodando
             if (PainelConfig.autoClips && !clipsByGame) {
                 wantClips = true;
                 Vice.refresh();
@@ -170,7 +150,6 @@ Singleton {
         }
     }
 
-    // gamemode: conta os jogos registrados (ListGames no início, depois só sinais)
     Process {
         running: true
         command: ["gdbus", "call", "--session", "--dest", "com.feralinteractive.GameMode", "--object-path", "/com/feralinteractive/GameMode", "--method", "com.feralinteractive.GameMode.ListGames"]
@@ -203,7 +182,6 @@ Singleton {
         if (open || !PainelConfig.enabled)
             return;
         targetTop = Hypr.activeToplevel;
-        // depois de reiniciar o shell o lastIpcObject vem vazio até um refresh
         if (!targetTop?.lastIpcObject?.pid)
             Hyprland.refreshToplevels();
         if (!closing)
@@ -219,7 +197,6 @@ Singleton {
         open = false;
     }
 
-    // Guide do controle: chega pelo daemon (socket ou IPC) e às vezes pelos dois links
     function guide(): void {
         if (!PainelConfig.guideButton)
             return;
@@ -259,7 +236,6 @@ Singleton {
             PainelConfig.setButton(id, !PainelConfig.button(id));
     }
 
-    // SIGTERM e, se não sair em 3 s, SIGKILL (pelo daemon; sem ele, pelo shell)
     function killTarget(): void {
         const pid = target?.pid ?? 0;
         if (pid <= 1)
@@ -272,7 +248,6 @@ Singleton {
         hide();
     }
 
-    // Super+G: hl.dsp.global("eclipse:painel") — mais rápido que `qs ipc`
     // qmllint disable unresolved-type
     CustomShortcut {
         // qmllint enable unresolved-type
@@ -281,7 +256,6 @@ Singleton {
         onPressed: root.toggle()
     }
 
-    // qs -c eclipse ipc call painel <função> ...
     IpcHandler {
         target: "painel"
 
@@ -305,12 +279,10 @@ Singleton {
             return root.open;
         }
 
-        // estado resumido em JSON (para o Nexus/scripts)
         function status(): string {
             return JSON.stringify({ open: root.open, target: root.target, pinned: PainelConfig.pinnedIds });
         }
 
-        // get "" = config inteira; get dim / get windows ...
         function get(key: string): string {
             const keys = ["enabled", "dim", "metricsInterval", "guideButton", "buttons", "windows", "gifs", "gifIndex", "gifScale"];
             if (!key) {
@@ -322,7 +294,6 @@ Singleton {
             return keys.includes(key) ? JSON.stringify(PainelConfig[key]) : "erro: chave desconhecida";
         }
 
-        // set dim 0.4 / set enabled false (valor em JSON; texto solto também vale)
         function set(key: string, value: string): string {
             const keys = ["enabled", "dim", "metricsInterval", "guideButton", "buttons", "windows", "gifs", "gifIndex", "gifScale"];
             if (!keys.includes(key))
@@ -337,7 +308,6 @@ Singleton {
             return "ok";
         }
 
-        // window <id> open|close|toggle|pin|unpin
         function window(id: string, action: string): string {
             if (!root.windowDefs[id])
                 return "erro: janela desconhecida";

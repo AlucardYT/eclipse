@@ -50,4 +50,4 @@ private:
     bool m_isTempAdvertising = false;
 };
 
-} // namespace eclipse::services
+}

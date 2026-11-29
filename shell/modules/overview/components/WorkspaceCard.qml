@@ -128,7 +128,6 @@ Item {
         }
     }
 
-    // Main Card Body (16:9 Screen Preview Area) with rounded clipping
     StyledRect {
         id: cardBody
 
@@ -155,7 +154,6 @@ Item {
             onClicked: root.clicked()
         }
 
-        // Curved Content Wrapper
         ClippingWrapperRectangle {
             anchors.fill: parent
             anchors.margins: 1
@@ -165,7 +163,6 @@ Item {
             Item {
                 anchors.fill: parent
 
-                // Wallpaper preview inside desktop card
                 Image {
                     id: wallPreview
                     anchors.fill: parent
@@ -173,11 +170,9 @@ Item {
                     fillMode: Image.PreserveAspectCrop
                     opacity: 0.35
                     asynchronous: true
-                    // Sem isso cada card decodifica o wallpaper inteiro (6000×2456 ≈ 60 MB)
                     sourceSize.width: 960
                 }
 
-                // Miniature windows viewport
                 Item {
                     id: innerViewport
                     anchors.fill: parent

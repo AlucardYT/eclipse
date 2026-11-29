@@ -3,8 +3,6 @@ import QtQuick.Effects
 import Qt5Compat.GraphicalEffects
 import qs.modules.widgets.ii
 
-// Existing AndroidMediaPopup artwork, vignette and shading palette. The tile
-// supplies clipping and opacity while resizing; this keeps the settled look.
 Item {
     id: root
     property string artSource: ""
@@ -30,8 +28,6 @@ Item {
                 }
             }
 
-            // The vignette is declared inline as the mask, never as a scene item:
-            // a visible maskSource paints its black centre under the 0.85 art.
             Item {
                 id: artHost
                 anchors.fill: parent
@@ -61,9 +57,6 @@ Item {
             }
         }
 
-        // The wash only exists to keep controls legible over cover art. With no
-        // artwork it painted a black veil over the tile's own surface, which is
-        // exactly what the empty 4x2 quick-toggle widget showed as "black background".
         Item {
             anchors.fill: parent
             visible: root.artSource !== ""

@@ -87,7 +87,6 @@ Item {
 
     Component.onDestruction: flushHistory();
 
-    // Provider management (ollama / openrouter / openclaw)
     readonly property string activeProvider: {
         var p = GlobalConfig.ai.activeProvider || "ollama";
         var ollamaOk = GlobalConfig.ai.enableOllama !== false;
@@ -171,8 +170,6 @@ Item {
         return "memory";
     }
 
-    // Selector sections render as collapsible dropdowns. Fixed order keeps the
-    // local models at the top and OpenRouter's long list at the bottom.
     readonly property var orderedSections: {
         var secs = [];
         var recents = recentEntries;
@@ -302,8 +299,6 @@ Item {
     }
     property bool inAgentLoop: false
 
-    // As ferramentas do agente rodam como argv, sem shell: o texto que vem do modelo
-    // (que pode ter lido uma página maliciosa) nunca é interpretado pelo sh
     function shellQuote(a) {
         a = String(a);
         return /^[\w@%+=:,.\/-]+$/.test(a) ? a : "'" + a.replace(/'/g, "'\\''") + "'";
@@ -319,14 +314,11 @@ Item {
         obj.running = true;
     }
 
-    // Ferramenta resolvida na hora (sem processo): o laço de despacho chama o
-    // checkToolsFinished depois de todas, quando não sobrar nenhuma rodando
     function finishAgentTool(toolName, text) {
         recordToolResult(toolName, text);
         runningToolsCount--;
     }
 
-    // "a b 'c d'" -> ["a", "b", "c d"], sem expansão nenhuma
     function splitArgs(str) {
         var out = [];
         var re = /"([^"]*)"|'([^']*)'|(\S+)/g;
@@ -419,8 +411,6 @@ Item {
 
     property var pendingToolCalls: null
     property string pendingAssistantContent: ""
-    // Claude: blocos crus da última resposta com tool_use, e o transcript append-only
-    // do loop de ferramentas atual (desde a última mensagem do usuário)
     property var pendingClaudeContent: null
     property var claudeLoopMessages: []
 
@@ -517,7 +507,6 @@ Item {
     function fetchProviderModels(providerId) {
         if (modelFetchState[providerId] === "loading" || modelFetchState[providerId] === "done") return;
 
-        // No modo assinatura não há chave para listar modelos pela API
         if (providerId === "anthropic" && ClaudeConfig.useSubscription) {
             modelFetchState = Object.assign({}, modelFetchState, { [providerId]: "done" });
             modelsByProvider = Object.assign({}, modelsByProvider, { [providerId]: fallbackModelsFor[providerId] });
@@ -653,7 +642,6 @@ Item {
             if (allChatSessions[i].id === id) {
                 var msgs = allChatSessions[i].messages;
                 for (var j = 0; j < msgs.length; j++) {
-                    // Strictly sanitize incoming JSON data before ListModel append
                     chatHistory.append({
                         "isUser": msgs[j].isUser === true,
                         "text": msgs[j].text || "",
@@ -947,14 +935,10 @@ Item {
         }));
     }
 
-    // ---- Claude (Anthropic Messages API) ----
-
-    // Modelos com thinking adaptativo / effort (Claude 4.6 em diante)
     function claudeSupportsAdaptive(model) {
         return /^claude-(opus-(4-[6-9]|5)|sonnet-(4-6|5)|fable|mythos|haiku-5)/.test(model);
     }
 
-    // Modelos que aceitam fallbacks: "default" na Claude API
     function claudeSupportsFallbacks(model) {
         return /^claude-(opus-5|fable-5-1|sonnet-5-5)/.test(model);
     }
@@ -967,16 +951,12 @@ Item {
             xhr.setRequestHeader("anthropic-beta", "server-side-fallback-2026-07-01");
     }
 
-    // Converte o histórico de texto do chat para mensagens da Messages API.
-    // Turnos seguidos do mesmo papel viram uma mensagem com vários blocos de texto.
     function claudeHistoryMessages() {
         var out = [];
         var lastUser = -1;
         for (var i = 0; i < chatHistory.count; i++) {
             if (chatHistory.get(i).isUser) lastUser = i;
         }
-        // Bolhas do assistente depois da última mensagem do usuário pertencem ao
-        // loop de ferramentas atual, que vai em claudeLoopMessages (com os blocos originais)
         for (var j = 0; j <= lastUser; j++) {
             var m = chatHistory.get(j);
             var text = (m.text || "").trim();
@@ -992,9 +972,6 @@ Item {
         return out;
     }
 
-    // Blocos do assistente para devolver na próxima requisição do loop de ferramentas.
-    // Depois de um fallback no meio da resposta, blocos que não são texto antes do
-    // último bloco "fallback" pertencem à tentativa recusada e não são reenviados.
     function claudeEchoBlocks(blocks) {
         var lastFallback = -1;
         for (var i = 0; i < blocks.length; i++) {
@@ -1013,14 +990,12 @@ Item {
         return out;
     }
 
-    // Evita pedir o título várias vezes para o mesmo chat (cada pedido custa tokens)
     property var claudeTitleRequested: ({})
 
     function generateTitleAnthropic(chatId, firstMessage) {
         if (claudeTitleRequested[chatId]) return;
         claudeTitleRequested = Object.assign({}, claudeTitleRequested, { [chatId]: true });
         if (ClaudeConfig.useSubscription) {
-            // Título local: não gasta o limite da assinatura com uma chamada extra
             var words = firstMessage.replace(/\s+/g, " ").trim().split(" ").slice(0, 5).join(" ");
             if (words.length > 40) words = words.substring(0, 40) + "...";
             if (words.length > 0) updateChatTitle(chatId, words);
@@ -1144,8 +1119,6 @@ Item {
         saveHistory();
     }
 
-    // ---- Claude pela assinatura (Claude Code em modo `claude -p`) ----
-
     Component {
         id: claudeCliComp
 
@@ -1158,7 +1131,6 @@ Item {
 
             stdinEnabled: true
             workingDirectory: `${Paths.data}/ai`
-            // Sem ANTHROPIC_API_KEY o Claude Code usa o login da assinatura
             environment: ({ "ANTHROPIC_API_KEY": null })
             stdout: SplitParser {
                 onRead: data => {
@@ -1177,7 +1149,6 @@ Item {
         }
     }
 
-    // Monta o histórico como texto, já que cada chamada do CLI começa sem sessão
     function claudeCliPrompt() {
         var lastUser = -1;
         for (var i = 0; i < chatHistory.count; i++) {
@@ -1327,7 +1298,6 @@ Item {
         var claudeBlocks = [];
         var claudeStopReason = "";
 
-        // Eventos SSE da Messages API (content_block_start/delta/stop, message_delta)
         function processClaudeEvent(ev) {
             if (ev.type === "content_block_start") {
                 var b = JSON.parse(JSON.stringify(ev.content_block || {}));
@@ -1373,8 +1343,6 @@ Item {
             }
         }
 
-        // Unified stream line parser: handles Ollama NDJSON and
-        // OpenAI-compatible SSE ("data: {...}") used by OpenRouter / OpenClaw.
         function processStreamLine(rawLine) {
             var line = rawLine.trim();
             if (!line) return true;
@@ -1390,7 +1358,7 @@ Item {
             try {
                 parsed = JSON.parse(line);
             } catch (e) {
-                return false; // partial line, retried when more data arrives
+                return false;
             }
 
             if (parsed.error) {
@@ -1405,7 +1373,6 @@ Item {
             }
 
             if (parsed.message) {
-                // Ollama format
                 var chunkReasoning = parsed.message.thinking || parsed.message.reasoning || parsed.message.reasoning_content || "";
                 if (chunkReasoning) {
                     accumulatedThoughtText += chunkReasoning;
@@ -1420,7 +1387,6 @@ Item {
                     finalToolCalls = parsed.message.tool_calls;
                 }
             } else if (parsed.choices && parsed.choices.length > 0) {
-                // OpenAI-compatible format
                 var choice = parsed.choices[0];
                 var delta = choice.delta || choice.message || {};
 
@@ -1453,8 +1419,6 @@ Item {
             return true;
         }
 
-        // Normalize accumulated OpenAI-style tool call deltas into the same
-        // shape Ollama emits (function.arguments as a parsed object).
         function finalizeToolCalls() {
             if (provider === "anthropic") {
                 if (claudeStopReason === "refusal") {
@@ -1826,7 +1790,6 @@ Item {
         };
 
         if (provider === "openclaw") {
-            // Ties the OpenClaw agent session to this conversation
             requestBody["user"] = currentChatId || "midnight-shell-session";
         }
         
@@ -2045,7 +2008,6 @@ Item {
              anchors.right: parent.right
              anchors.topMargin: Tokens.spacing.medium
 
-             // Chat View
              Item {
                  anchors.fill: parent
                  opacity: !isHistoryTab ? 1 : 0
@@ -2078,7 +2040,7 @@ Item {
                              Logo {
                                  id: emptyStateLogo
                                  anchors.fill: parent
-                                 visible: false // hide original for MultiEffect to take over
+                                 visible: false
                              }
 
                              MultiEffect {
@@ -2139,7 +2101,6 @@ Item {
                              radius: Tokens.rounding.large
                              color: Colours.tPalette.m3surfaceContainer
 
-                             // Asymmetric corners
                              topLeftRadius: Tokens.rounding.large
                              topRightRadius: Tokens.rounding.large
                              bottomLeftRadius: Tokens.rounding.extraSmall
@@ -2160,11 +2121,9 @@ Item {
                                          color: Colours.palette.m3primary
                                      }
                                      
-                                     // M3 Expressive Animated Text Wrapper
                                      Item {
                                          width: mainText.implicitWidth
                                          height: mainText.implicitHeight
-                                         // The bubble smoothly expands/shrinks as the text width changes
                                          Behavior on width { Anim { type: Anim.StandardSmall } }
                                          
                                          StyledText {
@@ -2318,13 +2277,11 @@ Item {
                              anchors.left: delegateItem.isUser ? undefined : parent.left
                              anchors.leftMargin: delegateItem.isUser ? 0 : Tokens.padding.large
                              
-                             // Let implicitWidth dictate width (with +8 buffer for layout engine) to stop short words from splitting line breaks
                              width: Math.min(maxBubbleWidth, bubbleLayout.implicitWidth + Tokens.padding.medium * 2 + 8)
                              height: bubbleLayout.implicitHeight + Tokens.padding.medium * 2
                              radius: Tokens.rounding.large
                              color: delegateItem.isUser ? Colours.palette.m3primary : Colours.tPalette.m3surfaceContainer
 
-                             // Asymmetric corners
                              topLeftRadius: Tokens.rounding.large
                              topRightRadius: Tokens.rounding.large
                              bottomLeftRadius: delegateItem.isUser ? Tokens.rounding.large : Tokens.rounding.extraSmall
@@ -2451,7 +2408,6 @@ Item {
                      }
                  }
 
-                 // Input Box Row
                  StyledRect {
                      id: inputBoxRow
                      anchors.bottom: parent.bottom
@@ -2478,7 +2434,6 @@ Item {
                          spacing: Tokens.spacing.small
 
 
-                          // Provider / model selector chip
                           StyledRect {
                               id: providerChip
                               Layout.alignment: Qt.AlignVCenter
@@ -2626,7 +2581,6 @@ Item {
                          }
                      }
                  }
-                  // Provider / model selector popup
                   MouseArea {
                       id: selectorScrim
                       anchors.left: parent.left
@@ -2884,7 +2838,6 @@ Item {
 
              }
 
-             // History Grid View
              Item {
                  anchors.fill: parent
                  opacity: isHistoryTab ? 1 : 0

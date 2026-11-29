@@ -3,11 +3,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Date Stack (1x1). The day of the month, tall and condensed, set on a big
- * primary cookie that morphs to a twelve-sided one under the pointer; the
- * weekday above, the month on a chip that overlaps the cookie's foot.
- */
 AbstractBackgroundWidget {
     id: root
 
@@ -31,7 +26,6 @@ AbstractBackgroundWidget {
     readonly property bool showShape: root.options?.showShape ?? true
     readonly property bool showWeekNumber: root.options?.showWeekNumber ?? true
 
-    // -- Geometry (design units) --
     readonly property real designSize: 240
     readonly property real padding: 18
     readonly property real shapeSize: 158
@@ -114,7 +108,6 @@ AbstractBackgroundWidget {
                 renderType: Text.QtRendering
             }
 
-            // Month chip, overlapping the cookie's foot
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom

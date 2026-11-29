@@ -26,9 +26,6 @@ function(qml_module arg_TARGET)
 
     message(STATUS "Created QML module: ${module_uri}")
 
-    # Modules can't link together properly if the backing target and plugin target
-    # are in the same dir (because diff modules can't access each other).
-    # So install backing targets to QMLDIR/.../lib/ instead.
     string(REPLACE "/" ";" uri_parts "${module_target_path}")
     list(GET uri_parts 0 top_level)
     set(backing_lib_dir "${INSTALL_QMLDIR}/${top_level}/lib")
@@ -47,7 +44,6 @@ function(qml_module arg_TARGET)
 
     target_link_libraries(${arg_TARGET} PRIVATE eclipse-pch Qt::Core Qt::Qml ${arg_LIBRARIES})
 
-    # Expose headers to other modules as <prefix>/xxx.hpp
     if(arg_INCLUDE_PREFIX)
         set(include_dir "${CMAKE_CURRENT_BINARY_DIR}/include")
         file(MAKE_DIRECTORY "${include_dir}")
@@ -55,7 +51,6 @@ function(qml_module arg_TARGET)
         target_include_directories(${arg_TARGET} PUBLIC "${include_dir}")
     endif()
 
-    # Add backing target dir to plugin rpath so it can find its backing target
     file(RELATIVE_PATH plugin_to_lib "/${module_target_path}" "/${top_level}/lib")
     set_property(TARGET ${module_plugin_target} APPEND PROPERTY INSTALL_RPATH "$ORIGIN/${plugin_to_lib}")
 endfunction()

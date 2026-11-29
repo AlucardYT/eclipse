@@ -76,15 +76,12 @@ Singleton {
     }
 
     function tr(text) {
-        // Special cases
         if (!text) return "";
         var key = text.toString();
         if (root.isLoading || (!root?.translations?.hasOwnProperty(key) && !root?.generatedTranslations?.hasOwnProperty(key)))
             return key;
         
-        // Normal cases
         var translation = root.translations[key] || root.generatedTranslations[key] || key;
-        // print(key, "-> [", root.translations[key], root.generatedTranslations[key], key, "] ->", translation);
         if (translation.endsWith(root.translationKeepSuffix)) {
             translation = translation.substring(0, translation.length - root.translationKeepSuffix.length).trim();
         }
@@ -121,7 +118,7 @@ Singleton {
         property string languageCode: root.languageCode
         signal contentLoaded(var data)
 
-        function reread() { // Proper reload in case the file was incorrect before
+        function reread() {
             translationReader.path = "";
             translationReader.path = `${translationReader.translationsDir}/${translationReader.languageCode}.json`;
             translationReader.reload();

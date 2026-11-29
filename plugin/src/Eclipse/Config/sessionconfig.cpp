@@ -22,14 +22,10 @@ void appendUnique(QStringList& list, const QString& key) {
         list.append(key);
 }
 
-} // namespace
-
-// --- SessionIcons ---
+}
 
 bool SessionIcons::syncJson(const QJsonValue& json, QList<settings::Diagnostic>& diagnostics) {
     if (json.isObject()) {
-        // Capture custom (unknown) keys, then hand the known subset to the base sync so
-        // they do not produce UnknownOption diagnostics.
         const auto obj = json.toObject();
         QJsonObject filtered;
         for (auto it = obj.begin(); it != obj.end(); ++it) {
@@ -72,8 +68,6 @@ void SessionIcons::removeCustomIcon(const QString& key) {
     m_customIconKeys.removeAll(key);
     emit customIconsChanged();
 }
-
-// --- SessionCommands ---
 
 bool SessionCommands::syncJson(const QJsonValue& json, QList<settings::Diagnostic>& diagnostics) {
     if (json.isObject()) {
@@ -133,8 +127,6 @@ void SessionCommands::removeCustomCommand(const QString& key) {
     emit customCommandsChanged();
 }
 
-// --- SessionConfig ---
-
 void SessionConfig::refreshButtons() {
     emit buttonsChanged();
     emit customButtonsChanged();
@@ -158,7 +150,6 @@ QVariantList SessionConfig::buttons() const {
     QStringList orderedKeys;
     QSet<QString> seen;
 
-    // Custom keys first (in captured order), then the standard four.
     for (const auto& key : iconsNode->customIconKeys()) {
         if (!seen.contains(key)) {
             seen.insert(key);
@@ -257,4 +248,4 @@ QVariantList SessionConfig::customButtons() const {
     return result;
 }
 
-} // namespace eclipse::config
+}

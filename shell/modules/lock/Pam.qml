@@ -34,14 +34,12 @@ Scope {
         if (passwd.active)
             return;
 
-        // Trigger howdy on enter while empty buffer
         if (howdy.canAttempt && !howdy.active && (event.key === Qt.Key_Enter || event.key === Qt.Key_Return) && buffer.length === 0)
-            return howdy.start(); // Gate on active so double enter still allows empty password
+            return howdy.start();
 
         if (state === Pam.MaxTries)
             return;
 
-        // Abort howdy on pwd input
         if (howdy.active)
             howdy.abort();
 
@@ -54,7 +52,6 @@ Scope {
                 buffer = buffer.slice(0, -1);
             }
         } else if (/^[^\x00-\x1F\x7F-\x9F]+$/.test(event.text)) {
-            // Allow anything except control characters
             buffer += event.text;
         }
     }

@@ -1,10 +1,5 @@
 .pragma library
 
-// Length, weight, temperature, data, area, volume, speed and time units for
-// the converter widgets (the dock's tile and the desktop's Converter).
-// Linear units are stored as their size in the category's base unit
-// (metre, gram, byte); temperature goes through Celsius.
-
 var categories = [
     { id: "length", title: "Length", symbol: "straighten",
       units: [
@@ -104,7 +99,6 @@ function unit(categoryId, unitId) {
     return null;
 }
 
-// The pair a category opens with when the saved one does not belong to it.
 function defaultPair(categoryId) {
     switch (categoryId) {
     case "weight": return { from: "kg", to: "lb" };
@@ -134,7 +128,6 @@ function _fromCelsius(value, unitId) {
     return value;
 }
 
-// NaN when the input or a unit is not understood.
 function convert(value, categoryId, fromId, toId) {
     var v = Number(value);
     if (!isFinite(v))
@@ -151,12 +144,10 @@ function convert(value, categoryId, fromId, toId) {
     return v * from.factor / to.factor;
 }
 
-// Accepts "1,5", "1.5", "1 500", "-3".
 function parse(text) {
     var s = String(text || "").trim().replace(/\s+/g, "");
     if (s.length === 0)
         return NaN;
-    // A lone comma is a decimal separator; with both, the last one is.
     if (s.indexOf(",") >= 0 && s.indexOf(".") < 0)
         s = s.replace(",", ".");
     else if (s.indexOf(",") >= 0 && s.indexOf(".") >= 0)
@@ -166,7 +157,6 @@ function parse(text) {
     return Number(s);
 }
 
-// Up to five significant digits, no trailing zeros, no exponent for everyday sizes.
 function format(value) {
     if (!isFinite(value))
         return "—";

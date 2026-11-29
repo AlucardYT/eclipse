@@ -10,9 +10,6 @@ import qs.modules.nexus
 import qs.i18n
 import "secoes"
 
-// Painel do editor (à direita do cartão): a página da seção escolhida na barra de ferramentas.
-// "Mais opções" abre aqui dentro a página do Nexus correspondente (abrirNexus), com a seta de
-// voltar trazendo de volta a seção.
 StyledRect {
     id: root
 
@@ -20,7 +17,6 @@ StyledRect {
     property var cartao: ({ x: 0, y: 0, s: 1, p: 0 })
     property real larguraTela
     property real alturaTela
-    // onde o "fantasma" de um widget arrastado é desenhado (a janela inteira do editor)
     property Item fantasmaPai
 
     property Item paginaNexus: null
@@ -43,7 +39,6 @@ StyledRect {
             dock: "dock_to_bottom"
         })
 
-    // página p do Nexus (PageCompRegistry), já na subpágina s, dentro do painel
     function abrirNexus(p: int, s: int): void {
         fecharNexus();
         const estado = estadoComp.createObject(root);
@@ -94,7 +89,6 @@ StyledRect {
             id: estado
 
             onClose: Qt.callLater(root.fecharNexus)
-            // voltar da primeira subpágina = voltar para a seção do editor
             onSubPageClosed: {
                 if (subPageIdxStack.length <= 1)
                     Qt.callLater(root.fecharNexus);
@@ -107,8 +101,6 @@ StyledRect {
     border.width: 1
     border.color: Colours.palette.m3outlineVariant
     clip: true
-
-    // ---- seção ----
 
     ColumnLayout {
         anchors.fill: parent
@@ -246,8 +238,6 @@ StyledRect {
         }
     }
 
-    // ---- página do Nexus aberta por "mais opções" ----
-
     Item {
         id: hospedeNexus
 
@@ -256,7 +246,6 @@ StyledRect {
         visible: !!root.paginaNexus
     }
 
-    // volta para a seção do editor (as páginas raiz do Nexus não têm seta de voltar)
     IconButton {
         anchors.top: parent.top
         anchors.right: parent.right

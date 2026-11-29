@@ -16,7 +16,6 @@ QtObject {
 
     property Process reader: Process {
         running: false
-        // qualquer versão do Python (o caminho fixo em python3.14 quebrava na próxima atualização)
         command: ["sh", "-c", "cat /usr/lib/python3*/site-packages/eclipse/data/emojis.txt 2>/dev/null"]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -44,8 +43,6 @@ QtObject {
         }
     }
 
-    // Frequência de uso em ~/.local/state/eclipse/emoji-frequencies.json. Antes era um
-    // Process com "&&"/">" como argumentos (sem shell) e Paths sem import: nunca funcionou.
     readonly property string freqPath: `${Paths.state}/emoji-frequencies.json`
 
     function reload(): void {

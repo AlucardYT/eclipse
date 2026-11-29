@@ -78,7 +78,7 @@ Item {
 
     Timer {
         id: animTimer
-        interval: 66 // ~15 FPS: visually smooth wave flow while saving 90% compositor surface redraws
+        interval: 66
         running: root.animateWave && root.visible && root.amplitudeMultiplier > 0.01
         repeat: true
         onTriggered: {

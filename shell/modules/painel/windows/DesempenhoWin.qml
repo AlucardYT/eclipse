@@ -9,8 +9,6 @@ import qs.services
 import qs.modules.painel
 import qs.i18n
 
-// Métricas do painel-daemon. O link existe só enquanto esta janela está visível
-// (painel aberto ou janela fixada): fechou, o daemon para de amostrar.
 ColumnLayout {
     id: root
 
@@ -66,7 +64,6 @@ ColumnLayout {
             }
         }
 
-        // histórico do uso da GPU (40 amostras), barras crescendo de baixo
         Item {
             Layout.fillWidth: true
             Layout.preferredHeight: 44

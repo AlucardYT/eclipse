@@ -5,11 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Month Tall (1x2). The month's short name set huge and condensed fills the
- * top half; the month grid sits in the bottom half. Today is a sunny shape in
- * the accent, days with events carry a dot, weekends step back.
- */
 AbstractBackgroundWidget {
     id: root
 
@@ -33,13 +28,11 @@ AbstractBackgroundWidget {
     readonly property bool showEventDots: root.options?.showEventDots ?? true
     readonly property bool showOtherMonths: root.options?.showOtherMonths ?? false
 
-    // -- Geometry (design units) --
     readonly property real designWidth: 240
     readonly property real designHeight: 492
     readonly property real padding: 18
     readonly property real contentWidth: root.designWidth - root.padding * 2
     readonly property real cellSize: root.contentWidth / 7
-    // Rows grow to fill what the headline leaves, up to this height.
     readonly property real maxRowHeight: 40
     readonly property real gridHeaderHeight: 22
     readonly property real monthFigureSize: 150
@@ -70,7 +63,6 @@ AbstractBackgroundWidget {
             radius: Appearance.rounding.large
             color: WidgetColorScheme.tintBackground(WidgetColorScheme.cardBgColor)
 
-            // -- Month headline --
             Text {
                 id: monthName
                 x: root.padding - 4
@@ -113,7 +105,6 @@ AbstractBackgroundWidget {
                 font.letterSpacing: 1
             }
 
-            // -- Month grid --
             Item {
                 id: grid
                 x: root.padding

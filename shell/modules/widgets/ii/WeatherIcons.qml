@@ -4,20 +4,12 @@ import Quickshell
 import QtQuick
 import qs.modules.widgets.ii
 
-// Google Weather Icons - Set 4 (Filled, 48x48 SVGs)
-// Source: https://github.com/mrdarrengriffin/google-weather-icons
-// Maps WWO weather codes to SVG icon file paths with day/night and light/dark theme support.
-
 Singleton {
     id: root
 
-    // ─── Base paths ──────────────────────────────────────────────────────
     readonly property string _lightBase: Qt.resolvedUrl("assets/icons/google-weather/light")
     readonly property string _darkBase: Qt.resolvedUrl("assets/icons/google-weather/dark")
 
-    // ─── WWO code → condition mapping ────────────────────────────────────
-    // Maps WWO weather code (string) to a condition key from the _conditionFiles map.
-    // Used as the primary lookup for getWeatherIcon().
     readonly property var _wwoToCondition: ({
         "113": "clear",
         "116": "partly_cloudy",
@@ -69,9 +61,6 @@ Singleton {
         "395": "heavy_snow"
     })
 
-    // ─── Condition → filename mapping ────────────────────────────────────
-    // Maps condition keys to filenames. Conditions with day/night variants
-    // use { day: ..., night: ... } structure; others use { default: ... }.
     readonly property var _conditionFiles: ({
         "clear":                                { day: "clear_day.svg", night: "clear_night.svg" },
         "partly_cloudy":                        { day: "partly_cloudy_day.svg", night: "partly_cloudy_night.svg" },
@@ -102,15 +91,11 @@ Singleton {
         "umbrella":                             { default: "umbrella.svg" }
     })
 
-    // ─── Conditions that have day/night variants ─────────────────────────
     readonly property var _hasDayNight: [
         "clear", "partly_cloudy", "mostly_cloudy",
         "scattered_showers", "isolated_scattered_thunderstorms"
     ]
 
-    // ─── Public API ──────────────────────────────────────────────────────
-
-    // Returns the filename (e.g. "clear_day.svg") for a given WWO code.
     function getFilename(code, isNight: bool): string {
         var key = String(code)
         if (!_wwoToCondition.hasOwnProperty(key)) {
@@ -126,23 +111,15 @@ Singleton {
         return fileMap.default
     }
 
-    // Returns the full resolved URL to the SVG file for a given WWO code.
-    // Automatically selects light/dark theme icons based on Appearance.m3colors.darkmode.
     function getWeatherIcon(code, isNight: bool): url {
         var filename = getFilename(code, isNight)
         var base = Appearance.m3colors.darkmode ? _darkBase : _lightBase
-        // If the icon doesn't exist in the current theme, fall back to the other theme
         if (Appearance.m3colors.darkmode && !_darkHasFile(filename)) {
             base = _lightBase
         }
         return Qt.resolvedUrl(base + "/" + filename)
     }
 
-    // Check if a dark-theme icon file exists (dark set has fewer files).
-    // Dark set covers: clear_night, cloudy, drizzle, heavy_rain, heavy_snow, flurries,
-    //                   icy, hurricane, blizzard, blowing_snow, sleet_hail, thunderstorms,
-    //                   strong_thunderstorms, tornado, windy, partly_cloudy, mostly_sunny,
-    //                   and the Japanese regional variants.
     readonly property var _darkFiles: [
         "clear_night.svg", "cloudy.svg", "cloudy_with_rain.svg", "cloudy_with_snow.svg",
         "cloudy_with_sunny.svg", "drizzle.svg", "flurries.svg", "heavy_rain.svg",
@@ -157,9 +134,6 @@ Singleton {
         return _darkFiles.indexOf(filename) >= 0
     }
 
-    // ─── Convenience: backward-compatible Material Symbol fallback ───────
-    // Returns the Material Symbol name for a given WWO code (same as old Icons.getWeatherIcon).
-    // Kept for backward compatibility during transition.
     readonly property var _materialFallback: ({
         "113": "clear_day",
         "116": "partly_cloudy_day",

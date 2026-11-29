@@ -18,10 +18,10 @@ Item {
     rotation: (360 / 60 * clockSecond) + 90
 
     Behavior on rotation {
-        enabled: Config.options.background.widgets.clock_cookie.constantlyRotate // Animating every second is expensive...
+        enabled: Config.options.background.widgets.clock_cookie.constantlyRotate
         animation: RotationAnimation {
             direction: RotationAnimation.Clockwise
-            duration: 1000 // 1 second
+            duration: 1000
             easing.type: Easing.InOutQuad
         }
     }
@@ -44,7 +44,6 @@ Item {
         }
     }
 
-    // Classic style dot in the middle of the hand
     FadeLoader {
         id: classicDotLoader
         anchors {

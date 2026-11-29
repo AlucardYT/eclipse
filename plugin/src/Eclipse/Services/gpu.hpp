@@ -42,11 +42,8 @@ protected:
     void tick() override;
 
 private:
-    // Applies the user override, or probes for the type when it is Auto. Supersedes any
-    // chain still in flight and drops the old name until the new source answers.
     void resolveGpu();
 
-    // One past the last name source the running chain may advance to
     [[nodiscard]] int probeEnd() const;
 
     void tryNameSource(int index, int generation);
@@ -57,31 +54,23 @@ private:
     void readGpuTemperature();
     void resetUsage();
 
-    // Runs a one-shot process, delivering its stdout to callback exactly once (empty
-    // output if it fails, crashes or never starts), then tears the process down.
     void runProcess(const QString& program, const QStringList& args, std::function<void(const QByteArray&)> callback);
 
     void setType(GpuType value);
     void setName(QString value);
     void setDetecting(bool value);
 
-    // The config override, Auto meaning "resolve by probing". Read only to decide
-    // whether to probe and which name sources apply; never exposed.
     GpuType m_userType = GpuType::Auto;
     GpuType m_type = GpuType::None;
-    // The raw device name, empty while detecting and when there is no GPU to name
     QString m_name;
     bool m_detecting = false;
     qreal m_percentage = 0.0;
     qreal m_temperature = 0.0;
 
-    // /sys/class/drm card busy files, enumerated once at construction (the card
-    // set is static at runtime) and reused by resolution and the tick path.
     QStringList m_busyFiles;
 
-    // Bumped per resolution so callbacks from a superseded probe are dropped
     int m_generation = 0;
     bool m_nvidiaQuerying = false;
 };
 
-} // namespace eclipse::services
+}

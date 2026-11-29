@@ -17,10 +17,9 @@ GridLayout {
     required property var occupied
     required property int groupOffset
 
-    readonly property bool isWorkspace: true // Flag for finding workspace children
+    readonly property bool isWorkspace: true
     readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
 
-    // Unanimated prop for others to use as reference
     readonly property int size: isHorizontal ? (implicitWidth + (hasWindows ? Tokens.padding.extraSmall : 0)) : (implicitHeight + (hasWindows ? Tokens.padding.extraSmall : 0))
 
     readonly property int ws: groupOffset + index + 1
@@ -82,7 +81,6 @@ GridLayout {
                 return root.activeWsId === root.ws ? activeLabel : root.isOccupied ? occupiedLabel : label;
             }
             color: Config.bar.workspaces.occupiedBg || root.isOccupied || root.activeWsId === root.ws ? Colours.palette.m3onSurface : Colours.layer(Colours.palette.m3outlineVariant, 2)
-            // no topo/embaixo o Loader tem largura fixa: sem isto o glifo fica grudado à esquerda da bolinha
             horizontalAlignment: Qt.AlignHCenter
             verticalAlignment: Qt.AlignVCenter
             font.family: Tokens.font.workspaces
@@ -95,23 +93,18 @@ GridLayout {
         Item {
             id: iconRoot
 
-            // Track if this position was active (independent of which workspace)
             readonly property bool active: root.activeWsId === root.ws
             property int randShape: MaterialShape.Slanted
             property bool wasPositionActive: false
             property int lastKnownWs: -1
             property int prevActiveWsId: -1
 
-            // Track the previous workspace at this position (before current change)
             property int prevWs: -1
 
-            // Watch for workspace ID changes while inactive by using a binding
             property int watchedWs: root.ws
 
-            // Track the last watched ws separately for detecting changes
             property int lastWatchedWs: -1
 
-            // JavaScript functions
             function handleActivation() {
                 const wsChanged = lastKnownWs !== root.ws;
                 if (active && (!wasPositionActive || wsChanged)) {
@@ -137,7 +130,6 @@ GridLayout {
                 prevActiveWsId = root.activeWsId;
             }
 
-            // Signal handlers
             onWatchedWsChanged: {
                 if (lastWatchedWs !== -1 && watchedWs !== lastWatchedWs && !active) {
                     activateAnim.stop();
@@ -156,11 +148,9 @@ GridLayout {
 
             onActiveChanged: handleActivation()
 
-            // Bindings
             implicitWidth: Tokens.sizes.bar.innerWidth - Tokens.padding.small
             implicitHeight: Tokens.sizes.bar.innerWidth - Tokens.padding.small
 
-            // Initialize state when component is created
             Component.onCompleted: {
                 if (active) {
                     handleActivation();

@@ -14,9 +14,6 @@ class Morph {
     asCubics(progress) {
         const ret = []
 
-        // The first/last mechanism here ensures that the final anchor point in the shape
-        // exactly matches the first anchor point. There can be rendering artifacts introduced
-        // by those points being slightly off, even by much less than a pixel
         let firstCubic = null
         let lastCubic = null
         for (let i = 0; i < this.morphMatch.length; i++) {

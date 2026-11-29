@@ -305,7 +305,7 @@ function indexAt(index, max, forward) {
 const SCORE_MATCH = 16, SCORE_GAP_START = -3, SCORE_GAP_EXTENTION = -1, BONUS_BOUNDARY = SCORE_MATCH / 2, BONUS_NON_WORD = SCORE_MATCH / 2, BONUS_CAMEL_123 = BONUS_BOUNDARY + SCORE_GAP_EXTENTION, BONUS_CONSECUTIVE = -(SCORE_GAP_START + SCORE_GAP_EXTENTION), BONUS_FIRST_CHAR_MULTIPLIER = 2;
 function createPosSet(withPos) {
   if (withPos) {
-    return /* @__PURE__ */ new Set();
+    return new Set();
   }
   return null;
 }
@@ -508,7 +508,7 @@ const fuzzyMatchV2 = (caseSensitive, normalize, forward, input, pattern, withPos
     if (!withPos) {
       return [result, null];
     }
-    const pos2 = /* @__PURE__ */ new Set();
+    const pos2 = new Set();
     pos2.add(maxScorePos);
     return [result, pos2];
   }
@@ -916,7 +916,7 @@ function makeSlab(size16, size32) {
   };
 }
 const slab = makeSlab(SLAB_16_SIZE, SLAB_32_SIZE);
-var TermType = /* @__PURE__ */ ((TermType2) => {
+var TermType = ((TermType2) => {
   TermType2[TermType2["Fuzzy"] = 0] = "Fuzzy";
   TermType2[TermType2["Exact"] = 1] = "Exact";
   TermType2[TermType2["Prefix"] = 2] = "Prefix";
@@ -1071,7 +1071,7 @@ function iter(algoFn, tokens, caseSensitive, normalize, forward, pattern, slab2)
       const sidx = res.start + part.prefixLength;
       const eidx = res.end + part.prefixLength;
       if (pos !== null) {
-        const newPos = /* @__PURE__ */ new Set();
+        const newPos = new Set();
         pos.forEach((v) => newPos.add(part.prefixLength + v));
         return [[sidx, eidx], res.score, newPos];
       }
@@ -1089,7 +1089,7 @@ function computeExtendedMatch(text, pattern, fuzzyAlgo, forward) {
   ];
   const offsets = [];
   let totalScore = 0;
-  const allPos = /* @__PURE__ */ new Set();
+  const allPos = new Set();
   for (const termSet of pattern.termSets) {
     let offset = [0, 0];
     let currentScore = 0;
@@ -1166,7 +1166,7 @@ function getBasicMatchIter(scoreMap, queryRunes, caseSensitive) {
     if (match.start === -1)
       return;
     if (this.opts.fuzzy === false) {
-      positions = /* @__PURE__ */ new Set();
+      positions = new Set();
       for (let position = match.start; position < match.end; ++position) {
         positions.add(position);
       }
@@ -1177,7 +1177,7 @@ function getBasicMatchIter(scoreMap, queryRunes, caseSensitive) {
     }
     scoreMap[scoreKey].push(Object.assign({
       item: this.items[idx],
-      positions: positions != null ? positions : /* @__PURE__ */ new Set()
+      positions: positions != null ? positions : new Set()
     }, match));
   };
 }
@@ -1276,7 +1276,7 @@ function createResultItemWithEmptyPos(item) {
     start: -1,
     end: -1,
     score: 0,
-    positions: /* @__PURE__ */ new Set()
+    positions: new Set()
   })
 };
 function postProcessResultItems(result, opts) {

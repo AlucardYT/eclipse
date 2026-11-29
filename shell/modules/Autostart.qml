@@ -3,8 +3,6 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 
-// Abre os apps de ShellExtras.autostart uma vez por sessão do Hyprland.
-// O marcador em $XDG_RUNTIME_DIR evita reabrir tudo quando o shell reinicia.
 Scope {
     id: root
 
@@ -31,7 +29,6 @@ Scope {
         }
     }
 
-    // Espera o extras.json carregar e o desktop assentar
     Timer {
         id: launchTimer
 

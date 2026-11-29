@@ -5,12 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Pomodoro (1x1), after the Clock app's tab: the wavy ring drains in the
- * phase's colour around the whole card, the phase's shape turns behind the
- * digits a quarter per phase (counted across phases, never unwinding), the
- * cycle shows as dots, and the keys sit inside the ring's foot.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -47,7 +41,6 @@ ExpressiveCardWidget {
         return String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
     }
 
-    // ── The phase's shape, turning with the phase ──
     MaterialShape {
         anchors.centerIn: parent
         anchors.verticalCenterOffset: -8
@@ -81,7 +74,6 @@ ExpressiveCardWidget {
         colTrack: WidgetColorScheme.pillBgColor
     }
 
-    // ── Phase ──
     Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 44
@@ -116,7 +108,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Time ──
     Text {
         id: digits
         anchors.horizontalCenter: parent.horizontalCenter
@@ -125,12 +116,10 @@ ExpressiveCardWidget {
         color: WidgetColorScheme.textColorOnBg
         font.family: Appearance.font.family.main
         font.pixelSize: root.digitSize
-        // Bolder while it runs, lighter while it waits.
         font.variableAxes: ({ "wght": root.running ? 760 : 520, "wdth": 40, "ROND": 100, "opsz": 144 })
         renderType: Text.QtRendering
     }
 
-    // ── Cycle ──
     Row {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 144
@@ -157,7 +146,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Keys ──
     Row {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 160
@@ -180,7 +168,6 @@ ExpressiveCardWidget {
             symbolSize: 22
             colFill: root.phaseColor
             colContent: root.onPhaseColor
-            // Circle while it waits, rounded square while it runs.
             restRadius: root.running ? Appearance.rounding.small : root.pill(height)
             onClicked: TimerService.togglePomodoro()
         }

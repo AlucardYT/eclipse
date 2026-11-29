@@ -2,12 +2,6 @@ import QtQuick
 import QtQuick.Effects
 import qs.modules.widgets.ii
 
-/*
- * A cover cut to a Material shape. Changing `shape` morphs the cut (MaterialShape
- * animates between polygons on its own). Masked with QtQuick.Effects, never
- * Qt5Compat: the Settings preview builds this in a window that is destroyed.
- * Without a cover the shape is filled and carries a note glyph instead.
- */
 Item {
     id: root
 

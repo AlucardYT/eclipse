@@ -142,7 +142,6 @@ class Command:
 
     def handle_client_config(self, client: dict[str, Any]) -> bool:
         def selector(c: dict[str, Any]) -> bool:
-            # Each match is or, inside matches is and
             for match in client["match"]:
                 if is_subset(c, match):
                     return True

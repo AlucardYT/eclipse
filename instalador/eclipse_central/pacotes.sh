@@ -1,6 +1,4 @@
 #!/bin/bash
-# Instala os pacotes que faltam: oficiais pelo pacman, o resto pelo AUR (paru/yay).
-# Uso: pacotes.sh pacote...   (roda num terminal, o sudo pede a senha)
 oficiais=() aur=()
 for p in "$@"; do
   pacman -Q "$p" &>/dev/null && continue

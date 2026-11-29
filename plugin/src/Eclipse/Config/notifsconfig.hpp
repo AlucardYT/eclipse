@@ -20,4 +20,4 @@ class NotifsConfig : public settings::ObjectNode {
     CONFIG_PROPERTY(bool, openExpanded, false)
 };
 
-} // namespace eclipse::config
+}

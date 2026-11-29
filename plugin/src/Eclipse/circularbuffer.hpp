@@ -41,4 +41,4 @@ private:
     int m_capacity = 0;
 };
 
-} // namespace eclipse
+}

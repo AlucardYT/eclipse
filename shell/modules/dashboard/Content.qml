@@ -97,7 +97,7 @@ Item {
 
             readonly property int currentIndex: root.screenState.dashboardTab
             readonly property Item currentItem: {
-                repeater.count; // Trigger update on count change
+                repeater.count;
                 return repeater.itemAt(currentIndex);
             }
 
@@ -170,10 +170,6 @@ Item {
 
                         sourceComponent: modelData.component
 
-                        // Todas as abas ficam montadas (criadas em segundo plano quando a
-                        // shell inicia). Antes cada troca destruía e recriava as abas no
-                        // caminho, travando o painel. Fora da vista a aba fica invisível,
-                        // então timers/animações dela param.
                         active: true
                         asynchronous: true
 

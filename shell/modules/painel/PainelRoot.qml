@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 
-// Tudo que desenha o painel. Fechado e sem nada fixado = nada carregado.
 Scope {
     LazyLoader {
         active: Painel.open || Painel.closing
@@ -11,7 +10,6 @@ Scope {
         Overlay {}
     }
 
-    // sobreposições que ficam com o painel fechado (cada uma só existe ligada)
     LazyLoader {
         active: PainelConfig.button("mira")
 

@@ -8,13 +8,6 @@ import qs.services
 import "WeatherMood.js" as Mood
 import qs.modules.widgets.ii
 
-/*
- * Weather Dial (1x1): the next day on a 24-hour face, midnight on top. Each
- * three-hour step is a segment of the ring at its own hours, coloured by its
- * sky and as thick as it is warm, with its reading just outside. A needle
- * turns with the hour (it carries the time) and the current temperature sits
- * in the middle.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -27,7 +20,6 @@ ExpressiveCardWidget {
     readonly property real labelRadius: 100
     readonly property date now: DateTime.clock.date
 
-    // The next eight three-hour steps: a full turn of the face.
     readonly property var steps: {
         const list = Array.from(Weather.hourlyData ?? []);
         const hour = root.now.getHours();
@@ -43,7 +35,6 @@ ExpressiveCardWidget {
     readonly property real low: root.steps.length ? Math.min.apply(null, root.steps.map(s => s.temp)) : 0
     readonly property real high: root.steps.length ? Math.max.apply(null, root.steps.map(s => s.temp)) : 1
 
-    // Degrees from 3 o'clock, clockwise (Qt's arcs), with midnight on top.
     function angleOf(hour) {
         return hour / 24 * 360 - 90;
     }
@@ -52,7 +43,6 @@ ExpressiveCardWidget {
         id: tints
     }
 
-    // The empty face under the segments.
     Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
@@ -114,7 +104,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // Quarter marks inside the ring.
     Repeater {
         model: [0, 6, 12, 18]
 
@@ -131,14 +120,12 @@ ExpressiveCardWidget {
         }
     }
 
-    // The needle: turns with the hour.
     Item {
         x: root.cx - width / 2
         y: root.cy - height / 2
         width: 4
         height: (root.ring - 14) * 2
         rotation: (root.now.getHours() + root.now.getMinutes() / 60) / 24 * 360
-        // The short way round, so midnight does not unwind the whole day.
         Behavior on rotation {
             RotationAnimation {
                 direction: RotationAnimation.Shortest

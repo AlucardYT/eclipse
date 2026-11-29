@@ -15,4 +15,4 @@ class SidebarConfig : public settings::ObjectNode {
     CONFIG_PROPERTY(int, dragThreshold, 80)
 };
 
-} // namespace eclipse::config
+}

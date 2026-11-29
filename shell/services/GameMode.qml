@@ -42,8 +42,6 @@ Singleton {
         }
     }
 
-    // Por evento em vez de conferir a cada 500 ms: abrir/fechar janela no Hyprland reavalia
-    // (com um atraso curto, porque a classe da janela chega depois do evento)
     Timer {
         id: evalSoon
 

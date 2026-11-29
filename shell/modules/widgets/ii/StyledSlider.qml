@@ -7,12 +7,6 @@ import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.modules.widgets.ii
 
-/**
- * Material 3 slider. See https://m3.material.io/components/sliders/overview
- * It doesn't exactly match the spec because it does not make sense to have stuff on a computer that fucking huge.
- * Should be at 3/4 scale...
- */
-
 Slider {
     id: root
 
@@ -47,9 +41,6 @@ Slider {
         : trackWidth >= StyledSlider.Configuration.S ? 6
         : height / 2
         
-    // The Wavy handle morphs: a circle at rest, the vertical pill while grabbed.
-    // The two handle Behaviors below carry the swap as one smooth move, and the
-    // handle's x centring follows the animated width.
     property real wavyHandleRestSize: Math.max(12, trackWidth)
     property real handleHeight: (configuration === StyledSlider.Configuration.Wavy) ? (root.pressed ? 24 : wavyHandleRestSize) : (configuration === StyledSlider.Configuration.X0) ? 14 : Math.max(33, trackWidth + 9)
     property real handleWidth: root.pressed ? (root.wavy ? handleDefaultWidth : handlePressedWidth) : (root.wavy ? wavyHandleRestSize : handleDefaultWidth)
@@ -58,9 +49,9 @@ Slider {
     property real trackDotSize: 3
     property bool usePercentTooltip: true
     property string tooltipContent: usePercentTooltip ? `${Math.round(((value - from) / (to - from)) * 100)}%` : `${Math.round(value)}`
-    property bool wavy: configuration === StyledSlider.Configuration.Wavy // If true, the progress bar will have a wavy fill effect
+    property bool wavy: configuration === StyledSlider.Configuration.Wavy
     property bool animateWave: false
-    property real waveAmplitudeMultiplier: wavy && animateWave ? 0.35 : 0 // paused: the wave settles into a straight line
+    property real waveAmplitudeMultiplier: wavy && animateWave ? 0.35 : 0
     property real waveFrequency: 6
     property real waveFps: 60
 
@@ -124,7 +115,6 @@ Slider {
         property var leftWidths: leftValues.map((v, i, a) => a[i + 1] - v).slice(0, -1)
         property var rightWidths: rightValues.map((v, i, a) => a[i + 1] - v).slice(0, -1)
 
-        // Fill left
         Repeater {
             model: background.leftWidths.length
 
@@ -174,7 +164,6 @@ Slider {
             }
         }
 
-        // Fill right
         Repeater {
             model: background.rightWidths.length
 
@@ -194,7 +183,6 @@ Slider {
             }
         }
 
-        // Stop indicators
         Repeater {
             model: root.stopIndicatorValues
             TrackDot {

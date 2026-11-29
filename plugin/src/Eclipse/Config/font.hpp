@@ -74,8 +74,6 @@ protected:
     static QFont buildFont(const settings::ObjectNode* cfg, const QString& fallbackFamily, qreal scale);
 
     settings::ObjectNode* m_cfg = nullptr;
-    // Guardadas pra desconectar direto: disconnect(sender, nullptr, this, nullptr)
-    // varre todas as conexões do nó (milhares, um Tokens por item) a cada bind.
     QList<QMetaObject::Connection> m_cfgConns;
     qreal m_scale = 1;
     QFont m_large;
@@ -141,7 +139,6 @@ public:
     explicit FontTokens(QObject* parent = nullptr);
 
     void bindFont(AppearanceFont* font);
-    // Binds the appearance tokens layer for mono font sizes
     void bindTokens(AppearanceTokens* tokens);
 
     [[nodiscard]] FontStyle* headline() const;
@@ -173,4 +170,4 @@ private:
     QFont m_clock;
 };
 
-} // namespace eclipse::config
+}

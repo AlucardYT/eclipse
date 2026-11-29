@@ -5,13 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Session (1x1): lock, power off, restart and log out as a 2x2 grid. Nothing
- * runs on the first press: the tile arms - it fills (accent for lock, warning
- * for the rest), its shape bursts, it asks to be pressed again and a bar
- * drains along its foot. A second press within that time runs it; otherwise
- * it settles back. Lock uses the shell's own lock screen.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -65,7 +58,6 @@ ExpressiveCardWidget {
         onTriggered: root.armed = ""
     }
 
-    // A lock or a hidden desktop drops a half-made choice.
     Connections {
         target: GlobalStates
         function onScreenLockedChanged() {
@@ -91,7 +83,6 @@ ExpressiveCardWidget {
                 readonly property color armedColor: tile.modelData.destructive ? WidgetColorScheme.warningColor : WidgetColorScheme.accentColor
                 readonly property color armedContent: tile.modelData.destructive ? root.contentOn(WidgetColorScheme.warningColor) : WidgetColorScheme.onAccentColor
                 readonly property color contentColor: tile.isArmed ? tile.armedContent : WidgetColorScheme.textColorOnBg
-                // The corners facing the grid's centre stay small: four tiles, one shape.
                 readonly property real outer: Appearance.rounding.large
                 readonly property real inner: Appearance.rounding.verysmall
 
@@ -172,7 +163,6 @@ ExpressiveCardWidget {
                     }
                 }
 
-                // The confirmation window, draining.
                 Rectangle {
                     id: drain
                     anchors.bottom: parent.bottom

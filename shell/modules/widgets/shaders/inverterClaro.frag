@@ -1,5 +1,4 @@
 #version 440
-// inverte a luminosidade (claro <-> escuro) mantendo matiz e saturação
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {

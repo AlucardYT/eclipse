@@ -1,13 +1,6 @@
 import QtQuick
 import qs.modules.widgets.ii
 
-/*
- * A button on a desktop widget's card: a fill with an icon and/or a label.
- * Hover and press tint the fill with its own content colour (8 % / 16 %), the
- * M3E card action recipe. `restRadius` is the corner the caller morphs to show
- * state (pill idle, rounded square active). Disabled keeps the fill and dims
- * only the content, so a row of keys never looks washed out.
- */
 RippleButton {
     id: root
 
@@ -48,7 +41,6 @@ RippleButton {
             StyledText {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.label !== ""
-                // Long translations shrink to the key instead of spilling out of it.
                 width: Math.min(implicitWidth, root.width - (root.symbol !== "" ? root.symbolSize + root.contentSpacing : 0) - 20)
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 9

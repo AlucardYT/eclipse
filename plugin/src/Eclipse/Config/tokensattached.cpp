@@ -16,7 +16,7 @@ const AppearanceConfig* resolveAppearance(const ConfigRoot* config, bool complet
     return ConfigSingleton::instance()->appearance();
 }
 
-} // namespace
+}
 
 Tokens::Tokens(QObject* parent)
     : QQuickAttachedPropertyPropagator(parent)
@@ -97,7 +97,7 @@ TOKENS_ATTACHED_GETTER(AppearancePadding, padding)
 #undef TOKENS_ATTACHED_GETTER
 
 const AppearanceTransparency* Tokens::transparency() {
-    return ConfigSingleton::instance()->appearance()->transparency(); // Transparency is always global
+    return ConfigSingleton::instance()->appearance()->transparency();
 }
 
 const SizeTokens* Tokens::sizes() const {
@@ -124,4 +124,4 @@ Tokens* Tokens::qmlAttachedProperties(QObject* object) {
     return new Tokens(object);
 }
 
-} // namespace eclipse::config
+}

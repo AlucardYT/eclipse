@@ -5,24 +5,15 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Bloom (1x1): like the Cookie clock, the clock is its own shape - one sunny
- * silhouette, no card. Inside, the time is stacked in two voices of the same
- * family: the hours tall, condensed and heavy in the accent, the minutes wide,
- * light and slanted under them. The shape morphs into a twelve-sided cookie
- * under the pointer. "Filled" paints the shape in the accent instead.
- */
 ExpressiveCardWidget {
     id: root
 
     configEntryName: "clock_bloom"
     showCard: false
 
-    // -- Geometry (design units) --
     readonly property real bodySize: 236
     readonly property real hourSize: 112
     readonly property real minuteSize: 76
-    // Baseline-to-baseline pull between the lines, tighter than the font's own.
     readonly property real lineOverlap: 30
 
     readonly property bool filled: root.options?.filled ?? false

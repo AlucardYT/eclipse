@@ -60,7 +60,6 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
         }
 
-        // Remove hint
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             width: removeHintRow.implicitWidth + 16

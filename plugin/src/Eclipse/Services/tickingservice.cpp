@@ -48,4 +48,4 @@ void TickingService::applyInterval(int ms) {
     emit updateIntervalChanged();
 }
 
-} // namespace eclipse::services
+}

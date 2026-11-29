@@ -5,10 +5,6 @@ import QtQuick
 import Quickshell
 import Eclipse
 import Eclipse.Services
-// camada Eclipse — adaptador escrito à mão (ferramentas/portar-widgets.py não sobrescreve).
-// CPU, memória, disco e GPU do plugin do Eclipse. Como no ii, CPU, memória e disco medem
-// enquanto existir algum widget de recursos (este singleton só nasce quando um deles usa);
-// a GPU só depois de requestGpuMonitoring(true). Os serviços do Eclipse já dão 0–1 (não dividir por 100).
 Singleton {
     id: root
 
@@ -16,7 +12,7 @@ Singleton {
     property bool gpu: false
     readonly property real cpuUsage: Cpu.percentage
     readonly property real cpuTemp: Cpu.temperature
-    readonly property real memoryUsed: Memory.used // KiB, como no ii
+    readonly property real memoryUsed: Memory.used
     readonly property real memoryTotal: Memory.total
     readonly property real memoryUsedPercentage: Memory.percentage
     readonly property real swapUsed: 0

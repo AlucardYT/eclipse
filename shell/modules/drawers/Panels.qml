@@ -243,7 +243,6 @@ Item {
         panels: root
 
         anchors.horizontalCenter: parent.horizontalCenter
-        // fica centrado na tela mesmo com o painel do assistente empurrando a barra
         anchors.horizontalCenterOffset: -root.screenState.assistantShift / 2
         anchors.bottom: parent.bottom
     }
@@ -255,7 +254,6 @@ Item {
         screenState: root.screenState
 
         anchors.horizontalCenter: parent.horizontalCenter
-        // fica centrado na tela mesmo com o painel do assistente empurrando a barra
         anchors.horizontalCenterOffset: -root.screenState.assistantShift / 2
         anchors.bottom: parent.bottom
     }
@@ -278,7 +276,6 @@ Item {
         panels: root
 
         anchors.horizontalCenter: parent.horizontalCenter
-        // fica centrado na tela mesmo com o painel do assistente empurrando a barra
         anchors.horizontalCenterOffset: -root.screenState.assistantShift / 2
         anchors.bottom: parent.bottom
     }
@@ -289,7 +286,6 @@ Item {
         screenState: root.screenState
 
         anchors.horizontalCenter: parent.horizontalCenter
-        // fica centrado na tela mesmo com o painel do assistente empurrando a barra
         anchors.horizontalCenterOffset: -root.screenState.assistantShift / 2
         anchors.top: parent.top
     }
@@ -314,7 +310,6 @@ Item {
         anchors.right: parent.right
     }
 
-    // aviso da música do painel de jogo (desce do topo ao trocar de faixa)
     MusicIsland.Wrapper {
         id: musicIsland
 
@@ -322,7 +317,6 @@ Item {
         screenState: root.screenState
 
         anchors.horizontalCenter: parent.horizontalCenter
-        // fica centrado na tela mesmo com o painel do assistente empurrando a barra
         anchors.horizontalCenterOffset: -root.screenState.assistantShift / 2
         anchors.top: parent.top
     }
@@ -369,7 +363,6 @@ Item {
         anchors.left: parent.left
     }
 
-    // Barra à esquerda: o painel fica entre a borda da tela e a barra (empurra a barra)
     Assistente.Wrapper {
         id: assistant
 

@@ -1,8 +1,6 @@
 import QtQuick
 import qs.services
 
-// Rolagem das seções do editor: um entalhe da roda anda 120 px, suave; touchpad segue o dedo.
-// (o Hyprland manda pixelDelta de ~15 px também na roda, e o Flickable usava isso: rolagem lerda)
 WheelHandler {
     id: root
 

@@ -136,7 +136,6 @@ Scope {
             if (root.hasFullscreen)
                 return;
             const screenState = ShellState.forActive();
-            // gaveta vazia (atalhos na barra lateral nova): abre a barra lateral
             if (ShellExtras.sidebarQuick && !ShellExtras.sidebarCalendar && !Recorder.running && Recorder.finishedPath === "" && !QuickShare.isEnabled) {
                 screenState.sidebar = !screenState.sidebar;
                 return;
@@ -241,7 +240,6 @@ Scope {
         }
     }
 
-    // "Tinder" dos widgets (modules/widgets/Triagem.qml)
     IpcHandler {
         target: "triagem"
 
@@ -250,7 +248,6 @@ Scope {
         }
     }
 
-    // app novo do Elo (Elo.openApp() / ipc elo app)
     Connections {
         target: Elo
 
@@ -275,7 +272,6 @@ Scope {
             if (list().split("\n").includes(drawer)) {
                 if (root.hasFullscreen && ["launcher", "session", "dashboard"].includes(drawer))
                     return;
-                // a IA saiu da sidebar: "sidebar ai" abre o painel do assistente
                 if (drawer === "sidebar" && tab === "ai") {
                     drawer = "assistant";
                 }
@@ -296,7 +292,6 @@ Scope {
                     return;
                 }
                 const visibilities = Visibilities.getForActive();
-                // dashboard + número da aba: abre direto nessa aba
                 if (drawer === "dashboard" && tab !== "" && !isNaN(parseInt(tab))) {
                     ShellState.forActive().dashboardTab = parseInt(tab);
                     visibilities.dashboard = true;
@@ -328,7 +323,6 @@ Scope {
             WindowFactory.create();
         }
 
-        // abre a página p (índice do PageRegistry) e a subpágina s (0 = raiz)
         function openPage(p: int, s: int): void {
             WindowFactory.openPage(p, s);
         }
@@ -349,7 +343,6 @@ Scope {
             visibilities.launcher = true;
         }
 
-        // Abre direto no carrossel de wallpapers
         function openWallpapers(): void {
             if (root.hasFullscreen)
                 return;
@@ -366,7 +359,6 @@ Scope {
             visibilities.launcher = true;
         }
 
-        // Baixador de vídeo/áudio (link opcional já preenchido)
         function openBaixador(link: string): void {
             if (root.hasFullscreen)
                 return;
@@ -375,7 +367,6 @@ Scope {
             visibilities.launcher = true;
         }
 
-        // Baixa direto, sem abrir nada (formato: mp3, m4a, opus, wav, mp4, mkv, webm; "" = o último usado)
         function baixar(link: string, formato: string): void {
             if (formato && Baixador.formatos.some(f => f.id === formato))
                 Baixador.formato = formato;

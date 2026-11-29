@@ -3,12 +3,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Stopwatch (1x1). The elapsed time fills the top in tall condensed digits
- * with the hundredths in monospace beside them. The start key is the dial
- * itself: a scalloped shape that turns once a minute with the elapsed time,
- * in the accent while it runs. Lap and reset sit beside it.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -22,8 +16,6 @@ ExpressiveCardWidget {
 
     readonly property bool running: TimerService.stopwatchRunning
     readonly property var laps: TimerService.stopwatchLaps ?? []
-    // The service counts in 10 ms; the face only needs a tenth of that, and
-    // nothing at all while it is not running.
     property int shownTime: TimerService.stopwatchTime
     Timer {
         interval: 100
@@ -50,7 +42,6 @@ ExpressiveCardWidget {
     readonly property string hundredths: String(Math.floor(root.shownTime % 100)).padStart(2, "0")
     readonly property bool started: root.shownTime > 0
 
-    // ── Caption + laps ──
     StyledText {
         x: root.padding + 2
         y: root.padding
@@ -81,7 +72,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Time ──
     Row {
         x: root.padding - 2
         y: 34
@@ -92,7 +82,6 @@ ExpressiveCardWidget {
             text: root.mainText
             color: root.started ? WidgetColorScheme.textColorOnBg : WidgetColorScheme.subtextColorOnBg
             font.family: Appearance.font.family.main
-            // Hours push the line wider: give them room by shrinking, not clipping.
             font.pixelSize: root.totalSeconds >= 3600 ? Math.round(root.digitSize * 0.72) : root.digitSize
             font.variableAxes: ({ "wght": root.running ? 760 : 560, "wdth": 40, "ROND": 100, "opsz": 144 })
             renderType: Text.QtRendering
@@ -107,7 +96,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Dial key ──
     Item {
         id: dial
         x: root.padding
@@ -121,7 +109,6 @@ ExpressiveCardWidget {
             shape: dialHover.hovered && root.actionsEnabled ? MaterialShape.Shape.Cookie12Sided : MaterialShape.Shape.Cookie9Sided
             color: root.running ? WidgetColorScheme.accentColor
                 : root.started ? WidgetColorScheme.pillFillColor : WidgetColorScheme.pillBgColor
-            // One turn a minute with the elapsed time.
             rotation: (root.shownTime % 6000) / 6000 * 360
 
             Behavior on color {
@@ -149,7 +136,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Lap / reset ──
     Column {
         anchors.left: dial.right
         anchors.leftMargin: 10

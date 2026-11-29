@@ -3,7 +3,6 @@ import Eclipse.Config
 import qs.components
 import qs.services
 
-// Small selectable pill with optional icon, used for tabs and choices
 StyledRect {
     id: root
 

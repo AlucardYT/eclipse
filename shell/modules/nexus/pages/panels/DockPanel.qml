@@ -11,8 +11,6 @@ import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
-// Dock flutuante (portado do op-caelestia-shell).
-// As opções ficam em ~/.config/eclipse/dock.json (ver services/DockSettings.qml).
 PageBase {
     id: root
 
@@ -29,7 +27,6 @@ PageBase {
         DockSettings.pinnedApps = list;
     }
 
-    // Arrastar pra reordenar: a linha segue o mouse e as outras abrem espaço
     property int dragFrom: -1
     property int dragTo: -1
     property real dragDy: 0
@@ -93,7 +90,6 @@ PageBase {
             checked: DockSettings.showOnHover
             onToggled: {
                 DockSettings.showOnHover = checked;
-                // Os dois ficam na borda de baixo: um usa hover e o outro arrastar
                 GlobalConfig.launcher.showOnHover = !checked;
             }
         }

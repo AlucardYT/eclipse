@@ -9,7 +9,6 @@ import qs.services
 import qs.modules.painel
 import qs.i18n
 
-// Mira: liga/desliga e ajusta a mira desenhada no meio da tela (camada que deixa o clique passar)
 ColumnLayout {
     id: root
 
@@ -29,7 +28,6 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: Tokens.spacing.medium
 
-        // prévia
         StyledRect {
             implicitWidth: 96
             implicitHeight: 96
@@ -62,7 +60,6 @@ ColumnLayout {
         }
     }
 
-    // estilos, cores e tamanhos (setinha da janela)
     Expander {
         expanded: Painel.open && !!PainelConfig.win("mira").expanded
 
@@ -87,7 +84,6 @@ ColumnLayout {
             }
         }
 
-        // cores
         RowLayout {
             spacing: Tokens.spacing.small
 
@@ -175,7 +171,6 @@ ColumnLayout {
             to: ms.to
             stepSize: 1
             value: root.m[ms.key] ?? ms.from
-            // o StyledSlider avisa por interaction(posição 0–1), não por moved
             onInteraction: v => PainelConfig.setMira({ [ms.key]: Math.round(ms.from + v * (ms.to - ms.from)) })
         }
 

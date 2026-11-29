@@ -12,7 +12,7 @@ def stddev(values: list[float], mean_val: float) -> float:
 
 
 def calc_colourfulness(image: Image.Image) -> float:
-    pixels = list(image.getdata())  # List of (R, G, B) tuples
+    pixels = list(image.getdata())
 
     rg_diffs = []
     yb_diffs = []

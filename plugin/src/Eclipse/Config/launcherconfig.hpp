@@ -174,4 +174,4 @@ class LauncherConfig : public settings::ObjectNode {
         }))
 };
 
-} // namespace eclipse::config
+}

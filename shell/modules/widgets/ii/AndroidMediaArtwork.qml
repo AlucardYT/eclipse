@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Effects
 import qs.modules.widgets.ii
 
-// Two decoded surfaces: never replace the displayed image with a loading one.
 Item {
     id: root
     property size artSize: Qt.size(Math.ceil(width), Math.ceil(height))
@@ -48,7 +47,6 @@ Item {
         if (!root.initialized || !root.hasPlayer) return;
         reveal.stop();
         root.waiting = true;
-        // Discard an older pending request before a rapid next/previous click.
         root.pending.art = "";
         if (root.animationsEnabled) obscure.restart();
     }
@@ -65,11 +63,6 @@ Item {
         }
         if (!root.waiting && root.displayed.art === root.artSource)
             return;
-        // Nothing on screen yet - the tile was just built (the dashboard or the sidebar
-        // opening). There is no outgoing cover to hand over from, so the first cover goes
-        // straight onto the visible surface. Treating it as a track change obscured an
-        // empty surface, waited for the blur to finish and then revealed the cover,
-        // which is why the art arrived black and a beat late every time.
         if (root.displayed.art === "" && root.artSource !== "") {
             obscure.stop();
             reveal.stop();
@@ -80,11 +73,8 @@ Item {
             return;
         }
         if (!root.waiting) root.beginChange();
-        // A title can arrive before art metadata. Do not sharpen the old URL
-        // prematurely; postTrackChanged confirms intentionally shared covers.
         if (!allowSameCover && root.artSource === root.displayed.art && root.displayed.art !== "")
             return;
-        // Empty metadata is not a reason to drop the previous cover.
         root.pending.art = root.artSource;
         root.commitIfReady();
     }
@@ -94,7 +84,6 @@ Item {
             return;
         root.firstVisible = !root.firstVisible;
         root.waiting = false;
-        // The new decoded surface starts with exactly the outgoing blur/zoom.
         if (root.animationsEnabled) {
             reveal.restart();
         } else {
@@ -171,7 +160,6 @@ Item {
 
     Item {
         anchors.fill: parent
-        // Modest optical push during the cover handoff, not a tile resize.
         scale: 1 + (root.animationsEnabled ? 0.055 * root.blurProgress : 0)
         layer.enabled: root.effectiveBlur > 0
         layer.effect: MultiEffect {

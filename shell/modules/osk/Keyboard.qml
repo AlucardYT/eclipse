@@ -8,8 +8,6 @@ import qs.components.effects
 import qs.services
 import qs.i18n
 
-// Conteúdo do teclado virtual: botões do lado (fixar, modo, fechar), barra de sugestões
-// e as teclas. Nada aqui pega o foco do teclado.
 Item {
     id: root
 
@@ -43,7 +41,6 @@ Item {
             anchors.centerIn: parent
             spacing: Tokens.spacing.medium
 
-            // Coluna do lado, como no end-4
             ColumnLayout {
                 Layout.alignment: Qt.AlignTop
                 Layout.fillHeight: true
@@ -83,7 +80,6 @@ Item {
             ColumnLayout {
                 spacing: root.gap
 
-                // Sugestões de palavras
                 Item {
                     Layout.preferredWidth: root.unit * 12 - root.gap
                     implicitHeight: 40
@@ -108,7 +104,6 @@ Item {
                         }
                     }
 
-                    // sem sugestão: o que está acontecendo
                     StyledText {
                         anchors.centerIn: parent
                         visible: Osk.suggestions.length === 0
@@ -144,7 +139,6 @@ Item {
                     }
                 }
 
-                // Dica dos botões do controle (aparece depois de usar o controle)
                 Row {
                     Layout.alignment: Qt.AlignRight
                     opacity: Osk.padUsed ? 1 : 0
@@ -245,7 +239,6 @@ Item {
             fontStyle: Tokens.font.icon.medium
         }
 
-        // dica ao passar o mouse
         StyledRect {
             opacity: hover.hovered ? 1 : 0
             visible: opacity > 0
@@ -361,7 +354,6 @@ Item {
                 tab: "keyboard_tab"
             })[keyItem.spec.t] ?? ""
 
-        // tecla apertada pelo controle pisca igual ao clique
         Timer {
             id: flash
 
@@ -401,7 +393,6 @@ Item {
                 CAnim {}
             }
 
-            // camada de hover/pressionado
             StyledRect {
                 anchors.fill: parent
                 radius: parent.radius
@@ -452,7 +443,6 @@ Item {
             onReleased: holdTimer.stop()
             onCanceled: holdTimer.stop()
 
-            // segurar o apagar repete
             Timer {
                 id: holdTimer
 

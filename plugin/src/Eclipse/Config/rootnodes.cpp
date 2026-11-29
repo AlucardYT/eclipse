@@ -14,7 +14,7 @@ QString nameFor(const QString& key) {
     return key.isEmpty() ? u"global"_s : key;
 }
 
-} // namespace
+}
 
 namespace detail {
 
@@ -29,7 +29,6 @@ void loaded(ConfigKind kind, settings::RootNode* layer, const QString& screen) {
     if (!config->utilities()->toasts()->configLoaded())
         return;
 
-    // sem problema não há o que avisar: o toast só aparece quando a config tem issues
     const auto issues = static_cast<int>(config->diagnostics().count());
     if (issues == 0)
         return;
@@ -42,11 +41,9 @@ void loadFailed(ConfigKind kind, const QString& error, const QString& screen) {
     QString title;
     if (kind == ConfigKind::Tokens)
         title = screen.isEmpty() ? mark(u"Failed to parse token config"_s)
-                                 // TRANSLATORS: %1 = a monitor name
                                  : mark(u"Failed to parse token config for %1"_s, { screen });
     else
         title =
-            // TRANSLATORS: %1 = a monitor name
             screen.isEmpty() ? mark(u"Failed to parse config"_s) : mark(u"Failed to parse config for %1"_s, { screen });
     Toaster::instance()->toast(title, error, u"settings_alert"_s, Toast::Type::Warning);
 }
@@ -56,12 +53,11 @@ void saveFailed(ConfigKind kind, const QString& error, const QString& screen) {
         return;
 
     const auto title =
-        // TRANSLATORS: %1 = a monitor name
         screen.isEmpty() ? mark(u"Failed to save config"_s) : mark(u"Failed to save config for %1"_s, { screen });
     Toaster::instance()->toast(title, error, u"settings_alert"_s, Toast::Type::Error);
 }
 
-} // namespace detail
+}
 
 ConfigRoot::ConfigRoot(const QString& path, ConfigRoot* fallback, QObject* parent)
     : RootNode(path, fallback, parent) {
@@ -97,7 +93,7 @@ TokensRoot::TokensRoot(const QString& path, TokensRoot* fallback, QObject* paren
                                                                                                                        \
     Root* Type::forScreen(const QString& screen) {                                                                     \
         if (screen.isEmpty())                                                                                          \
-            return this; /* "Global" target — apply to the global root, not a phantom monitor layer */               \
+            return this;               \
         bool created;                                                                                                  \
         auto* const layer = m_layers.get(screen, this, &created);                                                      \
         if (created)                                                                                                   \
@@ -135,4 +131,4 @@ SINGLETON_IMPL(TokensSingleton, TokensRoot, u"shell-tokens.json"_s, detail::Conf
 
 #undef SINGLETON_IMPL
 
-} // namespace eclipse::config
+}

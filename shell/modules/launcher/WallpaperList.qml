@@ -25,7 +25,6 @@ PathView {
         if (!screen)
             return 0;
 
-        // Screen width - 4x outer rounding - 2x max side thickness (cause centered)
         const isBarHorizontal = Config.bar.position === "top" || Config.bar.position === "bottom";
         const barThickness = isBarHorizontal ? panels.bar.implicitHeight : panels.bar.implicitWidth;
         const barMargins = Math.max(Config.border.thickness, barThickness);
@@ -98,7 +97,6 @@ PathView {
         values: {
             const tab = contentList.currentWallpaperTab;
             let walls = tab === "Todos" ? (Wallpapers.grouped["Main"] || []).concat(Wallpapers.grouped["Wallpaper Engine"] || []) : (Wallpapers.grouped[tab] || []);
-            // Cor da bolinha ou da busca ("azul", "blue", "verde"...); senão busca pelo nome
             const color = contentList.activeColor;
             if (color)
                 return walls.filter(w => Wallpapers.colorFolderFor(w) === color);

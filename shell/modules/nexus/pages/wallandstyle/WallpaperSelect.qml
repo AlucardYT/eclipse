@@ -27,12 +27,12 @@ PageBase {
     property var colorDistances: ({})
     property var wallpaperColors: ({})
 
-    readonly property var sortColors: ["#e53935" // Red
-        , "#1e88e5" // Blue
-        , "#43a047" // Green
-        , "#fdd835" // Yellow
-        , "#8e24aa" // Purple
-        , "#fb8c00"  // Orange
+    readonly property var sortColors: ["#e53935"
+        , "#1e88e5"
+        , "#43a047"
+        , "#fdd835"
+        , "#8e24aa"
+        , "#fb8c00"
     ]
 
     function colorDistance(c1: color, c2: color): real {
@@ -129,7 +129,6 @@ PageBase {
                 verticalPadding: Tokens.padding.medium
                 type: IconTextButton.Tonal
                 disabled: !Config.background.wallpaperEnabled
-                // abre o Eclipse Wallpapers (app próprio) na categoria certa
                 onClicked: Quickshell.execDetached(["eclipse-wallpapers", "--categoria", "konachan"])
             }
 
@@ -227,7 +226,6 @@ PageBase {
             }
         }
 
-        // Color sorting and type filtering
         RowLayout {
             Layout.topMargin: Tokens.spacing.medium
             Layout.fillWidth: true
@@ -401,7 +399,6 @@ PageBase {
                         list.push(categories[cat]);
                     }
 
-                    // Sort by color distance if sortColor is set
                     if (root.sortColor) {
                         const distances = root.colorDistances;
                         list.sort((a, b) => {
@@ -423,7 +420,6 @@ PageBase {
 
                     required property FileSystemEntry modelData
 
-                    // Empty placeholders for sizing
                     opacity: modelData ? 1 : 0
                     enabled: modelData
 
@@ -442,7 +438,7 @@ PageBase {
                     onClicked: {
                         if (modelData.parentDir !== Paths.wallsdir) {
                             root.nState.selectedWallpaperCategory = Wallpapers.getCategoryFor(modelData);
-                            root.nState.openSubPage(2); // Category page
+                            root.nState.openSubPage(2);
                         } else {
                             Wallpapers.setWallpaper(modelData.path);
                         }

@@ -13,14 +13,11 @@ import qs.services
 import qs.i18n
 import qs.modules.dashboard.media as DashMedia
 
-// Aba Mídia do painel do assistente: fundo com a capa desfocada, capa, controles,
-// troca de player em chips e EasyEffects.
 StyledClippingRect {
     id: root
 
     radius: Tokens.rounding.large
 
-    // ---------- fundo: capa desfocada ----------
     FadeImage {
         id: bg
 
@@ -29,7 +26,7 @@ StyledClippingRect {
         height: parent.height * 1.3
         visible: !!Players.active
         source: Players.getArtUrl(Players.active)
-        sourceSize: Qt.size(128, 128) // vai ser borrado mesmo: pequeno = leve
+        sourceSize: Qt.size(128, 128)
 
         layer.enabled: true
         layer.effect: MultiEffect {
@@ -47,7 +44,6 @@ StyledClippingRect {
         color: Qt.alpha(Colours.palette.m3surface, 0.6)
     }
 
-    // sem mídia
     ColumnLayout {
         anchors.centerIn: parent
         spacing: Tokens.spacing.small
@@ -93,7 +89,6 @@ StyledClippingRect {
                 centered: true
             }
 
-            // ---------- players (chips) ----------
             Flow {
                 Layout.fillWidth: true
                 Layout.topMargin: Tokens.spacing.small

@@ -8,15 +8,10 @@ import qs.components
 import qs.components.misc
 import qs.services
 import qs.i18n
-// módulos usados só pelos widgets carregados sob demanda: importados aqui para o Quickshell
-// montá-los na partida (ele só monta o que algum arquivo carregado de cara importa)
 import qs.modules.widgets.ii as Pre0
 import qs.modules.widgets.tipos.clock.dateIndicator as Pre1
 import qs.modules.widgets.tipos.clock.minuteMarks as Pre2
 
-// Widgets da área de trabalho: uma janela por monitor na camada de baixo (acima do wallpaper,
-// abaixo das janelas). Fora do editor só os widgets recebem clique; com o editor aberto
-// (modules/editor) tudo encolhe para o cartão e o cartão inteiro vira a mesa de montagem.
 Variants {
     model: Quickshell.screens
 
@@ -25,8 +20,6 @@ Variants {
 
         required property ShellScreen modelData
 
-        // algum widget (ou os controles dele, que ficam fora do retângulo) neste ponto da mesa?
-        // (mesa.childAt devolvia a grade de pontos por cima dos widgets)
         function widgetEm(p: point): bool {
             for (const o of mesa.children) {
                 if (o.idInstancia === undefined || !o.visible)
@@ -38,17 +31,11 @@ Variants {
             return false;
         }
         readonly property bool editando: Widgets.editando && Widgets.monitorEditando === modelData.name
-        // no editor com a camada Bloqueio: a prévia da tela de bloqueio e os widgets dela
         readonly property bool bloqueio: editando && Editor.camada === "bloqueio"
         readonly property var instancias: Widgets.instancias.filter(i => i.monitor === modelData.name && Widgets.porTipo[i.tipo] && Widgets.localDe(i) === (bloqueio ? "bloqueio" : "mesa"))
-        // nada redesenha com o jogo rodando ou com o fundo pausado (janela em tela cheia etc.)
         readonly property bool pausado: WallpaperPauser.paused || GameMode.enabled
-        // os ids viram o modelo: mover/redimensionar troca a lista inteira, mas o ScriptModel
-        // compara os valores e mantém as molduras (antes tudo era recriado e piscava)
         readonly property var ids: instancias.map(i => i.id)
 
-        // paralaxe (services/Parallax.qml): os widgets andam junto com o wallpaper, como o
-        // relógio e as letras (× widgetsFactor); parado no editor
         readonly property bool paraOn: Parallax.enabled && Parallax.widgets && !editando
         readonly property var paraView: Parallax.view(modelData)
         property real paraX: paraOn ? paraView[0] : 0
@@ -70,7 +57,6 @@ Variants {
         }
 
         screen: modelData
-        // sempre de pé: além dos widgets ela recebe o botão direito na área de trabalho vazia
         visible: true
         color: "transparent"
         anchors.top: true
@@ -110,21 +96,15 @@ Variants {
             tela: janela.modelData.name
             ocultarNoBloqueio: false
 
-            // ---- área de trabalho: botão direito abre o menu (modules/menudesktop) ----
-
             TapHandler {
                 enabled: !janela.editando
                 acceptedButtons: Qt.RightButton
                 onTapped: ev => MenuDesktop.abrir(janela.modelData.name, ev.position.x, ev.position.y)
             }
 
-            // ---- atalhos do cartão (só no editor) ----
-
-            // fundo: clique tira a seleção, duplo clique abre o papel de parede
             TapHandler {
                 id: toqueFundo
 
-                // a posição vem nas coordenadas do cartão; o teste é na mesa (onde ficam os widgets)
                 function noFundo(pos: point): bool {
                     const p = toqueFundo.parent.mapToItem(mesa, pos.x, pos.y);
                     return !janela.widgetEm(p) && !atalhoBarra.pairado && !atalhoDock.pairado;
@@ -141,8 +121,6 @@ Variants {
                 }
             }
 
-            // fundo: segurar e arrastar marca uma área; os widgets que ela toca ficam selecionados
-            // (com Shift/Ctrl soma à seleção que já havia)
             DragHandler {
                 id: laco
 
@@ -172,7 +150,6 @@ Variants {
 
                 enabled: janela.editando
                 target: null
-                // nunca rouba o arraste de um widget: começa depois do dele e cede se ele pedir
                 dragThreshold: 16
                 grabPermissions: PointerHandler.CanTakeOverFromItems | PointerHandler.CanTakeOverFromHandlersOfDifferentType | PointerHandler.ApprovesTakeOverByAnything
                 onActiveChanged: {
@@ -184,7 +161,6 @@ Variants {
                         somar = (centroid.modifiers & (Qt.ShiftModifier | Qt.ControlModifier)) !== 0;
                         antes = somar ? Widgets.selecao : [];
                         de = p;
-                        // já passou do limiar: a área começa no ponto atual
                         ate = parent.mapToItem(mesa, centroid.position.x, centroid.position.y);
                         marcar();
                         Editor.secao = "widgets";
@@ -200,7 +176,6 @@ Variants {
                 }
             }
 
-            // a barra e a dock no cartão: passar o mouse marca, clicar abre a seção
             AtalhoCartao {
                 id: atalhoBarra
 
@@ -230,7 +205,6 @@ Variants {
                 height: 110
             }
 
-            // grade sutil no modo de edição
             Item {
                 id: mesa
 
@@ -257,7 +231,6 @@ Variants {
                     }
                 }
 
-                // grade de pontos (como no ii): sempre no editor, mais forte com o encaixe ligado
                 Canvas {
                     id: pontos
 
@@ -290,7 +263,6 @@ Variants {
                     }
                 }
 
-                // área do laço de seleção
                 StyledRect {
                     visible: laco.active && laco.valendo
                     x: Math.min(laco.de.x, laco.ate.x)
@@ -304,7 +276,6 @@ Variants {
                     border.color: Colours.palette.m3primary
                 }
 
-                // réguas: a borda em comum com o vizinho em que o widget vai encostar/alinhar
                 Repeater {
                     model: janela.editando ? Widgets.reguas : []
 
@@ -327,7 +298,6 @@ Variants {
                             color: Colours.palette.m3tertiary
                         }
 
-                        // pontas da régua
                         Repeater {
                             model: 2
 
@@ -342,7 +312,6 @@ Variants {
                             }
                         }
 
-                        // o espaço entre os dois, quando encostam
                         StyledRect {
                             visible: regua.modelData.folga > 0
                             anchors.centerIn: parent
@@ -364,7 +333,6 @@ Variants {
                     }
                 }
 
-                // guias de alinhamento (meio da tela) enquanto arrasta
                 Rectangle {
                     visible: janela.editando && Widgets.guiaX >= 0
                     x: Widgets.guiaX * mesa.width - width / 2
@@ -386,7 +354,6 @@ Variants {
         }
     }
 
-    // área do cartão que leva a uma seção do editor (a barra, a dock)
     component AtalhoCartao: Item {
         id: atalho
 
@@ -418,7 +385,6 @@ Variants {
             border.color: Qt.alpha(Colours.palette.m3primary, pairar.hovered ? 0.9 : 0.45)
         }
 
-        // "Barra · clicar para editar", no tamanho normal mesmo com o cartão encolhido
         StyledRect {
             anchors.centerIn: parent
             visible: pairar.hovered

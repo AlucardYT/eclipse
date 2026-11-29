@@ -7,14 +7,6 @@ import qs.services
 import "WeatherMood.js" as Mood
 import qs.modules.widgets.ii
 
-/*
- * Weather Ranges (1x2): the week as spans of temperature. A hero block in the
- * accent holds now - the reading in medium weight, the condition's shape
- * large and cut by the block's edge. Below, one row per day: its name in the
- * grotesk face, its sky, and a bar whose filled stretch runs from the day's
- * low to its high on a scale shared by the whole week, so warm and cold days
- * read at a glance. Today carries a dot at the current temperature.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -45,7 +37,6 @@ ExpressiveCardWidget {
         return Qt.locale().toString(new Date(day.date + "T12:00:00"), "ddd").replace(".", "");
     }
 
-    // ── Now ──
     Rectangle {
         id: hero
         x: root.padding
@@ -56,8 +47,6 @@ ExpressiveCardWidget {
         color: WidgetColorScheme.accentColor
         clip: true
 
-        // Cut by the block's straight right edge (clear of its rounded
-        // corners, so the rectangular clip is exact): half the shape shows.
         MaterialShape {
             x: hero.width - 92
             y: 26
@@ -116,7 +105,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── The week ──
     Column {
         id: week
         x: root.padding
@@ -207,7 +195,6 @@ ExpressiveCardWidget {
                         color: row.index === 0 ? WidgetColorScheme.accentColor : WidgetColorScheme.pillFillColor
                     }
 
-                    // Now, on today's span: a tick standing through the bar.
                     Rectangle {
                         visible: row.index === 0 && isFinite(root.nowTemp)
                         x: track.width * root.fraction(root.nowTemp) - width / 2

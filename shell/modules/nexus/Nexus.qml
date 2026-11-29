@@ -18,7 +18,6 @@ Item {
     }
     Config.screen: nState.targetScreen
     property color blobColour: Colours.tPalette.m3surfaceContainerLow
-    // Compact: only the current page, no nav pane (used by bar popout "Abrir configurações")
     property bool compact: false
     readonly property int fullWidth: Math.round(implicitHeight * Tokens.sizes.nexus.ratio)
     readonly property int navWidth: Math.min(Tokens.sizes.nexus.maxNavWidth, Math.round(fullWidth / 3))

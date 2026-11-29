@@ -12,10 +12,6 @@ from eclipse.utils.paths import get_config, recording_notif_path, recording_path
 
 RECORDER = "gpu-screen-recorder"
 
-# Handles the "Recording stopped" notification actions in a tiny detached shell
-# process, so `eclipse record` can exit as soon as the recording is saved.
-# O notify-send com --action espera a notificação fechar, e o histórico do Eclipse
-# guarda ela por dias (havia um esperando há 2 dias): as ações valem por 30 min.
 _STOPPED_NOTIF_HANDLER = r"""
 path=$1
 uri=$2
@@ -65,9 +61,6 @@ class Command:
             self.start()
 
     def pattern(self) -> str:
-        # Só o gravador desta CLI (que grava em recording_path). Outros
-        # gpu-screen-recorder, como o replay do Vice, não podem contar como
-        # "gravando" (start virava stop) nem ser mortos/pausados por aqui.
         return f"^{RECORDER} .*{re.escape(str(recording_path))}"
 
     def proc_running(self) -> bool:
@@ -145,7 +138,6 @@ class Command:
             raise ValueError(f"Config option 'record.extraArgs' should be an array: {e}")
 
         recording_path.parent.mkdir(parents=True, exist_ok=True)
-        # The recorder outlives this command, so it must not inherit our stdio
         proc = subprocess.Popen(
             [RECORDER, *args, "-o", str(recording_path)],
             stdin=subprocess.DEVNULL,
@@ -169,19 +161,15 @@ class Command:
             pass
 
     def stop(self) -> None:
-        # Start killing recording process
         subprocess.run(["pkill", "-f", self.pattern()], stdout=subprocess.DEVNULL)
 
-        # Wait for recording to finish to avoid corrupted video file
         while self.proc_running():
             time.sleep(0.1)
 
-        # Move to recordings folder
         new_path = recordings_dir / f"recording_{datetime.now().strftime('%Y%m%d_%H-%M-%S')}.mp4"
         recordings_dir.mkdir(exist_ok=True, parents=True)
         shutil.move(recording_path, new_path)
 
-        # Close start notification
         try:
             close_notification(recording_notif_path.read_text())
         except IOError:
@@ -193,8 +181,6 @@ class Command:
 
         recording = new_path.resolve()
 
-        # The action notification's lifetime is the user's interaction with it,
-        # not this command's, so hand it off to a detached lightweight handler
         subprocess.Popen(
             [
                 "sh",

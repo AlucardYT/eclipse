@@ -59,7 +59,7 @@ PageBase {
                 onClicked: {
                     root.nState.selectedNetworkSsid = saved.modelData;
                     root.nState.networkDetailsFromSaved = true;
-                    root.nState.openSubPage(3); // Shared network detail/edit sub-page
+                    root.nState.openSubPage(3);
                 }
 
                 RowLayout {
@@ -97,7 +97,6 @@ PageBase {
                                 else
                                     security = Nmcli.securityLabel(Nmcli.savedSecurityFor(saved.modelData)) || Tr.trCtx("Unknown", "unknown wifi security");
                                 if (saved.isActive)
-                                    // TRANSLATORS: %1 = security type
                                     return Tr.trCtx("Connected • %1", "network connected with security").arg(security);
                                 return security;
                             }

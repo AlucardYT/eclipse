@@ -43,7 +43,6 @@ AbstractBackgroundWidget {
                 shapeString: Config.options.background.widgets.weather.backgroundShape
                 color: "transparent"
 
-                // Background shape matching main shape to serve as source for InnerShadow
                 MaterialShape {
                     id: bgShape
                     anchors.fill: parent
@@ -55,9 +54,9 @@ AbstractBackgroundWidget {
                 InnerShadow {
                     id: innerShadow
                     anchors.fill: parent
-                    radius: 24 // balanced radius for expressive shape
+                    radius: 24
                     samples: 49
-                    color: Qt.rgba(0, 0, 0, 0.35) // deep soft shadow
+                    color: Qt.rgba(0, 0, 0, 0.35)
                     source: bgShape
                     visible: Config.options.background.widgets.enableInnerShadow ?? true
                 }

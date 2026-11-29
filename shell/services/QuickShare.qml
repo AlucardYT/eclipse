@@ -54,7 +54,6 @@ QtObject {
         QuickShareService.stopBleWakeupBroadcast()
     }
 
-    // Connect to C++ signals
     Component.onCompleted: {
         QuickShareService.incomingTransferRequested.connect(function(deviceName, fileName, fileSize) {
             console.log("Quick Share: Incoming transfer from " + deviceName + " - " + fileName)

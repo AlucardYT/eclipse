@@ -4,22 +4,17 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-// CirclePointerClock: Minimalist concentric dial with outer 5-minute step numbers,
-// an intermediate circle featuring a smooth minute pointer tab, and a central 2-digit hour circle.
-
 Canvas {
     id: root
 
     implicitWidth: 240
     implicitHeight: 240
 
-    // ── Config toggles ────────────────────────────────────────────────────────
     property bool useBlackBg:            true
     property bool enableGlassReflection: false
     property bool showDots:              true
     property bool boldFont:              true
 
-    // ── Colors (WidgetColorScheme) ────────────────────────────────────────────
     property color colText:        WidgetColorScheme.textColorOnBg
     property color colSubtext:     WidgetColorScheme.subtextColorOnBg
     property color colAccent:      WidgetColorScheme.accentColor
@@ -27,7 +22,6 @@ Canvas {
     property color colPillText:    WidgetColorScheme.textColorOnPillFill
     property color colInnerShape:  WidgetColorScheme.innerShapeColor
 
-    // ── Time ──────────────────────────────────────────────────────────────────
     property int currentMinute: DateTime.clock.minutes
     property int currentHour:   DateTime.clock.hours
 
@@ -62,13 +56,11 @@ Canvas {
 
         function ac(col, a) { return ColorUtils.applyAlpha(col, a); }
 
-        // Radii
-        var rOuter      = W * 0.405; // 5-minute numbers ring radius
-        var rMid        = W * 0.310; // Intermediate circle radius
-        var rPointer    = W * 0.348; // Compact minute pointer tip radius
-        var rInner      = W * 0.180; // Innermost hour circle radius
+        var rOuter      = W * 0.405;
+        var rMid        = W * 0.310;
+        var rPointer    = W * 0.348;
+        var rInner      = W * 0.180;
 
-        // ── 1. OUTER 5-MINUTE NUMBERS RING (00, 05, 10, ..., 55) ─────────────
         if (showDots) {
             ctx.save();
             ctx.font = fontStyle + Math.round(W * 0.048) + "px sans-serif";
@@ -90,27 +82,23 @@ Canvas {
             ctx.restore();
         }
 
-        // ── 2. INTERMEDIATE CIRCLE WITH MINUTE POINTER TAB ───────────────────
         ctx.save();
         var minAngle = -Math.PI / 2 + (min / 60.0) * (2 * Math.PI);
-        var deltaAngle = 0.22; // Compact angular spread of pointer tab base
+        var deltaAngle = 0.22;
 
         var aStart = minAngle - deltaAngle;
         var aEnd   = minAngle + deltaAngle;
 
         ctx.beginPath();
 
-        // Main intermediate circle arc
         ctx.arc(cx, cy, rMid, aEnd, aStart, false);
 
-        // Pointer tip coordinates
         var tipX = cx + Math.cos(minAngle) * rPointer;
         var tipY = cy + Math.sin(minAngle) * rPointer;
 
         var pEnd_x = cx + Math.cos(aEnd) * rMid;
         var pEnd_y = cy + Math.sin(aEnd) * rMid;
 
-        // Smooth control points for compact pointer tab
         var midR = (rMid + rPointer) * 0.51;
         var cp1_x = cx + Math.cos(minAngle - deltaAngle * 0.45) * midR;
         var cp1_y = cy + Math.sin(minAngle - deltaAngle * 0.45) * midR;
@@ -125,7 +113,6 @@ Canvas {
         ctx.fill();
         ctx.restore();
 
-        // ── 3. INNERMOST HOUR CIRCLE & 2-DIGIT HOUR TEXT ──────────────────────
         ctx.save();
 
         ctx.beginPath();
@@ -137,11 +124,9 @@ Canvas {
         var hrStr = displayHr < 10 ? "0" + displayHr : "" + displayHr;
 
         ctx.font = fontStyle + Math.round(W * 0.14) + "px sans-serif";
-        // Text color matches intermediate circle background
         ctx.fillStyle = ac(colInnerShape, 0.95);
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        // Slight vertical offset (+ W * 0.008) for optical vertical centering
         ctx.fillText(hrStr, cx, cy + W * 0.008);
 
         ctx.restore();

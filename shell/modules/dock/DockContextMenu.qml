@@ -116,7 +116,6 @@ MouseArea {
                         bottomLeftRadius: index === repeater.count - 1 ? Tokens.rounding.medium : radius
                         bottomRightRadius: index === repeater.count - 1 ? Tokens.rounding.medium : radius
 
-                        // Separator line
                         Rectangle {
                             id: sepLine
                             visible: menuEntry.isSep
@@ -127,11 +126,9 @@ MouseArea {
                             opacity: 0.5
                         }
 
-                        // Interaction layer for menu items
                         StateLayer {
                             visible: !menuEntry.isSep
                             disabled: !root.expanded || menuEntry.isSep
-                            // Shrink to leave room for close button
                             anchors.rightMargin: menuEntry.hasClose ? closeBtn.width : 0
                             topLeftRadius: menuEntry.topLeftRadius
                             topRightRadius: menuEntry.hasClose ? Tokens.rounding.extraSmall : menuEntry.topRightRadius
@@ -145,7 +142,6 @@ MouseArea {
                             }
                         }
 
-                        // Menu item content
                         RowLayout {
                             id: optionRow
                             visible: !menuEntry.isSep
@@ -167,7 +163,6 @@ MouseArea {
                                 elide: Text.ElideRight
                             }
 
-                            // Inline close button for instance items
                             StyledRect {
                                 id: closeBtn
                                 visible: menuEntry.hasClose

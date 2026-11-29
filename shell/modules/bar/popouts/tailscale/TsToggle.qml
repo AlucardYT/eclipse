@@ -5,8 +5,6 @@ import qs.components
 import qs.components.controls
 import qs.services
 
-// Label, description and a switch bound to device state. Shows the new
-// value while the write is pending, then follows the confirmed state.
 RowLayout {
     id: root
 

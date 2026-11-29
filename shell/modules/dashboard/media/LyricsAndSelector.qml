@@ -16,7 +16,6 @@ import qs.i18n
 Item {
     id: root
 
-    // desligado: só o seletor de player, embaixo
     property bool showLyrics: true
 
     ColumnLayout {

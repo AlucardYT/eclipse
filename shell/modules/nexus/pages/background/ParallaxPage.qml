@@ -9,14 +9,12 @@ import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
-// Paralaxe do wallpaper (modules/background/Background.qml). Opções em ShellExtras (extras.json).
 PageBase {
     id: root
 
     title: Tr.tr("Parallax")
     isSubPage: true
 
-    // Chips de opção (mesmo visual do WallpaperBeatPage)
     component ChipRow: ConnectedRect {
         id: chipRow
 
@@ -112,7 +110,6 @@ PageBase {
             Layout.fillWidth: true
             enabled: ShellExtras.parallax
             label: Tr.tr("Zoom (more zoom = more movement)")
-            // 0..1 no slider = 102%..200%
             value: (ShellExtras.parallaxZoom - 1.02) / 0.98
             valueLabel: Math.round(ShellExtras.parallaxZoom * 100) + "%"
             onMoved: v => ShellExtras.parallaxZoom = Math.round((1.02 + v * 0.98) * 100) / 100
@@ -142,7 +139,6 @@ PageBase {
             Layout.fillWidth: true
             enabled: ShellExtras.parallax
             label: Tr.tr("Workspaces to reach the wallpaper's end")
-            // 0 = automático (todos), depois 2..20
             value: ShellExtras.parallaxWorkspaces / Parallax.maxWorkspaces
             valueLabel: ShellExtras.parallaxWorkspaces > 0 ? String(ShellExtras.parallaxWorkspaces) : Tr.tr("Automatic (%1)").arg(Parallax.maxWorkspaces)
             onMoved: v => {
@@ -155,7 +151,6 @@ PageBase {
             Layout.fillWidth: true
             enabled: ShellExtras.parallax
             label: Tr.tr("Movement duration")
-            // 0..1 = 150..1500 ms
             value: (ShellExtras.parallaxDuration - 150) / 1350
             valueLabel: ShellExtras.parallaxDuration + " ms"
             onMoved: v => ShellExtras.parallaxDuration = Math.round((150 + v * 1350) / 50) * 50
@@ -190,7 +185,6 @@ PageBase {
             Layout.fillWidth: true
             enabled: ShellExtras.parallax && ShellExtras.parallaxWidgets
             label: Tr.tr("How much the widgets move (100% = same as the wallpaper)")
-            // 0..1 = 50%..200%
             value: (ShellExtras.parallaxWidgetsFactor - 0.5) / 1.5
             valueLabel: Math.round(ShellExtras.parallaxWidgetsFactor * 100) + "%"
             onMoved: v => ShellExtras.parallaxWidgetsFactor = Math.round((0.5 + v * 1.5) * 20) / 20

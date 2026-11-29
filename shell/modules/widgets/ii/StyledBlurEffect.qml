@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Effects
 import qs.modules.widgets.ii
 
-// Used as a `layer.effect`: the layer assigns `source` itself.
 MultiEffect {
     id: root
     anchors.fill: source

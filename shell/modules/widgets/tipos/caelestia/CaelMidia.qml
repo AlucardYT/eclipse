@@ -13,7 +13,6 @@ import qs.i18n
 import qs.modules.dashboard.dash as Dash
 import qs.modules.dashboard.performance as Perf
 
-// Player do dashboard (capa com progresso, título, artista e controles).
 Cartao {
     id: root
 

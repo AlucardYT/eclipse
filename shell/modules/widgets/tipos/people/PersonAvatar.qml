@@ -3,10 +3,6 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * A person as a round picture: the contact's photo, or their initials on a
- * colour the name always picks the same way from the widget scheme.
- */
 ClippingRectangle {
     id: avatar
 

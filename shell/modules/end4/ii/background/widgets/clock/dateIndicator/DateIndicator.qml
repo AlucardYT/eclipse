@@ -11,7 +11,6 @@ Item {
     property color color: Appearance.colors.colOnSecondaryContainer
     property real dateSquareSize: 64
 
-    // Rotating date
     FadeLoader {
         anchors.fill: parent
         shown: Config.options.background.widgets.clock.cookie.dateStyle === "border"
@@ -20,7 +19,6 @@ Item {
         }
     }
 
-    // Rectangle date (only today's number) in right side of the clock
     FadeLoader {
         id: rectLoader
         shown: root.style === "rect"
@@ -38,7 +36,6 @@ Item {
         }
     }
 
-    // Bubble style: day of month
     FadeLoader {
         id: dayBubbleLoader
         shown: root.style === "bubble"
@@ -56,7 +53,6 @@ Item {
         }
     }
 
-    // Bubble style: month
     FadeLoader {
         id: monthBubbleLoader
         shown: root.style === "bubble"

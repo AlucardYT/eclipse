@@ -1,4 +1,3 @@
-# Version
 add_executable(version version.cpp)
 target_compile_definitions(version PRIVATE
     PROJECT_NAME="${PROJECT_NAME}"
@@ -8,7 +7,6 @@ target_compile_definitions(version PRIVATE
 )
 install(TARGETS version DESTINATION "${INSTALL_LIBDIR}")
 
-# Teclado virtual: eclipse-osk (input method do Wayland + teclado virtual), em C
 enable_language(C)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(OSK REQUIRED IMPORTED_TARGET wayland-client xkbcommon)
@@ -28,7 +26,6 @@ foreach(proto input-method-unstable-v2 virtual-keyboard-unstable-v1)
     list(APPEND OSK_SOURCES "${OSK_GEN}/${proto}-client-protocol.h" "${OSK_GEN}/${proto}-protocol.c")
 endforeach()
 add_executable(eclipse-osk ${OSK_SOURCES})
-# as flags globais são de C++
 set_property(TARGET eclipse-osk PROPERTY COMPILE_OPTIONS -Wall -Wextra)
 set_property(TARGET eclipse-osk PROPERTY RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 target_include_directories(eclipse-osk PRIVATE "${OSK_GEN}")

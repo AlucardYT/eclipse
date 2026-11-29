@@ -6,13 +6,6 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Date Shapes (2x1). Less to read, more to look at: the weekday as a heavy
- * rounded headline, the month on an accent chip, the day of the month on a
- * big shape bleeding off the card's corner (it changes shape under the
- * pointer), and the week as seven little shapes - gone days filled, today a
- * sunny burst, days ahead hollow.
- */
 AbstractBackgroundWidget {
     id: root
 
@@ -34,17 +27,14 @@ AbstractBackgroundWidget {
     readonly property var options: Config.options?.background?.widgets?.calendar_date_shapes ?? ({})
     readonly property real contentScale: (root.options?.widgetSize ?? 100) / 100.0
     readonly property var dayShape: MaterialShape.Shape[root.options?.dayShape ?? "Clover4Leaf"] ?? MaterialShape.Shape.Clover4Leaf
-    // Under the pointer the day's shape turns into this one (or a cookie, if it already is).
     readonly property var hoverShape: root.dayShape === MaterialShape.Shape.Cookie12Sided
         ? MaterialShape.Shape.Cookie9Sided : MaterialShape.Shape.Cookie12Sided
     readonly property bool showWeekShapes: root.options?.showWeekShapes ?? true
 
-    // -- Geometry (design units) --
     readonly property real designWidth: 492
     readonly property real designHeight: 240
     readonly property real padding: 22
     readonly property real shapeSize: 270
-    // How much of the shape, per axis, stays on the card.
     readonly property real shapeOnCard: 0.74
     readonly property real dayFigureSize: 124
     readonly property real textColumnWidth: 250
@@ -80,7 +70,6 @@ AbstractBackgroundWidget {
             radius: Appearance.rounding.large
             color: WidgetColorScheme.tintBackground(WidgetColorScheme.cardBgColor)
 
-            // -- The day on its shape, bleeding off the bottom-right corner --
             MaterialShape {
                 id: bigShape
                 x: card.width - root.shapeSize * root.shapeOnCard
@@ -91,7 +80,6 @@ AbstractBackgroundWidget {
             }
 
             Text {
-                // Centred on the part of the shape that is on the card.
                 x: bigShape.x + (card.width - bigShape.x - width) / 2
                 y: bigShape.y + (card.height - bigShape.y - height) / 2
                 text: cal.today.getDate()
@@ -102,7 +90,6 @@ AbstractBackgroundWidget {
                 renderType: Text.QtRendering
             }
 
-            // -- Weekday and month --
             Text {
                 id: weekday
                 x: root.padding
@@ -153,7 +140,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // -- The week as shapes --
             Row {
                 visible: root.showWeekShapes
                 x: root.padding + 2

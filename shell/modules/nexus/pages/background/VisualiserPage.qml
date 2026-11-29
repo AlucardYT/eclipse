@@ -49,8 +49,6 @@ PageBase {
             enabled: root.targetConfig.background.visualiser.enabled
         }
 
-        // O renderizador CPU (QPainter numa imagem de tela cheia enviada à GPU a cada quadro)
-        // custava 8–18 % de CPU e saiu: o shader desenha as mesmas barras
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             last: true

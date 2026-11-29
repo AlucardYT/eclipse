@@ -16,7 +16,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Relógio digital: horas grandes e a data embaixo (ex-"Digital Clock" do ii).
 Cartao {
     id: root
 

@@ -25,7 +25,6 @@ PageBase {
             onClicked: root.nState.openSubPage(1)
         }
 
-        // barra e dock ficam no editor do visual (modules/editor)
         NavRow {
             icon: "brush"
             text: Tr.tr("Bar and dock")

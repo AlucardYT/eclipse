@@ -91,7 +91,7 @@ QStringList resolveByDevt(uint major, uint minor, int depth) {
     return resolveAtNode(sysfsRealPath(major, minor), depth);
 }
 
-} // namespace
+}
 
 Storage::Storage(QObject* parent)
     : TickingService(parent)
@@ -239,12 +239,6 @@ Storage::AccumHash Storage::foldToDisks(const QHash<QByteArray, DeviceEntry>& by
         const auto disks = resolveToPhysicalDisks(QString::fromLocal8Bit(e.device));
 
         if (disks.isEmpty()) {
-            // ZFS has no /dev block device to resolve, its "device" is a
-            // "pool/dataset" name (e.g. rpool/root), so resolveToPhysicalDisks
-            // returns nothing and the whole pool would be dropped. Fall back to
-            // keying by the pool name. Datasets in a pool share the pool's free
-            // space, so keep a single representative entry per pool (preferring
-            // the root dataset, else the largest) rather than summing them.
             if (e.fsType != QByteArrayView("zfs"))
                 continue;
 
@@ -330,4 +324,4 @@ void Storage::applyDisks(const AccumHash& byDisk) {
         emit primaryDiskChanged();
 }
 
-} // namespace eclipse::services
+}

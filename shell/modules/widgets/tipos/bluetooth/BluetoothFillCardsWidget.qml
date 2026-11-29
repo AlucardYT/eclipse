@@ -10,10 +10,8 @@ AbstractBackgroundWidget {
 
     configEntryName: "bluetooth_fill_cards"
 
-    // Dynamic list combining Bluetooth connected devices + KDE Connect phone device
     readonly property var activeDevices: {
         let list = [];
-        // Add KDE Connect phone device if available & reachable
         if (KdeConnectService.activeDevice && KdeConnectService.activeDevice.reachable) {
             list.push({
                 isKdeConnect: true,
@@ -26,7 +24,6 @@ AbstractBackgroundWidget {
                 connected: true
             });
         }
-        // Add connected Bluetooth devices
         for (let i = 0; i < BluetoothStatus.connectedDevices.length; i++) {
             let bt = BluetoothStatus.connectedDevices[i];
             list.push({
@@ -57,7 +54,6 @@ AbstractBackgroundWidget {
         visible: Config.options.background.widgets.enableShadows ?? true
     }
 
-    // Outer Card Container (White / Neutral rounded container frame)
     Rectangle {
         id: outerCardBg
         anchors.fill: parent
@@ -96,7 +92,6 @@ AbstractBackgroundWidget {
                     readonly property string deviceSymbol: device ? (device.symbol || Icons.getBluetoothDeviceMaterialSymbol(device.icon || "")) : "bluetooth"
                     readonly property string deviceType: device ? (device.type ?? "other") : "other"
 
-                    // Color palette according to device type (phone -> colTertiary, media -> colPrimary, others -> colSecondary)
                     readonly property color accentColor: {
                         if (root.expressive) return Appearance.colors.colOnPrimaryContainer
                         if (deviceType === "phone") return Appearance.colors.colTertiary
@@ -104,7 +99,6 @@ AbstractBackgroundWidget {
                         return Appearance.colors.colSecondary
                     }
                     readonly property color cardContainerColor: {
-                        // Eclipse: fundo neutro (os containers claros apagavam o texto)
                         return Appearance.colors.colSurfaceContainerHigh
                     }
 
@@ -125,7 +119,6 @@ AbstractBackgroundWidget {
                             }
                         }
 
-                        // Bottom Liquid Battery Fill Level Indicator
                         Rectangle {
                             anchors.left: parent.left
                             anchors.right: parent.right
@@ -143,7 +136,6 @@ AbstractBackgroundWidget {
                             anchors.margins: 16
                             spacing: 0
 
-                            // Top Badge Icon Container
                             Rectangle {
                                 Layout.preferredWidth: 54
                                 Layout.preferredHeight: 54
@@ -166,7 +158,6 @@ AbstractBackgroundWidget {
 
                             Item { Layout.fillHeight: true }
 
-                            // Device Title & Subtitle Text
                             StyledText {
                                 Layout.fillWidth: true
                                 text: deviceCard.deviceName
@@ -185,7 +176,6 @@ AbstractBackgroundWidget {
                                 elide: Text.ElideRight
                             }
 
-                            // Large Fill Percentage Text
                             Text {
                                 Layout.topMargin: 4
                                 text: deviceCard.batteryPercent + "%"

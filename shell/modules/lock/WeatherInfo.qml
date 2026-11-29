@@ -23,7 +23,7 @@ Surface {
         running: true
         triggeredOnStart: true
         repeat: true
-        interval: 900000 // 15 minutes
+        interval: 900000
         onTriggered: Weather.reload()
     }
 

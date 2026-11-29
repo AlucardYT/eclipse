@@ -5,12 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Next Holiday (1x1): the next public holiday of your country (Settings →
- * Calendar → Holidays) as a tear-off calendar page - the month on a band
- * across the top, the day huge below - with the days still to wait beside
- * it and the holiday's name along the foot.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -18,7 +12,6 @@ ExpressiveCardWidget {
 
     readonly property real padding: 18
     readonly property date now: DateTime.clock.date
-    // { date, name, days } of the first holiday from today on, within a year.
     readonly property var next: {
         void Holidays.byDayKey;
         const start = new Date(root.now.getFullYear(), root.now.getMonth(), root.now.getDate());
@@ -36,7 +29,6 @@ ExpressiveCardWidget {
         Holidays.ensureYear(root.now.getFullYear() + 1);
     }
 
-    // ── The page ──
     Rectangle {
         id: page
         x: root.padding
@@ -65,7 +57,6 @@ ExpressiveCardWidget {
                 font.variableAxes: ({ "wght": 800, "wdth": 125, "ROND": 0 })
             }
         }
-        // The two binding holes of a desk calendar.
         Repeater {
             model: 2
             delegate: Rectangle {
@@ -90,7 +81,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── How long ──
     Column {
         anchors.left: page.right
         anchors.leftMargin: 14

@@ -10,11 +10,6 @@ import qs.modules.nexus.common
 import qs.services
 import qs.i18n
 
-// Plugins: extras que não vêm no Eclipse.
-//  (o relógio do end-4 fica em Área de trabalho)
-//  - Tailscale: ícone + popout na barra (services/Tailscale.qml, ShellExtras.pluginTailscale)
-//  - Fetch do terminal (~/.config/fastfetch/greeting-mode, lido pelo fish_greeting)
-//  - OpenRGB: liga/desliga, dinâmico (cor do wallpaper), rainbow, cor fixa, duas cores ou efeitos (eclipse-rgb.service)
 PageBase {
     id: root
 
@@ -22,7 +17,6 @@ PageBase {
 
     readonly property string home: Quickshell.env("HOME")
 
-    // ---------- Fetch do terminal ----------
     readonly property list<string> fetchModes: ["planet", "plain", "off"]
     readonly property list<MenuItem> fetchItems: [
         MenuItem { text: Tr.tr("Animated planet") },
@@ -45,8 +39,6 @@ PageBase {
         Quickshell.execDetached(["sh", "-c", 'printf "%s\\n" "$1" > "$HOME/.config/fastfetch/greeting-mode"', "sh", mode]);
     }
 
-    // ---------- OpenRGB ----------
-    // O eclipse-rgb.service fica sempre ligado e segue ~/.config/eclipse-rgb/config.json
     readonly property list<string> rgbModes: ["dynamic", "rainbow", "custom", "dual", "pattern", "swirl", "breathe", "wave"]
     readonly property list<MenuItem> rgbModeItems: [
         MenuItem { text: Tr.tr("Dynamic (wallpaper color)") },
@@ -58,7 +50,6 @@ PageBase {
         MenuItem { text: Tr.tr("Breathing") },
         MenuItem { text: Tr.tr("Wave") }
     ]
-    // Efeitos animados que deixam escolher a cor (o rainbow já é arco-íris)
     readonly property bool rgbColoredEffect: ["swirl", "breathe", "wave"].includes(rgbMode)
     readonly property list<string> rgbEffectColors: ["wallpaper", "custom", "rainbow"]
     readonly property list<MenuItem> rgbEffectColorItems: [
@@ -74,10 +65,8 @@ PageBase {
     readonly property bool rgbShowsColor: rgbMode === "custom" || (rgbColoredEffect && rgbEffectColor === "custom")
     property real rgbBrightness: 100
     property real rgbSaturation: 100
-    // Duas cores: uma em cada faixa de canto das ventoinhas (RAM e placa-mãe meio a meio)
     property list<string> rgbDualColors: ["00FFD5", "FF1A8C"]
     property string rgbDualRing: "split"
-    // Cores das duas faixas: do wallpaper (primary + tertiary/secondary) ou escolhidas
     property string rgbDualSource: "custom"
     property bool rgbDualSwap: false
     readonly property bool rgbDualCustom: rgbMode === "dual" && rgbDualSource !== "wallpaper"
@@ -92,9 +81,7 @@ PageBase {
         MenuItem { text: Tr.tr("1st side color") },
         MenuItem { text: Tr.tr("2nd side color") }
     ]
-    // Chaves do config.json que a página não edita (layout das ventoinhas etc.): preservadas ao salvar
     property var rgbRaw: ({})
-    // Predefinições do modo duas cores (cores já pensadas pro LED, saturadas)
     readonly property var rgbDualPresets: [
         { name: "Miku", colors: ["00FFD5", "FF1A8C"] },
         { name: "Sakura Miku", colors: ["FF3C9A", "FFFFFF"] },
@@ -162,7 +149,6 @@ PageBase {
             dualSource: root.rgbDualSource,
             dualSwap: root.rgbDualSwap
         }), null, 4) + "\n");
-        // Garante o serviço ligado (antes o "seguir wallpaper" desligava ele)
         Quickshell.execDetached(["systemctl", "--user", "enable", "--now", "eclipse-rgb.service"]);
     }
 
@@ -172,7 +158,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // Tailscale
         SectionHeader {
             first: true
             text: Tr.tr("Tailscale")
@@ -196,7 +181,6 @@ PageBase {
             onClicked: Qt.openUrlExternally("https://login.tailscale.com/admin/machines")
         }
 
-        // Fetch
         SectionHeader {
             text: Tr.tr("Terminal fetch")
         }
@@ -211,7 +195,6 @@ PageBase {
             onSelected: item => root.setFetchMode(root.fetchModes[root.fetchItems.indexOf(item)])
         }
 
-        // OpenRGB
         SectionHeader {
             text: Tr.tr("OpenRGB")
         }

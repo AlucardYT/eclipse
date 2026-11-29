@@ -35,7 +35,6 @@ Item {
         screenState.assistantTab = id;
     }
 
-    // pega o teclado só quando o painel abre (não rouba de launcher/dashboard abertos depois)
     Component.onCompleted: forceActiveFocus()
 
     Connections {
@@ -47,7 +46,6 @@ Item {
     }
 
     Keys.onEscapePressed: screenState.assistant = false
-    // Ctrl+PageUp/PageDown troca de aba, como no ii
     Keys.onPressed: event => {
         if (!(event.modifiers & Qt.ControlModifier))
             return;
@@ -63,7 +61,6 @@ Item {
         anchors.fill: parent
         spacing: Tokens.spacing.medium
 
-        // ---------- abas em pílula ----------
         Surface {
             id: tabBar
 
@@ -71,8 +68,6 @@ Item {
             implicitHeight: tabRow.implicitHeight + Tokens.padding.small * 2
             radius: Tokens.rounding.full
 
-            // Pílula da aba ativa, igual à da workspace na barra: cor primária e "estica"
-            // (a borda da frente vai rápido, a de trás chega depois)
             StyledRect {
                 id: indicator
 
@@ -124,7 +119,6 @@ Item {
                         required property int index
                         readonly property bool active: root.activeTab === modelData.id
 
-                        // aba ativa mostra ícone + nome; as outras só o ícone
                         Layout.fillWidth: active
                         Layout.preferredWidth: active ? -1 : tabIcon.implicitWidth + Tokens.padding.large * 2
                         implicitWidth: tabContent.implicitWidth + Tokens.padding.large * 2
@@ -183,7 +177,6 @@ Item {
             }
         }
 
-        // ---------- conteúdo ----------
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -236,7 +229,6 @@ Item {
         }
     }
 
-    // Cada aba: entra deslizando do lado certo, como na sidebar
     component Page: Surface {
         id: page
 

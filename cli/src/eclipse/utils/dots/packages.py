@@ -61,7 +61,7 @@ def _vercmp(a: str, b: str) -> int:
         return int(subprocess.check_output(["vercmp", a, b], text=True).strip())
     except (subprocess.CalledProcessError, FileNotFoundError, ValueError) as e:
         warn(f"vercmp failed, assuming equal: {e}")
-        return 0  # Don't rebuild when unable to check version
+        return 0
 
 
 def _install_aur_helper(helper: str, noconfirm: bool = False) -> None:
@@ -94,11 +94,9 @@ class PackageInstaller(ABC):
     def get(helper: str | None = None, noconfirm: bool = False) -> "PackageInstaller":
         """Pick a package installer: the requested/detected AUR helper on Arch, else a no-op."""
 
-        # Not on Arch, can't install packages
         if shutil.which("pacman") is None:
             return NoopInstaller()
 
-        # Explicitly given
         if helper:
             if not shutil.which(helper):
                 if helper not in AUR_HELPERS:
@@ -108,7 +106,6 @@ class PackageInstaller(ABC):
                 _install_aur_helper(helper, noconfirm)
             return ArchInstaller(helper, noconfirm)
 
-        # Not given, find installed one
         for candidate in AUR_HELPERS:
             if shutil.which(candidate):
                 return ArchInstaller(candidate, noconfirm)
@@ -116,8 +113,6 @@ class PackageInstaller(ABC):
         info(f"No AUR helper found. Installing {DEFAULT_AUR_HELPER}...")
         _install_aur_helper(DEFAULT_AUR_HELPER, noconfirm)
         return ArchInstaller(DEFAULT_AUR_HELPER, noconfirm)
-
-    # --- Abstract methods ---
 
     @abstractmethod
     def install(self, packages: list[str]) -> list[str]:
@@ -182,27 +177,23 @@ class ArchInstaller(PackageInstaller):
 
         cmd = [self.helper, "-S", "--needed", *self.flags]
         if not explicit:
-            cmd.append("--asdeps")  # Set install reason to dep (does not affect already installed packages)
+            cmd.append("--asdeps")
         _try_run(cmd + packages, f"failed to install packages: {', '.join(packages)}")
 
-        # Resolve virtual/`provides` names (e.g. awk -> gawk)
         resolved = [self._installed_name(pkg) for pkg in packages]
 
-        # Force install reason to explicit install (`-D` only accepts real installed names)
         if explicit:
             try:
                 subprocess.run([self.helper, "-D", "--asexplicit", *self.flags, *resolved], check=True)
             except (subprocess.CalledProcessError, FileNotFoundError):
                 warn(f"failed to mark packages as explicitly installed: {', '.join(resolved)}")
 
-        # Return real names to be stored in dots state
         return resolved
 
     def remove(self, packages: list[str]) -> None:
         if not packages:
             return
 
-        # Skip packages that aren't installed
         installed = [pkg for pkg in packages if self.is_installed(pkg)]
         if skipped := [pkg for pkg in packages if pkg not in installed]:
             info(f"Already removed, skipping: {', '.join(skipped)}")
@@ -218,14 +209,11 @@ class ArchInstaller(PackageInstaller):
 
         self.install(depends, explicit=False)
 
-        # Stop makepkg from resetting sudo
         env = {**os.environ, "PACMAN_AUTH": "sudo"}
-        # -f = force, -s = sync deps, -i = install
         _try_run(
             ["makepkg", "-fsi", *self.flags], f"failed to build local package in {directory}", cwd=directory, env=env
         )
 
-        # Clean build artifacts
         for artifact in directory.glob("*.pkg.tar*"):
             try:
                 artifact.unlink()
@@ -246,7 +234,6 @@ class ArchInstaller(PackageInstaller):
         if result.returncode != 0:
             return None
 
-        # `pacman -Q` resolves provides and prints "<real name> <version>"
         parts = result.stdout.split()
         return (parts[0], parts[1]) if len(parts) >= 2 else None
 
@@ -258,15 +245,13 @@ class ArchInstaller(PackageInstaller):
 
     def installed_version(self, package: str) -> str | None:
         query = self.query(package)
-        return query[1] if query and query[0] == package else None  # Name is checked exactly
+        return query[1] if query and query[0] == package else None
 
     def needs_rebuild(self, directory: Path, packages: list[str]) -> bool:
         built = _srcinfo_version(_read_srcinfo(directory))
         if built is None:
-            return False  # Can't determine the source version, leave as is
+            return False
 
-        # Rebuild when installed version < repo version
-        # Don't rebuild packages that have been removed
         return any(
             (installed := self.installed_version(pkg)) is not None and _vercmp(built, installed) > 0 for pkg in packages
         )

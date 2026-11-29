@@ -27,4 +27,4 @@ private:
     explicit IUtils(QObject* parent = nullptr);
 };
 
-} // namespace eclipse::images
+}

@@ -81,7 +81,7 @@ Item {
                         accent: Colours.palette.m3primary
 
                         ServiceRef {
-                            service: root.visible ? Cpu : null // só com o painel aberto
+                            service: root.visible ? Cpu : null
                         }
                     }
                 }
@@ -100,7 +100,7 @@ Item {
                         accent: Colours.palette.m3secondary
 
                         ServiceRef {
-                            service: root.visible ? Gpu : null // só com o painel aberto
+                            service: root.visible ? Gpu : null
                         }
                     }
                 }

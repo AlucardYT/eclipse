@@ -7,7 +7,6 @@ import qs.i18n
 import qs.modules.lock as L
 import "../caelestia"
 
-// Notificações da tela de bloqueio como widget (segue "esconder notificações" do bloqueio).
 Cartao {
     id: root
 

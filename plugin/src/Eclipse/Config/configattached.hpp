@@ -82,4 +82,4 @@ private:
     ConfigRoot* m_config = nullptr;
 };
 
-} // namespace eclipse::config
+}

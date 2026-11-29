@@ -1,11 +1,6 @@
 import QtQuick
 import qs.modules.widgets.ii
 
-/*
- * The filled shapes of a card-less clock (Hour Shape, Tide, Ruler, Pebbles,
- * Totem), with the widgets' shadow cast by all of them at once. Text goes
- * after this item, so it never casts a shadow of its own.
- */
 Item {
     id: root
 
@@ -15,7 +10,6 @@ Item {
     Item {
         id: holder
         anchors.fill: parent
-        // The shadow draws its source; showing both would paint it twice.
         visible: !root.shadows
     }
 

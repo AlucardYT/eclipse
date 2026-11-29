@@ -10,9 +10,7 @@ settings::ObjectNode* style(const settings::ObjectNode* cfg, const QString& key)
     return cfg->value(key).value<settings::ObjectNode*>();
 }
 
-} // namespace
-
-// FontStyleBase
+}
 
 FontStyleBase::FontStyleBase(QObject* parent)
     : QObject(parent) {}
@@ -97,8 +95,6 @@ void FontStyleBase::setScale(qreal scale) {
     rebuild();
 }
 
-// FontStyle
-
 FontStyle::FontStyle(QObject* parent)
     : FontStyleBase(parent)
     , m_builders(new FontBuilders(this, this)) {}
@@ -106,8 +102,6 @@ FontStyle::FontStyle(QObject* parent)
 FontBuilders* FontStyle::builders() const {
     return m_builders;
 }
-
-// IconFontStyle
 
 IconFontStyle::IconFontStyle(QObject* parent)
     : FontStyleBase(parent)
@@ -150,8 +144,6 @@ void IconFontStyle::rebuild() {
     FontStyleBase::rebuild();
 }
 
-// FontBuilders
-
 FontBuilders::FontBuilders(const FontStyleBase* style, QObject* parent)
     : QObject(parent)
     , m_style(style) {
@@ -170,16 +162,12 @@ FontBuilder FontBuilders::small() const {
     return FontBuilder(m_style->small());
 }
 
-// IconFontBuilders
-
 IconFontBuilders::IconFontBuilders(const IconFontStyle* style, QObject* parent)
     : FontBuilders(style, parent) {}
 
 FontBuilder IconFontBuilders::extraLarge() const {
     return FontBuilder(static_cast<const IconFontStyle*>(m_style)->extraLarge());
 }
-
-// FontTokens
 
 FontTokens::FontTokens(QObject* parent)
     : QObject(parent)
@@ -282,4 +270,4 @@ void FontTokens::bindTokens(AppearanceTokens* tokens) {
     m_tokens = tokens;
 }
 
-} // namespace eclipse::config
+}

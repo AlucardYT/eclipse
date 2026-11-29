@@ -58,7 +58,7 @@ class ManifestEntry:
         pattern = str(Path(*parts[: glob_idx + 1]))
         tail = parts[glob_idx + 1 :]
         matches = sorted(glob.glob(pattern))
-        if tail:  # Only match dirs if a tail exists
+        if tail:
             matches = [match for match in matches if Path(match).is_dir()]
         return [Path(match, *tail) for match in matches]
 
@@ -84,9 +84,9 @@ class _ManifestData:
 class Manifest:
     components: dict[str, ManifestComponent] = field(default_factory=dict)
     packages: list[str] = field(default_factory=list)
-    post_package: list[str] = field(default_factory=list)  # Post package install (install cmd only)
-    post_install: list[str] = field(default_factory=list)  # Very end of install cmd
-    post_update: list[str] = field(default_factory=list)  # Very end of update cmd
+    post_package: list[str] = field(default_factory=list)
+    post_install: list[str] = field(default_factory=list)
+    post_update: list[str] = field(default_factory=list)
     _data: _ManifestData = field(default_factory=_ManifestData, init=False, repr=False)
 
     @property

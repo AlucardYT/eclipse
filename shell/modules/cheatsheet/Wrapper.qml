@@ -6,7 +6,6 @@ import Eclipse.Config
 import qs.components
 import qs.modules.emojikb as Emoji
 
-// Gaveta do cheatsheet: sai do meio da borda de baixo, igual ao launcher
 Item {
     id: root
 
@@ -28,7 +27,6 @@ Item {
         Anim {}
     }
 
-    // Launcher e teclado de emojis ocupam o mesmo lugar: abrir um fecha o cheatsheet
     Connections {
         target: root.screenState
 

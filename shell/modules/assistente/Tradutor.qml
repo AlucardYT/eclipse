@@ -11,8 +11,6 @@ import qs.components.controls
 import qs.services
 import qs.i18n
 
-// Aba Tradutor do painel do assistente: traduz enquanto digita com o translate-shell
-// (`trans -b`), sem chave nem conta.
 Item {
     id: root
 
@@ -33,7 +31,6 @@ Item {
 
     property string source: "auto"
     property string target: "pt"
-    // "src" ou "dst" enquanto escolhe idioma
     property string picking: ""
 
     property string result: ""
@@ -114,7 +111,6 @@ Item {
         anchors.fill: parent
         spacing: Tokens.spacing.medium
 
-        // ---------- idiomas ----------
         RowLayout {
             Layout.fillWidth: true
             spacing: Tokens.spacing.small
@@ -137,7 +133,6 @@ Item {
             }
         }
 
-        // lista de idiomas (abre ao clicar num dos botões acima)
         Flow {
             Layout.fillWidth: true
             spacing: Tokens.spacing.small
@@ -181,7 +176,6 @@ Item {
             }
         }
 
-        // ---------- texto de entrada ----------
         Card {
             Layout.fillHeight: true
 
@@ -232,7 +226,6 @@ Item {
             }
         }
 
-        // ---------- tradução ----------
         Card {
             Layout.fillHeight: true
 

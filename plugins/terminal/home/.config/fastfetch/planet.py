@@ -28,22 +28,20 @@ import tty
 import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import termpal  # noqa: E402  (cores do tema como índices da paleta do terminal)
+import termpal  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# o mais novo entre o do Eclipse e o do ii (ii-cores-para-apps grava em caelestia/)
 _cands = [os.path.expanduser(p) for p in ("~/.local/state/caelestia/scheme.json", "~/.local/state/eclipse/scheme.json")]
 _cands = [p for p in _cands if os.path.exists(p)]
 SCHEME = max(_cands, key=os.path.getmtime) if _cands else os.path.expanduser("~/.local/state/eclipse/scheme.json")
 II_COLORS = os.path.expanduser("~/.local/state/quickshell/user/generated/colors.json")
 if not os.path.exists(SCHEME) and os.path.exists(II_COLORS):
-    SCHEME = II_COLORS  # shell ii (end-4): mesmas chaves material, em snake_case
+    SCHEME = II_COLORS
 INFO_CFG = os.path.join(HERE, "planet-info.jsonc")
 RUNDIR = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "planet-fetch")
-# prévia da roleta de wallpapers (termcores.py preview): vale enquanto existir
 PREVIEW = os.path.join(RUNDIR, "preview.json")
 
-W, H = 38, 16            # logo em células (cada célula = 2 "pixels" verticais)
+W, H = 38, 16
 FPS = 15
 GAP = 6
 INFO_MAX, INFO_MIN = 54, 34
@@ -61,8 +59,6 @@ LIGHT = tuple(c / _n for c in _L)
 
 ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 
-
-# ───────────────────────── cores ─────────────────────────
 
 def mix(a, b, t):
     return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
@@ -168,8 +164,6 @@ class Palette:
             return False
 
 
-# ───────────────────────── planeta ─────────────────────────
-
 def planet_color(P, dx, dy, t):
     if dx * dx + dy * dy > R * R:
         return None
@@ -197,7 +191,7 @@ def ring_color(P, dx, dy):
     if not (RING_IN <= rr <= RING_OUT):
         return None, False
     k = (rr - RING_IN) / (RING_OUT - RING_IN)
-    if 0.55 < k < 0.62:  # divisão de Cassini
+    if 0.55 < k < 0.62:
         return None, False
     stripe = 0.85 + 0.15 * math.sin(k * 22)
     return scale(mix(P.light, P.base, k), stripe), v > 0
@@ -281,8 +275,6 @@ def render_logo(P, t, q=None):
     return lines
 
 
-# ───────────────────────── painel de info ─────────────────────────
-
 def vis_len(s):
     s = ANSI_RE.sub("", s)
     return sum(2 if unicodedata.east_asian_width(ch) in "WF" else 1 for ch in s)
@@ -304,8 +296,6 @@ def gib(b):
 
 
 def fetch_info():
-    # o fish passa o JSON em $PLANET_INFO: rodando o fastfetch direto do shell,
-    # ele detecta shell/terminal certo (aqui o pai seria o python)
     try:
         raw = os.environ.get("PLANET_INFO")
         if not raw:
@@ -377,7 +367,6 @@ def fetch_info():
 
 def render_info(P, sections, iw):
     """Caixa com bordas arredondadas; `iw` = largura interna visível."""
-    # índices da paleta: o painel muda de cor junto com o tema mesmo parado
     B, M, T, A, F = ix("border"), ix("muted"), ix("text"), ix("accent"), ix("faint")
     HB = ix("base")
     RST = "\x1b[0m"
@@ -387,11 +376,9 @@ def render_info(P, sections, iw):
         fill = iw - 1 - vis_len(lab)
         return f"{B}{left}─{A}\x1b[1m{lab}{RST}{B}{'─' * fill}{right}{RST}"
 
-    # mini painel "eclipse shell" encaixado em cima da caixa
     tab = f" {A}✦ {T}\x1b[1meclipse{RST} {M}shell{RST} "
     tw = vis_len(tab)
     lab = f" ✦ {sections[0][0]} " if sections else ""
-    # a aba fica à direita, para o título "system" alinhar com os demais
     fill = iw - 4 - vis_len(lab) - tw
     merged = fill >= 1
     lines = []
@@ -430,8 +417,6 @@ def render_info(P, sections, iw):
     lines.append(f"{B}╰─{lab}{'─' * fill}╯{RST}")
     return lines
 
-
-# ───────────────────────── terminal ─────────────────────────
 
 def term_size(fd):
     try:
@@ -504,8 +489,6 @@ def animate(fd, owner, top, size, P, sections, iw, t0):
         os.write(fd, "".join(buf).encode())
 
     def congelar(*_):
-        # o fish parou a animação (vai rodar um comando): último quadro só com cores
-        # indexadas, para o planeta parado seguir as trocas de tema
         try:
             draw(compose(P, sections, iw, time.monotonic() - t0, q=Quant(P)))
         except Exception:
@@ -523,7 +506,7 @@ def animate(fd, owner, top, size, P, sections, iw, t0):
             break
         cur = term_size(fd)
         if cur is None or cur[0] < size[0] or cur[1] < size[1]:
-            break  # terminal encolheu: posições não são mais confiáveis
+            break
         if P.changed():
             P.load()
         try:
@@ -577,7 +560,6 @@ def main():
     rd, wr = os.pipe()
     child = os.fork()
     if child:
-        # espera o pidfile existir, para o fish conseguir parar a animação
         os.close(wr)
         os.close(fd)
         select.select([rd], [], [], 1.0)

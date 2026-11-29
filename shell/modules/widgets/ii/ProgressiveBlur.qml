@@ -1,11 +1,6 @@
 import QtQuick
 import qs.modules.widgets.ii
 
-// A blur that grows along one axis, per pixel, in a single pass - for a layer
-// that has to melt into the edge of its card (the big battery figure of the
-// Bluetooth widgets). Use as `layer.effect`; give the layered item room around
-// its content, since taps past the texture's edge only see clamped pixels.
-// Positions are fractions of the item along the axis; radii are logical pixels.
 ShaderEffect {
     property var source
     property real blurStart: 0.5

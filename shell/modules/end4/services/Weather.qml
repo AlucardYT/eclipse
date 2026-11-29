@@ -1,5 +1,4 @@
 pragma Singleton
-// Adaptado: PositionSource (QtPositioning) removido; o widget de clima está desativado.
 pragma ComponentBehavior: Bound
 
 import Quickshell
@@ -10,7 +9,6 @@ import qs.modules.end4.common
 
 Singleton {
     id: root
-    // 10 minute
     readonly property int fetchInterval: Config.options.bar.weather.fetchInterval * 60 * 1000
     readonly property string city: Config.options.bar.weather.city
     readonly property bool useUSCS: Config.options.bar.weather.useUSCS
@@ -89,10 +87,8 @@ Singleton {
             command += `/${formatCityName(root.city)}`;
         }
 
-        // format as json
         command += "?format=j1";
         command += " | ";
-        // only take the current weather, location, asytronmy data
         command += "jq '{current: .current_condition[0], location: .nearest_area[0], astronomy: .weather[0].astronomy[0]}'";
         fetcher.command[2] = command;
         fetcher.running = true;
@@ -118,7 +114,6 @@ Singleton {
                 try {
                     const parsedData = JSON.parse(text);
                     root.refineData(parsedData);
-                    // console.info(`[ data: ${JSON.stringify(parsedData)}`);
                 } catch (e) {
                     console.error(`[WeatherService] ${e.message}`);
                 }

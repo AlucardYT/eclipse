@@ -5,8 +5,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Mpris
 import qs.services
-// camada Eclipse — adaptador escrito à mão (ferramentas/portar-widgets.py não sobrescreve).
-// Mídia tocando (services/Players.qml do Eclipse) com a API do ii.
 Singleton {
     id: root
 

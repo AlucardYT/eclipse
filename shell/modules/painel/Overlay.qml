@@ -11,9 +11,6 @@ import qs.components.controls
 import qs.services
 import qs.i18n
 
-// O painel aberto: camada Overlay em tela cheia sobre o jogo, escurecendo o fundo.
-// Barra no topo (estilo Xbox), dock de ícones embaixo, faders nas bordas e as janelas em volta.
-// Só existe com o painel aberto (LazyLoader no PainelRoot).
 StyledWindow {
     id: win
 
@@ -27,11 +24,9 @@ StyledWindow {
 
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    // fechando: o clique já passa para o jogo enquanto a animação de saída roda
     mask: shown ? null : emptyRegion
 
     readonly property bool shown: Painel.open
-    // 0 → 1 na entrada, 1 → 0 na saída; tudo (fundo, barras, faders) anda junto com ele
     property real prog: 0
     property Region emptyRegion: Region {}
 
@@ -92,13 +87,11 @@ StyledWindow {
                 Painel.hide();
         }
 
-        // clique no vazio fecha (como no end-4); fica atrás de tudo
         MouseArea {
             anchors.fill: parent
             onClicked: Painel.hide()
         }
 
-        // barra do topo desce, dock sobe, faders entram pelas bordas
         TopBar {
             id: topBar
 
@@ -129,7 +122,6 @@ StyledWindow {
             sliderHeight: content.height * 0.22
         }
 
-        // letra da música (só aqui dentro do painel), em cima do dock
         Loader {
             anchors.bottom: dock.top
             anchors.horizontalCenter: parent.horizontalCenter
@@ -151,8 +143,6 @@ StyledWindow {
             opacity: win.prog
         }
 
-        // Janelas (modelo fixo: não são recriadas a cada mudança da config). Ao fechar uma janela
-        // o Loader segura ela viva até a animação de saída terminar.
         Repeater {
             model: Object.keys(Painel.windowDefs)
 
@@ -182,7 +172,6 @@ StyledWindow {
                 sourceComponent: WinFrame {
                     winId: winLoader.modelData
                     shown: winLoader.want && win.shown
-                    // entrada em cascata quando o painel abre
                     enterDelay: win.prog < 1 ? 40 + winLoader.index * 35 : 0
                     areaWidth: content.width
                     areaHeight: content.height
@@ -202,7 +191,6 @@ StyledWindow {
             font: Tokens.font.label.medium
         }
 
-        // Confirmação de "Encerrar jogo"
         StyledRect {
             id: confirm
 

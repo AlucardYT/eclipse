@@ -83,4 +83,4 @@ private:
     QList<Toast*> m_toasts;
 };
 
-} // namespace eclipse
+}

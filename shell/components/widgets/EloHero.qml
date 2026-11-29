@@ -6,9 +6,6 @@ import qs.components
 import qs.services
 import qs.i18n
 
-// Cartão do celular do Elo: desenho do celular (hora/data, wallpaper), nome, modelo e chips
-// de bateria/rota, com o papel de parede do celular desfocado no fundo.
-// Usado na aba Elo do dashboard e na janela do Elo do painel de jogo.
 StyledClippingRect {
     id: hero
 
@@ -16,7 +13,6 @@ StyledClippingRect {
     radius: Tokens.rounding.large
     color: Colours.tPalette.m3surfaceContainer
 
-    // fundo: o papel de parede do celular, bem desfocado e coberto pela cor do tema
     Image {
         id: heroWall
 
@@ -51,7 +47,6 @@ StyledClippingRect {
         anchors.margins: Tokens.padding.large
         spacing: Tokens.spacing.large
 
-        // Desenho do celular como no app do Elo; com a opção ligada, o papel de parede do celular
         Surface {
             implicitWidth: 66
             implicitHeight: 128
@@ -83,7 +78,6 @@ StyledClippingRect {
                     sourceSize.width: 128
                 }
 
-                // câmera
                 StyledRect {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 5
@@ -144,7 +138,6 @@ StyledClippingRect {
                 elide: Text.ElideRight
             }
 
-            // Bateria, rota da conexão e tela aberta
             Flow {
                 Layout.fillWidth: true
                 Layout.topMargin: Tokens.spacing.small

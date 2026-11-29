@@ -9,7 +9,6 @@ import qs.components.controls
 import qs.services
 import qs.i18n
 
-// Barra de ferramentas do editor: as seções (cada uma abre a sua página no painel) e Concluir.
 StyledRect {
     id: root
 
@@ -36,10 +35,8 @@ StyledRect {
             }
         })
 
-    // pouco espaço (painel largo): as abas ficam só com o ícone, menos a marcada
     property bool compacto: false
 
-    // a aba marcada (a pílula de fundo desliza até ela)
     property Item abaMarcada: null
 
     implicitWidth: linha.implicitWidth + Tokens.padding.small * 2

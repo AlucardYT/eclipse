@@ -18,11 +18,6 @@ AbstractBackgroundWidget {
 
     visibleWhenLocked: root.lockBehavior === "keep" || root.lockBehavior === "custom" || root.lockBehavior === "center" || root.lockBehavior === "lockOnly" || (Config.options.lock.centerWidget === "media")
 
-    // Default size is 240x240 for 1:1 widgets as per AGENTS.md guidelines.
-    // The size factor is folded into the implicit size rather than left to an
-    // Item.scale on the root: growing the box redraws the widget, scaling the
-    // root stretches a finished bitmap. Everything inside already derives from
-    // root.width, so there is nothing else to convert.
     readonly property real contentScale: (Config.options.background.widgets.circular_media.widgetSize ?? 100) / 100.0
     implicitWidth: 240 * contentScale
     implicitHeight: 240 * contentScale
@@ -39,13 +34,12 @@ AbstractBackgroundWidget {
     ColorQuantizer {
         id: colorQuantizer
         source: root.artSource
-        depth: 2 // Extract 4 colors so we get a better color representation
+        depth: 2
         rescaleSize: 1
     }
 
     readonly property color rawExtractedColor: colorQuantizer?.colors[0] ?? Appearance.colors.colPrimary
 
-    // Elevate saturation and adjust lightness of the extracted color to get a highly vibrant palette
     property color artDominantColor: {
         if (!root.useDynamicColors)
             return Appearance.colors.colPrimary;
@@ -61,16 +55,13 @@ AbstractBackgroundWidget {
 
     readonly property bool useDynamicColors: root.useAlbumColors && root.artSource !== ""
 
-    // Vibrant button coloring using only colPrimary, colOnPrimary, and colPrimaryContainer
     readonly property color activeAccentColor: root.useDynamicColors ? blendedColors.colPrimary : Appearance.colors.colPrimary
     readonly property color activeAccentContainer: root.useDynamicColors ? blendedColors.colPrimaryContainer : Appearance.colors.colPrimaryContainer
     readonly property color activeOnPrimary: root.useDynamicColors ? blendedColors.colOnPrimary : Appearance.colors.colOnPrimary
 
-    // Text colors are blended with white (neutral tinting) to prevent extremely vibrant/hard-to-read text, matching reference watch displays
     readonly property color activeTextColor: root.useDynamicColors ? ColorUtils.mix("#FFFFFF", root.artDominantColor, 0.90) : Appearance.colors.colOnSurface
     readonly property color activeSubtextColor: root.useDynamicColors ? ColorUtils.mix("#FFFFFF", root.artDominantColor, 0.80) : Appearance.colors.colOnSurfaceVariant
 
-    // Trigger position updates for the progress bar
     Timer {
         running: root.playing && root.live
         interval: Config.options.resources.updateInterval ?? 1000
@@ -84,34 +75,26 @@ AbstractBackgroundWidget {
 
     readonly property real progressValue: MprisController.trackProgressOf(root.player)
 
-    // This widget shares the desktop canvas' compositor surface with other widgets,
-    // so it cannot override Hyprland's ignore_alpha rule by itself. When the user
-    // chooses its problematic low range, omit only this widget's translucent blur
-    // textures while leaving the canvas and every other widget's blur untouched.
     readonly property bool blurredEffectsSafe: Appearance.ignoreAlpha > 0.3
 
-    // Outer bezel shadow support
     StyledDropShadow {
         target: bezelRing
         visible: root.blurredEffectsSafe && (Config.options.background.widgets.enableShadows ?? true)
     }
 
-    // Outer Bezel Ring (Moldura) using opaque solid colBackgroundSurfaceContainer base
     Rectangle {
         id: bezelRing
         anchors.fill: parent
         radius: width / 2
         color: WidgetColorScheme.tintBackground(Appearance.m3colors.m3shadow)
 
-        // Inner Screen Container
         Rectangle {
             id: innerScreen
             anchors.fill: parent
-            anchors.margins: parent.width * 0.08 // 8% bezel thickness
+            anchors.margins: parent.width * 0.08
             radius: width / 2
             color: WidgetColorScheme.tintBackground(Appearance.m3colors.m3shadow)
 
-            // Opaque Background Artwork + Gradient Container (with circular masking)
             Item {
                 id: artBackgroundContainer
                 anchors.fill: parent
@@ -126,13 +109,11 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Opaque base behind album art
                 Rectangle {
                     anchors.fill: parent
                     color: WidgetColorScheme.tintBackground(Appearance.m3colors.m3shadow)
                 }
 
-                // Album Art with a light blur
                 Image {
                     id: albumArtImage
                     anchors.fill: parent
@@ -143,12 +124,11 @@ AbstractBackgroundWidget {
 
                     layer.enabled: root.blurredEffectsSafe
                     layer.effect: FastBlur {
-                        radius: 4 // light blur
+                        radius: 4
                         transparentBorder: true
                     }
                 }
 
-                // Radial Gradient: smooth/wide fade region, starts closer to the center
                 RadialGradient {
                     id: radialGrad
                     anchors.fill: parent
@@ -179,19 +159,16 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Main Content Layout (Completely outside the art layer, sitting on top of the gradient)
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: parent.width * 0.02 // minimized margins
-                spacing: 1 // minimized spacing
+                anchors.margins: parent.width * 0.02
+                spacing: 1
                 z: 2
 
-                // Spacer top
                 Item {
                     Layout.fillHeight: true
                 }
 
-                // Row with App Icon and Song Title (Centered RowLayout)
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.preferredHeight: root.width * 0.08
@@ -230,7 +207,7 @@ AbstractBackgroundWidget {
                     StyledText {
                         text: root.trackTitle
                         color: root.activeTextColor
-                        font.pixelSize: root.width * 0.07 // reduced font size
+                        font.pixelSize: root.width * 0.07
                         font.weight: Font.Bold
                         font.styleName: "Rounded"
                         Layout.maximumWidth: root.width * 0.46
@@ -239,7 +216,6 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Artist Name Row
                 StyledText {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignHCenter
@@ -247,19 +223,17 @@ AbstractBackgroundWidget {
                     Layout.rightMargin: parent.width * 0.06
                     text: root.trackArtist
                     color: root.activeSubtextColor
-                    font.pixelSize: root.width * 0.038 // reduced font size
+                    font.pixelSize: root.width * 0.038
                     font.weight: Font.Normal
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     maximumLineCount: 1
                 }
 
-                // Minimal Spacer between text and controls
                 Item {
                     Layout.preferredHeight: 3
                 }
 
-                // Controls Area (Previous, Play/Pause + Squiggle progress, Next)
                 Item {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.preferredHeight: root.width * 0.28
@@ -269,11 +243,10 @@ AbstractBackgroundWidget {
                         anchors.centerIn: parent
                         spacing: root.width * 0.05
 
-                        // Previous Button (Perfect Circle matching watch design guidelines)
                         RippleButton {
                             id: prevButton
                             width: root.width * 0.20
-                            height: width // perfect circle
+                            height: width
                             anchors.verticalCenter: parent.verticalCenter
                             buttonRadius: width / 2
                             colBackground: root.activeAccentColor
@@ -293,14 +266,12 @@ AbstractBackgroundWidget {
                             }
                         }
 
-                        // Play/Pause central button wrapper (includes thickness for progress border)
                         Item {
                             id: centralButtonWrapper
                             width: root.width * 0.26
                             height: width
                             anchors.verticalCenter: parent.verticalCenter
 
-                            // Underlay progress bar in Cookie9Sided shape with thicker borders
                             MaterialShape {
                                 id: progressBgOutline
                                 anchors.fill: parent
@@ -351,7 +322,6 @@ AbstractBackgroundWidget {
                                 maskSource: conicalMask
                             }
 
-                            // Play/Pause button shape inside Cookie9Sided
                             RippleButton {
                                 id: playPauseButton
                                 anchors.fill: parent
@@ -386,11 +356,10 @@ AbstractBackgroundWidget {
                             }
                         }
 
-                        // Next Button (Perfect Circle matching watch design guidelines)
                         RippleButton {
                             id: nextButton
                             width: root.width * 0.20
-                            height: width // perfect circle
+                            height: width
                             anchors.verticalCenter: parent.verticalCenter
                             buttonRadius: width / 2
                             colBackground: root.activeAccentColor
@@ -412,12 +381,10 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Spacer
                 Item {
                     Layout.fillHeight: true
                 }
 
-                // Audio Output Device Pill Shape (Centered at the Bottom)
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.preferredHeight: root.width * 0.13
@@ -473,19 +440,17 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Spacer bottom
                 Item {
                     Layout.fillHeight: true
                 }
             }
         }
 
-        // 3D Glass Dome Reflection Overlay
         Item {
             id: glassReflectionOverlay
             anchors.fill: parent
             z: 10
-            enabled: false // Transparent to mouse events
+            enabled: false
             visible: root.blurredEffectsSafe && (Config.options.background.widgets.circular_media.enableGlassReflection ?? true)
 
             layer.enabled: root.blurredEffectsSafe
@@ -504,23 +469,21 @@ AbstractBackgroundWidget {
                     FastBlur {
                         anchors.fill: parent
                         source: outerMaskBase
-                        radius: 3 // soft feather on the bezel mask boundary
+                        radius: 3
                         transparentBorder: true
                     }
                 }
             }
 
-            // Top-Right Crescent Reflection (14:00 / 70 degrees)
             Item {
                 id: topReflectionContainer
                 anchors.fill: parent
                 layer.enabled: root.blurredEffectsSafe
                 layer.effect: FastBlur {
-                    radius: 28 // increased blur/dispersion for a softer, broader premium glass glow
+                    radius: 28
                     transparentBorder: true
                 }
 
-                // Crescent Mask Shape
                 Shapes.Shape {
                     id: topMaskShape
                     anchors.fill: parent
@@ -567,17 +530,15 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // Bottom-Left Crescent Reflection (250 degrees / 8:00)
             Item {
                 id: bottomReflectionContainer
                 anchors.fill: parent
                 layer.enabled: root.blurredEffectsSafe
                 layer.effect: FastBlur {
-                    radius: 28 // increased blur/dispersion for a softer, broader premium glass glow
+                    radius: 28
                     transparentBorder: true
                 }
 
-                // Crescent Mask Shape
                 Shapes.Shape {
                     id: bottomMaskShape
                     anchors.fill: parent

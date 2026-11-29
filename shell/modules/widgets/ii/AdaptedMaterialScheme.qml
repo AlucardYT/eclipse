@@ -2,9 +2,6 @@ import QtQuick
 import qs.services as E
 import qs.modules.widgets.ii
 
-// Eclipse: era o esquema tirado da cor da capa; agora devolve as cores do tema (as mesmas
-// do resto do shell), pra os widgets de mídia não ficarem com a cor do álbum.
-// A cor recebida continua aceita (a API não muda), só não é usada. Original: git/backup.
 QtObject {
     id: root
     required property color color

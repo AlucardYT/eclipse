@@ -21,7 +21,6 @@ ColumnLayout {
     property color colTextTertiary: WidgetColorScheme.accentColor
     property var textHorizontalAlignment: Text.AlignHCenter
 
-    // Time
     RowLayout {
         Layout.alignment: Qt.AlignHCenter
         Layout.fillWidth: false
@@ -104,8 +103,6 @@ ColumnLayout {
     
 
     Loader {
-        // -40 is the built-in tightening of the stacked lines; lineSpacing is
-        // the user's vertical gap delta on top of it (negative overlaps).
         Layout.topMargin: -40 + clockColumn.lineSpacing
         Layout.fillWidth: true
         active: clockColumn.isVertical
@@ -124,7 +121,6 @@ ColumnLayout {
         }
     }
 
-    // Date
     ClockText {
         visible: Config.options.background.widgets.clock_digital.showDate
         Layout.topMargin: -20
@@ -134,7 +130,6 @@ ColumnLayout {
         horizontalAlignment: clockColumn.textHorizontalAlignment
     }
 
-    // Quote
     ClockText {
         visible: Config.options.background.widgets.clock_digital.quoteEnable && Config.options.background.widgets.clock_digital.quoteText.length > 0
         font.pixelSize: Appearance.font.pixelSize.normal

@@ -12,13 +12,9 @@ QtObject {
 
     property var items: []
 
-    // Em $XDG_RUNTIME_DIR (0700): em /tmp outros usuários liam as imagens copiadas
     readonly property string imageCacheDir: `${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/eclipse-clipboard`
-    // Muda quando o lote de imagens termina de decodificar (os itens recarregam a prévia)
     property int imagesRev: 0
 
-    // Um processo só por abertura: decodifica o que falta e apaga o que saiu do histórico
-    // (o diretório é tmpfs, então imagem esquecida ali ocupa RAM até reiniciar)
     property Process decoder: Process {
         onExited: root.imagesRev++
     }
@@ -43,7 +39,6 @@ QtObject {
                     result.push({
                         id: parseInt(match[1]),
                         preview: match[2],
-                        // imagens de 1 MiB+ vêm como "MiB" e não eram reconhecidas (aparecia o texto)
                         isImage: /^\[\[ binary data [\d.]+ (?:B|KiB|MiB|GiB) (?:png|jpe?g|webp|bmp|gif) \d+x\d+ \]\]/.test(match[2])
                     });
                 }

@@ -15,7 +15,6 @@ local function normalise_key(key)
     return key:gsub("%s+", ""):lower()
 end
 
--- Create a flexible metatable for auto-mocking sub-tables
 local function auto_mock()
     local t = {}
     local mt = {}
@@ -359,7 +358,6 @@ function hl.get_config(k)
     return nil
 end
 
--- Fallback for any undefined hl functions or tables
 local hl_mt = {
     __index = function(t, k)
         local sub = auto_mock()
@@ -370,7 +368,6 @@ local hl_mt = {
 setmetatable(hl, hl_mt)
 _G.hl = hl
 
--- Preload rich mock of utils.functions
 local mock_fn = {
     wsaction = function(action, range, i)
         local is_group = (range == "group")
@@ -413,7 +410,6 @@ package.preload["utils.functions"] = function()
     return mock_fn
 end
 
--- Load variables
 local vars_ok, vars = pcall(require, "variables")
 if not vars_ok or type(vars) ~= "table" then
     vars = {}
@@ -426,11 +422,9 @@ if ok_ovr and type(overrides) == "table" then
     end
 end
 
--- Load keybinds and user overrides
 pcall(require, "hyprland.keybinds")
 pcall(require, "hypr-user")
 
--- Key name formatting
 local function format_key_name(key_str)
     if not key_str then return "" end
     local parts = {}
@@ -515,7 +509,6 @@ local function format_key_name(key_str)
             formatted = part:sub(1, 1):upper() .. part:sub(2)
         end
         
-        -- Avoid adjacent duplicate modifier names (e.g. Super + Super)
         if #parts == 0 or parts[#parts] ~= formatted then
             table.insert(parts, formatted)
         end
@@ -523,7 +516,6 @@ local function format_key_name(key_str)
     return table.concat(parts, " + ")
 end
 
--- Friendly description mappings
 local description_mappings = {
     ["global eclipse:launcher"] = "Toggle Launcher",
     ["global eclipse:session"] = "Session Menu",
@@ -591,7 +583,6 @@ local description_mappings = {
     ["movewindow down"] = "Move Window Down",
 }
 
--- Check for app variables
 if vars.terminal then description_mappings["exec " .. vars.terminal] = "Terminal (" .. vars.terminal .. ")" end
 if vars.browser then description_mappings["exec " .. vars.browser] = "Browser (" .. vars.browser .. ")" end
 if vars.editor then description_mappings["exec " .. vars.editor] = "Editor (" .. vars.editor .. ")" end
@@ -604,7 +595,6 @@ local seen = {}
 for _, b in ipairs(binds) do
     local raw_key = b.key
     if type(raw_key) == "string" and raw_key ~= "" then
-        -- Skip internal device refresh bindings (Caps_Lock / Num_Lock)
         if raw_key ~= "Caps_Lock" and raw_key ~= "Num_Lock" then
             local action_str = ""
             local desc_str = ""
@@ -648,18 +638,15 @@ for _, b in ipairs(binds) do
                 desc_str = act
             end
 
-            -- Clean up action_str
             action_str = action_str:gsub("^%s+", ""):gsub("%s+$", "")
 
             if action_str ~= "" and action_str ~= "none" then
                 local formatted_bind = format_key_name(raw_key)
 
-                -- Extract direct shell command ONLY if action is purely an exec command
                 if not cmd_str and action_str:sub(1, 5) == "exec " and not action_str:find(";", 1, true) then
                     cmd_str = action_str:sub(6)
                 end
 
-                -- Auto-generate lua_str for common dispatchers if missing
                 if not lua_str and not cmd_str then
                     if action_str:sub(1, 7) == "global " then
                         local gname = action_str:sub(8)
@@ -713,10 +700,8 @@ for _, b in ipairs(binds) do
                     end
                 end
                 
-                -- Check friendly description
                 local friendly_desc = description_mappings[action_str]
                 if not friendly_desc then
-                    -- Pattern match workspaces
                     local ws_num = action_str:match("^workspace (%d+)$")
                     if ws_num then
                         friendly_desc = "Go to Workspace " .. ws_num
@@ -758,7 +743,6 @@ for _, b in ipairs(binds) do
     end
 end
 
--- JSON Serialization
 local function escape_json_str(s)
     local escapes = {
         ["\\"] = "\\\\",

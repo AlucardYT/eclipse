@@ -11,14 +11,12 @@ import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
-// Wallpaper no ritmo da música (services/WallBeat.qml). Opções em ShellExtras (extras.json).
 PageBase {
     id: root
 
     title: Tr.tr("Wallpaper to the beat")
     isSubPage: true
 
-    // Apps tocando som agora (agrupados como no OSD) + os já escolhidos que estão fechados
     readonly property var appList: {
         const list = [];
         const seen = {};
@@ -53,7 +51,6 @@ PageBase {
         ShellExtras.wallBeatApps = apps;
     }
 
-    // Chips de opção (mesmo visual do End4ClockPage)
     component ChipRow: ConnectedRect {
         id: chipRow
 
@@ -160,7 +157,6 @@ PageBase {
             Layout.fillWidth: true
             enabled: ShellExtras.wallBeat
             label: Tr.tr("Intensity")
-            // 0..1 no slider = 0.2..2.0
             value: (ShellExtras.wallBeatIntensity - 0.2) / 1.8
             valueLabel: Math.round(ShellExtras.wallBeatIntensity * 100) + "%"
             onMoved: v => ShellExtras.wallBeatIntensity = Math.round((0.2 + v * 1.8) * 20) / 20
@@ -192,7 +188,7 @@ PageBase {
                 if (checked)
                     ShellExtras.wallBeatApps = [];
                 else
-                    checked = true; // escolher um app abaixo é o que desliga
+                    checked = true;
             }
         }
 

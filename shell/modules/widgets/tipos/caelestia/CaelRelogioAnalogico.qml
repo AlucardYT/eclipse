@@ -16,7 +16,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Relógio analógico com marcações e ponteiros em cápsula (ex-"Dial Clock" do ii).
 Cartao {
     id: root
 

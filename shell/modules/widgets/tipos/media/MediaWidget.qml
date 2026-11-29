@@ -43,7 +43,6 @@ AbstractBackgroundWidget {
 
     readonly property var playerList: MprisController.players
 
-    // not using for now, but could be useful in the future
     property var filteredPlayerList: playerList.filter(player => player != null && player.trackAlbum != "")
 
     property MprisPlayer currentPlayer: MprisController.activePlayer
@@ -53,13 +52,8 @@ AbstractBackgroundWidget {
     property real controlsSize: 55
     property real buttonIconSize: 30
     property bool showSwitchButton: false
-    // The glow is a static stack of the selected shape. Each larger, more
-    // transparent silhouette forms one band of the falloff; no effect texture
-    // is involved, so the background window cannot leak a rectangular buffer.
     readonly property real glowPadding: Math.max(Appearance.rounding.large, root.widgetSize * 0.16)
     readonly property real glowOpacity: Config.options.background.widgets.media.glow.enable
-        // The band alphas add where their silhouettes overlap. Capping the
-        // shared strength preserves a soft edge even at the highest setting.
         ? Math.min(0.6, 0.035 * Config.options.background.widgets.media.glow.brightness) : 0
 
     property color artDominantColor: ColorUtils.mix((colorQuantizer?.colors[0] ?? Appearance.colors.colPrimary), Appearance.colors.colPrimaryContainer, 0.8) || Appearance.m3colors.m3secondaryContainer
@@ -83,11 +77,6 @@ AbstractBackgroundWidget {
         };
     }
 
-    // The config page writes canonical MaterialShape keys ("Circle",
-    // "Cookie9Sided", ...). Older configs stored lowercase values
-    // ("circle"/"square"/"cookie") that never matched MaterialShape's
-    // shapeMap, so every option silently rendered as a Circle — normalize
-    // them here instead of shipping a one-shot migration.
     readonly property string backgroundShape: {
         const raw = Config.options.background.widgets.media.backgroundShape ?? "Circle";
         const legacy = { "circle": "Circle", "square": "Square", "cookie": "Cookie9Sided" };
@@ -99,7 +88,6 @@ AbstractBackgroundWidget {
 
     property list<real> visualizerPoints: Config.options.background.widgets.media.visualizer.enable ? CavaService.visualizerPoints : []
 
-    // 'Switch button' visiblity on hover
     property bool hovering: false
     hoverEnabled: true
     onEntered: {
@@ -123,8 +111,8 @@ AbstractBackgroundWidget {
     ColorQuantizer {
         id: colorQuantizer
         source: root.displayedArtFilePath
-        depth: 0 // 2^0 = 1 color
-        rescaleSize: 1 // Rescale to 1x1 pixel for faster processing
+        depth: 0
+        rescaleSize: 1
     }
 
     Item {
@@ -133,12 +121,6 @@ AbstractBackgroundWidget {
         implicitWidth: root.widgetSize
         implicitHeight: root.widgetSize
 
-        // A direct MaterialShape halo is deliberately used instead of any
-        // blur effect. Both the old compatibility shadow and the native blur
-        // could leak their offscreen rectangular buffer on this window. These
-        // nested silhouettes are regular scene items, so their transparent
-        // pixels stay transparent and every outline still follows the selected
-        // Material shape.
         Item {
             id: artGlow
             anchors.fill: parent
@@ -218,7 +200,7 @@ AbstractBackgroundWidget {
             visible: Config.options.background.widgets.enableShadows ?? true
         }
 
-        MaterialShape { // Art background
+        MaterialShape {
             id: artBackground
             anchors.fill: parent
             color: WidgetColorScheme.tintBackground(Appearance.colors.colPrimaryContainer)
@@ -233,7 +215,7 @@ AbstractBackgroundWidget {
                 }
             }
 
-            StyledImage { // Art image
+            StyledImage {
                 id: mediaArt
                 property int size: parent.height
                 anchors.fill: parent
@@ -255,7 +237,7 @@ AbstractBackgroundWidget {
                 sourceComponent: Item {
                     Desaturate {
                         id: desaturatedIcon
-                        visible: false // There's already color overlay
+                        visible: false
                         anchors.fill: parent
                         source: mediaArt
                         desaturation: 0.8

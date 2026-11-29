@@ -28,12 +28,10 @@ def parse_args() -> tuple[argparse.ArgumentParser, argparse.Namespace]:
     parser = argparse.ArgumentParser(prog="eclipse", description="Main control script for the Eclipse dotfiles")
     parser.add_argument("-v", "--version", action="store_true", help="print the current version")
 
-    # Add subcommand parsers
     command_parser = parser.add_subparsers(
         title="subcommands", description="valid subcommands", metavar="COMMAND", help="the subcommand to run"
     )
 
-    # Create parser for shell opts
     shell_parser = command_parser.add_parser("shell", help="start or message the shell")
     shell_parser.set_defaults(cls=shell.Command)
     shell_parser.add_argument("message", nargs="*", help="a message to send to the shell")
@@ -44,12 +42,10 @@ def parse_args() -> tuple[argparse.ArgumentParser, argparse.Namespace]:
     shell_parser.add_argument("-k", "--kill", action="store_true", help="kill the shell")
     shell_parser.add_argument("--log-rules", metavar="RULES", help="log rules to apply")
 
-    # Create parser for toggle opts
     toggle_parser = command_parser.add_parser("toggle", help="toggle a special workspace")
     toggle_parser.set_defaults(cls=toggle.Command)
     toggle_parser.add_argument("workspace", help="the workspace to toggle")
 
-    # Create parser for scheme opts
     scheme_parser = command_parser.add_parser("scheme", help="manage the colour scheme")
     scheme_command_parser = scheme_parser.add_subparsers(title="subcommands")
 
@@ -76,11 +72,9 @@ def parse_args() -> tuple[argparse.ArgumentParser, argparse.Namespace]:
     set_parser.add_argument("-m", "--mode", choices=["dark", "light"], help="the mode to switch to")
     set_parser.add_argument("-v", "--variant", choices=scheme_variants, help="the variant to switch to")
 
-    # Create parser for search opts
     search_parser = command_parser.add_parser("search", help="search using a screen region")
     search_parser.set_defaults(cls=search.Command)
 
-    # Create parser for screenshot opts
     screenshot_parser = command_parser.add_parser("screenshot", help="take a screenshot")
     screenshot_parser.set_defaults(cls=screenshot.Command)
     screenshot_parser.add_argument("-r", "--region", nargs="?", const="slurp", help="take a screenshot of a region")
@@ -109,7 +103,6 @@ def parse_args() -> tuple[argparse.ArgumentParser, argparse.Namespace]:
     )
     screenshot_parser.add_argument("-F", "--file", help="path to an existing screenshot image to process")
 
-    # Create parser for record opts
     record_parser = command_parser.add_parser("record", help="start a screen recording")
     record_parser.set_defaults(cls=record.Command)
     record_parser.add_argument("-r", "--region", nargs="?", const="slurp", help="record a region")
@@ -120,18 +113,15 @@ def parse_args() -> tuple[argparse.ArgumentParser, argparse.Namespace]:
         "-f", "--fps", type=int, help="the recording frame rate (defaults to the monitor's refresh rate)"
     )
 
-    # Create parser for clipboard opts
     clipboard_parser = command_parser.add_parser("clipboard", help="open clipboard history")
     clipboard_parser.set_defaults(cls=clipboard.Command)
     clipboard_parser.add_argument("-d", "--delete", action="store_true", help="delete from clipboard history")
 
-    # Create parser for emoji-picker opts
     emoji_parser = command_parser.add_parser("emoji", help="emoji/glyph utilities")
     emoji_parser.set_defaults(cls=emoji.Command)
     emoji_parser.add_argument("-p", "--print", action="store_true", help="print the emoji/glyph list")
     emoji_parser.add_argument("-f", "--fetch", action="store_true", help="fetch emoji/glyph data from remote")
 
-    # Create parser for wallpaper opts
     wallpaper_parser = command_parser.add_parser("wallpaper", help="manage the wallpaper")
     wallpaper_parser.set_defaults(cls=wallpaper.Command)
     wallpaper_parser.add_argument(
@@ -160,7 +150,6 @@ def parse_args() -> tuple[argparse.ArgumentParser, argparse.Namespace]:
         help="extract thumbnails for all videos in wallpapers directory",
     )
 
-    # Create parser for resizer opts
     resizer_parser = command_parser.add_parser("resizer", help="window resizer daemon")
     resizer_parser.set_defaults(cls=resizer.Command)
     resizer_parser.add_argument("-d", "--daemon", action="store_true", help="start the resizer daemon")
@@ -180,7 +169,6 @@ def parse_args() -> tuple[argparse.ArgumentParser, argparse.Namespace]:
     resizer_parser.add_argument("height", nargs="?", help="height to resize to")
     resizer_parser.add_argument("actions", nargs="?", help="comma-separated actions to apply (float,center,pip)")
 
-    # Create parser for install opts
     install_parser = command_parser.add_parser(
         "install",
         help="install the Eclipse dotfiles",
@@ -197,7 +185,6 @@ def parse_args() -> tuple[argparse.ArgumentParser, argparse.Namespace]:
     install_parser.add_argument("--noconfirm", action="store_true", help="use defaults for all prompts")
     _set_install_epilog(install_parser)
 
-    # Create parser for update opts
     update_parser = command_parser.add_parser("update", help="update the Eclipse dotfiles")
     update_parser.set_defaults(cls=update.Command)
     update_parser.add_argument("--aur-helper", choices=AUR_HELPERS, help="the AUR helper to use")

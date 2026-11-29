@@ -13,7 +13,6 @@ import qs.utils
 import qs.modules.nexus.common
 import qs.i18n
 
-// Workspaces: os abertos agora por tela (ir, arrastar para outra tela, renomear) e as regras fixas
 PageBase {
     id: root
 
@@ -21,7 +20,6 @@ PageBase {
 
     readonly property var monitors: Hypr.monitors.values.slice().sort((a, b) => a.x - b.x || a.y - b.y)
 
-    // workspace sendo arrastado
     property int dragId: 0
     property string dragLabel
     property point dragPos
@@ -137,7 +135,6 @@ PageBase {
 
                                     required property HyprlandWorkspace modelData
                                     readonly property bool active: card.modelData.activeWorkspace?.id === modelData.id
-                                    // lê DesktopEntries para refazer os ícones quando a lista de apps carregar
                                     readonly property var apps: DesktopEntries.applications.values.length >= 0 && [...new Set(modelData.toplevels.values.map(t => t.wayland?.appId || t.lastIpcObject?.class || "").filter(c => c))].slice(0, 4)
 
                                     implicitWidth: chipRow.implicitWidth + Tokens.padding.large * 2
@@ -293,7 +290,6 @@ PageBase {
             }
         }
 
-        // fantasma do workspace arrastado
         StyledRect {
             visible: root.dragId > 0
             x: root.dragPos.x - width / 2

@@ -13,16 +13,12 @@ AbstractBackgroundWidget {
     implicitWidth: 240
     implicitHeight: 240
 
-    // PC Battery system info
     readonly property real batteryPct: Math.round((Battery.percentage ?? 0.52) * 100)
     readonly property bool isCharging: Battery.isCharging || Battery.isPluggedIn
     readonly property real timeRemainingSec: isCharging ? (Battery.timeToFull ?? 7200) : (Battery.timeToEmpty ?? 7200)
     readonly property int hoursRemaining: Math.floor(timeRemainingSec / 3600)
 
-    // Color definitions per spec:
-    // Charging background: Hardcoded light green (#c4f3a6) per request.
-    // All accents, text, and bars use strict Appearance design tokens.
-    readonly property color lightGreenCharging: WidgetColorScheme.cardBgColor // Eclipse: era um verde claro fixo
+    readonly property color lightGreenCharging: WidgetColorScheme.cardBgColor
 
     readonly property color activeCardBg: root.isCharging ? root.lightGreenCharging : WidgetColorScheme.cardBgColor
     readonly property color activeAccentColor: root.isCharging ? Appearance.colors.colPrimary : WidgetColorScheme.accentColor
@@ -44,7 +40,6 @@ AbstractBackgroundWidget {
             anchors.margins: 20
             spacing: 0
 
-            // Top Header: Charging Bolt + Percentage
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
                 spacing: 6
@@ -71,7 +66,6 @@ AbstractBackgroundWidget {
 
             Item { Layout.fillHeight: true }
 
-            // Center 5 Vertical Bars Container
             Rectangle {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: 170
@@ -92,26 +86,23 @@ AbstractBackgroundWidget {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
 
-                            readonly property int barIndex: index // 0 to 4
+                            readonly property int barIndex: index
                             readonly property real barThreshold: (barIndex + 1) * 20.0
                             readonly property real prevThreshold: barIndex * 20.0
                             readonly property real currentPct: root.batteryPct
 
-                            // Fill ratio for this specific bar (0.0 to 1.0)
                             readonly property real fillRatio: {
                                 if (currentPct >= barThreshold) return 1.0
                                 if (currentPct <= prevThreshold) return 0.0
                                 return (currentPct - prevThreshold) / 20.0
                             }
 
-                            // Background Track for Bar
                             Rectangle {
                                 anchors.fill: parent
                                 radius: 8
                                 color: ColorUtils.applyAlpha(root.activeAccentColor, 0.15)
                             }
 
-                            // Active Fill Bar (Decreasing height from top to bottom)
                             Rectangle {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
@@ -131,7 +122,6 @@ AbstractBackgroundWidget {
 
             Item { Layout.fillHeight: true }
 
-            // Bottom Estimated Time Text
             Text {
                 Layout.alignment: Qt.AlignHCenter
                 text: root.hoursRemaining > 0 ? ("~ " + root.hoursRemaining + " " + Translation.tr("hours")) : Translation.tr("Calculating...")

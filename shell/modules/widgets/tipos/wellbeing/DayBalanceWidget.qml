@@ -5,13 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * Your Day (1x2): the day's balance in one column, each part in its own
- * visual voice. On top, the day's 24 hours as a heat grid of screen time
- * (the current hour a circle, the rest squares). Then today against the
- * week's average as two bars in one track. Then water, a glass per tap of
- * the + key. At the foot, tonight's bedtime.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -24,7 +17,6 @@ ExpressiveCardWidget {
     readonly property date now: DateTime.clock.date
     readonly property string today: AppStats.todayDate
     readonly property var pastDates: AppStats.recentDates(8).filter(date => date !== root.today)
-    // Screen time per hour of today, seconds (device time, not app sums).
     readonly property var hours: {
         void AppStats.history;
         return AppStats.deviceHours(root.today, "fg");
@@ -55,7 +47,6 @@ ExpressiveCardWidget {
         width: root.innerWidth
         spacing: 14
 
-        // ── Date ──
         StyledText {
             text: Qt.locale().toString(root.now, "dddd, d MMM")
             color: WidgetColorScheme.textColorOnBg
@@ -64,7 +55,6 @@ ExpressiveCardWidget {
             font.variableAxes: Appearance.font.variableAxes.titleRounded
         }
 
-        // ── Hours ──
         Column {
             width: parent.width
             spacing: 6
@@ -108,7 +98,6 @@ ExpressiveCardWidget {
             }
         }
 
-        // ── Today vs the week ──
         Column {
             width: parent.width
             spacing: 6
@@ -150,7 +139,6 @@ ExpressiveCardWidget {
             }
         }
 
-        // ── Water ──
         Column {
             width: parent.width
             spacing: 6
@@ -178,7 +166,6 @@ ExpressiveCardWidget {
                             readonly property bool full: index < WaterReminderService.glassesDrunk
                             width: 14
                             height: 18
-                            // A glass: square-ish at the brim, round at the foot.
                             topLeftRadius: 3
                             topRightRadius: 3
                             bottomLeftRadius: 7
@@ -204,7 +191,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Tonight ──
     Rectangle {
         x: root.padding
         anchors.bottom: parent.bottom

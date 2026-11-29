@@ -26,7 +26,6 @@ Item {
         opacity = Qt.binding(() => PathView.onPath ? 1 : 0);
     }
 
-    // project.json do Wallpaper Engine (null para imagens comuns)
     readonly property var weProject: {
         if (modelData.name !== "project.json") return null;
         try {
@@ -35,14 +34,12 @@ Item {
             return {};
         }
     }
-    // O linux-wallpaperengine só roda "scene" e "video"; presets (sem tipo) e "web" fecham na hora
     readonly property bool weIncompatible: {
         if (!weProject) return false;
         const type = String(weProject.type || "").toLowerCase();
         return type !== "scene" && type !== "video";
     }
 
-    // Selo no canto da miniatura: tipo do wallpaper
     readonly property var badge: {
         if (weProject) {
             const type = String(weProject.type || "").toLowerCase();
@@ -63,8 +60,6 @@ Item {
 
     Process {
         id: thumbGenerator
-        // Caminhos como argumentos ($1/$2), nunca colados no script: nome de arquivo com
-        // aspas ou $(...) executava comandos
         command: ["sh", "-c", 'mkdir -p "$(dirname "$2")" && ffmpeg -nostdin -loglevel error -i "$1" -vframes 1 -q:v 2 "$2" -y', "sh", root.modelData.path, thumbImg.path.toString().replace("file://", "")]
         onExited: {
             let oldSource = thumbImg.path;
@@ -168,7 +163,6 @@ Item {
         }
     }
 
-    // Aviso de wallpaper incompatível por cima da miniatura
     StyledClippingRect {
         anchors.fill: image
         radius: image.radius
@@ -203,7 +197,6 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
 
         width: image.width - Tokens.padding.medium * 2
-        // Nome do arquivo fica oculto; só os do Wallpaper Engine mostram o título
         visible: root.weProject !== null
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight

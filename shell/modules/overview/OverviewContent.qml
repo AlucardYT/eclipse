@@ -49,7 +49,6 @@ Item {
         }
     }
 
-    // Blurred Glassmorphic Backdrop
     StyledRect {
         id: bg
         anchors.fill: parent
@@ -64,7 +63,6 @@ Item {
     Item {
         anchors.fill: parent
 
-        // 1. Top Header (Search & Tabs)
         Header {
             id: header
             anchors.top: parent.top
@@ -73,7 +71,6 @@ Item {
             onCloseRequested: root.closeRequested()
         }
 
-        // 2. Bottom Footer (Keys & Gestures)
         NavigationFooter {
             id: footer
             anchors.left: parent.left
@@ -82,7 +79,6 @@ Item {
             anchors.bottomMargin: Tokens.padding.medium
         }
 
-        // 3. Middle Content Area (Switched by active tab)
         Item {
             anchors.top: header.bottom
             anchors.bottom: footer.top
@@ -92,7 +88,6 @@ Item {
             anchors.bottomMargin: Tokens.padding.small
             clip: false
 
-            // Tab 0: Workspaces Carousel
             WorkspaceCarousel {
                 anchors.centerIn: parent
                 width: parent.width
@@ -105,7 +100,6 @@ Item {
                 Behavior on opacity { Anim { type: Anim.DefaultEffects } }
             }
 
-            // Tab 1: Special Scratchpads Carousel
             SpecialCarousel {
                 anchors.centerIn: parent
                 width: parent.width
@@ -118,7 +112,6 @@ Item {
                 Behavior on opacity { Anim { type: Anim.DefaultEffects } }
             }
 
-            // Tab 2: All Windows Grid
             AllWindowsGrid {
                 anchors.fill: parent
                 monitor: root.monitor

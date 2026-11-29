@@ -9,7 +9,6 @@ II = Path.home() / "Projetos/ii-p3drovfx/dots/.config/quickshell/ii/modules/comm
 DEST = Path(__file__).resolve().parent.parent.parent / "shell/modules/widgets/ii/Config.qml"
 
 linhas = II.read_text().split("\n")
-# o JsonAdapter das opções: "property JsonObject ..." dentro do segundo FileView (path: root.filePath)
 ini = next(i for i, l in enumerate(linhas) if re.match(r"\s*JsonAdapter\s*\{", l) and i > 2290)
 nivel = 0
 corpo = []
@@ -24,7 +23,7 @@ RE_PROP = re.compile(r"^(\s*)property\s+([\w<>]+)\s+(\w+)\s*:\s*(.*)$")
 LITERAL = re.compile(r'''^(?:-?\d+(\.\d+)?|true|false|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\[[^\]]*\]|\(\{.*\}\)|\{\s*\})\s*(//.*)?$''')
 
 saida = []
-pular = 0  # dentro de valor multilinha não literal
+pular = 0
 i = 0
 while i < len(corpo):
     l = corpo[i]
@@ -37,7 +36,6 @@ while i < len(corpo):
         ind, tipo, nome, valor = m.groups()
         if valor.startswith("JsonObject"):
             if valor.count("{") == valor.count("}"):
-                # JsonObject numa linha só: o conteúdo vai inteiro se for literal, senão vazio
                 dentro = valor[valor.index("{") + 1:valor.rindex("}")]
                 saida.append(f"{ind}property JsonObject {nome}: JsonObject {{{dentro}}}" if "root." not in dentro else f"{ind}property JsonObject {nome}: JsonObject {{}}")
                 i += 1
@@ -45,7 +43,6 @@ while i < len(corpo):
             saida.append(f"{ind}property JsonObject {nome}: JsonObject {{")
             i += 1
             continue
-        # valor multilinha ([ ... ] ou ({ ... })): junta até fechar
         if valor.count("[") > valor.count("]") or valor.count("{") > valor.count("}") or valor.count("(") > valor.count(")"):
             j = i
             junto = valor

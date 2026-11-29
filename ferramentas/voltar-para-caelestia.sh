@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Desfaz o migrar-de-caelestia.sh: volta o pacote antigo (mesmos arquivos do midnight),
-# as pastas ~/.config|state|cache|share/caelestia, o shell antigo, os atalhos do Hyprland
-# e os serviços caelestia-*. Os arquivos dos plugins do Eclipse ficam (desligados).
-# ECLIPSE_MIGRAR_TESTE=1 só mostra os comandos de sistema.
 set -euo pipefail
 
 GUARDA="$HOME/.local/share/eclipse-migracao"
@@ -39,7 +35,6 @@ fi
 
 echo ":: Arquivos editados (Hyprland, esquema de cores, estado dos dots)"
 if [ -d "$GUARDA/copia" ]; then
-    # as cópias foram feitas com os caminhos novos (eclipse); voltam para os antigos
     (cd "$GUARDA/copia" && find . -type f -o -type l) | while read -r rel; do
         rel="${rel#./}"
         destino="$rel"
@@ -63,7 +58,6 @@ if [ -f "$GUARDA/guardados.txt" ]; then
         mv "$GUARDA/home/$rel" "$HOME/$rel"
     done < "$GUARDA/guardados.txt"
 fi
-# o eclipse-repaint.fish duplicaria o caelestia-repaint.fish
 rm -f "$HOME/.config/fish/conf.d/eclipse-repaint.fish"
 [ -L "$HOME/.config/quickshell/eclipse" ] && rm "$HOME/.config/quickshell/eclipse"
 

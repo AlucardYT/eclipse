@@ -14,9 +14,6 @@ from materialyoucolor.utils.math_utils import difference_degrees, rotation_direc
 from typing import Protocol, Any
 
 
-# The base DynamicScheme class requires a 'variant' argument, but the specific
-# subclasses in get_scheme() handle that internally. This Protocol tells the type
-# checker to expect our specific 3-argument setup instead of the base class signature.
 class SchemeConstructor(Protocol):
     def __call__(self, source_color_hct: Any, is_dark: bool, contrast_level: float) -> "DynamicScheme": ...
 
@@ -180,9 +177,8 @@ def gen_scheme(scheme, primary: Hct) -> dict[str, str]:
 
     colours = {}
 
-    # Material colours
     primary_scheme = get_scheme(scheme.variant)(source_color_hct=primary, is_dark=not is_light, contrast_level=0.0)
-    if hasattr(MaterialDynamicColors, "all_colors"):  # materialyoucolor-python >= 3.0.0
+    if hasattr(MaterialDynamicColors, "all_colors"):
         dyn_colours = MaterialDynamicColors()
         for colour in dyn_colours.all_colors:
             colours[colour.name] = colour.get_hct(primary_scheme)
@@ -192,13 +188,11 @@ def gen_scheme(scheme, primary: Hct) -> dict[str, str]:
             if hasattr(colour_name, "get_hct"):
                 colours[colour] = colour_name.get_hct(primary_scheme)
 
-    # Backwards compatibility with old colour names
-    if "primaryPaletteKeyColor" in colours:  # materialyoucolor-python >= 3.0.0
+    if "primaryPaletteKeyColor" in colours:
         for colour in "primary", "secondary", "tertiary", "neutral":
             colours[f"{colour}_paletteKeyColor"] = colours[f"{colour}PaletteKeyColor"]
         colours["neutral_variant_paletteKeyColor"] = colours["neutralVariantPaletteKeyColor"]
 
-    # Harmonize terminal colours
     for i, hct in enumerate(light_gruvbox if is_light else dark_gruvbox):
         if scheme.variant == "monochrome":
             colours[f"term{i}"] = grayscale(hct, is_light)
@@ -207,14 +201,12 @@ def gen_scheme(scheme, primary: Hct) -> dict[str, str]:
                 hct, colours["primary_paletteKeyColor"], (0.35 if i < 8 else 0.2) * (-1 if is_light else 1)
             )
 
-    # Harmonize named colours
     for i, hct in enumerate(light_catppuccin if is_light else dark_catppuccin):
         if scheme.variant == "monochrome":
             colours[colour_names[i]] = grayscale(hct, is_light)
         else:
             colours[colour_names[i]] = harmonize(hct, colours["primary_paletteKeyColor"], (-0.2 if is_light else 0.05))
 
-    # KColours
     for colour in kcolours:
         colours[colour["name"]] = harmonize(colour["hct"], colours["primary"], 0.1)
         colours[f"{colour['name']}Selection"] = harmonize(colour["hct"], colours["onPrimaryFixedVariant"], 0.1)
@@ -226,13 +218,11 @@ def gen_scheme(scheme, primary: Hct) -> dict[str, str]:
         for name, hct in colours.items():
             colours[name].chroma -= 15
 
-    # Darken surfaces for hard flavour
     if scheme.flavour == "hard":
         for colour in "background", *(k for k in colours.keys() if k.startswith("surface")):
             colours[colour] = lighten(colours[colour], 0.4) if is_light else darken(colours[colour], 0.8)
         colours["term0"] = lighten(colours["term0"], 0.4) if is_light else darken(colours["term0"], 0.9)
 
-    # FIXME: deprecated stuff
     colours["text"] = colours["onBackground"]
     colours["subtext1"] = colours["onSurfaceVariant"]
     colours["subtext0"] = colours["outline"]
@@ -246,7 +236,6 @@ def gen_scheme(scheme, primary: Hct) -> dict[str, str]:
     colours["mantle"] = darken(colours["surface"], 0.03)
     colours["crust"] = darken(colours["surface"], 0.05)
 
-    # More darkening if hard flavour
     if scheme.flavour == "hard":
         for colour in "base", "mantle", "crust":
             colours[colour] = lighten(colours[colour], 0.4) if is_light else darken(colours[colour], 0.9)
@@ -258,12 +247,8 @@ def gen_scheme(scheme, primary: Hct) -> dict[str, str]:
                 lighten(colours[f"surface{i}"], 0.4) if is_light else darken(colours[f"surface{i}"], 0.8)
             )
 
-    # For debugging
-    # print("\n".join(["{}: \x1b[48;2;{};{};{}m   \x1b[0m".format(n, *c.to_rgba()[:3]) for n, c in colours.items()]))
-
     colours = {k: hex(v.to_int())[4:] for k, v in colours.items()}
 
-    # Extended material
     if is_light:
         colours["success"] = "4F6354"
         colours["onSuccess"] = "FFFFFF"

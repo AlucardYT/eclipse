@@ -1,8 +1,5 @@
 .pragma library
 
-// Busca de sugestões: dicionário {n: chaves sem acento ordenadas, w: palavras, r: posição
-// na lista de frequência} gerado por utils/scripts/gerar-dicionario-osk.py
-
 var data = null;
 
 function setData(d) {
@@ -42,8 +39,6 @@ function matchCase(word, typed) {
     return word;
 }
 
-// Até `max` palavras que começam com `typed` (sem ligar pra acento), as mais usadas
-// primeiro; `user` = {palavra: vezes que a pessoa usou}, que sobe na lista.
 function suggest(typed, user, max) {
     if (!typed)
         return [];
@@ -73,7 +68,6 @@ function suggest(typed, user, max) {
     }
     const typedLow = typed.toLowerCase();
     const list = [...cand.entries()].sort((a, b) => a[1] - b[1]).map(e => e[0]);
-    // A própria palavra digitada não vira sugestão, a não ser que falte acento ("nao" → "não")
     const out = [];
     for (const w of list) {
         if (w.toLowerCase() === typedLow)

@@ -7,7 +7,6 @@ import qs.i18n
 import qs.modules.lock as L
 import "../caelestia"
 
-// Recursos da tela de bloqueio (CPU, memória, disco, bateria) como widget.
 Cartao {
     id: root
 

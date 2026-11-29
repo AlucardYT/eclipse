@@ -80,7 +80,6 @@ Item {
             activeSpans--;
         }
 
-        // Wrap inside a <pre> tag with explicit monospace font-family styling to prevent spaces from collapsing in QML RichText
         return "<pre style=\"font-family: 'JetBrains Mono', Consolas, monospace; margin: 0;\">" + result.replace(/\n/g, "<br>") + "</pre>";
     }
 
@@ -93,7 +92,7 @@ Item {
     }
 
     function startShell() {
-        outputBuffer = ""; // Completely blank startup as requested
+        outputBuffer = "";
         outputArea.text = "";
     }
 
@@ -102,7 +101,6 @@ Item {
         if (trimmed === "")
             return;
 
-        // Print folder path and command to the screen exactly like the shell
         outputBuffer += (outputBuffer === "" ? "" : "\n") + "\x1b[36m" + prompt + "\x1b[0m\n\x1b[32m❯\x1b[0m " + trimmed + "\n";
         outputArea.text = ansiToHtml(outputBuffer);
         scrollToBottom();
@@ -121,7 +119,6 @@ Item {
             return;
         }
 
-        // Spawn command dynamically under fish shell - no pipe buffering issue!
         shellProcessComp.createObject(root, {
             command: ["fish", "-c", trimmed],
             workingDirectory: currentDirectory,
@@ -228,7 +225,6 @@ Item {
                 onStreamFinished: {
                     let suggestions = this.text.split("\n").map(s => s.trim()).filter(s => s !== "");
                     if (suggestions.length > 0) {
-                        // Extract first suggestion before any tab description
                         let suggestion = suggestions[0].split("\t")[0];
                         let words = commandInput.text.split(" ");
                         let lastWord = words[words.length - 1];
@@ -263,7 +259,6 @@ Item {
                         let lastWord = words[words.length - 1];
                         let fullSuggestion = words.join(" ");
 
-                        // Replace last word with the suggestion to construct full suggested command line
                         words[words.length - 1] = suggestion;
                         fullSuggestion = words.join(" ");
 
@@ -289,7 +284,7 @@ Item {
     Timer {
         id: autocompleteDebounceTimer
 
-        interval: 80 // Responsive but light debouncing
+        interval: 80
         repeat: false
         onTriggered: {
             let typed = commandInput.text;
@@ -328,7 +323,6 @@ Item {
         radius: Tokens.rounding.large
         color: Colours.tPalette.m3surfaceContainerHigh
 
-        // Desenho do terminal vazio: some no primeiro comando e volta com "clear"
         Item {
             x: Tokens.padding.medium + outputFlickable.x
             y: Tokens.padding.medium + outputFlickable.y
@@ -368,7 +362,6 @@ Item {
             anchors.margins: Tokens.padding.medium
             spacing: Tokens.spacing.medium
 
-            // Terminal output area
             StyledFlickable {
                 id: outputFlickable
 
@@ -423,7 +416,6 @@ Item {
                         color: Colours.palette.m3primary
                     }
 
-                    // Text fields container to overlay ghost autocomplete text behind typing text
                     Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
@@ -469,7 +461,7 @@ Item {
                             bottomPadding: 0
 
                             font: Tokens.font.mono.small
-                            selectedTextColor: Colours.palette.m3onSurface // Ensure highlighted/selected text is fully visible
+                            selectedTextColor: Colours.palette.m3onSurface
 
                             background: null
                             focus: true
@@ -484,18 +476,16 @@ Item {
                                 autocompleteDebounceTimer.restart();
                             }
 
-                            // Press Right Arrow key to accept the suggestion
                             Keys.onRightPressed: event => {
                                 if (currentSuggestion !== "" && currentSuggestion.startsWith(text) && cursorPosition === text.length) {
                                     text = currentSuggestion;
                                     cursorPosition = text.length;
                                     event.accepted = true;
                                 } else {
-                                    event.accepted = false; // Normal cursor move
+                                    event.accepted = false;
                                 }
                             }
 
-                            // Traverse history up with arrow key
                             Keys.onUpPressed: event => {
                                 if (commandHistory.length === 0)
                                     return;
@@ -510,7 +500,6 @@ Item {
                                 event.accepted = true;
                             }
 
-                            // Traverse history down with arrow key
                             Keys.onDownPressed: event => {
                                 if (historyIndex === -1)
                                     return;
@@ -525,7 +514,6 @@ Item {
                                 event.accepted = true;
                             }
 
-                            // Trigger native fish autocompletion on Tab key press
                             Keys.onTabPressed: event => {
                                 if (currentSuggestion !== "" && currentSuggestion.startsWith(text)) {
                                     text = currentSuggestion;
@@ -551,7 +539,7 @@ Item {
                                 if (cmd.trim() !== "") {
                                     if (commandHistory.length === 0 || commandHistory[commandHistory.length - 1] !== cmd) {
                                         commandHistory.push(cmd);
-                                        commandHistory = commandHistory; // Notify QML bindings
+                                        commandHistory = commandHistory;
                                     }
                                 }
                                 historyIndex = -1;

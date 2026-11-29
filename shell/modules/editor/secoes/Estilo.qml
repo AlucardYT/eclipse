@@ -12,7 +12,6 @@ import qs.modules.nexus.common
 import qs.modules.launcher.services
 import qs.i18n
 
-// Estilo: presets (salvar e aplicar o visual inteiro), modo claro/escuro, paleta e variante.
 StyledFlickable {
     id: root
 
@@ -59,7 +58,6 @@ StyledFlickable {
         }
     ]
 
-    // "x,y wxh" da área de trabalho (o cartão) em coordenadas globais, para a prévia do preset
     function regiaoCartao(): string {
         const tela = Quickshell.screens.find(s => s.name === painel.monitor);
         const g = painel.cartao;
@@ -94,7 +92,6 @@ StyledFlickable {
     readonly property string nomeAtual: dinamico ? Tr.tr("From the wallpaper") : (nomesTemas[Colours.scheme] ?? Colours.scheme)
     readonly property string varianteAtual: variantes.find(v => v.nome === Colours.variant)?.rotulo ?? ""
 
-    // um por tema (o sabor que combina com o modo atual, ou o primeiro)
     readonly property var temas: {
         const porNome = {};
         for (const s of Schemes.list) {
@@ -127,8 +124,6 @@ StyledFlickable {
 
         width: root.width
         spacing: Tokens.spacing.small
-
-        // ---- o visual de agora: cores grandes, nome, modo e sorteio ----
 
         StyledRect {
             Layout.fillWidth: true
@@ -180,7 +175,6 @@ StyledFlickable {
                     }
                 }
 
-                // claro | escuro num seletor só
                 StyledRect {
                     id: seletorModo
 
@@ -265,8 +259,6 @@ StyledFlickable {
             implicitHeight: Tokens.spacing.small
         }
 
-        // ---- presets ----
-
         RowLayout {
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.small
@@ -298,7 +290,6 @@ StyledFlickable {
             }
         }
 
-        // salvar: nome do preset novo
         RowLayout {
             Layout.fillWidth: true
             visible: root.salvando
@@ -325,7 +316,6 @@ StyledFlickable {
             }
         }
 
-        // os presets salvos: duas linhas que rolam para o lado
         Flickable {
             id: carrossel
 
@@ -378,8 +368,6 @@ StyledFlickable {
                 bottomPadding: Tokens.padding.small
             }
         }
-
-        // ---- cores do wallpaper (com as variantes) ----
 
         SectionHeader {
             text: Tr.tr("Wallpaper colors")
@@ -453,7 +441,6 @@ StyledFlickable {
                     }
                 }
 
-                // variantes: chips numa linha que rola de lado
                 Flickable {
                     id: chips
 
@@ -510,8 +497,6 @@ StyledFlickable {
             }
         }
 
-        // ---- temas prontos ----
-
         SectionHeader {
             text: Tr.tr("Themes")
         }
@@ -536,8 +521,6 @@ StyledFlickable {
                 }
             }
         }
-
-        // ---- aparência ----
 
         SectionHeader {
             text: Tr.tr("Appearance")
@@ -584,8 +567,6 @@ StyledFlickable {
         }
     }
 
-    // ---- componentes ----
-
     component Bolhas: Item {
         id: bolhas
 
@@ -619,7 +600,6 @@ StyledFlickable {
         }
     }
 
-    // um tema: amostra com o fundo do tema e as três cores, nome inteiro embaixo
     component Tema: StyledRect {
         id: tema
 

@@ -18,7 +18,6 @@ Item {
     property int hours: 12
     property int minutes: 60
 
-    // Full dial style hour lines
     Repeater {
         model: root.hours
 
@@ -41,7 +40,6 @@ Item {
         }
     }
 
-    // Minute lines
     Repeater {
         model: root.minutes
 

@@ -1,7 +1,5 @@
 import QtQuick
 
-// Desenho da mira (prévia na janela e a mira de verdade no meio da tela).
-// cfg: { style: cruz|cruzponto|ponto|circulo|t, color, size, thickness, gap, outline }
 Item {
     id: root
 
@@ -19,7 +17,6 @@ Item {
     implicitWidth: size + 4
     implicitHeight: size + 4
 
-    // contorno primeiro (por baixo), depois a cor
     Repeater {
         model: root.outline ? 2 : 1
 
@@ -33,7 +30,6 @@ Item {
 
             anchors.fill: parent
 
-            // braços: direita, esquerda, baixo, cima (o T não tem o de cima)
             Repeater {
                 model: root.hasArms ? (root.style === "t" ? 3 : 4) : 0
 

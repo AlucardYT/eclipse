@@ -14,14 +14,12 @@ AbstractBackgroundWidget {
     implicitWidth: 240
     implicitHeight: 240
 
-    // Device & Battery detection
     readonly property var activeDevices: BluetoothStatus.connectedDevices
     readonly property var primaryDevice: activeDevices.length > 0 ? activeDevices[0] : null
     readonly property bool isConnected: primaryDevice !== null
     readonly property real batteryLevel: (primaryDevice && primaryDevice.batteryAvailable) ? (primaryDevice.battery ?? 0.8) : 0.8
     readonly property int batteryPercent: Math.round(batteryLevel * 100)
 
-    // Palette tokens from WidgetColorScheme
     readonly property color cardBgColor: WidgetColorScheme.cardBgColor
     readonly property color textColorOnBg: WidgetColorScheme.textColorOnBg
 
@@ -37,7 +35,6 @@ AbstractBackgroundWidget {
         color: WidgetColorScheme.tintBackground(root.cardBgColor)
         radius: Appearance.rounding.windowRounding
 
-        // Perfect rounded-corner mask for all content inside the card (preventing any blur/text bleed)
         layer.enabled: true
         layer.smooth: true
         layer.effect: OpacityMask {
@@ -53,20 +50,11 @@ AbstractBackgroundWidget {
             id: container
             anchors.fill: parent
 
-            // === 1. PERCENTAGE TEXT AT BOTTOM (Vertical Progressive Blur) ===
-            // The figure sinks below the card's bottom edge and blurs harder the
-            // lower it goes. One layer, blurred by a shader whose radius grows
-            // along y: the old sharp/blurred pair crossfaded through two
-            // gradient masks only faded the text out, and FastBlur clipped the
-            // glyphs to a box shorter than the type.
             Item {
                 id: percentageContainer
-                // Room around the glyphs for the blur to spread into; the card
-                // clips what falls past its edge.
                 readonly property real blurPadding: 24
                 readonly property real textBoxHeight: 105
                 readonly property real sinkBelowCard: 32
-                // The card's bottom edge, as a fraction of this item's height.
                 readonly property real cardEdgeAt: (height - blurPadding - sinkBelowCard) / height
 
                 anchors.left: parent.left
@@ -99,7 +87,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // === 2. PIXEL BUDS COMPOSITION (Top right & Center left earbuds) ===
             Item {
                 id: budsGroup
                 anchors.fill: parent
@@ -109,16 +96,13 @@ AbstractBackgroundWidget {
                     NumberAnimation { duration: 300 }
                 }
 
-                // Dynamic image source without hardcoded absolute string
                 readonly property string budsImageSource: Qt.resolvedUrl("../../ii/assets/images/devices/pixel_buds.png")
 
-                // Source composition item for feathering & soft edge blur
                 Item {
                     id: rawBudsComposition
                     anchors.fill: parent
                     visible: false
 
-                    // Upper Right Earbud (Rotated -170 degrees, shifted right +12px for centering)
                     Image {
                         source: budsGroup.budsImageSource
                         width: 112
@@ -131,7 +115,6 @@ AbstractBackgroundWidget {
                         rotation: -170
                     }
 
-                    // Lower Left Earbud (Rotated 0 degrees, shifted right +12px for centering)
                     Image {
                         source: budsGroup.budsImageSource
                         width: 112
@@ -145,14 +128,12 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Feathered soft edge blur layer
                 FastBlur {
                     anchors.fill: parent
                     source: rawBudsComposition
                     radius: 2
                 }
 
-                // Drop Shadow for the earbuds (Soft offset shadow matching reference image)
                 DropShadow {
                     anchors.fill: parent
                     source: sharpBudsContainer
@@ -163,12 +144,10 @@ AbstractBackgroundWidget {
                     verticalOffset: 6
                 }
 
-                // Sharp main earbud render on top
                 Item {
                     id: sharpBudsContainer
                     anchors.fill: parent
 
-                    // Upper Right Earbud (Rotated -170 degrees, shifted right +12px for centering)
                     Image {
                         source: budsGroup.budsImageSource
                         width: 112
@@ -181,7 +160,6 @@ AbstractBackgroundWidget {
                         rotation: -170
                     }
 
-                    // Lower Left Earbud (Rotated 0 degrees, shifted right +12px for centering)
                     Image {
                         source: budsGroup.budsImageSource
                         width: 112
@@ -197,7 +175,6 @@ AbstractBackgroundWidget {
             }
         }
 
-        // Inner shadow Canvas mask
         Canvas {
             id: shadowMaskCanvas
             x: -80

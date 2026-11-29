@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# Finge que o repo é público para testar a instalação numa VM (QEMU com -nic user).
-# Serve uma cópia dos commits deste repo (main + eclipse-dots; mudanças não commitadas
-# ficam de fora, como no GitHub) e o instalar.sh em http://10.0.2.2:PORTA, que é como
-# a VM enxerga este PC. Só escuta no 127.0.0.1: nada fica aberto para a rede.
-#
-# Na VM:
-#   curl -fsSL http://10.0.2.2:8000/instalar.sh | ECLIPSE_REPO=http://10.0.2.2:8000/eclipse.git bash
 set -euo pipefail
 porta="${1:-8000}"
 repo="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"

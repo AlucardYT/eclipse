@@ -9,12 +9,9 @@ import qs.components
 import qs.services
 import qs.i18n
 
-// "Manter estas configurações de tela?" em cima de tudo, em todas as telas, depois de Aplicar.
-// Só sai com teclado ou mouse: Reverter já vem selecionado, Esc reverte, ←/→/Tab trocam, Enter/Espaço confirmam.
 Scope {
     id: root
 
-    // 0 = Reverter, 1 = Manter
     property int choice: 0
 
     Connections {
@@ -60,7 +57,6 @@ Scope {
                     }
                 }
 
-                // clique fora não faz nada: precisa escolher
                 MouseArea {
                     anchors.fill: parent
                 }

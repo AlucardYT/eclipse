@@ -20,7 +20,6 @@ StyledRect {
     readonly property int spacing: Tokens.spacing.medium / 2
     readonly property font iconFont: Tokens.font.icon.medium
 
-    // Index of the first/last entry that isn't collapsed, for edge margin gating
     readonly property int firstPresent: {
         const values = model.values;
         for (let i = 0; i < values.length; i++)
@@ -36,11 +35,9 @@ StyledRect {
         return -1;
     }
 
-    // Entries that can shrink to nothing, spacing included
     function collapsed(entry: var): bool {
         if (entry.id === "lockStatus")
             return !Hypr.capsLock && !Hypr.numLock;
-        // PC sem adaptador Bluetooth: o ícone some (volta se aparecer um)
         if (entry.id === "bluetooth")
             return !Bluetooth.defaultAdapter; // qmllint disable unresolved-type
         return false;
@@ -181,7 +178,6 @@ StyledRect {
             }
         }
 
-        // Plugin Tailscale (Nexus › Plugins): no fim dos ícones de status, com popout próprio
         Loader {
             readonly property string name: "tailscale"
 

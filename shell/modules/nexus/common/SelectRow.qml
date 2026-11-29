@@ -50,8 +50,6 @@ ConnectedRect {
                     elide: Text.ElideRight
                 }
 
-                // Botões raros só são criados quando precisam (cada IconButton custa ~0.6 ms,
-                // e páginas com dezenas de linhas travavam o clique)
                 Loader {
                     active: !!root.configNode && root.propertyName !== ""
                     visible: active && !!item && item.visible

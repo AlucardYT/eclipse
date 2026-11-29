@@ -17,11 +17,8 @@ Singleton {
     readonly property MprisPlayer active: props.manualActive ?? list.find(p => getIdentity(p) === GlobalConfig.services.defaultPlayer) ?? list[0] ?? null
     property alias manualActive: props.manualActive
 
-    // Apps that expose in-app volume control over MPRIS. Sources not in this list
-    // fall back to per-stream PipeWire volume control. Add new entries here.
     readonly property list<string> appVolumePlayers: [ "Spotify", "Fastpotify" ]
 
-    // Dedup key for progressive metadata (e.g. mpv-mpris/yt-dlp player fills title then artist later).
     property string lastNowPlayingKey: ""
 
     function getIdentity(player: MprisPlayer): string {
@@ -31,8 +28,6 @@ Singleton {
         return alias?.to ?? player.identity;
     }
 
-    // Firefox (YouTube) só manda mpris:length por um instante depois de um seek e some de novo;
-    // sem ela o Quickshell devolve a posição como duração. Guarda a última duração real por faixa.
     property var knownLengths: ({})
 
     function trackKey(player: MprisPlayer): string {
@@ -50,7 +45,6 @@ Singleton {
         knownLengths = next;
     }
 
-    // Duração em segundos, ou -1 se desconhecida
     function lengthOf(player: MprisPlayer): real {
         if (!player)
             return -1;
@@ -90,16 +84,12 @@ Singleton {
 
         const url = player.metadata["xesam:url"] ?? "";
         if (url.startsWith("https://www.youtube.com/watch")) {
-            // Fallback for youtube
             const id = url.match(/[?&]v=([\w-]{11})/)?.[1];
             return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : "";
         }
         return "";
     }
 
-    // Quickshell only emits postTrackChanged when trackid/url/title change, so late
-    // artist updates (common with mpv-mpris + yt-dlp player) never retrigger it. Watch
-    // title/artist too and toast once both are usable.
     function maybeToastNowPlaying(): void {
         if (!GlobalConfig.utilities.toasts.nowPlaying)
             return;

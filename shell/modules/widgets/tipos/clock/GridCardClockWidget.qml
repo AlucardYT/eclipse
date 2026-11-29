@@ -26,7 +26,6 @@ AbstractBackgroundWidget {
     implicitWidth: 240 * contentScale
     implicitHeight: 240 * contentScale
 
-    // -- Colors (WidgetColorScheme) --
     property color colCardBg: WidgetColorScheme.cardBgColor
     property color colText: WidgetColorScheme.textColorOnBg
     property color colTextSecondary: WidgetColorScheme.subtextColorOnBg
@@ -54,7 +53,6 @@ AbstractBackgroundWidget {
                 anchors.margins: 16
                 spacing: 4
 
-                // Hours
                 StyledText {
                     text: DateTime.time.split(":")[0].padStart(2, "0")
                     color: root.colText
@@ -67,13 +65,11 @@ AbstractBackgroundWidget {
                     verticalAlignment: Text.AlignVCenter
                 }
 
-                // Minutes & AM/PM Column
                 ColumnLayout {
                     spacing: 4
                     Layout.fillHeight: true
                     Layout.fillWidth: true
 
-                    // Minutes
                     StyledText {
                         text: DateTime.time.split(":")[1].split(" ")[0].padStart(2, "0")
                         color: root.colTextSecondary
@@ -84,7 +80,6 @@ AbstractBackgroundWidget {
                         Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
                     }
 
-                    // AM/PM Pill
                     Rectangle {
                         Layout.fillHeight: true
                         Layout.fillWidth: true

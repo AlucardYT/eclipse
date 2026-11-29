@@ -14,7 +14,7 @@ namespace {
 
 Q_LOGGING_CATEGORY(lcRequests, "eclipse.requests", QtInfoMsg)
 
-} // namespace
+}
 
 namespace eclipse {
 
@@ -36,7 +36,7 @@ QVariantMap responseMetadata(const QNetworkReply* reply) {
     };
 }
 
-} // namespace
+}
 
 Requests::Requests(QObject* parent)
     : QObject(parent)
@@ -88,4 +88,4 @@ void Requests::resetCookies() const {
     m_manager->setCookieJar(new QNetworkCookieJar(m_manager));
 }
 
-} // namespace eclipse
+}

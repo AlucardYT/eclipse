@@ -20,7 +20,7 @@ Surface {
     implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
 
     ServiceRef {
-        service: root.visible ? Memory : null // só com o painel aberto
+        service: root.visible ? Memory : null
     }
 
     ColumnLayout {
@@ -37,7 +37,7 @@ Surface {
                 text: "memory_alt"
                 fill: 1
                 color: root.accent
-                fontStyle: Tokens.font.icon.builders.medium.weight(Font.DemiBold).build() // DemiBold to fix fill issues
+                fontStyle: Tokens.font.icon.builders.medium.weight(Font.DemiBold).build()
             }
 
             StyledText {

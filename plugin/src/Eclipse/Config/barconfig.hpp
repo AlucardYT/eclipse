@@ -130,10 +130,6 @@ class BarSpotify : public settings::ObjectNode {
     CONFIG_PROPERTY(bool, autoHide, false)
 };
 
-// Bar entries split into three anchored sections. `start` hugs the top/left edge,
-// `center` sits at the monitor centre and `end` hugs the bottom/right edge.
-// The legacy flat `bar.entries` array is not migrated; it is rejected by the
-// schema sync and the defaults are used instead.
 class BarSections : public settings::ObjectNode {
     CONFIG_NODE(BarSections, settings::ObjectNode)
 
@@ -188,4 +184,4 @@ class BarConfig : public settings::ObjectNode {
     CONFIG_PROPERTY(QStringList, peripheralBatteryExcluded, {})
 };
 
-} // namespace eclipse::config
+}

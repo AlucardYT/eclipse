@@ -2,12 +2,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Conexão com o painel-daemon ($XDG_RUNTIME_DIR/painel/daemon.sock). Só existe enquanto
-// quem a usa está visível: overlay aberto ou janela de desempenho aberta/fixada.
 Socket {
     id: root
 
-    // pede métricas enquanto true (o daemon só lê sensores se algum cliente pediu)
     property bool metrics: false
     property int interval: PainelConfig.metricsInterval
 
@@ -55,7 +52,6 @@ Socket {
         }
     }
 
-    // daemon fora do ar: tenta de novo devagar (só enquanto este link existe)
     readonly property Timer retry: Timer {
         interval: 3000
         repeat: true

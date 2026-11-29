@@ -84,8 +84,6 @@ Singleton {
         if (stream?.ready && stream?.audio) {
             stream.audio.muted = false;
             stream.audio.volume = Math.max(0, Math.min(GlobalConfig.services.maxVolume, newVolume));
-            // Spotify ignora volume mudado de fora e reaplica o dele a cada música:
-            // muda o volume interno do app (MPRIS) junto
             const player = mprisPlayerFor(stream);
             if (player)
                 player.volume = Math.max(0, Math.min(1, newVolume));
@@ -123,12 +121,9 @@ Singleton {
     function getStreamName(stream: PwNode): string {
         if (!stream)
             return Tr.trCtx("Unknown", "unknown audio stream");
-        // Try application name first, then description, then name
         return stream.properties["application.name"] || stream.description || stream.name || Tr.trCtx("Unknown application", "unknown application audio stream");
     }
 
-    // ---- Tema de sons (ShellExtras.soundTheme) ----
-    // Evento do tema -> arquivo; vazio = usa os sons embutidos (SoundEffect)
     readonly property string soundsScript: `${Quickshell.shellDir}/assets/scripts/sons.py`
     readonly property string soundTheme: ShellExtras.soundTheme
     property var themeSounds: ({})
@@ -140,19 +135,15 @@ Singleton {
             themeSounds = {};
             return;
         }
-        // comando montado aqui: a binding do command pode ainda ter o tema antigo
-        // quando este handler roda
         themeResolver.running = false;
         themeResolver.command = ["python3", soundsScript, "resolver", soundTheme];
         themeResolver.running = true;
     }
 
-    // Toca o arquivo do tema com o pw-play (o SoundEffect só abre WAV)
     function playFile(path: string, vol: real): void {
         Quickshell.execDetached(["pw-play", "--volume", String(Math.max(0, vol)), path]);
     }
 
-    // Prévia de um evento de um tema qualquer (Nexus), sem olhar os toggles
     function previewSound(event: string): void {
         const p = themeSounds[event];
         if (p)
@@ -199,7 +190,6 @@ Singleton {
         playSound(sfxUnlock, GlobalConfig.audio.sounds.unlock, "desktop-login");
     }
 
-    // Sons do primeiro boot (independem dos toggles de som do eclipse)
     function playStartup(): void {
         if (ShellExtras.introSound)
             sfxStartup.play();
@@ -267,8 +257,6 @@ Singleton {
         previousSourceName = newSourceName;
     }
 
-    // Populate immediately: Pipewire.nodes may already be filled by the time this
-    // lazily-loaded singleton is created, so onValuesChanged would never fire.
     Component.onCompleted: {
         refreshNodes();
         reloadSoundTheme();
@@ -284,8 +272,6 @@ Singleton {
         target: Pipewire.nodes
     }
 
-    // Always track the current defaults so volume/mute bind even if the lists
-    // momentarily lag behind the default node.
     PwObjectTracker {
         objects: [root.sink, root.source, ...root.sinks, ...root.sources, ...root.streams].filter(n => n)
     }
@@ -319,7 +305,6 @@ Singleton {
             root.cycleNextAudioOutput();
         }
 
-        // tema de sons: "tema N" (N = eventos encontrados) e prévia de um evento
         function soundTheme(): string {
             return `${root.soundTheme || "-"} ${Object.keys(root.themeSounds).length}`;
         }

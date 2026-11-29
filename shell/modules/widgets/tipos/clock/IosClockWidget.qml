@@ -11,8 +11,6 @@ AbstractBackgroundWidget {
 
     configEntryName: "clock_ios"
 
-    // The box hugs the rendered text instead of a fixed 240x240 slot — the
-    // grip still scales the whole item, but there is no dead space around it.
     resizeMaxScale: 5
 
     implicitWidth: Math.max(clockRow.implicitWidth, dateText.visible ? dateText.implicitWidth : 0) + root.padding * 2
@@ -26,18 +24,12 @@ AbstractBackgroundWidget {
         return 1;
     }
 
-    // ── Config ────────────────────────────────────────────────────────────────
     readonly property var opts: Config.options.background.widgets.clock_ios
     readonly property bool showDate: opts?.showDate ?? true
     readonly property real dateSpacing: opts?.dateSpacing ?? 0
     readonly property string clockVariant: opts?.clockFontVariant ?? "bold"
     readonly property string dateVariant: opts?.dateFontVariant ?? "medium"
 
-    // ── SF Pro font variants ──────────────────────────────────────────────────
-    // Every file in the folder registers the SAME family name ("SF Pro Display"),
-    // so picking a face requires the matching weight/italic alongside the loaded
-    // file — family alone resolves to whichever face fontconfig saw first. The
-    // italic cut is all some weights ship with in this folder.
     readonly property var fontVariantMeta: ({
             "regular": { file: "SFPRODISPLAYREGULAR.OTF", weight: Font.Normal, italic: false },
             "medium": { file: "SFPRODISPLAYMEDIUM.OTF", weight: Font.Medium, italic: false },
@@ -68,16 +60,11 @@ AbstractBackgroundWidget {
     readonly property string clockFamily: Appearance.font.family.numbers
     readonly property string dateFamily: Appearance.font.family.main
 
-    // ── Time & date (respect the user's shell-wide format flags) ─────────────
     readonly property bool use12h: DateTime.use12HourClock
     readonly property string timeString: DateTime.hours + ":" + DateTime.minutes
     readonly property string meridiemString: use12h ? DateTime.meridiem : ""
     readonly property string dateString: DateTime.longDate
 
-    // Fit: measure at a fixed reference size and shrink only when the current
-    // text would overflow the design width, so "9:41" and "10:24" render at
-    // the same size. Font sizes are design constants, never derived from the
-    // widget box — that would make the implicit sizes a binding loop.
     readonly property real referencePixelSize: 100
     readonly property real clockBasePixelSize: 72
     readonly property real designContentWidth: 208
@@ -99,10 +86,6 @@ AbstractBackgroundWidget {
         text: root.timeString
     }
 
-    // ── Colors (widget color scheme, not the shell theme) ────────────────────
-    // The widget transparency system (tintOpacityEnabled / tintOpacity) only
-    // multiplies surface alpha, so the text applies the same factor itself —
-    // otherwise the clock stays fully opaque on translucent setups.
     function tintedText(c) {
         const t = WidgetColorScheme.backgroundTintOpacity;
         return t === 1 ? c : Qt.rgba(c.r, c.g, c.b, c.a * t);
@@ -110,7 +93,6 @@ AbstractBackgroundWidget {
     readonly property color colMainText: root.tintedText(WidgetColorScheme.textColorOnBg)
     readonly property color colSubText: root.tintedText(WidgetColorScheme.subtextColorOnBg)
 
-    // ── Content ───────────────────────────────────────────────────────────────
     Column {
         anchors.centerIn: parent
         spacing: root.dateSpacing

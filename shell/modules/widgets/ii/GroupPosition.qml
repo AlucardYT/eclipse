@@ -2,13 +2,6 @@ import QtQuick
 import "GroupLayout.js" as GroupLayout
 import qs.modules.widgets.ii
 
-/**
- * Where a rounded settings row sits among its rounded siblings.
- *
- * Filled in by GroupLayout.js, one pass per container. The row declares
- * `readonly property GroupPosition groupPosition: GroupPosition { item: root }`
- * and reads index/count/neighbours from it.
- */
 QtObject {
     id: position
 
@@ -19,9 +12,6 @@ QtObject {
     property int count: 1
     property Item previous: null
     property Item next: null
-    // False until the first deferred pass has run. Gate radius animations on
-    // it, or a row animates from its default corners to its real ones on first
-    // show.
     property bool settled: false
 
     readonly property bool isFirst: position.index === 0

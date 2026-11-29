@@ -17,7 +17,6 @@ ColumnLayout {
     property color colText: Appearance.colors.colOnSecondaryContainer
     property var textHorizontalAlignment: Text.AlignHCenter
 
-    // Cores por parte (ClockWidget manda todas iguais a colText fora do modo "split")
     property color colHours: colText
     property color colMinutes: colText
     property color colDate: colText
@@ -31,11 +30,9 @@ ColumnLayout {
     readonly property bool showQuote: quoteOptions.enable && quoteOptions.text.length > 0
     readonly property bool quoteInBox: showQuote && quoteOptions.background
 
-    // Itálico: fontes com eixo slnt (Google Sans Flex) inclinam pelo eixo, as outras pela variante itálica
     readonly property bool italic: digitalOptions.font.italic
     readonly property bool fontHasSlant: digitalOptions.font.family.includes("Flex")
 
-    // Sombra: "none", "raised" (dura), "outline" (contorno), "soft" (desfocada)
     readonly property string shadowStyle: digitalOptions.shadowStyle
     readonly property string shadowColorMode: digitalOptions.shadowColorMode
     property color colShadowCustom: "black"
@@ -45,12 +42,10 @@ ColumnLayout {
         : colHours.hslLightness < 0.5 ? ColorUtils.colorWithLightness(colHours, 0.92) : "black"
     readonly property color colShadow: Qt.rgba(colShadowBase.r, colShadowBase.g, colShadowBase.b, digitalOptions.shadowOpacity)
     readonly property real shadowRadians: digitalOptions.shadowAngle * Math.PI / 180
-    // Só o contorno é estilo de texto; no degradê o texto vira máscara e o contorno seria pintado junto
     readonly property int textStyle: shadowStyle === "outline" && !gradientMode ? Text.Outline : Text.Normal
 
     readonly property int timeSplitIndex: DateTime.time.indexOf(":")
 
-    // Sombra (dura ou suave) fica num layer de fora e o degradê num de dentro, para os dois efeitos não brigarem
     Item {
         id: shadowBox
         Layout.fillWidth: true
@@ -86,7 +81,6 @@ ColumnLayout {
                 }
             }
 
-            // Time
             ClockText {
                 id: timeTextTop
                 visible: !(clockColumn.splitTime && !clockColumn.isVertical)
@@ -109,7 +103,6 @@ ColumnLayout {
                 }
             }
 
-            // Horizontal com cores divididas: "HH:" na cor das horas, "MM" na dos minutos
             Loader {
                 Layout.alignment: Qt.AlignHCenter
                 active: clockColumn.splitTime && !clockColumn.isVertical
@@ -154,7 +147,6 @@ ColumnLayout {
                 }
             }
 
-            // Date
             ClockText {
                 visible: clockColumn.digitalOptions.showDate
                 Layout.topMargin: -20
@@ -174,10 +166,8 @@ ColumnLayout {
                 }
             }
 
-            // Quote
             ClockText {
                 visible: clockColumn.showQuote && !clockColumn.quoteInBox
-                // Frases compridas quebram linha em vez de alargar o relógio
                 Layout.maximumWidth: Math.max(320, timeTextTop.implicitWidth)
                 wrapMode: Text.Wrap
                 font.pixelSize: Appearance.font.pixelSize.normal
@@ -191,7 +181,6 @@ ColumnLayout {
         }
     }
 
-    // Frase na caixa arredondada do cookie (fora dos efeitos, que já tem sombra própria)
     Loader {
         Layout.topMargin: 6
         Layout.alignment: clockColumn.textHorizontalAlignment === Text.AlignLeft ? Qt.AlignLeft

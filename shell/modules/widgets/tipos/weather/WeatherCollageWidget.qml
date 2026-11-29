@@ -7,15 +7,6 @@ import qs.services
 import "WeatherMood.js" as Mood
 import qs.modules.widgets.ii
 
-/*
- * Weather Collage (1x1): the weather as a pile of cut-out shapes. The sky's
- * own shape, large in the accent, carries the temperature in the grotesk
- * face; smaller pieces overlap its edges, each a reading in its own shape and
- * voice - humidity on a four-leaf clover in wide heavy type, the wind on a
- * circle whose arrow points the way the wind blows (the one rotation, and it
- * carries the direction), the UV index on a sun. Under the pointer the big
- * shape morphs into its family's second shape.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -25,14 +16,12 @@ ExpressiveCardWidget {
     readonly property bool night: Mood.isNight(DateTime.clock.date, root.current?.sunrise, root.current?.sunset)
     readonly property string fam: Mood.family(root.current?.wCode ?? 113)
     readonly property var compass: ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
-    // Where the wind blows to: the reported direction is where it comes from.
     readonly property real windTo: Math.max(0, root.compass.indexOf(String(root.current?.windDir ?? "N"))) * 22.5 + 180
 
     HoverHandler {
         id: hover
     }
 
-    // ── The sky ──
     Item {
         id: sky
         x: 12
@@ -69,7 +58,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Wind: the arrow points downwind ──
     Item {
         id: wind
         x: root.designWidth - width - 12
@@ -106,7 +94,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── Humidity: on a clover, overlapping the sky's foot ──
     Item {
         id: humidity
         x: root.designWidth - width - 14
@@ -141,7 +128,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── UV: a small sun under the sky ──
     Item {
         id: uv
         x: 22

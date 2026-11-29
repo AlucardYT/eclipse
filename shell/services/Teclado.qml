@@ -6,16 +6,12 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import qs.i18n
 
-// Layouts do teclado (Nexus › Idioma e região › Teclado): vários padrões e o atalho pra trocar.
-// Estado em ~/.config/eclipse/teclado.json; o Hyprland lê ~/.config/eclipse/hypr-teclado.lua
-// (gerado aqui, carregado no hypr-user.lua com pcall(require, "hypr-teclado")) e aplica na hora via `hyprctl eval`.
 Singleton {
     id: root
 
     readonly property string home: Quickshell.env("HOME")
     readonly property string luaPath: `${home}/.config/eclipse/hypr-teclado.lua`
 
-    // padrões oferecidos (layout + variante do xkb)
     readonly property var presets: [
         { layout: "br", variant: "abnt2", name: Tr.tr("Portuguese (Brazil, ABNT2)") },
         { layout: "us", variant: "", name: Tr.tr("English (US)") },
@@ -33,7 +29,6 @@ Singleton {
     ]
 
 
-    // [{ layout, variant }]: o primeiro é o padrão ao iniciar
     readonly property alias layouts: adapter.layouts
     readonly property alias switchKey: adapter.switchKey
     property string active: ""
@@ -45,7 +40,7 @@ Singleton {
 
     function setLayouts(list: var): void {
         if (list.length === 0)
-            return; // sempre fica pelo menos um
+            return;
         adapter.layouts = list;
         apply();
     }
@@ -94,7 +89,6 @@ Singleton {
 
         property string content
 
-        // grava num temporário, confere a sintaxe e só então troca o arquivo
         command: ["sh", "-c", "printf '%s' \"$1\" > \"$2.tmp\" && luac -p \"$2.tmp\" && mv \"$2.tmp\" \"$2\"", "sh", content, root.luaPath]
         onExited: code => {
             if (code !== 0)
@@ -102,7 +96,6 @@ Singleton {
         }
     }
 
-    // teclado principal: layout ativo e, na primeira vez, os layouts que já estão em uso
     Process {
         id: readProc
 
@@ -129,7 +122,6 @@ Singleton {
         target: Hyprland
 
         function onRawEvent(event: HyprlandEvent): void {
-            // "activelayout>>teclado,Nome do layout"
             if (event.name === "activelayout")
                 root.active = event.data.split(",").slice(1).join(",");
         }

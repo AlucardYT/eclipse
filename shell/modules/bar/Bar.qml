@@ -26,9 +26,6 @@ Item {
 
     readonly property list<EntrySection> sections: [startSection, centerSection, endSection]
 
-    // Espaço livre entre as seções do início e do fim (o tray expandido
-    // cresce o fim). O centro fica no meio da barra quando cabe; quando não,
-    // desliza para dentro desse espaço em vez de espremer o título.
     readonly property real freeStart: isHorizontal ? startSection.x + startSection.width + spacing : startSection.y + startSection.height + spacing
     readonly property real freeEnd: isHorizontal ? endSection.x - spacing : endSection.y - spacing
     readonly property real centerOffset: {
@@ -186,7 +183,6 @@ Item {
     function handleWheel(pos: real, angleDelta: point): void {
         const ch = root.entryAt(pos);
         if (ch?.entryId === "workspaces" && Config.bar.scrollActions.workspaces) {
-            // Workspace scroll
             const mon = Hypr.monitorFor(screen);
             const specialWs = mon?.lastIpcObject.specialWorkspace.name;
             if (specialWs?.length > 0)
@@ -194,13 +190,11 @@ Item {
             else if (angleDelta.y < 0 ? (mon.activeWorkspace?.id ?? 1) < Parallax.maxWorkspaces : mon.activeWorkspace?.id > 1)
                 Hypr.dispatch(Hypr.usingLua ? `hl.dsp.focus({ workspace = "r${angleDelta.y > 0 ? "-" : "+"}1" })` : `workspace r${angleDelta.y > 0 ? "-" : "+"}1`);
         } else if ((isHorizontal ? pos < screen.width / 2 : pos < screen.height / 2) && Config.bar.scrollActions.volume) {
-            // Volume scroll on top half
             if (angleDelta.y > 0)
                 Audio.incrementVolume();
             else if (angleDelta.y < 0)
                 Audio.decrementVolume();
         } else if (Config.bar.scrollActions.brightness) {
-            // Brightness scroll on bottom half
             const monitor = Brightness.getMonitorForScreen(screen);
             if (angleDelta.y > 0)
                 monitor.setBrightness(monitor.brightness + GlobalConfig.services.brightnessIncrement);

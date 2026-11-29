@@ -6,7 +6,6 @@ import qs.components.controls
 import qs.services
 import qs.i18n
 
-// Barra do topo (estilo barra do Xbox): jogo focado + PID, hora, Não perturbe, fechar, encerrar jogo
 Card {
     id: root
 

@@ -18,17 +18,14 @@ bool isDigit(char c) {
     return c >= '0' && c <= '9';
 }
 
-// gettext expressions are integer valued, so a comparison yields 1 or 0
 quint32 fromBool(bool value) {
     return value ? 1 : 0;
 }
 
-// Fallback used when the header has no usable rule
 quint32 defaultIndex(quint32 n) {
     return n == 1 ? 0 : 1;
 }
 
-// Trims the value of a `key=value;` pair out of a header line
 QByteArrayView valueFor(QByteArrayView line, QByteArrayView key) {
     const auto start = line.indexOf(key);
     if (start < 0)
@@ -39,7 +36,7 @@ QByteArrayView valueFor(QByteArrayView line, QByteArrayView key) {
     return end < 0 ? value : value.first(end);
 }
 
-} // namespace
+}
 
 bool PluralRules::parse(QByteArrayView header) {
     reset();
@@ -211,7 +208,6 @@ qsizetype PluralRules::parseEquality() {
 qsizetype PluralRules::parseRelational() {
     auto lhs = parseAdditive();
     while (true) {
-        // Two char operators first, otherwise `<=` parses as `<` followed by a stray `=`
         if (consume("<="))
             lhs = addNode(Op::Le, lhs, parseAdditive());
         else if (consume(">="))
@@ -254,7 +250,6 @@ qsizetype PluralRules::parseMultiplicative() {
 qsizetype PluralRules::parseUnary() {
     skipSpace();
 
-    // `!=` is an operator, not a negated operand
     if (peek() == '!' && peek(1) != '=') {
         ++m_pos;
         return addNode(Op::Not, parseUnary());
@@ -292,4 +287,4 @@ qsizetype PluralRules::parsePrimary() {
     return -1;
 }
 
-} // namespace eclipse::i18n
+}

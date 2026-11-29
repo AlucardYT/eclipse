@@ -7,7 +7,6 @@ import qs.i18n
 import qs.modules.lock as L
 import "../caelestia"
 
-// Player da tela de bloqueio como widget.
 Cartao {
     id: root
 

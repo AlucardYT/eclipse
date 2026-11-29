@@ -16,7 +16,6 @@ import qs.services
 import qs.utils
 import qs.i18n
 
-// Mídia circular: a capa no anel de progresso, tocar/pausar no meio (ex-"Circular Media" do ii).
 Cartao {
     id: root
 

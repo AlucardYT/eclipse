@@ -8,8 +8,6 @@ import qs.components
 import qs.components.containers
 import qs.services
 
-// Janela do teclado virtual: camada Overlay (aparece até por cima de jogo em tela cheia),
-// sem pegar o foco do teclado. Só existe enquanto aberto ou animando o fechamento.
 Scope {
     id: scope
 
@@ -46,7 +44,6 @@ Scope {
             WlrLayershell.exclusionMode: Osk.pinned ? ExclusionMode.Normal : ExclusionMode.Ignore
             exclusiveZone: Osk.pinned ? keyboard.implicitHeight + Tokens.padding.large : 0
 
-            // posição livre: o analógico direito muda Osk.offsetX/Y (presa dentro da tela)
             readonly property real maxX: Math.max(0, (screen.width - implicitWidth) / 2)
             readonly property real maxY: Math.max(0, screen.height - implicitHeight - Tokens.padding.large * 2)
 

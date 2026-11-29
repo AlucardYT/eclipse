@@ -3,11 +3,10 @@ import re
 
 appearance_path = '/home/pedro/.config/quickshell/ii/modules/common/Appearance.qml'
 
-color_outline = "#ece6e9" # default m3onSecondaryContainer
-color_error   = "#ffb4ab" # default m3error
-color_fill    = "#B5CCBA" # m3success
+color_outline = "#ece6e9"
+color_error   = "#ffb4ab"
+color_fill    = "#B5CCBA"
 
-# Try to parse Appearance.qml
 try:
     with open(appearance_path, 'r') as f:
         content = f.read()
@@ -37,7 +36,6 @@ for level in range(0, 101, 10):
     
     current_outline = color_error if is_low else color_outline
     
-    # Matching BatteryIndicator logic for fill
     if is_critical:
         current_fill = "#E53935"
     elif is_low:

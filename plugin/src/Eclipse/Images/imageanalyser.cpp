@@ -11,7 +11,7 @@ namespace {
 
 Q_LOGGING_CATEGORY(lcImageAnalyser, "eclipse.imageanalyser", QtInfoMsg)
 
-} // namespace
+}
 
 namespace eclipse::images {
 
@@ -231,4 +231,4 @@ void ImageAnalyser::analyse(QPromise<AnalyseResult>& promise, const QImage& imag
     promise.addResult(qMakePair(QColor((0xFFu << 24u) | dominantColour), count == 0 ? 0.0 : totalLuminance / count));
 }
 
-} // namespace eclipse::images
+}

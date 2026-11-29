@@ -4,8 +4,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Clicker na gaveta de baixo: manda pelo eclipse-avisos (que conta e sincroniza) e lê
-// o histórico do dados.json, igual à janela própria (~/Projetos/clicker/pc/qs).
 Singleton {
     id: root
 
@@ -20,7 +18,7 @@ Singleton {
     property int pendentes: 0
     property int combo: 0
     property double ultimoEnvio: 0
-    property string estado: "parado" // parado | mandando | esperando | chegou | sem_resposta | erro
+    property string estado: "parado"
     property string titulo: ""
     property string detalhe: ""
 
@@ -119,7 +117,6 @@ Singleton {
         }
     }
 
-    // a janela grande (histórico, meus textos)
     function abrirJanela(): void {
         Quickshell.execDetached(["eclipse-avisos", "janela"]);
     }

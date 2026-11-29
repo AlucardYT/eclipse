@@ -11,9 +11,6 @@ import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
-// Editor do ~/.config/eclipse/hypr-user.lua. Antes de salvar confere a sintaxe com luac
-// (o Hyprland ignora o arquivo inteiro em silêncio se o Lua quebrar); depois recarrega
-// o Hyprland e, se ele reclamar, deixa voltar pra versão anterior.
 PageBase {
     id: root
 
@@ -90,7 +87,6 @@ PageBase {
                     root.apply(root.pending, true);
                 } else {
                     root.syntaxError = true;
-                    // "luac: /caminho:12: msg" -> "Linha 12: msg"
                     root.errors = checkOut.text.trim().split("\n").map(l => l.replace(/^luac:\s*[^:]*:(\d+):\s*/, (m, n) => Tr.tr("Line %1: ").arg(n))).join("\n") + "\n" + Tr.tr("Nothing was saved.");
                 }
             }
@@ -108,7 +104,6 @@ PageBase {
             }
         }
 
-        // Barra de ações
         RowLayout {
             Layout.fillWidth: true
             spacing: Tokens.spacing.small
@@ -160,7 +155,6 @@ PageBase {
             }
         }
 
-        // Erros do Hyprland depois de aplicar
         StyledRect {
             Layout.fillWidth: true
             visible: root.errors !== ""
@@ -197,7 +191,6 @@ PageBase {
             }
         }
 
-        // Editor
         StyledRect {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -212,7 +205,6 @@ PageBase {
                 text: "0"
             }
 
-            // Números das linhas fora da área rolável: acompanham só a rolagem vertical
             Item {
                 id: gutter
 
@@ -260,7 +252,6 @@ PageBase {
                     flickable: editorFlick
                 }
 
-                // Mantém o cursor visível enquanto digita
                 function ensureVisible(r: rect): void {
                     if (contentX > r.x)
                         contentX = r.x;

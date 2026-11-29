@@ -5,12 +5,6 @@ import QtQuick
 import qs.services
 import qs.modules.widgets.ii
 
-/*
- * To-Do Board (2x1). A slab on the left carries how many tasks are open as
- * one tall condensed number - it thins as the list empties - with today's
- * finished count under it; the list on the right checks tasks off in place
- * and takes new ones from the field at its foot.
- */
 ExpressiveCardWidget {
     id: root
 
@@ -26,7 +20,6 @@ ExpressiveCardWidget {
         id: tasks
     }
 
-    // Heavier with more to do, so the number itself reads as the load.
     readonly property real load: Math.min(1, tasks.openCount / 8)
     property real easedLoad: root.load
     Behavior on easedLoad {
@@ -34,7 +27,6 @@ ExpressiveCardWidget {
         animation: Appearance.animation.elementMove.numberAnimation.createObject(this)
     }
 
-    // ── Count slab ──
     Rectangle {
         id: slab
         x: root.padding
@@ -91,7 +83,6 @@ ExpressiveCardWidget {
         }
     }
 
-    // ── List ──
     Item {
         id: listArea
         anchors.left: slab.right

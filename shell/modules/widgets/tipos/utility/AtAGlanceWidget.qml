@@ -104,7 +104,6 @@ AbstractBackgroundWidget {
         id: container
         anchors.fill: parent
 
-        // ── DropArea for File Drag-and-Drop ──────────────────────────────────
         DropArea {
             id: dropArea
             anchors.fill: parent
@@ -133,7 +132,6 @@ AbstractBackgroundWidget {
             }
         }
 
-        // ── Transparent Background Click & Drag Handler ─────────────────────────
         MouseArea {
             id: dragAndClickHandler
             anchors.fill: parent
@@ -147,7 +145,7 @@ AbstractBackgroundWidget {
             onPressed: mouse => {
                 pressX = mouse.x;
                 pressY = mouse.y;
-                mouse.accepted = false; // Pass press event to AbstractBackgroundWidget so desktop drag works!
+                mouse.accepted = false;
             }
 
             onClicked: mouse => {
@@ -167,13 +165,11 @@ AbstractBackgroundWidget {
             anchors.bottomMargin: 4 * root.contentScale
             spacing: 16 * root.contentScale
 
-            // ── COLUMN 1 (Primary Target) ───────────────────────────────────
             RowLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 spacing: 12 * root.contentScale
 
-                // Media Cover Art Thumbnail (Rounded Corners)
                 Item {
                     id: coverArtBox1
                     visible: root.currentData.service === "media" && root.currentData.artUrl !== ""
@@ -196,13 +192,11 @@ AbstractBackgroundWidget {
                     }
                 }
 
-                // Text Content
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
                     spacing: 2 * root.contentScale
 
-                    // Line 1: Headline
                     Text {
                         Layout.fillWidth: true
                         text: root.currentData.title
@@ -213,7 +207,6 @@ AbstractBackgroundWidget {
                         elide: Text.ElideRight
                     }
 
-                    // Line 2: Subtitle / Icon
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 6 * root.contentScale
@@ -254,14 +247,12 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // ── COLUMN 2 (Secondary Target in Dual-Column Mode) ──────────────
             RowLayout {
                 visible: root.dualColumn
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 spacing: 12 * root.contentScale
 
-                // Divider line between columns
                 Rectangle {
                     implicitWidth: 1
                     implicitHeight: 36 * root.contentScale
@@ -270,7 +261,6 @@ AbstractBackgroundWidget {
                     Layout.alignment: Qt.AlignVCenter
                 }
 
-                // Text Content Column 2
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
@@ -310,7 +300,6 @@ AbstractBackgroundWidget {
                 }
             }
 
-            // ── Manual Target Switcher Buttons (Bottom Right) ─────────────────
             RowLayout {
                 Layout.alignment: Qt.AlignRight | Qt.AlignBottom
                 spacing: 2 * root.contentScale

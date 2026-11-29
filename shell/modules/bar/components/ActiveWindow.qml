@@ -20,7 +20,6 @@ StyledRect {
         if (!title)
             return Tr.trCtx("Desktop", "shown when no window is focused");
         if (Config.bar.activeWindow.compact) {
-            // " - " (standard hyphen), " — " (em dash), " – " (en dash)
             const parts = title.split(/\s+[\-\u2013\u2014]\s+/);
             if (parts.length > 1)
                 return parts[parts.length - 1].trim();
@@ -28,13 +27,9 @@ StyledRect {
         return title;
     }
 
-    // Usa todo o espaço livre entre o início e o fim da barra (o Bar desloca
-    // o centro para caber), não só 2× o lado mais apertado — antes, com o
-    // tray aberto, o título sumia e ficava só o ícone.
     readonly property int maxSize: Math.max(0, bar.freeEnd - bar.freeStart)
     property Title current: text1
 
-    // Pílula atrás do título (como os grupos da barra do ii)
     readonly property int pad: Tokens.padding.medium
 
     clip: true
@@ -97,7 +92,7 @@ StyledRect {
         text: root.windowTitle
         font: root.Tokens.font.body.small
         elide: Qt.ElideRight
-        elideWidth: root.maxSize - (bar.isHorizontal ? icon.implicitWidth : icon.implicitHeight) - root.Tokens.spacing.small - root.pad * 2 // TextMetrics não tem tela: Tokens dele avisava a cada título novo
+        elideWidth: root.maxSize - (bar.isHorizontal ? icon.implicitWidth : icon.implicitHeight) - root.Tokens.spacing.small - root.pad * 2
 
         onTextChanged: {
             const next = root.current === text1 ? text2 : text1;
@@ -138,7 +133,6 @@ StyledRect {
         anchors.left: bar.isHorizontal ? icon.right : undefined
         anchors.leftMargin: bar.isHorizontal ? Tokens.spacing.small : 0
 
-        // Custom Title component does not have font/color directly, StyledText child does
         opacity: root.current === this ? 1 : 0
 
         StyledText {
