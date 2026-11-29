@@ -26,12 +26,14 @@ Item {
     property real brightness
     property bool expanded
 
-    onShouldBeActiveChanged: if (!shouldBeActive) expanded = false
+    visible: offsetScale < 1
+    anchors.leftMargin: Config.bar.position === "right" ? (-implicitWidth - 5 - sidebarOffset) * offsetScale : 0
+    anchors.rightMargin: Config.bar.position !== "right" ? (-implicitWidth - 5 - sidebarOffset) * offsetScale : 0
+    implicitWidth: content.implicitWidth
+    implicitHeight: content.implicitHeight
+    opacity: 1 - offsetScale
 
-    function show(): void {
-        screenState.osd = true;
-        timer.restart();
-    }
+    onShouldBeActiveChanged: if (!shouldBeActive) expanded = false
 
     Component.onCompleted: {
         volume = Audio.volume;
@@ -41,18 +43,18 @@ Item {
         brightness = root.monitor?.brightness ?? 0;
     }
 
-    visible: offsetScale < 1
-    anchors.leftMargin: Config.bar.position === "right" ? (-implicitWidth - 5 - sidebarOffset) * offsetScale : 0
-    anchors.rightMargin: Config.bar.position !== "right" ? (-implicitWidth - 5 - sidebarOffset) * offsetScale : 0
-    implicitWidth: content.implicitWidth
-    implicitHeight: content.implicitHeight
-    opacity: 1 - offsetScale
+    function show(): void {
+        screenState.osd = true;
+        timer.restart();
+    }
 
     Behavior on offsetScale {
         Anim {}
     }
 
     Connections {
+        target: Audio
+
         function onMutedChanged(): void {
             root.show();
             root.muted = Audio.muted;
@@ -72,17 +74,15 @@ Item {
             root.show();
             root.sourceVolume = Audio.sourceVolume;
         }
-
-        target: Audio
     }
 
     Connections {
+        target: root.monitor
+
         function onBrightnessChanged(): void {
             root.show();
             root.brightness = root.monitor?.brightness ?? 0;
         }
-
-        target: root.monitor
     }
 
     Timer {

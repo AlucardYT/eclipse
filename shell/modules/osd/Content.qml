@@ -4,8 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
-import Quickshell.Services.Pipewire
-import Eclipse
 import Eclipse.Config
 import qs.components
 import qs.components.controls
@@ -24,8 +22,6 @@ Item {
     required property bool sourceMuted
     required property real brightness
     required property bool expanded
-
-    signal toggleExpanded
 
     readonly property var appGroups: {
         const groups = [];
@@ -50,6 +46,8 @@ Item {
         }
         return groups;
     }
+
+    signal toggleExpanded
 
     implicitWidth: row.implicitWidth + Tokens.padding.large * 2
     implicitHeight: row.implicitHeight + Tokens.padding.large * 2
@@ -134,15 +132,15 @@ Item {
             CustomMouseArea {
                 Layout.alignment: Qt.AlignHCenter
 
+                implicitWidth: Tokens.sizes.osd.sliderWidth
+                implicitHeight: Tokens.sizes.osd.sliderHeight
+
                 function onWheel(event: WheelEvent) {
                     if (event.angleDelta.y > 0)
                         Audio.incrementVolume();
                     else if (event.angleDelta.y < 0)
                         Audio.decrementVolume();
                 }
-
-                implicitWidth: Tokens.sizes.osd.sliderWidth
-                implicitHeight: Tokens.sizes.osd.sliderHeight
 
                 FilledSlider {
                     anchors.fill: parent
@@ -161,15 +159,15 @@ Item {
                 targetHeight: Tokens.sizes.osd.sliderHeight
 
                 sourceComponent: CustomMouseArea {
+                    implicitWidth: Tokens.sizes.osd.sliderWidth
+                    implicitHeight: Tokens.sizes.osd.sliderHeight
+
                     function onWheel(event: WheelEvent) {
                         if (event.angleDelta.y > 0)
                             Audio.incrementSourceVolume();
                         else if (event.angleDelta.y < 0)
                             Audio.decrementSourceVolume();
                     }
-
-                    implicitWidth: Tokens.sizes.osd.sliderWidth
-                    implicitHeight: Tokens.sizes.osd.sliderHeight
 
                     FilledSlider {
                         anchors.fill: parent
@@ -189,6 +187,9 @@ Item {
                 targetHeight: Tokens.sizes.osd.sliderHeight
 
                 sourceComponent: CustomMouseArea {
+                    implicitWidth: Tokens.sizes.osd.sliderWidth
+                    implicitHeight: Tokens.sizes.osd.sliderHeight
+
                     function onWheel(event: WheelEvent) {
                         const monitor = root.monitor;
                         if (!monitor)
@@ -199,16 +200,14 @@ Item {
                             monitor.setBrightness(monitor.brightness - GlobalConfig.services.brightnessIncrement);
                     }
 
-                    implicitWidth: Tokens.sizes.osd.sliderWidth
-                    implicitHeight: Tokens.sizes.osd.sliderHeight
-
                     FilledSlider {
                         anchors.fill: parent
 
                         icon: HyprSunset.active ? "bedtime" : `brightness_${(Math.round(value * 6) + 1)}`
                         value: root.brightness
-                        onMoved: root.monitor?.setBrightness(value)
                         enableIconTap: true
+
+                        onMoved: root.monitor?.setBrightness(value)
                         onIconTapped: HyprSunset.toggle(5000)
                     }
                 }
@@ -227,17 +226,17 @@ Item {
         readonly property string displayName: entry?.name || modelData.name
         readonly property bool hovered: hover.hovered
 
-        HoverHandler {
-            id: hover
-        }
+        Layout.fillHeight: true
+        spacing: Tokens.spacing.medium
 
         function setVolume(v: real): void {
             for (const n of modelData.nodes)
                 Audio.setStreamVolume(n, v);
         }
 
-        Layout.fillHeight: true
-        spacing: Tokens.spacing.medium
+        HoverHandler {
+            id: hover
+        }
 
         IconImage {
             Layout.alignment: Qt.AlignHCenter
@@ -253,6 +252,10 @@ Item {
         CustomMouseArea {
             Layout.alignment: Qt.AlignHCenter
 
+            Layout.fillHeight: true
+            implicitWidth: Tokens.sizes.osd.sliderWidth
+            implicitHeight: Tokens.sizes.osd.sliderHeight
+
             function onWheel(event: WheelEvent) {
                 const step = GlobalConfig.services.audioIncrement ?? 0.05;
                 if (event.angleDelta.y > 0)
@@ -260,10 +263,6 @@ Item {
                 else if (event.angleDelta.y < 0)
                     app.setVolume(app.volume - step);
             }
-
-            Layout.fillHeight: true
-            implicitWidth: Tokens.sizes.osd.sliderWidth
-            implicitHeight: Tokens.sizes.osd.sliderHeight
 
             FilledSlider {
                 id: slider
@@ -273,8 +272,9 @@ Item {
                 icon: Icons.getVolumeIcon(value, app.muted)
                 value: app.volume
                 to: GlobalConfig.services.maxVolume
-                onMoved: app.setVolume(value)
                 enableIconTap: true
+
+                onMoved: app.setVolume(value)
                 onIconTapped: {
                     const mute = !app.muted;
                     for (const n of app.modelData.nodes)
