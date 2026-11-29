@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Eclipse.Config
-import Eclipse.I18n
 import Eclipse.Services
 import qs.components
 import qs.components.controls

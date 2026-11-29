@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import Eclipse.Components
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.services
@@ -15,6 +14,8 @@ ColumnLayout {
     readonly property real trackLength: Players.lengthOf(Players.active)
     readonly property bool hasUnknownLength: trackLength < 0
     property bool centered: false
+
+    spacing: Tokens.spacing.extraSmall
 
     function lengthStr(length: int): string {
         if (length < 0)
@@ -28,8 +29,6 @@ ColumnLayout {
             return `${hours}:${mins.toString().padStart(2, "0")}:${secs}`;
         return `${mins}:${secs}`;
     }
-
-    spacing: Tokens.spacing.extraSmall
 
     Timer {
         running: root.visible && (Players.active?.isPlaying ?? false)
@@ -139,8 +138,9 @@ ColumnLayout {
             checked: Players.active?.shuffle ?? false
             font: Tokens.font.icon.builders.medium.weight(Font.Medium).build()
             disabled: !Players.active?.shuffleSupported
-            onClicked: Players.active.shuffle = !Players.active?.shuffle
             implicitWidth: Math.round(implicitHeight * 0.9)
+
+            onClicked: Players.active.shuffle = !Players.active?.shuffle
         }
 
         IconButton {
@@ -188,6 +188,8 @@ ColumnLayout {
             checked: Players.active?.loopState === MprisLoopState.Track || Players.active?.loopState === MprisLoopState.Playlist
             font: Tokens.font.icon.builders.medium.weight(Font.Medium).build()
             disabled: !Players.active?.loopSupported
+            implicitWidth: Math.round(implicitHeight * 0.9)
+
             onClicked: {
                 const state = Players.active.loopState;
                 if (state === MprisLoopState.None)
@@ -197,7 +199,6 @@ ColumnLayout {
                 else
                     Players.active.loopState = MprisLoopState.None;
             }
-            implicitWidth: Math.round(implicitHeight * 0.9)
         }
     }
 }

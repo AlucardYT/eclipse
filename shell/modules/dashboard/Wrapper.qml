@@ -4,7 +4,6 @@ import QtQuick
 import Quickshell
 import Eclipse
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.filedialog
 import qs.utils

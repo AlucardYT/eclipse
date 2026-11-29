@@ -30,8 +30,6 @@ Item {
         anchors.topMargin: Tokens.sizes.dashboard.tabIndicatorSpacing
 
         currentIndex: root.screenState.dashboardTab
-        onCurrentIndexChanged: root.screenState.dashboardTab = currentIndex
-
         implicitHeight: contentHeight
         background: null
         contentItem: RowLayout {
@@ -41,6 +39,8 @@ Item {
                 model: bar.contentModel
             }
         }
+
+        onCurrentIndexChanged: root.screenState.dashboardTab = currentIndex
 
         Repeater {
             model: ScriptModel {
@@ -130,13 +130,6 @@ Item {
         contentItem: CustomMouseArea {
             id: mouse
 
-            function onWheel(event: WheelEvent): void {
-                if (event.angleDelta.y < 0)
-                    root.screenState.dashboardTab = Math.min(root.screenState.dashboardTab + 1, bar.count - 1);
-                else if (event.angleDelta.y > 0)
-                    root.screenState.dashboardTab = Math.max(root.screenState.dashboardTab - 1, 0);
-            }
-
             implicitWidth: Math.max(icon.width, label.width)
             implicitHeight: icon.height + label.height
 
@@ -144,6 +137,13 @@ Item {
             cursorShape: Qt.PointingHandCursor
 
             onPressed: root.screenState.dashboardTab = tab.TabBar.index
+
+            function onWheel(event: WheelEvent): void {
+                if (event.angleDelta.y < 0)
+                    root.screenState.dashboardTab = Math.min(root.screenState.dashboardTab + 1, bar.count - 1);
+                else if (event.angleDelta.y > 0)
+                    root.screenState.dashboardTab = Math.max(root.screenState.dashboardTab - 1, 0);
+            }
 
             StateLayer {
                 id: stateLayer

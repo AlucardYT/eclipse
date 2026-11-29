@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.services
 import qs.utils
@@ -39,11 +38,11 @@ Item {
 
                 StyledText {
                     text: new Date().toLocaleDateString(Tr.locale, Tr.trCtx("dddd, MMMM d", "date format"))
-                    font: Config.dashboard.showWeatherLocation !== false 
-                        ? Tokens.font.body.small 
+                    font: Config.dashboard.showWeatherLocation !== false
+                        ? Tokens.font.body.small
                         : Tokens.font.body.builders.large.size(28).weight(Font.DemiBold).build()
-                    color: Config.dashboard.showWeatherLocation !== false 
-                        ? Colours.palette.m3onSurfaceVariant 
+                    color: Config.dashboard.showWeatherLocation !== false
+                        ? Colours.palette.m3onSurfaceVariant
                         : Colours.palette.m3onSurface
                 }
             }

@@ -3,7 +3,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.UPower
 import Eclipse.Config
-import Eclipse.I18n
 import Eclipse.Services
 import qs.components
 import qs.services
@@ -58,8 +57,6 @@ Item {
         visible: !placeholder.active
 
         ColumnLayout {
-            id: mainColumn
-
             Layout.fillWidth: true
             spacing: Tokens.spacing.medium
 

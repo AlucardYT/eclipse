@@ -20,6 +20,10 @@ Item {
     property list<real> lightOpacities: [0.34, 0.34, 0.08, 0.2]
     property list<real> darkOpacities: [0.16, 0.16, 0.04, 0.16]
 
+    clip: true
+
+    Component.onCompleted: shapes.model = count
+
     function rand(min: real, max: real): real {
         return min + Math.random() * (max - min);
     }
@@ -27,9 +31,6 @@ Item {
     function signedRand(min: real, max: real): real {
         return rand(min, max) * (Math.random() < 0.5 ? -1 : 1);
     }
-
-    clip: true
-    Component.onCompleted: shapes.model = count
 
     Repeater {
         id: shapes
@@ -64,8 +65,6 @@ Item {
     }
 
     component DriftingShape: MaterialShape {
-        id: shapeItem
-
         required property int index
 
         property real vx: root.signedRand(root.minSpeed, root.maxSpeed)

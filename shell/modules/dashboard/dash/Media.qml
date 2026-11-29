@@ -3,13 +3,11 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Eclipse.Components
 import Eclipse.Config
-import Eclipse.I18n
 import Eclipse.Services
 import qs.components
 import qs.components.controls
 import qs.components.widgets
 import qs.services
-import qs.utils
 import qs.i18n
 
 Item {

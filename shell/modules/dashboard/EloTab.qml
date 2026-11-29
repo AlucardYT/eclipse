@@ -1,13 +1,10 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
-import qs.components.images
 import qs.components.widgets
 import qs.services
 import qs.i18n
@@ -20,6 +17,15 @@ Item {
     readonly property var pairReq: Elo.pairing.length > 0 ? Elo.pairing[0] : null
     readonly property var knownDevices: (Elo.devices ?? []).slice().sort((a, b) => (b.online - a.online) || (b.last_seen - a.last_seen))
     readonly property var otherDevices: knownDevices.filter(d => !d.current)
+
+    implicitWidth: 720
+    implicitHeight: {
+        if (view === "pairing")
+            return pairView.implicitHeight;
+        if (view === "empty" || view === "closed")
+            return emptyView.implicitHeight;
+        return layout.implicitHeight;
+    }
 
     function seen(sec: real): string {
         if (!sec)
@@ -38,15 +44,6 @@ Item {
         if (dt.toDateString() === new Date().toDateString())
             return dt.toLocaleTimeString(Tr.locale, "HH:mm");
         return dt.toLocaleDateString(Tr.locale, Tr.trCtx("MMM d", "date format"));
-    }
-
-    implicitWidth: 720
-    implicitHeight: {
-        if (view === "pairing")
-            return pairView.implicitHeight;
-        if (view === "empty" || view === "closed")
-            return emptyView.implicitHeight;
-        return layout.implicitHeight;
     }
 
     ColumnLayout {
@@ -114,8 +111,6 @@ Item {
         }
 
         StyledRect {
-            id: mediaCard
-
             Layout.fillWidth: true
             visible: Elo.connected && !!Elo.media?.active
             implicitHeight: mediaRow.implicitHeight + Tokens.padding.medium * 2

@@ -6,7 +6,6 @@ import Quickshell
 import Quickshell.Widgets
 import Eclipse
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.filedialog
 import "../../services"
@@ -101,26 +100,25 @@ Item {
                 return repeater.itemAt(currentIndex);
             }
 
+            property real lastValidImplicitWidth: 0
+            property real lastValidImplicitHeight: 0
+            property real lastValidContentX: 0
+
             anchors.fill: parent
 
             flickableDirection: Flickable.HorizontalFlick
-
-            property real lastValidImplicitWidth: 0
             implicitWidth: currentItem ? currentItem.implicitWidth : lastValidImplicitWidth
-            onImplicitWidthChanged: {
-                if (currentItem) lastValidImplicitWidth = currentItem.implicitWidth;
-            }
-
-            property real lastValidImplicitHeight: 0
             implicitHeight: currentItem ? currentItem.implicitHeight : lastValidImplicitHeight
-            onImplicitHeightChanged: {
-                if (currentItem) lastValidImplicitHeight = currentItem.implicitHeight;
-            }
-
-            property real lastValidContentX: 0
             contentX: currentItem ? currentItem.x : lastValidContentX
             contentWidth: row.implicitWidth
             contentHeight: row.implicitHeight
+
+            onImplicitWidthChanged: {
+                if (currentItem) lastValidImplicitWidth = currentItem.implicitWidth;
+            }
+            onImplicitHeightChanged: {
+                if (currentItem) lastValidImplicitHeight = currentItem.implicitHeight;
+            }
 
             onContentXChanged: {
                 if (currentItem && !moving) {
@@ -166,13 +164,6 @@ Item {
                         required property int index
                         required property var modelData
 
-                        Layout.alignment: Qt.AlignTop
-
-                        sourceComponent: modelData.component
-
-                        active: true
-                        asynchronous: true
-
                         readonly property bool emVista: {
                             if (index === view.currentIndex)
                                 return true;
@@ -180,6 +171,13 @@ Item {
                             const vex = Math.floor(vx + view.visibleArea.widthRatio * view.contentWidth);
                             return (vx >= x && vx <= x + implicitWidth) || (vex >= x && vex <= x + implicitWidth);
                         }
+
+                        Layout.alignment: Qt.AlignTop
+
+                        sourceComponent: modelData.component
+
+                        active: true
+                        asynchronous: true
 
                         Binding {
                             target: paneLoader.item

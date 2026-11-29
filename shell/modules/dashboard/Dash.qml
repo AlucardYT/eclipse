@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Eclipse.Config
 import qs.components
 import qs.components.filedialog
-import qs.services
 
 GridLayout {
     id: root
@@ -54,7 +53,6 @@ GridLayout {
             id: dateTime
         }
     }
-
 
     Rect {
         Layout.row: 1

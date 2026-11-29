@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Eclipse.Config
-import Eclipse.I18n
 import Eclipse.Services
 import qs.components
 import qs.components.containers
@@ -18,19 +17,6 @@ Item {
 
     readonly property real fadeAmount: 0.1
     property list<string> lyricList: Lyrics.lyrics
-
-    function reloadTrack() {
-        const p = Players.active;
-        if (p) {
-            Lyrics.setTrack(p.trackArtist, p.trackTitle, p.trackAlbum, p.length);
-        } else {
-            Lyrics.clearTrack();
-        }
-    }
-
-    Component.onCompleted: {
-        root.reloadTrack();
-    }
 
     layer.enabled: true
     layer.effect: Mask {
@@ -156,21 +142,34 @@ Item {
         }
     ]
 
-    Connections {
-        function onActiveChanged() {
-            root.reloadTrack();
-        }
+    Component.onCompleted: {
+        root.reloadTrack();
+    }
 
-        target: Players
+    function reloadTrack() {
+        const p = Players.active;
+        if (p) {
+            Lyrics.setTrack(p.trackArtist, p.trackTitle, p.trackAlbum, p.length);
+        } else {
+            Lyrics.clearTrack();
+        }
     }
 
     Connections {
+        target: Players
+
+        function onActiveChanged() {
+            root.reloadTrack();
+        }
+    }
+
+    Connections {
+        target: Players.active
+        ignoreUnknownSignals: true
+
         function onPostTrackChanged() {
             root.reloadTrack();
         }
-
-        target: Players.active
-        ignoreUnknownSignals: true
     }
 
     Loader {
@@ -251,15 +250,6 @@ Item {
         displayMarginEnd: anchors.bottomMargin
 
         model: root.lyricList
-        Component.onCompleted: {
-            currentIndex = Qt.binding(() => {
-                model;
-                return Lyrics.indexForTime(Players.active?.position ?? 0);
-            });
-            positionViewAtIndex(currentIndex, ListView.Center);
-        }
-        onModelChanged: Qt.callLater(() => positionViewAtIndex(currentIndex, ListView.Center))
-
         highlightRangeMode: ListView.ApplyRange
         highlightMoveDuration: Tokens.anim.durations.large
         highlightMoveVelocity: -1
@@ -326,6 +316,15 @@ Item {
                 }
             }
         }
+
+        Component.onCompleted: {
+            currentIndex = Qt.binding(() => {
+                model;
+                return Lyrics.indexForTime(Players.active?.position ?? 0);
+            });
+            positionViewAtIndex(currentIndex, ListView.Center);
+        }
+        onModelChanged: Qt.callLater(() => positionViewAtIndex(currentIndex, ListView.Center))
 
         Behavior on opacity {
             Anim {

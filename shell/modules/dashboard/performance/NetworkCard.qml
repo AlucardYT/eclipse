@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Eclipse.Components
 import Eclipse.Config
-import Eclipse.I18n
 import Eclipse.Services
 import qs.components
 import qs.services
@@ -66,12 +65,12 @@ Surface {
                 historyLength: NetworkUsage.historyLength
 
                 Connections {
+                    target: NetworkUsage.downloadBuffer
+
                     function onValuesChanged(): void {
                         sparkline.targetMax = Math.max(NetworkUsage.downloadBuffer.maximum, NetworkUsage.uploadBuffer.maximum, 1024);
                         slideAnim.restart();
                     }
-
-                    target: NetworkUsage.downloadBuffer
                 }
 
                 NumberAnimation {

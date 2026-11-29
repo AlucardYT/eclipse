@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import Eclipse.Config
@@ -16,18 +15,22 @@ import qs.i18n
 Item {
     id: root
 
-    readonly property string shellName: "fish"
-
     property string outputBuffer: ""
     property string currentDirectory: Paths.home
     property string currentSuggestion: ""
     property string hostname: ""
-    property int activeProcessesCount: 0
-    property bool isRunning: activeProcessesCount > 0
 
     readonly property string prompt: {
         const user = Quickshell.env("USER") || "user";
         return user + "@" + (root.hostname !== "" ? root.hostname : "eclipse");
+    }
+
+    implicitWidth: 840
+    implicitHeight: 500
+
+    Component.onCompleted: {
+        startShell();
+        initTimer.start();
     }
 
     function ansiToHtml(ansiStr) {
@@ -142,9 +145,6 @@ Item {
         outputArea.text = "";
     }
 
-    implicitWidth: 840
-    implicitHeight: 500
-
     Timer {
         id: initTimer
         interval: 350
@@ -155,11 +155,6 @@ Item {
                 running: true
             });
         }
-    }
-
-    Component.onCompleted: {
-        startShell();
-        initTimer.start();
     }
 
     Component {
@@ -181,13 +176,7 @@ Item {
                     scrollToBottom();
                 }
             }
-            Component.onCompleted: {
-                activeProcessesCount++;
-            }
-            onExited: code => {
-                activeProcessesCount--;
-                destroy();
-            }
+            onExited: destroy()
         }
     }
 
@@ -394,8 +383,6 @@ Item {
             }
 
             StyledRect {
-                id: inputBoxRect
-
                 Layout.fillWidth: true
                 Layout.preferredHeight: 36
 
@@ -403,8 +390,6 @@ Item {
                 color: Colours.tPalette.m3surfaceContainer
 
                 RowLayout {
-                    id: inputRow
-
                     anchors.fill: parent
                     anchors.leftMargin: Tokens.padding.medium
                     anchors.rightMargin: Tokens.padding.medium

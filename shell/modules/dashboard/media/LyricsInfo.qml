@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Eclipse
 import Eclipse.Blobs
 import Eclipse.Config
-import Eclipse.I18n
 import Eclipse.Services
 import qs.components
 import qs.services

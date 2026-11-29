@@ -3,13 +3,11 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Mpris
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.components.widgets
 import qs.services
 import Eclipse.Services
-import qs.utils
 import "../dash" as DashTab
 import qs.i18n
 
@@ -85,8 +83,6 @@ Item {
             type: SplitButton.Tonal
             disabled: !Players.list.length
             active: menuItems.find(m => m.modelData === Players.active) ?? menuItems[0] ?? null
-            menu.onItemSelected: item => Players.manualActive = (item as PlayerItem).modelData
-
             menuItems: playerList.instances
             fallbackIcon: "music_off"
             fallbackText: Tr.trCtx("No players", "no media players active")
@@ -97,6 +93,8 @@ Item {
 
             stateLayer.disabled: true
             menuOnTop: true
+
+            menu.onItemSelected: item => Players.manualActive = (item as PlayerItem).modelData
 
             Variants {
                 id: playerList

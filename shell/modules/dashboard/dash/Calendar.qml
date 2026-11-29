@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Shapes
@@ -33,19 +32,20 @@ CustomMouseArea {
     property var lastHoveredModel: lastHoveredDayItem ? lastHoveredDayItem.model : null
     property var lastHoveredHoliday: lastHoveredDayItem ? lastHoveredDayItem.holiday : null
 
+    anchors.left: parent.left
+    anchors.right: parent.right
+    implicitHeight: inner.implicitHeight + inner.anchors.margins * 2
+
+    acceptedButtons: Qt.MiddleButton
+
+    onClicked: root.screenState.dashboardDate = new Date()
+
     function onWheel(event: WheelEvent): void {
         if (event.angleDelta.y > 0)
             screenState.dashboardDate = new Date(nonAnimCurrYear, nonAnimCurrMonth - 1, 1);
         else if (event.angleDelta.y < 0)
             screenState.dashboardDate = new Date(nonAnimCurrYear, nonAnimCurrMonth + 1, 1);
     }
-
-    anchors.left: parent.left
-    anchors.right: parent.right
-    implicitHeight: inner.implicitHeight + inner.anchors.margins * 2
-
-    acceptedButtons: Qt.MiddleButton
-    onClicked: root.screenState.dashboardDate = new Date()
 
     Anim {
         id: trOutAnim
@@ -102,8 +102,6 @@ CustomMouseArea {
         spacing: Tokens.spacing.extraSmall
 
         RowLayout {
-            id: monthNavigationRow
-
             Layout.fillWidth: true
             spacing: Tokens.spacing.extraSmall
 
@@ -186,17 +184,17 @@ CustomMouseArea {
             Layout.fillWidth: true
             implicitHeight: Math.max(grid.implicitHeight, (dayMeter.implicitHeight + Tokens.padding.small) * 6 + grid.spacing * 5)
 
+            opacity: root.animOpacity
+            transform: Translate {
+                x: root.animTranslate
+            }
+
             StyledText {
                 id: dayMeter
 
                 visible: false
                 text: "30"
                 font: Tokens.font.body.small
-            }
-
-            opacity: root.animOpacity
-            transform: Translate {
-                x: root.animTranslate
             }
 
             MonthGrid {
@@ -220,7 +218,7 @@ CustomMouseArea {
                     height: Math.max(implicitHeight, (grid.height - grid.spacing * 5) / 6)
                     implicitWidth: implicitHeight
                     implicitHeight: text.implicitHeight + Tokens.padding.small
-                    
+
                     z: hover.hovered ? 100 : 0
 
                     StyledText {
@@ -264,7 +262,7 @@ CustomMouseArea {
                         color: dayItem.model.today ? Colours.palette.m3onPrimary : Colours.palette.m3primary
                         visible: !!holiday
                     }
-                    
+
                     HoverHandler {
                         id: hover
                         enabled: !!holidayIndicator.holiday
@@ -286,11 +284,6 @@ CustomMouseArea {
                 readonly property Item todayItem: grid.contentItem.children.find(c => c.model.today) ?? null
                 property Item today
 
-                onTodayItemChanged: {
-                    if (todayItem)
-                        today = todayItem;
-                }
-
                 x: today ? today.x + (today.width - implicitWidth) / 2 : 0
                 y: today ? today.y - Tokens.padding.extraSmall - 1 : 0
 
@@ -301,6 +294,11 @@ CustomMouseArea {
                 color: Colours.palette.m3primary
 
                 opacity: todayItem ? 1 : 0
+
+                onTodayItemChanged: {
+                    if (todayItem)
+                        today = todayItem;
+                }
 
                 Colouriser {
                     x: -todayIndicator.x
@@ -319,23 +317,23 @@ CustomMouseArea {
 
     Item {
         id: customTooltip
-        
+
         readonly property bool isActive: !!root.hoveredDayItem && !!root.hoveredDayItem.holiday
-        
+
         readonly property real pillSize: root.lastHoveredDayItem ? Math.max(root.lastHoveredDayItem.implicitWidth, root.lastHoveredDayItem.implicitHeight) + Tokens.padding.extraSmall * 2 : 30
         readonly property real br: pillSize / 2
-        
+
         readonly property real targetCenterX: root.lastHoveredDayItem ? root.lastHoveredDayItem.mapToItem(root, 0, 0).x + root.lastHoveredDayItem.width / 2 : 0
         readonly property real targetCenterY: root.lastHoveredDayItem ? root.lastHoveredDayItem.mapToItem(root, 0, 0).y - Tokens.padding.extraSmall - 1 + pillSize / 2 : 0
-        
-        visible: opacity > 0
-        opacity: isActive ? 1 : 0
-        z: 9999
-        
+
         readonly property real neckReach: pillSize / 2 + Tokens.rounding.medium + Tokens.rounding.large
         readonly property real minWidth: neckReach * 2
         readonly property real maxWidth: Math.max(minWidth, root.width)
         readonly property real neckX: targetCenterX - x
+
+        visible: opacity > 0
+        opacity: isActive ? 1 : 0
+        z: 9999
 
         x: {
             const ideal = targetCenterX - width / 2;
@@ -346,7 +344,7 @@ CustomMouseArea {
 
         width: Math.min(maxWidth, Math.max(minWidth, holidayMetrics.advanceWidth + Tokens.padding.large * 2))
         height: (holidayText.implicitHeight + Tokens.padding.medium * 2) + Tokens.rounding.medium + br
-        
+
         scale: isActive ? 1 : 0.8
         transformOrigin: Item.Bottom
 
@@ -355,6 +353,7 @@ CustomMouseArea {
                 type: Anim.FastEffects
             }
         }
+
         Behavior on scale {
             Anim {
                 type: Anim.FastSpatial
@@ -377,9 +376,6 @@ CustomMouseArea {
 
         Shape {
             id: bgShape
-            anchors.fill: parent
-            layer.enabled: true
-            layer.samples: 4
 
             readonly property real r: Tokens.rounding.large
             readonly property real ir: Tokens.rounding.medium
@@ -388,36 +384,40 @@ CustomMouseArea {
             readonly property real br: customTooltip.br
             readonly property real cx: customTooltip.neckX
 
+            anchors.fill: parent
+            layer.enabled: true
+            layer.samples: 4
+
             ShapePath {
                 fillColor: Colours.palette.m3surfaceContainerHighest
                 strokeColor: "transparent"
 
                 startX: bgShape.r; startY: 0
-                
+
                 PathLine { x: bgShape.width - bgShape.r; y: 0 }
                 PathQuad { x: bgShape.width; y: bgShape.r; controlX: bgShape.width; controlY: 0 }
-                
+
                 PathLine { x: bgShape.width; y: bgShape.tbh - bgShape.r }
                 PathQuad { x: bgShape.width - bgShape.r; y: bgShape.tbh; controlX: bgShape.width; controlY: bgShape.tbh }
-                
+
                 PathLine { x: bgShape.cx + bgShape.nw/2 + bgShape.ir; y: bgShape.tbh }
                 PathQuad { x: bgShape.cx + bgShape.nw/2; y: bgShape.tbh + bgShape.ir; controlX: bgShape.cx + bgShape.nw/2; controlY: bgShape.tbh }
-                
+
                 PathLine { x: bgShape.cx + bgShape.nw/2; y: bgShape.height - bgShape.br }
                 PathQuad { x: bgShape.cx; y: bgShape.height; controlX: bgShape.cx + bgShape.nw/2; controlY: bgShape.height }
                 PathQuad { x: bgShape.cx - bgShape.nw/2; y: bgShape.height - bgShape.br; controlX: bgShape.cx - bgShape.nw/2; controlY: bgShape.height }
-                
+
                 PathLine { x: bgShape.cx - bgShape.nw/2; y: bgShape.tbh + bgShape.ir }
                 PathQuad { x: bgShape.cx - bgShape.nw/2 - bgShape.ir; y: bgShape.tbh; controlX: bgShape.cx - bgShape.nw/2; controlY: bgShape.tbh }
-                
+
                 PathLine { x: bgShape.r; y: bgShape.tbh }
                 PathQuad { x: 0; y: bgShape.tbh - bgShape.r; controlX: 0; controlY: bgShape.tbh }
-                
+
                 PathLine { x: 0; y: bgShape.r }
                 PathQuad { x: bgShape.r; y: 0; controlX: 0; controlY: 0 }
             }
         }
-        
+
         StyledText {
             id: holidayText
             horizontalAlignment: Text.AlignHCenter
@@ -430,7 +430,7 @@ CustomMouseArea {
             color: Colours.palette.m3onSurface
             font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
         }
-        
+
         Item {
             x: root.lastHoveredDayItem ? root.lastHoveredDayItem.mapToItem(root, 0, 0).x - customTooltip.x : 0
             y: root.lastHoveredDayItem ? root.lastHoveredDayItem.mapToItem(root, 0, 0).y - customTooltip.y : 0

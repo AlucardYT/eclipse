@@ -1,10 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell.Io
 import M3Shapes
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.effects
 import qs.components.filedialog
