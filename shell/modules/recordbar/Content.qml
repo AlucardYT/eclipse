@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import Eclipse.Components
 import Eclipse.Config
-import Eclipse.I18n
 import qs.components
 import qs.components.controls
 import qs.components.misc
