@@ -102,7 +102,7 @@ VerticalFadeFlickable {
             Layout.topMargin: Tokens.padding.large
             visible: root.searchResults.length === 0
             horizontalAlignment: Text.AlignHCenter
-            text: Tr.tr("Nada encontrado")
+            text: Tr.tr("Nothing found")
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.medium
         }

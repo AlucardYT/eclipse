@@ -19,28 +19,28 @@ ColumnLayout {
 
         let comps = [];
         if (day > 0)
-            comps.push(Tr.trN("%n dia", "%n dias", day));
+            comps.push(Tr.trN("%n day", "%n days", day));
         if (hr > 0)
-            comps.push(Tr.trN("%n hora", "%n horas", hr));
+            comps.push(Tr.trN("%n hour", "%n hours", hr));
         if (min > 0)
-            comps.push(Tr.trN("%n min", "%n min", min));
+            comps.push(Tr.trN("%n min", "%n mins", min));
 
         return comps.join(Tr.trCtx(", ", "duration component separator"));
     }
 
     function powerProfileToString(p: int): string {
         if (p === PowerProfile.PowerSaver)
-            return Tr.tr("Economia");
+            return Tr.tr("Power saver");
         if (p === PowerProfile.Performance)
-            return Tr.tr("Desempenho");
-        return Tr.tr("Equilibrado");
+            return Tr.tr("Performance");
+        return Tr.tr("Balanced");
     }
 
     function perfDegradationToString(r: int): string {
         if (r === PerformanceDegradationReason.LapDetected)
-            return Tr.tr("Notebook no colo");
+            return Tr.tr("Lap detected");
         if (r === PerformanceDegradationReason.HighTemperature)
-            return Tr.tr("Temperatura alta");
+            return Tr.tr("High temperature");
         return "";
     }
 
@@ -51,7 +51,7 @@ ColumnLayout {
     implicitWidth: Math.max(Tokens.sizes.bar.batteryWidth, _isSidebarOpen ? Tokens.sizes.sidebar.width - Tokens.padding.extraLargeIncreased : 0)
 
     PopoutHeader {
-        text: UPower.displayDevice.isLaptopBattery ? Tr.tr("Bateria") : Tr.tr("Energia")
+        text: UPower.displayDevice.isLaptopBattery ? Tr.tr("Battery") : Tr.tr("Power")
     }
 
     Surface {
@@ -70,7 +70,7 @@ ColumnLayout {
 
             StyledText {
                 Layout.fillWidth: true
-                text: UPower.displayDevice.isLaptopBattery ? Tr.trCtx("Restante: %1%", "battery remaining").arg(Math.round(UPower.displayDevice.percentage * 100)) : Tr.tr("Nenhuma bateria detectada")
+                text: UPower.displayDevice.isLaptopBattery ? Tr.trCtx("Remaining: %1%", "battery remaining").arg(Math.round(UPower.displayDevice.percentage * 100)) : Tr.tr("No battery detected")
                 elide: Text.ElideRight
             }
 
@@ -79,20 +79,20 @@ ColumnLayout {
                 text: {
                     const dev = UPower.displayDevice;
                     if (!dev.isLaptopBattery)
-                        return Tr.tr("Perfil de energia: %1").arg(root.powerProfileToString(PowerProfiles.profile));
+                        return Tr.tr("Power profile: %1").arg(root.powerProfileToString(PowerProfiles.profile));
 
                     if (UPower.onBattery) {
                         const time = root.formatSeconds(dev.timeToEmpty);
                         if (time)
-                            return Tr.tr("Tempo restante: %1").arg(time);
-                        return Tr.tr("Calculando tempo restante de bateria...");
+                            return Tr.tr("Time remaining: %1").arg(time);
+                        return Tr.tr("Calculating time left…");
                     }
 
                     if (dev.timeToFull > 0)
-                        return Tr.tr("Tempo até carregar: %1").arg(root.formatSeconds(dev.timeToFull));
+                        return Tr.tr("Time until charged: %1").arg(root.formatSeconds(dev.timeToFull));
                     if (Math.round(dev.percentage * 100) === 100)
-                        return Tr.tr("Carga completa!");
-                    return Tr.tr("Calculando tempo até carregar...");
+                        return Tr.tr("Fully charged!");
+                    return Tr.tr("Calculating time to full…");
                 }
                 color: Colours.palette.m3onSurfaceVariant
                 wrapMode: Text.WordWrap
@@ -133,7 +133,7 @@ ColumnLayout {
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
                         // TRANSLATORS: charger or thermal warning: the battery cannot draw full power
-                        text: Tr.tr("Desempenho reduzido")
+                        text: Tr.tr("Performance degraded")
                         color: Colours.palette.m3onError
                         font: Tokens.font.title.small
                     }

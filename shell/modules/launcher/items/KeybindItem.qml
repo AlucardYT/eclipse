@@ -54,7 +54,7 @@ Item {
 
             StyledText {
                 Layout.fillWidth: true
-                text: (modelData && modelData.bind) ? modelData.bind : Tr.tr("Nenhum atalho")
+                text: (modelData && modelData.bind) ? modelData.bind : Tr.tr("No keybinds")
                 font: Tokens.font.body.medium
                 color: Colours.palette.m3onSurface
                 elide: Text.ElideRight

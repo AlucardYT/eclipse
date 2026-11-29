@@ -13,7 +13,7 @@ Cartao {
     id: root
 
     readonly property int hora: Time.hours
-    readonly property string saudacao: hora < 5 ? Tr.tr("Boa noite") : hora < 12 ? Tr.tr("Bom dia") : hora < 18 ? Tr.tr("Boa tarde") : Tr.tr("Boa noite")
+    readonly property string saudacao: hora < 5 ? Tr.tr("Good evening") : hora < 12 ? Tr.tr("Good morning") : hora < 18 ? Tr.tr("Good afternoon") : Tr.tr("Good evening")
 
     color: "transparent"
     rim: false

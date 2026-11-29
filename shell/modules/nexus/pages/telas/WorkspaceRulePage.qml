@@ -17,7 +17,7 @@ PageBase {
     readonly property int idx: Telas.editingRule
     readonly property var rule: Telas.rules[idx] ?? null
 
-    title: rule ? Tr.tr("Workspace %1").arg(rule.workspace) : Tr.tr("Regra de workspace")
+    title: rule ? Tr.tr("Workspace %1").arg(rule.workspace) : Tr.tr("Workspace rule")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -33,7 +33,7 @@ PageBase {
             MenuItem {
                 required property string modelData
 
-                text: modelData === "" ? Tr.tr("Qualquer tela") : modelData
+                text: modelData === "" ? Tr.tr("Any display") : modelData
                 value: modelData
             }
         }
@@ -41,7 +41,7 @@ PageBase {
         StepperRow {
             first: true
             enabled: !!root.rule
-            label: Tr.tr("Número do workspace")
+            label: Tr.tr("Workspace number")
             value: root.rule ? parseInt(root.rule.workspace) : 1
             from: 1
             to: 99
@@ -52,32 +52,32 @@ PageBase {
         }
 
         SelectRow {
-            label: Tr.tr("Tela")
-            subtext: Tr.tr("O workspace sempre abre nesta tela")
+            label: Tr.tr("Display")
+            subtext: Tr.tr("The workspace always opens on this display")
             menuItems: monItems.instances
             active: menuItems.find(i => i.value === (root.rule?.monitor ?? "")) ?? null
             onSelected: item => Telas.setRule(root.idx, { monitor: item.value })
         }
 
         ToggleRow {
-            text: Tr.tr("Padrão da tela")
-            subtext: Tr.tr("É o workspace que aparece quando a tela liga")
+            text: Tr.tr("Display default")
+            subtext: Tr.tr("The workspace shown when the display turns on")
             checked: root.rule?.isDefault ?? false
             disabled: !root.rule?.monitor
             onToggled: Telas.setRule(root.idx, { isDefault: checked })
         }
 
         ToggleRow {
-            text: Tr.tr("Sempre existe")
-            subtext: Tr.tr("Não some quando fica vazio")
+            text: Tr.tr("Always exists")
+            subtext: Tr.tr("Doesn't disappear when empty")
             checked: root.rule?.persistent ?? false
             onToggled: Telas.setRule(root.idx, { persistent: checked })
         }
 
         TextFieldRow {
             last: true
-            label: Tr.tr("Nome")
-            subtext: Tr.tr("Aparece no lugar do número (vazio = número)")
+            label: Tr.tr("Name")
+            subtext: Tr.tr("Shown instead of the number (empty = number)")
             value: root.rule?.name ?? ""
             placeholderText: root.rule ? String(root.rule.workspace) : ""
             onEditingFinished: v => {
@@ -91,7 +91,7 @@ PageBase {
             first: true
             last: true
             icon: "delete"
-            text: Tr.tr("Remover regra")
+            text: Tr.tr("Remove rule")
             onClicked: {
                 const i = root.idx;
                 Telas.editingRule = -1;

@@ -86,7 +86,7 @@ FloatingWindow {
 
                         StyledText {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: Elo.connected ? Tr.tr("Conectado") : Elo.running ? Tr.tr("Esperando o celular") : Tr.tr("Elo desligado")
+                            text: Elo.connected ? Tr.tr("Connected") : Elo.running ? Tr.tr("Waiting for phone") : Tr.tr("Elo is off")
                             color: Elo.connected ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurfaceVariant
                             font: Tokens.font.label.medium
                         }
@@ -129,7 +129,7 @@ FloatingWindow {
 
             StyledText {
                 Layout.topMargin: Tokens.padding.small
-                text: Tr.tr("Controles")
+                text: Tr.tr("Controls")
                 font: Tokens.font.title.medium
             }
 
@@ -141,8 +141,8 @@ FloatingWindow {
 
                 Bloco {
                     icone: Elo.mirroring ? "cast_connected" : "cast"
-                    titulo: Tr.tr("Tela")
-                    subtitulo: Elo.mirroring ? Tr.tr("Espelhando") : Tr.tr("Espelhar")
+                    titulo: Tr.tr("Display")
+                    subtitulo: Elo.mirroring ? Tr.tr("Mirroring") : Tr.tr("Mirror")
                     ligado: Elo.mirroring
                     apagado: !Elo.connected
                     onClicado: Elo.mirroring ? Elo.mirrorStop() : Elo.mirror()
@@ -150,8 +150,8 @@ FloatingWindow {
 
                 Bloco {
                     icone: Elo.cameraOn ? "videocam" : "videocam_off"
-                    titulo: Tr.tr("Câmera")
-                    subtitulo: Elo.camera?.error ? Elo.camera.error : Elo.cameraStarting ? Tr.tr("Ligando…") : Elo.cameraOn ? Tr.tr("Webcam ligada") : Tr.tr("Desligada")
+                    titulo: Tr.tr("Camera")
+                    subtitulo: Elo.camera?.error ? Elo.camera.error : Elo.cameraStarting ? Tr.tr("Starting…") : Elo.cameraOn ? Tr.tr("Webcam on") : Tr.tr("Off")
                     ligado: Elo.cameraOn || Elo.cameraStarting
                     apagado: !Elo.connected && !Elo.cameraOn
                     onClicado: Elo.setCamera(!(Elo.cameraOn || Elo.cameraStarting))
@@ -159,8 +159,8 @@ FloatingWindow {
 
                 Bloco {
                     icone: Elo.micOn ? "mic" : "mic_off"
-                    titulo: Tr.tr("Microfone")
-                    subtitulo: Elo.mic?.error ? Elo.mic.error : Elo.micStarting ? Tr.tr("Ligando…") : Elo.micOn ? Tr.tr("Do celular") : Tr.tr("Desligado")
+                    titulo: Tr.tr("Microphone")
+                    subtitulo: Elo.mic?.error ? Elo.mic.error : Elo.micStarting ? Tr.tr("Starting…") : Elo.micOn ? Tr.tr("From phone") : Tr.tr("Off")
                     ligado: Elo.micOn || Elo.micStarting
                     apagado: !Elo.connected && !Elo.micOn
                     onClicado: Elo.setMic(!(Elo.micOn || Elo.micStarting))
@@ -168,24 +168,24 @@ FloatingWindow {
 
                 Bloco {
                     icone: "ring_volume"
-                    titulo: Tr.tr("Tocar")
-                    subtitulo: Tr.tr("Achar o celular")
+                    titulo: Tr.tr("Ring")
+                    subtitulo: Tr.tr("Find phone")
                     apagado: !Elo.connected
                     onClicado: Elo.ring()
                 }
 
                 Bloco {
                     icone: "upload_file"
-                    titulo: Tr.tr("Arquivo")
-                    subtitulo: Tr.tr("Mandar pro celular")
+                    titulo: Tr.tr("File")
+                    subtitulo: Tr.tr("Send to phone")
                     apagado: !Elo.connected
                     onClicado: Elo.pickFiles()
                 }
 
                 Bloco {
                     icone: "content_paste_go"
-                    titulo: Tr.tr("Cópia")
-                    subtitulo: Tr.tr("Área de transferência")
+                    titulo: Tr.tr("Clipboard")
+                    subtitulo: Tr.tr("Send clipboard")
                     apagado: !Elo.connected
                     onClicado: Elo.sendClip()
                 }
@@ -193,15 +193,15 @@ FloatingWindow {
                 Bloco {
                     icone: "wallpaper"
                     titulo: Tr.tr("Wallpaper")
-                    subtitulo: Tr.tr("O do PC no celular")
+                    subtitulo: Tr.tr("Set as phone wallpaper")
                     apagado: !Elo.connected
                     onClicado: Elo.wallToPhone()
                 }
 
                 Bloco {
                     icone: "qr_code_2"
-                    titulo: Tr.tr("Parear")
-                    subtitulo: Tr.tr("Novo celular")
+                    titulo: Tr.tr("Pair")
+                    subtitulo: Tr.tr("New phone")
                     apagado: !Elo.running
                     onClicado: Elo.open()
                 }
@@ -250,8 +250,8 @@ FloatingWindow {
 
                         Repeater {
                             model: [
-                                { id: "front", nome: Tr.tr("Frontal"), icone: "face" },
-                                { id: "back", nome: Tr.tr("Traseira"), icone: "landscape" }
+                                { id: "front", nome: Tr.tr("Front"), icone: "face" },
+                                { id: "back", nome: Tr.tr("Rear"), icone: "landscape" }
                             ]
 
                             StyledRect {
@@ -295,7 +295,7 @@ FloatingWindow {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: Tr.tr("Aparece nos apps como %1").arg(Elo.camera?.device ?? "/dev/video42")
+                        text: Tr.tr("Shows up in apps as %1").arg(Elo.camera?.device ?? "/dev/video42")
                         color: Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.body.small
                         elide: Text.ElideRight
@@ -319,7 +319,7 @@ FloatingWindow {
                 IconTextButton {
                     type: IconTextButton.Text
                     icon: "open_in_new"
-                    text: Tr.tr("Elo clássico")
+                    text: Tr.tr("Classic Elo")
                     onClicked: Elo.open()
                 }
             }

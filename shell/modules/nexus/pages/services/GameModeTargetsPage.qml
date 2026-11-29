@@ -18,7 +18,7 @@ import qs.i18n
 PageBase {
     id: root
     
-    title: Tr.tr("Janelas alvo")
+    title: Tr.tr("Target windows")
     isSubPage: true
 
     function addTarget(value: string): void {
@@ -41,7 +41,7 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Adicionar janela alvo")
+            text: Tr.tr("Add target window")
         }
 
         Item {
@@ -69,14 +69,14 @@ PageBase {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: Tr.tr("Regex personalizado")
+                        text: Tr.tr("Custom regex")
                         font: Tokens.font.body.small
                         elide: Text.ElideRight
                     }
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: Tr.tr("Adicione uma classe ou padrão regex personalizado")
+                        text: Tr.tr("Add a custom class or regex pattern")
                         font: Tokens.font.label.small
                         color: Colours.palette.m3outline
                         elide: Text.ElideRight
@@ -113,13 +113,13 @@ PageBase {
             Layout.fillWidth: true
             last: true
             icon: "touch_app"
-            label: Tr.tr("Escolher entre as janelas abertas")
-            status: Tr.tr("Selecione uma janela aberta para adicioná-la automaticamente")
+            label: Tr.tr("Pick from running windows")
+            status: Tr.tr("Select an open window to add it automatically")
             onSelected: windowClass => root.addTarget(windowClass)
         }
 
         SectionHeader {
-            text: Tr.tr("Lista de janelas alvo")
+            text: Tr.tr("Target window list")
         }
 
         ItemList {
@@ -129,7 +129,7 @@ PageBase {
             first: true
             last: true
             placeholderIcon: "sports_esports"
-            placeholderText: Tr.tr("Nenhuma janela alvo")
+            placeholderText: Tr.tr("No target windows")
             model: GlobalConfig.utilities.gameMode.autoEnableRegexes
 
             delegate: Item {
@@ -276,7 +276,7 @@ PageBase {
 
                                     StyledText {
                                         Layout.fillWidth: true
-                                        text: windowItem.modelData.lastIpcObject?.title ?? Tr.tr("Desconhecido")
+                                        text: windowItem.modelData.lastIpcObject?.title ?? Tr.tr("Unknown")
                                         font: Tokens.font.body.small
                                         elide: Text.ElideRight
                                     }

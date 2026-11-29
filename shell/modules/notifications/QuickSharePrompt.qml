@@ -42,14 +42,14 @@ Surface {
             }
 
             StyledText {
-                text: Tr.tr("Pedido do Quick Share")
+                text: Tr.tr("Quick Share Request")
                 font: Tokens.font.body.large
                 Layout.fillWidth: true
             }
         }
 
         StyledText {
-            text: Tr.tr("%1 quer compartilhar '%2' (%3) com você.").arg(root.deviceName).arg(root.fileName).arg(root.fileSize)
+            text: Tr.tr("%1 wants to share '%2' (%3) with you.").arg(root.deviceName).arg(root.fileName).arg(root.fileSize)
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.medium
             Layout.fillWidth: true
@@ -62,7 +62,7 @@ Surface {
             Layout.topMargin: Tokens.spacing.small
 
             TextButton {
-                text: Tr.tr("Recusar")
+                text: Tr.tr("Decline")
                 type: TextButton.Text
                 onClicked: {
                     QuickShare.rejectIncomingTransfer();
@@ -71,7 +71,7 @@ Surface {
             }
 
             TextButton {
-                text: Tr.tr("Aceitar")
+                text: Tr.tr("Accept")
                 type: TextButton.Filled
                 onClicked: {
                     QuickShare.acceptIncomingTransfer();

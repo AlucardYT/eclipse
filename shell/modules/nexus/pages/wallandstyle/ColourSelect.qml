@@ -13,19 +13,19 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Cores")
+    title: Tr.tr("Colors")
     isSubPage: true
 
     readonly property list<var> variantData: [
-        { name: "vibrant", label: Tr.tr("Vibrante") },
+        { name: "vibrant", label: Tr.tr("Vibrant") },
         { name: "tonalspot", label: Tr.tr("Tonal Spot") },
-        { name: "expressive", label: Tr.tr("Expressivo") },
-        { name: "fidelity", label: Tr.tr("Fidelidade") },
-        { name: "content", label: Tr.tr("Conteúdo") },
-        { name: "fruitsalad", label: Tr.tr("Salada de frutas") },
-        { name: "rainbow", label: Tr.tr("Arco-íris") },
-        { name: "neutral", label: Tr.tr("Neutro") },
-        { name: "monochrome", label: Tr.tr("Monocromático") }
+        { name: "expressive", label: Tr.tr("Expressive") },
+        { name: "fidelity", label: Tr.tr("Fidelity") },
+        { name: "content", label: Tr.tr("Content") },
+        { name: "fruitsalad", label: Tr.tr("Fruit Salad") },
+        { name: "rainbow", label: Tr.tr("Rainbow") },
+        { name: "neutral", label: Tr.tr("Neutral") },
+        { name: "monochrome", label: Tr.tr("Monochrome") }
     ]
 
     ColumnLayout {
@@ -60,27 +60,27 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Geral")
+            text: Tr.tr("General")
         }
 
         ToggleRow {
             first: true
             last: true
             Layout.fillWidth: true
-            text: Tr.tr("Esquema de cores inteligente")
-            subtext: Tr.tr("Definir o modo e a variante do tema a partir do wallpaper")
+            text: Tr.tr("Smart color scheme")
+            subtext: Tr.tr("Derive theme mode and variant from the wallpaper")
             checked: GlobalConfig.services.smartScheme
             onToggled: GlobalConfig.services.smartScheme = checked
         }
 
         SectionHeader {
-            text: Tr.tr("Configurações do esquema")
+            text: Tr.tr("Scheme Settings")
         }
 
         SelectRow {
             first: true
-            label: Tr.tr("Esquema de cores")
-            subtext: Tr.tr("Selecione o estilo base do esquema de cores")
+            label: Tr.tr("Color Scheme")
+            subtext: Tr.tr("Base color scheme style")
             menuItems: schemeItems.instances
             active: {
                 const current = Colours.scheme + " " + Colours.flavour;
@@ -96,8 +96,8 @@ PageBase {
 
         SelectRow {
             last: true
-            label: Tr.tr("Variante do esquema")
-            subtext: Tr.tr("Selecione o algoritmo de distribuição de cores")
+            label: Tr.tr("Scheme Variant")
+            subtext: Tr.tr("Select the color distribution algorithm")
             menuItems: variantItems.instances
             active: {
                 const current = Colours.variant;

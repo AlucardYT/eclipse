@@ -19,7 +19,7 @@ PageBase {
     property string quickshellVersion
     property string cliVersion
 
-    title: Tr.tr("Sobre")
+    title: Tr.tr("About")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -81,7 +81,7 @@ PageBase {
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: Tokens.spacing.small
-                    text: Tr.tr("por Alucard • baseado no Eclipse e no MiDnight")
+                    text: Tr.tr("by Alucard • based on Eclipse and MiDnight")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.label.medium
                     opacity: 0.8
@@ -97,18 +97,18 @@ PageBase {
                         anchors.fill: parent
                         onClicked: {
                             if (GlobalConfig.general.developerMode) {
-                                Toaster.toast(Tr.tr("Opções de desenvolvedor"), Tr.tr("Não precisa, você já é desenvolvedor."), "construction");
+                                Toaster.toast(Tr.tr("Developer Options"), Tr.tr("Developer mode is already on."), "construction");
                                 return;
                             }
 
                             hero.clicks++;
                             const remaining = 7 - hero.clicks;
                             if (remaining > 0 && remaining <= 4) {
-                                Toaster.toast(Tr.tr("Opções de desenvolvedor"), Tr.tr("Faltam %1 passos para você virar desenvolvedor.").arg(remaining), "construction");
+                                Toaster.toast(Tr.tr("Developer Options"), Tr.tr("%1 steps away from developer mode.").arg(remaining), "construction");
                             } else if (remaining === 0) {
                                 root.nState.justUnlockedDevMode = true;
                                 GlobalConfig.general.developerMode = true;
-                                Toaster.toast(Tr.tr("Opções de desenvolvedor"), Tr.tr("Agora você é desenvolvedor!"), "construction");
+                                Toaster.toast(Tr.tr("Developer Options"), Tr.tr("You are now a developer!"), "construction");
                             }
                         }
                     }
@@ -118,17 +118,17 @@ PageBase {
 
         // System
         SectionHeader {
-            text: Tr.tr("Sistema")
+            text: Tr.tr("System")
         }
 
         InfoRow {
             first: true
-            label: Tr.tr("Nome do host")
+            label: Tr.tr("Hostname")
             value: SysInfo.hostname
         }
 
         InfoRow {
-            label: Tr.trCtx("Dispositivo", "system model name")
+            label: Tr.trCtx("Device", "system model name")
             value: SysInfo.device
         }
 
@@ -184,7 +184,7 @@ PageBase {
         InfoRow {
             first: true
             last: true
-            label: Tr.tr("Plugins carregados")
+            label: Tr.tr("Loaded plugins")
             value: root.pluginCount.toString()
         }
     }

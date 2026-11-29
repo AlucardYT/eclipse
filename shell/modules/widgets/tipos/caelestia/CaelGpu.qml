@@ -37,7 +37,7 @@ Item {
 
         icon: "desktop_windows"
         label: Tr.tr("GPU")
-        subLabel: Gpu.name || (Gpu.detecting ? Tr.tr("Detectando GPU...") : Tr.trCtx("Nenhum", "GPU name"))
+        subLabel: Gpu.name || (Gpu.detecting ? Tr.tr("Detecting GPU…") : Tr.trCtx("None", "GPU name"))
         usage: Gpu.percentage
         temperature: Gpu.temperature
         accent: Colours.palette.m3secondary

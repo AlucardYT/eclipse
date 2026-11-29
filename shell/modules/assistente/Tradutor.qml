@@ -17,18 +17,18 @@ Item {
     id: root
 
     readonly property var languages: [
-        { code: "auto", name: Tr.tr("Detectar") },
-        { code: "pt", name: Tr.tr("Português") },
-        { code: "en", name: Tr.tr("Inglês") },
-        { code: "es", name: Tr.tr("Espanhol") },
-        { code: "fr", name: Tr.tr("Francês") },
-        { code: "de", name: Tr.tr("Alemão") },
-        { code: "it", name: Tr.tr("Italiano") },
-        { code: "ja", name: Tr.tr("Japonês") },
-        { code: "ko", name: Tr.tr("Coreano") },
-        { code: "zh-CN", name: Tr.tr("Chinês") },
-        { code: "ru", name: Tr.tr("Russo") },
-        { code: "ar", name: Tr.tr("Árabe") }
+        { code: "auto", name: Tr.tr("Detect") },
+        { code: "pt", name: Tr.tr("Portuguese") },
+        { code: "en", name: Tr.tr("English") },
+        { code: "es", name: Tr.tr("Spanish") },
+        { code: "fr", name: Tr.tr("French") },
+        { code: "de", name: Tr.tr("German") },
+        { code: "it", name: Tr.tr("Italian") },
+        { code: "ja", name: Tr.tr("Japanese") },
+        { code: "ko", name: Tr.tr("Korean") },
+        { code: "zh-CN", name: Tr.tr("Chinese") },
+        { code: "ru", name: Tr.tr("Russian") },
+        { code: "ar", name: Tr.tr("Arabic") }
     ]
 
     property string source: "auto"
@@ -99,12 +99,12 @@ Item {
         stderr: StdioCollector {
             onStreamFinished: {
                 if (text.trim() && !root.result)
-                    root.error = Tr.tr("Não deu para traduzir (sem internet?)");
+                    root.error = Tr.tr("Couldn't translate (no internet?)");
             }
         }
         onExited: code => {
             if (code !== 0) {
-                root.error = Tr.tr("Não deu para traduzir (sem internet?)");
+                root.error = Tr.tr("Couldn't translate (no internet?)");
                 root.lastRequest = "";
             }
         }
@@ -192,7 +192,7 @@ Item {
                 TextArea {
                     id: input
 
-                    placeholderText: Tr.tr("Digite ou cole o texto")
+                    placeholderText: Tr.tr("Type or paste text")
                     color: Colours.palette.m3onSurface
                     placeholderTextColor: Colours.palette.m3outline
                     font: Tokens.font.body.medium
@@ -209,7 +209,7 @@ Item {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: input.length > 0 ? Tr.tr("%1 caracteres").arg(input.length) : ""
+                    text: input.length > 0 ? Tr.tr("%1 characters").arg(input.length) : ""
                     font: Tokens.font.label.small
                     color: Colours.palette.m3outline
                 }
@@ -246,7 +246,7 @@ Item {
                     wrapMode: Text.Wrap
                     background: null
                     text: root.error || root.result
-                    placeholderText: Tr.tr("A tradução aparece aqui")
+                    placeholderText: Tr.tr("Translation appears here")
                     placeholderTextColor: Colours.palette.m3outline
                     color: root.error ? Colours.palette.m3error : Colours.palette.m3onSurface
                     font: Tokens.font.body.medium
@@ -259,7 +259,7 @@ Item {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: proc.running ? Tr.tr("Traduzindo…") : root.result ? root.langName(root.target) : ""
+                    text: proc.running ? Tr.tr("Translating…") : root.result ? root.langName(root.target) : ""
                     font: Tokens.font.label.small
                     color: Colours.palette.m3outline
                 }

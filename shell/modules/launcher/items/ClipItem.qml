@@ -21,7 +21,7 @@ Item {
         root.list.screenState.launcher = false;
         const preview = root.modelData.preview.length > 30 ? root.modelData.preview.slice(0, 30) + "..." : root.modelData.preview;
         Quickshell.execDetached(["sh", "-c", 'cliphist decode "$1" | wl-copy', "sh", String(root.modelData.id)]);
-        Toaster.toast(Tr.tr("Copiado para a área de transferência"), preview, "content_paste");
+        Toaster.toast(Tr.tr("Copied to clipboard"), preview, "content_paste");
     }
 
     implicitHeight: (root.modelData?.isImage ?? false) ? Tokens.sizes.launcher.itemHeight * 2 : Tokens.sizes.launcher.itemHeight

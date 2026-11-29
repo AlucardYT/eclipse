@@ -47,12 +47,12 @@ PageBase {
         // General
         SectionHeader {
             first: true
-            text: Tr.tr("Geral")
+            text: Tr.tr("General")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Ativado")
+            text: Tr.tr("Enabled")
             configNode: root.targetConfig.launcher
             propertyName: "enabled"
             checked: root.targetConfig.launcher.enabled
@@ -63,8 +63,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Mostrar ao passar o mouse")
-            subtext: Tr.tr("Mostrar quando o cursor chegar na borda da tela")
+            text: Tr.tr("Show on hover")
+            subtext: Tr.tr("Reveal when the cursor reaches the screen edge")
             configNode: root.targetConfig.launcher
             propertyName: "showOnHover"
             checked: root.targetConfig.launcher.showOnHover
@@ -78,11 +78,11 @@ PageBase {
             id: prefixRow
 
             last: true
-            label: Tr.tr("Prefixo de ações")
-            subtext: Tr.tr("Prefixo usado para executar ações no launcher")
+            label: Tr.tr("Action prefix")
+            subtext: Tr.tr("Prefix used to run actions in the launcher")
             configNode: root.targetConfig.launcher
             propertyName: "actionPrefix"
-            errorText: Tr.tr("O prefixo não pode ser letra nem número")
+            errorText: Tr.tr("Prefix must not be alphanumeric")
             value: root.targetConfig.launcher.actionPrefix === ">" ? "" : root.targetConfig.launcher.actionPrefix
             placeholderText: ">"
             maximumLength: 1
@@ -100,12 +100,12 @@ PageBase {
 
         // Display
         SectionHeader {
-            text: Tr.tr("Tela")
+            text: Tr.tr("Display")
         }
 
         StepperRow {
             first: true
-            label: Tr.tr("Máximo de itens exibidos")
+            label: Tr.tr("Max items shown")
             configNode: root.targetConfig.launcher
             propertyName: "maxShown"
             value: root.targetConfig.launcher.maxShown
@@ -119,7 +119,7 @@ PageBase {
         }
 
         StepperRow {
-            label: Tr.tr("Máximo de wallpapers")
+            label: Tr.tr("Max wallpapers")
             configNode: root.targetConfig.launcher
             propertyName: "maxWallpapers"
             value: root.targetConfig.launcher.maxWallpapers
@@ -134,8 +134,8 @@ PageBase {
 
         StepperRow {
             last: true
-            label: Tr.tr("Distância para arrastar")
-            subtext: Tr.tr("Pixels arrastados até o launcher abrir")
+            label: Tr.tr("Drag threshold")
+            subtext: Tr.tr("Pixels dragged before the launcher opens")
             configNode: root.targetConfig.launcher
             propertyName: "dragThreshold"
             value: root.targetConfig.launcher.dragThreshold
@@ -150,21 +150,21 @@ PageBase {
 
         // Abas da lista de apps
         SectionHeader {
-            text: Tr.tr("Abas de categorias")
+            text: Tr.tr("Category tabs")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Abas de categorias")
-            subtext: Tr.tr("Recentes, A–Z e categorias acima da lista de apps. Digite \"%1jogos\" para pular para uma aba").arg(GlobalConfig.launcher.actionPrefix)
+            text: Tr.tr("Category tabs")
+            subtext: Tr.tr("Recent, A–Z and categories above the app list. Type \"%1games\" to jump to a tab").arg(GlobalConfig.launcher.actionPrefix)
             checked: ShellExtras.launcherTabs
             onToggled: ShellExtras.launcherTabs = checked
         }
 
         ToggleRow {
             last: !ShellExtras.launcherTabs
-            text: Tr.tr("Mostrar nomes das abas")
-            subtext: Tr.tr("Desligado mostra só os ícones")
+            text: Tr.tr("Show tab names")
+            subtext: Tr.tr("When off, only icons are shown")
             enabled: ShellExtras.launcherTabs
             opacity: enabled ? 1 : 0.5
             checked: ShellExtras.launcherTabNames
@@ -233,13 +233,13 @@ PageBase {
 
         // Behaviour
         SectionHeader {
-            text: Tr.tr("Comportamento")
+            text: Tr.tr("Behaviour")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Atalhos do Vim")
-            subtext: Tr.tr("Navegar pelos resultados com Ctrl+hjkl")
+            text: Tr.tr("Vim keybinds")
+            subtext: Tr.tr("Navigate results with Ctrl+hjkl")
             configNode: root.targetConfig.launcher
             propertyName: "vimKeybinds"
             checked: root.targetConfig.launcher.vimKeybinds
@@ -251,8 +251,8 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: Tr.tr("Permitir ações perigosas")
-            subtext: Tr.tr("Permitir ações que desligam ou encerram a sessão")
+            text: Tr.tr("Enable dangerous actions")
+            subtext: Tr.tr("Allow actions that shut down or log out")
             configNode: root.targetConfig.launcher
             propertyName: "enableDangerousActions"
             checked: root.targetConfig.launcher.enableDangerousActions
@@ -264,7 +264,7 @@ PageBase {
 
         // Fuzzy search
         SectionHeader {
-            text: Tr.tr("Busca aproximada")
+            text: Tr.tr("Fuzzy search")
         }
 
         ToggleRow {
@@ -280,7 +280,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Ações")
+            text: Tr.tr("Actions")
             configNode: root.targetConfig.launcher.useFuzzy
             propertyName: "actions"
             checked: root.targetConfig.launcher.useFuzzy.actions
@@ -291,7 +291,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Esquemas")
+            text: Tr.tr("Schemes")
             configNode: root.targetConfig.launcher.useFuzzy
             propertyName: "schemes"
             checked: root.targetConfig.launcher.useFuzzy.schemes
@@ -302,7 +302,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Variantes")
+            text: Tr.tr("Variants")
             configNode: root.targetConfig.launcher.useFuzzy
             propertyName: "variants"
             checked: root.targetConfig.launcher.useFuzzy.variants

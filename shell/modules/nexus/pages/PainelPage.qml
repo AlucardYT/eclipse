@@ -16,7 +16,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Painel de jogo")
+    title: Tr.tr("Game panel")
 
     property string daemonState: ""
 
@@ -108,22 +108,22 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Geral")
+            text: Tr.tr("General")
         }
 
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: Tr.tr("Painel de jogo")
-            subtext: PainelConfig.enabled ? Tr.tr("Super + G abre e fecha; Esc também fecha") : Tr.tr("Desativado: o atalho não faz nada")
+            text: Tr.tr("Game panel")
+            subtext: PainelConfig.enabled ? Tr.tr("Super + G opens and closes; Esc also closes") : Tr.tr("Disabled: the shortcut does nothing")
             checked: PainelConfig.enabled
             onToggled: PainelConfig.enabled = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Botão Guide do controle")
-            subtext: Tr.tr("Guide/PS/Xbox abre e fecha o painel (precisa do painel-daemon)")
+            text: Tr.tr("Controller Guide button")
+            subtext: Tr.tr("Guide/PS/Xbox opens and closes the panel (needs painel-daemon)")
             checked: PainelConfig.guideButton
             onToggled: PainelConfig.guideButton = checked
         }
@@ -132,7 +132,7 @@ PageBase {
             Layout.fillWidth: true
             icon: root.daemonState === "active" ? "check_circle" : "error"
             text: Tr.tr("painel-daemon")
-            subtext: root.daemonState === "active" ? Tr.tr("Rodando (controle, métricas e encerrar jogo)") : Tr.tr("Parado: clique para iniciar")
+            subtext: root.daemonState === "active" ? Tr.tr("Running (controller, metrics and end game)") : Tr.tr("Stopped: click to start")
             onClicked: {
                 Quickshell.execDetached(["systemctl", "--user", "restart", "painel-daemon"]);
                 restartCheck.restart();
@@ -150,19 +150,19 @@ PageBase {
             last: true
             Layout.fillWidth: true
             icon: "sports_esports"
-            text: Tr.tr("Abrir o painel agora")
+            text: Tr.tr("Open the panel now")
             onClicked: Painel.show()
         }
 
         SectionHeader {
-            text: Tr.tr("Aparência")
+            text: Tr.tr("Appearance")
         }
 
         SliderRow {
             first: true
             Layout.fillWidth: true
             icon: "contrast"
-            label: Tr.tr("Escurecer o jogo")
+            label: Tr.tr("Dim the game")
             property real live: -1
             value: live >= 0 ? live : PainelConfig.dim / 0.9
             valueLabel: Math.round((live >= 0 ? live * 0.9 : PainelConfig.dim) * 100) + "%"
@@ -177,7 +177,7 @@ PageBase {
             last: true
             Layout.fillWidth: true
             icon: "gif_box"
-            label: Tr.tr("Tamanho do GIF")
+            label: Tr.tr("GIF size")
             property real live: -1
             value: live >= 0 ? live : (PainelConfig.gifScale - 0.1) / 2.9
             valueLabel: Math.round((live >= 0 ? 0.1 + live * 2.9 : PainelConfig.gifScale) * 100) + "%"
@@ -189,13 +189,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Desempenho")
+            text: Tr.tr("Performance")
         }
 
         Chips {
             first: true
             last: true
-            label: Tr.tr("Intervalo das métricas (só com a janela visível)")
+            label: Tr.tr("Metrics interval (only while the window is visible)")
             values: ["250", "500", "1000", "2000"]
             labels: ["250 ms", "500 ms", "1 s", "2 s"]
             current: String(PainelConfig.metricsInterval)
@@ -203,29 +203,29 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Quando um jogo abre")
+            text: Tr.tr("When a game opens")
         }
 
         InfoRow {
             first: true
             Layout.fillWidth: true
             icon: Painel.gameRunning ? "sports_esports" : "videogame_asset_off"
-            label: Tr.tr("Jogo agora")
-            value: Painel.gameRunning ? (Painel.gameName || Tr.tr("registrado no gamemode")) : Tr.tr("nenhum")
+            label: Tr.tr("Game now")
+            value: Painel.gameRunning ? (Painel.gameName || Tr.tr("registered in gamemode")) : Tr.tr("none")
         }
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Não perturbe automático")
-            subtext: Tr.tr("Liga ao abrir o jogo e desliga ao fechar")
+            text: Tr.tr("Automatic do not disturb")
+            subtext: Tr.tr("Turns on when the game opens and off when it closes")
             checked: PainelConfig.autoDnd
             onToggled: PainelConfig.autoDnd = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Clipes automáticos (Vice)")
-            subtext: Tr.tr("Liga o replay do Vice quando o jogo abre")
+            text: Tr.tr("Automatic clips (Vice)")
+            subtext: Tr.tr("Starts Vice's replay when the game opens")
             checked: PainelConfig.autoClips
             onToggled: PainelConfig.autoClips = checked
         }
@@ -233,8 +233,8 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             enabled: PainelConfig.autoClips
-            text: Tr.tr("Desligar o Vice ao fechar o jogo")
-            subtext: Tr.tr("Só se foi o painel que ligou")
+            text: Tr.tr("Stop Vice when the game closes")
+            subtext: Tr.tr("Only if the panel started it")
             checked: PainelConfig.stopClipsOnExit
             onToggled: PainelConfig.stopClipsOnExit = checked
         }
@@ -250,8 +250,8 @@ PageBase {
                 required property int index
 
                 Layout.fillWidth: true
-                label: Tr.tr("Jogo %1").arg(index + 1)
-                subtext: Tr.tr("Classe da janela (regex); vazio remove")
+                label: Tr.tr("Game %1").arg(index + 1)
+                subtext: Tr.tr("Window class (regex); empty removes")
                 value: modelData
                 onEditingFinished: v => {
                     const g = (PainelConfig.games ?? []).slice();
@@ -268,8 +268,8 @@ PageBase {
             last: true
             Layout.fillWidth: true
             icon: "add"
-            text: Tr.tr("Adicionar o app focado agora")
-            subtext: Painel.lastClass ? Painel.lastClass : Tr.tr("Foque o jogo e volte aqui")
+            text: Tr.tr("Add the focused app now")
+            subtext: Painel.lastClass ? Painel.lastClass : Tr.tr("Focus the game and come back here")
             disabled: !Painel.lastClass
             onClicked: {
                 const re = "^" + Painel.lastClass.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$";
@@ -279,7 +279,7 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Janelas")
+            text: Tr.tr("Windows")
         }
 
         Repeater {
@@ -294,7 +294,7 @@ PageBase {
                 first: index === 0
                 Layout.fillWidth: true
                 text: Painel.windowDefs[modelData].title
-                subtext: PainelConfig.win(modelData).pinned ? Tr.tr("Aberta e fixada") : Tr.tr("Aberta no painel")
+                subtext: PainelConfig.win(modelData).pinned ? Tr.tr("Open and pinned") : Tr.tr("Open in the panel")
                 checked: Painel.winOpen(modelData)
                 onToggled: PainelConfig.setWin(modelData, { open: checked })
             }
@@ -304,8 +304,8 @@ PageBase {
             last: true
             Layout.fillWidth: true
             icon: "restart_alt"
-            text: Tr.tr("Restaurar posições")
-            subtext: Tr.tr("Volta todas as janelas para o lugar padrão")
+            text: Tr.tr("Reset positions")
+            subtext: Tr.tr("Moves every window back to its default place")
             onClicked: PainelConfig.resetPositions()
         }
     }

@@ -20,7 +20,7 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             first: true
-            text: Tr.tr("Ativar componente")
+            text: Tr.tr("Enable component")
             checked: {
                 const entries = Config.bar.entries;
                 for (const section of [entries.start, entries.center, entries.end]) {
@@ -52,8 +52,8 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Centro do monitor")
-            subtext: Tr.tr("Centralizar o dock em relação ao monitor")
+            text: Tr.tr("Monitor center")
+            subtext: Tr.tr("Center the dock relative to the physical monitor")
             configNode: root.targetConfig.bar.dock
             propertyName: "monitorCenter"
             checked: root.targetConfig.bar.dock.monitorCenter
@@ -66,8 +66,8 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             last: true
-            text: Tr.tr("Recolorir ícones")
-            subtext: Tr.tr("Recolorir os ícones dos apps com o tema do sistema")
+            text: Tr.tr("Recolor icons")
+            subtext: Tr.tr("Tint app icons with the theme")
             configNode: root.targetConfig.bar.dock
             propertyName: "recolourIcons"
             checked: root.targetConfig.bar.dock.recolourIcons

@@ -291,7 +291,7 @@ Item {
                 }
 
                 StyledText {
-                    text: Tr.tr("Carregando letra...")
+                    text: Tr.tr("Loading lyrics…")
                     color: root.safeSecondary
                     font.pointSize: Tokens.font.title.medium.pointSize * root.lyricsScale
                     font.family: Tokens.font.title.medium.family

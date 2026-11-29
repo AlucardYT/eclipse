@@ -66,7 +66,7 @@ Surface {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: QuickShare.isEnabled ? (QuickShare.isVisible ? Tr.tr("Visível para todos") : Tr.tr("Oculto")) : Tr.tr("Desativado")
+                    text: QuickShare.isEnabled ? (QuickShare.isVisible ? Tr.tr("Visible to everyone") : Tr.trCtx("Hidden", "app state")) : Tr.tr("Disabled")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     elide: Text.ElideRight
@@ -105,7 +105,7 @@ Surface {
                     StyledText {
                         Layout.alignment: Qt.AlignVCenter
                         Layout.fillWidth: true
-                        text: Tr.tr("Transferências recentes")
+                        text: Tr.tr("Recent Transfers")
                         font: Tokens.font.body.medium
                     }
 
@@ -146,7 +146,7 @@ Surface {
                         Layout.rightMargin: Tokens.spacing.extraSmall
                         text: {
                             const date = new Date(modelData.timestamp * 1000);
-                            return Tr.tr("%1 às %2").arg(modelData.fileName).arg(date.toLocaleString(Tr.locale, Locale.ShortFormat));
+                            return Tr.tr("%1 at %2").arg(modelData.fileName).arg(date.toLocaleString(Tr.locale, Locale.ShortFormat));
                         }
                         color: Colours.palette.m3onSurfaceVariant
                         elide: Text.ElideRight
@@ -258,7 +258,7 @@ Surface {
                             }
 
                             StyledText {
-                                text: Tr.tr("Nenhuma transferência recente")
+                                text: Tr.tr("No recent transfers")
                                 color: Colours.palette.m3outline
                             }
                         }

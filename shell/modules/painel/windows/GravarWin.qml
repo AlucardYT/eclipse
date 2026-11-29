@@ -31,7 +31,7 @@ ColumnLayout {
         }
 
         StyledText {
-            text: Recorder.running ? root.fmt(Recorder.elapsed) : Tr.tr("Pronto para gravar")
+            text: Recorder.running ? root.fmt(Recorder.elapsed) : Tr.tr("Ready to record")
             font: Recorder.running ? Tokens.font.mono.medium : Tokens.font.body.medium
         }
     }
@@ -41,7 +41,7 @@ ColumnLayout {
 
         IconTextButton {
             icon: root.mic ? "mic" : "mic_off"
-            text: root.mic ? Tr.tr("Microfone") : Tr.tr("Sem microfone")
+            text: root.mic ? Tr.tr("Microphone") : Tr.tr("No microphone")
             type: IconTextButton.Tonal
             isToggle: true
             checked: root.mic
@@ -58,7 +58,7 @@ ColumnLayout {
 
         IconTextButton {
             icon: Recorder.running ? "stop" : "fiber_manual_record"
-            text: Recorder.running ? Tr.tr("Parar") : Tr.tr("Gravar")
+            text: Recorder.running ? Tr.tr("Stop") : Tr.tr("Record")
             inactiveColour: Recorder.running ? Colours.palette.m3error : Colours.palette.m3primary
             inactiveOnColour: Recorder.running ? Colours.palette.m3onError : Colours.palette.m3onPrimary
             onClicked: Recorder.running ? Recorder.stop() : Recorder.start(["-s"], root.mic ? "default_output|default_input" : "")

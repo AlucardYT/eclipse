@@ -16,7 +16,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Tema de sons")
+    title: Tr.tr("Sound theme")
     isSubPage: true
 
     property var themes: []
@@ -24,9 +24,9 @@ PageBase {
     readonly property var gen: ShellExtras.soundGen ?? ({})
     readonly property list<string> styles: ["gota", "feltro", "brisa"]
     readonly property list<MenuItem> styleItems: [
-        MenuItem { text: Tr.trCtx("Gota", "sound timbre"); icon: "water_drop" },
-        MenuItem { text: Tr.trCtx("Feltro", "sound timbre"); icon: "piano" },
-        MenuItem { text: Tr.trCtx("Brisa", "sound timbre"); icon: "air" }
+        MenuItem { text: Tr.trCtx("Drop", "sound timbre"); icon: "water_drop" },
+        MenuItem { text: Tr.trCtx("Felt", "sound timbre"); icon: "piano" },
+        MenuItem { text: Tr.trCtx("Breeze", "sound timbre"); icon: "air" }
     ]
 
     function setGen(key: string, value: var): void {
@@ -100,15 +100,15 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Tema")
+            text: Tr.tr("Theme")
         }
 
         RowButton {
             first: true
             last: root.themes.length === 0
             icon: ShellExtras.soundTheme === "" ? "check" : "music_note"
-            text: Tr.tr("Padrão do Eclipse")
-            subtext: Tr.tr("Sons embutidos no shell")
+            text: Tr.tr("Eclipse default")
+            subtext: Tr.tr("Sounds built into the shell")
             onClicked: root.selectTheme("")
         }
 
@@ -128,7 +128,7 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Ouvir")
+            text: Tr.tr("Listen")
         }
 
         Flow {
@@ -137,20 +137,20 @@ PageBase {
 
             Repeater {
                 model: [
-                    { ev: "message-new-instant", icon: "notifications", label: Tr.tr("Notificação") },
-                    { ev: "dialog-information", icon: "info", label: Tr.tr("Informação") },
-                    { ev: "dialog-warning", icon: "warning", label: Tr.tr("Aviso") },
-                    { ev: "dialog-error", icon: "error", label: Tr.tr("Erro") },
+                    { ev: "message-new-instant", icon: "notifications", label: Tr.tr("Notification") },
+                    { ev: "dialog-information", icon: "info", label: Tr.tr("Information") },
+                    { ev: "dialog-warning", icon: "warning", label: Tr.tr("Warning") },
+                    { ev: "dialog-error", icon: "error", label: Tr.tr("Error") },
                     { ev: "audio-volume-change", icon: "volume_up", label: Tr.tr("Volume") },
-                    { ev: "screen-capture", icon: "screenshot", label: Tr.tr("Print") },
-                    { ev: "screen-record-start", icon: "screen_record", label: Tr.tr("Gravação") },
-                    { ev: "desktop-screen-lock", icon: "lock", label: Tr.tr("Bloquear") },
-                    { ev: "desktop-login", icon: "lock_open", label: Tr.tr("Desbloquear") },
-                    { ev: "device-added", icon: "usb", label: Tr.tr("USB conectado") },
-                    { ev: "device-removed", icon: "usb_off", label: Tr.tr("USB removido") },
-                    { ev: "power-plug", icon: "power", label: Tr.tr("Tomada") },
-                    { ev: "battery-low", icon: "battery_alert", label: Tr.tr("Bateria fraca") },
-                    { ev: "complete", icon: "task_alt", label: Tr.tr("Concluído") }
+                    { ev: "screen-capture", icon: "screenshot", label: Tr.tr("Screenshot") },
+                    { ev: "screen-record-start", icon: "screen_record", label: Tr.tr("Recording") },
+                    { ev: "desktop-screen-lock", icon: "lock", label: Tr.tr("Lock") },
+                    { ev: "desktop-login", icon: "lock_open", label: Tr.tr("Unlock") },
+                    { ev: "device-added", icon: "usb", label: Tr.tr("USB connected") },
+                    { ev: "device-removed", icon: "usb_off", label: Tr.tr("USB removed") },
+                    { ev: "power-plug", icon: "power", label: Tr.tr("Plugged in") },
+                    { ev: "battery-low", icon: "battery_alert", label: Tr.tr("Low battery") },
+                    { ev: "complete", icon: "task_alt", label: Tr.tr("Completed") }
                 ]
 
                 IconTextButton {
@@ -165,14 +165,14 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Sons ligados")
+            text: Tr.tr("Sounds on")
         }
 
         StyledText {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.small
             Layout.bottomMargin: Tokens.spacing.medium
-            text: Tr.tr("Desligue os sons que você não quer ouvir")
+            text: Tr.tr("Turn off the sounds you don't want to hear")
             color: Colours.palette.m3outline
             font: Tokens.font.body.small
             wrapMode: Text.WordWrap
@@ -180,20 +180,20 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: Tr.tr("Notificações")
+            text: Tr.tr("Notifications")
             checked: ShellExtras.notifSound
             onToggled: ShellExtras.notifSound = checked
         }
 
         Repeater {
             model: [
-                { key: "effectTick", label: Tr.tr("Volume e botões") },
-                { key: "cameraClick", label: Tr.tr("Print") },
-                { key: "screenRecord", label: Tr.tr("Gravação de tela") },
-                { key: "lock", label: Tr.tr("Bloquear") },
-                { key: "unlock", label: Tr.tr("Desbloquear") },
-                { key: "chargingStarted", label: Tr.tr("Tomada") },
-                { key: "lowBattery", label: Tr.tr("Bateria fraca") }
+                { key: "effectTick", label: Tr.tr("Volume and buttons") },
+                { key: "cameraClick", label: Tr.tr("Screenshot") },
+                { key: "screenRecord", label: Tr.tr("Screen record") },
+                { key: "lock", label: Tr.tr("Lock") },
+                { key: "unlock", label: Tr.tr("Unlock") },
+                { key: "chargingStarted", label: Tr.tr("Plugged in") },
+                { key: "lowBattery", label: Tr.tr("Low battery") }
             ]
 
             ToggleRow {
@@ -211,14 +211,14 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Editar tema calmo")
+            text: Tr.tr("Edit calm theme")
         }
 
         StyledText {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.small
             Layout.bottomMargin: Tokens.spacing.medium
-            text: Tr.tr("Gera um tema próprio e original. Ajuste e toque em \"Gerar e aplicar\" para ouvir.")
+            text: Tr.tr("Make your own theme. Adjust it and tap \"Generate and apply\" to hear it.")
             color: Colours.palette.m3outline
             font: Tokens.font.body.small
             wrapMode: Text.WordWrap
@@ -233,8 +233,8 @@ PageBase {
         }
 
         StepperRow {
-            label: Tr.tr("Tom")
-            subtext: Tr.tr("Semitons; negativo = mais grave")
+            label: Tr.tr("Pitch")
+            subtext: Tr.tr("Semitones; negative = lower")
             value: root.gen.tom ?? -7
             from: -14
             to: 7
@@ -244,7 +244,7 @@ PageBase {
 
         SliderRow {
             icon: "graphic_eq"
-            label: Tr.tr("Eco")
+            label: Tr.tr("Echo")
             value: root.gen.eco ?? 0.4
             valueLabel: Math.round(value * 100) + "%"
             onMoved: v => root.setGen("eco", Math.round(v * 100) / 100)
@@ -252,7 +252,7 @@ PageBase {
 
         SliderRow {
             icon: "timelapse"
-            label: Tr.tr("Duração do eco")
+            label: Tr.tr("Echo length")
             // 0.1x – 1.5x
             value: ((root.gen.cauda ?? 0.6) - 0.1) / 1.4
             valueLabel: (0.1 + value * 1.4).toFixed(1) + "x"
@@ -261,7 +261,7 @@ PageBase {
 
         SliderRow {
             icon: "speed"
-            label: Tr.tr("Ritmo")
+            label: Tr.tr("Pace")
             // espaçamento entre notas: 0.5x (rápido) – 2x (lento)
             value: ((root.gen.ritmo ?? 1.0) - 0.5) / 1.5
             valueLabel: (0.5 + value * 1.5).toFixed(1) + "x"
@@ -270,7 +270,7 @@ PageBase {
 
         SliderRow {
             icon: "volume_up"
-            label: Tr.tr("Volume do tema")
+            label: Tr.tr("Theme volume")
             // 0.3x – 2x
             value: ((root.gen.volume ?? 1.0) - 0.3) / 1.7
             valueLabel: (0.3 + value * 1.7).toFixed(1) + "x"
@@ -279,8 +279,8 @@ PageBase {
 
         RowButton {
             icon: root.generating ? "hourglass_top" : "auto_awesome"
-            text: root.generating ? Tr.tr("Gerando…") : Tr.tr("Gerar e aplicar")
-            subtext: Tr.tr("Salva em ~/.local/share/sounds/calmo-%1").arg(root.gen.estilo ?? "gota")
+            text: root.generating ? Tr.tr("Generating…") : Tr.tr("Generate and apply")
+            subtext: Tr.tr("Saved to ~/.local/share/sounds/calmo-%1").arg(root.gen.estilo ?? "gota")
             disabled: root.generating
             onClicked: root.generate()
         }
@@ -288,7 +288,7 @@ PageBase {
         RowButton {
             last: true
             icon: "restart_alt"
-            text: Tr.tr("Voltar aos valores padrão")
+            text: Tr.tr("Reset to defaults")
             onClicked: ShellExtras.soundGen = ({ estilo: root.gen.estilo ?? "gota", tom: -7, eco: 0.4, cauda: 0.6, volume: 1.0, ritmo: 1.0 })
         }
     }

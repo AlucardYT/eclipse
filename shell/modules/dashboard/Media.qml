@@ -119,12 +119,12 @@ Item {
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: Tr.tr("Nada tocando")
+                        text: Tr.tr("Nothing playing")
                         font: Tokens.font.headline.medium
                     }
 
                     StyledText {
-                        text: Tr.tr("Toque alguma coisa para aparecer aqui!")
+                        text: Tr.tr("Play something for it to show up here!")
                         color: Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.body.large
                     }

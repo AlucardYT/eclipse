@@ -194,7 +194,7 @@ Variants {
 
                         menuJanela: janela
                         icone: "palette"
-                        texto: Tr.tr("Cores e temas")
+                        texto: Tr.tr("Colors and themes")
                         submenu: "cores"
                     }
 
@@ -214,7 +214,7 @@ Variants {
 
                         menuJanela: janela
                         icone: "edit"
-                        texto: Tr.tr("Editar layout")
+                        texto: Tr.tr("Edit layout")
                         onClicado: janela.editor("widgets")
                     }
 
@@ -224,7 +224,7 @@ Variants {
 
                         menuJanela: janela
                         icone: "add"
-                        texto: Tr.tr("Abrir")
+                        texto: Tr.tr("Open")
                         submenu: "abrir"
                     }
 
@@ -234,7 +234,7 @@ Variants {
 
                         menuJanela: janela
                         icone: "shuffle"
-                        texto: Tr.tr("Wallpaper aleatório")
+                        texto: Tr.tr("Random wallpaper")
                         onClicado: janela.fazer(() => Wallpapers.setRandom())
                     }
 
@@ -244,7 +244,7 @@ Variants {
 
                         menuJanela: janela
                         icone: "settings"
-                        texto: Tr.tr("Configurações")
+                        texto: Tr.tr("Settings")
                         onClicado: janela.fazer(() => Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "nexus", "open"]))
                     }
                 }
@@ -292,7 +292,7 @@ Variants {
                         menuJanela: janela
                         visible: janela.sub === "cores"
                         icone: Colours.currentLight ? "dark_mode" : "light_mode"
-                        texto: Colours.currentLight ? Tr.tr("Modo escuro") : Tr.tr("Modo claro")
+                        texto: Colours.currentLight ? Tr.tr("Dark mode") : Tr.tr("Light mode")
                         onClicado: janela.fazer(() => Quickshell.execDetached(["eclipse", "scheme", "set", "-m", Colours.currentLight ? "dark" : "light"]))
                     }
 
@@ -336,7 +336,7 @@ Variants {
                         menuJanela: janela
                         visible: janela.sub === "cores"
                         icone: "tune"
-                        texto: Tr.tr("Mais no editor")
+                        texto: Tr.tr("More in editor")
                         onClicado: janela.editor("estilo")
                     }
 
@@ -360,7 +360,7 @@ Variants {
                         menuJanela: janela
                         visible: janela.sub === "presets"
                         icone: "add"
-                        texto: Tr.tr("Salvar o visual atual")
+                        texto: Tr.tr("Save current look")
                         onClicado: janela.editor("estilo")
                     }
 
@@ -378,7 +378,7 @@ Variants {
                         menuJanela: janela
                         visible: janela.sub === "abrir"
                         icone: "folder"
-                        texto: Tr.tr("Arquivos")
+                        texto: Tr.tr("Files")
                         onClicado: janela.fazer(() => Quickshell.execDetached([...GlobalConfig.general.apps.explorer]))
                     }
 

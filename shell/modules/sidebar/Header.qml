@@ -189,14 +189,14 @@ SurfaceClip {
                 id: wallpaperItem
 
                 icon: "wallpaper"
-                text: Tr.tr("Usar o wallpaper")
+                text: Tr.tr("Use wallpaper")
                 onClicked: ShellExtras.sidebarBanner = "wallpaper"
             },
             MenuItem {
                 id: customItem
 
                 icon: "add_photo_alternate"
-                text: Tr.tr("Escolher imagem, GIF ou vídeo…")
+                text: Tr.tr("Choose image, GIF or video…")
                 onClicked: {
                     root.screenState.sidebar = false;
                     root.screenState.utilities = false;
@@ -218,8 +218,8 @@ SurfaceClip {
     FileDialog {
         id: bannerPicker
 
-        title: Tr.tr("Escolha o banner da barra lateral")
-        filterLabel: Tr.tr("Imagens, GIFs e vídeos")
+        title: Tr.tr("Choose sidebar banner")
+        filterLabel: Tr.tr("Images, GIFs and videos")
         filters: [...Images.validImageExtensions, ...Images.validVideoExtensions]
         onAccepted: path => {
             ShellExtras.sidebarBannerPath = path;
@@ -308,7 +308,7 @@ SurfaceClip {
             StyledText {
                 Layout.fillWidth: true
                 // TRANSLATORS: %1 = system uptime, e.g. "1 hour, 17 minutes"
-                text: Tr.trCtx("ligado há %1", "system uptime").arg(SysInfo.uptimeCompact || SysInfo.uptimeShort)
+                text: Tr.trCtx("up %1", "system uptime").arg(SysInfo.uptimeCompact || SysInfo.uptimeShort)
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.small
                 elide: Text.ElideRight

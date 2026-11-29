@@ -18,7 +18,7 @@ PageBase {
     id: root
 
     readonly property list<MenuItem> hwDecoderItems: [
-        MenuItem { text: Tr.tr("Automático") },
+        MenuItem { text: Tr.tr("Auto") },
         MenuItem { text: Tr.tr("Software") },
         MenuItem { text: "VAAPI" },
         MenuItem { text: "VDPAU" },
@@ -37,7 +37,7 @@ PageBase {
         return v in hwDecoderIndexMap ? hwDecoderIndexMap[v] : 1; // Default to software (none)
     }
 
-    title: Tr.tr("Wallpaper e estilo")
+    title: Tr.tr("Wallpaper & style")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -79,7 +79,7 @@ PageBase {
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: Tr.tr("Wallpaper desativado")
+                        text: Tr.tr("Wallpaper disabled")
                         color: Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.body.large
                     }
@@ -169,7 +169,7 @@ PageBase {
                 anchors.margins: Tokens.padding.medium
 
                 icon: "save"
-                text: Tr.tr("Salvar recolorido")
+                text: Tr.tr("Save Recolored")
                 font: Tokens.font.body.large
                 isRound: true
                 shapeMorph: true
@@ -191,7 +191,7 @@ PageBase {
                     if (bgWin && bgWin.wallpaperLoader && bgWin.wallpaperLoader.item && bgWin.wallpaperLoader.item.current) {
                         const path = Paths.home + "/Downloads/recolored_wallpaper.png";
                         CUtils.saveItem(bgWin.wallpaperLoader.item.current, "file://" + path, function() {
-                            Notifs.sendToast(Tr.tr("Wallpaper salvo"), Tr.tr("Salvo em %1").arg("~/Downloads/recolored_wallpaper.png"), "image", null, null);
+                            Notifs.sendToast(Tr.tr("Wallpaper saved"), Tr.tr("Saved to %1").arg("~/Downloads/recolored_wallpaper.png"), "image", null, null);
                         });
                     }
                 }
@@ -217,7 +217,7 @@ PageBase {
 
             IconTextButton {
                 icon: "palette"
-                text: Tr.tr("Cores")
+                text: Tr.tr("Colors")
                 font: Tokens.font.body.large
                 isRound: true
                 shapeMorph: true
@@ -235,7 +235,7 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             first: true
-            text: Tr.tr("Mostrar wallpaper")
+            text: Tr.tr("Display wallpaper")
             checked: Config.background.wallpaperEnabled
             onToggled: GlobalConfig.background.wallpaperEnabled = checked
         }
@@ -243,8 +243,8 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            text: Tr.tr("Recolorir wallpaper")
-            subtext: Tr.tr("Tingir o wallpaper para combinar com esquemas de cores fixos")
+            text: Tr.tr("Recolor wallpaper")
+            subtext: Tr.tr("Tint the wallpaper to match static color schemes")
             checked: Config.background.wallpaperRecolor
             onToggled: GlobalConfig.background.wallpaperRecolor = checked
             enabled: Config.background.wallpaperEnabled
@@ -254,7 +254,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             icon: ""
-            label: Tr.tr("Intensidade da recoloração")
+            label: Tr.tr("Recolor strength")
             valueLabel: Math.round(value * 100) + "%"
             value: Config.background.wallpaperRecolorStrength
             enabled: Config.background.wallpaperRecolor && Config.background.wallpaperEnabled
@@ -265,7 +265,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
 
-            label: Tr.tr("Decodificador de vídeo por hardware")
+            label: Tr.tr("Video Hardware Decoder")
             menuOnTop: true
             menuItems: root.hwDecoderItems
             active: root.hwDecoderItems[root.hwDecoderToIndex(WallpaperPauser.hwDecoder)]
@@ -276,7 +276,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
 
-            text: Tr.tr("Pausar wallpapers animados na bateria")
+            text: Tr.tr("Pause animated wallpapers on battery")
             checked: WallpaperPauser.pauseOnBattery
             onToggled: WallpaperPauser.pauseOnBattery = checked
         }
@@ -285,7 +285,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
 
-            text: Tr.tr("Pausar wallpapers animados atrás de janelas")
+            text: Tr.tr("Pause animated wallpapers behind windows")
             checked: WallpaperPauser.pauseOnWindowOverlap
             onToggled: WallpaperPauser.pauseOnWindowOverlap = checked
         }
@@ -295,20 +295,20 @@ PageBase {
             Layout.fillWidth: true
 
             last: true
-            text: Tr.tr("Animar troca de wallpaper")
+            text: Tr.tr("Animate wallpaper transitions")
             checked: Wallpapers.enableAnimation
             onToggled: Wallpapers.enableAnimation = checked
         }
 
         SectionHeader {
-            text: Tr.tr("Aparência")
+            text: Tr.tr("Appearance")
         }
 
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: Tr.tr("Modo moldura (preto total)")
-            subtext: Tr.tr("Deixar o shell preto total para combinar com a moldura da tela")
+            text: Tr.tr("Bezel mode (Pitch black)")
+            subtext: Tr.tr("Make the shell pitch black to blend with display bezels")
             checked: Config.appearance.pitchBlack
             onToggled: GlobalConfig.appearance.pitchBlack = checked
         }
@@ -316,8 +316,8 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            text: Tr.tr("Ilhas")
-            subtext: Tr.tr("Cada elemento aparece como um widget flutuante separado (muito experimental)")
+            text: Tr.tr("Islands")
+            subtext: Tr.tr("Everything appears as its own floating widget (Very Experimental)")
             checked: GlobalConfig.appearance.islands
             onToggled: GlobalConfig.appearance.islands = checked
         }
@@ -325,7 +325,7 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            text: Tr.tr("Transparência")
+            text: Tr.tr("Transparency")
             checked: Colours.transparency.enabled
             onToggled: {
                 GlobalConfig.appearance.transparency.enabled = checked;
@@ -336,7 +336,7 @@ PageBase {
         SliderRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Nível de transparência base")
+            label: Tr.tr("Base transparency level")
             value: Colours.transparency.base
             valueLabel: Math.round(value * 100) + "%"
             onMoved: v => GlobalConfig.appearance.transparency.base = v
@@ -346,7 +346,7 @@ PageBase {
         SliderRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Nível de transparência das camadas")
+            label: Tr.tr("Layer transparency level")
             value: Colours.transparency.layers
             valueLabel: Math.round(value * 100) + "%"
             onMoved: v => GlobalConfig.appearance.transparency.layers = v
@@ -358,7 +358,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             last: true
-            text: Tr.tr("Tema escuro")
+            text: Tr.tr("Dark theme")
             checked: !Colours.light
             onToggled: Colours.setMode(checked ? "dark" : "light")
         }
@@ -370,8 +370,8 @@ PageBase {
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: Tr.tr("Estilo Sunrice")
-            subtext: Tr.tr("Contornos e brilho de destaque no shell. Desligado volta ao visual clássico")
+            text: Tr.tr("Sunrice style")
+            subtext: Tr.tr("Rims and accent glow across the shell. Off restores the classic look")
             checked: Sunrice.enabled
             onToggled: Sunrice.enabled = checked
         }
@@ -380,8 +380,8 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             enabled: Sunrice.enabled
-            text: Tr.tr("Contornos finos")
-            subtext: Tr.tr("Borda de 1 px que separa os cartões do fundo")
+            text: Tr.tr("Thin rims")
+            subtext: Tr.tr("1 px edge that separates cards from the background")
             checked: Sunrice.rimsEnabled
             onToggled: Sunrice.rimsEnabled = checked
         }
@@ -390,8 +390,8 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             enabled: Sunrice.enabled
-            text: Tr.tr("Brilho de destaque")
-            subtext: Tr.tr("Itens ativos ganham um halo na cor do tema")
+            text: Tr.tr("Accent glow")
+            subtext: Tr.tr("Active items get a halo in the theme color")
             checked: Sunrice.accentGlowEnabled
             onToggled: Sunrice.accentGlowEnabled = checked
         }
@@ -400,8 +400,8 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             enabled: Sunrice.enabled
-            text: Tr.tr("Anel de foco do teclado")
-            subtext: Tr.tr("Mostra onde está o foco ao navegar com Tab")
+            text: Tr.tr("Keyboard focus ring")
+            subtext: Tr.tr("Shows where focus is when navigating with Tab")
             checked: Sunrice.focusRingsEnabled
             onToggled: Sunrice.focusRingsEnabled = checked
         }
@@ -409,8 +409,8 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            text: Tr.tr("Reduzir movimento")
-            subtext: Tr.tr("Animações curtas, sem deslizes longos nem efeito de mola")
+            text: Tr.tr("Reduce motion")
+            subtext: Tr.tr("Short animations without long slides or spring overshoot")
             checked: Sunrice.reducedMotion
             onToggled: Sunrice.reducedMotion = checked
         }
@@ -419,7 +419,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
             last: true
-            label: Tr.tr("Velocidade das animações")
+            label: Tr.tr("Animation speed")
             value: (1.6 - GlobalConfig.appearance.anim.durations.scale) / 1.2
             valueLabel: Math.round(100 / Math.max(0.01, GlobalConfig.appearance.anim.durations.scale)) + "%"
             onMoved: v => GlobalConfig.appearance.anim.durations.scale = Math.round((1.6 - v * 1.2) * 20) / 20

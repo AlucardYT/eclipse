@@ -20,7 +20,7 @@ PageBase {
         ShellExtras.cheatsheetHidden = list;
     }
 
-    title: Tr.tr("Cheatsheet de atalhos")
+    title: Tr.tr("Keybind cheatsheet")
     isSubPage: true
 
     ColumnLayout {
@@ -31,27 +31,27 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Geral")
+            text: Tr.tr("General")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Ajustar à tela")
-            subtext: Tr.tr("Encolhe o cheatsheet para mostrar tudo sem precisar rolar")
+            text: Tr.tr("Fit to screen")
+            subtext: Tr.tr("Shrinks the cheatsheet so everything shows without scrolling")
             checked: ShellExtras.cheatsheetFit
             onToggled: ShellExtras.cheatsheetFit = checked
         }
 
         ToggleRow {
             last: true
-            text: Tr.tr("Aba de comandos")
-            subtext: Tr.tr("Mostrar a aba com os comandos de terminal")
+            text: Tr.tr("Commands tab")
+            subtext: Tr.tr("Show the tab with terminal commands")
             checked: ShellExtras.cheatsheetCommands
             onToggled: ShellExtras.cheatsheetCommands = checked
         }
 
         SectionHeader {
-            text: Tr.tr("Categorias de atalhos")
+            text: Tr.tr("Keybind categories")
         }
 
         Repeater {
@@ -64,7 +64,7 @@ PageBase {
                 first: index === 0
                 last: index === Cheatsheet.categories.length - 1
                 text: modelData.name
-                subtext: Tr.tr("%1 atalhos").arg(modelData.binds.length)
+                subtext: Tr.tr("%1 keybinds").arg(modelData.binds.length)
                 checked: !(ShellExtras.cheatsheetHidden ?? []).includes(modelData.name)
                 onToggled: root.setHidden(modelData.name, !checked)
             }

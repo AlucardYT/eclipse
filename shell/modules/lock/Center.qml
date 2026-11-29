@@ -45,7 +45,7 @@ Item {
 
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
-                text: Time.format(Tr.trCtx("dddd • d MMM", "date format")).toUpperCase()
+                text: Time.format(Tr.trCtx("dddd • MMM d", "date format")).toUpperCase()
                 color: Colours.palette.m3onSurface
                 font: Tokens.font.title.builders.medium.weight(Font.DemiBold).build()
             }
@@ -103,7 +103,7 @@ Item {
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: Time.format(Tr.trCtx("dddd • d MMM", "date format")).toUpperCase()
+                        text: Time.format(Tr.trCtx("dddd • MMM d", "date format")).toUpperCase()
                         color: Colours.palette.m3onSurface
                         font: Tokens.font.title.builders.medium.weight(Font.DemiBold).build()
                     }

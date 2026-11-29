@@ -35,14 +35,14 @@ Item {
             StyledText {
                 Layout.topMargin: -Tokens.spacing.small
                 Layout.alignment: Qt.AlignHCenter
-                text: Tr.tr("Nenhum widget ativado")
+                text: Tr.tr("No widgets enabled")
                 font: Tokens.font.title.large
                 color: Colours.palette.m3onSurface
             }
 
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
-                text: Tr.tr("Ative widgets nas configurações do painel")
+                text: Tr.tr("Enable widgets in the dashboard settings")
                 font: Tokens.font.body.small
                 color: Colours.palette.m3onSurfaceVariant
             }
@@ -94,7 +94,7 @@ Item {
                     sourceComponent: HeroCard {
                         icon: "desktop_windows"
                         label: Tr.tr("GPU")
-                        subLabel: Gpu.name || (Gpu.detecting ? Tr.tr("Detectando GPU...") : Tr.trCtx("Nenhum", "GPU name"))
+                        subLabel: Gpu.name || (Gpu.detecting ? Tr.tr("Detecting GPU…") : Tr.trCtx("None", "GPU name"))
                         usage: Gpu.percentage
                         temperature: Gpu.temperature
                         accent: Colours.palette.m3secondary

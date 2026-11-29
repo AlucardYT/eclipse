@@ -147,7 +147,7 @@ Item {
 
                         StyledText {
                             id: titleText
-                            text: root.modelData?.title || root.ipc.class || Tr.tr("Janela")
+                            text: root.modelData?.title || root.ipc.class || Tr.tr("Window")
                             font: Tokens.font.label.small
                             color: Colours.palette.m3onSurface
                             elide: Text.ElideRight

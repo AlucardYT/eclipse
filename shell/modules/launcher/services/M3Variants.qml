@@ -37,56 +37,56 @@ Searcher {
         Variant {
             variant: "vibrant"
             icon: "sentiment_very_dissatisfied"
-            name: Tr.trCtx("Vibrante", "M3 scheme variant name")
-            description: Tr.tr("Paleta com croma alto. O croma da paleta principal fica no máximo.")
+            name: Tr.trCtx("Vibrant", "M3 scheme variant name")
+            description: Tr.tr("A high chroma palette. The primary palette's chroma is at maximum.")
         },
         Variant {
             variant: "tonalspot"
             icon: "android"
             name: Tr.trCtx("Tonal Spot", "M3 scheme variant name")
-            description: Tr.tr("Padrão das cores do tema Material. Paleta pastel com croma baixo.")
+            description: Tr.tr("Default for Material theme colors. A pastel palette with a low chroma.")
         },
         Variant {
             variant: "expressive"
             icon: "compare_arrows"
-            name: Tr.trCtx("Expressivo", "M3 scheme variant name")
-            description: Tr.tr("Paleta com croma médio. O tom da paleta principal é diferente da cor base, para dar variedade.")
+            name: Tr.trCtx("Expressive", "M3 scheme variant name")
+            description: Tr.tr("A medium chroma palette. The primary palette's hue is different from the seed color, for variety.")
         },
         Variant {
             variant: "fidelity"
             icon: "compare"
-            name: Tr.trCtx("Fidelidade", "M3 scheme variant name")
-            description: Tr.tr("Segue a cor base, mesmo que ela seja muito viva (croma alto).")
+            name: Tr.trCtx("Fidelity", "M3 scheme variant name")
+            description: Tr.tr("Matches the seed color, even if the seed color is very bright (high chroma).")
         },
         Variant {
             variant: "content"
             icon: "sentiment_calm"
-            name: Tr.trCtx("Conteúdo", "M3 scheme variant name")
-            description: Tr.tr("Quase idêntico ao Fidelidade.")
+            name: Tr.trCtx("Content", "M3 scheme variant name")
+            description: Tr.tr("Almost identical to Fidelity.")
         },
         Variant {
             variant: "fruitsalad"
             icon: "nutrition"
-            name: Tr.trCtx("Salada de frutas", "M3 scheme variant name")
-            description: Tr.tr("Um tema divertido: o tom da cor base não aparece no tema.")
+            name: Tr.trCtx("Fruit Salad", "M3 scheme variant name")
+            description: Tr.tr("A playful theme where the seed color's hue doesn't appear.")
         },
         Variant {
             variant: "rainbow"
             icon: "looks"
-            name: Tr.trCtx("Arco-íris", "M3 scheme variant name")
-            description: Tr.tr("Um tema divertido: o tom da cor base não aparece no tema.")
+            name: Tr.trCtx("Rainbow", "M3 scheme variant name")
+            description: Tr.tr("A playful theme where the seed color's hue doesn't appear.")
         },
         Variant {
             variant: "neutral"
             icon: "contrast"
-            name: Tr.trCtx("Neutro", "M3 scheme variant name")
-            description: Tr.tr("Quase em tons de cinza, com um toque de croma.")
+            name: Tr.trCtx("Neutral", "M3 scheme variant name")
+            description: Tr.tr("Close to grayscale, a hint of chroma.")
         },
         Variant {
             variant: "monochrome"
             icon: "filter_b_and_w"
-            name: Tr.trCtx("Monocromático", "M3 scheme variant name")
-            description: Tr.tr("Todas as cores em tons de cinza, sem croma.")
+            name: Tr.trCtx("Monochrome", "M3 scheme variant name")
+            description: Tr.tr("All colors are grayscale, no chroma.")
         }
     ]
     useFuzzy: GlobalConfig.launcher.useFuzzy.variants

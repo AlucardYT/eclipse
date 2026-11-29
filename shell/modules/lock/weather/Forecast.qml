@@ -34,7 +34,7 @@ StyledRect {
         StyledText {
             id: title
 
-            text: Tr.tr("Previsão por hora")
+            text: Tr.tr("Hourly forecast")
             font: Tokens.font.title.medium
         }
     }
@@ -98,7 +98,7 @@ StyledRect {
                 StyledText {
                     Layout.topMargin: Tokens.spacing.extraSmall
                     Layout.alignment: Qt.AlignHCenter
-                    text: hour.index === 0 ? Tr.trCtx("Agora", "forecast column") : Qt.formatDateTime(new Date(hour.cond.timestamp.replace("T", " ")), Units.twelveHourClock ? "ha" : "hh:00")
+                    text: hour.index === 0 ? Tr.trCtx("Now", "forecast column") : Qt.formatDateTime(new Date(hour.cond.timestamp.replace("T", " ")), Units.twelveHourClock ? "ha" : "hh:00")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.medium
                 }

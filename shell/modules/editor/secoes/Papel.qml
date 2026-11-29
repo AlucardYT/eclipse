@@ -44,12 +44,12 @@ ColumnLayout {
             model: [
                 {
                     id: "imagens",
-                    nome: Tr.tr("Imagens"),
+                    nome: Tr.tr("Images"),
                     icone: "image"
                 },
                 {
                     id: "elementos",
-                    nome: Tr.tr("Elementos"),
+                    nome: Tr.tr("Elements"),
                     icone: "auto_awesome"
                 }
             ]
@@ -104,7 +104,7 @@ ColumnLayout {
             IconTextButton {
                 Layout.fillWidth: true
                 icon: "shuffle"
-                text: Tr.tr("Aleatório")
+                text: Tr.tr("Random")
                 type: IconTextButton.Tonal
                 onClicked: Wallpapers.setRandom()
             }
@@ -112,7 +112,7 @@ ColumnLayout {
             IconTextButton {
                 Layout.fillWidth: true
                 icon: "travel_explore"
-                text: Tr.tr("Baixar mais")
+                text: Tr.tr("Get more")
                 type: IconTextButton.Tonal
                 onClicked: Quickshell.execDetached(["eclipse-wallpapers"])
             }
@@ -151,7 +151,7 @@ ColumnLayout {
                     id: rotulo
 
                     anchors.centerIn: parent
-                    text: chip.modelData === "" ? Tr.tr("Todas") : chip.modelData === "__animados" ? Tr.tr("Animados") : chip.modelData.charAt(0).toUpperCase() + chip.modelData.slice(1)
+                    text: chip.modelData === "" ? Tr.trCtx("All", "feminine") : chip.modelData === "__animados" ? Tr.tr("Animated") : chip.modelData.charAt(0).toUpperCase() + chip.modelData.slice(1)
                     color: chip.marcado ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.label.large
                 }
@@ -263,7 +263,7 @@ ColumnLayout {
             StyledText {
                 anchors.centerIn: parent
                 visible: grade.count === 0
-                text: Tr.tr("Nenhuma imagem aqui")
+                text: Tr.tr("No images here")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.medium
             }
@@ -295,21 +295,21 @@ ColumnLayout {
 
             ToggleRow {
                 first: true
-                text: Tr.tr("Relógio")
-                subtext: Tr.tr("O relógio grande do fundo (Eclipse, cookie ou digital)")
+                text: Tr.tr("Clock")
+                subtext: Tr.tr("Big background clock (Eclipse, cookie or digital)")
                 checked: E4.Config.options.background.widgets.clock.enable
                 onToggled: E4.Config.options.background.widgets.clock.enable = checked
             }
 
             NavRow {
                 icon: "schedule"
-                text: Tr.tr("Estilo e posição do relógio")
+                text: Tr.tr("Clock style and position")
                 onClicked: root.painel.abrirNexus(1, 4)
             }
 
             ToggleRow {
-                text: Tr.tr("Letras da música")
-                subtext: Tr.tr("A letra sincronizada da música que está tocando")
+                text: Tr.tr("Lyrics")
+                subtext: Tr.tr("Synced lyrics for what's playing")
                 checked: GlobalConfig.background.desktopLyrics.enabled
                 onToggled: {
                     GlobalConfig.background.desktopLyrics.enabled = checked;
@@ -319,13 +319,13 @@ ColumnLayout {
 
             NavRow {
                 icon: "lyrics"
-                text: Tr.tr("Ajustar letras")
+                text: Tr.tr("Lyrics settings")
                 onClicked: root.painel.abrirNexus(1, 2)
             }
 
             ToggleRow {
-                text: Tr.tr("Visualizador")
-                subtext: Tr.tr("Barras do áudio na parte de baixo")
+                text: Tr.tr("Visualiser")
+                subtext: Tr.tr("Audio bars along the bottom")
                 checked: GlobalConfig.background.visualiser.enabled
                 onToggled: {
                     GlobalConfig.background.visualiser.enabled = checked;
@@ -335,39 +335,39 @@ ColumnLayout {
 
             NavRow {
                 icon: "equalizer"
-                text: Tr.tr("Ajustar visualizador")
+                text: Tr.tr("Visualizer settings")
                 onClicked: root.painel.abrirNexus(1, 3)
             }
 
             ToggleRow {
-                text: Tr.tr("Wallpaper no ritmo")
-                subtext: Tr.tr("O fundo pulsa com o grave da música")
+                text: Tr.tr("Wallpaper to the beat")
+                subtext: Tr.tr("Background pulses with the bass")
                 checked: ShellExtras.wallBeat
                 onToggled: ShellExtras.wallBeat = checked
             }
 
             NavRow {
                 icon: "graphic_eq"
-                text: Tr.tr("Ajustar ritmo")
+                text: Tr.tr("Beat settings")
                 onClicked: root.painel.abrirNexus(1, 5)
             }
 
             ToggleRow {
-                text: Tr.tr("Paralaxe")
-                subtext: Tr.tr("O fundo desliza ao trocar de workspace")
+                text: Tr.tr("Parallax")
+                subtext: Tr.tr("Background slides between workspaces")
                 checked: ShellExtras.parallax
                 onToggled: ShellExtras.parallax = checked
             }
 
             NavRow {
                 icon: "3d_rotation"
-                text: Tr.tr("Ajustar paralaxe")
+                text: Tr.tr("Parallax settings")
                 onClicked: root.painel.abrirNexus(1, 6)
             }
 
             ToggleRow {
-                text: Tr.tr("Recolorir o wallpaper")
-                subtext: Tr.tr("Tingir o fundo com as cores dos esquemas fixos")
+                text: Tr.tr("Recolor wallpaper")
+                subtext: Tr.tr("Tint the wallpaper with the fixed scheme colors")
                 checked: GlobalConfig.background.wallpaperRecolor
                 onToggled: {
                     GlobalConfig.background.wallpaperRecolor = checked;
@@ -378,8 +378,8 @@ ColumnLayout {
             NavRow {
                 last: true
                 icon: "tune"
-                text: Tr.tr("Mais opções do wallpaper")
-                subtext: Tr.tr("Vídeo, pausa atrás de janelas, animação da troca")
+                text: Tr.tr("More wallpaper options")
+                subtext: Tr.tr("Video, pause behind windows, transition")
                 onClicked: root.painel.abrirNexus(0, 0)
             }
         }

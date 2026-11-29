@@ -14,7 +14,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Rede")
+    title: Tr.tr("Network")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -87,7 +87,7 @@ PageBase {
 
             icon: "expand_content"
             // TRANSLATORS: %1 = number of networks found
-            text: Tr.tr("Mostrar todas as redes (%1)").arg(Nmcli.networks.length)
+            text: Tr.tr("Show all networks (%1)").arg(Nmcli.networks.length)
             trailingIcon: "chevron_right"
             onClicked: root.nState.openSubPage(5) // All networks sub-page
 
@@ -101,7 +101,7 @@ PageBase {
         // Saved networks button
         RowButton {
             icon: "bookmark"
-            text: Tr.tr("Redes salvas")
+            text: Tr.tr("Saved networks")
             trailingIcon: "chevron_right"
             onClicked: root.nState.openSubPage(6) // Saved networks sub-page
         }
@@ -109,7 +109,7 @@ PageBase {
         RowButton {
             last: true
             icon: "add"
-            text: Tr.tr("Adicionar rede")
+            text: Tr.tr("Add network")
             disabled: !Nmcli.wifiEnabled
             onClicked: root.nState.openSubPage(2) // Add network sub-page
         }
@@ -145,7 +145,7 @@ PageBase {
 
             showList: true
             placeholderIcon: "add_circle"
-            placeholderText: Tr.tr("Nenhum provedor de VPN configurado")
+            placeholderText: Tr.tr("No VPN providers configured")
 
             model: ScriptModel {
                 values: [...VPN.providers]
@@ -214,20 +214,20 @@ PageBase {
                             Layout.fillWidth: true
                             text: {
                                 if (!provider.isSelected)
-                                    return Tr.tr("Toque para selecionar");
+                                    return Tr.tr("Tap to select");
                                 if (VPN.connecting)
-                                    return Tr.tr("Conectando...");
+                                    return Tr.tr("Connecting…");
                                 if (VPN.disconnecting)
-                                    return Tr.tr("Desconectando...");
+                                    return Tr.tr("Disconnecting…");
                                 switch (VPN.status.state) {
                                 case "connected":
-                                    return Tr.trCtx("Conectado", "vpn state");
+                                    return Tr.trCtx("Connected", "vpn state");
                                 case "needs-auth":
-                                    return VPN.status.reason ? Tr.trMarked(VPN.status.reason) : Tr.tr("Autenticação necessária");
+                                    return VPN.status.reason ? Tr.trMarked(VPN.status.reason) : Tr.tr("Authentication required");
                                 case "error":
-                                    return VPN.status.reason ? Tr.trMarked(VPN.status.reason) : Tr.tr("Ocorreu um erro");
+                                    return VPN.status.reason ? Tr.trMarked(VPN.status.reason) : Tr.tr("An error occurred");
                                 default:
-                                    return Tr.tr("Selecionado");
+                                    return Tr.tr("Selected");
                                 }
                             }
                             color: {
@@ -296,7 +296,7 @@ PageBase {
 
                                 StyledText {
                                     Layout.alignment: Qt.AlignRight
-                                    text: Tr.trCtx("Ping atual", "round-trip latency to the VPN endpoint")
+                                    text: Tr.trCtx("Current ping", "round-trip latency to the VPN endpoint")
                                     color: Colours.palette.m3onSurfaceVariant
                                     font: Tokens.font.label.small
                                     elide: Text.ElideRight
@@ -345,7 +345,7 @@ PageBase {
         RowButton {
             last: true
             icon: "add"
-            text: Tr.tr("Adicionar provedor")
+            text: Tr.tr("Add provider")
             onClicked: {
                 root.nState.editingVpnIndex = -1;
                 root.nState.openSubPage(4); // Add/edit provider sub-page

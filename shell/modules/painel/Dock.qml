@@ -20,19 +20,19 @@ Card {
         const on = Painel.tileOn(id);
         switch (id) {
         case "musica":
-            return Players.active?.trackTitle || Tr.tr("Nada tocando");
+            return Players.active?.trackTitle || Tr.tr("Nothing playing");
         case "gravar":
-            return Recorder.running ? (Recorder.paused ? Tr.tr("Pausado") : Tr.tr("Gravando")) : Tr.tr("Pronto");
+            return Recorder.running ? (Recorder.paused ? Tr.tr("Paused") : Tr.trCtx("Recording", "recorder state")) : Tr.tr("Ready");
         case "elo":
-            return !Elo.running ? Tr.tr("Desconectado") : Elo.connected ? (Elo.name || Tr.tr("Conectado")) : Tr.tr("Sem celular");
+            return !Elo.running ? Tr.tr("Disconnected") : Elo.connected ? (Elo.name || Tr.tr("Connected")) : Tr.tr("No phone");
         case "modojogo":
-            return on ? Tr.tr("Ligado") : Tr.tr("Desligado");
+            return on ? Tr.tr("On") : Tr.tr("Off");
         case "clipes":
-            return Vice.ready ? Tr.tr("Guardando o replay") : Vice.running ? Tr.tr("Vice iniciando…") : Tr.tr("Vice desligado");
+            return Vice.ready ? Tr.tr("Keeping the replay") : Vice.running ? Tr.tr("Vice starting…") : Tr.tr("Vice off");
         case "mira":
-            return PainelConfig.button("mira") ? Tr.tr("Mira na tela") : Tr.tr("Mira desligada");
+            return PainelConfig.button("mira") ? Tr.tr("Crosshair on screen") : Tr.tr("Crosshair off");
         default:
-            return on ? (PainelConfig.win(id).pinned ? Tr.tr("Fixado") : Tr.tr("Aberto")) : Tr.tr("Fechado");
+            return on ? (PainelConfig.win(id).pinned ? Tr.tr("Pinned") : Tr.trCtx("Open", "window state")) : Tr.tr("Closed");
         }
     }
 
@@ -131,7 +131,7 @@ Card {
 
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
-                text: (tip.shownTile?.label ?? "") + (tip.shownTile?.soon ? " · " + Tr.tr("em breve") : "")
+                text: (tip.shownTile?.label ?? "") + (tip.shownTile?.soon ? " · " + Tr.tr("soon") : "")
                 color: Colours.palette.m3inverseOnSurface
                 font: Tokens.font.label.large
             }

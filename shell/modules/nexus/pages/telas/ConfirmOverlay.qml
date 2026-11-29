@@ -160,14 +160,14 @@ Scope {
 
                             StyledText {
                                 Layout.fillWidth: true
-                                text: Tr.tr("Manter estas configurações de tela?")
+                                text: Tr.tr("Keep these display settings?")
                                 font: Tokens.font.title.medium
                                 wrapMode: Text.WordWrap
                             }
 
                             StyledText {
                                 Layout.fillWidth: true
-                                text: Tr.tr("Volta para a anterior em %1 s").arg(Telas.countdown)
+                                text: Tr.tr("Reverting to the previous one in %1 s").arg(Telas.countdown)
                                 color: Colours.palette.m3onSurfaceVariant
                                 font: Tokens.font.body.small
                                 elide: Text.ElideRight
@@ -202,14 +202,14 @@ Scope {
 
                         StyledText {
                             Layout.fillWidth: true
-                            text: Tr.tr("Enter confirma · Esc reverte")
+                            text: Tr.tr("Enter confirms · Esc reverts")
                             color: Colours.palette.m3outline
                             font: Tokens.font.label.small
                             elide: Text.ElideRight
                         }
 
                         Repeater {
-                            model: [Tr.tr("Reverter"), Tr.tr("Manter")]
+                            model: [Tr.tr("Revert"), Tr.tr("Keep")]
 
                             delegate: StyledRect {
                                 id: btn

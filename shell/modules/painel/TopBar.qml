@@ -43,14 +43,14 @@ Card {
 
             StyledText {
                 Layout.maximumWidth: 280
-                text: Painel.target ? (Painel.target.title || Painel.target.cls) : Tr.tr("Nenhuma janela focada")
+                text: Painel.target ? (Painel.target.title || Painel.target.cls) : Tr.tr("No focused window")
                 font: Tokens.font.body.medium
                 elide: Text.ElideRight
             }
 
             StyledText {
                 Layout.maximumWidth: 280
-                text: Painel.target ? `${Painel.target.cls} · PID ${Painel.target.pid}` : Tr.tr("Jogo atual")
+                text: Painel.target ? `${Painel.target.cls} · PID ${Painel.target.pid}` : Tr.tr("Current game")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Painel.target ? Tokens.font.mono.small : Tokens.font.label.small
                 elide: Text.ElideRight
@@ -78,14 +78,14 @@ Card {
 
         IconTextButton {
             icon: "close"
-            text: Tr.tr("Fechar")
+            text: Tr.tr("Close")
             type: IconTextButton.Tonal
             onClicked: Painel.hide()
         }
 
         IconTextButton {
             icon: "power_settings_new"
-            text: Tr.tr("Encerrar jogo")
+            text: Tr.tr("End game")
             disabled: !Painel.target
             inactiveColour: Colours.palette.m3errorContainer
             inactiveOnColour: Colours.palette.m3onErrorContainer

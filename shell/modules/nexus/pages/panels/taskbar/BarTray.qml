@@ -9,7 +9,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Bandeja")
+    title: Tr.tr("Tray")
     isSubPage: true
 
     ColumnLayout {
@@ -20,7 +20,7 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: Tr.tr("Plano de fundo")
+            text: Tr.tr("Background")
             configNode: root.targetConfig.bar.tray
             propertyName: "background"
             checked: root.targetConfig.bar.tray.background
@@ -31,7 +31,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Recolorir ícones")
+            text: Tr.tr("Recolor icons")
             configNode: root.targetConfig.bar.tray
             propertyName: "recolour"
             checked: root.targetConfig.bar.tray.recolour
@@ -42,7 +42,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Compacto")
+            text: Tr.tr("Compact")
             configNode: root.targetConfig.bar.tray
             propertyName: "compact"
             checked: root.targetConfig.bar.tray.compact
@@ -54,8 +54,8 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: Tr.tr("Abrir pop-up ao passar o mouse")
-            subtext: Tr.tr("Mostrar o menu da bandeja ao passar o mouse")
+            text: Tr.tr("Popout on hover")
+            subtext: Tr.tr("Show the tray menu popout when hovering")
             configNode: root.targetConfig.bar.popouts
             propertyName: "tray"
             checked: root.targetConfig.bar.popouts.tray

@@ -9,7 +9,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Relógio")
+    title: Tr.tr("Clock")
     isSubPage: true
 
     ColumnLayout {
@@ -20,7 +20,7 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: Tr.tr("Plano de fundo")
+            text: Tr.tr("Background")
             configNode: root.targetConfig.bar.clock
             propertyName: "background"
             checked: root.targetConfig.bar.clock.background
@@ -31,7 +31,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Mostrar data")
+            text: Tr.tr("Show date")
             configNode: root.targetConfig.bar.clock
             propertyName: "showDate"
             checked: root.targetConfig.bar.clock.showDate
@@ -42,7 +42,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Mostrar ícone")
+            text: Tr.tr("Show icon")
             configNode: root.targetConfig.bar.clock
             propertyName: "showIcon"
             checked: root.targetConfig.bar.clock.showIcon
@@ -54,7 +54,7 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: Tr.tr("Mostrar segundos")
+            text: Tr.tr("Show seconds")
             configNode: root.targetConfig.bar.clock
             propertyName: "showSeconds"
             checked: root.targetConfig.bar.clock.showSeconds

@@ -20,7 +20,7 @@ ColumnLayout {
     spacing: Tokens.spacing.medium
 
     PopoutHeader {
-        text: Tr.tr("Notificações")
+        text: Tr.tr("Notifications")
     }
 
     Surface {
@@ -39,13 +39,13 @@ ColumnLayout {
             spacing: Tokens.spacing.medium
 
             Toggle {
-                label: Tr.tr("Não perturbe")
+                label: Tr.tr("Do not disturb")
                 checked: Notifs.dnd
                 toggle.onToggled: Notifs.dnd = checked
             }
 
             StyledText {
-                text: Notifs.dnd ? Tr.tr("Notificações desligadas") : Tr.trN("%n não lida", "%n não lidas", Notifs.notClosed.length)
+                text: Notifs.dnd ? Tr.tr("Notifications off") : Tr.trN("%n unread", "%n unread", Notifs.notClosed.length)
                 color: Colours.palette.m3onSurfaceVariant
                 font.pointSize: Tokens.font.body.small.pointSize
             }
@@ -57,7 +57,7 @@ ColumnLayout {
         inactiveColour: Colours.palette.m3primaryContainer
         inactiveOnColour: Colours.palette.m3onPrimaryContainer
         verticalPadding: Tokens.padding.small
-        text: Tr.tr("Limpar tudo")
+        text: Tr.tr("Clear all")
         icon: "clear_all"
 
         onClicked: Notifs.clear()

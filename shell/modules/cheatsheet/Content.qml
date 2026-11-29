@@ -24,8 +24,8 @@ Item {
     readonly property real maxContentHeight: screen.height * 0.92 - header.implicitHeight - padding * 2 - Tokens.spacing.medium
 
     readonly property var tabs: [
-        { icon: "keyboard", text: Tr.tr("Atalhos") },
-        { icon: "terminal", text: Tr.tr("Comandos") }
+        { icon: "keyboard", text: Tr.tr("Keybinds") },
+        { icon: "terminal", text: Tr.tr("Commands") }
     ]
 
     function setTab(i: int): void {
@@ -141,7 +141,7 @@ Item {
             topPadding: Tokens.padding.medium
             bottomPadding: Tokens.padding.medium
 
-            placeholderText: Cheatsheet.currentTab === 0 ? Tr.tr("Pesquisar atalhos") : Tr.tr("Pesquisar comandos")
+            placeholderText: Cheatsheet.currentTab === 0 ? Tr.tr("Search keybinds") : Tr.tr("Search commands")
             font: Tokens.font.body.medium
             bg.color: Colours.tPalette.m3surfaceContainerHighest
             searchIcon.fontStyle: Tokens.font.icon.medium
@@ -240,7 +240,7 @@ Item {
             anchors.centerIn: parent
             opacity: (Cheatsheet.currentTab === 0 ? Cheatsheet.shownCategories.length === 0 : Cheatsheet.shownCommands.length === 0) ? 1 : 0
             visible: opacity > 0
-            text: Cheatsheet.query ? Tr.tr("Nada encontrado") : Tr.tr("Nenhum atalho com descrição")
+            text: Cheatsheet.query ? Tr.tr("Nothing found") : Tr.tr("No keybinds with a description")
             color: Colours.palette.m3outline
             font: Tokens.font.body.medium
 

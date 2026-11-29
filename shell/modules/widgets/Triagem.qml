@@ -150,7 +150,7 @@ Singleton {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: Tr.tr("Widgets: sim ou não")
+                        text: Tr.tr("Widgets: yes or no")
                         font: Tokens.font.title.large
                     }
 
@@ -188,7 +188,7 @@ Singleton {
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Tr.tr("%1 de %2 · ← não · → sim · Backspace volta").arg(Math.min(root.sins + root.naos + 1, win.fila.length)).arg(win.fila.length)
+                    text: Tr.tr("%1 of %2 · ← no · → yes · Backspace undo").arg(Math.min(root.sins + root.naos + 1, win.fila.length)).arg(win.fila.length)
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                 }
@@ -295,7 +295,7 @@ Singleton {
                                     StyledText {
                                         anchors.centerIn: parent
                                         visible: previa.status === Loader.Error
-                                        text: Tr.tr("Não carregou")
+                                        text: Tr.tr("Failed to load")
                                         color: Colours.palette.m3error
                                     }
                                 }
@@ -400,13 +400,13 @@ Singleton {
 
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: Tr.tr("Acabou! %1 sim · %2 não").arg(root.sins).arg(root.naos)
+                            text: Tr.tr("Done! %1 yes · %2 no").arg(root.sins).arg(root.naos)
                             font: Tokens.font.title.large
                         }
 
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: Tr.tr("Pode fechar: os votos já estão salvos.")
+                            text: Tr.tr("Votes saved. You can close this.")
                             color: Colours.palette.m3onSurfaceVariant
                         }
                     }

@@ -52,20 +52,20 @@ Item {
                 SideButton {
                     icon: "push_pin"
                     active: Osk.pinned
-                    tip: Osk.pinned ? Tr.tr("Solto (por cima das janelas)") : Tr.tr("Fixar (empurra as janelas pra cima)")
+                    tip: Osk.pinned ? Tr.tr("Floating (over windows)") : Tr.tr("Docked (pushes windows up)")
                     onClicked: Osk.pinned = !Osk.pinned
                 }
 
                 SideButton {
                     icon: Osk.mode === "sempre" ? "text_select_start" : Osk.mode === "controle" ? "sports_esports" : "do_not_touch"
                     active: Osk.mode !== "nunca"
-                    tip: Osk.mode === "sempre" ? Tr.tr("Abre sozinho em campos de texto") : Osk.mode === "controle" ? Tr.tr("Abre sozinho só se o controle foi usado") : Tr.tr("Só abre pelo atalho (Super+Ctrl+/ ou RS 2× no controle)")
+                    tip: Osk.mode === "sempre" ? Tr.tr("Opens on text fields") : Osk.mode === "controle" ? Tr.tr("Opens on text fields after controller use") : Tr.tr("Shortcut only (Super+Ctrl+/ or RS 2× on controller)")
                     onClicked: Osk.mode = Osk.mode === "sempre" ? "controle" : Osk.mode === "controle" ? "nunca" : "sempre"
                 }
 
                 SideButton {
                     label: Osk.lang.toUpperCase()
-                    tip: Osk.lang === "pt" ? Tr.tr("Sugestões em português") : Tr.tr("Sugestões em inglês")
+                    tip: Osk.lang === "pt" ? Tr.tr("Portuguese suggestions") : Tr.tr("English suggestions")
                     onClicked: Osk.lang = Osk.lang === "pt" ? "en" : "pt"
                 }
 
@@ -75,7 +75,7 @@ Item {
 
                 SideButton {
                     icon: "keyboard_hide"
-                    tip: Tr.tr("Fechar")
+                    tip: Tr.tr("Close")
                     onClicked: Osk.hide()
                 }
             }
@@ -112,7 +112,7 @@ Item {
                     StyledText {
                         anchors.centerIn: parent
                         visible: Osk.suggestions.length === 0
-                        text: Osk.deadKey ? Tr.tr("Acento %1: escolha a letra").arg(Osk.deadKey) : Osk.sensitive ? Tr.tr("Campo de senha: sem sugestões") : !Osk.daemonOk ? Tr.tr("eclipse-osk não está rodando") : Osk.fieldActive ? Tr.tr("Digite para ver sugestões") : Tr.tr("Nenhum campo de texto focado: digitando direto na janela")
+                        text: Osk.deadKey ? Tr.tr("Accent %1: pick a letter").arg(Osk.deadKey) : Osk.sensitive ? Tr.tr("Password field: no suggestions") : !Osk.daemonOk ? Tr.tr("eclipse-osk isn't running") : Osk.fieldActive ? Tr.tr("Type to see suggestions") : Tr.tr("No text field focused: typing into the window")
                         color: Colours.palette.m3outline
                         font: Tokens.font.body.small
                     }
@@ -157,7 +157,7 @@ Item {
                     }
 
                     Repeater {
-                        model: [["A", Tr.tr("tecla")], ["B", "⌫"], ["X", Tr.tr("espaço")], ["Y", "⇧"], ["LB RB", Tr.tr("cursor")], ["Menu", "↵"], ["View", "?123"], ["RS", Tr.tr("mover")], ["RS 2×", Tr.tr("fechar")]]
+                        model: [["A", Tr.tr("key")], ["B", "⌫"], ["X", Tr.tr("space")], ["Y", "⇧"], ["LB RB", Tr.tr("cursor")], ["Menu", "↵"], ["View", "?123"], ["RS", Tr.tr("move")], ["RS 2×", Tr.tr("close")]]
 
                         Row {
                             id: hintItem

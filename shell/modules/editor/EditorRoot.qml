@@ -156,46 +156,46 @@ Variants {
 
                 Dica {
                     tecla: "Esc"
-                    texto: Tr.tr("sair")
+                    texto: Tr.tr("exit")
                 }
 
                 Dica {
                     tecla: "Tab"
-                    texto: Editor.painelAberto ? Tr.tr("esconder painel") : Tr.tr("mostrar painel")
+                    texto: Editor.painelAberto ? Tr.tr("hide panel") : Tr.tr("show panel")
                 }
 
                 Dica {
                     tecla: "Ctrl+Z"
-                    texto: Tr.tr("desfazer")
+                    texto: Tr.tr("undo")
                 }
 
                 Dica {
                     tecla: "G"
-                    texto: Widgets.gradeAtiva ? Tr.tr("tirar a grade") : Tr.tr("grade")
+                    texto: Widgets.gradeAtiva ? Tr.tr("grid off") : Tr.tr("grid")
                 }
 
                 Dica {
                     visible: !!Widgets.selecionado
                     tecla: "Del"
-                    texto: Tr.tr("tirar widget")
+                    texto: Tr.tr("remove widget")
                 }
 
                 Dica {
                     visible: !!Widgets.selecionado
                     tecla: "← ↑ → ↓"
-                    texto: Tr.tr("ajustar")
+                    texto: Tr.tr("nudge")
                 }
 
                 Dica {
                     visible: !Widgets.selecionado
-                    tecla: Tr.tr("arrastar")
-                    texto: Tr.tr("seleciona vários")
+                    tecla: Tr.tr("drag")
+                    texto: Tr.tr("select many")
                 }
 
                 Dica {
                     visible: !Widgets.selecionado
-                    tecla: Tr.tr("2 cliques")
-                    texto: Tr.tr("troca o wallpaper")
+                    tecla: Tr.tr("double-click")
+                    texto: Tr.tr("change wallpaper")
                 }
             }
 

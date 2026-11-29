@@ -15,7 +15,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Todos os apps")
+    title: Tr.tr("All apps")
     isSubPage: true
 
     ColumnLayout {

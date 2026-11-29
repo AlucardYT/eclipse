@@ -29,14 +29,14 @@ Singleton {
 
     // Botões do dock (Não perturbe fica na barra do topo). win = abre uma janela
     readonly property var tiles: [
-        { id: "modojogo", icon: "sports_esports", label: Tr.tr("Modo jogo") },
-        { id: "desempenho", icon: "speed", label: Tr.tr("Desempenho"), win: true },
+        { id: "modojogo", icon: "sports_esports", label: Tr.tr("Game mode") },
+        { id: "desempenho", icon: "speed", label: Tr.tr("Performance"), win: true },
         { id: "musica", icon: "music_note", label: Tr.tr("Mini player"), win: true },
-        { id: "relogio", icon: "schedule", label: Tr.tr("Relógio"), win: true },
-        { id: "gravar", icon: "radio_button_checked", label: Tr.tr("Gravar"), win: true },
-        { id: "clipes", icon: "movie", label: Tr.tr("Clipes"), win: true },
+        { id: "relogio", icon: "schedule", label: Tr.tr("Clock"), win: true },
+        { id: "gravar", icon: "radio_button_checked", label: Tr.tr("Record"), win: true },
+        { id: "clipes", icon: "movie", label: Tr.tr("Clips"), win: true },
         { id: "gif", icon: "gif_box", label: Tr.tr("GIF"), win: true },
-        { id: "mira", icon: "my_location", label: Tr.tr("Mira"), win: true },
+        { id: "mira", icon: "my_location", label: Tr.tr("Crosshair"), win: true },
         { id: "elo", icon: "smartphone", label: Tr.tr("Elo"), win: true }
     ]
 
@@ -45,14 +45,14 @@ Singleton {
     // expandable = setinha na barra que mostra/esconde as configurações da janela
     readonly property var windowDefs: ({
         elo: { title: Tr.tr("Elo · Device Link"), icon: "smartphone", fx: 0.04, fy: 0.02 },
-        relogio: { title: Tr.tr("Relógio"), icon: "schedule", fx: 0.04, fy: 0.43 },
+        relogio: { title: Tr.tr("Clock"), icon: "schedule", fx: 0.04, fy: 0.43 },
         musica: { title: Tr.tr("Mini player"), icon: "music_note", fx: 0.04, fy: 0.79, expandable: true },
-        desempenho: { title: Tr.tr("Desempenho"), icon: "speed", fx: 0.8, fy: 0.02 },
-        gravar: { title: Tr.tr("Gravação"), icon: "radio_button_checked", fx: 0.62, fy: 0.12 },
+        desempenho: { title: Tr.tr("Performance"), icon: "speed", fx: 0.8, fy: 0.02 },
+        gravar: { title: Tr.tr("Recording"), icon: "radio_button_checked", fx: 0.62, fy: 0.12 },
         gif: { title: Tr.tr("GIF"), icon: "gif_box", fx: 0.85, fy: 0.8, bare: true, expandable: true, centerAnchor: true },
-        clipes: { title: Tr.tr("Clipes"), icon: "movie", fx: 0.62, fy: 0.36 },
-        mira: { title: Tr.tr("Mira"), icon: "my_location", fx: 0.62, fy: 0.56, expandable: true },
-        mangohud: { title: Tr.tr("Overlay do MangoHud"), icon: "tune", fx: 0.3, fy: 0.12 }
+        clipes: { title: Tr.tr("Clips"), icon: "movie", fx: 0.62, fy: 0.36 },
+        mira: { title: Tr.tr("Crosshair"), icon: "my_location", fx: 0.62, fy: 0.56, expandable: true },
+        mangohud: { title: Tr.tr("MangoHud overlay"), icon: "tune", fx: 0.3, fy: 0.12 }
     })
 
     // ---------- jogo aberto (lista de apps do Nexus + jogos registrados no gamemode) ----------

@@ -92,13 +92,13 @@ Loader {
                 spacing: Tokens.spacing.medium
 
                 StyledText {
-                    text: Tr.tr("Excluir arquivo?")
+                    text: Tr.tr("Delete file?")
                     font: Tokens.font.body.large
                 }
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Tr.tr("O arquivo '%1' será excluído permanentemente.").arg(deleteConfirmation.path)
+                    text: Tr.tr("File '%1' will be permanently deleted.").arg(deleteConfirmation.path)
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
@@ -110,7 +110,7 @@ Loader {
                     spacing: Tokens.spacing.medium
 
                     TextButton {
-                        text: Tr.tr("Cancelar")
+                        text: Tr.tr("Cancel")
                         type: TextButton.Text
                         onClicked: {
                             root.props.quickShareConfirmDeletePath = "";
@@ -119,7 +119,7 @@ Loader {
                     }
 
                     TextButton {
-                        text: Tr.tr("Excluir")
+                        text: Tr.tr("Delete")
                         type: TextButton.Text
                         onClicked: {
                             if (deleteConfirmation.path !== "") {

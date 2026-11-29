@@ -356,7 +356,7 @@ Item {
 
                 StyledText {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Tr.tr("Diga as palavras mágicas…")
+                    text: Tr.tr("Say the magic words…")
                     font: Tokens.font.body.small
                     color: Colours.palette.m3onSurfaceVariant
                 }

@@ -13,18 +13,18 @@ PageBase {
     id: root
 
     readonly property var builtinIcons: ({
-            lockStatus: Tr.tr("Teclas de trava"),
-            kbLayout: Tr.tr("Layout do teclado"),
-            audio: Tr.tr("Alto-falantes"),
-            microphone: Tr.tr("Microfone"),
-            network: Tr.tr("Rede"),
+            lockStatus: Tr.tr("Lock keys"),
+            kbLayout: Tr.tr("Keyboard layout"),
+            audio: Tr.tr("Speakers"),
+            microphone: Tr.tr("Microphone"),
+            network: Tr.tr("Network"),
             bluetooth: Tr.tr("Bluetooth"),
-            battery: Tr.tr("Bateria"),
-            peripheralBattery: Tr.tr("Bateria de periféricos"),
-            notifications: Tr.tr("Notificações")
+            battery: Tr.tr("Battery"),
+            peripheralBattery: Tr.tr("Peripheral battery"),
+            notifications: Tr.tr("Notifications")
         })
 
-    title: Tr.tr("Ícones de status")
+    title: Tr.tr("Status icons")
     isSubPage: true
 
     ColumnLayout {
@@ -39,7 +39,7 @@ PageBase {
             Layout.leftMargin: Tokens.padding.small
 
             StyledText {
-                text: Tr.tr("Ícones visíveis")
+                text: Tr.tr("Visible icons")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.label.medium
                 elide: Text.ElideRight
@@ -90,9 +90,9 @@ PageBase {
 
             rootParent: root.flickable
             icon: "add"
-            label: Tr.tr("Adicionar item")
-            header: Tr.tr("Adicionar novo item")
-            acceptLabel: Tr.trCtx("Adicionar", "button")
+            label: Tr.tr("Add entry")
+            header: Tr.tr("Add new entry")
+            acceptLabel: Tr.trCtx("Add", "button")
 
             model: {
                 const builtins = Object.keys(root.builtinIcons).map(k => ({
@@ -116,14 +116,14 @@ PageBase {
 
         // Behaviour
         SectionHeader {
-            text: Tr.tr("Comportamento")
+            text: Tr.tr("Behaviour")
         }
 
         ToggleRow {
             first: true
             last: true
-            text: Tr.tr("Abrir pop-up ao passar o mouse")
-            subtext: Tr.tr("Mostrar detalhes ao passar o mouse nos ícones de status")
+            text: Tr.tr("Popout on hover")
+            subtext: Tr.tr("Show a details popout when hovering the status icons")
             configNode: root.targetConfig.bar.popouts
             propertyName: "statusIcons"
             checked: root.targetConfig.bar.popouts.statusIcons

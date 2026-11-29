@@ -94,7 +94,7 @@ Singleton {
             return "";
         const parts = [`${e.bits}-bit`];
         if (e.hdr10)
-            parts.push(e.nits ? Tr.tr("HDR10 até %1 nits").arg(e.nits) : "HDR10");
+            parts.push(e.nits ? Tr.tr("HDR10 up to %1 nits").arg(e.nits) : "HDR10");
         if (e.bt2020)
             parts.push("BT.2020");
         if (e.vrr)

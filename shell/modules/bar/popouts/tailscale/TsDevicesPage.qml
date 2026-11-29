@@ -21,7 +21,7 @@ ColumnLayout {
     spacing: Tokens.spacing.small
 
     TsSection {
-        text: Tr.tr("Este dispositivo")
+        text: Tr.tr("This device")
     }
 
     DeviceRow {
@@ -36,7 +36,7 @@ ColumnLayout {
 
         TsSection {
             Layout.topMargin: 0
-            text: Tr.tr("Dispositivos · %1 de %2 online").arg(Tailscale.onlineCount).arg(Tailscale.peers.length)
+            text: Tr.tr("Devices · %1 of %2 online").arg(Tailscale.onlineCount).arg(Tailscale.peers.length)
         }
 
         TsChip {
@@ -46,7 +46,7 @@ ColumnLayout {
         }
 
         TsChip {
-            text: Tr.tr("Todos")
+            text: Tr.tr("All")
             checked: Tailscale.filter === "all"
             onClicked: Tailscale.filter = "all"
         }
@@ -54,7 +54,7 @@ ColumnLayout {
 
     StyledText {
         visible: root.shown.length === 0
-        text: Tailscale.peers.length ? Tr.tr("Nenhum outro dispositivo online") : Tr.tr("Nenhum outro dispositivo na tailnet")
+        text: Tailscale.peers.length ? Tr.tr("No other devices online") : Tr.tr("No other devices in this tailnet")
         color: Colours.palette.m3onSurfaceVariant
         font: Tokens.font.body.small
     }
@@ -125,7 +125,7 @@ ColumnLayout {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: Tailscale.copy(row.node.dns, Tr.tr("Nome MagicDNS"))
+                        onClicked: Tailscale.copy(row.node.dns, Tr.tr("MagicDNS name"))
                     }
                 }
 
@@ -146,16 +146,16 @@ ColumnLayout {
                         parts.push(n.os);
                     } else if (n.online) {
                         if (n.active)
-                            parts.push(n.direct ? Tr.tr("direto") : n.relay ? Tr.tr("relay %1").arg(n.relay) : Tr.tr("conectando"));
+                            parts.push(n.direct ? Tr.tr("direct") : n.relay ? Tr.tr("relay %1").arg(n.relay) : Tr.tr("connecting"));
                         else
-                            parts.push(Tr.tr("ocioso"));
+                            parts.push(Tr.tr("idle"));
                         if (n.rx || n.tx)
                             parts.push(`↓${Tailscale.formatBytes(n.rx)} ↑${Tailscale.formatBytes(n.tx)}`);
                     } else {
                         parts.push(Tailscale.lastSeenText(n.lastSeen));
                     }
                     if (n.expired)
-                        parts.push(Tr.tr("chave expirada"));
+                        parts.push(Tr.tr("key expired"));
                     return parts.filter(p => p).join(" · ");
                 }
                 color: row.node.expired ? Colours.palette.m3error : Colours.palette.m3onSurfaceVariant

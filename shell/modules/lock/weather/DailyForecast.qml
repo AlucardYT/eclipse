@@ -14,7 +14,7 @@ ColumnLayout {
     StyledText {
         Layout.leftMargin: Tokens.padding.medium
         visible: forecastRepeater.count > 0
-        text: Tr.tr("Previsão de 7 dias")
+        text: Tr.tr("7-day forecast")
         font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
         color: Colours.palette.m3onSurface
     }
@@ -48,7 +48,7 @@ ColumnLayout {
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: forecastItem.index === 0 ? Tr.tr("Hoje") : new Date(forecastItem.modelData.date).toLocaleDateString(Tr.locale, "ddd")
+                        text: forecastItem.index === 0 ? Tr.tr("Today") : new Date(forecastItem.modelData.date).toLocaleDateString(Tr.locale, "ddd")
                         font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
                         color: Colours.palette.m3primary
                     }
@@ -56,7 +56,7 @@ ColumnLayout {
                     StyledText {
                         Layout.topMargin: -Tokens.spacing.extraSmall
                         Layout.alignment: Qt.AlignHCenter
-                        text: new Date(forecastItem.modelData.date).toLocaleDateString(Tr.locale, Tr.trCtx("d MMM", "date format"))
+                        text: new Date(forecastItem.modelData.date).toLocaleDateString(Tr.locale, Tr.trCtx("MMM d", "date format"))
                         font: Tokens.font.body.small
                         opacity: 0.7
                         color: Colours.palette.m3onSurfaceVariant

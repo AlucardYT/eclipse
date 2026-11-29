@@ -43,7 +43,7 @@ Cartao {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.small
             Layout.rightMargin: Tokens.padding.small
-            text: (Players.active?.trackTitle ?? Tr.tr("Sem mídia")) || Tr.tr("Título desconhecido")
+            text: (Players.active?.trackTitle ?? Tr.tr("No media")) || Tr.tr("Unknown title")
             color: Colours.palette.m3primary
             font: Tokens.font.title.small
             elide: Text.ElideRight

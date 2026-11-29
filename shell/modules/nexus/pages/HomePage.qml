@@ -18,7 +18,7 @@ PageBase {
     id: root
 
     readonly property int hora: new Date().getHours()
-    readonly property string saudacao: hora < 5 ? Tr.tr("Boa noite") : hora < 12 ? Tr.tr("Bom dia") : hora < 18 ? Tr.tr("Boa tarde") : Tr.tr("Boa noite")
+    readonly property string saudacao: hora < 5 ? Tr.tr("Good evening") : hora < 12 ? Tr.tr("Good morning") : hora < 18 ? Tr.tr("Good afternoon") : Tr.tr("Good evening")
 
     // atalhos: página do Nexus (índice do PageRegistry) ou seção do editor
     readonly property var atalhos: [
@@ -77,7 +77,7 @@ PageBase {
         Qt.callLater(() => WindowFactory.close());
     }
 
-    title: Tr.tr("Início")
+    title: Tr.tr("Home")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -128,7 +128,7 @@ PageBase {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: [SysInfo.osPrettyName || SysInfo.osName, SysInfo.uptimeCompact ? Tr.tr("ligado há %1").arg(SysInfo.uptimeCompact) : ""].filter(t => t).join(" · ")
+                        text: [SysInfo.osPrettyName || SysInfo.osName, SysInfo.uptimeCompact ? Tr.tr("up %1").arg(SysInfo.uptimeCompact) : ""].filter(t => t).join(" · ")
                         color: Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.body.medium
                         elide: Text.ElideRight
@@ -140,14 +140,14 @@ PageBase {
 
                         IconTextButton {
                             icon: "brush"
-                            text: Tr.tr("Personalizar")
+                            text: Tr.tr("Customize")
                             type: IconTextButton.Filled
                             onClicked: root.editor("estilo")
                         }
 
                         IconTextButton {
                             icon: "wallpaper"
-                            text: Tr.tr("Trocar wallpaper")
+                            text: Tr.tr("Change wallpaper")
                             type: IconTextButton.Tonal
                             onClicked: root.editor("papel")
                         }
@@ -170,16 +170,16 @@ PageBase {
             Bloco {
                 Layout.fillWidth: true
                 icone: Colours.currentLight ? "light_mode" : "dark_mode"
-                titulo: Colours.currentLight ? Tr.tr("Modo claro") : Tr.tr("Modo escuro")
-                texto: Tr.tr("Toque para trocar")
+                titulo: Colours.currentLight ? Tr.tr("Light mode") : Tr.tr("Dark mode")
+                texto: Tr.tr("Tap to change")
                 onClicado: Quickshell.execDetached(["eclipse", "scheme", "set", "-m", Colours.currentLight ? "dark" : "light"])
             }
 
             Bloco {
                 Layout.fillWidth: true
                 icone: "palette"
-                titulo: Colours.scheme === "dynamic" ? Tr.tr("Cores do wallpaper") : Colours.scheme.charAt(0).toUpperCase() + Colours.scheme.slice(1)
-                texto: Tr.tr("Paleta e variante")
+                titulo: Colours.scheme === "dynamic" ? Tr.tr("Wallpaper colors") : Colours.scheme.charAt(0).toUpperCase() + Colours.scheme.slice(1)
+                texto: Tr.tr("Palette and variant")
                 cores: [Colours.palette.m3primary, Colours.palette.m3secondary, Colours.palette.m3tertiary]
                 onClicado: root.editor("estilo")
             }
@@ -188,7 +188,7 @@ PageBase {
                 Layout.fillWidth: true
                 icone: "widgets"
                 titulo: Tr.tr("Widgets")
-                texto: Widgets.instancias.length ? Tr.tr("%1 na área de trabalho").arg(Widgets.instancias.length) : Tr.tr("Nenhum ainda")
+                texto: Widgets.instancias.length ? Tr.tr("%1 on desktop").arg(Widgets.instancias.length) : Tr.tr("None yet")
                 onClicado: root.editor("widgets")
             }
         }
@@ -263,7 +263,7 @@ PageBase {
         // botões rápidos do sistema
         SectionHeader {
             first: !Presets.visiveis.length
-            text: Tr.tr("Rápido")
+            text: Tr.tr("Quick")
         }
 
         GridLayout {
@@ -274,28 +274,28 @@ PageBase {
 
             Rapido {
                 icone: "do_not_disturb_on"
-                nome: Tr.tr("Não perturbe")
+                nome: Tr.tr("Do not disturb")
                 ligado: Notifs.dnd
                 onClicado: Notifs.dnd = !Notifs.dnd
             }
 
             Rapido {
                 icone: "sports_esports"
-                nome: Tr.tr("Modo jogo")
+                nome: Tr.tr("Game mode")
                 ligado: GameMode.enabled
                 onClicado: GameMode.enabled = !GameMode.enabled
             }
 
             Rapido {
                 icone: "coffee"
-                nome: Tr.tr("Manter acordado")
+                nome: Tr.tr("Keep awake")
                 ligado: IdleInhibitor.enabled
                 onClicado: IdleInhibitor.enabled = !IdleInhibitor.enabled
             }
 
             Rapido {
                 icone: "nightlight"
-                nome: Tr.tr("Luz noturna")
+                nome: Tr.tr("Night Light")
                 ligado: HyprSunset.active
                 onClicado: HyprSunset.toggle(HyprSunset.temperature)
             }
@@ -304,7 +304,7 @@ PageBase {
         // ---- área de trabalho (as páginas que saíram da lista: relógio, letras…) ----
 
         SectionHeader {
-            text: Tr.tr("Área de trabalho")
+            text: Tr.tr("Desktop")
         }
 
         ColumnLayout {
@@ -314,36 +314,36 @@ PageBase {
             NavRow {
                 first: true
                 icon: "schedule"
-                text: Tr.tr("Relógio")
-                subtext: Tr.tr("Estilo, posição e tamanho do relógio do fundo")
+                text: Tr.tr("Clock")
+                subtext: Tr.tr("Background clock style, position and size")
                 onClicked: root.nState.openSearchResult(1, 4)
             }
 
             NavRow {
                 icon: "lyrics"
-                text: Tr.tr("Letras na área de trabalho")
-                subtext: GlobalConfig.background.desktopLyrics.enabled ? Tr.tr("Ativado") : Tr.tr("Desativado")
+                text: Tr.tr("Desktop lyrics")
+                subtext: GlobalConfig.background.desktopLyrics.enabled ? Tr.tr("Enabled") : Tr.tr("Disabled")
                 onClicked: root.nState.openSearchResult(1, 2)
             }
 
             NavRow {
                 icon: "equalizer"
-                text: Tr.tr("Visualizador no plano de fundo")
-                subtext: GlobalConfig.background.visualiser.enabled ? Tr.tr("Ativado") : Tr.tr("Desativado")
+                text: Tr.tr("Background visualiser")
+                subtext: GlobalConfig.background.visualiser.enabled ? Tr.tr("Enabled") : Tr.tr("Disabled")
                 onClicked: root.nState.openSearchResult(1, 3)
             }
 
             NavRow {
                 icon: "graphic_eq"
-                text: Tr.tr("Wallpaper no ritmo")
-                subtext: ShellExtras.wallBeat ? Tr.tr("Ativado") : Tr.tr("Desativado")
+                text: Tr.tr("Wallpaper to the beat")
+                subtext: ShellExtras.wallBeat ? Tr.tr("Enabled") : Tr.tr("Disabled")
                 onClicked: root.nState.openSearchResult(1, 5)
             }
 
             NavRow {
                 icon: "3d_rotation"
-                text: Tr.tr("Paralaxe")
-                subtext: ShellExtras.parallax ? Tr.tr("Ativado") : Tr.tr("Desativado")
+                text: Tr.tr("Parallax")
+                subtext: ShellExtras.parallax ? Tr.tr("Enabled") : Tr.tr("Disabled")
                 onClicked: root.nState.openSearchResult(1, 6)
             }
 
@@ -351,7 +351,7 @@ PageBase {
                 last: true
                 icon: "widgets"
                 text: Tr.tr("Widgets")
-                subtext: Tr.tr("Abre o editor na seção de widgets")
+                subtext: Tr.tr("Opens the widget editor")
                 onClicked: root.editor("widgets")
             }
         }
@@ -359,7 +359,7 @@ PageBase {
         // ---- atalhos ----
 
         SectionHeader {
-            text: Tr.tr("Configurações")
+            text: Tr.tr("Settings")
         }
 
         GridLayout {

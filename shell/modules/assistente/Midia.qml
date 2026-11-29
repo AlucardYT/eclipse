@@ -62,7 +62,7 @@ StyledClippingRect {
 
         StyledText {
             Layout.alignment: Qt.AlignHCenter
-            text: Tr.tr("Nada tocando")
+            text: Tr.tr("Nothing playing")
             color: Colours.palette.m3outline
             font: Tokens.font.title.small
         }

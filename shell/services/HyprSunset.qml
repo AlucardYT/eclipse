@@ -14,7 +14,7 @@ Singleton {
     property bool available: true // We assume it's available or we can check with `which hyprsunset`
 
     function nightLightToast(message: string): void {
-        Toaster.toast(Tr.tr("Luz noturna"), Tr.tr(message), "dark_mode");
+        Toaster.toast(Tr.tr("Night Light"), Tr.tr(message), "dark_mode");
     }
 
     function start(temp): void {

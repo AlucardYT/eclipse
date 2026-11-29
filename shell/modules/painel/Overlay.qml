@@ -197,7 +197,7 @@ StyledWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottomMargin: Tokens.padding.extraLarge
             opacity: 0.6 * win.prog
-            text: Tr.tr("Esc ou Guide fecha · Super+G abre de novo")
+            text: Tr.tr("Esc or Guide closes · Super+G opens again")
             color: Colours.palette.m3onSurface
             font: Tokens.font.label.medium
         }
@@ -252,7 +252,7 @@ StyledWindow {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: Tr.tr("Encerrar %1?").arg(Painel.target?.title || Painel.target?.cls || "")
+                        text: Tr.tr("End %1?").arg(Painel.target?.title || Painel.target?.cls || "")
                         font: Tokens.font.title.medium
                         elide: Text.ElideRight
                     }
@@ -260,7 +260,7 @@ StyledWindow {
                     StyledText {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
-                        text: Tr.tr("Manda SIGTERM para o PID %1. Se não fechar em 3 segundos, força com SIGKILL (progresso não salvo é perdido).").arg(Painel.target?.pid ?? "")
+                        text: Tr.tr("Sends SIGTERM to PID %1, then SIGKILL after 3 seconds. Unsaved work is lost.").arg(Painel.target?.pid ?? "")
                         color: Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.body.small
                     }
@@ -272,14 +272,14 @@ StyledWindow {
 
                         IconTextButton {
                             icon: "close"
-                            text: Tr.tr("Cancelar")
+                            text: Tr.tr("Cancel")
                             type: IconTextButton.Text
                             onClicked: confirm.shown = false
                         }
 
                         IconTextButton {
                             icon: "power_settings_new"
-                            text: Tr.tr("Encerrar")
+                            text: Tr.tr("End")
                             inactiveColour: Colours.palette.m3error
                             inactiveOnColour: Colours.palette.m3onError
                             onClicked: Painel.killTarget()

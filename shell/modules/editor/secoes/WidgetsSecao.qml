@@ -28,16 +28,16 @@ ColumnLayout {
     readonly property bool comSelecao: !!Widgets.selecionado && Widgets.instancias.some(i => i.id === Widgets.selecionado && i.monitor === painel.monitor)
 
     readonly property var nomes: ({
-            Clock: Tr.tr("Relógios"),
-            Date: Tr.tr("Calendário"),
-            Weather: Tr.tr("Clima"),
-            Media: Tr.tr("Mídia"),
-            System: Tr.tr("Botões rápidos"),
-            Resources: Tr.tr("Recursos"),
-            Utility: Tr.tr("Utilidades"),
-            Photo: Tr.tr("Fotos"),
-            Devices: Tr.tr("Aparelhos"),
-            People: Tr.tr("Pessoas")
+            Clock: Tr.tr("Clocks"),
+            Date: Tr.tr("Calendar"),
+            Weather: Tr.tr("Weather"),
+            Media: Tr.tr("Media"),
+            System: Tr.tr("Quick toggles"),
+            Resources: Tr.tr("Resources"),
+            Utility: Tr.tr("Utilities"),
+            Photo: Tr.tr("Photos"),
+            Devices: Tr.tr("Devices"),
+            People: Tr.tr("People")
         })
     readonly property var icones: ({
             Clock: "schedule",
@@ -90,8 +90,8 @@ ColumnLayout {
         ToggleRow {
             first: true
             last: !Widgets.gradeAtiva
-            text: Tr.tr("Encaixar na grade")
-            subtext: Widgets.gradeAtiva ? Tr.tr("%1 colunas · célula de %2 px").arg(Widgets.gradeColunas).arg(Math.round(root.painel.larguraTela / Math.max(4, Widgets.gradeColunas))) : Tr.tr("Os widgets encaixam nos pontos")
+            text: Tr.tr("Snap to grid")
+            subtext: Widgets.gradeAtiva ? Tr.tr("%1 columns · %2 px cells").arg(Widgets.gradeColunas).arg(Math.round(root.painel.larguraTela / Math.max(4, Widgets.gradeColunas))) : Tr.tr("Widgets snap to the dots")
             checked: Widgets.gradeAtiva
             onToggled: Widgets.definirGrade({
                     ativa: checked
@@ -100,7 +100,7 @@ ColumnLayout {
 
         SliderRow {
             visible: Widgets.gradeAtiva
-            label: Tr.tr("Tamanho da célula")
+            label: Tr.tr("Cell size")
             valueLabel: Math.round(root.painel.larguraTela / Math.max(4, Widgets.gradeColunas)) + " px"
             // mais à direita = célula maior (menos colunas): 160 → 8 colunas
             value: (160 - Widgets.gradeColunas) / 152
@@ -112,7 +112,7 @@ ColumnLayout {
         SliderRow {
             visible: Widgets.gradeAtiva
             last: true
-            label: Tr.tr("Espaço do ímã")
+            label: Tr.tr("Snap gap")
             valueLabel: Math.round(Widgets.espacoIma) + " px"
             value: Widgets.espacoIma / 32
             onMoved: v => Widgets.definirGrade({
@@ -130,7 +130,7 @@ ColumnLayout {
             id: busca
 
             Layout.fillWidth: true
-            placeholderText: Tr.tr("Buscar entre %1 widgets").arg(Widgets.catalogo.length)
+            placeholderText: Tr.tr("Search %1 widgets").arg(Widgets.catalogo.length)
         }
 
         StyledRect {
@@ -143,7 +143,7 @@ ColumnLayout {
                 id: contagem
 
                 anchors.centerIn: parent
-                text: Tr.tr("%1 na tela").arg(root.naTela)
+                text: Tr.tr("%1 on screen").arg(root.naTela)
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.label.large
             }
@@ -212,7 +212,7 @@ ColumnLayout {
 
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: chip.modelData ? (root.nomes[chip.modelData] ?? chip.modelData) : Tr.tr("Todos")
+                        text: chip.modelData ? (root.nomes[chip.modelData] ?? chip.modelData) : Tr.tr("All")
                         color: chip.marcado ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.label.medium
                     }

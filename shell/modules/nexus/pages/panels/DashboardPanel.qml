@@ -15,123 +15,123 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Painel")
+    title: Tr.tr("Dashboard")
     isSubPage: true
 
     readonly property list<MenuItem> dashboardShapeItems: [
         MenuItem {
             property int value: MaterialShape.Circle
-            text: Tr.tr("Círculo")
+            text: Tr.tr("Circle")
         },
         MenuItem {
             property int value: MaterialShape.Square
-            text: Tr.tr("Quadrado")
+            text: Tr.tr("Square")
         },
         MenuItem {
             property int value: MaterialShape.Pill
-            text: Tr.tr("Pílula")
+            text: Tr.tr("Pill")
         },
         MenuItem {
             property int value: MaterialShape.Diamond
-            text: Tr.tr("Diamante")
+            text: Tr.tr("Diamond")
         },
         MenuItem {
             property int value: MaterialShape.ClamShell
-            text: Tr.tr("Concha")
+            text: Tr.tr("Clam Shell")
         },
         MenuItem {
             property int value: MaterialShape.Pentagon
-            text: Tr.tr("Pentágono")
+            text: Tr.tr("Pentagon")
         },
         MenuItem {
             property int value: MaterialShape.Gem
-            text: Tr.tr("Gema")
+            text: Tr.tr("Gem")
         },
         MenuItem {
             property int value: MaterialShape.Cookie4Sided
-            text: Tr.tr("Cookie de 4 lados")
+            text: Tr.tr("Cookie 4-Sided")
         },
         MenuItem {
             property int value: MaterialShape.Cookie6Sided
-            text: Tr.tr("Cookie de 6 lados")
+            text: Tr.tr("Cookie 6-Sided")
         },
         MenuItem {
             property int value: MaterialShape.Cookie7Sided
-            text: Tr.tr("Cookie de 7 lados")
+            text: Tr.tr("Cookie 7-Sided")
         },
         MenuItem {
             property int value: MaterialShape.Cookie9Sided
-            text: Tr.tr("Cookie de 9 lados")
+            text: Tr.tr("Cookie 9-Sided")
         },
         MenuItem {
             property int value: MaterialShape.Cookie12Sided
-            text: Tr.tr("Cookie de 12 lados")
+            text: Tr.tr("Cookie 12-Sided")
         }
     ]
 
     readonly property list<MenuItem> lockShapeItems: [
         MenuItem {
             property int value: MaterialShape.Circle
-            text: Tr.tr("Círculo")
+            text: Tr.tr("Circle")
         },
         MenuItem {
             property int value: MaterialShape.Square
-            text: Tr.tr("Quadrado")
+            text: Tr.tr("Square")
         },
         MenuItem {
             property int value: MaterialShape.Pill
-            text: Tr.tr("Pílula")
+            text: Tr.tr("Pill")
         },
         MenuItem {
             property int value: MaterialShape.Diamond
-            text: Tr.tr("Diamante")
+            text: Tr.tr("Diamond")
         },
         MenuItem {
             property int value: MaterialShape.ClamShell
-            text: Tr.tr("Concha")
+            text: Tr.tr("Clam Shell")
         },
         MenuItem {
             property int value: MaterialShape.Pentagon
-            text: Tr.tr("Pentágono")
+            text: Tr.tr("Pentagon")
         },
         MenuItem {
             property int value: MaterialShape.Gem
-            text: Tr.tr("Gema")
+            text: Tr.tr("Gem")
         },
         MenuItem {
             property int value: MaterialShape.Cookie4Sided
-            text: Tr.tr("Cookie de 4 lados")
+            text: Tr.tr("Cookie 4-Sided")
         },
         MenuItem {
             property int value: MaterialShape.Cookie6Sided
-            text: Tr.tr("Cookie de 6 lados")
+            text: Tr.tr("Cookie 6-Sided")
         },
         MenuItem {
             property int value: MaterialShape.Cookie7Sided
-            text: Tr.tr("Cookie de 7 lados")
+            text: Tr.tr("Cookie 7-Sided")
         },
         MenuItem {
             property int value: MaterialShape.Cookie9Sided
-            text: Tr.tr("Cookie de 9 lados")
+            text: Tr.tr("Cookie 9-Sided")
         },
         MenuItem {
             property int value: MaterialShape.Cookie12Sided
-            text: Tr.tr("Cookie de 12 lados")
+            text: Tr.tr("Cookie 12-Sided")
         }
     ]
 
     readonly property list<MenuItem> mediaPresetItems: [
         MenuItem {
             property var preset: ({ mediaBgShapes: false, mediaVisualiser: true, mediaVisualiserBars: 16, mediaCoverRotate: false, mediaWavyProgress: false, mediaLyricGlow: false, mediaShowLyrics: true })
-            text: Tr.tr("Leve")
+            text: Tr.tr("Lightweight")
         },
         MenuItem {
             property var preset: ({ mediaBgShapes: true, mediaVisualiser: true, mediaVisualiserBars: 24, mediaCoverRotate: true, mediaWavyProgress: true, mediaLyricGlow: true, mediaShowLyrics: true })
-            text: Tr.tr("Completo")
+            text: Tr.tr("Full")
         },
         MenuItem {
             property var preset: ({ mediaBgShapes: false, mediaVisualiser: false, mediaCoverRotate: false, mediaWavyProgress: false, mediaLyricGlow: false, mediaShowLyrics: true })
-            text: Tr.tr("Mínimo")
+            text: Tr.tr("Minimal")
         }
     ]
 
@@ -144,12 +144,12 @@ PageBase {
         // General
         SectionHeader {
             first: true
-            text: Tr.tr("Geral")
+            text: Tr.tr("General")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Ativado")
+            text: Tr.tr("Enabled")
             configNode: root.targetConfig.dashboard
             propertyName: "enabled"
             checked: root.targetConfig.dashboard.enabled
@@ -161,8 +161,8 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Mostrar ao passar o mouse")
-            subtext: Tr.tr("Mostrar quando o cursor chegar na borda da tela")
+            text: Tr.tr("Show on hover")
+            subtext: Tr.tr("Reveal when the cursor reaches the screen edge")
             configNode: root.targetConfig.dashboard
             propertyName: "showOnHover"
             checked: root.targetConfig.dashboard.showOnHover
@@ -174,12 +174,12 @@ PageBase {
 
         SelectRow {
             Layout.fillWidth: true
-            label: Tr.tr("Formato da foto de perfil no painel")
-            subtext: Tr.tr("Escolha o formato da foto de perfil no painel")
+            label: Tr.tr("Dashboard profile picture shape")
+            subtext: Tr.tr("Choose the shape of the profile picture on the dashboard")
             configNode: root.targetConfig.dashboard
             propertyName: "profilePicShape"
             fallbackIcon: "person"
-            fallbackText: Tr.tr("Pílula")
+            fallbackText: Tr.tr("Pill")
             active: {
                 for (let i = 0; i < dashboardShapeItems.length; i++) {
                     if (dashboardShapeItems[i].value === root.targetConfig.dashboard.profilePicShape)
@@ -197,12 +197,12 @@ PageBase {
         SelectRow {
             Layout.fillWidth: true
             last: true
-            label: Tr.tr("Formato da foto de perfil na tela de bloqueio")
-            subtext: Tr.tr("Escolha o formato da foto de perfil na tela de bloqueio")
+            label: Tr.tr("Lock screen profile picture shape")
+            subtext: Tr.tr("Choose the shape of the profile picture on the lock screen")
             configNode: root.targetConfig.lock
             propertyName: "profilePicShape"
             fallbackIcon: "lock"
-            fallbackText: Tr.tr("Concha")
+            fallbackText: Tr.tr("Clam Shell")
             active: {
                 for (let i = 0; i < lockShapeItems.length; i++) {
                     if (lockShapeItems[i].value === root.targetConfig.lock.profilePicShape)
@@ -219,8 +219,8 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: Tr.tr("Mostrar segundos no relógio")
-            subtext: Tr.tr("Mostrar os segundos no relógio do painel principal")
+            text: Tr.tr("Show clock seconds")
+            subtext: Tr.tr("Display seconds for the clock in the main panel")
             configNode: root.targetConfig.dashboard
             propertyName: "showClockSeconds"
             checked: root.targetConfig.dashboard.showClockSeconds
@@ -232,12 +232,12 @@ PageBase {
 
         // Tabs
         SectionHeader {
-            text: Tr.tr("Abas")
+            text: Tr.tr("Tabs")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Painel")
+            text: Tr.tr("Dashboard")
             configNode: root.targetConfig.dashboard
             propertyName: "showDashboard"
             checked: root.targetConfig.dashboard.showDashboard
@@ -248,7 +248,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Mídia")
+            text: Tr.tr("Media")
             configNode: root.targetConfig.dashboard
             propertyName: "showMedia"
             checked: root.targetConfig.dashboard.showMedia
@@ -259,7 +259,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Desempenho")
+            text: Tr.tr("Performance")
             configNode: root.targetConfig.dashboard
             propertyName: "showPerformance"
             checked: root.targetConfig.dashboard.showPerformance
@@ -272,14 +272,14 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             text: Tr.tr("Elo")
-            subtext: Tr.tr("Celular conectado pelo Elo")
+            subtext: Tr.tr("Phone connected through Elo")
             checked: ShellExtras.dashElo
             onToggled: ShellExtras.dashElo = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Clima")
+            text: Tr.tr("Weather")
             configNode: root.targetConfig.dashboard
             propertyName: "showWeather"
             checked: root.targetConfig.dashboard.showWeather
@@ -304,15 +304,15 @@ PageBase {
 
         // General
         SectionHeader {
-            text: Tr.tr("Geral")
+            text: Tr.tr("General")
         }
 
         ToggleRow {
             first: true
             last: true
             Layout.fillWidth: true
-            text: Tr.tr("Mensagem do Hyprland")
-            subtext: Tr.tr("Mostrar a mensagem atual do Hyprland")
+            text: Tr.tr("Hyprland splash")
+            subtext: Tr.tr("Show the current Hyprland splash text")
             configNode: root.targetConfig.dashboard
             propertyName: "showHyprlandSplash"
             checked: root.targetConfig.dashboard.showHyprlandSplash
@@ -324,14 +324,14 @@ PageBase {
 
         // Media
         SectionHeader {
-            text: Tr.tr("Mídia")
+            text: Tr.tr("Media")
         }
 
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: Tr.tr("Recolorir GIF de mídia")
-            subtext: Tr.tr("Aplicar as cores do tema no GIF de mídia")
+            text: Tr.tr("Recolor media GIF")
+            subtext: Tr.tr("Apply system theme colors to the media GIF")
             configNode: root.targetConfig.dashboard
             propertyName: "colorizeMediaGif"
             checked: root.targetConfig.dashboard.colorizeMediaGif
@@ -343,8 +343,8 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Usar formas Material")
-            subtext: Tr.tr("Trocar o GIF de mídia por formas que reagem ao áudio")
+            text: Tr.tr("Use material shapes")
+            subtext: Tr.tr("Replace the media GIF with audio-reactive material shapes")
             configNode: root.targetConfig.dashboard
             propertyName: "useMediaShapes"
             checked: root.targetConfig.dashboard.useMediaShapes
@@ -356,8 +356,8 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Cores aleatórias nas formas")
-            subtext: Tr.tr("Mudar as cores das formas aleatoriamente durante a transformação")
+            text: Tr.tr("Randomize shape colors")
+            subtext: Tr.tr("Randomly shift shape colors while morphing")
             configNode: root.targetConfig.dashboard
             propertyName: "randomizeMediaShapeColors"
             checked: root.targetConfig.dashboard.randomizeMediaShapeColors
@@ -369,8 +369,8 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Sincronizar com a música")
-            subtext: Tr.tr("Escolher formas aleatórias no ritmo, em vez de pelo grave")
+            text: Tr.tr("Sync with music")
+            subtext: Tr.tr("Randomly pick shapes to the beat instead of bass level")
             configNode: root.targetConfig.dashboard
             propertyName: "syncMediaShapesToBeat"
             checked: root.targetConfig.dashboard.syncMediaShapesToBeat
@@ -383,8 +383,8 @@ PageBase {
         ToggleRow {
             last: true
             Layout.fillWidth: true
-            text: Tr.tr("Trocar letras por visuais")
-            subtext: Tr.tr("Mostrar o GIF/formas na aba de mídia em vez das letras")
+            text: Tr.tr("Replace lyrics with visuals")
+            subtext: Tr.tr("Show the GIF/shapes in the media tab instead of lyrics")
             configNode: root.targetConfig.dashboard
             propertyName: "replaceMediaLyricsWithVisuals"
             checked: root.targetConfig.dashboard.replaceMediaLyricsWithVisuals
@@ -396,16 +396,16 @@ PageBase {
 
         // Media tab (efeitos opcionais)
         SectionHeader {
-            text: Tr.tr("Aba de mídia")
+            text: Tr.tr("Media tab")
         }
 
         SelectRow {
             first: true
             Layout.fillWidth: true
-            label: Tr.tr("Predefinição")
-            subtext: Tr.tr("Ajusta todos os efeitos de uma vez")
+            label: Tr.tr("Preset")
+            subtext: Tr.tr("Adjusts all effects at once")
             fallbackIcon: "tune"
-            fallbackText: Tr.tr("Personalizado")
+            fallbackText: Tr.tr("Custom")
             active: {
                 const e = ShellExtras;
                 for (let i = 0; i < root.mediaPresetItems.length; i++) {
@@ -425,40 +425,40 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Letras")
-            subtext: Tr.tr("Coluna de letras ao lado dos controles")
+            text: Tr.tr("Lyrics")
+            subtext: Tr.tr("Lyrics column next to the controls")
             checked: ShellExtras.mediaShowLyrics
             onToggled: ShellExtras.mediaShowLyrics = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Aviso da música")
-            subtext: Tr.tr("Mostrar o nome da música no topo da tela quando a faixa muda")
+            text: Tr.tr("Song alert")
+            subtext: Tr.tr("Show the song title when the track changes")
             checked: PainelConfig.button("musicaTopo")
             onToggled: PainelConfig.setButton("musicaTopo", checked)
         }
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Nome inteiro da música")
-            subtext: Tr.tr("Quebrar o título em até duas linhas em vez de cortar com …")
+            text: Tr.tr("Full song title")
+            subtext: Tr.tr("Wrap long titles to two lines")
             checked: ShellExtras.mediaFullTitle
             onToggled: ShellExtras.mediaFullTitle = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Visualizador")
-            subtext: Tr.tr("Barras que reagem ao áudio em volta da capa")
+            text: Tr.tr("Visualiser")
+            subtext: Tr.tr("Audio-reactive bars around the cover")
             checked: ShellExtras.mediaVisualiser
             onToggled: ShellExtras.mediaVisualiser = checked
         }
 
         StepperRow {
             Layout.fillWidth: true
-            label: Tr.tr("Barras do visualizador")
-            subtext: Tr.tr("Menos barras = mais leve")
+            label: Tr.tr("Visualiser bars")
+            subtext: Tr.tr("Fewer bars = lighter")
             enabled: ShellExtras.mediaVisualiser
             value: ShellExtras.mediaVisualiserBars
             from: 8
@@ -469,24 +469,24 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Capa girando")
-            subtext: Tr.tr("Gira a capa do álbum enquanto toca")
+            text: Tr.tr("Rotating cover")
+            subtext: Tr.tr("Rotates the album cover while playing")
             checked: ShellExtras.mediaCoverRotate
             onToggled: ShellExtras.mediaCoverRotate = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Barra de progresso ondulada")
-            subtext: Tr.tr("Onda animada na barra de tempo")
+            text: Tr.tr("Wavy progress bar")
+            subtext: Tr.tr("Animated wave on the progress bar")
             checked: ShellExtras.mediaWavyProgress
             onToggled: ShellExtras.mediaWavyProgress = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Brilho na letra atual")
-            subtext: Tr.tr("Sombra e desfoque na linha que está tocando")
+            text: Tr.tr("Current lyric glow")
+            subtext: Tr.tr("Shadow and blur on the playing line")
             checked: ShellExtras.mediaLyricGlow
             onToggled: ShellExtras.mediaLyricGlow = checked
         }
@@ -494,23 +494,23 @@ PageBase {
         ToggleRow {
             last: true
             Layout.fillWidth: true
-            text: Tr.tr("Formas no fundo")
-            subtext: Tr.tr("Formas flutuando atrás da aba (o mais pesado)")
+            text: Tr.tr("Background shapes")
+            subtext: Tr.tr("Shapes floating behind the tab (the heaviest)")
             checked: ShellExtras.mediaBgShapes
             onToggled: ShellExtras.mediaBgShapes = checked
         }
 
         // Weather
         SectionHeader {
-            text: Tr.tr("Clima")
+            text: Tr.tr("Weather")
         }
 
         ToggleRow {
             first: true
             last: true
             Layout.fillWidth: true
-            text: Tr.tr("Local do clima")
-            subtext: Tr.tr("Mostrar a localização na aba do clima")
+            text: Tr.tr("Weather location")
+            subtext: Tr.tr("Show the location in the weather tab")
             configNode: root.targetConfig.dashboard
             propertyName: "showWeatherLocation"
             checked: root.targetConfig.dashboard.showWeatherLocation !== false
@@ -528,32 +528,32 @@ PageBase {
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: Tr.tr("Papel de parede do celular")
-            subtext: Tr.tr("No desenho do celular, em vez do degradê com as cores do tema")
+            text: Tr.tr("Phone wallpaper")
+            subtext: Tr.tr("On the phone art, instead of the theme gradient")
             checked: ShellExtras.eloWallpaper
             onToggled: ShellExtras.eloWallpaper = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Bateria")
-            subtext: Tr.tr("Barra com a carga do celular")
+            text: Tr.tr("Battery")
+            subtext: Tr.tr("Phone charge bar")
             checked: ShellExtras.eloBattery
             onToggled: ShellExtras.eloBattery = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Notificações")
-            subtext: Tr.tr("Notificações do celular, com botão para dispensar")
+            text: Tr.tr("Notifications")
+            subtext: Tr.tr("Phone notifications, with a dismiss button")
             checked: ShellExtras.eloNotifs
             onToggled: ShellExtras.eloNotifs = checked
         }
 
         StepperRow {
             Layout.fillWidth: true
-            label: Tr.tr("Notificações mostradas")
-            subtext: Tr.tr("As outras ficam no app do Elo")
+            label: Tr.tr("Notifications shown")
+            subtext: Tr.tr("The rest stay in the Elo app")
             value: ShellExtras.eloMaxNotifs
             from: 1
             to: 10
@@ -563,14 +563,14 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Botão Enviar arquivo")
+            text: Tr.tr("Send file button")
             checked: ShellExtras.eloShareButton
             onToggled: ShellExtras.eloShareButton = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Botão Transmitir tela")
+            text: Tr.tr("Cast screen button")
             checked: ShellExtras.eloMirrorButton
             onToggled: ShellExtras.eloMirrorButton = checked
         }
@@ -578,19 +578,19 @@ PageBase {
         ToggleRow {
             last: true
             Layout.fillWidth: true
-            text: Tr.tr("Botão Abrir o Elo")
+            text: Tr.tr("Open Elo button")
             checked: ShellExtras.eloOpenButton
             onToggled: ShellExtras.eloOpenButton = checked
         }
 
         // Performance widgets
         SectionHeader {
-            text: Tr.tr("Widgets de desempenho")
+            text: Tr.tr("Performance widgets")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Bateria")
+            text: Tr.tr("Battery")
             configNode: root.targetConfig.dashboard.performance
             propertyName: "showBattery"
             checked: root.targetConfig.dashboard.performance.showBattery
@@ -623,7 +623,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Memória")
+            text: Tr.tr("Memory")
             configNode: root.targetConfig.dashboard.performance
             propertyName: "showMemory"
             checked: root.targetConfig.dashboard.performance.showMemory
@@ -634,7 +634,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Armazenamento")
+            text: Tr.tr("Storage")
             configNode: root.targetConfig.dashboard.performance
             propertyName: "showStorage"
             checked: root.targetConfig.dashboard.performance.showStorage
@@ -646,7 +646,7 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: Tr.tr("Rede")
+            text: Tr.tr("Network")
             configNode: root.targetConfig.dashboard.performance
             propertyName: "showNetwork"
             checked: root.targetConfig.dashboard.performance.showNetwork
@@ -658,14 +658,14 @@ PageBase {
 
         // Behaviour
         SectionHeader {
-            text: Tr.tr("Comportamento")
+            text: Tr.tr("Behaviour")
         }
 
         StepperRow {
             first: true
             last: true
-            label: Tr.tr("Distância para arrastar")
-            subtext: Tr.tr("Pixels arrastados até o painel abrir")
+            label: Tr.tr("Drag threshold")
+            subtext: Tr.tr("Pixels dragged before the dashboard opens")
             configNode: root.targetConfig.dashboard
             propertyName: "dragThreshold"
             value: root.targetConfig.dashboard.dragThreshold

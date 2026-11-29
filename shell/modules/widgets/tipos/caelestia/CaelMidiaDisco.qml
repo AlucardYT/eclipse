@@ -67,7 +67,7 @@ Cartao {
         StyledText {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
-            text: (Players.active?.trackTitle ?? Tr.tr("Sem mídia")) || Tr.tr("Título desconhecido")
+            text: (Players.active?.trackTitle ?? Tr.tr("No media")) || Tr.tr("Unknown title")
             color: Colours.palette.m3primary
             font: Tokens.font.label.large
             elide: Text.ElideRight

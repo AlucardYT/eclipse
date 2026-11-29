@@ -50,7 +50,7 @@ ColumnLayout {
 
             ActionItem {
                 icon: root.isPinned ? "keep_off" : "keep"
-                text: root.isPinned ? Tr.tr("Desafixar do dock") : Tr.tr("Fixar no dock")
+                text: root.isPinned ? Tr.tr("Unpin from dock") : Tr.tr("Pin to dock")
 
                 onClicked: {
                     if (root.isPinned) {
@@ -76,7 +76,7 @@ ColumnLayout {
 
             ActionItem {
                 icon: "open_in_new"
-                text: Tr.tr("Abrir nova janela")
+                text: Tr.tr("Open new window")
 
                 onClicked: {
                     if (root.model.entry) {
@@ -99,7 +99,7 @@ ColumnLayout {
         inactiveColour: Colours.palette.m3errorContainer
         inactiveOnColour: Colours.palette.m3onErrorContainer
         verticalPadding: Tokens.padding.small
-        text: Tr.tr("Finalizar tarefa")
+        text: Tr.tr("End task")
         icon: "close"
         visible: model && model.toplevels && model.toplevels.length > 0
 

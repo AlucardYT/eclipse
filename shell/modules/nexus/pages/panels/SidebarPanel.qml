@@ -15,7 +15,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Barra lateral")
+    title: Tr.tr("Sidebar")
     isSubPage: true
 
     ColumnLayout {
@@ -26,12 +26,12 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Geral")
+            text: Tr.tr("General")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Ativado")
+            text: Tr.tr("Enabled")
             configNode: root.targetConfig.sidebar
             propertyName: "enabled"
             checked: root.targetConfig.sidebar.enabled
@@ -44,8 +44,8 @@ PageBase {
         StepperRow {
             Layout.fillWidth: true
             last: true
-            label: Tr.tr("Distância para arrastar")
-            subtext: Tr.tr("Pixels arrastados até a barra lateral abrir")
+            label: Tr.tr("Drag threshold")
+            subtext: Tr.tr("Pixels dragged before the sidebar opens")
             configNode: root.targetConfig.sidebar
             propertyName: "dragThreshold"
             value: root.targetConfig.sidebar.dragThreshold
@@ -60,19 +60,19 @@ PageBase {
 
         // Visual estilo ii (extras.json)
         SectionHeader {
-            text: Tr.tr("Painel")
+            text: Tr.tr("Dashboard")
         }
 
         SelectRow {
             Layout.fillWidth: true
             first: true
-            label: Tr.tr("Banner do topo")
+            label: Tr.tr("Top banner")
             subtext: ShellExtras.sidebarBanner === "custom" && ShellExtras.sidebarBannerPath
                 ? Paths.shortenHome(ShellExtras.sidebarBannerPath)
-                : Tr.tr("Segue o wallpaper atual (troque pelo botão no canto do banner)")
+                : Tr.tr("Follows the current wallpaper (change it with the button on the banner corner)")
             readonly property list<MenuItem> items: [
                 MenuItem { text: Tr.tr("Wallpaper") },
-                MenuItem { text: Tr.tr("Personalizado") }
+                MenuItem { text: Tr.tr("Custom") }
             ]
             menuItems: items
             active: ShellExtras.sidebarBanner === "custom" ? items[1] : items[0]
@@ -81,8 +81,8 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Controles rápidos")
-            subtext: Tr.tr("Brilho, volume, rede, áudio, manter acordado e atalhos no topo do painel")
+            text: Tr.tr("Quick controls")
+            subtext: Tr.tr("Brightness, volume, network, audio, keep awake and toggles at the top of the panel")
             checked: ShellExtras.sidebarQuick
             onToggled: ShellExtras.sidebarQuick = checked
         }
@@ -90,23 +90,23 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             last: true
-            text: Tr.tr("Calendário")
-            subtext: Tr.tr("Calendário na gaveta do canto inferior direito")
+            text: Tr.tr("Calendar")
+            subtext: Tr.tr("Calendar in the bottom-right drawer")
             checked: ShellExtras.sidebarCalendar
             onToggled: ShellExtras.sidebarCalendar = checked
         }
 
         // News
         SectionHeader {
-            text: Tr.tr("Notícias")
+            text: Tr.tr("News")
         }
 
         ToggleRow {
             Layout.fillWidth: true
             first: true
             last: true
-            text: Tr.tr("Mostrar aba de notícias")
-            subtext: Tr.tr("Mostrar a aba de notícias do Arch Linux na barra lateral")
+            text: Tr.tr("Show News Tab")
+            subtext: Tr.tr("Show the Arch Linux news tab in the sidebar")
             configNode: root.targetConfig.sidebar
             propertyName: "showNews"
             checked: root.targetConfig.sidebar.showNews !== false
@@ -118,14 +118,14 @@ PageBase {
 
         // AI Assistant
         SectionHeader {
-            text: Tr.tr("Assistente de IA")
+            text: Tr.tr("AI Assistant")
         }
 
         ToggleRow {
             Layout.fillWidth: true
             first: true
-            text: Tr.tr("Ativar assistente")
-            subtext: Tr.tr("Mostrar o assistente de IA na barra lateral")
+            text: Tr.tr("Enable Assistant")
+            subtext: Tr.tr("Show the AI Assistant in the sidebar")
             configNode: root.targetConfig.ai
             propertyName: "enableOllama"
             checked: root.targetConfig.ai.enableOllama
@@ -137,8 +137,8 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Permitir uso de ferramentas")
-            subtext: Tr.tr("Permitir que o assistente pesquise na web, tire capturas de tela etc.")
+            text: Tr.tr("Enable Tool Usage")
+            subtext: Tr.tr("Let the assistant search the web, take screenshots and more")
             configNode: root.targetConfig.ai
             propertyName: "enableCelestialMode"
             checked: root.targetConfig.ai.enableCelestialMode
@@ -150,8 +150,8 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Ativar OpenRouter")
-            subtext: Tr.tr("Usar modelos na nuvem pela API do OpenRouter")
+            text: Tr.tr("Enable OpenRouter")
+            subtext: Tr.tr("Use cloud models through the OpenRouter API")
             configNode: root.targetConfig.ai
             propertyName: "enableOpenRouter"
             checked: root.targetConfig.ai.enableOpenRouter
@@ -162,8 +162,8 @@ PageBase {
         }
 
         TextFieldRow {
-            label: Tr.tr("Chave de API do OpenRouter")
-            subtext: Tr.tr("Chave usada nas requisições ao OpenRouter")
+            label: Tr.tr("OpenRouter API key")
+            subtext: Tr.tr("Bearer key used for OpenRouter requests")
             value: root.targetConfig.ai.openRouterApiKey
             placeholderText: "sk-or-..."
             onEditingFinished: value => {
@@ -173,8 +173,8 @@ PageBase {
         }
 
         TextFieldRow {
-            label: Tr.tr("Modelo do OpenRouter")
-            subtext: Tr.tr("ID do modelo usado quando o provedor OpenRouter está ativo")
+            label: Tr.tr("OpenRouter model")
+            subtext: Tr.tr("Model id used when the OpenRouter provider is active")
             value: root.targetConfig.ai.openRouterModel
             placeholderText: "openrouter/auto"
             onEditingFinished: value => {
@@ -185,8 +185,8 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Ativar OpenClaw")
-            subtext: Tr.tr("Usar um gateway OpenClaw local como backend do assistente")
+            text: Tr.tr("Enable OpenClaw")
+            subtext: Tr.tr("Use a local OpenClaw gateway as the assistant backend")
             configNode: root.targetConfig.ai
             propertyName: "enableOpenClaw"
             checked: root.targetConfig.ai.enableOpenClaw
@@ -197,8 +197,8 @@ PageBase {
         }
 
         TextFieldRow {
-            label: Tr.tr("URL do gateway OpenClaw")
-            subtext: Tr.tr("URL base do gateway OpenClaw")
+            label: Tr.tr("OpenClaw gateway URL")
+            subtext: Tr.tr("Base URL of the OpenClaw gateway")
             value: root.targetConfig.ai.openClawUrl
             placeholderText: "http://127.0.0.1:18789"
             onEditingFinished: value => {
@@ -208,10 +208,10 @@ PageBase {
         }
 
         TextFieldRow {
-            label: Tr.tr("Token do OpenClaw")
-            subtext: Tr.tr("Token do gateway usado na autenticação")
+            label: Tr.tr("OpenClaw token")
+            subtext: Tr.tr("Gateway bearer token used for authentication")
             value: root.targetConfig.ai.openClawToken
-            placeholderText: Tr.tr("Token do gateway")
+            placeholderText: Tr.tr("Gateway token")
             onEditingFinished: value => {
                 root.targetConfig.ai.openClawToken = value;
                 root.targetConfig.save();
@@ -220,8 +220,8 @@ PageBase {
 
         TextFieldRow {
             last: true
-            label: Tr.tr("Modelo do OpenClaw")
-            subtext: Tr.tr("ID do modelo usado quando o provedor OpenClaw está ativo")
+            label: Tr.tr("OpenClaw model")
+            subtext: Tr.tr("Model id used when the OpenClaw provider is active")
             value: root.targetConfig.ai.openClawModel
             placeholderText: "openclaw/default"
             onEditingFinished: value => {
@@ -238,21 +238,21 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             first: true
-            text: Tr.tr("Ativar Claude")
-            subtext: Tr.tr("Converse com o Claude no painel do assistente (Super+A)")
+            text: Tr.tr("Enable Claude")
+            subtext: Tr.tr("Chat with Claude in the assistant panel (Super+A)")
             checked: ClaudeConfig.enabled
             onToggled: ClaudeConfig.set("enabled", checked)
         }
 
         SelectRow {
             Layout.fillWidth: true
-            label: Tr.tr("Conexão")
+            label: Tr.tr("Connection")
             subtext: ClaudeConfig.useSubscription
-                ? Tr.tr("Usa o Claude Code logado na sua assinatura Pro/Max (sem chave, sem custo extra)")
-                : Tr.tr("Usa a API da Anthropic com chave (pago por token)")
+                ? Tr.tr("Uses Claude Code with your Pro/Max subscription. No key, no extra cost")
+                : Tr.tr("Uses the Anthropic API with a key (pay per token)")
             readonly property list<MenuItem> items: [
-                MenuItem { text: Tr.tr("Assinatura (Claude Code)") },
-                MenuItem { text: Tr.tr("Chave de API") }
+                MenuItem { text: Tr.tr("Subscription (Claude Code)") },
+                MenuItem { text: Tr.tr("API key") }
             ]
             menuItems: items
             active: ClaudeConfig.useSubscription ? items[0] : items[1]
@@ -262,10 +262,10 @@ PageBase {
         TextFieldRow {
             Layout.fillWidth: true
             visible: !ClaudeConfig.useSubscription
-            label: Tr.tr("Chave de API da Anthropic")
-            subtext: ClaudeConfig.apiKey ? Tr.tr("Salvo em ~/.config/eclipse/claude.json")
-                : Quickshell.env("ANTHROPIC_API_KEY") ? Tr.tr("Usando a ANTHROPIC_API_KEY do ambiente")
-                : Tr.tr("Crie uma em console.anthropic.com")
+            label: Tr.tr("Anthropic API key")
+            subtext: ClaudeConfig.apiKey ? Tr.tr("Saved to ~/.config/eclipse/claude.json")
+                : Quickshell.env("ANTHROPIC_API_KEY") ? Tr.tr("Using ANTHROPIC_API_KEY from the environment")
+                : Tr.tr("Create one at console.anthropic.com")
             value: ClaudeConfig.apiKey
             placeholderText: "sk-ant-..."
             Component.onCompleted: field.echoMode = TextInput.Password
@@ -274,8 +274,8 @@ PageBase {
 
         TextFieldRow {
             Layout.fillWidth: true
-            label: Tr.tr("Modelo do Claude")
-            subtext: Tr.tr("ID do modelo, ex.: claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5")
+            label: Tr.tr("Claude model")
+            subtext: Tr.tr("Model ID, e.g. claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5")
             value: ClaudeConfig.model
             placeholderText: "claude-opus-5-5"
             onEditingFinished: value => ClaudeConfig.set("model", value.trim() || "claude-opus-5-5")
@@ -286,14 +286,14 @@ PageBase {
 
             Layout.fillWidth: true
             last: true
-            label: Tr.tr("Esforço")
-            subtext: Tr.tr("Quanto o Claude pensa antes de responder (mais = mais lento e gasta mais)")
+            label: Tr.tr("Effort")
+            subtext: Tr.tr("How much Claude thinks before answering (more = slower and costs more)")
             readonly property list<MenuItem> items: [
-                MenuItem { text: Tr.tr("Baixo") },
-                MenuItem { text: Tr.tr("Médio") },
-                MenuItem { text: Tr.tr("Alto") },
-                MenuItem { text: Tr.tr("Muito alto") },
-                MenuItem { text: Tr.tr("Máx.") }
+                MenuItem { text: Tr.tr("Low") },
+                MenuItem { text: Tr.tr("Medium") },
+                MenuItem { text: Tr.tr("High") },
+                MenuItem { text: Tr.tr("Very high") },
+                MenuItem { text: Tr.tr("Max") }
             ]
             menuItems: items
             active: items[ClaudeConfig.efforts.indexOf(ClaudeConfig.effort)] ?? items[1]

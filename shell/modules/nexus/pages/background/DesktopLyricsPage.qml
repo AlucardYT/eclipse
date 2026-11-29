@@ -7,20 +7,20 @@ import qs.i18n
 
 PageBase {
     id: root
-    title: Tr.tr("Letras na área de trabalho")
+    title: Tr.tr("Desktop lyrics")
     isSubPage: true
 
     readonly property list<string> positionValues: ["top-left", "top-center", "top-right", "middle-left", "middle-center", "middle-right", "bottom-left", "bottom-center", "bottom-right"]
     readonly property list<MenuItem> positionItems: [
-        MenuItem { text: Tr.tr("Em cima à esquerda") },
-        MenuItem { text: Tr.tr("Em cima no centro") },
-        MenuItem { text: Tr.tr("Em cima à direita") },
-        MenuItem { text: Tr.tr("Meio à esquerda") },
-        MenuItem { text: Tr.tr("Meio no centro") },
-        MenuItem { text: Tr.tr("Meio à direita") },
-        MenuItem { text: Tr.tr("Embaixo à esquerda") },
-        MenuItem { text: Tr.tr("Embaixo no centro") },
-        MenuItem { text: Tr.tr("Embaixo à direita") }
+        MenuItem { text: Tr.tr("Top Left") },
+        MenuItem { text: Tr.tr("Top Center") },
+        MenuItem { text: Tr.tr("Top Right") },
+        MenuItem { text: Tr.tr("Middle Left") },
+        MenuItem { text: Tr.tr("Middle Center") },
+        MenuItem { text: Tr.tr("Middle Right") },
+        MenuItem { text: Tr.tr("Bottom Left") },
+        MenuItem { text: Tr.tr("Bottom Center") },
+        MenuItem { text: Tr.tr("Bottom Right") }
     ]
 
     ColumnLayout {
@@ -31,13 +31,13 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Geral")
+            text: Tr.tr("General")
         }
 
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: Tr.tr("Ativar letras na área de trabalho")
+            text: Tr.tr("Enable desktop lyrics")
             configNode: root.targetConfig.background.desktopLyrics
             propertyName: "enabled"
             checked: root.targetConfig.background.desktopLyrics.enabled
@@ -50,8 +50,8 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            text: Tr.tr("Letras sobrepostas")
-            subtext: Tr.tr("Mostrar as letras por cima de todas as janelas")
+            text: Tr.tr("Overlay lyrics")
+            subtext: Tr.tr("Render lyrics on top of all windows")
             configNode: root.targetConfig.background.desktopLyrics
             propertyName: "overlay"
             checked: root.targetConfig.background.desktopLyrics.overlay
@@ -65,8 +65,8 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            text: Tr.tr("Esconder com janelas em tela cheia")
-            subtext: Tr.tr("Esconder as letras com janela em tela cheia")
+            text: Tr.tr("Auto-hide for fullscreen windows")
+            subtext: Tr.tr("Hide lyrics when a window is fullscreen")
             configNode: root.targetConfig.background.desktopLyrics
             propertyName: "autoHideFullscreen"
             checked: root.targetConfig.background.desktopLyrics.autoHideFullscreen
@@ -81,8 +81,8 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            text: Tr.tr("Esconder com janelas lado a lado")
-            subtext: Tr.tr("Esconder as letras com janelas lado a lado abertas")
+            text: Tr.tr("Auto-hide for tiled windows")
+            subtext: Tr.tr("Hide lyrics when tiled windows are open")
             configNode: root.targetConfig.background.desktopLyrics
             propertyName: "autoHideTiled"
             checked: root.targetConfig.background.desktopLyrics.autoHideTiled
@@ -94,13 +94,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Aparência")
+            text: Tr.tr("Appearance")
         }
 
         SelectRow {
             first: true
             Layout.fillWidth: true
-            label: Tr.tr("Posição")
+            label: Tr.tr("Position")
             configNode: root.targetConfig.background.desktopLyrics
             propertyName: "position"
             menuItems: root.positionItems
@@ -117,7 +117,7 @@ PageBase {
         SliderRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Escala")
+            label: Tr.tr("Scale")
             configNode: root.targetConfig.background.desktopLyrics
             propertyName: "scale"
             value: (root.targetConfig.background.desktopLyrics.scale - 0.5) / 2.5
@@ -132,8 +132,8 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            text: Tr.tr("Inverter cores")
-            subtext: Tr.tr("Inverter a cor das letras com wallpaper claro")
+            text: Tr.tr("Invert colors")
+            subtext: Tr.tr("Invert the lyrics color when using light wallpaper")
             configNode: root.targetConfig.background.desktopLyrics
             propertyName: "invertColors"
             checked: root.targetConfig.background.desktopLyrics.invertColors
@@ -144,13 +144,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Plano de fundo")
+            text: Tr.tr("Background")
         }
 
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: Tr.tr("Ativar fundo")
+            text: Tr.tr("Enable background")
             configNode: root.targetConfig.background.desktopLyrics.background
             propertyName: "enabled"
             checked: root.targetConfig.background.desktopLyrics.background.enabled
@@ -163,7 +163,7 @@ PageBase {
         SliderRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Opacidade")
+            label: Tr.tr("Opacity")
             configNode: root.targetConfig.background.desktopLyrics.background
             propertyName: "opacity"
             value: root.targetConfig.background.desktopLyrics.background.opacity
@@ -179,7 +179,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            text: Tr.tr("Desfoque")
+            text: Tr.tr("Blur")
             configNode: root.targetConfig.background.desktopLyrics.background
             propertyName: "blur"
             checked: root.targetConfig.background.desktopLyrics.background.blur
@@ -191,13 +191,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Sombra")
+            text: Tr.tr("Shadow")
         }
 
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: Tr.tr("Ativar sombra")
+            text: Tr.tr("Enable shadow")
             configNode: root.targetConfig.background.desktopLyrics.shadow
             propertyName: "enabled"
             checked: root.targetConfig.background.desktopLyrics.shadow.enabled
@@ -210,7 +210,7 @@ PageBase {
         SliderRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Opacidade")
+            label: Tr.tr("Opacity")
             configNode: root.targetConfig.background.desktopLyrics.shadow
             propertyName: "opacity"
             value: root.targetConfig.background.desktopLyrics.shadow.opacity
@@ -226,7 +226,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: Tr.tr("Intensidade do desfoque")
+            label: Tr.tr("Blur strength")
             configNode: root.targetConfig.background.desktopLyrics.shadow
             propertyName: "blur"
             value: root.targetConfig.background.desktopLyrics.shadow.blur / 2.0

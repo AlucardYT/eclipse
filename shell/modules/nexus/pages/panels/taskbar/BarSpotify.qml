@@ -19,13 +19,13 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Configuração")
+            text: Tr.tr("Configuration")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Plano de fundo")
-            subtext: Tr.tr("Desenhar um fundo sólido atrás do widget do Spotify")
+            text: Tr.tr("Background")
+            subtext: Tr.tr("Render a solid background behind the Spotify widget")
             configNode: root.targetConfig.bar.spotify
             propertyName: "background"
             checked: root.targetConfig.bar.spotify.background
@@ -36,8 +36,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Mostrar visualizador")
-            subtext: Tr.tr("Mostrar barras animadas do visualizador de frequência")
+            text: Tr.tr("Show visualizer")
+            subtext: Tr.tr("Display animated frequency visualizer bars")
             configNode: root.targetConfig.bar.spotify
             propertyName: "showVisualiser"
             checked: root.targetConfig.bar.spotify.showVisualiser
@@ -48,8 +48,8 @@ PageBase {
         }
 
         StepperRow {
-            label: Tr.tr("Tamanho máximo do título")
-            subtext: Tr.tr("Limite de caracteres do título da música")
+            label: Tr.tr("Max title length")
+            subtext: Tr.tr("Cut off character count for track title")
             configNode: root.targetConfig.bar.spotify
             propertyName: "maxTitleLength"
             value: root.targetConfig.bar.spotify.maxTitleLength
@@ -63,8 +63,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Direção do texto invertida")
-            subtext: Tr.tr("Girar o texto no sentido oposto quando a barra estiver na vertical")
+            text: Tr.tr("Inverted text direction")
+            subtext: Tr.tr("Rotate text in the opposite direction when the bar is vertical")
             configNode: root.targetConfig.bar.spotify
             propertyName: "inverted"
             checked: root.targetConfig.bar.spotify.inverted
@@ -75,8 +75,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Esconder automaticamente")
-            subtext: Tr.tr("Esconder o widget quando não houver mídia tocando")
+            text: Tr.tr("Auto-hide")
+            subtext: Tr.tr("Hide the widget when there is no media source available")
             configNode: root.targetConfig.bar.spotify
             propertyName: "autoHide"
             checked: root.targetConfig.bar.spotify.autoHide
@@ -88,8 +88,8 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: Tr.tr("Controle de volume horizontal")
-            subtext: Tr.tr("Colocar um controle de volume horizontal abaixo dos controles de reprodução")
+            text: Tr.tr("Horizontal volume slider")
+            subtext: Tr.tr("Volume slider under the playback controls")
             configNode: root.targetConfig.bar.spotify
             propertyName: "horizontalVolume"
             checked: root.targetConfig.bar.spotify.horizontalVolume

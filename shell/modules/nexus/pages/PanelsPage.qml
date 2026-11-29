@@ -9,7 +9,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Painéis")
+    title: Tr.tr("Panels")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -20,16 +20,16 @@ PageBase {
         NavRow {
             first: true
             icon: "dashboard"
-            text: Tr.tr("Painel")
-            subtext: Config.dashboard.enabled ? Tr.trCtx("Ativado", "panel status") : Tr.trCtx("Desativado", "panel status")
+            text: Tr.tr("Dashboard")
+            subtext: Config.dashboard.enabled ? Tr.trCtx("Enabled", "panel status") : Tr.trCtx("Disabled", "panel status")
             onClicked: root.nState.openSubPage(1)
         }
 
         // barra e dock ficam no editor do visual (modules/editor)
         NavRow {
             icon: "brush"
-            text: Tr.tr("Barra e dock")
-            subtext: Tr.tr("No editor do visual · Super+Alt+W")
+            text: Tr.tr("Bar and dock")
+            subtext: Tr.tr("In the look editor · Super+Alt+W")
             onClicked: {
                 Editor.abrir("barra", "");
                 Qt.callLater(() => WindowFactory.close());
@@ -39,20 +39,20 @@ PageBase {
         NavRow {
             icon: "apps"
             text: Tr.tr("Launcher")
-            subtext: Config.launcher.enabled ? Tr.trCtx("Ativado", "panel status") : Tr.trCtx("Desativado", "panel status")
+            subtext: Config.launcher.enabled ? Tr.trCtx("Enabled", "panel status") : Tr.trCtx("Disabled", "panel status")
             onClicked: root.nState.openSubPage(3)
         }
 
         NavRow {
             icon: "dock_to_right"
-            text: Tr.tr("Barra lateral")
-            subtext: Config.sidebar.enabled ? Tr.trCtx("Ativado", "panel status") : Tr.trCtx("Desativado", "panel status")
+            text: Tr.tr("Sidebar")
+            subtext: Config.sidebar.enabled ? Tr.trCtx("Enabled", "panel status") : Tr.trCtx("Disabled", "panel status")
             onClicked: root.nState.openSubPage(4)
         }
 
         NavRow {
             icon: "keyboard"
-            text: Tr.tr("Cheatsheet de atalhos")
+            text: Tr.tr("Keybind cheatsheet")
             subtext: Tr.tr("Super + /")
             onClicked: root.nState.openSubPage(16)
         }
@@ -60,8 +60,8 @@ PageBase {
         NavRow {
             last: true
             icon: "construction"
-            text: Tr.tr("Utilitários")
-            subtext: Config.utilities.enabled ? Tr.trCtx("Ativado", "panel status") : Tr.trCtx("Desativado", "panel status")
+            text: Tr.tr("Utilities")
+            subtext: Config.utilities.enabled ? Tr.trCtx("Enabled", "panel status") : Tr.trCtx("Disabled", "panel status")
             onClicked: root.nState.openSubPage(5)
         }
     }

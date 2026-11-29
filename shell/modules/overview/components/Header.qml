@@ -47,7 +47,7 @@ Item {
             }
 
             StyledText {
-                text: Tr.tr("Fechar")
+                text: Tr.tr("Close")
                 font: Tokens.font.label.medium
                 color: Colours.palette.m3onSurface
                 anchors.verticalCenter: parent.verticalCenter

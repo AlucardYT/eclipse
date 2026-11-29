@@ -21,10 +21,10 @@ Item {
     readonly property var tabs: {
         const t = [];
         if (aiAvailable)
-            t.push({ id: "ai", label: Tr.tr("Inteligência"), icon: "neurology" });
-        t.push({ id: "tradutor", label: Tr.tr("Tradutor"), icon: "translate" });
-        t.push({ id: "midia", label: Tr.tr("Mídia"), icon: "music_note" });
-        t.push({ id: "telefone", label: Tr.tr("Telefone"), icon: "smartphone" });
+            t.push({ id: "ai", label: Tr.tr("Intelligence"), icon: "neurology" });
+        t.push({ id: "tradutor", label: Tr.tr("Translator"), icon: "translate" });
+        t.push({ id: "midia", label: Tr.tr("Media"), icon: "music_note" });
+        t.push({ id: "telefone", label: Tr.tr("Phone"), icon: "smartphone" });
         return t;
     }
 

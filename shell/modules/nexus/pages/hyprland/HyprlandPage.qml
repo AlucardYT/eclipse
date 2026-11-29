@@ -20,23 +20,23 @@ PageBase {
         NavRow {
             first: true
             icon: "data_object"
-            text: Tr.tr("Variáveis")
-            subtext: Tr.tr("Gerencie suas variáveis do Hyprland")
+            text: Tr.tr("Variables")
+            subtext: Tr.tr("Manage your hyprland variables")
             onClicked: root.nState.openSubPage(1)
         }
 
         NavRow {
             icon: "keyboard"
-            text: Tr.tr("Atalhos")
-            subtext: Tr.tr("Gerencie seus atalhos do Hyprland")
+            text: Tr.tr("Keybinds")
+            subtext: Tr.tr("Manage your hyprland keybinds")
             onClicked: root.nState.openSubPage(2)
         }
 
         NavRow {
             last: true
             icon: "settings_suggest"
-            text: Tr.tr("Configuração do usuário")
-            subtext: Tr.tr("Opções de configuração avançadas")
+            text: Tr.tr("User configuration")
+            subtext: Tr.tr("Advanced configuration options")
             onClicked: root.nState.openSubPage(3)
         }
     }

@@ -15,16 +15,16 @@ Item {
 
     required property ScreenState screenState
     readonly property FileDialog facePicker: FileDialog {
-        title: Tr.tr("Selecione uma foto de perfil")
-        filterLabel: Tr.tr("Arquivos de imagem")
+        title: Tr.tr("Select a profile picture")
+        filterLabel: Tr.tr("Image files")
         filters: Images.validImageExtensions
         onAccepted: path => {
             if (CUtils.copyFile(Qt.resolvedUrl(path), Qt.resolvedUrl(`${Paths.home}/.face`)))
                 // TRANSLATORS: %1 = a file path
-                Quickshell.execDetached(["notify-send", "-a", "eclipse-shell", "-u", "low", "-h", `STRING:image-path:${path}`, Tr.tr("Foto de perfil alterada"), Tr.tr("Foto de perfil alterada para %1").arg(Paths.shortenHome(path))]);
+                Quickshell.execDetached(["notify-send", "-a", "eclipse-shell", "-u", "low", "-h", `STRING:image-path:${path}`, Tr.tr("Profile picture changed"), Tr.tr("Profile picture changed to %1").arg(Paths.shortenHome(path))]);
             else
                 // TRANSLATORS: %1 = a file path
-                Quickshell.execDetached(["notify-send", "-a", "eclipse-shell", "-u", "critical", Tr.tr("Não foi possível trocar a foto de perfil"), Tr.tr("Não foi possível trocar a foto de perfil para %1").arg(Paths.shortenHome(path))]);
+                Quickshell.execDetached(["notify-send", "-a", "eclipse-shell", "-u", "critical", Tr.tr("Unable to change profile picture"), Tr.tr("Failed to change profile picture to %1").arg(Paths.shortenHome(path))]);
         }
     }
 

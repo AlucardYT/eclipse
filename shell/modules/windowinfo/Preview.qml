@@ -50,14 +50,14 @@ Item {
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Tr.tr("Nenhuma janela ativa")
+                    text: Tr.tr("No active client")
                     color: Colours.palette.m3outline
                     font: Tokens.font.body.builders.large.size(28).weight(Font.Medium).build()
                 }
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Tr.tr("Tente trocar para uma janela")
+                    text: Tr.tr("Try switching to a window")
                     color: Colours.palette.m3outline
                     font: Tokens.font.body.large
                 }
@@ -100,11 +100,11 @@ Item {
         text: {
             const client = root.client;
             if (!client)
-                return Tr.tr("Nenhuma janela ativa");
+                return Tr.tr("No active client");
 
             const mon = client.monitor;
             // TRANSLATORS: %1 = window title, %2 = monitor name, %3/%4 = x/y position in pixels
-            return Tr.tr("%1 no monitor %2 em %3, %4").arg(client.title).arg(mon.name).arg(client.lastIpcObject.at[0]).arg(client.lastIpcObject.at[1]);
+            return Tr.tr("%1 on monitor %2 at %3, %4").arg(client.title).arg(mon.name).arg(client.lastIpcObject.at[0]).arg(client.lastIpcObject.at[1]);
         }
     }
 }

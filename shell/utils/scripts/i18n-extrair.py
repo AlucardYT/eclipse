@@ -101,7 +101,7 @@ def placeholders(s):
 
 def main():
     check = "--check" in sys.argv
-    lang = next((a for a in sys.argv[1:] if not a.startswith("-")), "en")
+    lang = next((a for a in sys.argv[1:] if not a.startswith("-")), "pt_BR")
     cat_path = root / "i18n" / f"{lang}.json"
     old = json.loads(cat_path.read_text()) if cat_path.exists() else {}
     found = extract()

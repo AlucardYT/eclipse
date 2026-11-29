@@ -15,7 +15,7 @@ ColumnLayout {
     spacing: Tokens.spacing.medium
 
     PopoutHeader {
-        text: Tr.tr("Travas do teclado")
+        text: Tr.tr("Keyboard Locks")
     }
 
     Surface {
@@ -70,7 +70,7 @@ ColumnLayout {
         }
 
         StyledText {
-            text: row.locked ? Tr.tr("ligado") : Tr.tr("desligado")
+            text: row.locked ? Tr.tr("on") : Tr.tr("off")
             color: row.locked ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
             font: Tokens.font.label.medium
         }

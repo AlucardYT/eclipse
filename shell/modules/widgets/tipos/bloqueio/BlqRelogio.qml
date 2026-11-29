@@ -36,7 +36,7 @@ Cartao {
 
         StyledText {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Time.format(Tr.trCtx("dddd • d MMM", "date format")).toUpperCase()
+            text: Time.format(Tr.trCtx("dddd • MMM d", "date format")).toUpperCase()
             color: Colours.palette.m3onSurface
             font: Tokens.font.title.builders.large.weight(Font.DemiBold).build()
         }

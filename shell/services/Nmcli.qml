@@ -629,14 +629,14 @@ Singleton {
         switch ((keyMgmt || "").trim().toLowerCase()) {
         case "":
         case "none":
-            return Tr.trCtx("Aberta", "wifi security type");
+            return Tr.trCtx("Open", "wifi security type");
         case "sae":
             return "WPA3";
         case "wpa-psk":
             return "WPA2";
         case "wpa-eap":
         case "wpa-eap-suite-b-192":
-            return Tr.tr("Empresarial");
+            return Tr.tr("Enterprise");
         case "owe":
             return Tr.tr("Enhanced Open");
         case "ieee8021x":

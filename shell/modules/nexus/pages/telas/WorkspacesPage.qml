@@ -34,12 +34,12 @@ PageBase {
     function ruleText(r: var): string {
         const bits = [];
         if (r.isDefault)
-            bits.push(Tr.tr("padrão da tela"));
+            bits.push(Tr.tr("display default"));
         if (r.persistent)
-            bits.push(Tr.tr("sempre existe"));
+            bits.push(Tr.tr("always exists"));
         if (r.name)
-            bits.push(Tr.tr("nome “%1”").arg(r.name));
-        return bits.join(" · ") || Tr.tr("Só a tela");
+            bits.push(Tr.tr("name “%1”").arg(r.name));
+        return bits.join(" · ") || Tr.tr("Display only");
     }
 
     function dropAt(p: point): void {
@@ -71,7 +71,7 @@ PageBase {
 
             SectionHeader {
                 first: true
-                text: Tr.tr("Abertos agora")
+                text: Tr.tr("Open now")
             }
 
             Repeater {
@@ -220,8 +220,8 @@ PageBase {
                 readonly property var ws: Hypr.workspaces.values.find(w => w.id === root.renaming) ?? null
 
                 visible: root.renaming > 0
-                label: Tr.tr("Nome do workspace %1").arg(root.renaming)
-                subtext: Tr.tr("Enter salva · vazio volta ao número")
+                label: Tr.tr("Workspace %1 name").arg(root.renaming)
+                subtext: Tr.tr("Enter saves · empty goes back to the number")
                 value: ws && ws.name !== String(ws.id) ? ws.name : ""
                 placeholderText: String(root.renaming)
                 onVisibleChanged: if (visible) field.forceActiveFocus()
@@ -235,8 +235,8 @@ PageBase {
             RowButton {
                 visible: root.monitors.length === 2
                 icon: "swap_horiz"
-                text: Tr.tr("Trocar workspaces entre as telas")
-                subtext: root.monitors.length === 2 ? Tr.tr("O que está em %1 vai para %2 e vice-versa").arg(root.monitors[0].name).arg(root.monitors[1].name) : ""
+                text: Tr.tr("Swap workspaces between displays")
+                subtext: root.monitors.length === 2 ? Tr.tr("What is on %1 goes to %2 and vice versa").arg(root.monitors[0].name).arg(root.monitors[1].name) : ""
                 onClicked: Telas.swapMonitors(root.monitors[0].name, root.monitors[1].name)
             }
 
@@ -251,7 +251,7 @@ PageBase {
                     anchors.fill: parent
                     anchors.margins: Tokens.padding.medium
                     anchors.leftMargin: Tokens.padding.largeIncreased
-                    text: Tr.tr("Clique para ir · arraste para outra tela · botão direito para renomear")
+                    text: Tr.tr("Click to go · drag to another display · right-click to rename")
                     color: Colours.palette.m3outline
                     font: Tokens.font.label.small
                     wrapMode: Text.WordWrap
@@ -259,7 +259,7 @@ PageBase {
             }
 
             SectionHeader {
-                text: Tr.tr("Regras fixas")
+                text: Tr.tr("Fixed rules")
             }
 
             Repeater {
@@ -271,7 +271,7 @@ PageBase {
 
                     first: index === 0
                     icon: "push_pin"
-                    text: Tr.tr("Workspace %1 → %2").arg(modelData.workspace).arg(modelData.monitor || Tr.tr("qualquer tela"))
+                    text: Tr.tr("Workspace %1 → %2").arg(modelData.workspace).arg(modelData.monitor || Tr.tr("any display"))
                     subtext: root.ruleText(modelData)
                     onClicked: {
                         Telas.editingRule = index;
@@ -284,8 +284,8 @@ PageBase {
                 first: Telas.rules.length === 0
                 last: true
                 icon: "add"
-                text: Tr.tr("Adicionar regra")
-                subtext: Tr.tr("Prende um workspace numa tela, dá nome e mantém ele sempre aberto")
+                text: Tr.tr("Add rule")
+                subtext: Tr.tr("Pin a workspace to a display, name it and keep it always open")
                 onClicked: {
                     Telas.editingRule = Telas.addRule();
                     root.nState.openSubPage(2);

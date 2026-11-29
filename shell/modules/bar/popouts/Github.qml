@@ -52,7 +52,7 @@ ColumnLayout {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: root.username.length > 0 ? `@${root.username}` : Tr.tr("Não autenticado")
+                    text: root.username.length > 0 ? `@${root.username}` : Tr.tr("Not authenticated")
                     color: Services.Colours.palette.m3onSurface
                 }
             }
@@ -69,7 +69,7 @@ ColumnLayout {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Tr.tr("Últimos 7 dias")
+                    text: Tr.tr("Last 7 days")
                     color: Services.Colours.palette.m3onSurfaceVariant
                 }
 
@@ -106,7 +106,7 @@ ColumnLayout {
         inactiveColour: Services.Colours.palette.m3primaryContainer
         inactiveOnColour: Services.Colours.palette.m3onPrimaryContainer
         verticalPadding: Tokens.padding.small
-        text: Tr.tr("Abrir perfil")
+        text: Tr.tr("Open profile")
         icon: "open_in_new"
 
         onClicked: {

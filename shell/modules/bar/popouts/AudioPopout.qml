@@ -32,7 +32,7 @@ ColumnLayout {
     }
 
     PopoutHeader {
-        text: root.input ? Tr.tr("Microfone") : Tr.tr("Áudio")
+        text: root.input ? Tr.tr("Microphone") : Tr.tr("Audio")
     }
 
     Surface {
@@ -52,7 +52,7 @@ ColumnLayout {
             spacing: Tokens.spacing.medium
 
             StyledText {
-                text: Tr.tr("Dispositivo de saída")
+                text: Tr.tr("Output device")
                 font: Tokens.font.label.medium
             }
 
@@ -91,7 +91,7 @@ ColumnLayout {
             spacing: Tokens.spacing.medium
 
             StyledText {
-                text: Tr.tr("Dispositivo de entrada")
+                text: Tr.tr("Input device")
                 font: Tokens.font.label.medium
             }
 
@@ -115,7 +115,7 @@ ColumnLayout {
 
     StyledText {
         Layout.topMargin: Tokens.spacing.medium
-        text: root.input ? (Audio.sourceMuted ? Tr.tr("Volume do microfone (silenciado)") : Tr.tr("Volume do microfone (%1%)").arg(Math.round(Audio.sourceVolume * 100))) : (Audio.muted ? Tr.tr("Volume (silenciado)") : Tr.tr("Volume (%1%)").arg(Math.round(Audio.volume * 100)))
+        text: root.input ? (Audio.sourceMuted ? Tr.tr("Microphone volume (muted)") : Tr.tr("Microphone volume (%1%)").arg(Math.round(Audio.sourceVolume * 100))) : (Audio.muted ? Tr.tr("Volume (Muted)") : Tr.tr("Volume (%1%)").arg(Math.round(Audio.volume * 100)))
         font: Tokens.font.label.medium
     }
 
@@ -146,7 +146,7 @@ ColumnLayout {
         inactiveColour: Colours.palette.m3primaryContainer
         inactiveOnColour: Colours.palette.m3onPrimaryContainer
         verticalPadding: Tokens.padding.small
-        text: Tr.tr("Abrir configurações")
+        text: Tr.tr("Open settings")
         icon: "settings"
 
         onClicked: root.popouts.detachRequested("audio")

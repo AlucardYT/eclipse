@@ -440,22 +440,22 @@ MouseArea {
                             {
                                 id: "region",
                                 icon: "crop",
-                                label: Tr.tr("Região")
+                                label: Tr.tr("Region")
                             },
                             {
                                 id: "window",
                                 icon: "select_window",
-                                label: Tr.tr("Janela")
+                                label: Tr.tr("Window")
                             },
                             {
                                 id: "circle",
                                 icon: "circle",
-                                label: Tr.tr("Círculo")
+                                label: Tr.tr("Circle")
                             },
                             {
                                 id: "full",
                                 icon: "fullscreen",
-                                label: Tr.tr("Tela inteira")
+                                label: Tr.tr("Entire screen")
                             }
                         ]
 
@@ -536,14 +536,14 @@ MouseArea {
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     text: {
-                        const tail = Tr.tr("botão direito: editar · Esc: sair");
+                        const tail = Tr.tr("right click: edit · Esc: exit");
                         if (root.mode === "window")
-                            return Tr.tr("Clique numa janela · ") + tail;
+                            return Tr.tr("Click a window · ") + tail;
                         if (root.mode === "circle")
-                            return Tr.tr("Arraste para recortar em círculo · ") + tail;
+                            return Tr.tr("Drag to crop a circle · ") + tail;
                         if (root.mode === "full")
-                            return Tr.tr("Enter ou clique para capturar · ") + tail;
-                        return Tr.tr("Arraste para selecionar · ") + tail;
+                            return Tr.tr("Enter or click to capture · ") + tail;
+                        return Tr.tr("Drag to select · ") + tail;
                     }
                 }
             }

@@ -165,7 +165,7 @@ Item {
                     StyledText {
                         Layout.fillWidth: true
                         Layout.maximumWidth: Tokens.sizes.dashboard.mediaTabWidth / 2
-                        text: Tr.tr("Candidato selecionado: %1 | %2 | %3").arg(Lyrics.selectedCandidate.title).arg(Lyrics.selectedCandidate.artist).arg(Lyrics.selectedCandidate.album)
+                        text: Tr.tr("Selected candidate: %1 | %2 | %3").arg(Lyrics.selectedCandidate.title).arg(Lyrics.selectedCandidate.artist).arg(Lyrics.selectedCandidate.album)
                         color: Colours.palette.m3onSurfaceVariant
                         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                         animate: true
@@ -184,7 +184,7 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: Tr.tr("Deslocamento: %1 ms").arg(Math.round(Lyrics.offset))
+                        text: Tr.tr("Offset: %1 ms").arg(Math.round(Lyrics.offset))
                         color: Colours.palette.m3onSurfaceVariant
                         animate: true
                     }
@@ -213,7 +213,7 @@ Item {
                 StyledText {
                     id: placeholderText
 
-                    text: Lyrics.loading ? Tr.tr("Carregando...") : Tr.tr("Nenhuma letra encontrada")
+                    text: Lyrics.loading ? Tr.tr("Loading…") : Tr.tr("No lyrics found")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.medium
                     animate: true

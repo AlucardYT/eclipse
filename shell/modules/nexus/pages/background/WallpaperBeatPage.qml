@@ -15,7 +15,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Wallpaper no ritmo")
+    title: Tr.tr("Wallpaper to the beat")
     isSubPage: true
 
     // Apps tocando som agora (agrupados como no OSD) + os já escolhidos que estão fechados
@@ -135,23 +135,23 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Geral")
+            text: Tr.tr("General")
         }
 
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: Tr.tr("Wallpaper no ritmo da música")
-            subtext: Tr.tr("Imagens e vídeos pulsam e balançam com o grave. Cenas do Wallpaper Engine não mexem")
+            text: Tr.tr("Wallpaper to the music beat")
+            subtext: Tr.tr("Images and videos pulse and sway with the bass. Wallpaper Engine scenes don't move")
             checked: ShellExtras.wallBeat
             onToggled: ShellExtras.wallBeat = checked
         }
 
         ChipRow {
             enabled: ShellExtras.wallBeat
-            label: Tr.tr("Efeito")
+            label: Tr.tr("Effect")
             values: ["pulsar", "balancar", "ambos"]
-            labels: [Tr.tr("Pulsar"), Tr.tr("Balançar"), Tr.tr("Pulsar e balançar")]
+            labels: [Tr.tr("Pulse"), Tr.tr("Sway"), Tr.tr("Pulse and sway")]
             current: ShellExtras.wallBeatMode
             onPicked: v => ShellExtras.wallBeatMode = v
         }
@@ -159,7 +159,7 @@ PageBase {
         SliderRow {
             Layout.fillWidth: true
             enabled: ShellExtras.wallBeat
-            label: Tr.tr("Intensidade")
+            label: Tr.tr("Intensity")
             // 0..1 no slider = 0.2..2.0
             value: (ShellExtras.wallBeatIntensity - 0.2) / 1.8
             valueLabel: Math.round(ShellExtras.wallBeatIntensity * 100) + "%"
@@ -170,14 +170,14 @@ PageBase {
             last: true
             Layout.fillWidth: true
             enabled: ShellExtras.wallBeat && !(ShellExtras.wallBeatApps ?? []).length
-            text: Tr.tr("Só com música tocando")
-            subtext: Tr.tr("Fica parado quando nenhum player está tocando (vale para \"Todos os apps\")")
+            text: Tr.tr("Only while music plays")
+            subtext: Tr.tr("Stays still when no player is playing (applies to \"All apps\")")
             checked: ShellExtras.wallBeatOnlyPlaying
             onToggled: ShellExtras.wallBeatOnlyPlaying = checked
         }
 
         SectionHeader {
-            text: Tr.tr("Aplicativos")
+            text: Tr.tr("Applications")
         }
 
         ToggleRow {
@@ -185,8 +185,8 @@ PageBase {
             last: root.appList.length === 0
             Layout.fillWidth: true
             enabled: ShellExtras.wallBeat
-            text: Tr.tr("Todos os apps")
-            subtext: Tr.tr("Reage a todo o som do PC. Ligue um app abaixo para ouvir só ele")
+            text: Tr.tr("All apps")
+            subtext: Tr.tr("Reacts to all PC sound. Turn on an app below to follow only it")
             checked: !(ShellExtras.wallBeatApps ?? []).length
             onToggled: {
                 if (checked)
@@ -240,7 +240,7 @@ PageBase {
 
                         StyledText {
                             Layout.fillWidth: true
-                            text: appRow.modelData.playing ? Tr.tr("Tocando som agora") : Tr.tr("Fechado")
+                            text: appRow.modelData.playing ? Tr.tr("Playing sound now") : Tr.tr("Closed")
                             font: Tokens.font.label.small
                             color: Colours.palette.m3onSurfaceVariant
                             elide: Text.ElideRight

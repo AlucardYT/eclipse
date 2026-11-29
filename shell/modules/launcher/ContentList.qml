@@ -422,7 +422,7 @@ Item {
 
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: activeBadge.on ? root.activeColor : Tr.tr("Todas as cores")
+                        text: activeBadge.on ? root.activeColor : Tr.tr("All colors")
                         font: Tokens.font.label.small
                         color: activeBadge.on ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                     }
@@ -562,9 +562,9 @@ Item {
 
         Repeater {
             model: [
-                { id: "Todos", icon: "collections", text: Tr.tr("Todos") },
-                { id: "Main", icon: "image", text: Tr.tr("Estáticos") },
-                { id: "Wallpaper Engine", icon: "smart_display", text: Tr.tr("Animados") }
+                { id: "Todos", icon: "collections", text: Tr.tr("All") },
+                { id: "Main", icon: "image", text: Tr.tr("Static") },
+                { id: "Wallpaper Engine", icon: "smart_display", text: Tr.tr("Animated") }
             ]
 
             delegate: IconTextButton {
@@ -584,7 +584,7 @@ Item {
             inactiveColour: Colours.tPalette.m3surfaceContainerHigh
             inactiveOnColour: Colours.palette.m3onSurface
             icon: "shuffle"
-            text: Tr.tr("Aleatório")
+            text: Tr.tr("Random")
             onClicked: root.randomWallpaper()
         }
 
@@ -597,7 +597,7 @@ Item {
             readonly property var frames: ["hourglass_empty", "hourglass_top", "hourglass_bottom", "hourglass_full"]
 
             icon: refreshProc.running ? frames[phase] : "refresh"
-            text: refreshProc.running ? Tr.tr("Atualizando") : Tr.tr("Atualizar")
+            text: refreshProc.running ? Tr.tr("Refreshing") : Tr.tr("Refresh")
             onClicked: root.refreshWallpapers()
 
             Timer {
@@ -710,12 +710,12 @@ Item {
             StyledText {
                 text: {
                     if (root.state === "wallpapers")
-                        return Tr.tr("Nenhum wallpaper encontrado");
+                        return Tr.tr("No wallpapers found");
                     if (root.state === "keybinds")
-                        return Tr.tr("Nenhum atalho encontrado");
+                        return Tr.tr("No keybinds found");
                     if (root.state === "animations")
-                        return Tr.tr("Nenhuma animação encontrada");
-                    return Tr.tr("Nenhum resultado");
+                        return Tr.tr("No animations found");
+                    return Tr.tr("No results");
                 }
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.builders.large.weight(Font.Medium).build()
@@ -724,12 +724,12 @@ Item {
             StyledText {
                 text: {
                     if (root.state === "wallpapers")
-                        return Wallpapers.list.length === 0 ? Tr.tr("Tente colocar alguns wallpapers em %1").arg(Paths.shortenHome(Paths.wallsdir)) : Tr.tr("Tente buscar outra coisa");
+                        return Wallpapers.list.length === 0 ? Tr.tr("Try putting some wallpapers in %1").arg(Paths.shortenHome(Paths.wallsdir)) : Tr.tr("Try searching for something else");
                     if (root.state === "keybinds")
-                        return Tr.tr("Nenhum atalho corresponde à busca");
+                        return Tr.tr("No keybinds match your search");
                     if (root.state === "animations")
-                        return Tr.tr("Tente adicionar arquivos .lua em\n~/.config/eclipse/animations/");
-                    return Tr.tr("Tente buscar outra coisa");
+                        return Tr.tr("Try adding .lua files to\n~/.config/eclipse/animations/");
+                    return Tr.tr("Try searching for something else");
                 }
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.medium

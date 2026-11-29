@@ -16,11 +16,11 @@ StyledRect {
     readonly property var info: ({
             estilo: {
                 icone: "palette",
-                nome: Tr.tr("Estilo")
+                nome: Tr.tr("Style")
             },
             papel: {
                 icone: "wallpaper",
-                nome: Tr.tr("Papel de parede")
+                nome: Tr.tr("Wallpaper")
             },
             widgets: {
                 icone: "widgets",
@@ -28,7 +28,7 @@ StyledRect {
             },
             barra: {
                 icone: "side_navigation",
-                nome: Tr.tr("Barra")
+                nome: Tr.tr("Bar")
             },
             dock: {
                 icone: "dock_to_bottom",
@@ -177,7 +177,7 @@ StyledRect {
         IconTextButton {
             Layout.rightMargin: Tokens.padding.small
             icon: "check"
-            text: Tr.tr("Concluir")
+            text: Tr.tr("Done")
             type: IconTextButton.Filled
             onClicked: Editor.fechar()
         }

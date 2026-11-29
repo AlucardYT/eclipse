@@ -37,9 +37,9 @@ Searcher {
 
         model: [
             {
-                name: Tr.tr("Baixar vídeo ou áudio"),
+                name: Tr.tr("Download video or audio"),
                 icon: "download",
-                description: Tr.tr("YouTube e outros sites em MP3, MP4 e mais (ou cole o link direto na busca)"),
+                description: Tr.tr("YouTube and other sites as MP3, MP4 and more (or paste the link straight into search)"),
                 command: ["autocomplete", "yt"]
             }
         ]
@@ -49,8 +49,8 @@ Searcher {
 
     component Action: QtObject {
         required property var modelData
-        readonly property string name: modelData.name ? Tr.trMarked(modelData.name) : Tr.trCtx("Sem nome", "launcher action with no name")
-        readonly property string desc: modelData.description ? Tr.trMarked(modelData.description) : Tr.trCtx("Sem descrição", "launcher action with no description")
+        readonly property string name: modelData.name ? Tr.trMarked(modelData.name) : Tr.trCtx("Unnamed", "launcher action with no name")
+        readonly property string desc: modelData.description ? Tr.trMarked(modelData.description) : Tr.trCtx("No description", "launcher action with no description")
         readonly property string icon: modelData.icon ?? "help_outline"
         readonly property list<string> command: modelData.command ?? []
         readonly property bool enabled: modelData.enabled ?? true

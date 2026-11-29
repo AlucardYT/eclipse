@@ -17,7 +17,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Configuração do usuário")
+    title: Tr.tr("User configuration")
     isSubPage: true
     scrollable: false
 
@@ -91,7 +91,7 @@ PageBase {
                 } else {
                     root.syntaxError = true;
                     // "luac: /caminho:12: msg" -> "Linha 12: msg"
-                    root.errors = checkOut.text.trim().split("\n").map(l => l.replace(/^luac:\s*[^:]*:(\d+):\s*/, (m, n) => Tr.tr("Linha %1: ").arg(n))).join("\n") + "\n" + Tr.tr("Nada foi salvo.");
+                    root.errors = checkOut.text.trim().split("\n").map(l => l.replace(/^luac:\s*[^:]*:(\d+):\s*/, (m, n) => Tr.tr("Line %1: ").arg(n))).join("\n") + "\n" + Tr.tr("Nothing was saved.");
                 }
             }
         }
@@ -124,7 +124,7 @@ PageBase {
 
                 StyledText {
                     width: parent.width
-                    text: root.applying ? Tr.tr("Aplicando...") : root.errors !== "" ? Tr.tr("Erro na configuração") : root.dirty ? Tr.tr("Alterações não salvas") : Tr.tr("Salvo e aplicado")
+                    text: root.applying ? Tr.tr("Applying…") : root.errors !== "" ? Tr.tr("Configuration error") : root.dirty ? Tr.tr("Unsaved changes") : Tr.tr("Saved and applied")
                     font: Tokens.font.body.small
                     elide: Text.ElideRight
                 }
@@ -146,7 +146,7 @@ PageBase {
 
             IconTextButton {
                 icon: "undo"
-                text: Tr.tr("Descartar")
+                text: Tr.tr("Discard")
                 type: TextButton.Tonal
                 disabled: !root.dirty || root.applying
                 onClicked: root.load()
@@ -154,7 +154,7 @@ PageBase {
 
             IconTextButton {
                 icon: "save"
-                text: Tr.tr("Salvar e aplicar")
+                text: Tr.tr("Save and apply")
                 disabled: !root.dirty || root.applying
                 onClicked: root.save()
             }
@@ -190,7 +190,7 @@ PageBase {
                 IconTextButton {
                     visible: root.hasBackup && !root.syntaxError
                     icon: "history"
-                    text: Tr.tr("Voltar versão anterior")
+                    text: Tr.tr("Restore previous version")
                     type: TextButton.Tonal
                     onClicked: root.restoreBackup()
                 }

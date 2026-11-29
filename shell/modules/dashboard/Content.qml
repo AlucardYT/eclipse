@@ -23,19 +23,19 @@ Item {
             {
                 component: dashComponent,
                 iconName: "dashboard",
-                text: Tr.tr("Painel"),
+                text: Tr.tr("Dashboard"),
                 enabled: Config.dashboard.showDashboard
             },
             {
                 component: mediaComponent,
                 iconName: "queue_music",
-                text: Tr.tr("Mídia"),
+                text: Tr.tr("Media"),
                 enabled: Config.dashboard.showMedia
             },
             {
                 component: performanceComponent,
                 iconName: "speed",
-                text: Tr.tr("Desempenho"),
+                text: Tr.tr("Performance"),
                 enabled: Config.dashboard.showPerformance
             },
             {
@@ -47,7 +47,7 @@ Item {
             {
                 component: weatherComponent,
                 iconName: "cloud",
-                text: Tr.tr("Clima"),
+                text: Tr.tr("Weather"),
                 enabled: Config.dashboard.showWeather
             },
             {

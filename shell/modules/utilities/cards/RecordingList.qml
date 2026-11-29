@@ -40,7 +40,7 @@ ColumnLayout {
             StyledText {
                 Layout.alignment: Qt.AlignVCenter
                 Layout.fillWidth: true
-                text: Tr.tr("Gravações")
+                text: Tr.tr("Recordings")
                 font: Tokens.font.body.medium
             }
 
@@ -94,7 +94,7 @@ ColumnLayout {
                         return time;
                     const date = new Date(...matches.slice(1));
                     date.setMonth(date.getMonth() - 1); // Woe (months start from 0)
-                    return Tr.tr("Gravando em %1").arg(date.toLocaleString(Tr.locale, Locale.ShortFormat));
+                    return Tr.tr("Recording at %1").arg(date.toLocaleString(Tr.locale, Locale.ShortFormat));
                 }
                 color: Colours.palette.m3onSurfaceVariant
                 elide: Text.ElideRight
@@ -220,7 +220,7 @@ ColumnLayout {
                     }
 
                     StyledText {
-                        text: Tr.tr("Nenhuma gravação encontrada")
+                        text: Tr.tr("No recordings found")
                         color: Colours.palette.m3outline
                     }
                 }

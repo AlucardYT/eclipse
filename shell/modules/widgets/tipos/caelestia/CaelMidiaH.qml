@@ -90,7 +90,7 @@ Cartao {
             StyledText {
                 Layout.fillWidth: true
                 animate: true
-                text: (Players.active?.trackTitle ?? Tr.tr("Sem mídia")) || Tr.tr("Título desconhecido")
+                text: (Players.active?.trackTitle ?? Tr.tr("No media")) || Tr.tr("Unknown title")
                 color: Colours.palette.m3primary
                 font: Tokens.font.title.small
                 elide: Text.ElideRight
@@ -99,7 +99,7 @@ Cartao {
             StyledText {
                 Layout.fillWidth: true
                 animate: true
-                text: (Players.active?.trackArtist ?? Tr.tr("Sem mídia")) || Tr.tr("Artista desconhecido")
+                text: (Players.active?.trackArtist ?? Tr.tr("No media")) || Tr.tr("Unknown artist")
                 color: Colours.palette.m3secondary
                 elide: Text.ElideRight
             }

@@ -17,13 +17,13 @@ ColumnLayout {
     spacing: Tokens.spacing.small
 
     TsSection {
-        text: Tailscale.currentExitNode ? Tr.tr("Nó de saída · %1").arg(Tailscale.currentExitNode.name) : Tr.tr("Nó de saída · nenhum")
+        text: Tailscale.currentExitNode ? Tr.tr("Exit node · %1").arg(Tailscale.currentExitNode.name) : Tr.tr("Exit node · none")
     }
 
     StyledText {
         Layout.fillWidth: true
         visible: Tailscale.exitNodes.length === 0
-        text: Tr.tr("Nenhum dispositivo da tailnet oferece nó de saída. Ative “Ser nó de saída” em um dispositivo e aprove no painel de admin.")
+        text: Tr.tr("No exit nodes in this tailnet. Turn on “Run as exit node” on a device and approve it in the admin console.")
         color: Colours.palette.m3onSurfaceVariant
         font: Tokens.font.body.small
         wrapMode: Text.Wrap
@@ -31,8 +31,8 @@ ColumnLayout {
 
     ExitRow {
         visible: Tailscale.exitNodes.length > 0
-        label: Tr.tr("Nenhum")
-        detail: Tr.tr("Usa a sua própria conexão")
+        label: Tr.tr("None")
+        detail: Tr.tr("Use your own internet connection")
         icon: "public"
         selected: Tailscale.currentExitNode === null
         onPicked: Tailscale.setExitNode(null)
@@ -59,16 +59,16 @@ ColumnLayout {
     TsToggle {
         Layout.topMargin: Tokens.spacing.small
         visible: Tailscale.exitNodes.length > 0
-        label: Tr.tr("Permitir acesso à rede local")
-        description: Tr.tr("Acessa impressoras e outros aparelhos da rede local usando um nó de saída")
+        label: Tr.tr("Allow local network access")
+        description: Tr.tr("Reach printers and other LAN devices while using an exit node")
         isOn: Tailscale.prefs.exitNodeAllowLan ?? false
         busy: Tailscale.pending === "allowLan"
         onToggled: value => Tailscale.setPref("allowLan", "exit-node-allow-lan-access", value)
     }
 
     TsToggle {
-        label: Tr.tr("Ser nó de saída")
-        description: Tr.tr("Oferece este dispositivo como nó de saída (precisa aprovar no painel de admin)")
+        label: Tr.tr("Run as exit node")
+        description: Tr.tr("Offer this device as an exit node (needs approval in the admin console)")
         isOn: Tailscale.prefs.advertiseExitNode ?? false
         busy: Tailscale.pending === "advertiseExit"
         onToggled: value => Tailscale.setPref("advertiseExit", "advertise-exit-node", value)

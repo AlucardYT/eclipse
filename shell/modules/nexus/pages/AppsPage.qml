@@ -26,7 +26,7 @@ PageBase {
 
     function nomeApp(id: string): string {
         if (!id)
-            return Tr.tr("Nenhum");
+            return Tr.tr("None");
         return DesktopEntries.applications.values.find(a => a.id === id)?.name ?? id;
     }
 
@@ -58,21 +58,21 @@ PageBase {
         // Library
         SectionHeader {
             first: true
-            text: Tr.trCtx("Biblioteca", "app library")
+            text: Tr.trCtx("Library", "app library")
         }
 
         NavRow {
             first: true
             last: true
             icon: "apps"
-            text: Tr.tr("Todos os apps")
-            subtext: Tr.tr("Veja os apps instalados, defina favoritos e ocultos")
+            text: Tr.tr("All apps")
+            subtext: Tr.tr("Installed apps, favorites and hidden apps")
             onClicked: root.nState.openSubPage(1)
         }
 
         // Default applications
         SectionHeader {
-            text: Tr.tr("Apps padrão")
+            text: Tr.tr("Default applications")
         }
 
         DefaultRow {
@@ -85,21 +85,21 @@ PageBase {
 
         DefaultRow {
             icon: "volume_up"
-            label: Tr.trCtx("Áudio", "default app category")
+            label: Tr.trCtx("Audio", "default app category")
             status: GlobalConfig.general.apps.audio.join(" ")
             onSelected: app => GlobalConfig.general.apps.audio = app.command
         }
 
         DefaultRow {
             icon: "play_circle"
-            label: Tr.trCtx("Reprodução de mídia", "default app category")
+            label: Tr.trCtx("Media playback", "default app category")
             status: GlobalConfig.general.apps.playback.join(" ")
             onSelected: app => GlobalConfig.general.apps.playback = app.command
         }
 
         DefaultRow {
             icon: "folder"
-            label: Tr.trCtx("Gerenciador de arquivos", "default app category")
+            label: Tr.trCtx("File manager", "default app category")
             status: GlobalConfig.general.apps.explorer.join(" ")
             onSelected: app => GlobalConfig.general.apps.explorer = app.command
         }
@@ -109,17 +109,17 @@ PageBase {
             id: tiposRep
 
             model: [
-                { id: "navegador", icon: "language", label: Tr.trCtx("Navegador (links)", "default app category") },
-                { id: "imagem", icon: "image", label: Tr.trCtx("Imagens", "default app category") },
-                { id: "video", icon: "movie", label: Tr.trCtx("Vídeos", "default app category") },
-                { id: "musica", icon: "music_note", label: Tr.trCtx("Músicas", "default app category") },
-                { id: "texto", icon: "description", label: Tr.trCtx("Arquivos de texto", "default app category") },
-                { id: "codigo", icon: "code", label: Tr.trCtx("Códigos e scripts (HTML, JS, Python, shell…)", "default app category") },
-                { id: "pdf", icon: "picture_as_pdf", label: Tr.trCtx("PDF e e-books", "default app category") },
-                { id: "office", icon: "article", label: Tr.trCtx("Documentos e planilhas", "default app category") },
-                { id: "compactados", icon: "folder_zip", label: Tr.trCtx("Compactados (ZIP, RAR, 7z, tar…)", "default app category") },
-                { id: "torrent", icon: "download", label: Tr.trCtx("Torrents e magnet", "default app category") },
-                { id: "email", icon: "mail", label: Tr.trCtx("E-mail", "default app category") }
+                { id: "navegador", icon: "language", label: Tr.trCtx("Browser (links)", "default app category") },
+                { id: "imagem", icon: "image", label: Tr.trCtx("Images", "default app category") },
+                { id: "video", icon: "movie", label: Tr.trCtx("Videos", "default app category") },
+                { id: "musica", icon: "music_note", label: Tr.trCtx("Music", "default app category") },
+                { id: "texto", icon: "description", label: Tr.trCtx("Text files", "default app category") },
+                { id: "codigo", icon: "code", label: Tr.trCtx("Code and scripts (HTML, JS, Python, shell…)", "default app category") },
+                { id: "pdf", icon: "picture_as_pdf", label: Tr.trCtx("PDF and e-books", "default app category") },
+                { id: "office", icon: "article", label: Tr.trCtx("Documents and spreadsheets", "default app category") },
+                { id: "compactados", icon: "folder_zip", label: Tr.trCtx("Archives (ZIP, RAR, 7z, tar…)", "default app category") },
+                { id: "torrent", icon: "download", label: Tr.trCtx("Torrents and magnet links", "default app category") },
+                { id: "email", icon: "mail", label: Tr.trCtx("Email", "default app category") }
             ]
 
             DefaultRow {

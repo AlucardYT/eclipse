@@ -12,9 +12,9 @@ StyledRect {
     id: root
 
     readonly property list<var> tabs: [
-        { name: Tr.tr("Áreas de trabalho"), icon: "view_carousel", tabId: 0 },
-        { name: Tr.tr("Especiais"), icon: "crop_square", tabId: 1 },
-        { name: Tr.tr("Todas as janelas"), icon: "grid_view", tabId: 2 }
+        { name: Tr.tr("Workspaces"), icon: "view_carousel", tabId: 0 },
+        { name: Tr.tr("Special"), icon: "crop_square", tabId: 1 },
+        { name: Tr.tr("All windows"), icon: "grid_view", tabId: 2 }
     ]
 
     implicitWidth: row.implicitWidth + Tokens.padding.extraSmall * 2

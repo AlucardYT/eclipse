@@ -13,7 +13,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Paralaxe")
+    title: Tr.tr("Parallax")
     isSubPage: true
 
     // Chips de opção (mesmo visual do WallpaperBeatPage)
@@ -96,14 +96,14 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Geral")
+            text: Tr.tr("General")
         }
 
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: Tr.tr("Paralaxe no wallpaper")
-            subtext: Tr.tr("O wallpaper ganha zoom e desliza ao trocar de workspace. Cenas do Wallpaper Engine só mexem no motor nativo")
+            text: Tr.tr("Wallpaper parallax")
+            subtext: Tr.tr("The wallpaper is zoomed in and slides when you switch workspaces. Wallpaper Engine scenes only move with the native engine")
             checked: ShellExtras.parallax
             onToggled: ShellExtras.parallax = checked
         }
@@ -111,7 +111,7 @@ PageBase {
         SliderRow {
             Layout.fillWidth: true
             enabled: ShellExtras.parallax
-            label: Tr.tr("Zoom (mais zoom = desliza mais)")
+            label: Tr.tr("Zoom (more zoom = more movement)")
             // 0..1 no slider = 102%..200%
             value: (ShellExtras.parallaxZoom - 1.02) / 0.98
             valueLabel: Math.round(ShellExtras.parallaxZoom * 100) + "%"
@@ -120,7 +120,7 @@ PageBase {
 
         ChipRow {
             enabled: ShellExtras.parallax
-            label: Tr.tr("Direção")
+            label: Tr.tr("Direction")
             values: ["horizontal", "vertical"]
             labels: [Tr.tr("↔ Horizontal"), Tr.tr("↕ Vertical")]
             current: ShellExtras.parallaxDirection === "vertical" ? "vertical" : "horizontal"
@@ -130,10 +130,10 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             enabled: ShellExtras.parallax
-            text: Tr.tr("Invertido")
+            text: Tr.tr("Inverted")
             subtext: ShellExtras.parallaxDirection === "vertical"
-                ? (ShellExtras.parallaxInvert ? Tr.tr("Próximo workspace: a vista sobe") : Tr.tr("Próximo workspace: a vista desce"))
-                : (ShellExtras.parallaxInvert ? Tr.tr("Próximo workspace: a vista vai para a esquerda") : Tr.tr("Próximo workspace: a vista vai para a direita"))
+                ? (ShellExtras.parallaxInvert ? Tr.tr("Next workspace: the view goes up") : Tr.tr("Next workspace: the view goes down"))
+                : (ShellExtras.parallaxInvert ? Tr.tr("Next workspace: the view goes left") : Tr.tr("Next workspace: the view goes right"))
             checked: ShellExtras.parallaxInvert
             onToggled: ShellExtras.parallaxInvert = checked
         }
@@ -141,10 +141,10 @@ PageBase {
         SliderRow {
             Layout.fillWidth: true
             enabled: ShellExtras.parallax
-            label: Tr.tr("Workspaces até o fim do wallpaper (depois trava)")
+            label: Tr.tr("Workspaces to reach the wallpaper's end")
             // 0 = automático (todos), depois 2..20
             value: ShellExtras.parallaxWorkspaces / Parallax.maxWorkspaces
-            valueLabel: ShellExtras.parallaxWorkspaces > 0 ? String(ShellExtras.parallaxWorkspaces) : Tr.tr("Automático (%1)").arg(Parallax.maxWorkspaces)
+            valueLabel: ShellExtras.parallaxWorkspaces > 0 ? String(ShellExtras.parallaxWorkspaces) : Tr.tr("Automatic (%1)").arg(Parallax.maxWorkspaces)
             onMoved: v => {
                 const n = Math.round(v * Parallax.maxWorkspaces);
                 ShellExtras.parallaxWorkspaces = n < 2 ? 0 : n;
@@ -154,7 +154,7 @@ PageBase {
         SliderRow {
             Layout.fillWidth: true
             enabled: ShellExtras.parallax
-            label: Tr.tr("Duração do movimento")
+            label: Tr.tr("Movement duration")
             // 0..1 = 150..1500 ms
             value: (ShellExtras.parallaxDuration - 150) / 1350
             valueLabel: ShellExtras.parallaxDuration + " ms"
@@ -165,8 +165,8 @@ PageBase {
             last: true
             Layout.fillWidth: true
             enabled: ShellExtras.parallax
-            text: Tr.tr("Mexer com a barra lateral")
-            subtext: Tr.tr("Desliza um pouco para a direita quando a barra lateral abre")
+            text: Tr.tr("Move with the sidebar")
+            subtext: Tr.tr("Slides a bit to the right when the sidebar opens")
             checked: ShellExtras.parallaxSidebar
             onToggled: ShellExtras.parallaxSidebar = checked
         }
@@ -179,8 +179,8 @@ PageBase {
             first: true
             Layout.fillWidth: true
             enabled: ShellExtras.parallax
-            text: Tr.tr("Mover os widgets também")
-            subtext: Tr.tr("Relógio, clima e letras na área de trabalho andam junto com o wallpaper")
+            text: Tr.tr("Move the widgets too")
+            subtext: Tr.tr("Desktop clock, weather and lyrics move along with the wallpaper")
             checked: ShellExtras.parallaxWidgets
             onToggled: ShellExtras.parallaxWidgets = checked
         }
@@ -189,7 +189,7 @@ PageBase {
             last: true
             Layout.fillWidth: true
             enabled: ShellExtras.parallax && ShellExtras.parallaxWidgets
-            label: Tr.tr("Quanto os widgets andam (100% = igual ao wallpaper)")
+            label: Tr.tr("How much the widgets move (100% = same as the wallpaper)")
             // 0..1 = 50%..200%
             value: (ShellExtras.parallaxWidgetsFactor - 0.5) / 1.5
             valueLabel: Math.round(ShellExtras.parallaxWidgetsFactor * 100) + "%"

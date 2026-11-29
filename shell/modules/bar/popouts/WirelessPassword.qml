@@ -45,7 +45,7 @@ ColumnLayout {
                 connectButton.connecting = false;
                 connectButton.hasError = true;
                 connectButton.enabled = true;
-                connectButton.text = Tr.tr("Conectar");
+                connectButton.text = Tr.tr("Connect");
                 passwordContainer.passwordBuffer = "";
                 // Delete the failed connection
                 if (root.network && root.network.ssid) {
@@ -64,7 +64,7 @@ ColumnLayout {
         passwordContainer.passwordBuffer = "";
         connectButton.connecting = false;
         connectButton.hasError = false;
-        connectButton.text = Tr.tr("Conectar");
+        connectButton.text = Tr.tr("Connect");
         connectionMonitor.stop();
 
         // Return to network popout
@@ -188,7 +188,7 @@ ColumnLayout {
 
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
-                text: Tr.tr("Digite a senha")
+                text: Tr.tr("Enter password")
                 font: Tokens.font.body.builders.large.weight(Font.Medium).build()
             }
 
@@ -201,10 +201,10 @@ ColumnLayout {
                         const ssid = root.network.ssid;
                         if (ssid && ssid.length > 0) {
                             // TRANSLATORS: %1 = the network SSID
-                            return Tr.tr("Rede: %1").arg(ssid);
+                            return Tr.tr("Network: %1").arg(ssid);
                         }
                     }
-                    return Tr.tr("Rede desconhecida");
+                    return Tr.tr("Unknown network");
                 }
                 color: Colours.palette.m3outline
                 font: Tokens.font.body.small
@@ -247,10 +247,10 @@ ColumnLayout {
                 visible: connectButton.connecting || connectButton.hasError
                 text: {
                     if (connectButton.hasError) {
-                        return Tr.tr("Falha na conexão. Confira a senha e tente de novo.");
+                        return Tr.tr("Couldn't connect. Check the password and try again.");
                     }
                     if (connectButton.connecting) {
-                        return Tr.tr("Conectando...");
+                        return Tr.tr("Connecting…");
                     }
                     return "";
                 }
@@ -378,7 +378,7 @@ ColumnLayout {
                     id: placeholder
 
                     anchors.centerIn: parent
-                    text: Tr.tr("Senha")
+                    text: Tr.tr("Password")
                     color: Colours.palette.m3outline
                     font: Tokens.font.mono.medium
                     opacity: passwordContainer.passwordBuffer ? 0 : 1
@@ -483,7 +483,7 @@ ColumnLayout {
                     Layout.minimumHeight: Tokens.font.body.medium.pointSize + Tokens.padding.medium * 2
                     inactiveColour: Colours.palette.m3secondaryContainer
                     inactiveOnColour: Colours.palette.m3onSecondaryContainer
-                    text: Tr.trCtx("Cancelar", "button")
+                    text: Tr.trCtx("Cancel", "button")
 
                     onClicked: root.closeDialog()
                 }
@@ -498,7 +498,7 @@ ColumnLayout {
                     Layout.minimumHeight: Tokens.font.body.medium.pointSize + Tokens.padding.medium * 2
                     inactiveColour: Colours.palette.m3primary
                     inactiveOnColour: Colours.palette.m3onPrimary
-                    text: Tr.tr("Conectar")
+                    text: Tr.tr("Connect")
                     enabled: passwordContainer.passwordBuffer.length > 0 && !connecting
 
                     onClicked: {
@@ -517,7 +517,7 @@ ColumnLayout {
                         // Set connecting state
                         connecting = true;
                         enabled = false;
-                        text = Tr.tr("Conectando...");
+                        text = Tr.tr("Connecting…");
 
                         // Connect to network
                         NetworkConnection.connectWithPassword(root.network, password, result => {
@@ -529,7 +529,7 @@ ColumnLayout {
                                 connecting = false;
                                 hasError = true;
                                 enabled = true;
-                                text = Tr.tr("Conectar");
+                                text = Tr.tr("Connect");
                                 passwordContainer.passwordBuffer = "";
                                 // Delete the failed connection
                                 if (root.network && root.network.ssid) {
@@ -541,7 +541,7 @@ ColumnLayout {
                                 connecting = false;
                                 hasError = true;
                                 enabled = true;
-                                text = Tr.tr("Conectar");
+                                text = Tr.tr("Connect");
                                 passwordContainer.passwordBuffer = "";
                                 // Delete the failed connection
                                 if (root.network && root.network.ssid) {
@@ -590,7 +590,7 @@ ColumnLayout {
                 if (stillConnected) {
                     connectionMonitor.stop();
                     connectButton.connecting = false;
-                    connectButton.text = Tr.tr("Conectar");
+                    connectButton.text = Tr.tr("Connect");
                     // Return to network popout on successful connection
                     if (root.popouts.currentName === "wirelesspassword") {
                         root.popouts.currentName = "network";
@@ -614,7 +614,7 @@ ColumnLayout {
                 connectButton.connecting = false;
                 connectButton.hasError = true;
                 connectButton.enabled = true;
-                connectButton.text = Tr.tr("Conectar");
+                connectButton.text = Tr.tr("Connect");
                 passwordContainer.passwordBuffer = "";
                 // Delete the failed connection
                 Nmcli.forgetNetwork(ssid);

@@ -27,7 +27,7 @@ Cartao {
             if (dia.day < hoje || dia.day > limite)
                 continue;
             const d = new Date(dia.day + "T00:00:00");
-            const quando = dia.day === hoje ? Tr.tr("Hoje") : dia.day === amanha ? Tr.tr("Amanhã") : d.toLocaleDateString(Tr.locale, "ddd, d MMM");
+            const quando = dia.day === hoje ? Tr.tr("Today") : dia.day === amanha ? Tr.tr("Tomorrow") : d.toLocaleDateString(Tr.locale, "ddd, d MMM");
             for (const t of dia.allDay ?? [])
                 lista.push({ titulo: t, quando, hora: "", hoje: dia.day === hoje });
             for (const e of dia.events ?? []) {
@@ -139,7 +139,7 @@ Cartao {
 
                         StyledText {
                             Layout.fillWidth: true
-                            text: ev.modelData.hora ? `${ev.modelData.quando} · ${ev.modelData.hora}` : `${ev.modelData.quando} · ${Tr.tr("dia todo")}`
+                            text: ev.modelData.hora ? `${ev.modelData.quando} · ${ev.modelData.hora}` : `${ev.modelData.quando} · ${Tr.tr("all day")}`
                             color: Colours.palette.m3onSurfaceVariant
                             font: Tokens.font.body.small
                             elide: Text.ElideRight
@@ -151,7 +151,7 @@ Cartao {
 
         StyledText {
             visible: root.proximos.length === 0
-            text: GoogleCalendar.loaded ? Tr.tr("Nada na agenda nos próximos dias") : Tr.tr("Agenda não configurada")
+            text: GoogleCalendar.loaded ? Tr.tr("Nothing coming up") : Tr.tr("Calendar not set up")
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.small
         }

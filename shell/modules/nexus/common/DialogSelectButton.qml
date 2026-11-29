@@ -47,7 +47,7 @@ DialogRowButton {
                 Layout.leftMargin: Tokens.padding.small
                 Layout.rightMargin: Tokens.padding.small
                 visible: root.model.length > 8
-                placeholderText: Tr.tr("Buscar…")
+                placeholderText: Tr.tr("Search…")
                 Component.onCompleted: if (visible) forceActiveFocus()
                 onTextChanged: root.filter = text.trim().toLowerCase()
             }

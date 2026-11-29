@@ -296,7 +296,7 @@ StackView {
 
                         StyledText {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: Tr.trCtx("Voltar", "button")
+                            text: Tr.trCtx("Back", "button")
                             color: Colours.palette.m3onSecondaryContainer
                         }
                     }

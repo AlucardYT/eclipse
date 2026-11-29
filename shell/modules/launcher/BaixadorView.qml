@@ -137,11 +137,11 @@ Item {
                             Layout.fillWidth: true
                             text: {
                                 if (!root.linkOk)
-                                    return Tr.tr("Cole um link para baixar");
+                                    return Tr.tr("Paste a link to download");
                                 if (Baixador.info?.title)
                                     return Baixador.info.title;
                                 if (Baixador.infoCarregando)
-                                    return Tr.tr("Procurando o vídeo…");
+                                    return Tr.tr("Looking up the video…");
                                 return Baixador.infoErro || root.url;
                             }
                             font: Tokens.font.title.small
@@ -155,7 +155,7 @@ Item {
                             Layout.fillWidth: true
                             text: {
                                 if (!root.linkOk)
-                                    return Tr.tr("YouTube, YouTube Music, TikTok, Instagram, X, Twitch, SoundCloud e mais de mil sites");
+                                    return Tr.tr("YouTube, YouTube Music, TikTok, Instagram, X, Twitch, SoundCloud and over a thousand sites");
                                 const i = Baixador.info;
                                 if (!i)
                                     return "";
@@ -186,7 +186,7 @@ Item {
 
                 Rotulo {
                     icone: "music_note"
-                    texto: Tr.tr("Áudio")
+                    texto: Tr.tr("Audio")
                 }
 
                 Repeater {
@@ -207,7 +207,7 @@ Item {
 
                 Rotulo {
                     icone: "movie"
-                    texto: Tr.tr("Vídeo")
+                    texto: Tr.tr("Video")
                 }
 
                 Repeater {
@@ -235,7 +235,7 @@ Item {
 
                 Rotulo {
                     icone: "high_quality"
-                    texto: Tr.tr("Qualidade")
+                    texto: Tr.tr("Quality")
                 }
 
                 Repeater {
@@ -266,7 +266,7 @@ Item {
                     checked: root.playlist
                     type: IconTextButton.Tonal
                     icon: "playlist_play"
-                    text: Tr.tr("Playlist inteira")
+                    text: Tr.tr("Whole playlist")
                     onClicked: root.playlist = !root.playlist
                 }
 
@@ -285,7 +285,7 @@ Item {
                 }
 
                 StyledText {
-                    text: Tr.tr("Tab formato · ↑↓ qualidade")
+                    text: Tr.tr("Tab format · ↑↓ quality")
                     visible: root.linkOk
                     font: Tokens.font.label.small
                     color: Colours.palette.m3outline
@@ -294,7 +294,7 @@ Item {
                 IconTextButton {
                     disabled: !root.linkOk
                     icon: "download"
-                    text: Tr.tr("Baixar %1").arg(root.formatoAtual.nome)
+                    text: Tr.tr("Download %1").arg(root.formatoAtual.nome)
                     onClicked: root.baixar()
                 }
             }
@@ -307,7 +307,7 @@ Item {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Baixador.ativos > 0 ? Tr.tr("Baixando %1").arg(Baixador.ativos) : Tr.tr("Downloads")
+                    text: Baixador.ativos > 0 ? Tr.tr("Downloading %1").arg(Baixador.ativos) : Tr.tr("Downloads")
                     font: Tokens.font.label.large
                     color: Colours.palette.m3onSurfaceVariant
                 }
@@ -316,7 +316,7 @@ Item {
                     visible: Baixador.jobs.length > Baixador.ativos
                     type: IconTextButton.Text
                     icon: "clear_all"
-                    text: Tr.tr("Limpar")
+                    text: Tr.tr("Clear")
                     onClicked: Baixador.limparTerminados()
                 }
             }
@@ -385,13 +385,13 @@ Item {
                                     const j = jobItem.job;
                                     const fmt = j.formato.toUpperCase() + (j.qualidade && j.qualidade !== "best" ? ` ${j.qualidade}p` : "");
                                     if (j.status === "convertendo")
-                                        return `${fmt} · ${Tr.tr("Convertendo…")}`;
+                                        return `${fmt} · ${Tr.tr("Converting…")}`;
                                     if (j.status === "baixando")
                                         return [fmt, `${Math.round(j.progresso * 100)}%`, j.velocidade, j.eta].filter(s => s).join(" · ");
                                     if (j.status === "pronto")
-                                        return j.playlist ? `${fmt} · ${Tr.tr("%1 arquivos").arg(j.arquivos)}` : `${fmt} · ${Paths.shortenHome(j.arquivo)}`;
+                                        return j.playlist ? `${fmt} · ${Tr.tr("%1 files").arg(j.arquivos)}` : `${fmt} · ${Paths.shortenHome(j.arquivo)}`;
                                     if (j.status === "cancelado")
-                                        return Tr.tr("Cancelado");
+                                        return Tr.tr("Canceled");
                                     return j.erro;
                                 }
                                 font: Tokens.font.label.small

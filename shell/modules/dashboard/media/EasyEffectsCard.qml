@@ -55,7 +55,7 @@ Surface {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: !EasyEffects.running ? Tr.tr("Desligado") : EasyEffects.bypass ? Tr.tr("Efeitos desativados") : (EasyEffects.activePreset || Tr.tr("Sem preset"))
+                    text: !EasyEffects.running ? Tr.tr("Off") : EasyEffects.bypass ? Tr.tr("Effects bypassed") : (EasyEffects.activePreset || Tr.tr("No preset"))
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     elide: Text.ElideRight
@@ -76,7 +76,7 @@ Surface {
 
             TextButton {
                 visible: !EasyEffects.running
-                text: Tr.tr("Iniciar")
+                text: Tr.tr("Start")
                 onClicked: EasyEffects.start()
             }
         }
@@ -111,7 +111,7 @@ Surface {
                         id: chipText
 
                         anchors.centerIn: parent
-                        text: chip.modelData === EasyEffects.eqPreset ? Tr.tr("Equalizador") : chip.modelData
+                        text: chip.modelData === EasyEffects.eqPreset ? Tr.tr("Equalizer") : chip.modelData
                         font: Tokens.font.label.large
                         color: chip.current ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
                     }
@@ -124,17 +124,17 @@ Surface {
             model: [
                 {
                     band: "bass",
-                    label: Tr.tr("Graves"),
+                    label: Tr.tr("Bass"),
                     icon: "speaker"
                 },
                 {
                     band: "mid",
-                    label: Tr.tr("Médios"),
+                    label: Tr.tr("Mids"),
                     icon: "mic"
                 },
                 {
                     band: "treble",
-                    label: Tr.tr("Agudos"),
+                    label: Tr.tr("Treble"),
                     icon: "music_note"
                 }
             ]
@@ -183,7 +183,7 @@ Surface {
         TextButton {
             Layout.alignment: Qt.AlignRight
             visible: EasyEffects.running && (EasyEffects.bass !== 0 || EasyEffects.mid !== 0 || EasyEffects.treble !== 0)
-            text: Tr.tr("Zerar equalizador")
+            text: Tr.tr("Reset equalizer")
             onClicked: EasyEffects.resetEq()
         }
     }

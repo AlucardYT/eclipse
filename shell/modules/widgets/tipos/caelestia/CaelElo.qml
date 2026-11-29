@@ -81,7 +81,7 @@ Cartao {
 
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: Tr.tr("Ao vivo")
+                        text: Tr.tr("Live")
                         color: Colours.palette.m3onError
                         font: Tokens.font.label.medium
                     }
@@ -95,14 +95,14 @@ Cartao {
 
             Botao {
                 icone: Elo.mirroring ? "cast_connected" : "cast"
-                rotulo: Tr.tr("Tela")
+                rotulo: Tr.tr("Display")
                 ligado: Elo.mirroring
                 onClicado: Elo.mirroring ? Elo.mirrorStop() : Elo.mirror()
             }
 
             Botao {
                 icone: Elo.cameraOn ? "videocam" : "videocam_off"
-                rotulo: Elo.cameraStarting ? "…" : Tr.tr("Câmera")
+                rotulo: Elo.cameraStarting ? "…" : Tr.tr("Camera")
                 ligado: Elo.cameraOn || Elo.cameraStarting
                 apagado: !Elo.connected && !Elo.cameraOn
                 onClicado: Elo.setCamera(!(Elo.cameraOn || Elo.cameraStarting))
@@ -118,7 +118,7 @@ Cartao {
 
             Botao {
                 icone: "upload_file"
-                rotulo: Elo.transfers.length > 0 ? `${Math.round((Elo.transfers[0].frac ?? 0) * 100)}%` : Tr.tr("Arquivo")
+                rotulo: Elo.transfers.length > 0 ? `${Math.round((Elo.transfers[0].frac ?? 0) * 100)}%` : Tr.tr("File")
                 ligado: Elo.transfers.some(t => t.state === "running")
                 onClicado: Elo.pickFiles()
             }

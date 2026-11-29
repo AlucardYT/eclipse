@@ -20,7 +20,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Selecionar wallpaper")
+    title: Tr.tr("Select wallpaper")
     isSubPage: true
 
     property string sortColor: ""
@@ -89,7 +89,7 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Geral")
+            text: Tr.tr("General")
         }
 
         ButtonRow {
@@ -99,7 +99,7 @@ PageBase {
 
             IconTextButton {
                 icon: "photo_library"
-                text: Tr.tr("Procurar")
+                text: Tr.tr("Browse")
                 font: Tokens.font.body.large
                 isRound: true
                 shapeMorph: true
@@ -110,8 +110,8 @@ PageBase {
                 FileDialog {
                     id: browseDialog
 
-                    title: Tr.tr("Selecione uma imagem")
-                    filterLabel: Tr.tr("Arquivos de imagem")
+                    title: Tr.tr("Select an image")
+                    filterLabel: Tr.tr("Image files")
                     filters: Images.validImageExtensions
                     onAccepted: path => {
                         Wallpapers.setWallpaper(path);
@@ -148,7 +148,7 @@ PageBase {
 
             IconTextButton {
                 icon: "shuffle"
-                text: Tr.tr("Aleatório")
+                text: Tr.tr("Random")
                 font: Tokens.font.body.large
                 isRound: true
                 shapeMorph: true
@@ -165,7 +165,7 @@ PageBase {
 
         StyledText {
             Layout.topMargin: Tokens.spacing.medium
-            text: Tr.tr("Wallpapers em destaque")
+            text: Tr.tr("Featured wallpapers")
             font: Tokens.font.title.small
         }
 
@@ -298,13 +298,13 @@ PageBase {
 
                 type: SplitButton.Tonal
                 fallbackIcon: "collections"
-                fallbackText: Tr.tr("Todos")
+                fallbackText: Tr.tr("All")
                 minLeftWidth: 100
 
                 menuItems: [
                     MenuItem {
                         property string filterValue: "all"
-                        text: Tr.tr("Todos")
+                        text: Tr.tr("All")
                         icon: "collections"
                         onClicked: {
                             if (root.nState) root.nState.wallpaperFilterType = "all"
@@ -312,7 +312,7 @@ PageBase {
                     },
                     MenuItem {
                         property string filterValue: "image"
-                        text: Tr.tr("Imagens")
+                        text: Tr.tr("Images")
                         icon: "image"
                         onClicked: {
                             if (root.nState) root.nState.wallpaperFilterType = "image"
@@ -328,7 +328,7 @@ PageBase {
                     },
                     MenuItem {
                         property string filterValue: "video"
-                        text: Tr.tr("Vídeos")
+                        text: Tr.tr("Videos")
                         icon: "movie"
                         onClicked: {
                             if (root.nState) root.nState.wallpaperFilterType = "video"
@@ -345,7 +345,7 @@ PageBase {
 
         StyledText {
             Layout.topMargin: Tokens.spacing.large
-            text: Tr.tr("Wallpapers locais")
+            text: Tr.tr("Local wallpapers")
             font: Tokens.font.title.small
         }
 
@@ -489,7 +489,7 @@ PageBase {
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: Tr.tr("Nenhum wallpaper local encontrado")
+                        text: Tr.tr("No local wallpapers found")
                         color: Colours.palette.m3outline
                         font: Tokens.font.title.small
                     }

@@ -78,7 +78,7 @@ Item {
 
             StyledText {
                 width: Math.max(0, Math.min(implicitWidth, header.width - badge.width - (statusPill.visible ? statusPill.width + leftRow.spacing : 0) - countRow.width - leftRow.spacing * 2))
-                text: root.modelData?.name ?? Tr.trCtx("Área de trabalho", "workspace")
+                text: root.modelData?.name ?? Tr.trCtx("Workspace", "workspace")
                 font: Tokens.font.title.small
                 color: root.isFocused ? Colours.palette.m3primary : Colours.palette.m3onSurface
                 elide: Text.ElideRight
@@ -99,7 +99,7 @@ Item {
                 StyledText {
                     id: statusText
                     anchors.centerIn: parent
-                    text: root.isFocused ? Tr.tr("Em foco") : Tr.tr("Ativo")
+                    text: root.isFocused ? Tr.tr("Focused") : Tr.tr("Active")
                     font: Tokens.font.label.builders.small.weight(Font.Bold).build()
                     color: root.isFocused ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurfaceVariant
                 }

@@ -26,7 +26,7 @@ Loader {
 
     FileDialog {
         id: fileDialog
-        title: Tr.tr("Selecione um arquivo para enviar")
+        title: Tr.tr("Select a file to send")
         
         property string targetDeviceId: ""
         
@@ -114,13 +114,13 @@ Loader {
                 spacing: Tokens.spacing.medium
 
                 StyledText {
-                    text: Tr.tr("Selecionar dispositivo")
+                    text: Tr.tr("Select Device")
                     font: Tokens.font.body.large
                 }
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Tr.tr("Escolha um dispositivo próximo para enviar o arquivo.")
+                    text: Tr.tr("Choose a nearby device to send the file to.")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
@@ -179,7 +179,7 @@ Loader {
                     
                     StyledText {
                         anchors.centerIn: parent
-                        text: Tr.tr("Nenhum dispositivo encontrado")
+                        text: Tr.tr("No devices found")
                         color: Colours.palette.m3outline
                         visible: deviceList.count === 0
                     }
@@ -191,7 +191,7 @@ Loader {
                     spacing: Tokens.spacing.medium
 
                     TextButton {
-                        text: Tr.tr("Cancelar")
+                        text: Tr.tr("Cancel")
                         type: TextButton.Text
                         onClicked: root.props.quickShareDeviceSelectorOpen = false
                     }

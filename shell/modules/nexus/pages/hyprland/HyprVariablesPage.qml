@@ -15,7 +15,7 @@ import qs.i18n
 PageBase {
     id: root
     
-    title: Tr.tr("Variáveis")
+    title: Tr.tr("Variables")
     isSubPage: true
     
     property var vars: ({})
@@ -477,69 +477,69 @@ PageBase {
         }
         
         AppRow { first: true; icon: "terminal"; label: Tr.tr("Terminal"); varKey: "terminal" }
-        AppRow { icon: "public"; label: Tr.tr("Navegador"); varKey: "browser" }
+        AppRow { icon: "public"; label: Tr.tr("Browser"); varKey: "browser" }
         AppRow { icon: "code"; label: Tr.tr("Editor"); varKey: "editor" }
-        AppRow { icon: "folder"; label: Tr.tr("Gerenciador de arquivos"); varKey: "fileExplorer" }
-        AppRow { last: true; icon: "volume_up"; label: Tr.tr("Configurações de áudio"); varKey: "audioSettings" }
+        AppRow { icon: "folder"; label: Tr.tr("File manager"); varKey: "fileExplorer" }
+        AppRow { last: true; icon: "volume_up"; label: Tr.tr("Audio settings"); varKey: "audioSettings" }
         
         SectionHeader {
             text: Tr.tr("Touchpad")
         }
         
-        BoolRow { first: true; text: Tr.tr("Desativar ao digitar"); varKey: "touchpadDisableTyping" }
-        FloatRow { label: Tr.tr("Fator de rolagem"); varKey: "touchScrollFactor" }
-        IntRow { label: Tr.tr("Dedos do gesto"); varKey: "gestureFingers"; from: 1; to: 10 }
-        IntRow { label: Tr.tr("Dedos para trocar de área de trabalho"); varKey: "workspaceSwipeFingers"; from: 1; to: 10 }
-        IntRow { last: true; label: Tr.tr("Dedos do gesto (extra)"); varKey: "gestureFingersMore"; from: 1; to: 10 }
+        BoolRow { first: true; text: Tr.tr("Disable while typing"); varKey: "touchpadDisableTyping" }
+        FloatRow { label: Tr.tr("Scroll factor"); varKey: "touchScrollFactor" }
+        IntRow { label: Tr.tr("Gesture fingers"); varKey: "gestureFingers"; from: 1; to: 10 }
+        IntRow { label: Tr.tr("Fingers to switch workspace"); varKey: "workspaceSwipeFingers"; from: 1; to: 10 }
+        IntRow { last: true; label: Tr.tr("Gesture fingers (extra)"); varKey: "gestureFingersMore"; from: 1; to: 10 }
         
         SectionHeader {
-            text: Tr.tr("Desfoque")
+            text: Tr.tr("Blur")
         }
         
-        BoolRow { first: true; text: Tr.tr("Desfoque ativado"); varKey: "blurEnabled" }
-        BoolRow { text: Tr.tr("Desfocar área de trabalho especial"); varKey: "blurSpecialWs" }
-        BoolRow { text: Tr.tr("Desfocar pop-ups"); varKey: "blurPopups" }
-        BoolRow { text: Tr.tr("Desfocar métodos de entrada"); varKey: "blurInputMethods" }
-        IntRow { label: Tr.tr("Tamanho do desfoque"); varKey: "blurSize"; from: 1; to: 100 }
-        IntRow { label: Tr.tr("Passadas do desfoque"); varKey: "blurPasses"; from: 1; to: 10 }
-        BoolRow { last: true; text: Tr.tr("Desfoque Xray"); varKey: "blurXray" }
+        BoolRow { first: true; text: Tr.tr("Blur enabled"); varKey: "blurEnabled" }
+        BoolRow { text: Tr.tr("Blur special workspace"); varKey: "blurSpecialWs" }
+        BoolRow { text: Tr.tr("Blur popups"); varKey: "blurPopups" }
+        BoolRow { text: Tr.tr("Blur input methods"); varKey: "blurInputMethods" }
+        IntRow { label: Tr.tr("Blur size"); varKey: "blurSize"; from: 1; to: 100 }
+        IntRow { label: Tr.tr("Blur passes"); varKey: "blurPasses"; from: 1; to: 10 }
+        BoolRow { last: true; text: Tr.tr("Xray blur"); varKey: "blurXray" }
         
         SectionHeader {
-            text: Tr.tr("Sombra")
+            text: Tr.tr("Shadow")
         }
         
-        BoolRow { first: true; text: Tr.tr("Sombra ativada"); varKey: "shadowEnabled" }
-        IntRow { label: Tr.tr("Alcance da sombra"); varKey: "shadowRange"; from: 1; to: 100 }
-        BoundedSliderRow { label: Tr.tr("Intensidade da sombra"); varKey: "shadowRenderPower"; from: 1; to: 4; step: 1 }
-        StringRow { last: true; label: Tr.tr("Cor da sombra"); varKey: "shadowColour" }
+        BoolRow { first: true; text: Tr.tr("Shadow enabled"); varKey: "shadowEnabled" }
+        IntRow { label: Tr.tr("Shadow range"); varKey: "shadowRange"; from: 1; to: 100 }
+        BoundedSliderRow { label: Tr.tr("Shadow strength"); varKey: "shadowRenderPower"; from: 1; to: 4; step: 1 }
+        StringRow { last: true; label: Tr.tr("Shadow color"); varKey: "shadowColour" }
         
         SectionHeader {
-            text: Tr.tr("Espaçamentos")
+            text: Tr.tr("Gaps")
         }
         
-        IntRow { first: true; label: Tr.tr("Espaçamento da área de trabalho"); varKey: "workspaceGaps"; from: 0; to: 100 }
-        IntRow { label: Tr.tr("Espaçamento interno das janelas"); varKey: "windowGapsIn"; from: 0; to: 100 }
-        IntRow { label: Tr.tr("Espaçamento externo das janelas"); varKey: "windowGapsOut"; from: 0; to: 100 }
-        IntRow { last: true; label: Tr.tr("Espaçamento externo com uma janela"); varKey: "singleWindowGapsOut"; from: 0; to: 100 }
+        IntRow { first: true; label: Tr.tr("Workspace gaps"); varKey: "workspaceGaps"; from: 0; to: 100 }
+        IntRow { label: Tr.tr("Window inner gaps"); varKey: "windowGapsIn"; from: 0; to: 100 }
+        IntRow { label: Tr.tr("Window outer gaps"); varKey: "windowGapsOut"; from: 0; to: 100 }
+        IntRow { last: true; label: Tr.tr("Outer gaps with a single window"); varKey: "singleWindowGapsOut"; from: 0; to: 100 }
         
         SectionHeader {
-            text: Tr.tr("Estilo das janelas")
+            text: Tr.tr("Window styling")
         }
         
-        BoundedSliderRow { first: true; label: Tr.tr("Opacidade da janela"); varKey: "windowOpacity"; from: 0; to: 1; step: 0.01 }
-        IntRow { label: Tr.tr("Arredondamento da janela"); varKey: "windowRounding"; from: 0; to: 100 }
-        IntRow { label: Tr.tr("Tamanho da borda da janela"); varKey: "windowBorderSize"; from: 0; to: 20 }
-        StringRow { label: Tr.tr("Cor da borda da janela ativa"); varKey: "activeWindowBorderColour" }
-        StringRow { last: true; label: Tr.tr("Cor da borda da janela inativa"); varKey: "inactiveWindowBorderColour" }
+        BoundedSliderRow { first: true; label: Tr.tr("Window opacity"); varKey: "windowOpacity"; from: 0; to: 1; step: 0.01 }
+        IntRow { label: Tr.tr("Window rounding"); varKey: "windowRounding"; from: 0; to: 100 }
+        IntRow { label: Tr.tr("Window border size"); varKey: "windowBorderSize"; from: 0; to: 20 }
+        StringRow { label: Tr.tr("Active window border color"); varKey: "activeWindowBorderColour" }
+        StringRow { last: true; label: Tr.tr("Inactive window border color"); varKey: "inactiveWindowBorderColour" }
         
         SectionHeader {
-            text: Tr.tr("Diversos")
+            text: Tr.tr("Misc")
         }
         
-        IntRow { first: true; label: Tr.tr("Passo do volume"); varKey: "volumeStep"; from: 1; to: 100 }
-        StringRow { label: Tr.tr("Tema do cursor"); varKey: "cursorTheme" }
-        IntRow { label: Tr.tr("Tamanho do cursor"); varKey: "cursorSize"; from: 8; to: 128 }
-        StringRow { last: true; label: Tr.tr("Comando do gesto de suspender"); varKey: "sleepGestureCmd" }
+        IntRow { first: true; label: Tr.tr("Volume step"); varKey: "volumeStep"; from: 1; to: 100 }
+        StringRow { label: Tr.tr("Cursor theme"); varKey: "cursorTheme" }
+        IntRow { label: Tr.tr("Cursor size"); varKey: "cursorSize"; from: 8; to: 128 }
+        StringRow { last: true; label: Tr.tr("Sleep gesture command"); varKey: "sleepGestureCmd" }
         
         Item { Layout.preferredHeight: Tokens.padding.large; Layout.fillWidth: true }
     }

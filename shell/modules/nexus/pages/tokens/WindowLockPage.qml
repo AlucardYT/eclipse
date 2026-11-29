@@ -7,7 +7,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Tamanhos da janela e do bloqueio")
+    title: Tr.tr("Window & Lock Sizes")
     isSubPage: true
 
     ColumnLayout {
@@ -18,13 +18,13 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Tela de bloqueio")
+            text: Tr.tr("Lock Screen")
         }
 
         SliderRow {
             first: true
             Layout.fillWidth: true
-            label: Tr.tr("Multiplicador de altura")
+            label: Tr.tr("Height Multiplier")
             value: TokenConfig.sizes.lock.heightMult
             valueLabel: value.toFixed(2)
             showReset: true
@@ -35,7 +35,7 @@ PageBase {
         SliderRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Proporção")
+            label: Tr.tr("Aspect Ratio")
             value: (TokenConfig.sizes.lock.ratio - 1.0) / 1.5
             valueLabel: (1.0 + value * 1.5).toFixed(2)
             showReset: true
@@ -46,7 +46,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Largura do cartão central")
+            label: Tr.tr("Center Card Width")
             value: TokenConfig.sizes.lock.centerWidth
             from: 200
             to: 1000
@@ -59,7 +59,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Largura do item da previsão")
+            label: Tr.tr("Forecast Item Width")
             value: TokenConfig.sizes.lock.forecastItemWidth
             from: 20
             to: 100
@@ -72,7 +72,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Largura do logo grande")
+            label: Tr.tr("Large Logo Width")
             value: TokenConfig.sizes.lock.largeLogoWidth
             from: 100
             to: 500
@@ -86,7 +86,7 @@ PageBase {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: Tr.tr("Largura da fonte grande")
+            label: Tr.tr("Large Font Width")
             value: TokenConfig.sizes.lock.largeFontWidth
             from: 100
             to: 600
@@ -97,13 +97,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Janela de configurações do Nexus")
+            text: Tr.tr("Nexus Settings Window")
         }
 
         SliderRow {
             first: true
             Layout.fillWidth: true
-            label: Tr.tr("Multiplicador de altura")
+            label: Tr.tr("Height Multiplier")
             value: TokenConfig.sizes.nexus.heightMult
             valueLabel: value.toFixed(2)
             showReset: true
@@ -114,7 +114,7 @@ PageBase {
         SliderRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Proporção")
+            label: Tr.tr("Aspect Ratio")
             value: (TokenConfig.sizes.nexus.ratio - 1.0) / 1.5
             valueLabel: (1.0 + value * 1.5).toFixed(2)
             showReset: true
@@ -125,7 +125,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Largura mínima")
+            label: Tr.tr("Minimum Width")
             value: TokenConfig.sizes.nexus.minWidth
             from: 400
             to: 1200
@@ -138,7 +138,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Altura mínima")
+            label: Tr.tr("Minimum Height")
             value: TokenConfig.sizes.nexus.minHeight
             from: 300
             to: 900
@@ -151,7 +151,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Largura máxima da navegação")
+            label: Tr.tr("Max Navigation Width")
             value: TokenConfig.sizes.nexus.maxNavWidth
             from: 200
             to: 800
@@ -164,7 +164,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Largura máxima do conteúdo")
+            label: Tr.tr("Max Content Width")
             value: TokenConfig.sizes.nexus.maxContentWidth
             from: 400
             to: 1200
@@ -178,7 +178,7 @@ PageBase {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: Tr.tr("Largura do pop-up")
+            label: Tr.tr("Popup Width")
             value: TokenConfig.sizes.nexus.popupWidth
             from: 150
             to: 500
@@ -189,13 +189,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Informações da janela")
+            text: Tr.tr("Window Information Overlay")
         }
 
         SliderRow {
             first: true
             Layout.fillWidth: true
-            label: Tr.tr("Multiplicador de altura")
+            label: Tr.tr("Height Multiplier")
             value: TokenConfig.sizes.winfo.heightMult
             valueLabel: value.toFixed(2)
             showReset: true
@@ -207,7 +207,7 @@ PageBase {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: Tr.tr("Largura do painel de detalhes")
+            label: Tr.tr("Details Pane Width")
             value: TokenConfig.sizes.winfo.detailsWidth
             from: 200
             to: 800

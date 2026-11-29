@@ -20,10 +20,10 @@ ColumnLayout {
     readonly property var positions: ["top-left", "top-center", "top-right", "middle-left", "", "middle-right", "bottom-left", "bottom-center", "bottom-right"]
     readonly property var items: [
         { key: "fps", label: Tr.tr("FPS") },
-        { key: "frametime", label: Tr.tr("Gráfico de frametime") },
+        { key: "frametime", label: Tr.tr("Frametime graph") },
         { key: "cpu", label: Tr.tr("CPU") },
         { key: "gpu", label: Tr.tr("GPU") },
-        { key: "temps", label: Tr.tr("Temperaturas") },
+        { key: "temps", label: Tr.tr("Temperatures") },
         { key: "ram", label: Tr.tr("RAM") },
         { key: "vram", label: Tr.tr("VRAM") }
     ]
@@ -61,12 +61,12 @@ ColumnLayout {
             spacing: 0
 
             StyledText {
-                text: Tr.tr("Mostrar o HUD nos jogos")
+                text: Tr.tr("Show the HUD in games")
                 font: Tokens.font.body.medium
             }
 
             StyledText {
-                text: Tr.tr("Jogos abertos com MangoHud · Shift direito + F12 alterna")
+                text: Tr.tr("Games opened with MangoHud · Right Shift + F12 toggles")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.label.small
             }
@@ -133,7 +133,7 @@ ColumnLayout {
             }
 
             HudSlider {
-                label: Tr.tr("Fonte")
+                label: Tr.tr("Font")
                 key: "fontSize"
                 from: 12
                 to: 32
@@ -141,7 +141,7 @@ ColumnLayout {
             }
 
             HudSlider {
-                label: Tr.tr("Fundo")
+                label: Tr.trCtx("Background", "widget fill")
                 key: "alpha"
                 from: 0
                 to: 1

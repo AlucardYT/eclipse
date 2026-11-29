@@ -31,7 +31,7 @@ ColumnLayout {
     }
 
     PopoutHeader {
-        text: Tr.tr("Layouts de teclado")
+        text: Tr.tr("Keyboard layouts")
     }
 
     Surface {
@@ -100,7 +100,7 @@ ColumnLayout {
                     width: list.width
                     height: rowText.implicitHeight + Tokens.padding.small * 2
                     ToolTip.visible: isDisabled && layer.containsMouse
-                    ToolTip.text: Tr.tr("Limite do XKB: no máximo 4 layouts")
+                    ToolTip.text: Tr.tr("XKB limitation: maximum 4 layouts allowed")
 
                     StateLayer {
                         id: layer

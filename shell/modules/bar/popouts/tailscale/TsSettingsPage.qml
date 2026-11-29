@@ -16,28 +16,28 @@ ColumnLayout {
     spacing: Tokens.spacing.small
 
     TsSection {
-        text: Tr.tr("Rede")
+        text: Tr.tr("Network")
     }
 
     TsToggle {
-        label: Tr.tr("Usar o DNS do Tailscale")
-        description: Tr.tr("Nomes MagicDNS e o DNS da sua tailnet")
+        label: Tr.tr("Use Tailscale DNS")
+        description: Tr.tr("MagicDNS names and your tailnet's DNS settings")
         isOn: Tailscale.prefs.acceptDns ?? true
         busy: Tailscale.pending === "acceptDns"
         onToggled: value => Tailscale.setPref("acceptDns", "accept-dns", value)
     }
 
     TsToggle {
-        label: Tr.tr("Aceitar rotas de sub-rede")
-        description: Tr.tr("Acessa sub-redes anunciadas por outros dispositivos")
+        label: Tr.tr("Accept subnet routes")
+        description: Tr.tr("Reach subnets advertised by other devices")
         isOn: Tailscale.prefs.acceptRoutes ?? false
         busy: Tailscale.pending === "acceptRoutes"
         onToggled: value => Tailscale.setPref("acceptRoutes", "accept-routes", value)
     }
 
     TsToggle {
-        label: Tr.tr("Escudo ativado")
-        description: Tr.tr("Bloqueia todas as conexões vindas da tailnet")
+        label: Tr.tr("Shields up")
+        description: Tr.tr("Block all incoming connections from the tailnet")
         isOn: Tailscale.prefs.shieldsUp ?? false
         busy: Tailscale.pending === "shieldsUp"
         onToggled: value => Tailscale.setPref("shieldsUp", "shields-up", value)
@@ -45,7 +45,7 @@ ColumnLayout {
 
     TsToggle {
         label: Tr.tr("Tailscale SSH")
-        description: Tr.tr("Roda o servidor Tailscale SSH neste dispositivo")
+        description: Tr.tr("Run the Tailscale SSH server on this device")
         isOn: Tailscale.prefs.runSsh ?? false
         busy: Tailscale.pending === "ssh"
         onToggled: value => Tailscale.setPref("ssh", "ssh", value)
@@ -53,7 +53,7 @@ ColumnLayout {
 
     TsSection {
         visible: Tailscale.health.length > 0
-        text: Tr.tr("Avisos")
+        text: Tr.tr("Toasts")
     }
 
     Repeater {
@@ -92,19 +92,19 @@ ColumnLayout {
     }
 
     TsToggle {
-        label: Tr.tr("Notificações")
-        description: Tr.tr("Conectar, desconectar e ações que falharam")
+        label: Tr.tr("Notifications")
+        description: Tr.tr("Connect, disconnect and failed actions")
         isOn: Tailscale.settings.notifications
         onToggled: value => Tailscale.settings.notifications = value
     }
 
     Repeater {
         model: [
-            [Tr.tr("Conta"), Tailscale.account || "–"],
+            [Tr.tr("Account"), Tailscale.account || "–"],
             [Tr.tr("Tailnet"), Tailscale.tailnet?.Name ?? "–"],
-            [Tr.tr("Sufixo DNS"), Tailscale.tailnet?.MagicDNSSuffix ?? "–"],
-            [Tr.tr("Estado"), Tailscale.backendState],
-            [Tr.tr("Controle"), Tailscale.isOperator ? Tr.tr("liberado para %1").arg(Tailscale.user) : Tr.tr("precisa de sudo")]
+            [Tr.tr("DNS suffix"), Tailscale.tailnet?.MagicDNSSuffix ?? "–"],
+            [Tr.tr("State"), Tailscale.backendState],
+            [Tr.tr("Control"), Tailscale.isOperator ? Tr.tr("allowed for %1").arg(Tailscale.user) : Tr.tr("needs sudo")]
         ]
 
         RowLayout {

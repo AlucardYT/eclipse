@@ -146,7 +146,7 @@ ConnectedRect {
             anchors.left: parent.left
             anchors.bottom: parent.bottom
             visible: root.names.length > 1
-            text: Tr.tr("Arraste as telas para mudar a posição")
+            text: Tr.tr("Drag the displays to change their position")
             color: Colours.palette.m3outline
             font: Tokens.font.label.small
         }

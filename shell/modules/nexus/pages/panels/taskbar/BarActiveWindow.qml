@@ -9,7 +9,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Janela ativa")
+    title: Tr.tr("Active window")
     isSubPage: true
 
     ColumnLayout {
@@ -20,7 +20,7 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: Tr.tr("Ativar componente")
+            text: Tr.tr("Enable component")
             checked: {
                 const entries = Config.bar.entries;
                 for (const section of [entries.start, entries.center, entries.end]) {
@@ -52,7 +52,7 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Compacto")
+            text: Tr.tr("Compact")
             configNode: root.targetConfig.bar.activeWindow
             propertyName: "compact"
             checked: root.targetConfig.bar.activeWindow.compact
@@ -63,7 +63,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Invertido")
+            text: Tr.tr("Inverted")
             configNode: root.targetConfig.bar.activeWindow
             propertyName: "inverted"
             checked: root.targetConfig.bar.activeWindow.inverted
@@ -74,8 +74,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Mostrar ao passar o mouse")
-            subtext: Tr.tr("Mostrar o título da janela ativa só ao passar o mouse")
+            text: Tr.tr("Show on hover")
+            subtext: Tr.tr("Only show the active window title while hovering")
             configNode: root.targetConfig.bar.activeWindow
             propertyName: "showOnHover"
             checked: root.targetConfig.bar.activeWindow.showOnHover
@@ -87,8 +87,8 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: Tr.tr("Abrir pop-up ao passar o mouse")
-            subtext: Tr.tr("Mostrar detalhes da janela ao passar o mouse")
+            text: Tr.tr("Popout on hover")
+            subtext: Tr.tr("Show a window details popout when hovering")
             configNode: root.targetConfig.bar.popouts
             propertyName: "activeWindow"
             checked: root.targetConfig.bar.popouts.activeWindow

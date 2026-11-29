@@ -33,12 +33,12 @@ ColumnLayout {
             spacing: 0
 
             StyledText {
-                text: Vice.ready ? Tr.tr("Guardando o replay") : Vice.running ? Tr.tr("Vice iniciando…") : Tr.tr("Vice desligado")
+                text: Vice.ready ? Tr.tr("Keeping the replay") : Vice.running ? Tr.tr("Vice starting…") : Tr.tr("Vice off")
                 font: Tokens.font.body.medium
             }
 
             StyledText {
-                text: Vice.running ? Tr.tr("%1 clipes · atalho %2").arg(Vice.clips).arg(Vice.clipKey || "F8") : PainelConfig.autoClips ? Tr.tr("Liga sozinho quando um jogo abre") : Tr.tr("Ligue para guardar os últimos segundos")
+                text: Vice.running ? Tr.tr("%1 clips · shortcut %2").arg(Vice.clips).arg(Vice.clipKey || "F8") : PainelConfig.autoClips ? Tr.tr("Starts by itself when a game opens") : Tr.tr("Turn on to keep the last seconds")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.label.medium
             }
@@ -50,7 +50,7 @@ ColumnLayout {
 
         IconTextButton {
             icon: "power_settings_new"
-            text: Vice.running ? Tr.tr("Desligar") : Tr.tr("Ligar")
+            text: Vice.running ? Tr.tr("Shut down") : Tr.tr("Turn on")
             type: IconTextButton.Tonal
             isToggle: true
             checked: Vice.running
@@ -60,7 +60,7 @@ ColumnLayout {
 
         IconTextButton {
             icon: "save"
-            text: Tr.tr("Salvar clipe")
+            text: Tr.tr("Save clip")
             disabled: !Vice.ready
             onClicked: Vice.clip()
         }

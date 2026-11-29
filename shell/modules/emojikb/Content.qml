@@ -34,7 +34,7 @@ Item {
                 topPadding: Tokens.padding.medium
                 bottomPadding: Tokens.padding.medium
 
-                placeholderText: Tr.tr("Pesquisar emojis")
+                placeholderText: Tr.tr("Search emojis")
                 font: Tokens.font.body.medium
                 bg.color: Colours.tPalette.m3surfaceContainerHighest
                 searchIcon.fontStyle: Tokens.font.icon.medium
@@ -73,7 +73,7 @@ Item {
             spacing: Tokens.spacing.small
             cacheBuffer: 600
 
-            model: EmojiKb.query.trim() ? [{ name: EmojiKb.results.length ? Tr.tr("Resultados") : Tr.tr("Nenhum emoji encontrado"), items: EmojiKb.results }] : EmojiKb.sections
+            model: EmojiKb.query.trim() ? [{ name: EmojiKb.results.length ? Tr.tr("Results") : Tr.tr("No emoji found"), items: EmojiKb.results }] : EmojiKb.sections
 
             readonly property int currentSection: {
                 contentY;
@@ -101,7 +101,7 @@ Item {
                     visible: section.modelData.items.length === 0 && !EmojiKb.query
                     leftPadding: Tokens.padding.small
                     bottomPadding: Tokens.padding.small
-                    text: Tr.tr("Os emojis que você usar aparecem aqui")
+                    text: Tr.tr("Emojis you use show up here")
                     color: Colours.palette.m3outline
                     font: Tokens.font.body.small
                 }

@@ -41,7 +41,7 @@ ColumnLayout {
 
         IconTextButton {
             icon: "screen_share"
-            text: Tr.tr("Espelhar")
+            text: Tr.tr("Mirror")
             type: IconTextButton.Tonal
             isToggle: true
             checked: Elo.mirroring
@@ -50,14 +50,14 @@ ColumnLayout {
 
         IconTextButton {
             icon: "upload_file"
-            text: Tr.tr("Enviar arquivo")
+            text: Tr.tr("Send file")
             type: IconTextButton.Tonal
             onClicked: Elo.pickFiles()
         }
 
         IconTextButton {
             icon: "content_copy"
-            text: Tr.tr("Copiar")
+            text: Tr.tr("Copy")
             type: IconTextButton.Tonal
             onClicked: Elo.sendClip()
         }
@@ -66,7 +66,7 @@ ColumnLayout {
     IconTextButton {
         visible: !Elo.running
         icon: "open_in_new"
-        text: Tr.tr("Abrir o Elo")
+        text: Tr.tr("Open Elo")
         type: IconTextButton.Tonal
         onClicked: Elo.start()
     }
@@ -84,7 +84,7 @@ ColumnLayout {
         }
 
         StyledText {
-            text: Elo.notifs.length === 0 ? Tr.tr("Sem notificações") : Elo.notifs.length === 1 ? Tr.tr("1 notificação") : Tr.tr("%1 notificações").arg(Elo.notifs.length)
+            text: Elo.notifs.length === 0 ? Tr.tr("No notifications") : Elo.notifs.length === 1 ? Tr.tr("1 notification") : Tr.tr("%1 notifications").arg(Elo.notifs.length)
             font: Tokens.font.label.large
         }
 
@@ -140,7 +140,7 @@ ColumnLayout {
 
         StyledText {
             visible: Notifs.dnd && Elo.notifs.length > 0
-            text: Tr.tr("· silenciadas no jogo")
+            text: Tr.tr("· muted while gaming")
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.label.medium
         }

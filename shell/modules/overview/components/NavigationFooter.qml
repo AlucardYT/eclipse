@@ -65,27 +65,27 @@ Item {
 
         Hint {
             icon: "open_with"
-            label: Tr.tr("Navegar")
+            label: Tr.tr("Navigate")
         }
 
         Hint {
             key: Tr.tr("Enter")
-            label: Tr.tr("Ir para a área de trabalho")
+            label: Tr.tr("Go to workspace")
         }
 
         Hint {
-            key: Tr.tr("Arrastar")
-            label: Tr.tr("Mover janela")
+            key: Tr.tr("Drag")
+            label: Tr.tr("Move window")
         }
 
         Hint {
-            key: Tr.tr("Clique do meio")
-            label: Tr.tr("Fechar janela")
+            key: Tr.tr("Middle click")
+            label: Tr.tr("Close window")
         }
 
         Hint {
             icon: "touch_app"
-            label: Tr.tr("Gesto com 4 dedos")
+            label: Tr.tr("4-finger gesture")
         }
     }
 }

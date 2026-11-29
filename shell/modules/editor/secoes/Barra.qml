@@ -33,7 +33,7 @@ StyledFlickable {
         spacing: Tokens.spacing.extraSmall / 2
 
         SectionHeader {
-            text: Tr.tr("Posição")
+            text: Tr.tr("Position")
         }
 
         // quatro telinhas, cada uma com a barra num lado
@@ -47,19 +47,19 @@ StyledFlickable {
                 model: [
                     {
                         id: "left",
-                        nome: Tr.tr("Esquerda")
+                        nome: Tr.tr("Left")
                     },
                     {
                         id: "top",
-                        nome: Tr.tr("Em cima")
+                        nome: Tr.tr("Top")
                     },
                     {
                         id: "right",
-                        nome: Tr.tr("Direita")
+                        nome: Tr.tr("Right")
                     },
                     {
                         id: "bottom",
-                        nome: Tr.tr("Embaixo")
+                        nome: Tr.tr("Bottom")
                     }
                 ]
 
@@ -120,13 +120,13 @@ StyledFlickable {
         }
 
         SectionHeader {
-            text: Tr.tr("Comportamento")
+            text: Tr.tr("Behaviour")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Sempre visível")
-            subtext: Tr.tr("Desligado, a barra some e volta ao encostar na borda")
+            text: Tr.tr("Always visible")
+            subtext: Tr.tr("When off, the bar hides until you touch the edge")
             checked: GlobalConfig.bar.persistent
             onToggled: {
                 GlobalConfig.bar.persistent = checked;
@@ -135,8 +135,8 @@ StyledFlickable {
         }
 
         ToggleRow {
-            text: Tr.tr("Abrir ao passar o mouse")
-            subtext: Tr.tr("Os painéis da barra abrem só de passar o mouse")
+            text: Tr.tr("Open on hover")
+            subtext: Tr.tr("Bar panels open on hover")
             checked: GlobalConfig.bar.showOnHover
             onToggled: {
                 GlobalConfig.bar.showOnHover = checked;
@@ -145,7 +145,7 @@ StyledFlickable {
         }
 
         ToggleRow {
-            text: Tr.tr("Rolar troca de workspace")
+            text: Tr.tr("Scroll to switch workspace")
             checked: GlobalConfig.bar.scrollActions.workspaces
             onToggled: {
                 GlobalConfig.bar.scrollActions.workspaces = checked;
@@ -155,7 +155,7 @@ StyledFlickable {
 
         ToggleRow {
             last: true
-            text: Tr.tr("Rolar muda o volume")
+            text: Tr.tr("Scroll to change volume")
             checked: GlobalConfig.bar.scrollActions.volume
             onToggled: {
                 GlobalConfig.bar.scrollActions.volume = checked;
@@ -164,46 +164,46 @@ StyledFlickable {
         }
 
         SectionHeader {
-            text: Tr.tr("Itens")
+            text: Tr.tr("Items")
         }
 
         NavRow {
             first: true
             icon: "drag_indicator"
-            text: Tr.tr("Itens da barra")
-            subtext: Tr.tr("Ordem, o que aparece e o que fica escondido")
+            text: Tr.tr("Bar items")
+            subtext: Tr.tr("Order and visibility")
             onClicked: root.painel.abrirNexus(6, 6)
         }
 
         NavRow {
             icon: "toggle_on"
-            text: Tr.tr("Ícones de status")
-            subtext: Tr.tr("Som, microfone, rede, bateria…")
+            text: Tr.tr("Status icons")
+            subtext: Tr.tr("Sound, mic, network, battery…")
             onClicked: root.painel.abrirNexus(6, 10)
         }
 
         NavRow {
             icon: "view_week"
-            text: Tr.tr("Áreas de trabalho")
+            text: Tr.tr("Workspaces")
             onClicked: root.painel.abrirNexus(6, 7)
         }
 
         NavRow {
             icon: "schedule"
-            text: Tr.tr("Relógio")
+            text: Tr.tr("Clock")
             onClicked: root.painel.abrirNexus(6, 11)
         }
 
         NavRow {
             icon: "apps"
-            text: Tr.tr("Bandeja do sistema")
+            text: Tr.tr("System tray")
             onClicked: root.painel.abrirNexus(6, 9)
         }
 
         NavRow {
             last: true
             icon: "tune"
-            text: Tr.tr("Mais opções da barra")
+            text: Tr.tr("More bar options")
             onClicked: root.painel.abrirNexus(6, 2)
         }
     }

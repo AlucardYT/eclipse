@@ -27,7 +27,7 @@ ItemList {
 
     showList: Nmcli.wifiEnabled
     placeholderIcon: Nmcli.wifiEnabled ? "wifi_find" : "signal_wifi_off"
-    placeholderText: Nmcli.wifiEnabled ? Tr.tr("Nenhuma rede encontrada") : Tr.tr("Wi-Fi desligado")
+    placeholderText: Nmcli.wifiEnabled ? Tr.tr("No networks found") : Tr.tr("Wi-Fi disabled")
     extraHeight: Nmcli.scanning ? Tokens.rounding.extraSmall : 0 // Inline so it isn't affected by anim
     list.anchors.top: scanningIndicator.bottom
 
@@ -132,13 +132,13 @@ ItemList {
                         const net = network.modelData;
                         let status = "";
                         if (net.active)
-                            status = Tr.trCtx("Conectado", "network connected");
+                            status = Tr.trCtx("Connected", "network connected");
                         else if (Nmcli.hasSavedProfile(net.ssid))
-                            status = Tr.trCtx("Salvo", "network saved");
+                            status = Tr.trCtx("Saved", "network saved");
                         if (status)
                             // TRANSLATORS: %1 = security type, %2 = connection status
-                            return Tr.trCtx("Segurança: %1 • %2", "network security and status").arg(net.security).arg(status);
-                        return Tr.trCtx("Segurança: %1", "network security").arg(net.security);
+                            return Tr.trCtx("Security: %1 • %2", "network security and status").arg(net.security).arg(status);
+                        return Tr.trCtx("Security: %1", "network security").arg(net.security);
                     }
                     color: Colours.palette.m3outline
                     font: Tokens.font.label.small

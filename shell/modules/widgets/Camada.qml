@@ -208,7 +208,7 @@ Variants {
                 readonly property real zona: Editor.zonaBarra(janela.modelData.name)
 
                 secao: "barra"
-                rotulo: Tr.tr("Barra")
+                rotulo: Tr.tr("Bar")
                 visible: Widgets.editando && !janela.bloqueio
                 escala: cartao.g.s
                 x: pos === "right" ? parent.width - zona : 0
@@ -432,7 +432,7 @@ Variants {
                 id: textoAtalho
 
                 anchors.centerIn: parent
-                text: Tr.tr("%1 · clique para editar").arg(atalho.rotulo)
+                text: Tr.tr("%1 · click to edit").arg(atalho.rotulo)
                 color: Colours.palette.m3onPrimary
                 font.pointSize: 10
             }

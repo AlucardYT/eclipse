@@ -92,7 +92,7 @@ Surface {
 
         StyledText {
             visible: !root.embedded
-            text: Tr.tr("Atalhos rápidos")
+            text: Tr.tr("Quick toggles")
             font: Tokens.font.body.medium
         }
 

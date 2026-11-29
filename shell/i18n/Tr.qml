@@ -12,7 +12,7 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property string sourceLanguage: "pt_BR"
+    readonly property string sourceLanguage: "en"
     readonly property list<string> supportedLanguages: ["pt_BR", "en"]
 
     // Escolhas do usuário ("" = automático)
@@ -47,9 +47,9 @@ Singleton {
         const forms = catalog[context ? `${context}\x04${text}` : text];
         let result;
         if (Array.isArray(forms) && forms.length >= 2)
-            result = n === 1 ? forms[0] : forms[1]; // regra do inglês
+            result = n === 0 || n === 1 ? forms[0] : forms[1]; // regra do português
         else
-            result = n === 0 || n === 1 ? text : plural; // regra do português
+            result = n === 1 ? text : plural; // regra do inglês
         return result.replace(/%L?n/g, String(n));
     }
 

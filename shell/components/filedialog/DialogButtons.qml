@@ -24,7 +24,7 @@ StyledRect {
         spacing: Tokens.spacing.small
 
         StyledText {
-            text: Tr.trCtx("Filtro:", "file filter")
+            text: Tr.trCtx("Filter:", "file filter")
         }
 
         StyledRect {
@@ -65,7 +65,7 @@ StyledRect {
                 anchors.centerIn: parent
                 anchors.margins: Tokens.padding.medium
 
-                text: Tr.trCtx("Selecionar", "button")
+                text: Tr.trCtx("Select", "button")
                 color: root.dialog.selectionValid ? Colours.palette.m3onSurface : Colours.palette.m3outline
             }
         }
@@ -89,7 +89,7 @@ StyledRect {
                 anchors.centerIn: parent
                 anchors.margins: Tokens.padding.medium
 
-                text: Tr.trCtx("Cancelar", "button")
+                text: Tr.trCtx("Cancel", "button")
             }
         }
     }

@@ -13,121 +13,121 @@ QtObject {
         // (modules/editor): estas duas páginas não aparecem mais na lista; o item "Personalizar"
         // abre o editor. As páginas continuam aqui porque o editor mostra elas por dentro.
         {
-            label: Tr.tr("Personalizar"),
+            label: Tr.tr("Customize"),
             icon: "brush",
-            description: Tr.tr("Presets, wallpaper, cores, widgets, barra e dock"),
+            description: Tr.tr("Presets, wallpaper, colors, widgets, bar and dock"),
             category: "appearance",
             editor: "estilo"
         },
         {
-            label: Tr.tr("Área de trabalho"),
+            label: Tr.tr("Desktop"),
             icon: "wallpaper",
-            description: Tr.tr("Relógios, letras, visualizador"),
+            description: Tr.tr("Clocks, lyrics, visualizer"),
             category: "appearance",
             editor: "papel",
             oculta: true
         },
         {
-            label: Tr.tr("Tokens do shell"),
+            label: Tr.tr("Shell Tokens"),
             icon: "tune",
-            description: Tr.tr("Altere espaçamentos, arredondamento e tamanhos da interface"),
+            description: Tr.tr("Modify interface spacing, rounding, and sizing"),
             category: "appearance",
             developerOnly: true
         },
 
         // Connectivity
         {
-            label: Tr.tr("Rede"),
+            label: Tr.tr("Network"),
             icon: "wifi",
-            description: Tr.tr("Wi-Fi, cabo, VPN"),
+            description: Tr.tr("Wi-Fi, ethernet, VPN"),
             category: "connectivity"
         },
         {
             label: Tr.tr("Bluetooth"),
             icon: "devices_other",
-            description: Tr.tr("Dispositivos, pareamento"),
+            description: Tr.tr("Devices, pairing"),
             category: "connectivity",
             noFill: true
         },
         {
-            label: Tr.tr("Áudio"),
+            label: Tr.tr("Audio"),
             icon: "volume_up",
-            description: Tr.tr("Volume por app, dispositivos de som"),
+            description: Tr.tr("App volumes, sound devices"),
             category: "connectivity"
         },
 
         // Shell
         {
-            label: Tr.tr("Painéis"),
+            label: Tr.tr("Panels"),
             icon: "dock_to_bottom",
-            description: Tr.tr("Painel, barra de tarefas, launcher, barra lateral"),
+            description: Tr.tr("Dashboard, taskbar, launcher, sidebar"),
             category: "shell"
         },
         {
             label: Tr.tr("Apps"),
             icon: "apps",
-            description: Tr.tr("Apps padrão, favoritos, apps ocultos"),
+            description: Tr.tr("Default apps, favorites, hidden apps"),
             category: "shell"
         },
         {
-            label: Tr.tr("Inicialização"),
+            label: Tr.tr("Startup"),
             icon: "rocket_launch",
-            description: Tr.tr("Apps ao iniciar, intro, tela de bloqueio"),
+            description: Tr.tr("Startup apps, intro, lock screen"),
             category: "shell"
         },
         {
             label: Tr.tr("Hyprland"),
             icon: "layers",
-            description: Tr.tr("Variáveis, atalhos, config do usuário"),
+            description: Tr.tr("Variables, keybinds, user config"),
             category: "shell"
         },
         {
-            label: Tr.tr("Serviços"),
+            label: Tr.tr("Services"),
             icon: "build",
-            description: Tr.tr("Notificações, modo jogo, PiP, Quick Share"),
+            description: Tr.tr("Notifications, game mode, PiP, Quick Share"),
             category: "shell"
         },
 
         // Sistema
         {
-            label: Tr.tr("Telas"),
+            label: Tr.tr("Displays"),
             icon: "desktop_windows",
-            description: Tr.tr("Posição, escala, resolução, workspaces"),
+            description: Tr.tr("Position, scale, resolution, workspaces"),
             category: "appearance",
             after: 0 // na lista aparece logo abaixo de "Personalizar" (o índice fica no fim)
         },
         {
             label: Tr.tr("Plugins"),
             icon: "extension",
-            description: Tr.tr("Tailscale, fetch do terminal, RGB"),
+            description: Tr.tr("Tailscale, terminal fetch, RGB"),
             category: "system"
         },
         {
-            label: Tr.tr("Painel de jogo"),
+            label: Tr.tr("Game panel"),
             icon: "sports_esports",
-            description: Tr.tr("Super + G, controle, janelas fixadas"),
+            description: Tr.tr("Super + G, controller, pinned windows"),
             category: "system"
         },
         {
-            label: Tr.tr("Idioma e região"),
+            label: Tr.tr("Language & region"),
             icon: "globe",
-            description: Tr.tr("Idioma, local do clima, unidades"),
+            description: Tr.tr("Language, weather location, units"),
             category: "system"
         },
 
         // About
         {
-            label: Tr.tr("Sobre"),
+            label: Tr.tr("About"),
             icon: "info",
-            description: Tr.tr("Informações do sistema, créditos"),
+            description: Tr.tr("System information, credits"),
             category: "about"
         },
 
         // Início: o visual e atalhos (índice 16, aparece no topo da lista)
         {
-            label: Tr.tr("Início"),
+            label: Tr.tr("Home"),
             icon: "home",
-            description: Tr.tr("Visual, botões rápidos e atalhos"),
+            description: Tr.tr("Look, quick toggles and shortcuts"),
             category: "home",
             primeiro: true
         }

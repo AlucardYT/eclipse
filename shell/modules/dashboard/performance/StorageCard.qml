@@ -73,7 +73,7 @@ Surface {
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: Tr.trCtx("Usado", "storage used")
+                        text: Tr.trCtx("Used", "storage used")
                         font: Tokens.font.body.small
                         color: Colours.palette.m3onSurfaceVariant
                     }
@@ -85,12 +85,12 @@ Surface {
                 spacing: Tokens.spacing.extraSmall
 
                 StyledText {
-                    text: Tr.tr("Armazenamento")
+                    text: Tr.tr("Storage")
                     font: Tokens.font.title.medium
                 }
 
                 StyledText {
-                    text: Storage.primaryDisk ? Units.formatKibUsage(Storage.primaryDisk.used, Storage.primaryDisk.total) : Tr.tr("Nenhum disco detectado")
+                    text: Storage.primaryDisk ? Units.formatKibUsage(Storage.primaryDisk.used, Storage.primaryDisk.total) : Tr.tr("No disks detected")
                     font: Tokens.font.body.large
                     color: root.accent
                 }
@@ -103,7 +103,7 @@ Surface {
             type: SplitButton.Tonal
             disabled: !Storage.disks.length
             fallbackIcon: "storage"
-            fallbackText: Tr.tr("Nenhum disco")
+            fallbackText: Tr.tr("No disks")
             menuOnTop: true
             minLeftWidth: row.implicitWidth * 0.6
 

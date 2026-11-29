@@ -17,9 +17,9 @@ Singleton {
     property int selectedWindowIndex: 0
 
     readonly property list<string> tabNames: [
-        Tr.tr("Áreas de trabalho"),
-        Tr.tr("Especiais"),
-        Tr.tr("Todas as janelas")
+        Tr.tr("Workspaces"),
+        Tr.tr("Special"),
+        Tr.tr("All windows")
     ]
 
     function reset(): void {

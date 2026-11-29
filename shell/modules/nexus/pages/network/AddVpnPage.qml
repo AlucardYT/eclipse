@@ -75,7 +75,7 @@ PageBase {
         nState.closeSubPage();
     }
 
-    title: editing ? Tr.tr("Editar provedor de VPN") : Tr.tr("Adicionar provedor de VPN")
+    title: editing ? Tr.tr("Edit VPN provider") : Tr.tr("Add VPN provider")
     isSubPage: true
 
     Component.onCompleted: {
@@ -98,7 +98,7 @@ PageBase {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.small
             // TRANSLATORS: the four names in brackets are provider identifiers, leave them untranslated
-            text: Tr.tr("Nomes embutidos (wireguard, warp, tailscale, netbird) preenchem os comandos sozinhos. Para outros, informe os comandos de conectar e desconectar.")
+            text: Tr.tr("Known names (wireguard, warp, tailscale, netbird) fill in their commands. Others need connect/disconnect commands.")
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.small
             wrapMode: Text.WordWrap
@@ -109,11 +109,11 @@ PageBase {
 
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.small
-            placeholderText: Tr.tr("Nome do provedor")
+            placeholderText: Tr.tr("Provider name")
             leadingIcon: "vpn_key"
             // TRANSLATORS: id here means the provider identifier, e.g. wireguard
-            supportingText: Tr.tr("ID embutido ou um nome personalizado")
-            errorText: Tr.tr("O nome do provedor é obrigatório")
+            supportingText: Tr.tr("Built-in id or a custom name")
+            errorText: Tr.tr("Provider name is required")
             inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
 
             onAccepted: displayField.forceActiveFocus()
@@ -123,9 +123,9 @@ PageBase {
             id: displayField
 
             Layout.fillWidth: true
-            placeholderText: Tr.tr("Nome de exibição")
+            placeholderText: Tr.tr("Display name")
             // TRANSLATORS: the name shown in the VPN provider list on the network page
-            supportingText: Tr.tr("Aparece na lista")
+            supportingText: Tr.tr("Shown in the list")
             leadingIcon: "label"
             inputMethodHints: Qt.ImhNoPredictiveText
 
@@ -138,23 +138,23 @@ PageBase {
             Layout.fillWidth: true
             placeholderText: Tr.trCtx("Interface", "network interface")
             leadingIcon: "lan"
-            supportingText: Tr.tr("Interface de rede (para WireGuard / verificação de status)")
+            supportingText: Tr.tr("Network interface (for WireGuard / status checks)")
             inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
 
             onAccepted: connectField.forceActiveFocus()
         }
 
         SectionHeader {
-            text: Tr.tr("Comandos personalizados (opcional)")
+            text: Tr.tr("Custom commands (optional)")
         }
 
         StyledTextField {
             id: connectField
 
             Layout.fillWidth: true
-            placeholderText: Tr.tr("Comando para conectar")
+            placeholderText: Tr.tr("Connect command")
             leadingIcon: "play_arrow"
-            supportingText: Tr.tr("Deixe vazio para usar o padrão")
+            supportingText: Tr.tr("Leave empty to use the built-in default")
             inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
 
             onAccepted: disconnectField.forceActiveFocus()
@@ -164,9 +164,9 @@ PageBase {
             id: disconnectField
 
             Layout.fillWidth: true
-            placeholderText: Tr.tr("Comando para desconectar")
+            placeholderText: Tr.tr("Disconnect command")
             leadingIcon: "stop"
-            supportingText: Tr.tr("Deixe vazio para usar o padrão")
+            supportingText: Tr.tr("Leave empty to use the built-in default")
             inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
 
             onAccepted: root.submit()
@@ -187,7 +187,7 @@ PageBase {
                 iconLabel.fill: 1
                 iconLabel.grade: 25
                 icon: "delete_forever"
-                text: Tr.tr("Excluir")
+                text: Tr.tr("Delete")
                 onClicked: {
                     if (root.existing.id === VPN.selectedProvider && VPN.connected)
                         VPN.disconnect();
@@ -209,7 +209,7 @@ PageBase {
                     horizontalPadding: Tokens.padding.extraLarge
                     verticalPadding: Tokens.padding.medium
                     type: TextButton.Tonal
-                    text: Tr.trCtx("Cancelar", "button")
+                    text: Tr.trCtx("Cancel", "button")
                     onClicked: root.nState.closeSubPage()
                 }
 
@@ -218,7 +218,7 @@ PageBase {
                     shapeMorph: true
                     horizontalPadding: Tokens.padding.extraLarge
                     verticalPadding: Tokens.padding.medium
-                    text: root.editing ? Tr.trCtx("Salvar", "button") : Tr.trCtx("Adicionar", "button")
+                    text: root.editing ? Tr.trCtx("Save", "button") : Tr.trCtx("Add", "button")
                     disabled: !nameField.text.trim()
                     onClicked: root.submit()
                 }

@@ -117,8 +117,8 @@ Surface {
 
                 Bloco {
                     icone: Recorder.running ? (Recorder.paused ? "pause_circle" : "stop_circle") : "radio_button_checked"
-                    titulo: Recorder.running ? Tr.tr("Gravando") : Tr.tr("Gravação")
-                    subtitulo: Recorder.running ? `${Math.floor(Math.floor(Recorder.elapsed) / 60)}:${String(Math.floor(Recorder.elapsed) % 60).padStart(2, "0")}` : Tr.tr("Gravar a tela")
+                    titulo: Recorder.running ? Tr.trCtx("Recording", "recorder state") : Tr.tr("Recording")
+                    subtitulo: Recorder.running ? `${Math.floor(Math.floor(Recorder.elapsed) / 60)}:${String(Math.floor(Recorder.elapsed) % 60).padStart(2, "0")}` : Tr.tr("Record screen")
                     ligado: Recorder.running
                     corLigado: Colours.palette.m3error
                     corTextoLigado: Colours.palette.m3onError
@@ -128,8 +128,8 @@ Surface {
 
                 Bloco {
                     icone: "coffee"
-                    titulo: Tr.tr("Acordado")
-                    subtitulo: IdleInhibitor.enabled ? Tr.tr("desde %1").arg(Qt.formatTime(IdleInhibitor.enabledSince, "hh:mm")) : Tr.tr("Desligado")
+                    titulo: Tr.tr("Awake")
+                    subtitulo: IdleInhibitor.enabled ? Tr.tr("since %1").arg(Qt.formatTime(IdleInhibitor.enabledSince, "hh:mm")) : Tr.tr("Off")
                     ligado: IdleInhibitor.enabled
                     onClicado: IdleInhibitor.enabled = !IdleInhibitor.enabled
                     onDireito: root.nexus(10, 0) // Serviços
@@ -138,7 +138,7 @@ Surface {
                 Bloco {
                     icone: "graphic_eq"
                     titulo: "EasyEffects"
-                    subtitulo: !EasyEffects.running ? Tr.tr("Desligado") : EasyEffects.bypass ? Tr.tr("Ignorado") : (EasyEffects.activePreset || Tr.tr("Ligado"))
+                    subtitulo: !EasyEffects.running ? Tr.tr("Off") : EasyEffects.bypass ? Tr.tr("Ignored") : (EasyEffects.activePreset || Tr.tr("On"))
                     ligado: EasyEffects.running && !EasyEffects.bypass
                     onClicado: {
                         if (!EasyEffects.running)
@@ -156,8 +156,8 @@ Surface {
 
                 Bloco {
                     icone: "sports_esports"
-                    titulo: Tr.tr("Modo jogo")
-                    subtitulo: GameMode.enabled ? Tr.tr("Ligado") : Tr.tr("Desligado")
+                    titulo: Tr.tr("Game mode")
+                    subtitulo: GameMode.enabled ? Tr.tr("On") : Tr.tr("Off")
                     ligado: GameMode.enabled
                     onClicado: GameMode.enabled = !GameMode.enabled
                     onDireito: root.nexus(10, 2) // Serviços › Modo jogo
@@ -176,7 +176,7 @@ Surface {
                 Bloco {
                     icone: "phonelink"
                     titulo: "Elo"
-                    subtitulo: Elo.connected ? (Elo.name || Tr.tr("Conectado")) : Elo.running ? Tr.tr("Sem celular") : Tr.tr("Desligado")
+                    subtitulo: Elo.connected ? (Elo.name || Tr.tr("Connected")) : Elo.running ? Tr.tr("No phone") : Tr.tr("Off")
                     ligado: Elo.connected
                     onClicado: root.abrirElo()
                     onDireito: Elo.open() // o app antigo (GTK)
@@ -184,8 +184,8 @@ Surface {
 
                 Bloco {
                     icone: Elo.mirroring ? "cast_connected" : "cast"
-                    titulo: Tr.tr("Tela")
-                    subtitulo: !Elo.connected ? Tr.tr("Sem celular") : Elo.mirroring ? Tr.tr("Espelhando") : Tr.tr("Espelhar celular")
+                    titulo: Tr.tr("Display")
+                    subtitulo: !Elo.connected ? Tr.tr("No phone") : Elo.mirroring ? Tr.tr("Mirroring") : Tr.tr("Mirror phone")
                     ligado: Elo.mirroring
                     apagado: !Elo.connected
                     onClicado: {
@@ -203,16 +203,16 @@ Surface {
 
                 Bloco {
                     icone: Elo.cameraOn ? "videocam" : "videocam_off"
-                    titulo: Tr.tr("Câmera")
+                    titulo: Tr.tr("Camera")
                     subtitulo: {
                         if (!Elo.connected && !Elo.cameraOn)
-                            return Tr.tr("Sem celular");
+                            return Tr.tr("No phone");
                         if (Elo.camera?.error)
                             return Elo.camera.error;
                         if (Elo.cameraStarting)
-                            return Tr.tr("Ligando…");
-                        const lado = Elo.camera?.facing === "back" ? Tr.tr("traseira") : Tr.tr("frontal");
-                        return Elo.cameraOn ? Tr.tr("Webcam · %1").arg(lado) : Tr.tr("Desligada · %1").arg(lado);
+                            return Tr.tr("Starting…");
+                        const lado = Elo.camera?.facing === "back" ? Tr.tr("rear") : Tr.tr("front");
+                        return Elo.cameraOn ? Tr.tr("Webcam · %1").arg(lado) : Tr.tr("Off · %1").arg(lado);
                     }
                     ligado: Elo.cameraOn || Elo.cameraStarting
                     apagado: !Elo.connected && !Elo.cameraOn
@@ -222,15 +222,15 @@ Surface {
 
                 Bloco {
                     icone: Elo.micOn ? "mic" : "mic_off"
-                    titulo: Tr.tr("Microfone")
+                    titulo: Tr.tr("Microphone")
                     subtitulo: {
                         if (!Elo.connected && !Elo.micOn)
-                            return Tr.tr("Sem celular");
+                            return Tr.tr("No phone");
                         if (Elo.mic?.error)
                             return Elo.mic.error;
                         if (Elo.micStarting)
-                            return Tr.tr("Ligando…");
-                        return Elo.micOn ? Tr.tr("Do celular") : Tr.tr("Desligado");
+                            return Tr.tr("Starting…");
+                        return Elo.micOn ? Tr.tr("From phone") : Tr.tr("Off");
                     }
                     ligado: Elo.micOn || Elo.micStarting
                     apagado: !Elo.connected && !Elo.micOn
@@ -446,7 +446,7 @@ Surface {
 
                             StyledText {
                                 Layout.fillWidth: true
-                                text: Clicker.estado !== "parado" && Clicker.detalhe ? Clicker.detalhe : Clicker.hoje.total === 0 ? Tr.tr("Nenhum hoje ainda") : Tr.tr("Hoje: %1 enviados · %2 chegaram").arg(Clicker.hoje.total).arg(Clicker.hoje.chegaram)
+                                text: Clicker.estado !== "parado" && Clicker.detalhe ? Clicker.detalhe : Clicker.hoje.total === 0 ? Tr.tr("None today") : Tr.tr("Today: %1 sent · %2 delivered").arg(Clicker.hoje.total).arg(Clicker.hoje.chegaram)
                                 color: Colours.palette.m3onSurfaceVariant
                                 font: Tokens.font.body.small
                                 elide: Text.ElideRight

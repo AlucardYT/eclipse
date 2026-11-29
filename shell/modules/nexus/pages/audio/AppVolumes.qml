@@ -15,7 +15,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Volume por app")
+    title: Tr.tr("App volumes")
     isSubPage: true
 
     ColumnLayout {
@@ -28,7 +28,7 @@ PageBase {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.small
             Layout.bottomMargin: Tokens.spacing.medium
-            text: Tr.tr("Ajuste o volume de cada app que está tocando áudio.")
+            text: Tr.tr("Per-app volume for what's playing")
             color: Colours.palette.m3outline
             font: Tokens.font.body.small
             wrapMode: Text.WordWrap
@@ -41,7 +41,7 @@ PageBase {
             last: true
             showList: true
             placeholderIcon: "music_off"
-            placeholderText: Tr.tr("Nenhum app tocando áudio")
+            placeholderText: Tr.tr("No apps playing audio")
             color: list.count === 0 ? Colours.tPalette.m3surfaceContainer : "transparent"
             list.spacing: Tokens.spacing.extraSmall / 2
 

@@ -47,9 +47,9 @@ Item {
         if (weProject) {
             const type = String(weProject.type || "").toLowerCase();
             if (type === "scene")
-                return { icon: "auto_awesome", text: Tr.tr("Cena") };
+                return { icon: "auto_awesome", text: Tr.tr("Scene") };
             if (type === "video")
-                return { icon: "smart_display", text: Tr.tr("Vídeo") };
+                return { icon: "smart_display", text: Tr.tr("Video") };
             return null;
         }
         const ext = String(modelData.name).split(".").pop().toUpperCase();
@@ -188,7 +188,7 @@ Item {
 
             StyledText {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Tr.tr("Incompatível")
+                text: Tr.tr("Incompatible")
                 color: Colours.palette.m3onError
                 font: Tokens.font.label.medium
             }

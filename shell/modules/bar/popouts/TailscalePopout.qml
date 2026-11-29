@@ -63,9 +63,9 @@ ColumnLayout {
                 Layout.fillWidth: true
                 text: {
                     if (!Tailscale.installed)
-                        return Tr.tr("tailscale não instalado");
+                        return Tr.tr("tailscale not installed");
                     if (!Tailscale.daemonOnline)
-                        return Tr.tr("o tailscaled não está rodando");
+                        return Tr.tr("tailscaled is not running");
                     switch (Tailscale.backendState) {
                     case "Running":
                         {
@@ -75,13 +75,13 @@ ColumnLayout {
                             return parts.filter(p => p).join(" · ");
                         }
                     case "Stopped":
-                        return Tr.tr("Desconectado");
+                        return Tr.tr("Disconnected");
                     case "NeedsLogin":
-                        return Tr.tr("Desconectado da conta");
+                        return Tr.tr("Logged out");
                     case "NeedsMachineAuth":
-                        return Tr.tr("Aguardando aprovação do admin");
+                        return Tr.tr("Waiting for admin approval");
                     case "Starting":
-                        return Tr.tr("Conectando…");
+                        return Tr.tr("Connecting…");
                     }
                     return Tailscale.backendState;
                 }
@@ -129,14 +129,14 @@ ColumnLayout {
 
             StyledText {
                 Layout.fillWidth: true
-                text: Tr.tr("Mudar o Tailscale precisa de sudo. Permita que %1 controle ele (pede a senha uma vez).").arg(Tailscale.user)
+                text: Tr.tr("Changing Tailscale needs sudo. Allow %1 to control it (asks for your password once).").arg(Tailscale.user)
                 color: Colours.palette.m3onSecondaryContainer
                 font: Tokens.font.body.small
                 wrapMode: Text.Wrap
             }
 
             TextButton {
-                text: Tailscale.pending === "operator" ? Tr.tr("…") : Tr.tr("Permitir controle")
+                text: Tailscale.pending === "operator" ? Tr.tr("…") : Tr.tr("Allow control")
                 disabled: Tailscale.pending !== ""
                 onClicked: Tailscale.grantOperator()
             }
@@ -185,7 +185,7 @@ ColumnLayout {
         visible: Tailscale.backendState === "NeedsLogin"
         verticalPadding: Tokens.padding.extraSmall
         disabled: Tailscale.pending !== ""
-        text: Tailscale.pending === "login" ? Tr.tr("Aguardando login no navegador…") : Tr.tr("Entrar")
+        text: Tailscale.pending === "login" ? Tr.tr("Waiting for login in browser…") : Tr.tr("Log in")
         icon: "login"
         onClicked: Tailscale.addAccount()
     }
@@ -200,17 +200,17 @@ ColumnLayout {
             model: [
                 {
                     id: "devices",
-                    label: Tr.tr("Dispositivos"),
+                    label: Tr.tr("Devices"),
                     icon: "devices"
                 },
                 {
                     id: "exit",
-                    label: Tr.tr("Nó de saída"),
+                    label: Tr.tr("Exit node"),
                     icon: "logout"
                 },
                 {
                     id: "accounts",
-                    label: Tr.tr("Contas"),
+                    label: Tr.tr("Accounts"),
                     icon: "switch_account"
                 }
             ]
@@ -255,7 +255,7 @@ ColumnLayout {
             inactiveColour: Colours.palette.m3primaryContainer
             inactiveOnColour: Colours.palette.m3onPrimaryContainer
             verticalPadding: Tokens.padding.extraSmall
-            text: Tr.tr("Painel de admin")
+            text: Tr.tr("Admin console")
             icon: "open_in_new"
             onClicked: Tailscale.openAdmin()
         }
@@ -265,7 +265,7 @@ ColumnLayout {
             type: IconTextButton.Tonal
             verticalPadding: Tokens.padding.extraSmall
             visible: Tailscale.selfIps.length > 0
-            text: Tr.tr("Copiar meu IP")
+            text: Tr.tr("Copy my IP")
             icon: "content_copy"
             onClicked: Tailscale.copy(Tailscale.selfIps[0], Tr.tr("IP"))
         }

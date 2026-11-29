@@ -16,7 +16,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Inicialização")
+    title: Tr.tr("Startup")
 
     function entryFor(item: var): var {
         return item?.id ? DesktopEntries.heuristicLookup(item.id) : null;
@@ -74,7 +74,7 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Apps ao iniciar a sessão")
+            text: Tr.tr("Apps on session start")
         }
 
         StyledText {
@@ -82,7 +82,7 @@ PageBase {
             Layout.bottomMargin: Tokens.spacing.small
             Layout.leftMargin: Tokens.padding.large
             visible: (ShellExtras.autostart ?? []).length === 0
-            text: Tr.tr("Nenhum app ainda. Os apps daqui abrem sozinhos logo depois do boot (atrás da tela de bloqueio).")
+            text: Tr.tr("No apps yet. Apps here open right after boot, behind the lock screen.")
             color: Colours.palette.m3onSurfaceVariant
             wrapMode: Text.WordWrap
             font: Tokens.font.body.small
@@ -158,9 +158,9 @@ PageBase {
 
             rootParent: root.flickable
             icon: "add"
-            label: Tr.tr("Adicionar app")
-            header: Tr.tr("Escolha um app")
-            acceptLabel: Tr.tr("Adicionar")
+            label: Tr.tr("Add app")
+            header: Tr.tr("Choose an app")
+            acceptLabel: Tr.tr("Add")
 
             model: [...DesktopEntries.applications.values].filter(a => a.id && a.name && !(ShellExtras.autostart ?? []).some(i => i.id === a.id)).sort((a, b) => a.name.localeCompare(b.name)).map(a => ({
                         id: a.id,
@@ -175,9 +175,9 @@ PageBase {
 
         TextFieldRow {
             last: true
-            label: Tr.tr("Adicionar comando")
-            subtext: Tr.tr("Enter para adicionar (ex.: um script ou app com argumentos)")
-            placeholderText: Tr.tr("comando…")
+            label: Tr.tr("Add command")
+            subtext: Tr.tr("Enter to add (e.g. a script or an app with arguments)")
+            placeholderText: Tr.tr("command…")
             onEditingFinished: v => {
                 if (v.trim().length > 0) {
                     root.addCommand(v);
@@ -187,30 +187,30 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Tela de bloqueio e intro")
+            text: Tr.tr("Lock screen and intro")
         }
 
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: Tr.tr("Tela de boot no primeiro bloqueio")
-            subtext: Tr.tr("Tela espacial calma ao ligar o PC (os outros bloqueios usam a clássica)")
+            text: Tr.tr("Boot screen on first lock")
+            subtext: Tr.tr("Calm space screen when the PC turns on (other locks use the classic one)")
             checked: ShellExtras.firstBootLock
             onToggled: ShellExtras.firstBootLock = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Sons modernos")
-            subtext: Tr.tr("Sons novos também nos bloqueios normais")
+            text: Tr.tr("Modern sounds")
+            subtext: Tr.tr("New sounds on regular locks too")
             checked: ShellExtras.modernSounds
             onToggled: ShellExtras.modernSounds = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Intro no primeiro boot")
-            subtext: Tr.tr("Animação antes da tela de boot")
+            text: Tr.tr("Intro on first boot")
+            subtext: Tr.tr("Animation before the boot screen")
             enabled: ShellExtras.firstBootLock
             checked: ShellExtras.introEnabled
             onToggled: ShellExtras.introEnabled = checked
@@ -218,7 +218,7 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Sons do boot")
+            text: Tr.tr("Boot sounds")
             enabled: ShellExtras.firstBootLock
             checked: ShellExtras.introSound
             onToggled: ShellExtras.introSound = checked
@@ -227,8 +227,8 @@ PageBase {
         RowButton {
             last: true
             icon: "play_circle"
-            text: Tr.tr("Ver a intro agora")
-            subtext: Tr.tr("Bloqueia a tela e toca a intro (desbloqueie com a senha)")
+            text: Tr.tr("Watch the intro now")
+            subtext: Tr.tr("Locks the screen and plays the intro (unlock with your password)")
             onClicked: Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "lock", "intro"])
         }
     }

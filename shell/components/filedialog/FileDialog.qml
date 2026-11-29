@@ -12,9 +12,9 @@ LazyLoader {
     id: loader
 
     property list<string> cwd: ["Home"]
-    property string filterLabel: Tr.tr("Todos os arquivos")
+    property string filterLabel: Tr.tr("All files")
     property list<string> filters: ["*"]
-    property string title: Tr.tr("Selecione um arquivo")
+    property string title: Tr.tr("Select a file")
 
     signal accepted(path: string)
     signal rejected

@@ -18,7 +18,7 @@ PageBase {
     // Temperature units (there must be one for each value of the TemperatureUnit enum)
     readonly property list<MenuItem> tempItems: [
         MenuItem {
-            text: Tr.tr("Automático")
+            text: Tr.tr("Auto")
             value: TemperatureUnit.Auto
         },
         MenuItem {
@@ -38,7 +38,7 @@ PageBase {
     // Data size units (there must be one for each value of the DataUnit enum)
     readonly property list<MenuItem> dataItems: [
         MenuItem {
-            text: Tr.tr("Binário (KiB, MiB)")
+            text: Tr.tr("Binary (KiB, MiB)")
             value: DataUnit.Binary
         },
         MenuItem {
@@ -50,15 +50,15 @@ PageBase {
     // Clock formats (there must be one for each value of the ClockFormat enum)
     readonly property list<MenuItem> clockItems: [
         MenuItem {
-            text: Tr.tr("Automático")
+            text: Tr.tr("Auto")
             value: ClockFormat.Auto
         },
         MenuItem {
-            text: Tr.tr("12 horas")
+            text: Tr.tr("12-hour")
             value: ClockFormat.TwelveHour
         },
         MenuItem {
-            text: Tr.tr("24 horas")
+            text: Tr.tr("24-hour")
             value: ClockFormat.TwentyFourHour
         }
     ]
@@ -66,7 +66,7 @@ PageBase {
     // Idiomas com catálogo (o português é o idioma-fonte); nomes sempre no próprio idioma
     readonly property list<MenuItem> langItems: [
         MenuItem {
-            text: Tr.tr("Automático (sistema)")
+            text: Tr.tr("Automatic (system)")
             value: ""
         },
         MenuItem {
@@ -86,7 +86,7 @@ PageBase {
             value: "grp:alt_shift_toggle"
         },
         MenuItem {
-            text: Tr.tr("Super + Espaço")
+            text: Tr.tr("Super + Space")
             value: "grp:win_space_toggle"
         },
         MenuItem {
@@ -98,7 +98,7 @@ PageBase {
             value: "grp:caps_toggle"
         },
         MenuItem {
-            text: Tr.tr("Nenhum")
+            text: Tr.tr("None")
             value: ""
         }
     ]
@@ -106,7 +106,7 @@ PageBase {
     // Regiões: o locale define formato de hora e unidades automáticas (e a ordem das datas)
     readonly property list<MenuItem> regionItems: [
         MenuItem {
-            text: Tr.tr("Automático (sistema)")
+            text: Tr.tr("Automatic (system)")
             value: ""
         },
         MenuItem {
@@ -200,7 +200,7 @@ PageBase {
         });
     }
 
-    title: Tr.tr("Idioma e região")
+    title: Tr.tr("Language & region")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -220,13 +220,13 @@ PageBase {
         // Language
         SectionHeader {
             first: true
-            text: Tr.tr("Idioma")
+            text: Tr.tr("Language")
         }
 
         SelectRow {
             first: true
-            label: Tr.tr("Idioma da interface")
-            subtext: Tr.tr("O idioma da interface do shell")
+            label: Tr.tr("UI language")
+            subtext: Tr.tr("The language used in the shell UI")
             menuItems: root.langItems
             active: root.langItems.find(i => i.value === Tr.languageSetting) ?? root.langItems[0]
             onSelected: item => Tr.languageSetting = item.value
@@ -234,8 +234,8 @@ PageBase {
 
         SelectRow {
             last: true
-            label: Tr.tr("Região")
-            subtext: Tr.tr("Formato de data e hora e unidades automáticas")
+            label: Tr.tr("Region")
+            subtext: Tr.tr("Date and time format and automatic units")
             menuItems: root.regionItems
             active: root.regionItems.find(i => i.value === Tr.regionSetting) ?? root.regionItems[0]
             onSelected: item => Tr.regionSetting = item.value
@@ -243,7 +243,7 @@ PageBase {
 
         // Keyboard
         SectionHeader {
-            text: Tr.tr("Teclado")
+            text: Tr.tr("Keyboard")
         }
 
         ListEditor {
@@ -262,9 +262,9 @@ PageBase {
         DialogSelectButton {
             rootParent: root.flickable
             icon: "add"
-            label: Tr.tr("Adicionar layout")
-            header: Tr.tr("Adicionar layout do teclado")
-            acceptLabel: Tr.trCtx("Adicionar", "button")
+            label: Tr.tr("Add layout")
+            header: Tr.tr("Add keyboard layout")
+            acceptLabel: Tr.trCtx("Add", "button")
             model: Teclado.presets.filter(p => !Teclado.layouts.some(l => l.layout === p.layout && (l.variant ?? "") === p.variant)).map(p => ({
                         id: `${p.layout}|${p.variant}`,
                         label: p.name
@@ -278,8 +278,8 @@ PageBase {
         }
 
         SelectRow {
-            label: Tr.tr("Atalho para trocar")
-            subtext: Tr.tr("Alterna entre os layouts da lista (o primeiro é o padrão)")
+            label: Tr.tr("Switch shortcut")
+            subtext: Tr.tr("Cycles through the layouts in the list (the first one is the default)")
             menuItems: root.switchKeyItems
             active: root.switchKeyItems.find(i => i.value === Teclado.switchKey) ?? root.switchKeyItems[0]
             onSelected: item => Teclado.setSwitchKey(item.value)
@@ -288,8 +288,8 @@ PageBase {
         RowButton {
             last: true
             icon: "keyboard"
-            text: Tr.tr("Layout em uso")
-            subtext: Teclado.active || Tr.tr("Carregando...")
+            text: Tr.tr("Current layout")
+            subtext: Teclado.active || Tr.tr("Loading…")
             trailingIcon: Teclado.layouts.length > 1 ? "swap_horiz" : ""
             disabled: Teclado.layouts.length < 2
             onClicked: Teclado.next()
@@ -297,13 +297,13 @@ PageBase {
 
         // Weather
         SectionHeader {
-            text: Tr.tr("Local do clima")
+            text: Tr.tr("Weather location")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Localização automática")
-            subtext: Tr.tr("Detecta a cidade pelo seu IP")
+            text: Tr.tr("Automatic location")
+            subtext: Tr.tr("Detects your city from your IP")
             checked: root.autoLocation
             onToggled: {
                 if (checked)
@@ -315,9 +315,9 @@ PageBase {
 
         InfoRow {
             icon: "location_on"
-            label: Tr.tr("Local atual")
+            label: Tr.tr("Current location")
             value: {
-                const city = Weather.city || Tr.tr("Carregando...");
+                const city = Weather.city || Tr.tr("Loading…");
                 if (!root.currentCoords)
                     return city;
                 return `${city} (${root.currentCoords[0].toFixed(2)}, ${root.currentCoords[1].toFixed(2)})`;
@@ -329,9 +329,9 @@ PageBase {
 
             // O mapa saiu (escolher clicando era inútil): o local é só pela busca
             last: root.searchResults.length === 0
-            label: Tr.tr("Buscar cidade")
-            subtext: root.searching ? Tr.tr("Buscando...") : Tr.tr("Digite o nome e escolha na lista")
-            placeholderText: Tr.tr("ex.: Santo André")
+            label: Tr.tr("Search city")
+            subtext: root.searching ? Tr.tr("Searching…") : Tr.tr("Type the name and pick from the list")
+            placeholderText: Tr.tr("e.g. Santo André")
             onValueEdited: v => {
                 searchDebounce.query = v;
                 searchDebounce.restart();
@@ -362,21 +362,21 @@ PageBase {
 
         // Units
         SectionHeader {
-            text: Tr.tr("Unidades")
+            text: Tr.tr("Units")
         }
 
         SelectRow {
             first: true
-            label: Tr.tr("Temperatura")
-            subtext: Tr.tr("Unidade da temperatura do clima")
+            label: Tr.tr("Temperature")
+            subtext: Tr.tr("Units for weather temperatures")
             menuItems: root.tempItems
             active: root.tempItems.find(i => i.value === GlobalConfig.services.weatherUnits)
             onSelected: item => GlobalConfig.services.weatherUnits = item.value
         }
 
         SelectRow {
-            label: Tr.tr("Temperaturas do sistema")
-            subtext: Tr.tr("Unidade das temperaturas de CPU e GPU")
+            label: Tr.tr("System temperatures")
+            subtext: Tr.tr("Units for CPU and GPU temperatures")
             menuItems: root.tempItems
             active: root.tempItems.find(i => i.value === GlobalConfig.services.sensorUnits)
             onSelected: item => GlobalConfig.services.sensorUnits = item.value
@@ -384,8 +384,8 @@ PageBase {
 
         SelectRow {
             last: true
-            label: Tr.tr("Tamanhos de dados")
-            subtext: Tr.tr("Unidade de tamanhos de dados e velocidade de rede")
+            label: Tr.tr("Data sizes")
+            subtext: Tr.tr("Units for data sizes and network speeds")
             menuItems: root.dataItems
             active: root.dataItems.find(i => i.value === GlobalConfig.services.dataUnits)
             onSelected: item => GlobalConfig.services.dataUnits = item.value
@@ -393,14 +393,14 @@ PageBase {
 
         // Time & date
         SectionHeader {
-            text: Tr.tr("Data e hora")
+            text: Tr.tr("Time & date")
         }
 
         SelectRow {
             first: true
             last: true
-            label: Tr.tr("Formato do relógio")
-            subtext: Tr.tr("Como os horários aparecem no shell")
+            label: Tr.tr("Clock format")
+            subtext: Tr.tr("How times are shown across the shell")
             menuOnTop: true
             menuItems: root.clockItems
             active: root.clockItems.find(i => i.value === GlobalConfig.services.clockFormat)

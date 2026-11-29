@@ -123,8 +123,8 @@ StyledClippingRect {
                 Layout.fillWidth: true
                 text: {
                     if (!Elo.running)
-                        return Tr.tr("Elo fechado");
-                    return Elo.connected ? Elo.name : Tr.tr("Nenhum celular conectado");
+                        return Tr.tr("Elo is closed");
+                    return Elo.connected ? Elo.name : Tr.tr("No phone connected");
                 }
                 font: Tokens.font.title.large
                 elide: Text.ElideRight
@@ -134,10 +134,10 @@ StyledClippingRect {
                 Layout.fillWidth: true
                 text: {
                     if (!Elo.running)
-                        return Tr.tr("Abra o Elo para ver o celular aqui");
+                        return Tr.tr("Open Elo to see your phone here");
                     if (!Elo.connected)
-                        return Tr.tr("Abra o Elo no celular para conectar");
-                    return Elo.mirroring ? Tr.tr("%1 · tela aberta").arg(Elo.model) : Elo.model;
+                        return Tr.tr("Open Elo on the phone to connect");
+                    return Elo.mirroring ? Tr.tr("%1 · screen open").arg(Elo.model) : Elo.model;
                 }
                 font: Tokens.font.body.medium
                 color: Colours.palette.m3onSurfaceVariant
@@ -162,19 +162,19 @@ StyledClippingRect {
                         return `battery_${Math.max(0, Math.min(6, Math.floor(b / 100 * 7)))}_bar`;
                     }
                     iconColour: (Elo.battery ?? 100) <= 15 && !Elo.charging ? Colours.palette.m3error : Colours.palette.m3primary
-                    text: Elo.charging ? Tr.tr("%1% · carregando").arg(Elo.battery) : `${Elo.battery}%`
+                    text: Elo.charging ? Tr.tr("%1% · charging").arg(Elo.battery) : `${Elo.battery}%`
                 }
 
                 HeroChip {
                     visible: Elo.route !== ""
                     icon: Elo.route === "Tailscale" ? "vpn_lock" : "wifi"
-                    text: Elo.route === "Tailscale" ? "Tailscale" : Tr.tr("Rede local")
+                    text: Elo.route === "Tailscale" ? "Tailscale" : Tr.tr("Local network")
                 }
 
                 HeroChip {
                     visible: Elo.mirroring
                     icon: "cast_connected"
-                    text: Tr.tr("Tela aberta")
+                    text: Tr.tr("Screen open")
                 }
             }
         }

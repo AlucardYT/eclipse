@@ -13,11 +13,11 @@ PageBase {
     // Notification fullscreen visibility, ordered to match config::NotifsFullscreen (On, Off)
     readonly property list<MenuItem> notifFullscreenItems: [
         MenuItem {
-            text: Tr.trCtx("Ligado", "show notifications over fullscreen apps")
+            text: Tr.trCtx("On", "show notifications over fullscreen apps")
             icon: "notifications"
         },
         MenuItem {
-            text: Tr.trCtx("Desligado", "show notifications over fullscreen apps")
+            text: Tr.trCtx("Off", "show notifications over fullscreen apps")
             icon: "notifications_off"
         }
     ]
@@ -25,21 +25,21 @@ PageBase {
     // Toast fullscreen visibility, mapped to GlobalConfig.utilities.toasts.fullscreen
     readonly property list<MenuItem> toastFullscreenItems: [
         MenuItem {
-            text: Tr.trCtx("Desligado", "show toasts over fullscreen apps")
+            text: Tr.trCtx("Off", "show toasts over fullscreen apps")
             icon: "notifications_off"
         },
         MenuItem {
-            text: Tr.trCtx("Importante", "show toasts over fullscreen apps: important ones only")
+            text: Tr.trCtx("Important", "show toasts over fullscreen apps: important ones only")
             icon: "priority_high"
         },
         MenuItem {
-            text: Tr.trCtx("Ligado", "show toasts over fullscreen apps")
+            text: Tr.trCtx("On", "show toasts over fullscreen apps")
             icon: "notifications"
         }
     ]
     readonly property list<string> toastFullscreenValues: ["off", "important", "all"]
 
-    title: Tr.tr("Notificações")
+    title: Tr.tr("Notifications")
     isSubPage: true
 
     ColumnLayout {
@@ -51,13 +51,13 @@ PageBase {
         // Notifications
         SectionHeader {
             first: true
-            text: Tr.tr("Notificações")
+            text: Tr.tr("Notifications")
         }
 
         SelectRow {
             first: true
-            label: Tr.tr("Mostrar em tela cheia")
-            subtext: Tr.tr("Se as notificações aparecem sobre apps em tela cheia")
+            label: Tr.tr("Show in fullscreen")
+            subtext: Tr.tr("Whether notifications appear over fullscreen apps")
             configNode: root.targetConfig.notifs
             propertyName: "fullscreen"
             menuItems: root.notifFullscreenItems
@@ -69,8 +69,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Expirar automaticamente")
-            subtext: Tr.tr("Fechar notificações quando o tempo acabar")
+            text: Tr.tr("Expire automatically")
+            subtext: Tr.tr("Dismiss notifications after their timeout")
             configNode: root.targetConfig.notifs
             propertyName: "expire"
             checked: root.targetConfig.notifs.expire
@@ -81,8 +81,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Abrir expandido")
-            subtext: Tr.tr("Mostrar notificações expandidas por padrão")
+            text: Tr.tr("Open expanded")
+            subtext: Tr.tr("Show notifications expanded by default")
             configNode: root.targetConfig.notifs
             propertyName: "openExpanded"
             checked: root.targetConfig.notifs.openExpanded
@@ -93,8 +93,8 @@ PageBase {
         }
 
         StepperRow {
-            label: Tr.tr("Tempo padrão")
-            subtext: Tr.tr("Tempo até a notificação sumir (ms)")
+            label: Tr.tr("Default timeout")
+            subtext: Tr.tr("Time before a notification dismisses (ms)")
             configNode: root.targetConfig.notifs
             propertyName: "defaultExpireTimeout"
             value: root.targetConfig.notifs.defaultExpireTimeout
@@ -109,8 +109,8 @@ PageBase {
 
         StepperRow {
             last: true
-            label: Tr.tr("Quantidade na prévia do grupo")
-            subtext: Tr.tr("Notificações exibidas por grupo antes de recolher")
+            label: Tr.tr("Group preview count")
+            subtext: Tr.tr("Notifications shown per group before collapsing")
             configNode: root.targetConfig.notifs
             propertyName: "groupPreviewNum"
             value: root.targetConfig.notifs.groupPreviewNum
@@ -125,13 +125,13 @@ PageBase {
 
         // Toasts
         SectionHeader {
-            text: Tr.tr("Avisos")
+            text: Tr.tr("Toasts")
         }
 
         SelectRow {
             first: true
-            label: Tr.tr("Mostrar em tela cheia")
-            subtext: Tr.tr("Se os avisos aparecem sobre apps em tela cheia")
+            label: Tr.tr("Show in fullscreen")
+            subtext: Tr.tr("Whether toasts appear over fullscreen apps")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "fullscreen"
             menuItems: root.toastFullscreenItems
@@ -143,8 +143,8 @@ PageBase {
         }
 
         StepperRow {
-            label: Tr.tr("Avisos visíveis")
-            subtext: Tr.tr("Máximo de avisos exibidos ao mesmo tempo")
+            label: Tr.tr("Visible toasts")
+            subtext: Tr.tr("Maximum number of toasts shown at once")
             configNode: root.targetConfig.utilities
             propertyName: "maxToasts"
             value: root.targetConfig.utilities.maxToasts
@@ -158,8 +158,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Transparência dos avisos")
-            subtext: Tr.tr("Aplicar transparência e desfoque nos avisos")
+            text: Tr.tr("Toast transparency")
+            subtext: Tr.tr("Apply transparency and blur to toast notifications")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "transparency"
             checked: root.targetConfig.utilities.toasts.transparency
@@ -171,7 +171,7 @@ PageBase {
 
         SliderRow {
             last: true
-            label: Tr.tr("Transparência base")
+            label: Tr.tr("Base transparency")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "transparencyBase"
             valueLabel: Math.round(value * 100) + "%"
@@ -185,22 +185,22 @@ PageBase {
 
         // Lembretes do Google Agenda (services/GoogleCalendar.qml)
         SectionHeader {
-            text: Tr.tr("Agenda")
+            text: Tr.tr("Events")
         }
 
         ToggleRow {
             first: true
             last: !GoogleCalendar.lembretesAtivos
-            text: Tr.tr("Lembretes dos eventos")
-            subtext: Tr.tr("Avisar antes dos eventos do Google Agenda")
+            text: Tr.tr("Event reminders")
+            subtext: Tr.tr("Notify before Google Calendar events")
             checked: GoogleCalendar.lembretesAtivos
             onToggled: GoogleCalendar.definirLembrete("ativo", checked)
         }
 
         StepperRow {
             visible: GoogleCalendar.lembretesAtivos
-            label: Tr.tr("Minutos antes")
-            subtext: Tr.tr("0 = só na hora do evento")
+            label: Tr.tr("Minutes before")
+            subtext: Tr.tr("0 = at start time")
             value: GoogleCalendar.minutosAntes
             from: 0
             to: 120
@@ -210,7 +210,7 @@ PageBase {
 
         ToggleRow {
             visible: GoogleCalendar.lembretesAtivos
-            text: Tr.tr("Avisar quando começar")
+            text: Tr.tr("Notify at start")
             checked: GoogleCalendar.avisarNoInicio
             onToggled: GoogleCalendar.definirLembrete("noInicio", checked)
         }
@@ -218,8 +218,8 @@ PageBase {
         ToggleRow {
             visible: GoogleCalendar.lembretesAtivos
             last: !GoogleCalendar.resumoDoDia
-            text: Tr.tr("Resumo do dia")
-            subtext: Tr.tr("Uma notificação com os eventos de hoje")
+            text: Tr.tr("Daily summary")
+            subtext: Tr.tr("One notification with today's events")
             checked: GoogleCalendar.resumoDoDia
             onToggled: GoogleCalendar.definirLembrete("resumoDoDia", checked)
         }
@@ -228,7 +228,7 @@ PageBase {
             visible: GoogleCalendar.lembretesAtivos && GoogleCalendar.resumoDoDia
             last: true
             smallField: true
-            label: Tr.tr("Hora do resumo")
+            label: Tr.tr("Summary time")
             value: GoogleCalendar.horaResumo
             placeholderText: "09:00"
             maximumLength: 5
@@ -243,12 +243,12 @@ PageBase {
 
         // Toast events
         SectionHeader {
-            text: Tr.tr("Eventos de aviso")
+            text: Tr.tr("Toast events")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Mudanças no carregamento")
+            text: Tr.tr("Charging changes")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "chargingChanged"
             checked: root.targetConfig.utilities.toasts.chargingChanged
@@ -259,7 +259,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Mudanças no modo jogo")
+            text: Tr.tr("Game mode changes")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "gameModeChanged"
             checked: root.targetConfig.utilities.toasts.gameModeChanged
@@ -270,7 +270,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Mudanças no Não perturbe")
+            text: Tr.tr("Do not disturb changes")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "dndChanged"
             checked: root.targetConfig.utilities.toasts.dndChanged
@@ -281,7 +281,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Mudanças na saída de áudio")
+            text: Tr.tr("Audio output changes")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "audioOutputChanged"
             checked: root.targetConfig.utilities.toasts.audioOutputChanged
@@ -292,7 +292,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Mudanças na entrada de áudio")
+            text: Tr.tr("Audio input changes")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "audioInputChanged"
             checked: root.targetConfig.utilities.toasts.audioInputChanged
@@ -303,7 +303,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Mudanças no Caps Lock")
+            text: Tr.tr("Caps lock changes")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "capsLockChanged"
             checked: root.targetConfig.utilities.toasts.capsLockChanged
@@ -314,7 +314,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Mudanças no Num Lock")
+            text: Tr.tr("Num lock changes")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "numLockChanged"
             checked: root.targetConfig.utilities.toasts.numLockChanged
@@ -325,7 +325,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Mudanças no layout do teclado")
+            text: Tr.tr("Keyboard layout changes")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "kbLayoutChanged"
             checked: root.targetConfig.utilities.toasts.kbLayoutChanged
@@ -336,7 +336,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Mudanças na VPN")
+            text: Tr.tr("VPN changes")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "vpnChanged"
             checked: root.targetConfig.utilities.toasts.vpnChanged
@@ -348,7 +348,7 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: Tr.tr("Tocando agora")
+            text: Tr.tr("Now playing")
             configNode: root.targetConfig.utilities.toasts
             propertyName: "nowPlaying"
             checked: root.targetConfig.utilities.toasts.nowPlaying

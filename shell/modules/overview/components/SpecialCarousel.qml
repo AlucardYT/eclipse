@@ -90,14 +90,14 @@ Item {
         }
 
         StyledText {
-            text: Tr.tr("Nenhum scratchpad ativo")
+            text: Tr.tr("No active scratchpads")
             font: Tokens.font.title.medium
             color: Colours.palette.m3onSurface
             anchors.horizontalCenter: parent.horizontalCenter
         }
 
         StyledText {
-            text: Tr.tr("Use áreas de trabalho 'special:<nome>' para gerenciar janelas scratchpad em segundo plano")
+            text: Tr.tr("Use 'special:<name>' workspaces to manage scratchpad windows in the background")
             width: Math.min(implicitWidth, root.width - Tokens.padding.large * 2)
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap

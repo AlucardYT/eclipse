@@ -90,7 +90,7 @@ PageBase {
             nState.closeSubPage();
     }
 
-    title: root.ssid || Tr.tr("Rede")
+    title: root.ssid || Tr.tr("Network")
     isSubPage: true
 
     Component.onCompleted: {
@@ -143,7 +143,7 @@ PageBase {
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: Tr.tr("Esquecer")
+                        text: Tr.tr("Forget")
                         color: forgetBtn.onColour
                     }
                 }
@@ -182,7 +182,7 @@ PageBase {
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: Tr.tr("Desconectar")
+                        text: Tr.tr("Disconnect")
                         color: disconnectBtn.onColour
                     }
                 }
@@ -192,28 +192,28 @@ PageBase {
         // ---- Connection info (only shows when active) ---------------------------------
         SectionHeader {
             first: true
-            text: Tr.tr("Conexão")
+            text: Tr.tr("Connection")
             visible: root.isActive
         }
 
         InfoRow {
             first: true
             icon: "signal_wifi_4_bar"
-            label: Tr.tr("Sinal")
+            label: Tr.tr("Signal")
             value: root.ap ? Strings.percent(root.ap.strength) : "—"
             visible: root.isActive
         }
 
         InfoRow {
             icon: "lock"
-            label: Tr.tr("Segurança")
-            value: root.ap?.security || Tr.trCtx("Aberta", "wifi security type")
+            label: Tr.tr("Security")
+            value: root.ap?.security || Tr.trCtx("Open", "wifi security type")
             visible: root.isActive
         }
 
         InfoRow {
             icon: "graphic_eq"
-            label: Tr.tr("Frequência")
+            label: Tr.tr("Frequency")
             // TRANSLATORS: %1 = channel frequency; MHz is a unit, leave it untranslated
             value: root.ap && root.ap.frequency > 0 ? Tr.tr("%1 MHz").arg(root.ap.frequency) : "—"
             visible: root.isActive
@@ -221,7 +221,7 @@ PageBase {
 
         InfoRow {
             icon: "lan"
-            label: Tr.tr("Endereço IP")
+            label: Tr.tr("IP address")
             value: root.details?.ipAddress || "—"
             visible: root.isActive
         }
@@ -236,7 +236,7 @@ PageBase {
         InfoRow {
             last: true
             icon: "memory"
-            label: Tr.tr("Endereço MAC")
+            label: Tr.tr("MAC address")
             value: root.details?.macAddress || "—"
             visible: root.isActive
         }
@@ -244,15 +244,15 @@ PageBase {
         // ---- Behaviour -------------------------------------------------------
         SectionHeader {
             first: !root.isActive
-            text: Tr.tr("Comportamento")
+            text: Tr.tr("Behaviour")
         }
 
         ToggleRow {
             Layout.fillWidth: true
             first: true
             last: true
-            text: Tr.tr("Conectar automaticamente")
-            subtext: Tr.tr("Entrar nesta rede quando estiver ao alcance")
+            text: Tr.tr("Connect automatically")
+            subtext: Tr.tr("Join this network when it's in range")
             checked: root.autoconnect
             enabled: root.ipLoaded
             onToggled: {
@@ -271,9 +271,9 @@ PageBase {
 
             first: true
             last: root.ipMethod === "auto"
-            label: Tr.tr("Atribuição de IP")
+            label: Tr.tr("IP assignment")
             // TRANSLATORS: DHCP and DNS are protocol names, leave them untranslated
-            fallbackText: Tr.tr("Automático (DHCP)")
+            fallbackText: Tr.tr("Automatic (DHCP)")
             fallbackIcon: "lan"
 
             onSelected: item => root.ipMethod = item === manualItem ? "manual" : (item === autoDnsItem ? "auto-dns" : "auto")
@@ -283,13 +283,13 @@ PageBase {
                     id: autoItem
 
                     icon: "lan"
-                    text: Tr.tr("Automático (DHCP)")
+                    text: Tr.tr("Automatic (DHCP)")
                 },
                 MenuItem {
                     id: autoDnsItem
 
                     icon: "dns"
-                    text: Tr.tr("Automático, só DNS")
+                    text: Tr.tr("Automatic, DNS only")
                 },
                 MenuItem {
                     id: manualItem
@@ -379,10 +379,10 @@ PageBase {
 
                             Layout.fillWidth: true
                             // TRANSLATORS: CIDR is a networking term, leave it untranslated
-                            placeholderText: Tr.tr("Endereço (CIDR)")
+                            placeholderText: Tr.tr("Address (CIDR)")
                             leadingIcon: "router"
-                            supportingText: Tr.tr("IP e prefixo, ex.: 192.168.1.50/24")
-                            errorText: Tr.tr("Digite um endereço válido em notação CIDR")
+                            supportingText: Tr.tr("IP and prefix, e.g. 192.168.1.50/24")
+                            errorText: Tr.tr("Enter a valid address in CIDR notation")
                             inputMethodHints: Qt.ImhNoPredictiveText
                             validate: /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\/(?:3[0-2]|[12]?\d)$/
                         }
@@ -393,7 +393,7 @@ PageBase {
                             Layout.fillWidth: true
                             placeholderText: Tr.tr("Gateway")
                             leadingIcon: "exit_to_app"
-                            errorText: Tr.tr("Digite um endereço de gateway válido")
+                            errorText: Tr.tr("Enter a valid gateway address")
                             inputMethodHints: Qt.ImhNoPredictiveText
                             validate: /^$|^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/
                         }
@@ -404,11 +404,11 @@ PageBase {
                     id: dnsField
 
                     Layout.fillWidth: true
-                    placeholderText: Tr.tr("Servidores DNS")
+                    placeholderText: Tr.tr("DNS servers")
                     leadingIcon: "dns"
                     // TRANSLATORS: describes the DNS servers field above: several addresses separated by commas
-                    supportingText: Tr.tr("Separado por vírgulas")
-                    errorText: Tr.tr("Digite endereços de servidor DNS válidos")
+                    supportingText: Tr.tr("Comma-separated")
+                    errorText: Tr.tr("Enter valid DNS server addresses")
                     inputMethodHints: Qt.ImhNoPredictiveText
                     validate: /^$|^\s*(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\s*,\s*(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d))*\s*$/
                 }
@@ -456,7 +456,7 @@ PageBase {
                 TextMetrics {
                     id: applyMetrics
 
-                    text: Tr.tr("Aplicar")
+                    text: Tr.tr("Apply")
                     font: applyBtn.font
                 }
 

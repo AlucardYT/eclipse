@@ -41,7 +41,7 @@ ColumnLayout {
 
     StyledText {
         visible: !link.connected
-        text: Tr.tr("painel-daemon não está rodando")
+        text: Tr.tr("painel-daemon is not running")
         color: Colours.palette.m3error
         font: Tokens.font.label.medium
     }
@@ -60,7 +60,7 @@ ColumnLayout {
             }
 
             StyledText {
-                text: Tr.tr("uso da GPU")
+                text: Tr.tr("GPU usage")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.label.small
             }
@@ -131,7 +131,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.bottomMargin: 1
         icon: "tune"
-        text: Tr.tr("Editar o HUD do MangoHud (FPS)")
+        text: Tr.tr("Edit the MangoHud HUD (FPS)")
         type: IconTextButton.Tonal
         onClicked: PainelConfig.setWin("mangohud", { open: true })
     }

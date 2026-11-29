@@ -7,7 +7,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Tamanhos dos elementos do shell")
+    title: Tr.tr("Shell Element Sizes")
     isSubPage: true
 
     ColumnLayout {
@@ -18,13 +18,13 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Launcher de apps")
+            text: Tr.tr("App Launcher")
         }
 
         StepperRow {
             first: true
             Layout.fillWidth: true
-            label: Tr.tr("Largura do item")
+            label: Tr.tr("Item Width")
             value: TokenConfig.sizes.launcher.itemWidth
             from: 200
             to: 1000
@@ -37,7 +37,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Altura do item")
+            label: Tr.tr("Item Height")
             value: TokenConfig.sizes.launcher.itemHeight
             from: 20
             to: 150
@@ -50,7 +50,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Largura da grade de wallpapers")
+            label: Tr.tr("Wallpaper Grid Width")
             value: TokenConfig.sizes.launcher.wallpaperWidth
             from: 100
             to: 500
@@ -64,7 +64,7 @@ PageBase {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: Tr.tr("Altura da grade de wallpapers")
+            label: Tr.tr("Wallpaper Grid Height")
             value: TokenConfig.sizes.launcher.wallpaperHeight
             from: 80
             to: 400
@@ -75,13 +75,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Notificações")
+            text: Tr.tr("Notifications")
         }
 
         StepperRow {
             first: true
             Layout.fillWidth: true
-            label: Tr.tr("Largura da notificação")
+            label: Tr.tr("Notification Width")
             value: TokenConfig.sizes.notifs.width
             from: 200
             to: 600
@@ -94,7 +94,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Tamanho da imagem do app")
+            label: Tr.tr("App Image Size")
             value: TokenConfig.sizes.notifs.image
             from: 16
             to: 96
@@ -108,7 +108,7 @@ PageBase {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: Tr.tr("Tamanho do indicador")
+            label: Tr.tr("Badge Indicator Size")
             value: TokenConfig.sizes.notifs.badge
             from: 8
             to: 48
@@ -119,13 +119,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("OSD e controles de volume")
+            text: Tr.tr("OSD & Volume Sliders")
         }
 
         StepperRow {
             first: true
             Layout.fillWidth: true
-            label: Tr.tr("Largura do controle deslizante")
+            label: Tr.tr("Slider Width")
             value: TokenConfig.sizes.osd.sliderWidth
             from: 8
             to: 100
@@ -139,7 +139,7 @@ PageBase {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: Tr.tr("Altura do controle deslizante")
+            label: Tr.tr("Slider Height")
             value: TokenConfig.sizes.osd.sliderHeight
             from: 50
             to: 400
@@ -150,13 +150,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Pop-ups e painéis da área de trabalho")
+            text: Tr.tr("Desktop Popouts & Panels")
         }
 
         StepperRow {
             first: true
             Layout.fillWidth: true
-            label: Tr.tr("Tamanho dos botões do menu de sessão")
+            label: Tr.tr("Session Menu Button Size")
             value: TokenConfig.sizes.session.button
             from: 40
             to: 150
@@ -169,7 +169,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Largura da barra lateral")
+            label: Tr.tr("Sidebar Width")
             value: TokenConfig.sizes.sidebar.width
             from: 200
             to: 600
@@ -182,7 +182,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Largura do painel de utilitários")
+            label: Tr.tr("Utilities Drawer Width")
             value: TokenConfig.sizes.utilities.width
             from: 200
             to: 600
@@ -196,7 +196,7 @@ PageBase {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: Tr.tr("Largura dos avisos")
+            label: Tr.tr("Toast Notification Width")
             value: TokenConfig.sizes.utilities.toastWidth
             from: 200
             to: 600

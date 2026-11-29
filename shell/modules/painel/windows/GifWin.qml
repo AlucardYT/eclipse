@@ -121,7 +121,7 @@ ColumnLayout {
         StyledText {
             anchors.centerIn: parent
             visible: Painel.open && gif.status !== AnimatedImage.Ready
-            text: !root.src ? Tr.tr("Adicione um GIF") : root.failed || gif.status === AnimatedImage.Error ? Tr.tr("Não deu para carregar o GIF") : Tr.tr("Carregando…")
+            text: !root.src ? Tr.tr("Add a GIF") : root.failed || gif.status === AnimatedImage.Error ? Tr.tr("Couldn't load the GIF") : Tr.tr("Loading…")
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.label.medium
         }
@@ -247,7 +247,7 @@ ColumnLayout {
             visible: false
             Layout.preferredWidth: 300
             Layout.bottomMargin: Tokens.padding.small
-            placeholderText: Tr.tr("URL ou caminho do GIF")
+            placeholderText: Tr.tr("GIF URL or path")
             onAccepted: {
                 root.add(text);
                 text = "";

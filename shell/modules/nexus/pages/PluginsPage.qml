@@ -25,9 +25,9 @@ PageBase {
     // ---------- Fetch do terminal ----------
     readonly property list<string> fetchModes: ["planet", "plain", "off"]
     readonly property list<MenuItem> fetchItems: [
-        MenuItem { text: Tr.tr("Planeta animado") },
-        MenuItem { text: Tr.tr("Fastfetch padrão") },
-        MenuItem { text: Tr.tr("Nenhum") }
+        MenuItem { text: Tr.tr("Animated planet") },
+        MenuItem { text: Tr.tr("Default fastfetch") },
+        MenuItem { text: Tr.tr("None") }
     ]
     property string fetchMode: "planet"
 
@@ -49,22 +49,22 @@ PageBase {
     // O eclipse-rgb.service fica sempre ligado e segue ~/.config/eclipse-rgb/config.json
     readonly property list<string> rgbModes: ["dynamic", "rainbow", "custom", "dual", "pattern", "swirl", "breathe", "wave"]
     readonly property list<MenuItem> rgbModeItems: [
-        MenuItem { text: Tr.tr("Dinâmico (cor do wallpaper)") },
+        MenuItem { text: Tr.tr("Dynamic (wallpaper color)") },
         MenuItem { text: Tr.tr("Rainbow") },
-        MenuItem { text: Tr.tr("Cor fixa") },
-        MenuItem { text: Tr.tr("Duas cores") },
-        MenuItem { text: Tr.tr("Desenho do Editor de LED") },
-        MenuItem { text: Tr.tr("Redemoinho") },
-        MenuItem { text: Tr.tr("Respirar") },
-        MenuItem { text: Tr.tr("Onda") }
+        MenuItem { text: Tr.tr("Solid color") },
+        MenuItem { text: Tr.tr("Two colors") },
+        MenuItem { text: Tr.tr("LED Editor drawing") },
+        MenuItem { text: Tr.tr("Swirl") },
+        MenuItem { text: Tr.tr("Breathing") },
+        MenuItem { text: Tr.tr("Wave") }
     ]
     // Efeitos animados que deixam escolher a cor (o rainbow já é arco-íris)
     readonly property bool rgbColoredEffect: ["swirl", "breathe", "wave"].includes(rgbMode)
     readonly property list<string> rgbEffectColors: ["wallpaper", "custom", "rainbow"]
     readonly property list<MenuItem> rgbEffectColorItems: [
-        MenuItem { text: Tr.tr("Cor do wallpaper") },
-        MenuItem { text: Tr.tr("Cor fixa") },
-        MenuItem { text: Tr.tr("Arco-íris") }
+        MenuItem { text: Tr.tr("Wallpaper color") },
+        MenuItem { text: Tr.tr("Solid color") },
+        MenuItem { text: Tr.tr("Rainbow") }
     ]
     property bool rgbEnabled: true
     property string rgbMode: "dynamic"
@@ -83,14 +83,14 @@ PageBase {
     readonly property bool rgbDualCustom: rgbMode === "dual" && rgbDualSource !== "wallpaper"
     readonly property list<string> rgbDualSources: ["wallpaper", "custom"]
     readonly property list<MenuItem> rgbDualSourceItems: [
-        MenuItem { text: Tr.tr("Do wallpaper") },
-        MenuItem { text: Tr.tr("Escolhidas") }
+        MenuItem { text: Tr.tr("From the wallpaper") },
+        MenuItem { text: Tr.tr("Chosen") }
     ]
     readonly property list<string> rgbDualRings: ["split", "a", "b"]
     readonly property list<MenuItem> rgbDualRingItems: [
-        MenuItem { text: Tr.tr("Metade de cada") },
-        MenuItem { text: Tr.tr("Cor do 1º lado") },
-        MenuItem { text: Tr.tr("Cor do 2º lado") }
+        MenuItem { text: Tr.tr("Half of each") },
+        MenuItem { text: Tr.tr("1st side color") },
+        MenuItem { text: Tr.tr("2nd side color") }
     ]
     // Chaves do config.json que a página não edita (layout das ventoinhas etc.): preservadas ao salvar
     property var rgbRaw: ({})
@@ -99,14 +99,14 @@ PageBase {
         { name: "Miku", colors: ["00FFD5", "FF1A8C"] },
         { name: "Sakura Miku", colors: ["FF3C9A", "FFFFFF"] },
         { name: "Vaporwave", colors: ["FF00C8", "00C8FF"] },
-        { name: Tr.tr("Fogo e gelo"), colors: ["FF4000", "0080FF"] }
+        { name: Tr.tr("Fire and ice"), colors: ["FF4000", "0080FF"] }
     ]
     readonly property list<MenuItem> rgbDualPresetItems: [
         MenuItem { text: root.rgbDualPresets[0].name },
         MenuItem { text: root.rgbDualPresets[1].name },
         MenuItem { text: root.rgbDualPresets[2].name },
         MenuItem { text: root.rgbDualPresets[3].name },
-        MenuItem { text: Tr.tr("Personalizado") }
+        MenuItem { text: Tr.tr("Custom") }
     ]
     readonly property int rgbDualPreset: {
         for (let i = 0; i < rgbDualPresets.length; i++)
@@ -181,8 +181,8 @@ PageBase {
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: Tr.tr("Ícone na barra")
-            subtext: Tr.tr("Status, dispositivos, nó de saída e contas num popout")
+            text: Tr.tr("Bar icon")
+            subtext: Tr.tr("Status, devices, exit node and accounts in a popout")
             checked: ShellExtras.pluginTailscale
             onToggled: ShellExtras.pluginTailscale = checked
         }
@@ -191,21 +191,21 @@ PageBase {
             last: true
             Layout.fillWidth: true
             icon: "open_in_new"
-            text: Tr.tr("Painel de admin")
+            text: Tr.tr("Admin console")
             subtext: Tr.tr("login.tailscale.com")
             onClicked: Qt.openUrlExternally("https://login.tailscale.com/admin/machines")
         }
 
         // Fetch
         SectionHeader {
-            text: Tr.tr("Fetch do terminal")
+            text: Tr.tr("Terminal fetch")
         }
 
         SelectRow {
             first: true
             last: true
-            label: Tr.tr("Ao abrir o terminal")
-            subtext: Tr.tr("Vale para os próximos terminais abertos")
+            label: Tr.tr("When opening the terminal")
+            subtext: Tr.tr("Applies to newly opened terminals")
             menuItems: root.fetchItems
             active: root.fetchItems[Math.max(0, root.fetchModes.indexOf(root.fetchMode))]
             onSelected: item => root.setFetchMode(root.fetchModes[root.fetchItems.indexOf(item)])
@@ -219,8 +219,8 @@ PageBase {
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            text: Tr.tr("RGB ligado")
-            subtext: root.rgbEnabled ? Tr.tr("Placa-mãe e memórias acesas") : Tr.tr("Todos os LEDs apagados")
+            text: Tr.tr("RGB on")
+            subtext: root.rgbEnabled ? Tr.tr("Motherboard and RAM lit") : Tr.tr("All LEDs off")
             checked: root.rgbEnabled
             onToggled: {
                 root.rgbEnabled = checked;
@@ -232,7 +232,7 @@ PageBase {
             Layout.fillWidth: true
             enabled: root.rgbEnabled
             icon: "brightness_6"
-            label: Tr.tr("Brilho")
+            label: Tr.tr("Brightness")
             value: root.rgbBrightness / 100
             valueLabel: Math.round(root.rgbBrightness) + "%"
             onMoved: v => root.rgbBrightness = Math.max(5, Math.round(v * 100))
@@ -243,7 +243,7 @@ PageBase {
             Layout.fillWidth: true
             enabled: root.rgbEnabled
             icon: "contrast"
-            label: Tr.tr("Saturação")
+            label: Tr.tr("Saturation")
             value: root.rgbSaturation / 100
             valueLabel: Math.round(root.rgbSaturation) + "%"
             onMoved: v => root.rgbSaturation = Math.round(v * 100)
@@ -253,16 +253,16 @@ PageBase {
         SelectRow {
             Layout.fillWidth: true
             enabled: root.rgbEnabled
-            label: Tr.tr("Efeito")
+            label: Tr.tr("Effect")
             subtext: ({
-                    rainbow: Tr.tr("Arco-íris girando, sincronizado em tudo"),
-                    custom: Tr.tr("Uma cor só, sem efeito"),
-                    dual: Tr.tr("Uma cor fixa em cada faixa das ventoinhas"),
-                    pattern: Tr.tr("Cada LED com a cor pintada no Editor de LED"),
-                    swirl: Tr.tr("Luz girando com rastro, como um redemoinho"),
-                    breathe: Tr.tr("Acende e apaga devagar"),
-                    wave: Tr.tr("Ondas de luz passando pelos LEDs")
-                })[root.rgbMode] ?? Tr.tr("Os LEDs mudam junto com o esquema de cores")
+                    rainbow: Tr.tr("Spinning rainbow, synced across everything"),
+                    custom: Tr.tr("A single color, no effect"),
+                    dual: Tr.tr("One fixed color on each strip of the fans"),
+                    pattern: Tr.tr("Each LED with the color painted in the LED Editor"),
+                    swirl: Tr.tr("Spinning light with a trail, like a swirl"),
+                    breathe: Tr.tr("Slowly fades in and out"),
+                    wave: Tr.tr("Waves of light running through the LEDs")
+                })[root.rgbMode] ?? Tr.tr("The LEDs change along with the color scheme")
             menuItems: root.rgbModeItems
             active: root.rgbModeItems[Math.max(0, root.rgbModes.indexOf(root.rgbMode))]
             onSelected: item => {
@@ -276,7 +276,7 @@ PageBase {
             visible: root.rgbMode === "rainbow" || root.rgbColoredEffect
             enabled: root.rgbEnabled
             icon: "speed"
-            label: Tr.tr("Velocidade do efeito")
+            label: Tr.tr("Effect speed")
             value: (root.rgbSpeed - 1) / 9
             valueLabel: String(Math.round(root.rgbSpeed))
             onMoved: v => root.rgbSpeed = Math.round(1 + v * 9)
@@ -287,7 +287,7 @@ PageBase {
             Layout.fillWidth: true
             visible: root.rgbColoredEffect
             enabled: root.rgbEnabled
-            label: Tr.tr("Cor do efeito")
+            label: Tr.tr("Effect color")
             menuItems: root.rgbEffectColorItems
             active: root.rgbEffectColorItems[Math.max(0, root.rgbEffectColors.indexOf(root.rgbEffectColor))]
             onSelected: item => {
@@ -301,7 +301,7 @@ PageBase {
             visible: root.rgbShowsColor
             enabled: root.rgbEnabled
             icon: "palette"
-            label: Tr.tr("Matiz")
+            label: Tr.tr("Hue")
             value: Math.max(0, Qt.color("#" + root.rgbColor).hsvHue)
             valueLabel: "#" + root.rgbColor
             onMoved: v => root.rgbColor = Qt.hsva(Math.min(v, 0.999), 1, 1, 1).toString().slice(1).toUpperCase()
@@ -312,8 +312,8 @@ PageBase {
             Layout.fillWidth: true
             visible: root.rgbShowsColor
             enabled: root.rgbEnabled
-            label: Tr.tr("Código da cor")
-            subtext: Tr.tr("Hex, ex.: #FF8800")
+            label: Tr.tr("Color code")
+            subtext: Tr.tr("Hex, e.g. #FF8800")
             smallField: true
             value: "#" + root.rgbColor
             placeholderText: "#RRGGBB"
@@ -330,8 +330,8 @@ PageBase {
             Layout.fillWidth: true
             visible: root.rgbMode === "dual"
             enabled: root.rgbEnabled
-            label: Tr.tr("Cores das faixas")
-            subtext: root.rgbDualSource === "wallpaper" ? Tr.tr("Duas cores do esquema, mudam junto com o wallpaper") : Tr.tr("As duas cores escolhidas aqui embaixo")
+            label: Tr.tr("Strip colors")
+            subtext: root.rgbDualSource === "wallpaper" ? Tr.tr("Two scheme colors, they change with the wallpaper") : Tr.tr("The two colors chosen below")
             menuItems: root.rgbDualSourceItems
             active: root.rgbDualSourceItems[Math.max(0, root.rgbDualSources.indexOf(root.rgbDualSource))]
             onSelected: item => {
@@ -344,7 +344,7 @@ PageBase {
             Layout.fillWidth: true
             visible: root.rgbDualCustom
             enabled: root.rgbEnabled
-            label: Tr.tr("Predefinição")
+            label: Tr.tr("Preset")
             menuItems: root.rgbDualPresetItems
             active: root.rgbDualPresetItems[root.rgbDualPreset]
             onSelected: item => {
@@ -366,7 +366,7 @@ PageBase {
                 visible: root.rgbDualCustom
                 enabled: root.rgbEnabled
                 icon: index === 0 ? "looks_one" : "looks_two"
-                label: index === 0 ? Tr.tr("Cor do 1º lado") : Tr.tr("Cor do 2º lado")
+                label: index === 0 ? Tr.tr("1st side color") : Tr.tr("2nd side color")
                 value: Math.max(0, Qt.color("#" + root.rgbDualColors[index]).hsvHue)
                 valueLabel: "#" + root.rgbDualColors[index]
                 onMoved: v => root.setDualColor(index, Qt.hsva(Math.min(v, 0.999), 1, 1, 1).toString().slice(1).toUpperCase())
@@ -378,8 +378,8 @@ PageBase {
             Layout.fillWidth: true
             visible: root.rgbDualCustom
             enabled: root.rgbEnabled
-            label: Tr.tr("Códigos das cores")
-            subtext: Tr.tr("Os dois em hex, ex.: #00FFD5 #FF1A8C")
+            label: Tr.tr("Color codes")
+            subtext: Tr.tr("Both in hex, e.g. #00FFD5 #FF1A8C")
             value: "#" + root.rgbDualColors[0] + " #" + root.rgbDualColors[1]
             placeholderText: "#RRGGBB #RRGGBB"
             onEditingFinished: value => {
@@ -395,8 +395,8 @@ PageBase {
             Layout.fillWidth: true
             visible: root.rgbMode === "dual"
             enabled: root.rgbEnabled
-            label: Tr.tr("Anel do meio")
-            subtext: Tr.tr("Luz em volta do centro das ventoinhas")
+            label: Tr.tr("Center ring")
+            subtext: Tr.tr("Light around the center of the fans")
             menuItems: root.rgbDualRingItems
             active: root.rgbDualRingItems[Math.max(0, root.rgbDualRings.indexOf(root.rgbDualRing))]
             onSelected: item => {
@@ -410,8 +410,8 @@ PageBase {
             visible: root.rgbMode === "dual"
             enabled: root.rgbEnabled
             icon: "swap_horiz"
-            text: Tr.tr("Trocar os lados")
-            subtext: Tr.tr("A cor de um lado vai para o outro")
+            text: Tr.tr("Swap sides")
+            subtext: Tr.tr("Each side gets the other's color")
             onClicked: {
                 if (root.rgbDualSource === "wallpaper")
                     root.rgbDualSwap = !root.rgbDualSwap;
@@ -424,8 +424,8 @@ PageBase {
         RowButton {
             Layout.fillWidth: true
             icon: "brush"
-            text: Tr.tr("Editor de LED")
-            subtext: Tr.tr("Pinte cada LED das ventoinhas, da memória e da placa-mãe")
+            text: Tr.tr("LED Editor")
+            subtext: Tr.tr("Paint each LED of the fans, RAM and motherboard")
             onClicked: Quickshell.execDetached([`${root.home}/.local/bin/eclipse-led`])
         }
 
@@ -433,8 +433,8 @@ PageBase {
             last: true
             Layout.fillWidth: true
             icon: "build"
-            text: Tr.tr("Consertar RGB")
-            subtext: Tr.tr("Fecha a interface do OpenRGB e reinicia os serviços")
+            text: Tr.tr("Fix RGB")
+            subtext: Tr.tr("Closes the OpenRGB window and restarts the services")
             onClicked: Quickshell.execDetached([`${root.home}/.local/bin/consertar-rgb`])
         }
     }

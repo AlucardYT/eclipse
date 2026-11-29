@@ -28,11 +28,11 @@ StyledRect {
     property NexusState estadoNexus: null
 
     readonly property var cabecalhos: ({
-            estilo: [Tr.tr("Estilo"), Tr.tr("Cores, modo e presets do visual")],
-            papel: [Tr.tr("Papel de parede"), Tr.tr("A imagem do fundo e o que aparece sobre ela")],
-            widgets: [Tr.tr("Widgets"), Tr.tr("Clique para pôr no cartão ou arraste até o lugar")],
-            barra: [Tr.tr("Barra"), Tr.tr("Posição, itens e comportamento")],
-            dock: [Tr.tr("Dock"), Tr.tr("A dock flutuante e os apps dela")]
+            estilo: [Tr.tr("Style"), Tr.tr("Colors, mode and presets")],
+            papel: [Tr.tr("Wallpaper"), Tr.tr("Background image and what sits on it")],
+            widgets: [Tr.tr("Widgets"), Tr.tr("Click to add or drag into place")],
+            barra: [Tr.tr("Bar"), Tr.tr("Position, items and behavior")],
+            dock: [Tr.tr("Dock"), Tr.tr("Floating dock and its apps")]
         })
 
     readonly property var icones: ({

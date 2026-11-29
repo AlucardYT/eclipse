@@ -17,7 +17,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Modo jogo")
+    title: Tr.tr("Game mode")
     isSubPage: true
 
     ColumnLayout {
@@ -29,13 +29,13 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Regras de ativação automática")
+            text: Tr.tr("Auto-enable rules")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Ativar automaticamente")
-            subtext: Tr.tr("Ligar o modo jogo quando uma janela alvo estiver em foco ou aberta")
+            text: Tr.tr("Enable automatically")
+            subtext: Tr.tr("Turn on game mode when a target window is focused or running")
             configNode: root.targetConfig.utilities.gameMode
             propertyName: "autoEnable"
             checked: root.targetConfig.utilities.gameMode.autoEnable
@@ -48,18 +48,18 @@ PageBase {
         NavRow {
             last: true
             icon: "ads_click"
-            text: Tr.tr("Janelas alvo")
-            subtext: Tr.tr("Adicionar ou remover alvos de ativação automática")
+            text: Tr.tr("Target windows")
+            subtext: Tr.tr("Add or remove auto-enable targets")
             onClicked: root.nState.openSubPage(3)
         }
 
         SectionHeader {
-            text: Tr.tr("Ajustes do Hyprland")
+            text: Tr.tr("Hyprland overrides")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Desativar animações")
+            text: Tr.tr("Disable animations")
             configNode: root.targetConfig.utilities.gameMode
             propertyName: "disableHyprlandAnimations"
             checked: root.targetConfig.utilities.gameMode.disableHyprlandAnimations
@@ -69,7 +69,7 @@ PageBase {
             }
         }
         ToggleRow {
-            text: Tr.tr("Desativar desfoque")
+            text: Tr.tr("Disable blur")
             configNode: root.targetConfig.utilities.gameMode
             propertyName: "disableHyprlandBlur"
             checked: root.targetConfig.utilities.gameMode.disableHyprlandBlur
@@ -79,7 +79,7 @@ PageBase {
             }
         }
         ToggleRow {
-            text: Tr.tr("Desativar espaçamentos e arredondamento")
+            text: Tr.tr("Disable gaps and rounding")
             configNode: root.targetConfig.utilities.gameMode
             propertyName: "disableHyprlandGaps"
             checked: root.targetConfig.utilities.gameMode.disableHyprlandGaps
@@ -89,7 +89,7 @@ PageBase {
             }
         }
         ToggleRow {
-            text: Tr.tr("Desativar sombras")
+            text: Tr.tr("Disable shadows")
             configNode: root.targetConfig.utilities.gameMode
             propertyName: "disableHyprlandShadows"
             checked: root.targetConfig.utilities.gameMode.disableHyprlandShadows
@@ -99,7 +99,7 @@ PageBase {
             }
         }
         ToggleRow {
-            text: Tr.tr("Desativar transparência das janelas")
+            text: Tr.tr("Disable window transparency")
             last: true
             configNode: root.targetConfig.utilities.gameMode
             propertyName: "disableWindowTransparency"
@@ -111,12 +111,12 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Ajustes de recursos do Eclipse")
+            text: Tr.tr("Eclipse feature overrides")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Desativar transparência do shell")
+            text: Tr.tr("Disable shell transparency")
             configNode: root.targetConfig.utilities.gameMode
             propertyName: "disableShellTransparency"
             checked: root.targetConfig.utilities.gameMode.disableShellTransparency
@@ -126,7 +126,7 @@ PageBase {
             }
         }
         ToggleRow {
-            text: Tr.tr("Desativar transparência dos avisos")
+            text: Tr.tr("Disable toast notifications transparency")
             configNode: root.targetConfig.utilities.gameMode
             propertyName: "disableToastTransparency"
             checked: root.targetConfig.utilities.gameMode.disableToastTransparency
@@ -136,7 +136,7 @@ PageBase {
             }
         }
         ToggleRow {
-            text: Tr.tr("Desativar letras na área de trabalho")
+            text: Tr.tr("Disable desktop lyrics")
             configNode: root.targetConfig.utilities.gameMode
             propertyName: "disableDesktopLyrics"
             checked: root.targetConfig.utilities.gameMode.disableDesktopLyrics
@@ -146,7 +146,7 @@ PageBase {
             }
         }
         ToggleRow {
-            text: Tr.tr("Desativar visualizador")
+            text: Tr.tr("Disable visualizer")
             last: true
             configNode: root.targetConfig.utilities.gameMode
             propertyName: "disableVisualizer"

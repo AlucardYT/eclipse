@@ -40,10 +40,10 @@ WlSessionLockSurface {
     readonly property string greeting: {
         const h = Time.hours;
         if (h >= 5 && h < 12)
-            return Tr.tr("Bom dia");
+            return Tr.tr("Good morning");
         if (h >= 12 && h < 18)
-            return Tr.tr("Boa tarde");
-        return Tr.tr("Boa noite");
+            return Tr.tr("Good afternoon");
+        return Tr.tr("Good evening");
     }
 
     // ── Paleta escura fixa ──────────────────────────────────────────
@@ -485,7 +485,7 @@ WlSessionLockSurface {
 
         StyledText {
             Layout.alignment: Qt.AlignHCenter
-            text: Tr.tr("Bem-vindo de volta")
+            text: Tr.tr("Welcome back")
             color: root.cDim
             font: Tokens.font.title.builders.medium.scale(root.sc).build()
         }
@@ -515,7 +515,7 @@ WlSessionLockSurface {
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
                 text: {
-                    const t = Time.date.toLocaleDateString(Tr.locale, Tr.trCtx("dddd, d 'de' MMMM", "date format"));
+                    const t = Time.date.toLocaleDateString(Tr.locale, Tr.trCtx("dddd, MMMM d", "date format"));
                     return t.length > 0 ? t[0].toUpperCase() + t.slice(1) : t;
                 }
                 color: root.cDim
@@ -584,7 +584,7 @@ WlSessionLockSurface {
 
                 CardTitle {
                     icon: "partly_cloudy_day"
-                    text: Weather.city || Tr.tr("Clima")
+                    text: Weather.city || Tr.tr("Weather")
                 }
 
                 RowLayout {
@@ -622,7 +622,7 @@ WlSessionLockSurface {
 
                     MiniStat {
                         icon: "thermostat"
-                        text: Tr.tr("sensação %1").arg(Weather.feelsLike)
+                        text: Tr.tr("feels like %1").arg(Weather.feelsLike)
                     }
                     MiniStat {
                         icon: "humidity_percentage"
@@ -969,7 +969,7 @@ WlSessionLockSurface {
 
                 StyledText {
                     anchors.centerIn: parent
-                    text: root.pam.passwd.active ? Tr.tr("Verificando...") : root.pam.state === Pam.MaxTries ? Tr.tr("Limite de tentativas atingido") : Tr.tr("Digite sua senha")
+                    text: root.pam.passwd.active ? Tr.tr("Checking…") : root.pam.state === Pam.MaxTries ? Tr.tr("Max tries reached") : Tr.tr("Enter your password")
                     color: root.cFaint
                     opacity: root.pam.buffer.length > 0 ? 0 : 1
                     font: Tokens.font.body.builders.medium.scale(root.sc).build()
@@ -1073,22 +1073,22 @@ WlSessionLockSurface {
 
             PowerButton {
                 icon: "logout"
-                label: Tr.tr("Sair")
+                label: Tr.tr("Log out")
                 onConfirmed: SessionManager.logout()
             }
             PowerButton {
                 icon: "bedtime"
-                label: Tr.tr("Suspender")
+                label: Tr.tr("Suspend")
                 onConfirmed: SessionManager.suspend()
             }
             PowerButton {
                 icon: "restart_alt"
-                label: Tr.tr("Reiniciar")
+                label: Tr.tr("Restart")
                 onConfirmed: SessionManager.reboot()
             }
             PowerButton {
                 icon: "power_settings_new"
-                label: Tr.tr("Desligar")
+                label: Tr.tr("Shut down")
                 onConfirmed: SessionManager.poweroff()
             }
         }

@@ -28,19 +28,19 @@ Item {
         if (!sec)
             return "";
         const r = relTime(sec * 1000);
-        return /^\d\d:\d\d$/.test(r) ? Tr.tr("visto às %1").arg(r) : Tr.tr("visto %1").arg(r);
+        return /^\d\d:\d\d$/.test(r) ? Tr.tr("seen at %1").arg(r) : Tr.tr("seen %1").arg(r);
     }
 
     function relTime(ms: real): string {
         const d = (Date.now() - ms) / 1000;
         if (d < 60)
-            return Tr.tr("agora");
+            return Tr.tr("now");
         if (d < 3600)
-            return Tr.tr("há %1 min").arg(Math.floor(d / 60));
+            return Tr.tr("%1 min ago").arg(Math.floor(d / 60));
         const dt = new Date(ms);
         if (dt.toDateString() === new Date().toDateString())
             return dt.toLocaleTimeString(Tr.locale, "HH:mm");
-        return dt.toLocaleDateString(Tr.locale, Tr.trCtx("d MMM", "date format"));
+        return dt.toLocaleDateString(Tr.locale, Tr.trCtx("MMM d", "date format"));
     }
 
     implicitWidth: 720
@@ -73,7 +73,7 @@ Item {
             QuickAction {
                 visible: !Elo.running
                 icon: "play_arrow"
-                text: Tr.tr("Iniciar")
+                text: Tr.tr("Start")
                 onClicked: Elo.start()
             }
 
@@ -81,7 +81,7 @@ Item {
                 visible: Elo.running && ShellExtras.eloShareButton
                 enabled: Elo.connected
                 icon: "upload_file"
-                text: Tr.tr("Arquivo")
+                text: Tr.tr("File")
                 onClicked: Elo.pickFiles()
             }
 
@@ -89,7 +89,7 @@ Item {
                 visible: Elo.running && ShellExtras.eloShareButton
                 enabled: Elo.connected
                 icon: "content_paste_go"
-                text: Tr.tr("Cópia")
+                text: Tr.tr("Clipboard")
                 onClicked: Elo.sendClip()
             }
 
@@ -98,7 +98,7 @@ Item {
                 enabled: Elo.connected
                 active: Elo.mirroring
                 icon: Elo.mirroring ? "cast_connected" : "cast"
-                text: Tr.tr("Tela")
+                text: Tr.tr("Display")
                 onClicked: Elo.mirror()
             }
 
@@ -113,7 +113,7 @@ Item {
             QuickAction {
                 visible: ShellExtras.eloOpenButton
                 icon: "open_in_new"
-                text: Tr.tr("Abrir")
+                text: Tr.tr("Open")
                 onClicked: Elo.open()
             }
         }
@@ -168,7 +168,7 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: Elo.media?.app ? Tr.tr("Tocando no celular · %1").arg(Elo.media.app) : Tr.tr("Tocando no celular")
+                        text: Elo.media?.app ? Tr.tr("Playing on phone · %1").arg(Elo.media.app) : Tr.tr("Playing on phone")
                         font: Tokens.font.label.medium
                         color: Colours.palette.m3onSurfaceVariant
                         elide: Text.ElideRight
@@ -176,7 +176,7 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: Elo.media?.title || Tr.tr("Sem título")
+                        text: Elo.media?.title || Tr.tr("Untitled")
                         font: Tokens.font.body.builders.large.weight(Font.DemiBold).build()
                         elide: Text.ElideRight
                     }
@@ -215,7 +215,7 @@ Item {
         StyledText {
             Layout.topMargin: Tokens.spacing.small
             visible: Elo.transfers.length > 0
-            text: Tr.tr("Transferências")
+            text: Tr.tr("Transfers")
             font: Tokens.font.title.small
         }
 
@@ -233,7 +233,7 @@ Item {
 
             StyledText {
                 Layout.fillWidth: true
-                text: Elo.notifs.length > 0 ? Tr.tr("Notificações (%1)").arg(Elo.notifs.length) : Tr.tr("Notificações")
+                text: Elo.notifs.length > 0 ? Tr.tr("Notifications (%1)").arg(Elo.notifs.length) : Tr.tr("Notifications")
                 font: Tokens.font.title.small
             }
 
@@ -241,7 +241,7 @@ Item {
                 visible: Elo.notifs.length > 0
                 type: ButtonBase.Text
                 icon: "clear_all"
-                text: Tr.tr("Limpar")
+                text: Tr.tr("Clear")
                 onClicked: Elo.dismissAll()
             }
         }
@@ -265,7 +265,7 @@ Item {
 
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Tr.tr("Nenhuma notificação")
+                    text: Tr.tr("No notifications")
                     color: Colours.palette.m3onSurfaceVariant
                 }
             }
@@ -379,7 +379,7 @@ Item {
         StyledText {
             Layout.alignment: Qt.AlignHCenter
             visible: ShellExtras.eloNotifs && Elo.connected && Elo.notifs.length > root.shownNotifs.length
-            text: Tr.tr("+%1 no Elo").arg(Elo.notifs.length - root.shownNotifs.length)
+            text: Tr.tr("+%1 more in Elo").arg(Elo.notifs.length - root.shownNotifs.length)
             font: Tokens.font.label.medium
             color: Colours.palette.m3onSurfaceVariant
         }
@@ -388,7 +388,7 @@ Item {
         StyledText {
             Layout.topMargin: Tokens.spacing.small
             visible: root.otherDevices.length > 0
-            text: Tr.tr("Outros celulares")
+            text: Tr.tr("Other phones")
             font: Tokens.font.title.small
         }
 
@@ -517,14 +517,14 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: root.view === "closed" ? Tr.tr("Elo fechado") : Tr.tr("Nenhum celular conectado")
+                        text: root.view === "closed" ? Tr.tr("Elo is closed") : Tr.tr("No phone connected")
                         font: Tokens.font.title.large
                         wrapMode: Text.Wrap
                     }
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: root.view === "closed" ? Tr.tr("Inicie o Elo para receber notificações, enviar arquivos e ver a tela do celular por aqui.") : Tr.tr("Abra o Elo no celular: ele acha este PC sozinho na mesma rede Wi-Fi ou pelo Tailscale.")
+                        text: root.view === "closed" ? Tr.tr("Start Elo to get notifications, send files and see your phone screen from here.") : Tr.tr("Open Elo on your phone. It finds this PC on the same Wi-Fi or over Tailscale.")
                         font: Tokens.font.body.medium
                         color: Colours.palette.m3onSurfaceVariant
                         wrapMode: Text.Wrap
@@ -538,7 +538,7 @@ Item {
                         spacing: Tokens.spacing.small
 
                         Repeater {
-                            model: [Tr.tr("Abra o app Elo no celular"), Tr.tr("Fique na mesma rede do PC (ou no Tailscale)"), Tr.tr("Na primeira vez, confirme o código de pareamento aqui")]
+                            model: [Tr.tr("Open the Elo app on your phone"), Tr.tr("Stay on the same network as the PC (or on Tailscale)"), Tr.tr("The first time, confirm the pairing code here")]
 
                             delegate: RowLayout {
                                 id: step
@@ -605,7 +605,7 @@ Item {
         StyledText {
             Layout.topMargin: Tokens.spacing.small
             visible: root.view === "empty" && root.knownDevices.length > 0
-            text: Tr.tr("Celulares pareados")
+            text: Tr.tr("Paired phones")
             font: Tokens.font.title.small
         }
 
@@ -622,13 +622,13 @@ Item {
             ActionCard {
                 visible: root.view === "closed"
                 icon: "play_arrow"
-                text: Tr.tr("Iniciar o Elo")
+                text: Tr.tr("Start Elo")
                 onClicked: Elo.start()
             }
 
             ActionCard {
                 icon: "open_in_new"
-                text: Tr.tr("Abrir o Elo")
+                text: Tr.tr("Open Elo")
                 onClicked: Elo.open()
             }
         }
@@ -673,7 +673,7 @@ Item {
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Tr.tr("%1 quer se conectar").arg(root.pairReq?.name ?? "")
+                    text: Tr.tr("%1 wants to connect").arg(root.pairReq?.name ?? "")
                     font: Tokens.font.title.large
                 }
 
@@ -688,7 +688,7 @@ Item {
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: Tokens.spacing.small
-                    text: Tr.tr("Confira se o código é o mesmo que aparece no celular")
+                    text: Tr.tr("Check that the code matches the one on your phone")
                     font: Tokens.font.body.medium
                     color: Colours.palette.m3onSurfaceVariant
                 }
@@ -745,7 +745,7 @@ Item {
                     IconTextButton {
                         type: ButtonBase.Tonal
                         icon: "close"
-                        text: Tr.tr("Recusar")
+                        text: Tr.tr("Decline")
                         horizontalPadding: Tokens.padding.extraLarge
                         verticalPadding: Tokens.padding.medium
                         onClicked: Elo.rejectPairing(root.pairReq.id)
@@ -753,7 +753,7 @@ Item {
 
                     IconTextButton {
                         icon: "check"
-                        text: Tr.tr("Aceitar")
+                        text: Tr.tr("Accept")
                         horizontalPadding: Tokens.padding.extraLarge
                         verticalPadding: Tokens.padding.medium
                         onClicked: Elo.acceptPairing(root.pairReq.id)
@@ -765,7 +765,7 @@ Item {
         StyledText {
             Layout.alignment: Qt.AlignHCenter
             visible: Elo.pairing.length > 1
-            text: Tr.tr("+%1 pedido(s) esperando").arg(Elo.pairing.length - 1)
+            text: Tr.tr("+%1 more request(s) waiting").arg(Elo.pairing.length - 1)
             font: Tokens.font.label.medium
             color: Colours.palette.m3onSurfaceVariant
         }
@@ -814,13 +814,13 @@ Item {
                     text: {
                         const st = xfer.modelData.state;
                         if (st === "done")
-                            return xfer.modelData.dir === "up" ? Tr.tr("Enviado ao celular") : Tr.tr("Recebido");
+                            return xfer.modelData.dir === "up" ? Tr.tr("Sent to phone") : Tr.tr("Received");
                         if (st === "failed")
-                            return Tr.tr("Falhou");
+                            return Tr.tr("Failed");
                         if (st === "canceled")
-                            return Tr.tr("Cancelado");
+                            return Tr.tr("Canceled");
                         const pct = Math.round((xfer.modelData.frac ?? 0) * 100);
-                        return xfer.modelData.dir === "up" ? Tr.tr("Enviando · %1%").arg(pct) : Tr.tr("Recebendo · %1%").arg(pct);
+                        return xfer.modelData.dir === "up" ? Tr.tr("Sending · %1%").arg(pct) : Tr.tr("Receiving · %1%").arg(pct);
                     }
                     font: Tokens.font.label.medium
                     color: Colours.palette.m3onSurfaceVariant
@@ -922,7 +922,7 @@ Item {
                         if (!known.modelData.online)
                             return root.seen(known.modelData.last_seen) || known.modelData.model;
                         const b = known.modelData.battery;
-                        return b !== null && b !== undefined && b >= 0 ? Tr.tr("Conectado · %1%").arg(b) : Tr.tr("Conectado");
+                        return b !== null && b !== undefined && b >= 0 ? Tr.tr("Connected · %1%").arg(b) : Tr.tr("Connected");
                     }
                     font: Tokens.font.label.medium
                     color: known.modelData.online ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
@@ -941,7 +941,7 @@ Item {
                     id: confirmText
 
                     anchors.centerIn: parent
-                    text: Tr.tr("Remover")
+                    text: Tr.tr("Remove")
                     font: Tokens.font.label.large
                     color: Colours.palette.m3onError
                 }

@@ -18,13 +18,13 @@ ColumnLayout {
     Component.onCompleted: Tailscale.refreshAccounts()
 
     TsSection {
-        text: Tr.tr("Contas")
+        text: Tr.tr("Accounts")
     }
 
     StyledText {
         Layout.fillWidth: true
         visible: !Tailscale.isOperator
-        text: Tr.tr("Listar e trocar de conta precisa de permissão de controle. Use “Permitir controle” acima.")
+        text: Tr.tr("Listing and switching accounts needs control permission. Select “Allow control” above.")
         color: Colours.palette.m3onSurfaceVariant
         font: Tokens.font.body.small
         wrapMode: Text.Wrap
@@ -60,7 +60,7 @@ ColumnLayout {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: acc.modelData.current ? Tr.tr("%1 · atual").arg(acc.modelData.tailnet) : acc.modelData.tailnet
+                    text: acc.modelData.current ? Tr.tr("%1 · current").arg(acc.modelData.tailnet) : acc.modelData.tailnet
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     elide: Text.ElideRight
@@ -70,7 +70,7 @@ ColumnLayout {
             TextButton {
                 visible: !acc.modelData.current
                 type: TextButton.Tonal
-                text: Tailscale.pending === "switch" ? Tr.tr("…") : Tr.tr("Trocar")
+                text: Tailscale.pending === "switch" ? Tr.tr("…") : Tr.tr("Switch")
                 disabled: Tailscale.pending !== ""
                 onClicked: Tailscale.switchAccount(acc.modelData)
             }
@@ -88,7 +88,7 @@ ColumnLayout {
             verticalPadding: Tokens.padding.extraSmall
             visible: Tailscale.accounts.length > 1
             disabled: Tailscale.pending !== ""
-            text: Tr.tr("Próxima conta")
+            text: Tr.tr("Next account")
             icon: "switch_account"
             onClicked: Tailscale.cycleAccount()
         }
@@ -98,7 +98,7 @@ ColumnLayout {
             type: IconTextButton.Tonal
             verticalPadding: Tokens.padding.extraSmall
             disabled: Tailscale.pending !== "" || !Tailscale.isOperator
-            text: Tailscale.pending === "login" ? Tr.tr("Aguardando login…") : Tr.tr("Adicionar conta")
+            text: Tailscale.pending === "login" ? Tr.tr("Waiting for login…") : Tr.tr("Add account")
             icon: "person_add"
             onClicked: Tailscale.addAccount()
         }
@@ -107,7 +107,7 @@ ColumnLayout {
     StyledText {
         Layout.fillWidth: true
         visible: Tailscale.loginUrl !== ""
-        text: Tr.tr("Termine o login no navegador: %1").arg(Tailscale.loginUrl)
+        text: Tr.tr("Finish signing in in your browser: %1").arg(Tailscale.loginUrl)
         color: Colours.palette.m3onSurfaceVariant
         font: Tokens.font.body.small
         wrapMode: Text.WrapAnywhere

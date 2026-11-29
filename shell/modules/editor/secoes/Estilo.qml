@@ -27,35 +27,35 @@ StyledFlickable {
         },
         {
             nome: "vibrant",
-            rotulo: Tr.tr("Vibrante")
+            rotulo: Tr.tr("Vibrant")
         },
         {
             nome: "expressive",
-            rotulo: Tr.tr("Expressivo")
+            rotulo: Tr.tr("Expressive")
         },
         {
             nome: "fidelity",
-            rotulo: Tr.tr("Fidelidade")
+            rotulo: Tr.tr("Fidelity")
         },
         {
             nome: "content",
-            rotulo: Tr.tr("Conteúdo")
+            rotulo: Tr.tr("Content")
         },
         {
             nome: "fruitsalad",
-            rotulo: Tr.tr("Salada de frutas")
+            rotulo: Tr.tr("Fruit Salad")
         },
         {
             nome: "rainbow",
-            rotulo: Tr.tr("Arco-íris")
+            rotulo: Tr.tr("Rainbow")
         },
         {
             nome: "neutral",
-            rotulo: Tr.tr("Neutro")
+            rotulo: Tr.tr("Neutral")
         },
         {
             nome: "monochrome",
-            rotulo: Tr.tr("Monocromático")
+            rotulo: Tr.tr("Monochrome")
         }
     ]
 
@@ -91,7 +91,7 @@ StyledFlickable {
             tokyonight: "Tokyo Night"
         })
     readonly property bool dinamico: Colours.scheme === "dynamic"
-    readonly property string nomeAtual: dinamico ? Tr.tr("Do wallpaper") : (nomesTemas[Colours.scheme] ?? Colours.scheme)
+    readonly property string nomeAtual: dinamico ? Tr.tr("From the wallpaper") : (nomesTemas[Colours.scheme] ?? Colours.scheme)
     readonly property string varianteAtual: variantes.find(v => v.nome === Colours.variant)?.rotulo ?? ""
 
     // um por tema (o sabor que combina com o modo atual, ou o primeiro)
@@ -166,7 +166,7 @@ StyledFlickable {
 
                         StyledText {
                             Layout.fillWidth: true
-                            text: (Colours.currentLight ? Tr.tr("Claro") : Tr.tr("Escuro")) + (root.dinamico && root.varianteAtual ? " · " + root.varianteAtual : "")
+                            text: (Colours.currentLight ? Tr.tr("Light") : Tr.tr("Dark")) + (root.dinamico && root.varianteAtual ? " · " + root.varianteAtual : "")
                             color: Colours.palette.m3onSurfaceVariant
                             font: Tokens.font.body.small
                             elide: Text.ElideRight
@@ -214,12 +214,12 @@ StyledFlickable {
                                 {
                                     modo: "light",
                                     icone: "light_mode",
-                                    nome: Tr.tr("Claro")
+                                    nome: Tr.tr("Light")
                                 },
                                 {
                                     modo: "dark",
                                     icone: "dark_mode",
-                                    nome: Tr.tr("Escuro")
+                                    nome: Tr.tr("Dark")
                                 }
                             ]
 
@@ -281,14 +281,14 @@ StyledFlickable {
             IconTextButton {
                 visible: Presets.temAnterior
                 icon: "undo"
-                text: Tr.tr("Desfazer")
+                text: Tr.tr("Undo")
                 type: IconTextButton.Text
                 onClicked: Presets.desfazer()
             }
 
             IconTextButton {
                 icon: root.salvando ? "close" : "add"
-                text: root.salvando ? Tr.tr("Cancelar") : Tr.tr("Salvar")
+                text: root.salvando ? Tr.tr("Cancel") : Tr.tr("Save")
                 type: IconTextButton.Tonal
                 onClicked: {
                     root.salvando = !root.salvando;
@@ -308,7 +308,7 @@ StyledFlickable {
                 id: nomePreset
 
                 Layout.fillWidth: true
-                placeholderText: Tr.tr("Nome do preset")
+                placeholderText: Tr.tr("Preset name")
                 onAccepted: botaoSalvar.clicked()
             }
 
@@ -318,7 +318,7 @@ StyledFlickable {
                 icon: "check"
                 type: IconButton.Filled
                 onClicked: {
-                    Presets.salvar(nomePreset.text || Tr.tr("Meu visual"), root.regiaoCartao());
+                    Presets.salvar(nomePreset.text || Tr.tr("My look"), root.regiaoCartao());
                     nomePreset.text = "";
                     root.salvando = false;
                 }
@@ -370,7 +370,7 @@ StyledFlickable {
 
                 width: carrossel.width
                 visible: !Presets.visiveis.length
-                text: Tr.tr("Nenhum preset ainda. Deixe tudo do seu jeito e toque em Salvar: o preset guarda wallpaper, cores, widgets, barra e dock.")
+                text: Tr.tr("No presets yet. Set things up and tap Save to keep wallpaper, colors, widgets, bar and dock.")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.medium
                 wrapMode: Text.WordWrap
@@ -382,7 +382,7 @@ StyledFlickable {
         // ---- cores do wallpaper (com as variantes) ----
 
         SectionHeader {
-            text: Tr.tr("Cores do wallpaper")
+            text: Tr.tr("Wallpaper colors")
         }
 
         StyledRect {
@@ -430,14 +430,14 @@ StyledFlickable {
                             spacing: 0
 
                             StyledText {
-                                text: root.dinamico ? Tr.tr("Seguindo o wallpaper") : Tr.tr("Usar as cores do wallpaper")
+                                text: root.dinamico ? Tr.tr("Following wallpaper") : Tr.tr("Use wallpaper colors")
                                 color: root.dinamico ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
                                 font: Tokens.font.label.large
                             }
 
                             StyledText {
                                 Layout.fillWidth: true
-                                text: Tr.tr("Muda junto quando o papel de parede muda")
+                                text: Tr.tr("Updates when the wallpaper changes")
                                 color: root.dinamico ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                                 font: Tokens.font.body.small
                                 wrapMode: Text.WordWrap
@@ -513,7 +513,7 @@ StyledFlickable {
         // ---- temas prontos ----
 
         SectionHeader {
-            text: Tr.tr("Temas")
+            text: Tr.tr("Themes")
         }
 
         GridLayout {
@@ -540,13 +540,13 @@ StyledFlickable {
         // ---- aparência ----
 
         SectionHeader {
-            text: Tr.tr("Aparência")
+            text: Tr.tr("Appearance")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Transparência")
-            subtext: Tr.tr("Painéis translúcidos com desfoque")
+            text: Tr.tr("Transparency")
+            subtext: Tr.tr("Translucent, blurred panels")
             checked: GlobalConfig.appearance.transparency.enabled
             onToggled: {
                 GlobalConfig.appearance.transparency.enabled = checked;
@@ -556,7 +556,7 @@ StyledFlickable {
 
         SliderRow {
             visible: GlobalConfig.appearance.transparency.enabled
-            label: Tr.tr("Opacidade dos painéis")
+            label: Tr.tr("Panel opacity")
             valueLabel: Math.round(value * 100) + "%"
             value: GlobalConfig.appearance.transparency.base
             onMoved: v => {
@@ -566,8 +566,8 @@ StyledFlickable {
         }
 
         ToggleRow {
-            text: Tr.tr("Preto total")
-            subtext: Tr.tr("Fundo dos painéis preto, para telas OLED")
+            text: Tr.tr("Pure black")
+            subtext: Tr.tr("Black panels for OLED screens")
             checked: GlobalConfig.appearance.pitchBlack
             onToggled: {
                 GlobalConfig.appearance.pitchBlack = checked;
@@ -578,8 +578,8 @@ StyledFlickable {
         NavRow {
             last: true
             icon: "tune"
-            text: Tr.tr("Mais opções de aparência")
-            subtext: Tr.tr("Decodificador de vídeo, ilhas, transparência das camadas")
+            text: Tr.tr("More appearance options")
+            subtext: Tr.tr("Video decoder, islands, layer transparency")
             onClicked: root.painel.abrirNexus(0, 0)
         }
     }

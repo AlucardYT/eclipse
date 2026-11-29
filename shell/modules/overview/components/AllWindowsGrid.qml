@@ -115,7 +115,7 @@ Item {
 
                                         StyledText {
                                             Layout.fillWidth: true
-                                            text: itemCard.modelData?.title || itemCard.ipc.class || Tr.tr("Janela")
+                                            text: itemCard.modelData?.title || itemCard.ipc.class || Tr.tr("Window")
                                             font: Tokens.font.label.medium
                                             color: Colours.palette.m3onSurface
                                             elide: Text.ElideRight
@@ -137,7 +137,7 @@ Item {
                                     StyledText {
                                         id: wsText
                                         anchors.centerIn: parent
-                                        text: itemCard.modelData?.workspace?.name ?? Tr.tr("AT")
+                                        text: itemCard.modelData?.workspace?.name ?? Tr.tr("WS")
                                         font: Tokens.font.label.small
                                         color: itemCard.isFocused ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurfaceVariant
                                     }
@@ -194,7 +194,7 @@ Item {
         }
 
         StyledText {
-            text: Tr.tr("Nenhuma janela aberta")
+            text: Tr.tr("No open windows")
             font: Tokens.font.body.medium
             color: Colours.palette.m3onSurfaceVariant
             anchors.horizontalCenter: parent.horizontalCenter

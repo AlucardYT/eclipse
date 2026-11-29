@@ -45,14 +45,14 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Configuração")
+            text: Tr.tr("Configuration")
         }
 
         ToggleRow {
             Layout.fillWidth: true
             first: true
-            text: Tr.tr("Fundo dos componentes")
-            subtext: Tr.tr("Desenhar um fundo sólido atrás do widget de atividade do GitHub")
+            text: Tr.tr("Component background")
+            subtext: Tr.tr("Render a solid background behind the GitHub activity widget")
             configNode: root.targetConfig.bar.github
             propertyName: "background"
             checked: root.targetConfig.bar.github.background
@@ -64,8 +64,8 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Recolorir ícones")
-            subtext: Tr.tr("Usar a cor do tema nos quadrados de contribuição")
+            text: Tr.tr("Recolor icons")
+            subtext: Tr.tr("Theme color for contribution squares")
             configNode: root.targetConfig.bar.github
             propertyName: "recolourIcons"
             checked: root.targetConfig.bar.github.recolourIcons
@@ -99,13 +99,13 @@ PageBase {
                     spacing: 0
 
                     StyledText {
-                        text: Tr.tr("Token de acesso pessoal")
+                        text: Tr.tr("Personal Access Token")
                         font: Tokens.font.body.small
                         elide: Text.ElideRight
                     }
 
                     StyledText {
-                        text: Tr.tr("Usado para buscar seu gráfico de contribuições (read:user)")
+                        text: Tr.tr("Used to fetch your contribution graph (read:user)")
                         font: Tokens.font.label.small
                         color: Colours.palette.m3outline
                         elide: Text.ElideRight

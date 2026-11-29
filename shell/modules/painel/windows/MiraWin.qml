@@ -15,10 +15,10 @@ ColumnLayout {
 
     readonly property var m: PainelConfig.mira ?? {}
     readonly property var styles: [
-        { id: "cruz", label: Tr.tr("Cruz") },
-        { id: "cruzponto", label: Tr.tr("Cruz + ponto") },
-        { id: "ponto", label: Tr.tr("Ponto") },
-        { id: "circulo", label: Tr.tr("Círculo") },
+        { id: "cruz", label: Tr.tr("Cross") },
+        { id: "cruzponto", label: Tr.tr("Cross + dot") },
+        { id: "ponto", label: Tr.tr("Dot") },
+        { id: "circulo", label: Tr.tr("Circle") },
         { id: "t", label: "T" }
     ]
     readonly property var colors: ["#00ff66", "#ffffff", "#ff3355", "#00e5ff", "#ffe14d", "#ff66ff"]
@@ -55,7 +55,7 @@ ColumnLayout {
                 }
 
                 StyledText {
-                    text: Tr.tr("Mira na tela")
+                    text: Tr.tr("Crosshair on screen")
                     font: Tokens.font.body.medium
                 }
             }
@@ -121,27 +121,27 @@ ColumnLayout {
             }
 
             StyledText {
-                text: Tr.tr("Contorno")
+                text: Tr.tr("Outline")
                 font: Tokens.font.label.large
             }
         }
 
         MiraSlider {
-            label: Tr.tr("Tamanho")
+            label: Tr.tr("Size")
             key: "size"
             from: 6
             to: 60
         }
 
         MiraSlider {
-            label: Tr.tr("Espessura")
+            label: Tr.tr("Thickness")
             key: "thickness"
             from: 1
             to: 8
         }
 
         MiraSlider {
-            label: Tr.tr("Vão no meio")
+            label: Tr.tr("Center gap")
             key: "gap"
             from: 0
             to: 20

@@ -25,7 +25,7 @@ Singleton {
         { id: "webm", nome: "WEBM", tipo: "video" }
     ]
     readonly property var qualidades: [
-        { id: "best", nome: Tr.tr("Melhor") },
+        { id: "best", nome: Tr.tr("Best") },
         { id: "2160", nome: "4K" },
         { id: "1440", nome: "1440p" },
         { id: "1080", nome: "1080p" },
@@ -174,14 +174,14 @@ Singleton {
                         duracao: j.duration_string ? (j.duration_string.includes(":") ? j.duration_string : `0:${j.duration_string.padStart(2, "0")}`) : ""
                     };
                 } catch (e) {
-                    root.infoErro = Tr.tr("Não deu para ler esse link");
+                    root.infoErro = Tr.tr("Couldn't read this link");
                 }
             }
         }
         onExited: code => {
             root.infoCarregando = false;
             if (code !== 0 && !root.info)
-                root.infoErro = Tr.tr("Link não suportado ou sem internet");
+                root.infoErro = Tr.tr("Unsupported link or no internet");
         }
     }
 
@@ -268,15 +268,15 @@ Singleton {
                     if (code === 0) {
                         job.status = "pronto";
                         job.progresso = 1;
-                        notif.command = ["notify-send", "-a", Tr.tr("Baixador"), "-i", "folder-download",
-                            "-A", `abrir=${Tr.tr("Abrir")}`, "-A", `pasta=${Tr.tr("Abrir pasta")}`,
-                            Tr.tr("Download concluído"), job.playlist ? Tr.tr("%1 arquivos em %2").arg(job.arquivos).arg(Paths.shortenHome(root.pasta)) : job.titulo];
+                        notif.command = ["notify-send", "-a", Tr.tr("Downloader"), "-i", "folder-download",
+                            "-A", `abrir=${Tr.tr("Open")}`, "-A", `pasta=${Tr.tr("Open folder")}`,
+                            Tr.tr("Download complete"), job.playlist ? Tr.tr("%1 files in %2").arg(job.arquivos).arg(Paths.shortenHome(root.pasta)) : job.titulo];
                     } else {
                         job.status = "erro";
                         if (!job.erro)
-                            job.erro = Tr.tr("yt-dlp saiu com erro %1").arg(code);
-                        notif.command = ["notify-send", "-a", Tr.tr("Baixador"), "-i", "dialog-error",
-                            Tr.tr("Download falhou"), job.erro];
+                            job.erro = Tr.tr("yt-dlp exited with error %1").arg(code);
+                        notif.command = ["notify-send", "-a", Tr.tr("Downloader"), "-i", "dialog-error",
+                            Tr.tr("Download failed"), job.erro];
                     }
                     notif.running = true;
                 }

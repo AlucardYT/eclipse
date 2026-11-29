@@ -226,7 +226,7 @@ Item {
                             isRound: true
                             horizontalPadding: Tokens.padding.largeIncreased
                             verticalPadding: Tokens.padding.medium
-                            text: Tr.trCtx("Cancelar", "button")
+                            text: Tr.trCtx("Cancel", "button")
                             onClicked: {
                                 root.cancelled();
                                 root.open = false;

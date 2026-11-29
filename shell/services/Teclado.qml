@@ -17,19 +17,19 @@ Singleton {
 
     // padrões oferecidos (layout + variante do xkb)
     readonly property var presets: [
-        { layout: "br", variant: "abnt2", name: Tr.tr("Português (Brasil, ABNT2)") },
-        { layout: "us", variant: "", name: Tr.tr("Inglês (EUA)") },
-        { layout: "us", variant: "intl", name: Tr.tr("Inglês (EUA, internacional com acentos)") },
-        { layout: "us", variant: "altgr-intl", name: Tr.tr("Inglês (EUA, internacional com AltGr)") },
-        { layout: "pt", variant: "", name: Tr.tr("Português (Portugal)") },
-        { layout: "es", variant: "", name: Tr.tr("Espanhol (Espanha)") },
-        { layout: "latam", variant: "", name: Tr.tr("Espanhol (América Latina)") },
-        { layout: "gb", variant: "", name: Tr.tr("Inglês (Reino Unido)") },
-        { layout: "fr", variant: "", name: Tr.tr("Francês") },
-        { layout: "de", variant: "", name: Tr.tr("Alemão") },
-        { layout: "it", variant: "", name: Tr.tr("Italiano") },
-        { layout: "ru", variant: "", name: Tr.tr("Russo") },
-        { layout: "jp", variant: "", name: Tr.tr("Japonês") }
+        { layout: "br", variant: "abnt2", name: Tr.tr("Portuguese (Brazil, ABNT2)") },
+        { layout: "us", variant: "", name: Tr.tr("English (US)") },
+        { layout: "us", variant: "intl", name: Tr.tr("English (US, international with dead keys)") },
+        { layout: "us", variant: "altgr-intl", name: Tr.tr("English (US, international with AltGr)") },
+        { layout: "pt", variant: "", name: Tr.tr("Portuguese (Portugal)") },
+        { layout: "es", variant: "", name: Tr.tr("Spanish (Spain)") },
+        { layout: "latam", variant: "", name: Tr.tr("Spanish (Latin America)") },
+        { layout: "gb", variant: "", name: Tr.tr("English (UK)") },
+        { layout: "fr", variant: "", name: Tr.tr("French") },
+        { layout: "de", variant: "", name: Tr.tr("German") },
+        { layout: "it", variant: "", name: Tr.tr("Italian") },
+        { layout: "ru", variant: "", name: Tr.tr("Russian") },
+        { layout: "jp", variant: "", name: Tr.tr("Japanese") }
     ]
 
 

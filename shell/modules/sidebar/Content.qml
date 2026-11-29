@@ -30,14 +30,14 @@ Item {
         const list = [
             {
                 id: "notifications",
-                label: notifCount > 0 ? `${notifCount} ${Tr.trCtxN("notificação", "notificações", notifCount, "notification count label, number shown separately")}` : Tr.tr("Notificações"),
+                label: notifCount > 0 ? `${notifCount} ${Tr.trCtxN("notification", "notifications", notifCount, "notification count label, number shown separately")}` : Tr.tr("Notifications"),
                 icon: "notifications"
             }
         ];
         if (GlobalConfig.sidebar.showNews !== false)
             list.push({
                 id: "news",
-                label: Tr.tr("Notícias"),
+                label: Tr.tr("News"),
                 icon: "newspaper"
             });
         return list;

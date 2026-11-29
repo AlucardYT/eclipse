@@ -19,7 +19,7 @@ Cartao {
     id: root
 
     readonly property int seg: II.TimerService.pomodoroSecondsLeft
-    readonly property string fase: II.TimerService.pomodoroLongBreak ? Tr.tr("Pausa longa") : II.TimerService.pomodoroBreak ? Tr.tr("Pausa") : Tr.tr("Foco")
+    readonly property string fase: II.TimerService.pomodoroLongBreak ? Tr.tr("Long break") : II.TimerService.pomodoroBreak ? Tr.tr("Break") : Tr.tr("Focus")
 
     implicitWidth: 360
     implicitHeight: linha.implicitHeight + Tokens.padding.large * 2
@@ -57,7 +57,7 @@ Cartao {
             }
 
             StyledText {
-                text: Tr.tr("Ciclo %1 de %2").arg(II.TimerService.pomodoroCycle + 1).arg(II.TimerService.cyclesBeforeLongBreak)
+                text: Tr.tr("Round %1 of %2").arg(II.TimerService.pomodoroCycle + 1).arg(II.TimerService.cyclesBeforeLongBreak)
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.small
             }

@@ -32,13 +32,13 @@ Item {
 
                 StyledText {
                     visible: Config.dashboard.showWeatherLocation !== false
-                    text: Weather.city || Tr.tr("Carregando...")
+                    text: Weather.city || Tr.tr("Loading…")
                     font: Tokens.font.body.builders.large.size(28).weight(Font.DemiBold).build()
                     color: Colours.palette.m3onSurface
                 }
 
                 StyledText {
-                    text: new Date().toLocaleDateString(Tr.locale, Tr.trCtx("dddd, d 'de' MMMM", "date format"))
+                    text: new Date().toLocaleDateString(Tr.locale, Tr.trCtx("dddd, MMMM d", "date format"))
                     font: Config.dashboard.showWeatherLocation !== false 
                         ? Tokens.font.body.small 
                         : Tokens.font.body.builders.large.size(28).weight(Font.DemiBold).build()
@@ -57,14 +57,14 @@ Item {
 
                 WeatherStat {
                     icon: "wb_twilight"
-                    label: Tr.tr("Nascer do sol")
+                    label: Tr.tr("Sunrise")
                     value: Weather.sunrise
                     colour: Colours.palette.m3tertiary
                 }
 
                 WeatherStat {
                     icon: "bedtime"
-                    label: Tr.tr("Pôr do sol")
+                    label: Tr.tr("Sunset")
                     value: Weather.sunset
                     colour: Colours.palette.m3tertiary
                 }
@@ -117,19 +117,19 @@ Item {
 
             DetailCard {
                 icon: "water_drop"
-                label: Tr.tr("Umidade")
+                label: Tr.tr("Humidity")
                 value: Strings.percent(Weather.humidity)
                 colour: Colours.palette.m3secondary
             }
             DetailCard {
                 icon: "thermostat"
-                label: Tr.trCtx("Sensação térmica", "apparent temperature")
+                label: Tr.trCtx("Feels like", "apparent temperature")
                 value: Weather.feelsLike
                 colour: Colours.palette.m3primary
             }
             DetailCard {
                 icon: "air"
-                label: Tr.tr("Vento")
+                label: Tr.tr("Wind")
                 value: Weather.windSpeed ? Tr.tr("%1 km/h").arg(Weather.windSpeed) : "--"
                 colour: Colours.palette.m3tertiary
             }
@@ -139,7 +139,7 @@ Item {
             Layout.topMargin: Tokens.spacing.medium
             Layout.leftMargin: Tokens.padding.medium
             visible: forecastRepeater.count > 0
-            text: Tr.tr("Previsão de 7 dias")
+            text: Tr.tr("7-day forecast")
             font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
             color: Colours.palette.m3onSurface
         }
@@ -172,7 +172,7 @@ Item {
 
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: forecastItem.index === 0 ? Tr.trCtx("Hoje", "forecast column") : new Date(forecastItem.modelData.date).toLocaleDateString(Tr.locale, "ddd")
+                            text: forecastItem.index === 0 ? Tr.trCtx("Today", "forecast column") : new Date(forecastItem.modelData.date).toLocaleDateString(Tr.locale, "ddd")
                             font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
                             color: Colours.palette.m3primary
                         }
@@ -180,7 +180,7 @@ Item {
                         StyledText {
                             Layout.topMargin: -Tokens.spacing.extraSmall
                             Layout.alignment: Qt.AlignHCenter
-                            text: new Date(forecastItem.modelData.date).toLocaleDateString(Tr.locale, Tr.trCtx("d MMM", "date format"))
+                            text: new Date(forecastItem.modelData.date).toLocaleDateString(Tr.locale, Tr.trCtx("MMM d", "date format"))
                             font: Tokens.font.body.small
                             opacity: 0.7
                             color: Colours.palette.m3onSurfaceVariant

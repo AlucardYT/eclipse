@@ -177,7 +177,7 @@ Item {
         var secs = [];
         var recents = recentEntries;
         if (recents.length > 0)
-            secs.push({ "id": "recent", "label": Tr.tr("Recentes"), "icon": "history", "models": recents });
+            secs.push({ "id": "recent", "label": Tr.tr("Recent"), "icon": "history", "models": recents });
 
         var order = ["anthropic", "ollama", "openclaw", "openrouter"];
         var byId = {};
@@ -1245,16 +1245,16 @@ Item {
             if (cancelled) {
                 if (!contentText().trim()) appendNote("Generation cancelled");
             } else if (resultError || code !== 0) {
-                var msg = resultError || stderrText.trim() || Tr.tr("claude saiu com código %1").arg(code);
+                var msg = resultError || stderrText.trim() || Tr.tr("claude exited with code %1").arg(code);
                 if (code === 127)
-                    msg = Tr.tr("Não achei o comando `claude`. Instale o Claude Code e faça login com `claude` → /login.");
+                    msg = Tr.tr("`claude` not found. Install Claude Code and log in with `claude` → /login.");
                 else if (/log ?in|auth|credential|401/i.test(msg))
-                    msg += "\n" + Tr.tr("Abra um terminal, rode `claude` e use /login com sua conta da assinatura.");
+                    msg += "\n" + Tr.tr("Open a terminal, run `claude` and use /login with your subscription account.");
                 appendNote("*[" + msg + "]*");
             } else if (stopReason() === "refusal") {
                 appendNote("*[O Claude recusou este pedido.]*");
             } else if (stopReason() === "max_tokens") {
-                appendNote("*[" + Tr.tr("Resposta cortada: limite de tokens atingido.") + "]*");
+                appendNote("*[" + Tr.tr("Response cut off: token limit reached.") + "]*");
             }
             refresh();
             if (chatHistory.count > 0)
@@ -1463,7 +1463,7 @@ Item {
                     return;
                 }
                 if (claudeStopReason === "max_tokens") {
-                    accumulatedContentText += (accumulatedContentText ? "\n\n" : "") + "*[" + Tr.tr("Resposta cortada: limite de tokens atingido.") + "]*";
+                    accumulatedContentText += (accumulatedContentText ? "\n\n" : "") + "*[" + Tr.tr("Response cut off: token limit reached.") + "]*";
                     updateChatDisplay();
                     return;
                 }
@@ -2021,7 +2021,7 @@ Item {
                      ModeTab {
                          id: chatTab
                          icon: "chat"
-                         label: Tr.tr("Conversa")
+                         label: Tr.tr("Chat")
                          active: !root.isHistoryTab
                          onClicked: root.isHistoryTab = false
                      }
@@ -2029,7 +2029,7 @@ Item {
                      ModeTab {
                          id: historyTab
                          icon: "history"
-                         label: Tr.tr("Histórico")
+                         label: Tr.tr("History")
                          active: root.isHistoryTab
                          onClicked: root.isHistoryTab = true
                      }
@@ -2099,13 +2099,13 @@ Item {
                              color: Colours.palette.m3onSurfaceVariant
 
                              readonly property var phrases: [
-                                 Tr.tr("Pode perguntar, %1!"),
-                                 Tr.tr("Como posso ajudar hoje, %1?"),
-                                 Tr.tr("No que você está pensando, %1?"),
-                                 Tr.tr("Quando quiser, %1!"),
-                                 Tr.tr("Vamos começar, %1."),
-                                 Tr.tr("O que vamos explorar hoje, %1?"),
-                                 Tr.tr("Sou todo ouvidos, %1!")
+                                 Tr.tr("Ask away, %1!"),
+                                 Tr.tr("How can I help today, %1?"),
+                                 Tr.tr("What's on your mind, %1?"),
+                                 Tr.tr("Whenever you're ready, %1!"),
+                                 Tr.tr("Let's get started, %1."),
+                                 Tr.tr("What shall we explore today, %1?"),
+                                 Tr.tr("I'm all ears, %1!")
                              ]
                              readonly property int phraseIndex: Math.floor(Math.random() * phrases.length)
                              readonly property string userName: {
@@ -2350,7 +2350,7 @@ Item {
                                          id: thoughtRow
                                          spacing: Tokens.spacing.small
                                          StyledText {
-                                             text: Tr.tr("Raciocínio")
+                                             text: Tr.tr("Reasoning")
                                              color: Colours.palette.m3onSurfaceVariant
                                              font: Tokens.font.body.small
                                          }
@@ -2555,7 +2555,7 @@ Item {
                                      topPadding: inputArea.topPadding
                                      bottomPadding: inputArea.bottomPadding
                                      verticalAlignment: Text.AlignVCenter
-                                     text: Tr.tr("Pergunte ao assistente...")
+                                     text: Tr.tr("Ask the assistant…")
                                      color: Colours.palette.m3outline
                                      font: inputArea.font
                                      elide: Text.ElideRight
@@ -2690,7 +2690,7 @@ Item {
                                   id: modelSearch
                                   Layout.fillWidth: true
                                   visible: root.totalModelCount > 8
-                                  placeholderText: Tr.tr("Buscar modelos...")
+                                  placeholderText: Tr.tr("Search models…")
                                   font: Tokens.font.body.small
                                   onTextEdited: searchDebounce.restart()
                               }
@@ -2864,7 +2864,7 @@ Item {
 
                                   StyledText {
                                       anchors.verticalCenter: parent.verticalCenter
-                                      text: Tr.tr("Carregando modelos...")
+                                      text: Tr.tr("Loading models…")
                                       color: Colours.palette.m3onSurfaceVariant
                                       font: Tokens.font.body.small
                                   }
@@ -2874,7 +2874,7 @@ Item {
                                   id: statusEmpty
                                   Layout.alignment: Qt.AlignHCenter
                                   visible: root.searchResultCount === 0 && root.modelQuery.length > 0 && !root.modelsLoading
-                                  text: Tr.tr("Nenhum modelo encontrado")
+                                  text: Tr.tr("No models found")
                                   color: Colours.palette.m3onSurfaceVariant
                                   font: Tokens.font.body.small
                               }
@@ -2949,7 +2949,7 @@ Item {
                                  
                                      StyledText {
                                          Layout.fillWidth: true
-                                         text: chatTitle ? chatTitle : Tr.tr("Nova conversa")
+                                         text: chatTitle ? chatTitle : Tr.tr("New chat")
                                          color: Colours.palette.m3onSurface
                                          font: Tokens.font.label.small
                                          elide: Text.ElideRight
@@ -2994,7 +2994,7 @@ Item {
                      type: ButtonBase.Tonal
                      isRound: true
                      icon: "delete"
-                     text: Tr.tr("Limpar tudo")
+                     text: Tr.tr("Clear all")
                      inactiveColour: Colours.palette.m3errorContainer
                      inactiveOnColour: Colours.palette.m3onErrorContainer
                      onClicked: clearAllHistory()
@@ -3007,7 +3007,7 @@ Item {
                      type: ButtonBase.Filled
                      isRound: true
                      icon: "add"
-                     text: Tr.tr("Nova conversa")
+                     text: Tr.tr("New chat")
                      onClicked: createNewChat()
                  }
              }

@@ -113,7 +113,7 @@ Item {
             return;
 
         if (layoutsModel.count > 4) {
-            Toaster.toast(Tr.tr("Limite de layouts de teclado"), Tr.tr("O XKB aceita só 4 layouts ao mesmo tempo"), "warning");
+            Toaster.toast(Tr.tr("Keyboard layout limit"), Tr.tr("XKB supports only 4 layouts at a time"), "warning");
         }
     }
 

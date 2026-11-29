@@ -44,16 +44,16 @@ StyledFlickable {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.small
             first: true
-            text: Tr.tr("Dock ligada")
-            subtext: Tr.tr("A barra de apps na parte de baixo da tela")
+            text: Tr.tr("Show dock")
+            subtext: Tr.tr("App bar at the bottom of the screen")
             checked: DockSettings.enabled
             onToggled: DockSettings.enabled = checked
         }
 
         ToggleRow {
             enabled: DockSettings.enabled
-            text: Tr.tr("Aparecer ao passar o mouse")
-            subtext: Tr.tr("Desligado, ela aparece arrastando da borda de baixo")
+            text: Tr.tr("Show on hover")
+            subtext: Tr.tr("When off, drag up from the bottom edge")
             checked: DockSettings.showOnHover
             onToggled: DockSettings.showOnHover = checked
         }
@@ -61,8 +61,8 @@ StyledFlickable {
         StepperRow {
             last: true
             enabled: DockSettings.enabled
-            label: Tr.tr("Apps em tamanho cheio")
-            subtext: Tr.tr("Com mais apps que isso os ícones vão encolhendo")
+            label: Tr.tr("Apps at full size")
+            subtext: Tr.tr("Icons shrink past this many apps")
             value: DockSettings.maxSlots
             from: 3
             to: 16
@@ -70,7 +70,7 @@ StyledFlickable {
         }
 
         SectionHeader {
-            text: Tr.tr("Apps fixados")
+            text: Tr.tr("Pinned apps")
         }
 
         // prévia da dock
@@ -167,7 +167,7 @@ StyledFlickable {
             first: true
             last: true
             icon: "add"
-            text: Tr.tr("Fixar apps e mais opções")
+            text: Tr.tr("Pinned apps and more")
             onClicked: root.painel.abrirNexus(6, 15)
         }
     }

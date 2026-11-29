@@ -16,7 +16,7 @@ import qs.i18n
 // Edita ~/.config/illogical-impulse/config.json, que o end4 observa e recarrega sozinho.
 PageBase {
     id: root
-    title: Tr.tr("Relógio na área de trabalho")
+    title: Tr.tr("Desktop clock")
     isSubPage: true
 
     property var clock: ({})
@@ -148,15 +148,15 @@ PageBase {
         // Mesma lista do sorteio no end4 (widgets/clock/CookieQuote.qml)
         readonly property var groups: [
             {
-                label: Tr.tr("Fofos"),
+                label: Tr.tr("Cute"),
                 icons: ["favorite", "star", "pets", "cruelty_free", "flutter_dash", "emoji_nature", "local_florist", "auto_awesome", "bedtime", "cloud"]
             },
             {
-                label: Tr.tr("Comidas"),
+                label: Tr.tr("Food"),
                 icons: ["cookie", "icecream", "cake", "bakery_dining", "coffee", "local_pizza", "ramen_dining", "egg"]
             },
             {
-                label: Tr.tr("Objetos"),
+                label: Tr.tr("Objects"),
                 icons: ["music_note", "diamond", "toys", "redeem", "palette", "headphones", "sports_esports", "rocket_launch"]
             },
             {
@@ -187,7 +187,7 @@ PageBase {
 
             StyledText {
                 Layout.fillWidth: true
-                text: Tr.tr("Ícone da frase")
+                text: Tr.tr("Quote icon")
                 font: Tokens.font.body.small
                 elide: Text.ElideRight
             }
@@ -201,12 +201,12 @@ PageBase {
                         {
                             value: "random",
                             icon: "shuffle",
-                            label: Tr.tr("Aleatório")
+                            label: Tr.tr("Random")
                         },
                         {
                             value: "none",
                             icon: "block",
-                            label: Tr.tr("Sem ícone")
+                            label: Tr.tr("No icon")
                         }
                     ]
 
@@ -405,9 +405,9 @@ PageBase {
         id: modeRow
 
         property list<string> path: ["digital", "colorMode"]
-        property string label: Tr.tr("Cor do relógio")
+        property string label: Tr.tr("Clock color")
         property list<string> customModes: ["solid", "split", "gradient"]
-        property list<string> customLabels: [Tr.tr("Cor sólida"), Tr.tr("Dividida"), Tr.tr("Degradê")]
+        property list<string> customLabels: [Tr.tr("Solid color"), Tr.tr("Split"), Tr.tr("Gradient")]
         property list<string> customIcons: ["format_color_fill", "splitscreen", "gradient"]
         readonly property string current: root.opt(path, "auto")
         property string lastTone: current === "dark" ? "dark" : "light"
@@ -423,13 +423,13 @@ PageBase {
             {
                 selected: current === "auto",
                 icon: "brightness_auto",
-                label: Tr.tr("Automático"),
+                label: Tr.tr("Auto"),
                 next: "auto"
             },
             {
                 selected: current === "light" || current === "dark",
                 icon: lastTone === "light" ? "light_mode" : "dark_mode",
-                label: lastTone === "light" ? Tr.tr("Claro") : Tr.tr("Escuro"),
+                label: lastTone === "light" ? Tr.tr("Light") : Tr.tr("Dark"),
                 next: (current === "light" || current === "dark") ? (lastTone === "light" ? "dark" : "light") : lastTone
             },
             {
@@ -531,7 +531,7 @@ PageBase {
         property string fallback: "auto"
         readonly property string current: root.opt(path, fallback)
         readonly property list<string> dynamicValues: ["primary", "secondary", "tertiary", "primaryContainer", "onSurface"]
-        readonly property list<string> dynamicLabels: [Tr.tr("Primária"), Tr.tr("Secundária"), Tr.tr("Terciária"), Tr.tr("Container"), Tr.tr("Texto")]
+        readonly property list<string> dynamicLabels: [Tr.tr("Primary"), Tr.tr("Secondary"), Tr.tr("Tertiary"), Tr.tr("Container"), Tr.tr("Text")]
         // Tom das cores dinâmicas ("papel@light"/"papel@dark"); fica guardado aqui enquanto a cor escolhida é fixa
         readonly property string currentRole: current.split("@")[0]
         property string tone: current.includes("@dark") ? "dark" : "light"
@@ -609,7 +609,7 @@ PageBase {
 
                         StyledText {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: colorRow.tone === "light" ? Tr.tr("Claras") : Tr.tr("Escuras")
+                            text: colorRow.tone === "light" ? Tr.trCtx("Light", "clock tone") : Tr.trCtx("Dark", "clock tone")
                             font: Tokens.font.body.small
                             color: Colours.palette.m3onTertiaryContainer
                         }
@@ -744,7 +744,7 @@ PageBase {
 
             StyledText {
                 Layout.fillWidth: true
-                text: Tr.tr("Posição na tela")
+                text: Tr.tr("Screen position")
                 font: Tokens.font.body.small
                 elide: Text.ElideRight
             }
@@ -810,22 +810,22 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Geral")
+            text: Tr.tr("General")
         }
 
         OptionToggle {
             first: true
             path: ["enable"]
             fallback: true
-            text: Tr.tr("Mostrar relógio")
+            text: Tr.tr("Show clock")
         }
 
         OptionRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             path: ["placementStrategy"]
             values: ["free", "anchored", "leastBusy", "mostBusy"]
-            labels: [Tr.tr("Arrastável"), Tr.tr("Fixo na tela"), Tr.tr("Área mais vazia do wallpaper"), Tr.tr("Área mais cheia do wallpaper")]
-            label: Tr.tr("Posicionamento")
+            labels: [Tr.tr("Draggable"), Tr.tr("Pinned to screen"), Tr.tr("Emptiest area of the wallpaper"), Tr.tr("Busiest area of the wallpaper")]
+            label: Tr.tr("Placement")
         }
 
         ColumnLayout {
@@ -837,8 +837,8 @@ PageBase {
 
             StepperRow {
                 Layout.fillWidth: true
-                label: Tr.tr("Distância da borda")
-                subtext: Tr.tr("Em pixels")
+                label: Tr.tr("Distance from edge")
+                subtext: Tr.tr("In pixels")
                 from: 0
                 to: 300
                 stepSize: 4
@@ -850,8 +850,8 @@ PageBase {
         OptionRow {
             path: ["style"]
             values: ["eclipse", "cookie", "digital"]
-            labels: [Tr.tr("Eclipse"), Tr.tr("Cookie (analógico)"), Tr.tr("Digital")]
-            label: Tr.tr("Estilo")
+            labels: [Tr.tr("Eclipse"), Tr.tr("Cookie (analog)"), Tr.tr("Digital")]
+            label: Tr.tr("Style")
         }
 
         RowButton {
@@ -859,8 +859,8 @@ PageBase {
             last: true
             Layout.fillWidth: true
             icon: "restart_alt"
-            text: Tr.tr("Resetar posição")
-            subtext: Tr.tr("Volta para o modo arrastável, no canto superior esquerdo")
+            text: Tr.tr("Reset position")
+            subtext: Tr.tr("Goes back to draggable mode, in the top-left corner")
             onClicked: {
                 root.setOption(["placementStrategy"], "free");
                 root.setOption(["x"], 120);
@@ -888,7 +888,7 @@ PageBase {
                 SliderRow {
                     first: true
                     Layout.fillWidth: true
-                    label: Tr.tr("Escala")
+                    label: Tr.tr("Scale")
                     configNode: root.targetConfig.background.desktopClock
                     propertyName: "scale"
                     value: (root.targetConfig.background.desktopClock.scale - 0.5) / 2.5
@@ -901,8 +901,8 @@ PageBase {
 
                 ToggleRow {
                     Layout.fillWidth: true
-                    text: Tr.tr("Inverter cores")
-                    subtext: Tr.tr("Inverter a cor do relógio com wallpaper claro")
+                    text: Tr.tr("Invert colors")
+                    subtext: Tr.tr("Invert the clock color when using light wallpaper")
                     configNode: root.targetConfig.background.desktopClock
                     propertyName: "invertColors"
                     checked: root.targetConfig.background.desktopClock.invertColors
@@ -914,7 +914,7 @@ PageBase {
 
                 ToggleRow {
                     Layout.fillWidth: true
-                    text: Tr.tr("Ativar fundo")
+                    text: Tr.tr("Enable background")
                     configNode: root.targetConfig.background.desktopClock.background
                     propertyName: "enabled"
                     checked: root.targetConfig.background.desktopClock.background.enabled
@@ -926,7 +926,7 @@ PageBase {
 
                 SliderRow {
                     Layout.fillWidth: true
-                    label: Tr.tr("Opacidade do fundo")
+                    label: Tr.tr("Background opacity")
                     configNode: root.targetConfig.background.desktopClock.background
                     propertyName: "opacity"
                     value: root.targetConfig.background.desktopClock.background.opacity
@@ -940,7 +940,7 @@ PageBase {
 
                 ToggleRow {
                     Layout.fillWidth: true
-                    text: Tr.tr("Ativar sombra")
+                    text: Tr.tr("Enable shadow")
                     configNode: root.targetConfig.background.desktopClock.shadow
                     propertyName: "enabled"
                     checked: root.targetConfig.background.desktopClock.shadow.enabled
@@ -952,7 +952,7 @@ PageBase {
 
                 SliderRow {
                     Layout.fillWidth: true
-                    label: Tr.tr("Opacidade da sombra")
+                    label: Tr.tr("Shadow opacity")
                     configNode: root.targetConfig.background.desktopClock.shadow
                     propertyName: "opacity"
                     value: root.targetConfig.background.desktopClock.shadow.opacity
@@ -967,7 +967,7 @@ PageBase {
                 SliderRow {
                     last: true
                     Layout.fillWidth: true
-                    label: Tr.tr("Desfoque da sombra")
+                    label: Tr.tr("Shadow blur")
                     configNode: root.targetConfig.background.desktopClock.shadow
                     propertyName: "blur"
                     value: root.targetConfig.background.desktopClock.shadow.blur / 2.0
@@ -1000,8 +1000,8 @@ PageBase {
                 StepperRow {
                     first: true
                     Layout.fillWidth: true
-                    label: Tr.tr("Lados do cookie")
-                    subtext: Tr.tr("0 deixa o relógio redondo")
+                    label: Tr.tr("Cookie sides")
+                    subtext: Tr.tr("0 makes the clock round")
                     from: 0
                     to: 36
                     value: root.opt(["cookie", "sides"], 14)
@@ -1011,76 +1011,76 @@ PageBase {
                 OptionRow {
                     path: ["cookie", "dialNumberStyle"]
                     values: ["full", "numbers", "dots", "none"]
-                    labels: [Tr.tr("Completo"), Tr.tr("Números"), Tr.tr("Pontos"), Tr.tr("Nenhum")]
-                    label: Tr.tr("Mostrador")
+                    labels: [Tr.tr("Full"), Tr.tr("Numbers"), Tr.tr("Dots"), Tr.tr("None")]
+                    label: Tr.tr("Dial")
                 }
 
                 OptionRow {
                     path: ["cookie", "hourHandStyle"]
                     values: ["fill", "classic", "hollow", "hide"]
-                    labels: [Tr.tr("Preenchido"), Tr.tr("Clássico"), Tr.tr("Vazado"), Tr.tr("Esconder")]
-                    label: Tr.tr("Ponteiro das horas")
+                    labels: [Tr.tr("Filled"), Tr.tr("Classic"), Tr.tr("Hollow"), Tr.tr("Hide")]
+                    label: Tr.tr("Hour hand")
                 }
 
                 OptionRow {
                     path: ["cookie", "minuteHandStyle"]
                     values: ["medium", "classic", "thin", "bold", "hide"]
-                    labels: [Tr.tr("Médio"), Tr.tr("Clássico"), Tr.tr("Fino"), Tr.tr("Grosso"), Tr.tr("Esconder")]
-                    label: Tr.tr("Ponteiro dos minutos")
+                    labels: [Tr.tr("Medium"), Tr.tr("Classic"), Tr.tr("Thin"), Tr.tr("Thick"), Tr.tr("Hide")]
+                    label: Tr.tr("Minute hand")
                 }
 
                 OptionRow {
                     path: ["cookie", "secondHandStyle"]
                     values: ["dot", "line", "classic", "hide"]
-                    labels: [Tr.tr("Ponto"), Tr.tr("Linha"), Tr.tr("Clássico"), Tr.tr("Esconder")]
-                    label: Tr.tr("Ponteiro dos segundos")
+                    labels: [Tr.tr("Dot"), Tr.tr("Line"), Tr.tr("Classic"), Tr.tr("Hide")]
+                    label: Tr.tr("Second hand")
                 }
 
                 OptionRow {
                     path: ["cookie", "dateStyle"]
                     values: ["bubble", "border", "rect", "hide"]
-                    labels: [Tr.tr("Bolha"), Tr.tr("Borda"), Tr.tr("Retângulo"), Tr.tr("Esconder")]
-                    label: Tr.tr("Dados")
+                    labels: [Tr.tr("Bubble"), Tr.tr("Border"), Tr.tr("Rectangle"), Tr.tr("Hide")]
+                    label: Tr.tr("Date")
                 }
 
                 OptionToggle {
                     path: ["cookie", "dateInClock"]
                     fallback: true
-                    text: Tr.tr("Data dentro do relógio")
+                    text: Tr.tr("Date inside the clock")
                 }
 
                 OptionToggle {
                     path: ["cookie", "timeIndicators"]
                     fallback: true
-                    text: Tr.tr("Indicadores de hora")
+                    text: Tr.tr("Hour indicators")
                 }
 
                 OptionToggle {
                     path: ["cookie", "hourMarks"]
-                    text: Tr.tr("Marcas das horas")
+                    text: Tr.tr("Hour marks")
                 }
 
                 OptionToggle {
                     path: ["cookie", "useSineCookie"]
-                    text: Tr.tr("Bordas onduladas (senoide)")
+                    text: Tr.tr("Wavy edges (sine)")
                 }
 
                 OptionToggle {
                     path: ["cookie", "constantlyRotate"]
-                    text: Tr.tr("Girar constantemente")
+                    text: Tr.tr("Spin constantly")
                 }
 
                 OptionToggle {
                     path: ["cookie", "shadow"]
                     fallback: true
-                    text: Tr.tr("Sombra")
+                    text: Tr.tr("Shadow")
                 }
 
                 SliderRow {
                     last: true
                     Layout.fillWidth: true
                     enabled: root.opt(["cookie", "shadow"], true)
-                    label: Tr.tr("Tamanho da sombra")
+                    label: Tr.tr("Shadow size")
                     value: root.opt(["cookie", "shadowSize"], 8) / 32
                     valueLabel: Math.round(value * 32) + "px"
                     onMoved: v => root.setOption(["cookie", "shadowSize"], Math.round(v * 32))
@@ -1108,7 +1108,7 @@ PageBase {
                     first: true
                     path: ["digital", "showDate"]
                     fallback: true
-                    text: Tr.tr("Mostrar data")
+                    text: Tr.tr("Show date")
                 }
 
                 OptionToggle {
@@ -1119,7 +1119,7 @@ PageBase {
                 OptionToggle {
                     path: ["digital", "animateChange"]
                     fallback: true
-                    text: Tr.tr("Animar troca de números")
+                    text: Tr.tr("Animate digit changes")
                 }
 
                 ColorModeRow {}
@@ -1128,7 +1128,7 @@ PageBase {
                     visible: root.opt(["digital", "colorMode"], "auto") === "solid"
                     path: ["digital", "solidColor"]
                     fallback: "primary@light"
-                    label: Tr.tr("Cor")
+                    label: Tr.tr("Color")
                 }
 
                 ColumnLayout {
@@ -1139,23 +1139,23 @@ PageBase {
                     ColorSpecRow {
                         path: ["digital", "split", "hours"]
                         fallback: "primary@light"
-                        label: Tr.tr("Cor das horas")
+                        label: Tr.tr("Hours color")
                     }
 
                     ColorSpecRow {
                         path: ["digital", "split", "minutes"]
                         fallback: "tertiary@light"
-                        label: Tr.tr("Cor dos minutos")
+                        label: Tr.tr("Minutes color")
                     }
 
                     ColorSpecRow {
                         path: ["digital", "split", "date"]
-                        label: Tr.tr("Cor da data")
+                        label: Tr.tr("Date color")
                     }
 
                     ColorSpecRow {
                         path: ["digital", "split", "quote"]
-                        label: Tr.tr("Cor da frase")
+                        label: Tr.tr("Quote color")
                     }
                 }
 
@@ -1167,38 +1167,38 @@ PageBase {
                     ColorSpecRow {
                         path: ["digital", "gradient", "from"]
                         fallback: "primary@light"
-                        label: Tr.tr("Degradê: cor inicial")
+                        label: Tr.tr("Gradient: start color")
                     }
 
                     ColorSpecRow {
                         path: ["digital", "gradient", "to"]
                         fallback: "tertiary@light"
-                        label: Tr.tr("Degradê: cor final")
+                        label: Tr.tr("Gradient: end color")
                     }
 
                     OptionRow {
                         path: ["digital", "gradient", "direction"]
                         values: ["horizontal", "vertical", "diagonal"]
                         labels: [Tr.tr("Horizontal"), Tr.tr("Vertical"), Tr.tr("Diagonal")]
-                        label: Tr.tr("Direção do degradê")
+                        label: Tr.tr("Gradient direction")
                     }
                 }
 
                 OptionRow {
                     path: ["digital", "font", "family"]
                     values: ["Google Sans Flex", "Nunito", "Rubik", "Space Grotesk", "JetBrainsMono Nerd Font", "Digital dream Fat"]
-                    labels: [Tr.tr("Google Sans Flex"), Tr.tr("Nunito (arredondada)"), Tr.tr("Rubik"), Tr.tr("Space Grotesk"), Tr.tr("JetBrains Mono"), Tr.tr("Digital (LCD)")]
-                    label: Tr.tr("Fonte")
+                    labels: [Tr.tr("Google Sans Flex"), Tr.tr("Nunito (rounded)"), Tr.tr("Rubik"), Tr.tr("Space Grotesk"), Tr.tr("JetBrains Mono"), Tr.tr("Digital (LCD)")]
+                    label: Tr.tr("Font")
                 }
 
                 OptionToggle {
                     path: ["digital", "font", "italic"]
-                    text: Tr.tr("Itálico")
+                    text: Tr.tr("Italic")
                 }
 
                 SliderRow {
                     Layout.fillWidth: true
-                    label: Tr.tr("Tamanho da fonte")
+                    label: Tr.tr("Font size")
                     value: (root.opt(["digital", "font", "size"], 90) - 40) / 160
                     valueLabel: Math.round(40 + value * 160) + "px"
                     onMoved: v => root.setOption(["digital", "font", "size"], Math.round(40 + v * 160))
@@ -1206,7 +1206,7 @@ PageBase {
 
                 SliderRow {
                     Layout.fillWidth: true
-                    label: Tr.tr("Peso da fonte")
+                    label: Tr.tr("Font weight")
                     value: (root.opt(["digital", "font", "weight"], 350) - 100) / 800
                     valueLabel: Math.round(100 + value * 800)
                     onMoved: v => root.setOption(["digital", "font", "weight"], Math.round(100 + v * 800))
@@ -1215,7 +1215,7 @@ PageBase {
                 SliderRow {
                     Layout.fillWidth: true
                     visible: root.opt(["digital", "font", "family"], "Google Sans Flex").includes("Flex")
-                    label: Tr.tr("Arredondamento")
+                    label: Tr.tr("Rounding")
                     value: root.opt(["digital", "font", "roundness"], 0) / 100
                     valueLabel: Math.round(value * 100) + "%"
                     onMoved: v => root.setOption(["digital", "font", "roundness"], Math.round(v * 100))
@@ -1224,7 +1224,7 @@ PageBase {
                 SliderRow {
                     Layout.fillWidth: true
                     visible: root.opt(["digital", "font", "family"], "Google Sans Flex").includes("Flex")
-                    label: Tr.tr("Largura")
+                    label: Tr.tr("Width")
                     value: (root.opt(["digital", "font", "width"], 100) - 25) / 100
                     valueLabel: Math.round(25 + value * 100) + "%"
                     onMoved: v => root.setOption(["digital", "font", "width"], Math.round(25 + v * 100))
@@ -1234,8 +1234,8 @@ PageBase {
                     last: root.opt(["digital", "shadowStyle"], "raised") === "none"
                     path: ["digital", "shadowStyle"]
                     values: ["raised", "soft", "outline", "none"]
-                    labels: [Tr.tr("Dura"), Tr.tr("Suave (desfocada)"), Tr.tr("Contorno"), Tr.tr("Nenhuma")]
-                    label: Tr.tr("Sombra")
+                    labels: [Tr.tr("Hard"), Tr.tr("Soft (blurred)"), Tr.tr("Outline"), Tr.trCtx("None", "feminine")]
+                    label: Tr.tr("Shadow")
                 }
 
                 ColumnLayout {
@@ -1250,9 +1250,9 @@ PageBase {
 
                     ColorModeRow {
                         path: ["digital", "shadowColorMode"]
-                        label: Tr.tr("Cor da sombra")
+                        label: Tr.tr("Shadow color")
                         customModes: ["custom"]
-                        customLabels: [Tr.tr("Personalizada")]
+                        customLabels: [Tr.trCtx("Custom", "feminine")]
                         customIcons: ["palette"]
                     }
 
@@ -1260,12 +1260,12 @@ PageBase {
                         visible: root.opt(["digital", "shadowColorMode"], "auto") === "custom"
                         path: ["digital", "shadowColor"]
                         fallback: "#000000"
-                        label: Tr.tr("Cor")
+                        label: Tr.tr("Color")
                     }
 
                     SliderRow {
                         Layout.fillWidth: true
-                        label: Tr.tr("Intensidade")
+                        label: Tr.tr("Intensity")
                         value: root.opt(["digital", "shadowOpacity"], 0.7)
                         valueLabel: Math.round(value * 100) + "%"
                         onMoved: v => root.setOption(["digital", "shadowOpacity"], Math.round(v * 100) / 100)
@@ -1274,7 +1274,7 @@ PageBase {
                     SliderRow {
                         Layout.fillWidth: true
                         visible: shadowOptions.hasOffset
-                        label: Tr.tr("Distância")
+                        label: Tr.tr("Distance")
                         value: root.opt(["digital", "shadowDistance"], 3) / 24
                         valueLabel: Math.round(value * 24) + "px"
                         onMoved: v => root.setOption(["digital", "shadowDistance"], Math.round(v * 24))
@@ -1283,13 +1283,13 @@ PageBase {
                     DirectionRow {
                         visible: shadowOptions.hasOffset
                         path: ["digital", "shadowAngle"]
-                        label: Tr.tr("Direção da sombra")
+                        label: Tr.tr("Shadow direction")
                     }
 
                     SliderRow {
                         Layout.fillWidth: true
                         visible: shadowOptions.style === "soft"
-                        label: Tr.tr("Desfoque")
+                        label: Tr.tr("Blur")
                         value: root.opt(["digital", "shadowSize"], 12) / 32
                         valueLabel: Math.round(value * 32) + "px"
                         onMoved: v => root.setOption(["digital", "shadowSize"], Math.round(v * 32))
@@ -1299,7 +1299,7 @@ PageBase {
                         last: true
                         Layout.fillWidth: true
                         visible: shadowOptions.style === "soft"
-                        label: Tr.tr("Espalhamento")
+                        label: Tr.tr("Spread")
                         value: root.opt(["digital", "shadowSpread"], 0)
                         valueLabel: Math.round(value * 100) + "%"
                         onMoved: v => root.setOption(["digital", "shadowSpread"], Math.round(v * 100) / 100)
@@ -1309,19 +1309,19 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Frase")
+            text: Tr.tr("Quote")
         }
 
         OptionToggle {
             first: true
             path: ["quote", "enable"]
-            text: Tr.tr("Mostrar frase junto ao relógio")
+            text: Tr.tr("Show a quote next to the clock")
         }
 
         OptionToggle {
             path: ["quote", "background"]
             visible: root.opt(["style"], "cookie") === "digital"
-            text: Tr.tr("Fundo arredondado (igual ao cookie)")
+            text: Tr.tr("Rounded background (like the cookie)")
         }
 
         // O ícone só aparece na caixa (sempre no cookie e no Eclipse; no digital com o fundo ligado)
@@ -1333,9 +1333,9 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: Tr.tr("Texto da frase")
+            label: Tr.tr("Quote text")
             value: root.opt(["quote", "text"], "")
-            placeholderText: Tr.tr("Escreva algo...")
+            placeholderText: Tr.tr("Write something…")
             onEditingFinished: value => root.setOption(["quote", "text"], value)
         }
     }

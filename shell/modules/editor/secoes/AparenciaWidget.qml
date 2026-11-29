@@ -29,27 +29,27 @@ StyledFlickable {
         },
         {
             id: "primaria",
-            nome: Tr.tr("Primária"),
+            nome: Tr.tr("Primary"),
             cor: Colours.palette.m3primary
         },
         {
             id: "secundaria",
-            nome: Tr.tr("Secundária"),
+            nome: Tr.tr("Secondary"),
             cor: Colours.palette.m3secondary
         },
         {
             id: "terciaria",
-            nome: Tr.tr("Terciária"),
+            nome: Tr.tr("Tertiary"),
             cor: Colours.palette.m3tertiary
         },
         {
             id: "branco",
-            nome: Tr.tr("Branco"),
+            nome: Tr.tr("White"),
             cor: "#ffffff"
         },
         {
             id: "preto",
-            nome: Tr.tr("Preto"),
+            nome: Tr.tr("Black"),
             cor: "#101010"
         }
     ]
@@ -111,7 +111,7 @@ StyledFlickable {
                 }
 
                 StyledText {
-                    text: root.ids.length > 1 ? Tr.tr("Mudanças valem para todos") : Tr.tr("Widget selecionado")
+                    text: root.ids.length > 1 ? Tr.tr("Changes apply to all") : Tr.tr("Selected widget")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.label.medium
                 }
@@ -127,25 +127,25 @@ StyledFlickable {
 
             Acao {
                 icone: "content_copy"
-                texto: Tr.tr("Duplicar")
+                texto: Tr.tr("Duplicate")
                 onClicado: root.paraTodos(i => Widgets.duplicar(i))
             }
 
             Acao {
                 icone: "flip_to_front"
-                texto: Tr.tr("Frente")
+                texto: Tr.tr("Bring to front")
                 onClicado: root.paraTodos(i => Widgets.paraFrente(i))
             }
 
             Acao {
                 icone: "flip_to_back"
-                texto: Tr.tr("Atrás")
+                texto: Tr.tr("Send to back")
                 onClicado: root.paraTodos(i => Widgets.paraTras(i))
             }
 
             Acao {
                 icone: (root.ap.travado ?? false) ? "lock" : "lock_open"
-                texto: (root.ap.travado ?? false) ? Tr.tr("Travado") : Tr.tr("Travar")
+                texto: (root.ap.travado ?? false) ? Tr.tr("Locked") : Tr.trCtx("Lock", "widget")
                 marcada: root.ap.travado ?? false
                 onClicado: root.definir({
                         travado: !(root.ap.travado ?? false)
@@ -154,7 +154,7 @@ StyledFlickable {
 
             Acao {
                 icone: "contrast"
-                texto: (root.ap.invertido ?? false) ? Tr.tr("Normal") : Tr.tr("Inverter")
+                texto: (root.ap.invertido ?? false) ? Tr.tr("Normal") : Tr.tr("Invert")
                 marcada: root.ap.invertido ?? false
                 onClicado: root.definir({
                         invertido: !(root.ap.invertido ?? false)
@@ -163,7 +163,7 @@ StyledFlickable {
 
             Acao {
                 icone: root.ap.fundo === "nenhum" ? "layers_clear" : "layers"
-                texto: root.ap.fundo === "nenhum" ? Tr.tr("Sem fundo") : Tr.tr("Fundo")
+                texto: root.ap.fundo === "nenhum" ? Tr.tr("No background") : Tr.trCtx("Background", "widget fill")
                 marcada: root.ap.fundo === "nenhum"
                 onClicado: root.definir({
                         fundo: root.ap.fundo === "nenhum" ? "padrao" : "nenhum"
@@ -178,7 +178,7 @@ StyledFlickable {
 
             Acao {
                 icone: "delete"
-                texto: Tr.tr("Remover")
+                texto: Tr.tr("Remove")
                 erro: true
                 onClicado: root.paraTodos(i => Widgets.remover(i))
             }
@@ -188,7 +188,7 @@ StyledFlickable {
         SectionHeader {
             first: true
             visible: root.ids.length > 1
-            text: Tr.tr("Alinhar")
+            text: Tr.tr("Align")
         }
 
         StyledRect {
@@ -267,7 +267,7 @@ StyledFlickable {
             inactiveColour: Colours.palette.m3primaryContainer
             inactiveOnColour: Colours.palette.m3onPrimaryContainer
             verticalPadding: Tokens.padding.small
-            text: Tr.tr("Opções: cores, estilo, frase…")
+            text: Tr.tr("Colors, style, text…")
             icon: "tune"
             onClicked: {
                 const n = root.tipo.nexus;
@@ -278,7 +278,7 @@ StyledFlickable {
         // tamanho e opacidade
         SliderRow {
             first: true
-            label: Tr.tr("Tamanho")
+            label: Tr.tr("Size")
             valueLabel: Math.round((root.instancia?.escala ?? 1) * 100) + "%"
             value: ((root.instancia?.escala ?? 1) - 0.4) / 2.6
             onMoved: v => {
@@ -294,7 +294,7 @@ StyledFlickable {
 
         SliderRow {
             last: true
-            label: Tr.tr("Opacidade")
+            label: Tr.tr("Opacity")
             valueLabel: Math.round((root.ap.opacidade ?? 1) * 100) + "%"
             value: ((root.ap.opacidade ?? 1) - 0.15) / 0.85
             onMoved: v => root.definir({
@@ -304,14 +304,14 @@ StyledFlickable {
 
         // fundo
         SectionHeader {
-            text: Tr.tr("Fundo")
+            text: Tr.trCtx("Background", "widget fill")
         }
 
         ToggleRow {
             first: true
             last: !(root.ap.desfoque ?? false)
-            text: Tr.tr("Vidro do sistema")
-            subtext: Tr.tr("A mesma cor, transparência e desfoque da dock e dos painéis")
+            text: Tr.tr("System glass")
+            subtext: Tr.tr("Same color, transparency and blur as the dock and panels")
             checked: root.ap.desfoque ?? false
             onToggled: root.definir({
                     desfoque: checked
@@ -321,7 +321,7 @@ StyledFlickable {
         SliderRow {
             visible: root.ap.desfoque ?? false
             last: true
-            label: Tr.tr("Arredondamento")
+            label: Tr.tr("Rounding")
             valueLabel: Math.round(root.ap.raio ?? Tokens.rounding.large) + " px"
             value: (root.ap.raio ?? Tokens.rounding.large) / 64
             onMoved: v => root.definir({
@@ -331,7 +331,7 @@ StyledFlickable {
 
         // cor
         SectionHeader {
-            text: Tr.tr("Cor")
+            text: Tr.tr("Color")
         }
 
         GridLayout {
@@ -399,7 +399,7 @@ StyledFlickable {
             visible: (root.ap.cor ?? "") !== ""
             first: true
             last: true
-            label: Tr.tr("Intensidade da cor")
+            label: Tr.tr("Color intensity")
             valueLabel: Math.round((root.ap.intensidade ?? 0.8) * 100) + "%"
             value: root.ap.intensidade ?? 0.8
             onMoved: v => root.definir({
@@ -409,12 +409,12 @@ StyledFlickable {
 
         // mais
         SectionHeader {
-            text: Tr.tr("Mais")
+            text: Tr.tr("More")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Sombra")
+            text: Tr.tr("Shadow")
             checked: root.ap.sombra ?? false
             onToggled: root.definir({
                     sombra: checked
@@ -423,8 +423,8 @@ StyledFlickable {
 
         ToggleRow {
             last: true
-            text: Tr.tr("Inverter claro/escuro")
-            subtext: Tr.tr("Deixa o widget claro no tema escuro (e escuro no claro)")
+            text: Tr.tr("Invert light/dark")
+            subtext: Tr.tr("Light widget on dark theme, dark on light")
             checked: root.ap.invertido ?? false
             onToggled: root.definir({
                     invertido: checked
@@ -434,7 +434,7 @@ StyledFlickable {
         TextButton {
             Layout.topMargin: Tokens.spacing.large
             Layout.alignment: Qt.AlignHCenter
-            text: Tr.tr("Voltar a aparência original")
+            text: Tr.tr("Reset appearance")
             type: TextButton.Text
             onClicked: {
                 // sem a chave "aparencia" (undefined some ao gravar o JSON)

@@ -12,15 +12,15 @@ PageBase {
     title: Tr.tr("Picture in Picture")
 
     readonly property list<MenuItem> positionItems: [
-        MenuItem { text: Tr.tr("Em cima à esquerda") },
-        MenuItem { text: Tr.tr("Em cima no centro") },
-        MenuItem { text: Tr.tr("Em cima à direita") },
-        MenuItem { text: Tr.tr("Meio à esquerda") },
-        MenuItem { text: Tr.tr("Meio no centro") },
-        MenuItem { text: Tr.tr("Meio à direita") },
-        MenuItem { text: Tr.tr("Embaixo à esquerda") },
-        MenuItem { text: Tr.tr("Embaixo no centro") },
-        MenuItem { text: Tr.tr("Embaixo à direita") }
+        MenuItem { text: Tr.tr("Top Left") },
+        MenuItem { text: Tr.tr("Top Center") },
+        MenuItem { text: Tr.tr("Top Right") },
+        MenuItem { text: Tr.tr("Middle Left") },
+        MenuItem { text: Tr.tr("Middle Center") },
+        MenuItem { text: Tr.tr("Middle Right") },
+        MenuItem { text: Tr.tr("Bottom Left") },
+        MenuItem { text: Tr.tr("Bottom Center") },
+        MenuItem { text: Tr.tr("Bottom Right") }
     ]
 
     function getPositionIndex(): int {
@@ -48,13 +48,13 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Comportamento")
+            text: Tr.tr("Behaviour")
         }
 
         SelectRow {
             first: true
-            label: Tr.tr("Posição")
-            subtext: Tr.tr("Canto de ancoragem das janelas Picture in Picture")
+            label: Tr.tr("Position")
+            subtext: Tr.tr("Anchor quadrant for Picture in Picture windows")
             configNode: root.targetConfig.services
             propertyName: "pipPosition"
             menuItems: root.positionItems
@@ -68,8 +68,8 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             last: true
-            text: Tr.tr("Seguir o foco ativo")
-            subtext: Tr.tr("Mover o PiP automaticamente para o monitor e área de trabalho ativos")
+            text: Tr.tr("Follow active focus")
+            subtext: Tr.tr("Automatically warp PiP to the active monitor and workspace")
             configNode: root.targetConfig.services
             propertyName: "pipFollowFocus"
             checked: root.targetConfig.services.pipFollowFocus

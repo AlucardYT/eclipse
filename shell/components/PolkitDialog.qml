@@ -32,7 +32,7 @@ StyledWindow {
         let pkexecMatch = msg.match(/Authentication is needed to run `(.+?)' as the super user/);
         if (pkexecMatch) {
             cmd = pkexecMatch[1];
-            msg = Tr.tr("É preciso permissão de administrador para executar:");
+            msg = Tr.tr("Administrator permission is required to run:");
         } else if (msg.includes('\n')) {
             let parts = msg.split('\n').filter(s => s.trim().length > 0);
             if (parts.length > 1) {
@@ -110,7 +110,7 @@ StyledWindow {
     TextMetrics {
         id: nonAnimPlaceholder
 
-        text: Tr.tr("Digite sua senha")
+        text: Tr.tr("Enter your password")
         font: Tokens.font.body.builders.medium.scale(centerScale).width(110).build()
     }
 
@@ -207,7 +207,7 @@ StyledWindow {
 
             StyledText {
                 Layout.fillWidth: true
-                text: Tr.tr("Autenticação necessária")
+                text: Tr.tr("Authentication required")
                 font: Tokens.font.title.large
                 color: Colours.palette.m3onSurface
                 horizontalAlignment: Text.AlignHCenter
@@ -451,7 +451,7 @@ StyledWindow {
             TextButton {
                 Layout.alignment: Qt.AlignHCenter
                 type: TextButton.Text
-                text: Tr.tr("Cancelar")
+                text: Tr.tr("Cancel")
                 onClicked: {
                     if (agent.flow)
                         agent.flow.cancelAuthenticationRequest();

@@ -19,7 +19,7 @@ ColumnLayout {
     spacing: Tokens.spacing.medium
 
     PopoutHeader {
-        text: Tr.tr("Baterias dos dispositivos")
+        text: Tr.tr("Device batteries")
     }
 
     Surface {
@@ -73,7 +73,7 @@ ColumnLayout {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: peripheralRow.modelData.model || Tr.tr("Dispositivo")
+                        text: peripheralRow.modelData.model || Tr.tr("Device")
                         elide: Text.ElideRight
                     }
 

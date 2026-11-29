@@ -41,7 +41,7 @@ Surface {
             }
 
             StyledText {
-                text: Tr.tr("Memória")
+                text: Tr.tr("Memory")
                 font: Tokens.font.title.medium
             }
         }
@@ -76,7 +76,7 @@ Surface {
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Tr.trCtx("Usado", "memory used")
+                    text: Tr.trCtx("Used", "memory used")
                     font: Tokens.font.body.small
                     color: Colours.palette.m3onSurfaceVariant
                 }

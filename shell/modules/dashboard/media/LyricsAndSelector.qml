@@ -40,7 +40,7 @@ Item {
 
             StyledText {
                 Layout.fillWidth: true
-                text: Tr.tr("Letras")
+                text: Tr.tr("Lyrics")
                 font: Tokens.font.title.medium
             }
 
@@ -90,7 +90,7 @@ Item {
 
             menuItems: playerList.instances
             fallbackIcon: "music_off"
-            fallbackText: Tr.trCtx("Nenhum player", "no media players active")
+            fallbackText: Tr.trCtx("No players", "no media players active")
 
             minLeftWidth: layout.width - expandBtn.implicitWidth - spacing
             label.Layout.maximumWidth: minLeftWidth - iconLabel.implicitWidth - textRow.spacing - textRow.anchors.horizontalCenterOffset / 2 - horizontalPadding * 2

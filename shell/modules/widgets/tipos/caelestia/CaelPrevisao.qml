@@ -61,14 +61,14 @@ Cartao {
 
                 StyledText {
                     Layout.alignment: Qt.AlignRight
-                    text: Tr.tr("Sensação %1").arg(Weather.feelsLike)
+                    text: Tr.tr("Feels like %1").arg(Weather.feelsLike)
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                 }
 
                 StyledText {
                     Layout.alignment: Qt.AlignRight
-                    text: Tr.tr("Umidade %1%").arg(Weather.humidity)
+                    text: Tr.tr("Humidity %1%").arg(Weather.humidity)
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                 }
@@ -101,7 +101,7 @@ Cartao {
 
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: dia.index === 0 ? Tr.trCtx("Hoje", "forecast column") : new Date(dia.modelData.date).toLocaleDateString(Tr.locale, "ddd")
+                            text: dia.index === 0 ? Tr.trCtx("Today", "forecast column") : new Date(dia.modelData.date).toLocaleDateString(Tr.locale, "ddd")
                             color: Colours.palette.m3primary
                             font: Tokens.font.label.large
                         }

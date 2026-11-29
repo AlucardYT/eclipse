@@ -31,35 +31,35 @@ Singleton {
             title: "Terminal",
             icon: "terminal",
             items: [
-                { cmd: "planeta", desc: Tr.tr("Mostra o fetch animado do planeta de novo") },
-                { cmd: "fastfetch", desc: Tr.tr("Fetch normal, sem animação") },
-                { cmd: "paru", desc: Tr.tr("Atualiza o sistema (repositórios + AUR)") },
-                { cmd: "paru -S <pacote>", desc: Tr.tr("Instala um pacote") }
+                { cmd: "planeta", desc: Tr.tr("Shows the animated planet fetch again") },
+                { cmd: "fastfetch", desc: Tr.tr("Plain fetch, no animation") },
+                { cmd: "paru", desc: Tr.tr("Updates the system (repos + AUR)") },
+                { cmd: "paru -S <pacote>", desc: Tr.tr("Installs a package") }
             ]
         },
         {
             title: "RGB",
             icon: "light_mode",
             items: [
-                { cmd: "consertar-rgb", desc: Tr.tr("Reinicia o OpenRGB e reaplica a cor") },
-                { cmd: "eclipse-rgb", desc: Tr.tr("Pinta os LEDs com a cor do wallpaper agora") },
-                { cmd: "eclipse-rgb --color RRGGBB", desc: Tr.tr("Pinta os LEDs com uma cor fixa") }
+                { cmd: "consertar-rgb", desc: Tr.tr("Restarts OpenRGB and reapplies the color") },
+                { cmd: "eclipse-rgb", desc: Tr.tr("Set the LEDs to the wallpaper color now") },
+                { cmd: "eclipse-rgb --color RRGGBB", desc: Tr.tr("Set the LEDs to a fixed color") }
             ]
         },
         {
             title: "Streaming",
             icon: "cast",
             items: [
-                { cmd: "hermes-sync-games", desc: Tr.tr("Sincroniza a lista de jogos do Hermes") }
+                { cmd: "hermes-sync-games", desc: Tr.tr("Syncs the Hermes game list") }
             ]
         },
         {
-            title: Tr.tr("Shell e Hyprland"),
+            title: Tr.tr("Shell and Hyprland"),
             icon: "deployed_code",
             items: [
-                { cmd: "hyprctl reload", desc: Tr.tr("Recarrega a config do Hyprland") },
-                { cmd: "qs -c eclipse ipc call nexus open", desc: Tr.tr("Abre o Nexus (ou Super + I)") },
-                { cmd: "qs log -c eclipse", desc: Tr.tr("Log do Eclipse, para achar erros") }
+                { cmd: "hyprctl reload", desc: Tr.tr("Reloads the Hyprland config") },
+                { cmd: "qs -c eclipse ipc call nexus open", desc: Tr.tr("Opens Nexus (or Super + I)") },
+                { cmd: "qs log -c eclipse", desc: Tr.tr("Eclipse log, to find errors") }
             ]
         }
     ]
@@ -110,10 +110,10 @@ Singleton {
 
     readonly property var keyNames: ({
             "SUPER_L": "Super",
-            "mouse_up": Tr.tr("Rolar ↓"),
-            "mouse_down": Tr.tr("Rolar ↑"),
-            "mouse:272": Tr.tr("Botão esq."),
-            "mouse:273": Tr.tr("Botão dir."),
+            "mouse_up": Tr.tr("Scroll ↓"),
+            "mouse_down": Tr.tr("Scroll ↑"),
+            "mouse:272": Tr.tr("Left button"),
+            "mouse:273": Tr.tr("Right button"),
             "Slash": "/",
             "Backslash": "\\",
             "Period": ".",
@@ -124,7 +124,7 @@ Singleton {
             "Escape": "Esc",
             "Delete": "Del",
             "TAB": "Tab",
-            "Space": Tr.tr("Espaço")
+            "Space": Tr.tr("Space")
         })
 
     function modNames(mask: int): list<string> {
@@ -159,11 +159,11 @@ Singleton {
             let desc = d.slice(sep + 1).trim();
             let key = keyNames[b.key] ?? (b.key.length === 1 ? b.key.toUpperCase() : b.key);
             if (b.key === "1") {
-                key = Tr.tr("Número");
-                desc = desc.replace("1", Tr.tr("<número>"));
+                key = Tr.tr("Number");
+                desc = desc.replace("1", Tr.tr("<number>"));
             } else if (/^left$/i.test(b.key)) {
-                key = Tr.tr("Setas");
-                desc = desc.replace(/ \b(left|esquerda)\b/i, Tr.tr(" <direção>"));
+                key = Tr.tr("Arrows");
+                desc = desc.replace(/ \b(left|esquerda)\b/i, Tr.tr(" <direction>"));
             }
             const mods = modNames(b.modmask);
             // Bind só do Super (ex: abrir o launcher) não repete o Super na tecla

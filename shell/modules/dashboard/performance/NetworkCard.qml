@@ -38,7 +38,7 @@ Surface {
             }
 
             StyledText {
-                text: Tr.tr("Rede")
+                text: Tr.tr("Network")
                 font: Tokens.font.title.medium
             }
         }
@@ -94,7 +94,7 @@ Surface {
             // "Collecting data" placeholder
             StyledText {
                 anchors.centerIn: parent
-                text: Tr.tr("Coletando dados...")
+                text: Tr.tr("Collecting data…")
                 font: Tokens.font.body.small
                 color: Colours.palette.m3outline
                 visible: NetworkUsage.downloadBuffer.count < 2

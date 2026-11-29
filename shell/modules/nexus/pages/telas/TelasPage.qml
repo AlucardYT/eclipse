@@ -15,7 +15,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Telas")
+    title: Tr.tr("Displays")
     scrollLocked: Telas.lockPage
 
     readonly property string sel: Telas.selected
@@ -71,7 +71,7 @@ PageBase {
             MenuItem {
                 required property string modelData
 
-                text: modelData === "" ? Tr.tr("Não espelhar") : modelData
+                text: modelData === "" ? Tr.tr("Don't mirror") : modelData
                 value: modelData
             }
         }
@@ -84,14 +84,14 @@ PageBase {
             MenuItem {
                 required property int modelData
 
-                text: [Tr.tr("Padrão do Hyprland"), Tr.tr("Desligado"), Tr.tr("Sempre ligado"), Tr.tr("Só em tela cheia")][modelData + 1]
+                text: [Tr.tr("Hyprland default"), Tr.tr("Off"), Tr.tr("Always on"), Tr.tr("Fullscreen only")][modelData + 1]
                 value: modelData
             }
         }
 
         SectionHeader {
             first: true
-            text: Tr.tr("Disposição")
+            text: Tr.tr("Arrangement")
         }
 
         MonitorCanvas {
@@ -100,9 +100,9 @@ PageBase {
 
         ChipsRow {
             visible: Telas.realMonitors.length > 1
-            label: Tr.tr("Tela selecionada")
+            label: Tr.tr("Selected display")
             values: Telas.realMonitors.map(m => m.name)
-            labels: Telas.realMonitors.map(m => (Telas.draft[m.name]?.disabled ? Tr.tr("%1 (desligada)") : Telas.draft[m.name]?.mirror ? Tr.tr("%1 (espelho)") : "%1").arg(m.name))
+            labels: Telas.realMonitors.map(m => (Telas.draft[m.name]?.disabled ? Tr.tr("%1 (off)") : Telas.draft[m.name]?.mirror ? Tr.tr("%1 (mirror)") : "%1").arg(m.name))
             current: Telas.selected
             onPicked: v => Telas.selected = v
         }
@@ -110,8 +110,8 @@ PageBase {
         RowButton {
             last: true
             icon: "center_focus_strong"
-            text: Tr.tr("Identificar telas")
-            subtext: Tr.tr("Mostra o nome de cada tela no canto dela")
+            text: Tr.tr("Identify displays")
+            subtext: Tr.tr("Shows each display's name in its corner")
             onClicked: Telas.identify()
         }
 
@@ -124,8 +124,8 @@ PageBase {
             visible: !!root.cfg
             first: true
             last: !!root.cfg && root.cfg.disabled
-            text: Tr.tr("Ativada")
-            subtext: root.cfg && !root.cfg.disabled && root.enabledCount <= 1 ? Tr.tr("É a única tela ligada") : Tr.tr("Desligar tira a tela do layout e move as janelas")
+            text: Tr.trCtx("Enabled", "feminine")
+            subtext: root.cfg && !root.cfg.disabled && root.enabledCount <= 1 ? Tr.tr("It's the only display on") : Tr.tr("Turning off removes the display from the layout and moves its windows")
             checked: !!root.cfg && !root.cfg.disabled
             disabled: Telas.pending || (!!root.cfg && !root.cfg.disabled && root.enabledCount <= 1)
             onToggled: Telas.setField(root.sel, { disabled: !checked })
@@ -133,8 +133,8 @@ PageBase {
 
         SelectRow {
             visible: !!root.cfg && !root.cfg.disabled
-            label: Tr.tr("Resolução")
-            subtext: root.mode && (root.logical.w !== root.mode.w || root.logical.h !== root.mode.h) ? Tr.tr("Área útil: %1 × %2").arg(root.logical.w).arg(root.logical.h) : ""
+            label: Tr.tr("Resolution")
+            subtext: root.mode && (root.logical.w !== root.mode.w || root.logical.h !== root.mode.h) ? Tr.tr("Usable area: %1 × %2").arg(root.logical.w).arg(root.logical.h) : ""
             menuItems: resItems.instances
             active: root.mode ? (menuItems.find(i => i.value === `${root.mode.w}x${root.mode.h}`) ?? null) : null
             fallbackText: root.mode ? `${root.mode.w} × ${root.mode.h}` : ""
@@ -148,7 +148,7 @@ PageBase {
 
         SelectRow {
             visible: !!root.cfg && !root.cfg.disabled
-            label: Tr.tr("Taxa de atualização")
+            label: Tr.tr("Refresh rate")
             menuItems: rateItems.instances
             active: root.mode ? (menuItems.find(i => Math.abs(i.value - root.mode.hz) < 0.01) ?? null) : null
             fallbackText: root.mode ? root.hzLabel(root.mode.hz) : ""
@@ -159,8 +159,8 @@ PageBase {
             readonly property var scales: root.mode ? Telas.validScales(root.mode.w, root.mode.h) : []
 
             visible: !!root.cfg && !root.cfg.disabled
-            label: Tr.tr("Escala")
-            subtext: Tr.tr("Só aparecem as escalas que dividem a resolução certinho (sem borrar)")
+            label: Tr.tr("Scale")
+            subtext: Tr.tr("Only scales that divide the resolution evenly are shown (no blur)")
             values: scales
             labels: scales.map(s => `${Math.round(s * 1000) / 10}%`)
             current: root.cfg?.scale ?? 1
@@ -169,7 +169,7 @@ PageBase {
 
         ChipsRow {
             visible: !!root.cfg && !root.cfg.disabled
-            label: Tr.tr("Rotação")
+            label: Tr.tr("Rotation")
             values: [0, 1, 2, 3]
             labels: [Tr.tr("Normal"), "90°", "180°", "270°"]
             current: root.cfg?.transform ?? 0
@@ -179,7 +179,7 @@ PageBase {
         // Ideia do caelestia-screens: só libera o que o EDID da tela diz que ela aguenta
         ChipsRow {
             visible: !!root.cfg && !root.cfg.disabled
-            label: Tr.tr("Cor")
+            label: Tr.tr("Color")
             subtext: Telas.edidSummary(root.sel)
             values: ["8", "10", "hdr"]
             labels: ["8-bit", "10-bit", "HDR"]
@@ -196,7 +196,7 @@ PageBase {
             enabled: suportado || (root.cfg?.vrr ?? -1) > 0
             opacity: enabled ? 1 : 0.5
             label: Tr.tr("VRR (FreeSync / G-Sync)")
-            subtext: suportado ? Tr.tr("Taxa variável só nesta tela") : Tr.tr("O EDID desta tela não informa faixa de taxa variável")
+            subtext: suportado ? Tr.tr("Variable refresh rate for this display only") : Tr.tr("This display's EDID reports no VRR range")
             menuItems: vrrItems.instances
             active: menuItems.find(i => i.value === (root.cfg?.vrr ?? -1)) ?? null
             onSelected: item => Telas.setField(root.sel, { vrr: item.value })
@@ -205,8 +205,8 @@ PageBase {
         SelectRow {
             visible: !!root.cfg && !root.cfg.disabled && Telas.realMonitors.length > 1
             last: true
-            label: Tr.tr("Espelhar")
-            subtext: Tr.tr("Mostra a mesma imagem de outra tela")
+            label: Tr.tr("Mirror")
+            subtext: Tr.tr("Shows the same image as another display")
             menuItems: mirrorItems.instances
             active: menuItems.find(i => i.value === (root.cfg?.mirror ?? "")) ?? null
             onSelected: item => Telas.setField(root.sel, { mirror: item.value })
@@ -220,7 +220,7 @@ PageBase {
             StyledText {
                 Layout.fillWidth: true
                 Layout.leftMargin: Tokens.padding.small
-                text: Telas.dirty && !Telas.pending ? Tr.tr("Alterações não aplicadas") : ""
+                text: Telas.dirty && !Telas.pending ? Tr.tr("Unapplied changes") : ""
                 color: Colours.palette.m3outline
                 font: Tokens.font.label.small
                 elide: Text.ElideRight
@@ -232,7 +232,7 @@ PageBase {
                 isRound: true
                 horizontalPadding: Tokens.padding.largeIncreased
                 verticalPadding: Tokens.padding.medium
-                text: Tr.tr("Desfazer")
+                text: Tr.tr("Undo")
                 onClicked: Telas.resetDraft()
             }
 
@@ -242,7 +242,7 @@ PageBase {
                 horizontalPadding: Tokens.padding.largeIncreased
                 verticalPadding: Tokens.padding.medium
                 disabled: !Telas.dirty || Telas.pending
-                text: Tr.tr("Aplicar")
+                text: Tr.tr("Apply")
                 onClicked: Telas.apply()
             }
         }
@@ -255,14 +255,14 @@ PageBase {
             first: true
             last: true
             icon: "space_dashboard"
-            text: Tr.tr("Gerenciar workspaces")
-            subtext: Tr.tr("Mover entre telas, renomear, fixar workspaces numa tela")
+            text: Tr.tr("Manage workspaces")
+            subtext: Tr.tr("Move between displays, rename, pin workspaces to a display")
             onClicked: root.nState.openSubPage(1)
         }
 
         SectionHeader {
             visible: Telas.virtualMonitors.length > 0
-            text: Tr.tr("Telas virtuais")
+            text: Tr.tr("Virtual displays")
         }
 
         Repeater {
@@ -285,7 +285,7 @@ PageBase {
             Layout.leftMargin: Tokens.padding.small
             Layout.topMargin: Tokens.spacing.small
             visible: Telas.virtualMonitors.length > 0
-            text: Tr.tr("Criadas pelo streaming (Hermes/Sunshine). Não são salvas aqui.")
+            text: Tr.tr("Created by streaming (Hermes/Sunshine). Not saved here.")
             color: Colours.palette.m3outline
             font: Tokens.font.label.small
             wrapMode: Text.WordWrap

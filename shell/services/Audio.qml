@@ -122,9 +122,9 @@ Singleton {
 
     function getStreamName(stream: PwNode): string {
         if (!stream)
-            return Tr.trCtx("Desconhecido", "unknown audio stream");
+            return Tr.trCtx("Unknown", "unknown audio stream");
         // Try application name first, then description, then name
-        return stream.properties["application.name"] || stream.description || stream.name || Tr.trCtx("App desconhecido", "unknown application audio stream");
+        return stream.properties["application.name"] || stream.description || stream.name || Tr.trCtx("Unknown application", "unknown application audio stream");
     }
 
     // ---- Tema de sons (ShellExtras.soundTheme) ----
@@ -247,10 +247,10 @@ Singleton {
         if (!sink?.ready)
             return;
 
-        const newSinkName = sink.description || sink.name || Tr.trCtx("Dispositivo desconhecido", "unknown audio device");
+        const newSinkName = sink.description || sink.name || Tr.trCtx("Unknown device", "unknown audio device");
 
         if (previousSinkName && previousSinkName !== newSinkName && GlobalConfig.utilities.toasts.audioOutputChanged)
-            Toaster.toast(Tr.tr("Saída de áudio alterada"), Tr.tr("Usando agora: %1").arg(newSinkName), "volume_up");
+            Toaster.toast(Tr.tr("Audio output changed"), Tr.tr("Now using: %1").arg(newSinkName), "volume_up");
 
         previousSinkName = newSinkName;
     }
@@ -259,10 +259,10 @@ Singleton {
         if (!source?.ready)
             return;
 
-        const newSourceName = source.description || source.name || Tr.trCtx("Dispositivo desconhecido", "unknown audio device");
+        const newSourceName = source.description || source.name || Tr.trCtx("Unknown device", "unknown audio device");
 
         if (previousSourceName && previousSourceName !== newSourceName && GlobalConfig.utilities.toasts.audioInputChanged)
-            Toaster.toast(Tr.tr("Entrada de áudio alterada"), Tr.tr("Usando agora: %1").arg(newSourceName), "mic");
+            Toaster.toast(Tr.tr("Audio input changed"), Tr.tr("Now using: %1").arg(newSourceName), "mic");
 
         previousSourceName = newSourceName;
     }
@@ -272,8 +272,8 @@ Singleton {
     Component.onCompleted: {
         refreshNodes();
         reloadSoundTheme();
-        previousSinkName = sink?.description || sink?.name || Tr.trCtx("Dispositivo desconhecido", "unknown audio device");
-        previousSourceName = source?.description || source?.name || Tr.trCtx("Dispositivo desconhecido", "unknown audio device");
+        previousSinkName = sink?.description || sink?.name || Tr.trCtx("Unknown device", "unknown audio device");
+        previousSourceName = source?.description || source?.name || Tr.trCtx("Unknown device", "unknown audio device");
     }
 
     Connections {

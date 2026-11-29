@@ -64,8 +64,8 @@ Cartao {
     FileDialog {
         id: seletor
 
-        title: Tr.tr("Escolha uma foto")
-        filterLabel: Tr.tr("Imagens")
+        title: Tr.tr("Choose a photo")
+        filterLabel: Tr.tr("Images")
         filters: Images.validImageExtensions
         onAccepted: path => {
             if (root.widgetInstance)

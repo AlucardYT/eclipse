@@ -60,15 +60,15 @@ Singleton {
 
     function lastSeenText(iso: string): string {
         if (!iso || iso.startsWith("0001"))
-            return Tr.tr("nunca visto");
+            return Tr.tr("never seen");
         const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
         if (s < 120)
-            return Tr.tr("visto agora");
+            return Tr.tr("seen just now");
         if (s < 3600)
-            return Tr.tr("visto há %1 min").arg(Math.floor(s / 60));
+            return Tr.tr("seen %1 min ago").arg(Math.floor(s / 60));
         if (s < 86400)
-            return Tr.tr("visto há %1 h").arg(Math.floor(s / 3600));
-        return Tr.tr("visto há %1 d").arg(Math.floor(s / 86400));
+            return Tr.tr("seen %1 h ago").arg(Math.floor(s / 3600));
+        return Tr.tr("seen %1 d ago").arg(Math.floor(s / 86400));
     }
 
     function formatBytes(bytes: real): string {
@@ -98,7 +98,7 @@ Singleton {
     function copy(text: string, what: string): void {
         Quickshell.clipboardText = text;
         if (settings.notifications)
-            Toaster.toast(Tr.tr("Copiado"), what ? `${what}: ${text}` : text, "content_copy", Toast.Info);
+            Toaster.toast(Tr.tr("Copied"), what ? `${what}: ${text}` : text, "content_copy", Toast.Info);
     }
 
     function fail(message: string): void {
@@ -126,9 +126,9 @@ Singleton {
                 onOk?.(out);
             } else if (/access denied|permission denied|operator/i.test(err)) {
                 isOperator = false;
-                fail(Tr.tr("Sem permissão para controlar o Tailscale. Use “Permitir controle” para resolver uma vez."));
+                fail(Tr.tr("Not allowed to control Tailscale. Select “Allow control” to fix this once."));
             } else {
-                fail(err.trim().split("\n")[0] || Tr.tr("tailscale %1 falhou").arg(args[0]));
+                fail(err.trim().split("\n")[0] || Tr.tr("tailscale %1 failed").arg(args[0]));
             }
             refresh();
         });
@@ -184,7 +184,7 @@ Singleton {
                 peersKey = key;
             }
             if (settings.notifications && wasRunning !== running && backendState !== "Unknown")
-                Toaster.toast(running ? Tr.tr("Tailscale conectado") : Tr.tr("Tailscale desconectado"), tailnet?.Name ?? "", running ? "vpn_lock" : "vpn_lock_2", Toast.Info);
+                Toaster.toast(running ? Tr.tr("Tailscale connected") : Tr.tr("Tailscale disconnected"), tailnet?.Name ?? "", running ? "vpn_lock" : "vpn_lock_2", Toast.Info);
         });
 
         if (refCount === 0 && Object.keys(prefs).length > 0)
@@ -274,9 +274,9 @@ Singleton {
                     lastError = "";
                     refreshAccounts();
                     if (settings.notifications)
-                        Toaster.toast(Tr.tr("Tailscale"), Tr.tr("%1 agora controla o Tailscale").arg(user), "vpn_lock", Toast.Success);
+                        Toaster.toast(Tr.tr("Tailscale"), Tr.tr("%1 can now control Tailscale").arg(user), "vpn_lock", Toast.Success);
                 } else {
-                    fail(err.trim() || Tr.tr("Não concedido"));
+                    fail(err.trim() || Tr.tr("Not granted"));
                 }
                 refresh();
             }
@@ -348,7 +348,7 @@ Singleton {
             root.pending = "";
             root.loginUrl = "";
             if (code !== 0)
-                root.fail(Tr.tr("Adicionar conta foi cancelado ou falhou"));
+                root.fail(Tr.tr("Adding an account was cancelled or failed"));
             root.refresh();
             root.refreshAccounts();
         }

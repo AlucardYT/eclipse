@@ -15,18 +15,18 @@ Searcher {
 
     // Todas as abas na ordem padrão. "alias" = o que dá para digitar depois do prefixo (>jogos, >games…)
     readonly property var tabDefs: [
-        { id: "recentes", text: Tr.tr("Recentes"), icon: "schedule", alias: ["recentes", "recente", "recent"] },
+        { id: "recentes", text: Tr.tr("Recent"), icon: "schedule", alias: ["recentes", "recente", "recent"] },
         { id: "az", text: Tr.tr("A–Z"), icon: "sort_by_alpha", alias: ["az", "a-z", "alfabeto", "alphabet"] },
-        { id: "Game", text: Tr.tr("Jogos"), icon: "sports_esports", alias: ["jogos", "jogo", "games", "game"] },
+        { id: "Game", text: Tr.tr("Games"), icon: "sports_esports", alias: ["jogos", "jogo", "games", "game"] },
         { id: "Network", text: Tr.tr("Internet"), icon: "language", alias: ["internet", "rede", "network"] },
-        { id: "AudioVideo", text: Tr.tr("Multimídia"), icon: "movie", alias: ["multimidia", "multimedia", "midia", "media"] },
-        { id: "Graphics", text: Tr.tr("Gráficos"), icon: "palette", alias: ["graficos", "grafico", "graphics"] },
-        { id: "Development", text: Tr.tr("Desenvolvimento"), icon: "code", alias: ["desenvolvimento", "dev", "development"] },
-        { id: "Office", text: Tr.tr("Escritório"), icon: "description", alias: ["escritorio", "office"] },
-        { id: "Education", text: Tr.tr("Educação"), icon: "school", alias: ["educacao", "education"] },
-        { id: "System", text: Tr.tr("Sistema"), icon: "settings", alias: ["sistema", "system"] },
-        { id: "Utility", text: Tr.tr("Utilitários"), icon: "build", alias: ["utilitarios", "utilitario", "utilities", "utility"] },
-        { id: "ocultos", text: Tr.tr("Ocultos"), icon: "visibility_off", alias: ["ocultos", "oculto", "hidden"] }
+        { id: "AudioVideo", text: Tr.tr("Multimedia"), icon: "movie", alias: ["multimidia", "multimedia", "midia", "media"] },
+        { id: "Graphics", text: Tr.tr("Graphics"), icon: "palette", alias: ["graficos", "grafico", "graphics"] },
+        { id: "Development", text: Tr.tr("Development"), icon: "code", alias: ["desenvolvimento", "dev", "development"] },
+        { id: "Office", text: Tr.tr("Office"), icon: "description", alias: ["escritorio", "office"] },
+        { id: "Education", text: Tr.tr("Education"), icon: "school", alias: ["educacao", "education"] },
+        { id: "System", text: Tr.tr("System"), icon: "settings", alias: ["sistema", "system"] },
+        { id: "Utility", text: Tr.tr("Utilities"), icon: "build", alias: ["utilitarios", "utilitario", "utilities", "utility"] },
+        { id: "ocultos", text: Tr.tr("Hidden"), icon: "visibility_off", alias: ["ocultos", "oculto", "hidden"] }
     ]
 
     // Todas as abas na ordem escolhida no Nexus (as que não estão na lista salva vão no fim)

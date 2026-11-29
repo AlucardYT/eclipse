@@ -65,14 +65,14 @@ StyledRect {
 
             StyledText {
                 Layout.fillWidth: true
-                text: root.nState.targetScreen === "" ? Tr.tr("Configuração global") : Tr.tr("Monitor: %1").arg(root.nState.targetScreen)
+                text: root.nState.targetScreen === "" ? Tr.tr("Global Config") : Tr.tr("Monitor: %1").arg(root.nState.targetScreen)
                 font: Tokens.font.body.medium
                 elide: Text.ElideRight
             }
 
             StyledText {
                 Layout.fillWidth: true
-                text: root.nState.targetScreen === "" ? Tr.tr("Vale para todos os monitores") : Tr.tr("Ajustes por monitor")
+                text: root.nState.targetScreen === "" ? Tr.tr("Applies to all monitors") : Tr.tr("Per-monitor overrides")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.label.small
                 elide: Text.ElideRight

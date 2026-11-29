@@ -66,14 +66,14 @@ ColumnLayout {
 
             StyledText {
                 Layout.fillWidth: true
-                text: root.player?.trackTitle || Tr.tr("Nada tocando")
+                text: root.player?.trackTitle || Tr.tr("Nothing playing")
                 font: Tokens.font.title.small
                 elide: Text.ElideRight
             }
 
             StyledText {
                 Layout.fillWidth: true
-                text: root.player ? [root.player.trackArtist, Players.getIdentity(root.player)].filter(s => s).join(" · ") : Tr.tr("Abra um player de música")
+                text: root.player ? [root.player.trackArtist, Players.getIdentity(root.player)].filter(s => s).join(" · ") : Tr.tr("Open a music player")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.label.medium
                 elide: Text.ElideRight
@@ -147,7 +147,7 @@ ColumnLayout {
 
             IconTextButton {
                 icon: "notifications_active"
-                text: Tr.tr("Aviso da música")
+                text: Tr.tr("Song alert")
                 type: IconTextButton.Tonal
                 isToggle: true
                 checked: PainelConfig.button("musicaTopo")
@@ -156,7 +156,7 @@ ColumnLayout {
 
             IconTextButton {
                 icon: "lyrics"
-                text: Tr.tr("Letras")
+                text: Tr.tr("Lyrics")
                 type: IconTextButton.Tonal
                 isToggle: true
                 checked: PainelConfig.button("letras")

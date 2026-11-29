@@ -14,26 +14,26 @@ PageBase {
         MenuItem {
             property string value: "top"
 
-            text: Tr.tr("Em cima")
+            text: Tr.tr("Top")
         },
         MenuItem {
             property string value: "bottom"
 
-            text: Tr.tr("Embaixo")
+            text: Tr.tr("Bottom")
         },
         MenuItem {
             property string value: "left"
 
-            text: Tr.tr("Esquerda")
+            text: Tr.tr("Left")
         },
         MenuItem {
             property string value: "right"
 
-            text: Tr.tr("Direita")
+            text: Tr.tr("Right")
         }
     ]
 
-    title: Tr.tr("Barra de tarefas")
+    title: Tr.tr("Taskbar")
     isSubPage: true
 
     ColumnLayout {
@@ -45,13 +45,13 @@ PageBase {
         // Behaviour
         SectionHeader {
             first: true
-            text: Tr.tr("Comportamento")
+            text: Tr.tr("Behaviour")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Fixa")
-            subtext: Tr.tr("Manter a barra sempre visível")
+            text: Tr.tr("Persistent")
+            subtext: Tr.tr("Keep the bar visible at all times")
             configNode: root.targetConfig.bar
             propertyName: "persistent"
             checked: root.targetConfig.bar.persistent
@@ -63,8 +63,8 @@ PageBase {
 
         SelectRow {
             Layout.fillWidth: true
-            label: Tr.tr("Posição")
-            subtext: Tr.tr("Borda da tela onde fica a barra")
+            label: Tr.tr("Position")
+            subtext: Tr.tr("Screen edge to place the bar on")
             configNode: root.targetConfig.bar
             propertyName: "position"
             active: {
@@ -82,8 +82,8 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Mostrar ao passar o mouse")
-            subtext: Tr.tr("Mostrar a barra quando o cursor chegar na borda da tela")
+            text: Tr.tr("Show on hover")
+            subtext: Tr.tr("Reveal the bar when the cursor reaches the screen edge")
             configNode: root.targetConfig.bar
             propertyName: "showOnHover"
             checked: root.targetConfig.bar.showOnHover
@@ -95,8 +95,8 @@ PageBase {
 
         StepperRow {
             last: true
-            label: Tr.tr("Distância para arrastar")
-            subtext: Tr.tr("Pixels arrastados até a barra aparecer")
+            label: Tr.tr("Drag threshold")
+            subtext: Tr.tr("Pixels dragged before the bar reveals")
             configNode: root.targetConfig.bar
             propertyName: "dragThreshold"
             value: root.targetConfig.bar.dragThreshold
@@ -111,63 +111,63 @@ PageBase {
 
         // Components
         SectionHeader {
-            text: Tr.tr("Componentes")
+            text: Tr.tr("Components")
         }
 
         NavRow {
             first: true
             icon: "view_agenda"
-            text: Tr.tr("Componentes da barra de tarefas")
-            subtext: Tr.tr("Adicionar, remover ou reordenar componentes")
+            text: Tr.tr("Taskbar components")
+            subtext: Tr.tr("Add, remove or reorder components")
             onClicked: root.nState.openSubPage(6)
         }
 
         NavRow {
             icon: "workspaces"
-            text: Tr.tr("Áreas de trabalho")
-            subtext: Tr.tr("Indicadores, ícones das janelas")
+            text: Tr.tr("Workspaces")
+            subtext: Tr.tr("Indicators, window icons")
             onClicked: root.nState.openSubPage(7)
         }
 
         NavRow {
             icon: "web_asset"
-            text: Tr.tr("Janela ativa")
-            subtext: Tr.tr("Exibição do título, pop-up")
+            text: Tr.tr("Active window")
+            subtext: Tr.tr("Title display, popout")
             onClicked: root.nState.openSubPage(8)
         }
 
         NavRow {
             icon: "dock"
             text: Tr.tr("Dock")
-            subtext: Tr.tr("Posição, recoloração")
+            subtext: Tr.tr("Positioning, recoloring")
             onClicked: root.nState.openSubPage(12)
         }
 
         NavRow {
             icon: "widgets"
-            text: Tr.tr("Bandeja")
-            subtext: Tr.tr("Ícones da bandeja do sistema")
+            text: Tr.tr("Tray")
+            subtext: Tr.tr("System tray icons")
             onClicked: root.nState.openSubPage(9)
         }
 
         NavRow {
             icon: "signal_cellular_alt"
-            text: Tr.tr("Ícones de status")
-            subtext: Tr.tr("Indicadores visíveis")
+            text: Tr.tr("Status icons")
+            subtext: Tr.tr("Visible indicators")
             onClicked: root.nState.openSubPage(10)
         }
 
         NavRow {
             icon: "schedule"
-            text: Tr.tr("Relógio")
-            subtext: Tr.tr("Data, ícone, fundo")
+            text: Tr.tr("Clock")
+            subtext: Tr.tr("Date, icon, background")
             onClicked: root.nState.openSubPage(11)
         }
 
         NavRow {
             icon: "code"
             text: Tr.tr("GitHub")
-            subtext: Tr.tr("Contribuições, configuração do token")
+            subtext: Tr.tr("Contributions, token setup")
             onClicked: root.nState.openSubPage(13)
         }
 
@@ -175,34 +175,34 @@ PageBase {
             last: true
             icon: "music_note"
             text: Tr.tr("Spotify")
-            subtext: Tr.tr("Visualizador, tamanho do título, fundo")
+            subtext: Tr.tr("Visualizer, title length, background")
             onClicked: root.nState.openSubPage(14)
         }
 
         // Scroll actions
         SectionHeader {
-            text: Tr.tr("Ações de rolagem")
+            text: Tr.tr("Scroll actions")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Áreas de trabalho")
-            subtext: Tr.tr("Role sobre o indicador para trocar de área de trabalho")
+            text: Tr.tr("Workspaces")
+            subtext: Tr.tr("Scroll over the workspace indicator to switch workspaces")
             checked: Config.bar.scrollActions.workspaces
             onToggled: GlobalConfig.bar.scrollActions.workspaces = checked
         }
 
         ToggleRow {
             text: Tr.tr("Volume")
-            subtext: Tr.tr("Role na metade de cima da barra para ajustar o volume")
+            subtext: Tr.tr("Scroll on the top half of the bar to adjust volume")
             checked: Config.bar.scrollActions.volume
             onToggled: GlobalConfig.bar.scrollActions.volume = checked
         }
 
         ToggleRow {
             last: true
-            text: Tr.tr("Brilho")
-            subtext: Tr.tr("Role na metade de baixo da barra para ajustar o brilho")
+            text: Tr.tr("Brightness")
+            subtext: Tr.tr("Scroll on the bottom half of the bar to adjust brightness")
             checked: Config.bar.scrollActions.brightness
             onToggled: GlobalConfig.bar.scrollActions.brightness = checked
         }

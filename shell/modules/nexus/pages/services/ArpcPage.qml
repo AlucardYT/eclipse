@@ -50,22 +50,22 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Configurações de divulgação")
+            text: Tr.tr("Broadcast settings")
         }
 
         ToggleRow {
             Layout.fillWidth: true
             first: true
-            text: Tr.tr("Ativar Rich Presence")
-            subtext: Tr.tr("Divulgar status personalizado no Vesktop")
+            text: Tr.tr("Enable rich presence")
+            subtext: Tr.tr("Broadcast custom presence to Vesktop")
             checked: GlobalConfig.services.arpcEnabled
             onToggled: GlobalConfig.services.arpcEnabled = checked
         }
 
         ToggleRow {
             Layout.fillWidth: true
-            text: Tr.tr("Detectar jogos da Steam automaticamente")
-            subtext: Tr.tr("Divulgar automaticamente os jogos da Steam abertos")
+            text: Tr.tr("Auto-detect Steam games")
+            subtext: Tr.tr("Automatically broadcast running Steam games")
             checked: GlobalConfig.services.arpcSteamAutoDetect
             onToggled: GlobalConfig.services.arpcSteamAutoDetect = checked
         }
@@ -73,14 +73,14 @@ PageBase {
         ToggleRow {
             Layout.fillWidth: true
             last: true
-            text: Tr.tr("Divulgar informações do Eclipse")
-            subtext: Tr.tr("Divulgar tempo ligado do shell e informações do sistema")
+            text: Tr.tr("Broadcast Eclipse info")
+            subtext: Tr.tr("Broadcast shell uptime and system info")
             checked: GlobalConfig.services.arpcEclipseInfo
             onToggled: GlobalConfig.services.arpcEclipseInfo = checked
         }
 
         SectionHeader {
-            text: Tr.tr("Integração com o SteamGridDB")
+            text: Tr.tr("SteamGridDB integration")
         }
 
         Item {
@@ -108,13 +108,13 @@ PageBase {
                     spacing: 0
 
                     StyledText {
-                        text: Tr.tr("Chave de API do SteamGridDB")
+                        text: Tr.tr("SteamGridDB API Key")
                         font: Tokens.font.body.small
                         elide: Text.ElideRight
                     }
 
                     StyledText {
-                        text: Tr.tr("Usada para buscar os ícones dos jogos da Steam")
+                        text: Tr.tr("Used to fetch game icons for Steam games")
                         font: Tokens.font.label.small
                         color: Colours.palette.m3outline
                         elide: Text.ElideRight
@@ -126,7 +126,7 @@ PageBase {
                     Layout.preferredWidth: Tokens.sizes.nexus.textFieldWidth
                     Layout.maximumWidth: contentRow.width / 2
                     Layout.alignment: Qt.AlignVCenter
-                    placeholderText: Tr.tr("Chave de API...")
+                    placeholderText: Tr.tr("API key…")
                     echoMode: TextInput.Password
                     passwordCharacter: "•"
                     onAccepted: root.saveToken(text)
@@ -148,15 +148,15 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Seletor de janelas alvo")
+            text: Tr.tr("Target windows picker")
         }
 
         AutoEnableRow {
             Layout.fillWidth: true
             first: true
             icon: "touch_app"
-            label: Tr.tr("Escolher entre as janelas abertas")
-            status: Tr.tr("Selecione uma janela aberta para adicionar ao ARPC")
+            label: Tr.tr("Pick from running windows")
+            status: Tr.tr("Select an open window to add to ARPC")
             onSelected: windowClass => {
                 let list = Array.from(GlobalConfig.services.arpcTargetWindows);
                 if (!list.includes(windowClass)) {
@@ -173,7 +173,7 @@ PageBase {
             showList: true
             last: true
             placeholderIcon: "apps"
-            placeholderText: Tr.tr("Nenhuma janela alvo")
+            placeholderText: Tr.tr("No target windows")
             model: GlobalConfig.services.arpcTargetWindows
 
             delegate: Item {
@@ -221,15 +221,15 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Jogos da Steam ocultos")
+            text: Tr.tr("Hidden Steam Games")
         }
 
         AutoEnableRow {
             Layout.fillWidth: true
             first: true
             icon: "visibility_off"
-            label: Tr.tr("Ocultar um jogo da Steam aberto")
-            status: Tr.tr("Selecione um jogo da Steam aberto para não divulgá-lo")
+            label: Tr.tr("Hide a running Steam game")
+            status: Tr.tr("Select an open Steam game to prevent it from broadcasting")
             onSelected: windowClass => {
                 let appId = windowClass.replace("steam_app_", "");
                 let list = Array.from(GlobalConfig.services.arpcSteamBlacklist);
@@ -247,7 +247,7 @@ PageBase {
             showList: true
             last: true
             placeholderIcon: "visibility"
-            placeholderText: Tr.tr("Nenhum jogo oculto")
+            placeholderText: Tr.tr("No hidden games")
             model: GlobalConfig.services.arpcSteamBlacklist
 
             delegate: Item {
@@ -276,7 +276,7 @@ PageBase {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: Tr.tr("ID do app na Steam: %1").arg(blacklistListItem.modelData)
+                        text: Tr.tr("Steam App ID: %1").arg(blacklistListItem.modelData)
                         font: Tokens.font.body.small
                         elide: Text.ElideRight
                     }
@@ -296,13 +296,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Status personalizado manual")
+            text: Tr.tr("Manual custom presence")
         }
 
         ToggleRow {
             first: true
-            text: Tr.tr("Ativar modo manual")
-            subtext: Tr.tr("Forçar este status personalizado e ignorar todos os outros apps")
+            text: Tr.tr("Enable manual override")
+            subtext: Tr.tr("Force broadcast this custom presence and ignore all other apps")
             checked: GlobalConfig.services.arpcManualOverride
             onToggled: GlobalConfig.services.arpcManualOverride = checked
         }
@@ -321,35 +321,35 @@ PageBase {
                 StyledTextField {
                     id: manualAppName
                     Layout.fillWidth: true
-                    placeholderText: Tr.tr("Nome do app/jogo")
+                    placeholderText: Tr.tr("App/game name")
                     text: GlobalConfig.services.arpcAppName
                 }
 
                 StyledTextField {
                     id: manualDetails
                     Layout.fillWidth: true
-                    placeholderText: Tr.tr("Detalhes")
+                    placeholderText: Tr.tr("Details")
                     text: GlobalConfig.services.arpcDetails
                 }
 
                 StyledTextField {
                     id: manualState
                     Layout.fillWidth: true
-                    placeholderText: Tr.tr("Estado")
+                    placeholderText: Tr.tr("State")
                     text: GlobalConfig.services.arpcState
                 }
 
                 StyledTextField {
                     id: manualLargeImage
                     Layout.fillWidth: true
-                    placeholderText: Tr.tr("Chave/URL da imagem grande")
+                    placeholderText: Tr.tr("Large image key/URL")
                     text: GlobalConfig.services.arpcLargeImage
                 }
 
                 StyledTextField {
                     id: manualSmallImage
                     Layout.fillWidth: true
-                    placeholderText: Tr.tr("Chave/URL da imagem pequena")
+                    placeholderText: Tr.tr("Small image key/URL")
                     text: GlobalConfig.services.arpcSmallImage
                 }
 
@@ -362,7 +362,7 @@ PageBase {
 
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        text: Tr.tr("Salvar status")
+                        text: Tr.tr("Save status")
                         icon: "save"
                         type: TextButton.Filled
                         onClicked: {
@@ -469,7 +469,7 @@ PageBase {
 
                                     StyledText {
                                         Layout.fillWidth: true
-                                        text: windowItem.modelData.lastIpcObject?.title ?? Tr.tr("Desconhecido")
+                                        text: windowItem.modelData.lastIpcObject?.title ?? Tr.tr("Unknown")
                                         font: Tokens.font.body.small
                                         elide: Text.ElideRight
                                     }

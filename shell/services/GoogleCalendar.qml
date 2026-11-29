@@ -42,7 +42,7 @@ Singleton {
     // ---- lembretes ----
 
     function _avisar(titulo: string, corpo: string): void {
-        Quickshell.execDetached(["notify-send", "-a", Tr.tr("Agenda"), "-i", "x-office-calendar", titulo, corpo]);
+        Quickshell.execDetached(["notify-send", "-a", Tr.tr("Events"), "-i", "x-office-calendar", titulo, corpo]);
     }
 
     function _hhmm(d: date): string {
@@ -78,12 +78,12 @@ Singleton {
                 // N minutos antes: só dentro da janela (não dispara atrasado depois de reiniciar)
                 if (minutosAntes > 0 && ms > 0 && ms <= minutosAntes * 60000 && !feitos[base + "|antes"]) {
                     const min = Math.max(1, Math.round(ms / 60000));
-                    _avisar(ev.title, Tr.tr("Começa às %1 (em %2 min)").arg(_hhmm(inicio)).arg(min));
+                    _avisar(ev.title, Tr.tr("Starts at %1 (in %2 min)").arg(_hhmm(inicio)).arg(min));
                     marcar(base + "|antes");
                 }
                 // Na hora: até 5 min depois do início
                 if (avisarNoInicio && ms <= 0 && ms > -5 * 60000 && !feitos[base + "|inicio"]) {
-                    _avisar(ev.title, Tr.tr("Começou agora (%1)").arg(_hhmm(inicio)));
+                    _avisar(ev.title, Tr.tr("Starting now (%1)").arg(_hhmm(inicio)));
                     marcar(base + "|inicio");
                 }
             }
@@ -99,7 +99,7 @@ Singleton {
                 const dia = events.find(d => d.day === hoje);
                 const linhas = [...(dia?.allDay ?? []), ...(dia?.events ?? []).map(e => `${_hhmm(new Date(e.start))} ${e.title}`)];
                 if (linhas.length)
-                    _avisar(linhas.length === 1 ? Tr.tr("Hoje na agenda") : Tr.tr("Hoje na agenda (%1)").arg(linhas.length), linhas.join("\n"));
+                    _avisar(linhas.length === 1 ? Tr.tr("Today's events") : Tr.tr("Today's events (%1)").arg(linhas.length), linhas.join("\n"));
                 marcar(`resumo|${hoje}`);
             }
         }

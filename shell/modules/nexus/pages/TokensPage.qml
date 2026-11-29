@@ -6,7 +6,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Tokens do shell")
+    title: Tr.tr("Shell Tokens")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -16,43 +16,43 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Geral")
+            text: Tr.tr("General")
         }
 
         NavRow {
             first: true
             icon: "grid_view"
-            text: Tr.tr("Arredondamento e espaçamento")
-            subtext: Tr.tr("Ajuste margens externas, espaçamentos e arredondamento dos cantos")
+            text: Tr.tr("Rounding & Spacing")
+            subtext: Tr.tr("Adjust outer margins, paddings, and corner rounding")
             onClicked: root.nState.openSubPage(1)
         }
 
         NavRow {
             icon: "format_size"
-            text: Tr.tr("Tamanhos de fonte")
-            subtext: Tr.tr("Defina a escala da tipografia da interface")
+            text: Tr.tr("Font Sizes")
+            subtext: Tr.tr("Set typography scaling for interface text")
             onClicked: root.nState.openSubPage(2)
         }
 
         NavRow {
             icon: "space_dashboard"
-            text: Tr.tr("Tamanhos da barra e do painel")
-            subtext: Tr.tr("Ajuste a largura dos widgets da barra e dos blocos do painel")
+            text: Tr.tr("Bar & Dashboard Sizes")
+            subtext: Tr.tr("Adjust widths of top bar widgets and dashboard tiles")
             onClicked: root.nState.openSubPage(3)
         }
 
         NavRow {
             icon: "desktop_windows"
-            text: Tr.tr("Tamanhos da janela e do bloqueio")
-            subtext: Tr.tr("Altere as proporções da janela de configurações e da tela de bloqueio")
+            text: Tr.tr("Window & Lock Sizes")
+            subtext: Tr.tr("Modify proportions for main settings window and lock screen")
             onClicked: root.nState.openSubPage(4)
         }
 
         NavRow {
             last: true
             icon: "widgets"
-            text: Tr.tr("Tamanhos dos elementos do shell")
-            subtext: Tr.tr("Configure a grade do launcher, notificações, OSD e barras laterais")
+            text: Tr.tr("Shell Element Sizes")
+            subtext: Tr.tr("Configure launcher grid, notifications, OSD, and sidebars")
             onClicked: root.nState.openSubPage(5)
         }
     }

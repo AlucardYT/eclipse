@@ -7,7 +7,7 @@ import qs.i18n
 PageBase {
     id: root
 
-    title: Tr.tr("Tamanhos de fonte")
+    title: Tr.tr("Font Sizes")
     isSubPage: true
 
     ColumnLayout {
@@ -18,13 +18,13 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("Fontes padrão")
+            text: Tr.tr("Standard Fonts")
         }
 
         StepperRow {
             first: true
             Layout.fillWidth: true
-            label: Tr.tr("Pequeno")
+            label: Tr.tr("Small")
             value: TokenConfig.appearance.fontSize.small
             from: 6
             to: 36
@@ -37,7 +37,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Menor")
+            label: Tr.tr("Smaller")
             value: TokenConfig.appearance.fontSize.smaller
             from: 6
             to: 36
@@ -63,7 +63,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Maior")
+            label: Tr.tr("Larger")
             value: TokenConfig.appearance.fontSize.larger
             from: 8
             to: 40
@@ -76,7 +76,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Grande")
+            label: Tr.tr("Large")
             value: TokenConfig.appearance.fontSize.large
             from: 10
             to: 48
@@ -90,7 +90,7 @@ PageBase {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: Tr.tr("Extra grande")
+            label: Tr.tr("Extra Large")
             value: TokenConfig.appearance.fontSize.extraLarge
             from: 12
             to: 72
@@ -101,13 +101,13 @@ PageBase {
         }
 
         SectionHeader {
-            text: Tr.tr("Fontes monoespaçadas")
+            text: Tr.tr("Monospace Fonts")
         }
 
         StepperRow {
             first: true
             Layout.fillWidth: true
-            label: Tr.tr("Mono pequeno")
+            label: Tr.tr("Mono Small")
             value: TokenConfig.appearance.fontSize.monoSmall
             from: 6
             to: 36
@@ -120,7 +120,7 @@ PageBase {
         StepperRow {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
-            label: Tr.tr("Mono médio")
+            label: Tr.tr("Mono Medium")
             value: TokenConfig.appearance.fontSize.monoMedium
             from: 8
             to: 40
@@ -134,7 +134,7 @@ PageBase {
             Layout.topMargin: TokenConfig.appearance.spacing.extraSmall / 2 - parent.spacing
             last: true
             Layout.fillWidth: true
-            label: Tr.tr("Mono grande")
+            label: Tr.tr("Mono Large")
             value: TokenConfig.appearance.fontSize.monoLarge
             from: 10
             to: 48

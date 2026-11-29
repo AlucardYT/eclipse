@@ -51,12 +51,12 @@ Item {
 
         text: {
             if (root.pam.passwd.active)
-                return Tr.tr("Carregando...");
+                return Tr.tr("Loading…");
             if (root.pam.howdy.active)
-                return Tr.tr("Lendo o rosto...");
+                return Tr.tr("Scanning face…");
             if (root.pam.state === Pam.MaxTries)
-                return Tr.tr("Limite de tentativas atingido");
-            return Tr.tr("Digite sua senha");
+                return Tr.tr("Max tries reached");
+            return Tr.tr("Enter your password");
         }
         font: placeholder.font
     }
