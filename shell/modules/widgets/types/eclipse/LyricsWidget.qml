@@ -7,11 +7,11 @@ AbstractBackgroundWidget {
     id: root
 
     configEntryName: ""
-    implicitWidth: letras.implicitWidth
-    implicitHeight: letras.implicitHeight
+    implicitWidth: lyrics.implicitWidth
+    implicitHeight: lyrics.implicitHeight
 
     Cael.DesktopLyrics {
-        id: letras
+        id: lyrics
 
         screen: Quickshell.screens.find(s => s.name === root.monitorName) ?? Quickshell.screens[0]
         wallpaper: null

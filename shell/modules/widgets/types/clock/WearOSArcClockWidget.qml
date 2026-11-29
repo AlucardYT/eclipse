@@ -22,7 +22,6 @@ AbstractBackgroundWidget {
         factor: root.renderScale
 
         WearOSArcClock {
-            id: clockContent
             anchors.fill: parent
         }
     }

@@ -5,7 +5,6 @@ import qs.components
 import qs.components.misc
 import qs.services
 import qs.i18n
-import qs.modules.lock as L
 import "../caelestia"
 
 import "../../../lock/center" as LC
@@ -19,11 +18,11 @@ CaelCard {
     Ref {
         service: Time
     }
-    implicitWidth: coluna.implicitWidth + 32
-    implicitHeight: coluna.implicitHeight + 16
+    implicitWidth: column.implicitWidth + 32
+    implicitHeight: column.implicitHeight + 16
 
     Column {
-        id: coluna
+        id: column
 
         anchors.centerIn: parent
         spacing: Tokens.spacing.small

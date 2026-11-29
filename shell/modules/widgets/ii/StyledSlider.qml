@@ -1,10 +1,8 @@
 pragma ComponentBehavior: Bound
 
-import qs.services
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Quickshell.Widgets
 import qs.modules.widgets.ii
 
 Slider {

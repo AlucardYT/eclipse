@@ -5,10 +5,7 @@ import Eclipse
 import Eclipse.Config
 import Eclipse.Services
 import qs.components
-import qs.components.controls
-import qs.components.filedialog
 import qs.services
-import qs.utils
 import qs.i18n
 
 CaelCard {
@@ -82,7 +79,7 @@ CaelCard {
                 model: Weather.forecast.slice(0, 5)
 
                 Surface {
-                    id: dia
+                    id: day
 
                     required property int index
                     required property var modelData
@@ -100,28 +97,28 @@ CaelCard {
 
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: dia.index === 0 ? Tr.trCtx("Today", "forecast column") : new Date(dia.modelData.date).toLocaleDateString(Tr.locale, "ddd")
+                            text: day.index === 0 ? Tr.trCtx("Today", "forecast column") : new Date(day.modelData.date).toLocaleDateString(Tr.locale, "ddd")
                             color: Colours.palette.m3primary
                             font: Tokens.font.label.large
                         }
 
                         MaterialIcon {
                             Layout.alignment: Qt.AlignHCenter
-                            text: dia.modelData.icon
+                            text: day.modelData.icon
                             color: Colours.palette.m3secondary
                             fontStyle: Tokens.font.icon.large
                         }
 
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: `${Weather.formatTemp(dia.modelData.maxTempC, true)}`
+                            text: `${Weather.formatTemp(day.modelData.maxTempC, true)}`
                             font: Tokens.font.label.large
                         }
 
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
                             Layout.topMargin: -Tokens.spacing.extraSmall
-                            text: `${Weather.formatTemp(dia.modelData.minTempC, true)}`
+                            text: `${Weather.formatTemp(day.modelData.minTempC, true)}`
                             color: Colours.palette.m3onSurfaceVariant
                             font: Tokens.font.body.small
                         }

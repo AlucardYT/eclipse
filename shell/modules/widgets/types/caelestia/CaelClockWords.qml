@@ -2,19 +2,14 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
 import Quickshell
 import M3Shapes
 import Eclipse
 import Eclipse.Config
 import Eclipse.Services
 import qs.components
-import qs.components.controls
 import qs.components.misc
-import qs.components.widgets
 import qs.services
-import qs.utils
-import qs.i18n
 
 CaelCard {
     id: root
@@ -30,8 +25,8 @@ CaelCard {
     }
 
     readonly property int h12: Time.hours % 12 === 0 ? 12 : Time.hours % 12
-    readonly property string hora: Time.hours === 0 ? "meia-noite" : Time.hours === 12 ? "meio-dia" : numbers[h12] ?? "doze"
-    readonly property string resto: Time.minutes === 0 ? (Time.hours === 0 || Time.hours === 12 ? "em ponto" : (h12 === 1 ? "hora em ponto" : "horas em ponto")) : Time.minutes === 30 ? "e meia" : `e ${minuteCount(Time.minutes)}`
+    readonly property string hourText: Time.hours === 0 ? "meia-noite" : Time.hours === 12 ? "meio-dia" : numbers[h12] ?? "doze"
+    readonly property string minuteText: Time.minutes === 0 ? (Time.hours === 0 || Time.hours === 12 ? "em ponto" : (h12 === 1 ? "hourText em ponto" : "horas em ponto")) : Time.minutes === 30 ? "e meia" : `e ${minuteCount(Time.minutes)}`
 
     implicitWidth: 300
     implicitHeight: col.implicitHeight + Tokens.padding.large * 2
@@ -51,7 +46,7 @@ CaelCard {
 
         StyledText {
             Layout.fillWidth: true
-            text: root.hora
+            text: root.hourText
             color: Colours.palette.m3primary
             font: Tokens.font.headline.medium
             wrapMode: Text.WordWrap
@@ -59,7 +54,7 @@ CaelCard {
 
         StyledText {
             Layout.fillWidth: true
-            text: root.resto
+            text: root.minuteText
             color: Colours.palette.m3onSurface
             font: Tokens.font.title.large
             wrapMode: Text.WordWrap

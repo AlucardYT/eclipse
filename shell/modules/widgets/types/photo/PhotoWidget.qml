@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 
 import qs.services
@@ -14,8 +13,6 @@ AbstractBackgroundWidget {
 
     implicitWidth: 260
     implicitHeight: 260
-
-    readonly property color expressiveInnerShape: WidgetColorScheme.innerShapeColor
 
     StyledDropShadow {
         target: outerCircle
@@ -78,7 +75,6 @@ AbstractBackgroundWidget {
         anchors.margins: 8
 
         MaterialShape {
-            id: photoShape
             anchors.fill: parent
             shape: MaterialShape.Shape.Cookie12Sided
             color: WidgetColorScheme.tintBackground(WidgetColorScheme.innerShapeColor)

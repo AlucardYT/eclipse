@@ -18,11 +18,8 @@ MouseArea {
     property bool allowMiddleClick: false
     property bool draggable: false
     readonly property bool editModeActive: Widgets.editando
-    readonly property bool interactionLocked: !editModeActive
     property string lockBehavior: "hide"
     property bool visibleWhenLocked: lockBehavior !== "hide"
-    readonly property bool lockLookHere: GlobalStates.screenLocked
-    readonly property bool lockLayoutActive: false
     property bool forceCenter: false
     property bool selected: false
     property bool _resizeActive: false
@@ -31,15 +28,11 @@ MouseArea {
     readonly property real renderScale: Math.max(1, Math.min(3, widgetInstance?.escala ?? 1))
     readonly property var instanceImagePath: widgetInstance?.opcoes?.imagePath
     readonly property string wallpaperPath: Wallpapers.actualCurrent
-    property string styleOverride: ""
     property int screenWidth: Screen.width
     property int screenHeight: Screen.height
     property int scaledScreenWidth: Screen.width
     property int scaledScreenHeight: Screen.height
     property real wallpaperScale: 1
-    property var widgetListModel: null
-    property var widgetSizes: ({})
-    property int widgetSizesVersion: 0
     property string placementStrategy: "free"
     property bool needsColText: false
     readonly property color colText: WidgetColorScheme.textColorOnBg ?? Appearance.colors.colOnLayer0

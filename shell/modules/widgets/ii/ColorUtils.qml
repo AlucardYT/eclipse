@@ -1,6 +1,5 @@
 pragma Singleton
 import Quickshell
-import qs.modules.widgets.ii
 
 Singleton {
     id: root
@@ -88,38 +87,6 @@ Singleton {
         return luminance < 0.5 ? "#FFFFFF" : "#000000";
     }
 
-    function relativeLuminance(color) {
-        const c = Qt.color(color);
-        const channel = v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-        return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
-    }
-
-    function contrastRatio(foreground, background) {
-        const a = relativeLuminance(foreground);
-        const b = relativeLuminance(background);
-        const lighter = Math.max(a, b);
-        const darker = Math.min(a, b);
-        return (lighter + 0.05) / (darker + 0.05);
-    }
-
-    function mostReadable(background, candidates, minimumRatio = 4.5) {
-        let best = null;
-        let bestRatio = -1;
-        for (const candidate of (candidates ?? [])) {
-            const ratio = contrastRatio(candidate, background);
-            if (ratio >= minimumRatio)
-                return candidate;
-            if (ratio > bestRatio) {
-                bestRatio = ratio;
-                best = candidate;
-            }
-        }
-        const fallback = getContrastingTextColor(background);
-        if (best === null)
-            return fallback;
-        return contrastRatio(fallback, background) > bestRatio ? fallback : best;
-    }
-
     function isDark(color) {
         var c = Qt.color(color);
         return c.hslLightness < 0.5;
@@ -139,44 +106,5 @@ Singleton {
         let b = (tc.b - bc.b * invA) / overlayOpacity;
 
         return Qt.rgba(clamp01(r), clamp01(g), clamp01(b), overlayOpacity);
-    }
-
-    function calculateDistance(color1, color2) {
-        let c1 = Qt.color(color1);
-        let c2 = Qt.color(color2);
-
-        let dr = c1.r - c2.r;
-        let dg = c1.g - c2.g;
-        let db = c1.b - c2.b;
-
-        return Math.sqrt(dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11);
-    }
-
-    function categoryContainer(hueDegrees, themeColor, saturation) {
-        var t = Qt.color(themeColor);
-        var h = ((hueDegrees % 360) + 360) % 360 / 360;
-        var s = Math.min(1, Math.max(0, saturation));
-        return Qt.hsla(h, s, t.hslLightness, 1);
-    }
-
-    function categoryAccent(hueOffset, shade, themeColor) {
-        var t = Qt.color(themeColor);
-        var h = ((t.hslHue * 360 + hueOffset) % 360 + 360) % 360 / 360;
-        var s = Math.min(0.9, Math.max(0.5, t.hslSaturation)) - shade * 0.13;
-        var base = 0.5 + (t.hslLightness - 0.5) * 0.3;
-        var l = base + (base >= 0.5 ? 1 : -1) * shade * 0.1;
-        return Qt.hsla(h, Math.min(0.95, Math.max(0.3, s)), Math.min(0.86, Math.max(0.22, l)), 1);
-    }
-
-    function categoryOnColor(containerColor, hueDegrees = -1) {
-        var c = Qt.color(containerColor);
-        var h = hueDegrees < 0 ? c.hslHue : ((hueDegrees % 360) + 360) % 360 / 360;
-        var lightness = c.hslLightness < 0.5 ? 0.92 : 0.14;
-        return Qt.hsla(h, 0.35, lightness, 1);
-    }
-
-    function categoryTint(hueDegrees, baseColor, lightnessRef, saturation, ratio) {
-        var tint = root.categoryContainer(hueDegrees, lightnessRef, saturation);
-        return root.mix(tint, baseColor, Math.min(1, Math.max(0, ratio)));
     }
 }

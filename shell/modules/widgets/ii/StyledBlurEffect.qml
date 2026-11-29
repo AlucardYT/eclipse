@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Effects
-import qs.modules.widgets.ii
 
 MultiEffect {
     id: root

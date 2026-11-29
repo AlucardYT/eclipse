@@ -1,19 +1,14 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
-import QtQuick.Effects
 import Quickshell
 import M3Shapes
 import Eclipse
 import Eclipse.Config
 import Eclipse.Services
 import qs.components
-import qs.components.controls
 import qs.components.misc
-import qs.components.widgets
 import qs.services
-import qs.utils
 import qs.i18n
 
 CaelCard {
@@ -25,13 +20,13 @@ CaelCard {
         const r = [];
         for (let i = 0; i < 7; i++) {
             const d = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + i);
-            r.push({ letra: d.toLocaleDateString(Tr.locale, "ddd").replace(".", ""), dia: d.getDate(), todayDate: d.toDateString() === todayDate.toDateString() });
+            r.push({ letter: d.toLocaleDateString(Tr.locale, "ddd").replace(".", ""), day: d.getDate(), todayDate: d.toDateString() === todayDate.toDateString() });
         }
         return r;
     }
 
-    implicitWidth: linha.implicitWidth + Tokens.padding.medium * 2
-    implicitHeight: linha.implicitHeight + Tokens.padding.medium * 2
+    implicitWidth: row.implicitWidth + Tokens.padding.medium * 2
+    implicitHeight: row.implicitHeight + Tokens.padding.medium * 2
     radius: Tokens.rounding.full
 
     Ref {
@@ -39,7 +34,7 @@ CaelCard {
     }
 
     Row {
-        id: linha
+        id: row
 
         anchors.centerIn: parent
         spacing: Tokens.spacing.extraSmall
@@ -63,14 +58,14 @@ CaelCard {
 
                     StyledText {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: chip.modelData.letra
+                        text: chip.modelData.letter
                         color: chip.modelData.todayDate ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.label.medium
                     }
 
                     StyledText {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: chip.modelData.dia
+                        text: chip.modelData.day
                         color: chip.modelData.todayDate ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
                         font: Tokens.font.title.small
                     }

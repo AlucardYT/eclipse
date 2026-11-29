@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
 
 import qs.services
 import qs.modules.widgets.ii
@@ -47,7 +46,6 @@ AbstractBackgroundWidget {
                 spacing: 12
 
                 Rectangle {
-                    id: leftHeroCard
                     Layout.fillHeight: true
                     Layout.preferredWidth: 210
                     radius: Appearance.rounding.windowRounding

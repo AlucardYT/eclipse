@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {
@@ -90,7 +89,6 @@ AbstractBackgroundWidget {
                     font.weight: Font.Bold
                     color: root.textColorOnBg
                 }
-
             }
 
             Column {
@@ -110,7 +108,6 @@ AbstractBackgroundWidget {
                     color: root.subtextColorOnBg
                     opacity: 0.65
                 }
-
             }
 
             Column {
@@ -130,9 +127,7 @@ AbstractBackgroundWidget {
                     color: root.subtextColorOnBg
                     opacity: 0.65
                 }
-
             }
-
         }
 
         Item {
@@ -171,12 +166,9 @@ AbstractBackgroundWidget {
                     radius: 3
                     color: root.accentColor
                 }
-
             }
 
             Row {
-                id: timeGroup
-
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 6
@@ -190,8 +182,6 @@ AbstractBackgroundWidget {
                 }
 
                 ColumnLayout {
-                    id: minuteWheel
-
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: -24
 
@@ -220,13 +210,8 @@ AbstractBackgroundWidget {
                         color: root.textColorOnBg
                         opacity: 0.88
                     }
-
                 }
-
             }
-
         }
-
     }
-
 }

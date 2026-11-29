@@ -5,11 +5,8 @@ import Eclipse
 import Eclipse.Config
 import Eclipse.Services
 import qs.components
-import qs.components.controls
 import qs.components.misc
-import qs.components.filedialog
 import qs.services
-import qs.utils
 import qs.i18n
 
 CaelCard {
@@ -19,26 +16,26 @@ CaelCard {
         const todayDate = Qt.formatDate(Time.date, "yyyy-MM-dd");
         const tomorrow = Qt.formatDate(new Date(Time.date.getTime() + 86400000), "yyyy-MM-dd");
         const limit = Qt.formatDate(new Date(Time.date.getTime() + 30 * 86400000), "yyyy-MM-dd");
-        const agora = Date.now();
-        const lista = [];
-        for (const dia of GoogleCalendar.events ?? []) {
-            if (dia.day < todayDate || dia.day > limit)
+        const now = Date.now();
+        const items = [];
+        for (const day of GoogleCalendar.events ?? []) {
+            if (day.day < todayDate || day.day > limit)
                 continue;
-            const d = new Date(dia.day + "T00:00:00");
-            const when = dia.day === todayDate ? Tr.tr("Today") : dia.day === tomorrow ? Tr.tr("Tomorrow") : d.toLocaleDateString(Tr.locale, "ddd, d MMM");
-            for (const t of dia.allDay ?? [])
-                lista.push({ titulo: t, when, hora: "", todayDate: dia.day === todayDate });
-            for (const e of dia.events ?? []) {
-                const ini = new Date(e.start);
-                const fim = new Date(e.end ?? e.start);
-                if (!isNaN(fim.getTime()) && fim.getTime() < agora)
+            const d = new Date(day.day + "T00:00:00");
+            const when = day.day === todayDate ? Tr.tr("Today") : day.day === tomorrow ? Tr.tr("Tomorrow") : d.toLocaleDateString(Tr.locale, "ddd, d MMM");
+            for (const t of day.allDay ?? [])
+                items.push({ title: t, when, time: "", todayDate: day.day === todayDate });
+            for (const e of day.events ?? []) {
+                const start = new Date(e.start);
+                const end = new Date(e.end ?? e.start);
+                if (!isNaN(end.getTime()) && end.getTime() < now)
                     continue;
-                lista.push({ titulo: e.title ?? e.summary ?? "", when, hora: isNaN(ini.getTime()) ? "" : Qt.formatTime(ini, "hh:mm"), todayDate: dia.day === todayDate });
+                items.push({ title: e.title ?? e.summary ?? "", when, time: isNaN(start.getTime()) ? "" : Qt.formatTime(start, "hh:mm"), todayDate: day.day === todayDate });
             }
-            if (lista.length >= 4)
+            if (items.length >= 4)
                 break;
         }
-        return lista.slice(0, 4);
+        return items.slice(0, 4);
     }
 
     implicitWidth: 380
@@ -130,14 +127,14 @@ CaelCard {
 
                         StyledText {
                             Layout.fillWidth: true
-                            text: ev.modelData.titulo
+                            text: ev.modelData.title
                             font: Tokens.font.body.medium
                             elide: Text.ElideRight
                         }
 
                         StyledText {
                             Layout.fillWidth: true
-                            text: ev.modelData.hora ? `${ev.modelData.when} · ${ev.modelData.hora}` : `${ev.modelData.when} · ${Tr.tr("all day")}`
+                            text: ev.modelData.time ? `${ev.modelData.when} · ${ev.modelData.time}` : `${ev.modelData.when} · ${Tr.tr("all day")}`
                             color: Colours.palette.m3onSurfaceVariant
                             font: Tokens.font.body.small
                             elide: Text.ElideRight

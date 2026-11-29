@@ -1,8 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {
@@ -36,7 +34,6 @@ AbstractBackgroundWidget {
             anchors.margins: 0
 
             Item {
-                id: chargerCableGroup
                 anchors.left: parent.left
                 anchors.top: parent.top
                 anchors.topMargin: 24

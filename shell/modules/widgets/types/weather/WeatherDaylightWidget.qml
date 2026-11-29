@@ -64,7 +64,6 @@ ExpressiveCardWidget {
     }
 
     StyledText {
-        id: skyText
         x: root.padding
         anchors.top: tempText.bottom
         anchors.topMargin: -4

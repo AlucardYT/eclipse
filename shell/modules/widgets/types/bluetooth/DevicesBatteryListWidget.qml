@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {
@@ -136,7 +135,6 @@ AbstractBackgroundWidget {
                         }
 
                         RowLayout {
-                            id: trackRow
                             anchors.fill: parent
                             anchors.leftMargin: 16
                             anchors.rightMargin: 16
@@ -191,7 +189,6 @@ AbstractBackgroundWidget {
                         }
 
                         RowLayout {
-                            id: fillRow
                             anchors.fill: parent
                             anchors.leftMargin: 16
                             anchors.rightMargin: 16

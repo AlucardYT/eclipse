@@ -8,11 +8,11 @@ AbstractBackgroundWidget {
     id: root
 
     configEntryName: ""
-    implicitWidth: coluna.implicitWidth
-    implicitHeight: coluna.implicitHeight
+    implicitWidth: column.implicitWidth
+    implicitHeight: column.implicitHeight
 
     Column {
-        id: coluna
+        id: column
 
         spacing: 10
 

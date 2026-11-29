@@ -1,6 +1,5 @@
 pragma Singleton
 import Quickshell
-import qs.modules.widgets.ii
 
 Singleton {
     id: root

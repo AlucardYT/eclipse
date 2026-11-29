@@ -1,10 +1,8 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Services.Mpris
 
-import qs.services
 import qs.modules.widgets.ii
 
 Item {

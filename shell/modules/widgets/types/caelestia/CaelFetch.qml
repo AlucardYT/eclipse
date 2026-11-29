@@ -10,7 +10,6 @@ import qs.components
 import qs.components.effects
 import qs.services
 import qs.utils
-import qs.i18n
 
 CaelCard {
     id: root
@@ -21,11 +20,11 @@ CaelCard {
     implicitHeight: content.implicitHeight + Tokens.padding.large * 2
     radius: Tokens.rounding.extraLarge
 
-    readonly property var linhas: [
-        { icone: "deployed_code", caption: "os", amount: SysInfo.osPrettyName || SysInfo.osName },
-        { icone: "settings", caption: "kernel", amount: SysInfo.kernel },
-        { icone: "web_asset", caption: "wm", amount: root.hyprland ? `Hyprland ${root.hyprland}` : (SysInfo.wm || "Hyprland") },
-        { icone: "schedule", caption: "uptime", amount: SysInfo.uptimeCompact || SysInfo.uptimeShort }
+    readonly property var rows: [
+        { icon: "deployed_code", caption: "os", amount: SysInfo.osPrettyName || SysInfo.osName },
+        { icon: "settings", caption: "kernel", amount: SysInfo.kernel },
+        { icon: "web_asset", caption: "wm", amount: root.hyprland ? `Hyprland ${root.hyprland}` : (SysInfo.wm || "Hyprland") },
+        { icon: "schedule", caption: "uptime", amount: SysInfo.uptimeCompact || SysInfo.uptimeShort }
     ]
 
     Process {
@@ -80,10 +79,10 @@ CaelCard {
             spacing: 3
 
             Repeater {
-                model: root.linhas
+                model: root.rows
 
                 RowLayout {
-                    id: linha
+                    id: row
 
                     required property var modelData
 
@@ -91,13 +90,13 @@ CaelCard {
                     spacing: Tokens.spacing.small
 
                     MaterialIcon {
-                        text: linha.modelData.icone
+                        text: row.modelData.icon
                         color: Colours.palette.m3primary
                         fontStyle: Tokens.font.icon.small
                     }
 
                     StyledText {
-                        text: linha.modelData.amount || "…"
+                        text: row.modelData.amount || "…"
                         font: Tokens.font.body.medium
                         elide: Text.ElideRight
                     }

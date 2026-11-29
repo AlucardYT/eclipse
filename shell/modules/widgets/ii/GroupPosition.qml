@@ -1,6 +1,5 @@
 import QtQuick
 import "GroupLayout.js" as GroupLayout
-import qs.modules.widgets.ii
 
 QtObject {
     id: position

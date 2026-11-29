@@ -198,7 +198,6 @@ AbstractBackgroundWidget {
             }
 
             Item {
-                id: innerSlot
                 Layout.fillHeight: true
                 Layout.preferredWidth: (root.actionDiameter * 3) + (root.contentScale * 20)
                 Layout.minimumWidth: (root.actionDiameter * 3) + (root.contentScale * 20)

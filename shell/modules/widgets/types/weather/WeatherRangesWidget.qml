@@ -65,7 +65,6 @@ ExpressiveCardWidget {
         }
 
         StyledText {
-            id: heroCity
             x: 16
             y: 16
             width: hero.width - 120
@@ -78,7 +77,6 @@ ExpressiveCardWidget {
         }
 
         StyledText {
-            id: heroTemp
             x: 12
             anchors.bottom: heroSky.top
             anchors.bottomMargin: -10

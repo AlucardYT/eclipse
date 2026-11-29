@@ -9,10 +9,10 @@ import qs.services
 CaelCard {
     id: root
 
-    readonly property int anel: 80
+    readonly property int ringSize: 80
 
-    implicitWidth: linha.implicitWidth + Tokens.padding.large * 2
-    implicitHeight: anel + Tokens.padding.large * 2
+    implicitWidth: row.implicitWidth + Tokens.padding.large * 2
+    implicitHeight: ringSize + Tokens.padding.large * 2
     radius: Tokens.rounding.large
 
     ServiceRef {
@@ -28,7 +28,7 @@ CaelCard {
     }
 
     RowLayout {
-        id: linha
+        id: row
 
         anchors.centerIn: parent
         spacing: Tokens.spacing.medium
@@ -56,7 +56,7 @@ CaelCard {
 
         required property string icon
 
-        implicitSize: root.anel
+        implicitSize: root.ringSize
         strokeWidth: Tokens.sizes.dashboard.resourceProgressThickness
 
         Behavior on clampedVal {

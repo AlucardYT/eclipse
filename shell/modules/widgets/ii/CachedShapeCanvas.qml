@@ -1,6 +1,5 @@
 import QtQuick
 import "ShapeMorphCache.js" as ShapeMorphCache
-import qs.modules.widgets.ii
 
 Canvas {
     id: root

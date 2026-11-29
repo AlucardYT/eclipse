@@ -1,8 +1,5 @@
 import QtQuick
-import QtQuick.Layouts
-import Quickshell.Services.Mpris
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {
@@ -40,8 +37,6 @@ AbstractBackgroundWidget {
         color: WidgetColorScheme.tintBackground(root.cardBgColor)
 
         Canvas {
-            id: ringCanvas
-
             property real ringProgress: root.progress
             property color trackColor: Qt.rgba(root.textColorOnBg.r, root.textColorOnBg.g, root.textColorOnBg.b, 0.18)
             property color progressColor: root.textColorOnBg
@@ -107,9 +102,6 @@ AbstractBackgroundWidget {
                 font.weight: root.hasMedia ? Font.DemiBold : Font.Normal
                 color: root.hasMedia ? root.textColorOnBg : root.subtextColorOnBg
             }
-
         }
-
     }
-
 }

@@ -1,11 +1,7 @@
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.Mpris
 import QtQuick
-import QtQuick.Effects
-import QtQuick.Layouts
 
-import qs.services
 import Qt5Compat.GraphicalEffects
 import qs.modules.widgets.ii
 
@@ -43,15 +39,12 @@ AbstractBackgroundWidget {
 
     readonly property var playerList: MprisController.players
 
-    property var filteredPlayerList: playerList.filter(player => player != null && player.trackAlbum != "")
-
     property MprisPlayer currentPlayer: MprisController.activePlayer
     property string artUrl: MprisController.artUrl
 
     property real widgetSize: 240
     property real controlsSize: 55
     property real buttonIconSize: 30
-    property bool showSwitchButton: false
     readonly property real glowPadding: Math.max(Appearance.rounding.large, root.widgetSize * 0.16)
     readonly property real glowOpacity: Config.options.background.widgets.media.glow.enable
         ? Math.min(0.6, 0.035 * Config.options.background.widgets.media.glow.brightness) : 0
@@ -122,7 +115,6 @@ AbstractBackgroundWidget {
         implicitHeight: root.widgetSize
 
         Item {
-            id: artGlow
             anchors.fill: parent
             visible: root.glowOpacity > 0.01
             opacity: root.glowOpacity
@@ -152,7 +144,6 @@ AbstractBackgroundWidget {
         }
 
         FadeLoader {
-            id: loopButtonLoader
             anchors {
                 right: parent.right
                 bottom: parent.bottom
@@ -195,7 +186,6 @@ AbstractBackgroundWidget {
         }
 
         StyledDropShadow {
-            id: mediaShadow
             target: shadowSourceShape
             visible: Config.options.background.widgets.enableShadows ?? true
         }

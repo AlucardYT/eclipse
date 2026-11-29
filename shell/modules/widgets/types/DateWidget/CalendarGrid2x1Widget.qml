@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {
@@ -18,7 +17,6 @@ AbstractBackgroundWidget {
     readonly property color headerMonthColor: WidgetColorScheme.textColorOnBg
     readonly property color dayNameColor: WidgetColorScheme.textColorOnBg
     readonly property color dateNumberColor: WidgetColorScheme.textColorOnBg
-    readonly property color dateMutedColor: WidgetColorScheme.subtextColorOnBg
     
     readonly property color highlightCircleColor: WidgetColorScheme.highlightCircleColor
     readonly property color highlightTextColor: WidgetColorScheme.highlightTextColor

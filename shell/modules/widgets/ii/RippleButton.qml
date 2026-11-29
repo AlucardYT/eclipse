@@ -37,8 +37,6 @@ Button {
 
     property GroupPosition groupPosition: null
     readonly property bool groupSettled: groupPosition?.settled ?? false
-    readonly property int itemIndex: useDynamicRadius ? (groupPosition?.index ?? 0) : 0
-    readonly property int totalItems: useDynamicRadius ? (groupPosition?.count ?? 1) : 1
 
     property bool isFirst: useDynamicRadius ? (groupPosition?.isFirst ?? true) : false
     property bool isLast: useDynamicRadius ? (groupPosition?.isLast ?? true) : false

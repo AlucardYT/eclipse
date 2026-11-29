@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {

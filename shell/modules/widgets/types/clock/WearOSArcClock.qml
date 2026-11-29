@@ -1,9 +1,5 @@
 import Quickshell
-import Quickshell.Io
-import Quickshell.Widgets
 import QtQuick
-import QtQuick.Effects
-import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import QtQuick.Shapes as Shapes
 
@@ -446,7 +442,6 @@ Item {
         }
 
         Column {
-            id: leftComplicationContent
             anchors.centerIn: parent
             anchors.horizontalCenterOffset: -parent.width * 0.25
             anchors.verticalCenterOffset: parent.height * 0.20
@@ -488,7 +483,6 @@ Item {
         }
 
         Column {
-            id: rightComplicationContent
             anchors.centerIn: parent
             anchors.horizontalCenterOffset: parent.width * 0.27
             anchors.verticalCenterOffset: -parent.height * 0.02

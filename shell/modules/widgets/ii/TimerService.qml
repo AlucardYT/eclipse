@@ -1,10 +1,8 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
-import qs.services
 
 import Quickshell
-import Quickshell.Io
 import QtQuick
 import qs.modules.widgets.ii
 
@@ -104,12 +102,6 @@ Singleton {
         return countdown;
     }
 
-    function addCountdown(minutes, label = "") {
-        const durationMinutes = Math.max(1, Number(minutes) || 1);
-        return root.addCountdownSeconds(durationMinutes * 60, String(label ?? "").trim()
-            || Translation.tr("%1 minute timer").arg(String(durationMinutes)));
-    }
-
     function pauseCountdown(countdownId) {
         const countdown = root.findCountdown(countdownId);
         if (!countdown || countdown.paused || countdown.notified)
@@ -174,51 +166,15 @@ Singleton {
             : { endsAt: Number(countdown.endsAt ?? Date.now()) + extra * 1000, durationSeconds: Number(countdown.durationSeconds ?? 0) + extra });
     }
 
-    function renameCountdown(countdownId, label) {
-        const countdown = root.findCountdown(countdownId);
-        if (!countdown)
-            return;
-        const text = String(label ?? "").trim();
-        root.updateCountdown(countdownId, { label: text.length > 0 ? text : root.defaultCountdownLabel(countdown.durationSeconds) });
-    }
-
-    function countdownProgress(countdown) {
-        const total = Math.max(1, Number(countdown?.durationSeconds ?? 1));
-        return Math.max(0, Math.min(1, 1 - root.countdownSecondsLeft(countdown) / total));
-    }
-
     function removeCountdown(countdownId) {
         const next = Array.from(Persistent.states.timer.countdowns ?? [])
             .filter(countdown => String(countdown?.id ?? "") !== String(countdownId ?? ""));
         Persistent.states.timer.countdowns = next;
     }
 
-    function clearFinishedCountdowns() {
-        const next = Array.from(Persistent.states.timer.countdowns ?? []).filter(countdown => !countdown?.notified);
-        Persistent.states.timer.countdowns = next;
-    }
-
-    function draftCountdownSeconds() {
-        const draft = Persistent.states.timer.countdownDraft;
-        return Math.max(0, (Number(draft?.hours ?? 0) * 3600)
-            + (Number(draft?.minutes ?? 0) * 60)
-            + Number(draft?.seconds ?? 0));
-    }
-
-    function startDraftCountdown() {
-        const seconds = root.draftCountdownSeconds();
-        if (seconds <= 0)
-            return null;
-        return root.addCountdownSeconds(seconds);
-    }
-
     signal countdownFinished(var countdown)
 
     property var alert: null
-
-    function dismissAlert() {
-        root.alert = null;
-    }
 
     onCountdownFinished: countdown => {
         root.alert = {
@@ -250,7 +206,6 @@ Singleton {
     }
 
     Timer {
-        id: countdownTimer
         interval: 1000
         repeat: true
         running: Array.from(root.countdowns ?? []).some(countdown => !countdown?.notified && !countdown?.paused)
@@ -296,7 +251,6 @@ Singleton {
     }
 
     Timer {
-        id: pomodoroTimer
         interval: 200
         running: root.pomodoroRunning
         repeat: true
@@ -343,38 +297,11 @@ Singleton {
     readonly property real pomodoroProgress: pomodoroLapDuration > 0
         ? Math.max(0, Math.min(1, 1 - pomodoroSecondsLeft / pomodoroLapDuration)) : 0
 
-    signal customTimeRequested(int currentHour, int currentMinute, string title)
-
-    function requestCustomTime(hour, minute, title) {
-        let currentSeconds = (hour !== undefined && minute !== undefined)
-            ? (hour * 3600 + minute * 60)
-            : (root.pomodoroSecondsLeft > 0 ? root.pomodoroSecondsLeft : root.pomodoroLapDuration);
-        let h = Math.floor(currentSeconds / 3600);
-        let m = Math.floor((currentSeconds % 3600) / 60);
-        let t = title || (root.pomodoroLongBreak ? Translation.tr("Long break time") : root.pomodoroBreak ? Translation.tr("Break time") : Translation.tr("Focus time"));
-        root.customTimeRequested(h, m, t);
-    }
-
-    function setPomodoroTime(hours, minutes) {
-        const totalSeconds = Math.max(60, (hours * 3600) + (minutes * 60));
-        if (pomodoroLongBreak) {
-            Config.options.time.pomodoro.longBreak = totalSeconds;
-        } else if (pomodoroBreak) {
-            Config.options.time.pomodoro.breakTime = totalSeconds;
-        } else {
-            Config.options.time.pomodoro.focus = totalSeconds;
-        }
-        Persistent.states.timer.pomodoro.running = false;
-        Persistent.states.timer.pomodoro.start = getCurrentTimeInSeconds();
-        refreshPomodoro();
-    }
-
     function refreshStopwatch() {
         stopwatchTime = getCurrentTimeIn10ms() - stopwatchStart;
     }
 
     Timer {
-        id: stopwatchTimer
         interval: 10
         running: root.stopwatchRunning
         repeat: true

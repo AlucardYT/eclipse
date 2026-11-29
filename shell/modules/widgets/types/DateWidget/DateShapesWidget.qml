@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Widgets
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {
@@ -108,7 +107,6 @@ AbstractBackgroundWidget {
             }
 
             Rectangle {
-                id: monthChip
                 x: root.padding
                 anchors.top: weekday.bottom
                 anchors.topMargin: 8

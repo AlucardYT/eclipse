@@ -1,9 +1,7 @@
 import Quickshell
-import Quickshell.Io
 import Quickshell.Widgets
 import Quickshell.Services.Mpris
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import QtQuick.Shapes as Shapes
@@ -130,7 +128,6 @@ AbstractBackgroundWidget {
                 }
 
                 RadialGradient {
-                    id: radialGrad
                     anchors.fill: parent
                     horizontalRadius: width / 2
                     verticalRadius: height / 2
@@ -175,7 +172,6 @@ AbstractBackgroundWidget {
                     spacing: 6
 
                     MaterialShape {
-                        id: sourceIconBadge
                         Layout.preferredWidth: root.width * 0.075
                         Layout.preferredHeight: Layout.preferredWidth
                         shapeString: "Circle"
@@ -244,7 +240,6 @@ AbstractBackgroundWidget {
                         spacing: root.width * 0.05
 
                         RippleButton {
-                            id: prevButton
                             width: root.width * 0.20
                             height: width
                             anchors.verticalCenter: parent.verticalCenter
@@ -267,13 +262,11 @@ AbstractBackgroundWidget {
                         }
 
                         Item {
-                            id: centralButtonWrapper
                             width: root.width * 0.26
                             height: width
                             anchors.verticalCenter: parent.verticalCenter
 
                             MaterialShape {
-                                id: progressBgOutline
                                 anchors.fill: parent
                                 shapeString: "Cookie9Sided"
                                 color: "transparent"

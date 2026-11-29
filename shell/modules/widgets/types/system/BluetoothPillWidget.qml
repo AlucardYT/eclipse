@@ -1,8 +1,6 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell.Bluetooth
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {

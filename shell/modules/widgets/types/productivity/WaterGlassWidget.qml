@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell.Widgets
 
-import qs.services
 import qs.modules.widgets.ii
 
 ExpressiveCardWidget {

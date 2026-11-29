@@ -6,9 +6,7 @@ import Eclipse.Config
 import Eclipse.Services
 import qs.components
 import qs.components.controls
-import qs.components.filedialog
 import qs.services
-import qs.utils
 import qs.i18n
 
 import qs.modules.widgets.ii as II
@@ -20,10 +18,10 @@ CaelCard {
     readonly property string phase: II.TimerService.pomodoroLongBreak ? Tr.tr("Long break") : II.TimerService.pomodoroBreak ? Tr.tr("Break") : Tr.tr("Focus")
 
     implicitWidth: 360
-    implicitHeight: linha.implicitHeight + Tokens.padding.large * 2
+    implicitHeight: row.implicitHeight + Tokens.padding.large * 2
 
     RowLayout {
-        id: linha
+        id: row
 
         anchors.left: parent.left
         anchors.right: parent.right

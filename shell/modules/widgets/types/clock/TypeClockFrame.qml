@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Effects
 
-import qs.services
 import qs.modules.widgets.ii
 
 Item {

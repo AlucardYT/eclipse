@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 
-import qs.services
 import qs.modules.widgets.ii
 
 AbstractBackgroundWidget {
@@ -215,7 +214,6 @@ AbstractBackgroundWidget {
             }
 
             Item {
-                id: agendaContainer
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: weekStripSection.bottom

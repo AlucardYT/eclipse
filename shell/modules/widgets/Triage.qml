@@ -15,19 +15,19 @@ import qs.i18n
 Singleton {
     id: root
 
-    property var janela: null
+    property var dialog: null
 
     function abrir(): void {
-        if (janela) {
-            Hypr.dispatch(Hypr.usingLua ? `hl.dsp.focus({ window = "title:^Widgets: sim ou não$" })` : "focuswindow title:^Widgets: sim ou não$");
+        if (dialog) {
+            Hypr.dispatch(Hypr.usingLua ? `hl.dsp.focus({ window = "title:^${Tr.tr("Widgets: yes or no")}$" })` : `focuswindow title:^${Tr.tr("Widgets: yes or no")}$`);
             return;
         }
-        janela = comp.createObject(dummy);
+        dialog = comp.createObject(dummy);
     }
 
-    function fechar(): void {
-        janela?.destroy();
-        janela = null;
+    function close(): void {
+        dialog?.destroy();
+        dialog = null;
     }
 
     QtObject {
@@ -35,7 +35,7 @@ Singleton {
     }
 
     FileView {
-        id: arquivo
+        id: file
 
         path: `${Paths.config}/widgets-triagem.json`
         watchChanges: false
@@ -47,23 +47,23 @@ Singleton {
         }
 
         JsonAdapter {
-            id: dados
+            id: store
 
             property var votos: ({})
         }
     }
 
-    readonly property var votos: dados.votos
-    readonly property int sins: Object.values(dados.votos).filter(v => v === "sim").length
-    readonly property int noCount: Object.values(dados.votos).filter(v => v === "nao").length
+    readonly property var votes: store.votos
+    readonly property int yesCount: Object.values(store.votos).filter(v => v === "sim").length
+    readonly property int noCount: Object.values(store.votos).filter(v => v === "nao").length
 
     function vote(id: string, ballot: string): void {
-        const v = Object.assign({}, dados.votos);
+        const v = Object.assign({}, store.votos);
         if (ballot)
             v[id] = ballot;
         else
             delete v[id];
-        dados.votos = v;
+        store.votos = v;
     }
 
     Component {
@@ -72,25 +72,25 @@ Singleton {
         FloatingWindow {
             id: win
 
-            readonly property var fila: Widgets.catalog
-            property int indice: 0
-            Component.onCompleted: indice = next(0)
-            readonly property var atual: indice < fila.length ? fila[indice] : null
+            readonly property var queue: Widgets.catalog
+            property int position: 0
+            Component.onCompleted: position = next(0)
+            readonly property var current: position < queue.length ? queue[position] : null
             property var history: []
 
             function decide(ballot: string): void {
-                if (!atual)
+                if (!current)
                     return;
-                history = [...history, indice];
-                root.vote(atual.id, ballot);
-                indice = next(indice + 1);
+                history = [...history, position];
+                root.vote(current.id, ballot);
+                position = next(position + 1);
             }
 
-            function next(de: int): int {
-                for (let i = de; i < fila.length; i++)
-                    if (!root.votos[fila[i].id])
+            function next(from: int): int {
+                for (let i = from; i < queue.length; i++)
+                    if (!root.votes[queue[i].id])
                         return i;
-                return fila.length;
+                return queue.length;
             }
 
             function goBack(): void {
@@ -98,11 +98,11 @@ Singleton {
                     return;
                 const i = history[history.length - 1];
                 history = history.slice(0, -1);
-                root.vote(fila[i].id, "");
-                indice = i;
+                root.vote(queue[i].id, "");
+                position = i;
             }
 
-            title: "Widgets: sim ou não"
+            title: Tr.tr("Widgets: yes or no")
             color: Colours.tPalette.m3surface
             surfaceFormat.opaque: false
             implicitWidth: 760
@@ -111,19 +111,19 @@ Singleton {
             minimumSize.height: 640
 
             onVisibleChanged: if (!visible)
-                root.fechar()
-            onAtualChanged: carta.carregar()
+                root.close()
+            onCurrentChanged: card.loadPreview()
 
             Item {
                 anchors.fill: parent
                 focus: true
-                Keys.onLeftPressed: carta.launchGame(-1)
-                Keys.onRightPressed: carta.launchGame(1)
+                Keys.onLeftPressed: card.fling(-1)
+                Keys.onRightPressed: card.fling(1)
                 Keys.onPressed: ev => {
                     if (ev.key === Qt.Key_Backspace || ev.key === Qt.Key_Z)
                         win.goBack();
                     else if (ev.key === Qt.Key_Escape)
-                        root.fechar();
+                        root.close();
                 }
             }
 
@@ -149,15 +149,15 @@ Singleton {
                     }
 
                     Chip {
-                        icone: "favorite"
-                        texto: root.sins
-                        cor: Colours.palette.m3primary
+                        icon: "favorite"
+                        label: root.yesCount
+                        tint: Colours.palette.m3primary
                     }
 
                     Chip {
-                        icone: "close"
-                        texto: root.noCount
-                        cor: Colours.palette.m3error
+                        icon: "close"
+                        label: root.noCount
+                        tint: Colours.palette.m3error
                     }
                 }
 
@@ -168,7 +168,7 @@ Singleton {
                     color: Colours.tPalette.m3surfaceContainerHigh
 
                     StyledRect {
-                        width: parent.width * Math.min(1, (root.sins + root.noCount) / Math.max(1, win.fila.length))
+                        width: parent.width * Math.min(1, (root.yesCount + root.noCount) / Math.max(1, win.queue.length))
                         height: parent.height
                         radius: 3
                         color: Colours.palette.m3primary
@@ -181,7 +181,7 @@ Singleton {
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Tr.tr("%1 of %2 · ← no · → yes · Backspace undo").arg(Math.min(root.sins + root.noCount + 1, win.fila.length)).arg(win.fila.length)
+                    text: Tr.tr("%1 of %2 · ← no · → yes · Backspace undo").arg(Math.min(root.yesCount + root.noCount + 1, win.queue.length)).arg(win.queue.length)
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                 }
@@ -191,58 +191,58 @@ Singleton {
                     Layout.fillHeight: true
 
                     Surface {
-                        id: carta
+                        id: card
 
-                        readonly property real arraste: x - baseX
+                        readonly property real dragOffset: x - baseX
                         readonly property real baseX: (parent.width - width) / 2
 
-                        function carregar(): void {
+                        function loadPreview(): void {
                             x = baseX;
                             opacity = 1;
                             rotation = 0;
-                            if (win.atual)
-                                previa.setSource(Qt.resolvedUrl(`types/${win.atual.arquivo}`), {
+                            if (win.current)
+                                preview.setSource(Qt.resolvedUrl(`types/${win.current.arquivo}`), {
                                     isPreview: true
                                 });
                             else
-                                previa.source = "";
+                                preview.source = "";
                         }
 
-                        function launchGame(lado: int): void {
-                            if (!win.atual || flight.running)
+                        function fling(direction: int): void {
+                            if (!win.current || flight.running)
                                 return;
-                            flight.lado = lado;
+                            flight.direction = direction;
                             flight.start();
                         }
 
-                        visible: !!win.atual
+                        visible: !!win.current
                         width: Math.min(parent.width, 560)
                         height: parent.height
                         x: baseX
                         radius: Tokens.rounding.extraLarge
                         level: Surface.High
-                        rotation: arraste / 30
-                        Component.onCompleted: carregar()
+                        rotation: dragOffset / 30
+                        Component.onCompleted: loadPreview()
 
                         StyledRect {
                             anchors.fill: parent
                             radius: parent.radius
-                            color: carta.arraste > 0 ? Colours.palette.m3primary : Colours.palette.m3error
-                            opacity: Math.min(0.35, Math.abs(carta.arraste) / 400)
+                            color: card.dragOffset > 0 ? Colours.palette.m3primary : Colours.palette.m3error
+                            opacity: Math.min(0.35, Math.abs(card.dragOffset) / 400)
                             z: 2
                         }
 
                         MaterialIcon {
                             anchors.top: parent.top
                             anchors.margins: Tokens.padding.extraLarge
-                            anchors.left: carta.arraste > 0 ? parent.left : undefined
-                            anchors.right: carta.arraste < 0 ? parent.right : undefined
+                            anchors.left: card.dragOffset > 0 ? parent.left : undefined
+                            anchors.right: card.dragOffset < 0 ? parent.right : undefined
                             z: 3
-                            text: carta.arraste > 0 ? "favorite" : "close"
+                            text: card.dragOffset > 0 ? "favorite" : "close"
                             fill: 1
-                            color: carta.arraste > 0 ? Colours.palette.m3primary : Colours.palette.m3error
+                            color: card.dragOffset > 0 ? Colours.palette.m3primary : Colours.palette.m3error
                             fontStyle: Tokens.font.icon.size(64).build()
-                            opacity: Math.min(1, Math.abs(carta.arraste) / 120)
+                            opacity: Math.min(1, Math.abs(card.dragOffset) / 120)
                         }
 
                         ColumnLayout {
@@ -271,7 +271,7 @@ Singleton {
                                     anchors.margins: Tokens.padding.extraLarge
 
                                     Loader {
-                                        id: previa
+                                        id: preview
 
                                         readonly property real fit: item ? Math.min(1.4, stage.width / Math.max(1, item.implicitWidth), stage.height / Math.max(1, item.implicitHeight)) : 1
 
@@ -284,7 +284,7 @@ Singleton {
 
                                     StyledText {
                                         anchors.centerIn: parent
-                                        visible: previa.status === Loader.Error
+                                        visible: preview.status === Loader.Error
                                         text: Tr.tr("Failed to load")
                                         color: Colours.palette.m3error
                                     }
@@ -297,26 +297,26 @@ Singleton {
 
                                 StyledText {
                                     Layout.fillWidth: true
-                                    text: win.atual?.nome ?? ""
+                                    text: win.current?.nome ?? ""
                                     font: Tokens.font.title.medium
                                     elide: Text.ElideRight
                                 }
 
                                 Chip {
-                                    texto: win.atual?.categoria ?? ""
-                                    cor: Colours.palette.m3secondary
+                                    label: win.current?.categoria ?? ""
+                                    tint: Colours.palette.m3secondary
                                 }
 
                                 Chip {
-                                    visible: (win.atual?.id ?? "").startsWith("cael_") || (win.atual?.id ?? "").startsWith("eclipse_")
-                                    texto: "Caelestia"
-                                    cor: Colours.palette.m3tertiary
+                                    visible: (win.current?.id ?? "").startsWith("cael_") || (win.current?.id ?? "").startsWith("eclipse_")
+                                    label: "Caelestia"
+                                    tint: Colours.palette.m3tertiary
                                 }
                             }
 
                             StyledText {
                                 Layout.fillWidth: true
-                                text: win.atual?.descricao ?? ""
+                                text: win.current?.descricao ?? ""
                                 color: Colours.palette.m3onSurfaceVariant
                                 font: Tokens.font.body.medium
                                 wrapMode: Text.WordWrap
@@ -332,21 +332,21 @@ Singleton {
                             onActiveChanged: {
                                 if (active)
                                     return;
-                                if (carta.arraste > 140)
-                                    carta.launchGame(1);
-                                else if (carta.arraste < -140)
-                                    carta.launchGame(-1);
+                                if (card.dragOffset > 140)
+                                    card.fling(1);
+                                else if (card.dragOffset < -140)
+                                    card.fling(-1);
                                 else
-                                    volta.start();
+                                    snapBack.start();
                             }
                         }
 
                         NumberAnimation {
-                            id: volta
+                            id: snapBack
 
-                            target: carta
+                            target: card
                             property: "x"
-                            to: carta.baseX
+                            to: card.baseX
                             duration: 250
                             easing.type: Easing.OutBack
                         }
@@ -354,20 +354,20 @@ Singleton {
                         ParallelAnimation {
                             id: flight
 
-                            property int lado: 1
+                            property int direction: 1
 
-                            onFinished: win.decide(lado > 0 ? "sim" : "nao")
+                            onFinished: win.decide(direction > 0 ? "sim" : "nao")
 
                             NumberAnimation {
-                                target: carta
+                                target: card
                                 property: "x"
-                                to: carta.baseX + flight.lado * 700
+                                to: card.baseX + flight.direction * 700
                                 duration: 260
                                 easing.type: Easing.InCubic
                             }
 
                             NumberAnimation {
-                                target: carta
+                                target: card
                                 property: "opacity"
                                 to: 0
                                 duration: 260
@@ -377,7 +377,7 @@ Singleton {
 
                     ColumnLayout {
                         anchors.centerIn: parent
-                        visible: !win.atual
+                        visible: !win.current
                         spacing: Tokens.spacing.medium
 
                         MaterialIcon {
@@ -389,7 +389,7 @@ Singleton {
 
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: Tr.tr("Done! %1 yes · %2 no").arg(root.sins).arg(root.noCount)
+                            text: Tr.tr("Done! %1 yes · %2 no").arg(root.yesCount).arg(root.noCount)
                             font: Tokens.font.title.large
                         }
 
@@ -413,8 +413,8 @@ Singleton {
                         padding: Tokens.padding.large
                         inactiveColour: Colours.palette.m3errorContainer
                         inactiveOnColour: Colours.palette.m3onErrorContainer
-                        disabled: !win.atual
-                        onClicked: carta.launchGame(-1)
+                        disabled: !win.current
+                        onClicked: card.fling(-1)
                     }
 
                     IconButton {
@@ -432,8 +432,8 @@ Singleton {
                         shapeMorph: true
                         font: Tokens.font.icon.large
                         padding: Tokens.padding.large
-                        disabled: !win.atual
-                        onClicked: carta.launchGame(1)
+                        disabled: !win.current
+                        onClicked: card.fling(1)
                     }
                 }
             }
@@ -443,14 +443,14 @@ Singleton {
     component Chip: StyledRect {
         id: chip
 
-        property string icone: ""
-        property var texto: ""
-        property color cor
+        property string icon: ""
+        property var label: ""
+        property color tint
 
         implicitWidth: chipRow.implicitWidth + Tokens.padding.medium * 2
         implicitHeight: chipRow.implicitHeight + Tokens.padding.small
         radius: Tokens.rounding.full
-        color: Qt.alpha(cor, 0.18)
+        color: Qt.alpha(tint, 0.18)
 
         Row {
             id: chipRow
@@ -459,17 +459,17 @@ Singleton {
             spacing: Tokens.spacing.extraSmall
 
             MaterialIcon {
-                visible: chip.icone !== ""
+                visible: chip.icon !== ""
                 anchors.verticalCenter: parent.verticalCenter
-                text: chip.icone
+                text: chip.icon
                 fill: 1
-                color: chip.cor
+                color: chip.tint
             }
 
             StyledText {
                 anchors.verticalCenter: parent.verticalCenter
-                text: chip.texto
-                color: chip.cor
+                text: chip.label
+                color: chip.tint
                 font: Tokens.font.label.large
             }
         }

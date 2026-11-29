@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 
-import qs.services
 
 import "../../ii/UnitConverter.js" as Units
 import qs.modules.widgets.ii
