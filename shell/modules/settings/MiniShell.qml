@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Eclipse.Blobs
 import Eclipse.Config
@@ -12,6 +13,7 @@ Item {
     id: root
 
     required property ShellScreen screen
+    property Item backdrop
 
     readonly property real screenW: Math.max(1, screen?.width ?? 1920)
     readonly property real screenH: Math.max(1, screen?.height ?? 1080)
@@ -74,6 +76,7 @@ Item {
     }
 
     readonly property color body: GlobalConfig.appearance.pitchBlack ? "#000000" : Colours.palette.m3surface
+    readonly property bool blurred: Colours.transparency.enabled && backdrop !== null
     readonly property real bodyOpacity: Colours.transparency.enabled ? Colours.transparency.base : 1
     readonly property color card: Qt.alpha(Colours.palette.m3surfaceContainerHighest, Colours.transparency.enabled ? 0.75 : 1)
     readonly property color detail: Colours.palette.m3onSurfaceVariant
@@ -116,10 +119,48 @@ Item {
 
     clip: true
 
+    ShaderEffectSource {
+        id: backdropSource
+
+        anchors.fill: parent
+        visible: false
+        sourceItem: root.blurred ? root.backdrop : null
+        live: true
+    }
+
+    ShaderEffectSource {
+        id: bodyMask
+
+        anchors.fill: parent
+        visible: false
+        sourceItem: root.blurred ? bodies : null
+        live: true
+    }
+
+    MultiEffect {
+        anchors.fill: parent
+        visible: root.blurred
+        source: backdropSource
+        blurEnabled: true
+        blur: 1
+        blurMax: Math.max(8, Math.round(64 * root.fit))
+        blurMultiplier: 1
+        autoPaddingEnabled: false
+        maskEnabled: true
+        maskSource: bodyMask
+        maskThresholdMin: 0.5
+        maskSpreadAtMin: 1
+    }
+
     Item {
         anchors.fill: parent
         opacity: root.bodyOpacity
         layer.enabled: true
+
+        Item {
+            id: bodies
+
+            anchors.fill: parent
 
         BlobGroup {
             id: frameGroup
@@ -178,6 +219,7 @@ Item {
                 border.top: !flares ? 28 : root.dockEdge === "top" ? 0 : root.dockEdge === "bottom" ? 28 : root.flare + 28
                 border.bottom: !flares ? 28 : root.dockEdge === "bottom" ? 0 : root.dockEdge === "top" ? 28 : root.flare + 28
             }
+        }
         }
     }
 

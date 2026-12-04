@@ -82,33 +82,39 @@ StyledFlickable {
                 radius: Tokens.rounding.extraLarge
                 color: Colours.tPalette.m3surfaceContainer
 
-                Image {
-                    anchors.fill: parent
-                    source: root.wall ? `file://${Wallpapers.getThumbnailPath(root.wall)}` : ""
-                    sourceSize.width: 1280
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                }
-
-                MediaPlayer {
-                    id: player
-
-                    source: root.video ? `file://${root.wall}` : ""
-                    loops: MediaPlayer.Infinite
-                    videoOutput: videoOut
-                    autoPlay: true
-                    onSourceChanged: if (source != "")
-                        play()
-                    onMediaStatusChanged: if (mediaStatus === MediaPlayer.LoadedMedia && playbackState !== MediaPlayer.PlayingState)
-                        play()
-                }
-
-                VideoOutput {
-                    id: videoOut
+                Item {
+                    id: wallLayer
 
                     anchors.fill: parent
-                    visible: root.video && player.playbackState === MediaPlayer.PlayingState && player.position > 0
-                    fillMode: VideoOutput.PreserveAspectCrop
+
+                    Image {
+                        anchors.fill: parent
+                        source: root.wall ? `file://${Wallpapers.getThumbnailPath(root.wall)}` : ""
+                        sourceSize.width: 1280
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                    }
+
+                    MediaPlayer {
+                        id: player
+
+                        source: root.video ? `file://${root.wall}` : ""
+                        loops: MediaPlayer.Infinite
+                        videoOutput: videoOut
+                        autoPlay: true
+                        onSourceChanged: if (source != "")
+                            play()
+                        onMediaStatusChanged: if (mediaStatus === MediaPlayer.LoadedMedia && playbackState !== MediaPlayer.PlayingState)
+                            play()
+                    }
+
+                    VideoOutput {
+                        id: videoOut
+
+                        anchors.fill: parent
+                        visible: root.video && player.playbackState === MediaPlayer.PlayingState && player.position > 0
+                        fillMode: VideoOutput.PreserveAspectCrop
+                    }
                 }
 
                 MiniShell {
@@ -116,6 +122,7 @@ StyledFlickable {
 
                     anchors.fill: parent
                     screen: root.screen
+                    backdrop: wallLayer
                     onPicked: page => SettingsUi.go(page)
                 }
 
