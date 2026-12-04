@@ -19,6 +19,74 @@
         "requires": "effects"
     },
     {
+        "key": "rimWidth",
+        "type": "int",
+        "min": 1,
+        "max": 4,
+        "default": 1,
+        "unit": "px",
+        "source": "sunrice:rimWidth",
+        "group": "Effects",
+        "label": "Rim thickness",
+        "requires": "rims",
+        "keywords": [
+            "borda",
+            "contorno",
+            "border"
+        ]
+    },
+    {
+        "key": "rimStrength",
+        "type": "real",
+        "min": 0.5,
+        "max": 4,
+        "step": 0.1,
+        "default": 1,
+        "source": "sunrice:rimStrength",
+        "group": "Effects",
+        "label": "Rim strength",
+        "description": "How visible the outline is",
+        "requires": "rims",
+        "keywords": [
+            "borda",
+            "contorno",
+            "border"
+        ]
+    },
+    {
+        "key": "rimColour",
+        "type": "choice",
+        "default": "neutral",
+        "source": "sunrice:rimColour",
+        "group": "Effects",
+        "label": "Rim color",
+        "requires": "rims",
+        "options": [
+            {
+                "value": "neutral",
+                "label": "Neutral"
+            },
+            {
+                "value": "primary",
+                "label": "Primary"
+            },
+            {
+                "value": "secondary",
+                "label": "Secondary"
+            },
+            {
+                "value": "tertiary",
+                "label": "Tertiary"
+            }
+        ],
+        "keywords": [
+            "borda",
+            "contorno",
+            "border",
+            "cor"
+        ]
+    },
+    {
         "key": "accentGlow",
         "type": "bool",
         "default": true,
