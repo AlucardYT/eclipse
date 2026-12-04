@@ -109,6 +109,64 @@ Item {
     clip: true
 
     Item {
+        anchors.fill: parent
+        opacity: root.bodyOpacity
+
+        BlobGroup {
+            id: frameGroup
+
+            color: root.body
+            smoothing: Config.border.smoothing * root.fit
+        }
+
+        BlobGroup {
+            id: islandGroup
+
+            color: root.body
+            smoothing: Config.border.smoothing * root.fit
+        }
+
+        BlobInvertedRect {
+            x: root.offsetX
+            y: root.offsetY
+            width: root.screenW * root.fit
+            height: root.screenH * root.fit
+            group: frameGroup
+            radius: Config.border.rounding * root.fit
+            borderLeft: root.leftIn * root.fit
+            borderRight: root.rightIn * root.fit
+            borderTop: root.topIn * root.fit
+            borderBottom: root.bottomIn * root.fit
+        }
+
+        BlobRect {
+            readonly property rect box: root.toLocal(root.dashRect)
+
+            group: ShellExtras.dashIsland ? islandGroup : frameGroup
+            visible: root.dashOn
+            deformScale: 0
+            radius: Tokens.rounding.extraLarge * 1.4 * root.dashScale * root.fit
+            x: box.x
+            y: box.y
+            implicitWidth: box.width
+            implicitHeight: box.height
+        }
+
+        BlobRect {
+            readonly property rect box: root.toLocal(root.dockRect)
+
+            group: ShellExtras.dockIsland ? islandGroup : frameGroup
+            visible: root.dockOn
+            deformScale: 0
+            radius: Tokens.rounding.extraLarge * 1.4 * root.fit
+            x: box.x
+            y: box.y
+            implicitWidth: box.width
+            implicitHeight: box.height
+        }
+    }
+
+    Item {
         id: canvas
 
         x: root.offsetX
@@ -117,55 +175,6 @@ Item {
         height: root.screenH
         scale: root.fit
         transformOrigin: Item.TopLeft
-
-        Item {
-            anchors.fill: parent
-            opacity: root.bodyOpacity
-
-            BlobGroup {
-                id: frameGroup
-
-                color: root.body
-                smoothing: Config.border.smoothing
-            }
-
-            BlobGroup {
-                id: islandGroup
-
-                color: root.body
-                smoothing: Config.border.smoothing
-            }
-
-            BlobInvertedRect {
-                anchors.fill: parent
-                group: frameGroup
-                radius: Config.border.rounding
-                borderLeft: root.leftIn
-                borderRight: root.rightIn
-                borderTop: root.topIn
-                borderBottom: root.bottomIn
-            }
-
-            BlobRect {
-                group: ShellExtras.dashIsland ? islandGroup : frameGroup
-                visible: root.dashOn
-                radius: Tokens.rounding.extraLarge * 1.4 * root.dashScale
-                x: root.dashRect.x
-                y: root.dashRect.y
-                implicitWidth: root.dashRect.width
-                implicitHeight: root.dashRect.height
-            }
-
-            BlobRect {
-                group: ShellExtras.dockIsland ? islandGroup : frameGroup
-                visible: root.dockOn
-                radius: Tokens.rounding.extraLarge * 1.4
-                x: root.dockRect.x
-                y: root.dockRect.y
-                implicitWidth: root.dockRect.width
-                implicitHeight: root.dockRect.height
-            }
-        }
 
         Item {
             id: bar
