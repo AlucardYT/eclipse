@@ -68,21 +68,6 @@ Item {
                     Layout.fillWidth: true
                 }
 
-                Repeater {
-                    model: EasyEffects.curves
-
-                    Chip {
-                        required property var modelData
-
-                        text: Tr.tr(modelData.label)
-                        selected: root.curve === modelData.id && EasyEffects.activePreset === EasyEffects.eqPreset
-                        onClicked: {
-                            EasyEffects.setGains(modelData.gains);
-                            root.useEq();
-                        }
-                    }
-                }
-
                 IconButton {
                     icon: "open_in_new"
                     type: IconButton.Text
@@ -149,6 +134,21 @@ Item {
                     Layout.fillWidth: true
                     spacing: Tokens.spacing.small
                     visible: !root.saving
+
+                    Repeater {
+                        model: EasyEffects.curves
+
+                        Chip {
+                            required property var modelData
+
+                            text: Tr.tr(modelData.label)
+                            selected: root.curve === modelData.id && EasyEffects.activePreset === EasyEffects.eqPreset
+                            onClicked: {
+                                EasyEffects.setGains(modelData.gains);
+                                root.useEq();
+                            }
+                        }
+                    }
 
                     Repeater {
                         model: EasyEffects.presets.filter(p => p !== EasyEffects.eqPreset)
