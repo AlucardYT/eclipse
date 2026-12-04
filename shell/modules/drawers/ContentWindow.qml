@@ -421,6 +421,14 @@ StyledWindow {
             }
         }
 
+        IslandRim {
+            bg: dashBg
+        }
+
+        IslandRim {
+            bg: dockBg
+        }
+
         Interactions {
             id: interactions
 
@@ -643,5 +651,19 @@ StyledWindow {
         implicitHeight: Math.max(0, y2 - y1)
         radius: Tokens.rounding.extraLarge
         deformScale: (deformAmount * Config.appearance.deformScale) / 10000
+    }
+
+    component IslandRim: Rectangle {
+        required property PanelBg bg
+
+        visible: bg.visible && bg.island && Sunrice.rims
+        x: bg.x
+        y: bg.y
+        width: bg.width
+        height: bg.height
+        radius: bg.radius
+        color: "transparent"
+        border.width: Sunrice.rim.width
+        border.color: Sunrice.rim.color
     }
 }
