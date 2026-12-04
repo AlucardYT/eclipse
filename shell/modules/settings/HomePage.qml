@@ -152,58 +152,111 @@ StyledFlickable {
                     y: wallCard.height - height - Tokens.padding.large
                     onClicked: SettingsUi.go("desktop")
                 }
+
+                StyledRect {
+                    id: palettePin
+
+                    x: wallCard.width - width - Tokens.padding.large
+                    y: wallCard.height - height - Tokens.padding.large
+                    implicitWidth: swatchRow.implicitWidth + Tokens.padding.medium * 2
+                    implicitHeight: 40
+                    radius: Tokens.rounding.full
+                    color: paletteArea.containsMouse ? Colours.palette.m3primaryContainer : Qt.alpha(Colours.palette.m3surface, 0.86)
+
+                    Behavior on color {
+                        CAnim {}
+                    }
+
+                    Row {
+                        id: swatchRow
+
+                        anchors.centerIn: parent
+                        spacing: 4
+
+                        Repeater {
+                            model: [
+                                {
+                                    c: Colours.palette.m3primary,
+                                    s: MaterialShape.Cookie9Sided
+                                },
+                                {
+                                    c: Colours.palette.m3secondary,
+                                    s: MaterialShape.Clover4Leaf
+                                },
+                                {
+                                    c: Colours.palette.m3tertiary,
+                                    s: MaterialShape.Flower
+                                },
+                                {
+                                    c: Colours.palette.m3primaryContainer,
+                                    s: MaterialShape.SoftBurst
+                                },
+                                {
+                                    c: Colours.palette.m3surfaceContainerHighest,
+                                    s: MaterialShape.Puffy
+                                }
+                            ]
+
+                            MaterialShape {
+                                required property var modelData
+
+                                implicitSize: 28
+                                shape: modelData.s
+                                color: modelData.c
+                            }
+                        }
+                    }
+
+                    MouseArea {
+                        id: paletteArea
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: SettingsUi.go("appearance")
+                    }
+                }
             }
 
-            PaletteCard {
+            ColumnLayout {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
                 Layout.fillHeight: true
-            }
-        }
+                spacing: Tokens.spacing.large
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Tokens.spacing.large
+                StatTile {
+                    Layout.fillHeight: true
+                    icon: "widgets"
+                    label: Tr.tr("Widgets")
+                    value: root.widgetCount
+                    shape: MaterialShape.Cookie12Sided
+                    target: "desktop"
+                }
 
-            StatTile {
-                icon: "widgets"
-                label: Tr.tr("Widgets")
-                value: root.widgetCount
-                shape: MaterialShape.Cookie12Sided
-                target: "desktop"
-            }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Tokens.spacing.large
 
-            StatTile {
-                icon: "dashboard"
-                label: Tr.tr("Panel tabs")
-                value: root.panelCount
-                suffix: "/ 6"
-                shape: MaterialShape.Clover4Leaf
-                target: "panels"
-            }
+                    StatTile {
+                        compact: true
+                        icon: "dashboard"
+                        label: Tr.tr("Panel tabs")
+                        value: root.panelCount
+                        suffix: "/ 6"
+                        shape: MaterialShape.Clover4Leaf
+                        target: "panels"
+                    }
 
-            StatTile {
-                icon: "auto_awesome"
-                label: Tr.tr("Presets")
-                value: Presets.visibleList.length
-                shape: MaterialShape.SoftBurst
-            }
-
-            StatTile {
-                icon: "extension"
-                label: Tr.tr("Modules on")
-                value: root.onCount
-                suffix: `/ ${root.optional.length}`
-                shape: MaterialShape.Flower
-                target: "modules"
-            }
-
-            StatTile {
-                visible: root.wide
-                icon: "tune"
-                label: Tr.tr("Options here")
-                value: Settings.schema.length
-                shape: MaterialShape.Puffy
+                    StatTile {
+                        compact: true
+                        icon: "extension"
+                        label: Tr.tr("Modules on")
+                        value: root.onCount
+                        suffix: `/ ${root.optional.length}`
+                        shape: MaterialShape.Flower
+                        target: "modules"
+                    }
+                }
             }
         }
 
@@ -271,7 +324,7 @@ StyledFlickable {
                 Layout.preferredWidth: 1
                 Layout.alignment: Qt.AlignTop
                 visible: root.presets.length > 0
-                title: Tr.tr("Presets")
+                title: Tr.tr("Presets · %1").arg(Presets.visibleList.length)
 
                 GridLayout {
                     Layout.fillWidth: true
@@ -291,7 +344,7 @@ StyledFlickable {
 
                             Layout.fillWidth: true
                             Layout.preferredWidth: 1
-                            implicitHeight: 76
+                            implicitHeight: Math.round(width * 9 / 16)
                             radius: Tokens.rounding.large
                             color: Colours.tPalette.m3surfaceContainerHigh
 

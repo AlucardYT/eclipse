@@ -14,17 +14,18 @@ StyledClippingRect {
     property string suffix
     property int shape: MaterialShape.Cookie9Sided
     property string target
+    property bool compact
 
     Layout.fillWidth: true
     Layout.preferredWidth: 1
-    implicitHeight: 156
+    implicitHeight: compact ? 120 : 156
     radius: Tokens.rounding.extraLarge
     color: Colours.tPalette.m3surfaceContainer
 
     MaterialShape {
         x: root.width - implicitSize * 0.72
         y: root.height - implicitSize * 0.78
-        implicitSize: 190
+        implicitSize: root.compact ? 130 : 190
         shape: root.shape
         color: Qt.alpha(Colours.palette.m3primaryContainer, 0.55)
     }
@@ -44,6 +45,7 @@ StyledClippingRect {
         spacing: Tokens.spacing.medium
 
         MaterialShape {
+            visible: !root.compact
             implicitSize: 34
             shape: MaterialShape.Cookie7Sided
             color: Colours.palette.m3primary
@@ -60,7 +62,7 @@ StyledClippingRect {
         StyledText {
             Layout.fillWidth: true
             text: root.label
-            font: Tokens.font.label.large
+            font: root.compact ? Tokens.font.label.medium : Tokens.font.label.large
             color: Colours.palette.m3onSurfaceVariant
             elide: Text.ElideRight
         }
@@ -78,7 +80,7 @@ StyledClippingRect {
 
             text: root.value
             font.family: Tokens.font.headline.medium.family
-            font.pointSize: Tokens.font.headline.medium.pointSize * 2
+            font.pointSize: Tokens.font.headline.medium.pointSize * (root.compact ? 1.5 : 2.4)
             font.weight: Font.Medium
             color: Colours.palette.m3onSurface
         }
