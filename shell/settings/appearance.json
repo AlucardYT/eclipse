@@ -1,5 +1,238 @@
 [
     {
+        "key": "wallpaperEnabled",
+        "type": "bool",
+        "default": true,
+        "source": "shell:background.wallpaperEnabled",
+        "group": "Wallpaper",
+        "label": "Show the wallpaper",
+        "keywords": [
+            "wallpaper",
+            "papel de parede",
+            "fundo"
+        ]
+    },
+    {
+        "key": "wallpaperRecolor",
+        "type": "bool",
+        "default": false,
+        "source": "shell:background.wallpaperRecolor",
+        "group": "Wallpaper",
+        "label": "Recolor the wallpaper",
+        "description": "Tint it to match a fixed palette",
+        "requires": "wallpaperEnabled",
+        "keywords": [
+            "tingir",
+            "recolor"
+        ]
+    },
+    {
+        "key": "wallpaperRecolorStrength",
+        "type": "real",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "unit": "%",
+        "default": 0.5,
+        "source": "shell:background.wallpaperRecolorStrength",
+        "group": "Wallpaper",
+        "label": "Recolor strength",
+        "requires": "wallpaperRecolor",
+        "keywords": [
+            "tingir",
+            "recolor"
+        ]
+    },
+    {
+        "key": "wallpaperTransitions",
+        "type": "bool",
+        "default": true,
+        "source": "wallpapers:enableAnimation",
+        "group": "Wallpaper",
+        "label": "Animate wallpaper changes",
+        "keywords": [
+            "transição",
+            "animação"
+        ]
+    },
+    {
+        "key": "pauseOnBattery",
+        "type": "bool",
+        "default": false,
+        "source": "pauser:pauseOnBattery",
+        "group": "Animated wallpapers",
+        "label": "Pause on battery",
+        "keywords": [
+            "vídeo",
+            "bateria",
+            "pausar"
+        ]
+    },
+    {
+        "key": "pauseBehindWindows",
+        "type": "bool",
+        "default": true,
+        "source": "pauser:pauseOnWindowOverlap",
+        "group": "Animated wallpapers",
+        "label": "Pause behind windows",
+        "keywords": [
+            "vídeo",
+            "pausar",
+            "janela"
+        ]
+    },
+    {
+        "key": "hwDecoder",
+        "type": "choice",
+        "default": "auto",
+        "source": "pauser:hwDecoder",
+        "group": "Animated wallpapers",
+        "label": "Video decoder",
+        "options": [
+            {
+                "value": "auto",
+                "label": "Auto"
+            },
+            {
+                "value": "none",
+                "label": "Software"
+            },
+            {
+                "value": "vaapi",
+                "label": "VAAPI"
+            },
+            {
+                "value": "vdpau",
+                "label": "VDPAU"
+            },
+            {
+                "value": "cuda",
+                "label": "CUDA"
+            },
+            {
+                "value": "vulkan",
+                "label": "Vulkan"
+            },
+            {
+                "value": "drm",
+                "label": "DRM"
+            }
+        ],
+        "keywords": [
+            "vídeo",
+            "hardware",
+            "gpu",
+            "decodificador"
+        ]
+    },
+    {
+        "key": "smartScheme",
+        "type": "bool",
+        "default": true,
+        "source": "shell:services.smartScheme",
+        "group": "Colors",
+        "label": "Smart palette",
+        "description": "Pick light or dark and the color style from the wallpaper",
+        "keywords": [
+            "cores",
+            "paleta",
+            "esquema"
+        ]
+    },
+    {
+        "key": "transparency",
+        "type": "bool",
+        "default": false,
+        "source": "shell:appearance.transparency.enabled",
+        "mirror": [
+            "shell:utilities.toasts.transparency"
+        ],
+        "group": "Surfaces",
+        "label": "Transparency",
+        "keywords": [
+            "transparência",
+            "vidro"
+        ]
+    },
+    {
+        "key": "transparencyBase",
+        "type": "real",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "unit": "%",
+        "default": 0.85,
+        "source": "shell:appearance.transparency.base",
+        "group": "Surfaces",
+        "label": "Panel opacity",
+        "requires": "transparency",
+        "keywords": [
+            "transparência",
+            "opacidade"
+        ]
+    },
+    {
+        "key": "transparencyLayers",
+        "type": "real",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "unit": "%",
+        "default": 0.4,
+        "source": "shell:appearance.transparency.layers",
+        "group": "Surfaces",
+        "label": "Card opacity",
+        "requires": "transparency",
+        "keywords": [
+            "transparência",
+            "opacidade"
+        ]
+    },
+    {
+        "key": "pitchBlack",
+        "type": "bool",
+        "default": false,
+        "source": "shell:appearance.pitchBlack",
+        "group": "Surfaces",
+        "label": "Pitch black",
+        "description": "Blend the shell with the screen bezels",
+        "keywords": [
+            "preto",
+            "bezel",
+            "amoled"
+        ]
+    },
+    {
+        "key": "islands",
+        "type": "bool",
+        "default": false,
+        "source": "shell:appearance.islands",
+        "group": "Islands",
+        "label": "Everything as islands",
+        "description": "Every panel floats on its own (experimental)",
+        "keywords": [
+            "ilha",
+            "island"
+        ]
+    },
+    {
+        "key": "animationScale",
+        "type": "real",
+        "min": 0.4,
+        "max": 1.6,
+        "step": 0.05,
+        "unit": "×",
+        "default": 1,
+        "source": "shell:appearance.anim.durations.scale",
+        "group": "Motion",
+        "label": "Animation length",
+        "description": "Lower is faster",
+        "keywords": [
+            "animação",
+            "velocidade"
+        ]
+    },
+    {
         "key": "effects",
         "type": "bool",
         "default": true,

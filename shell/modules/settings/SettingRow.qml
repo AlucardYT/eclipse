@@ -24,6 +24,8 @@ Item {
     signal focusMe(item: Item)
 
     function format(v: real): string {
+        if (entry.unit === "%")
+            return `${Math.round(v * 100)}%`;
         const step = entry.step ?? (entry.type === "int" ? 1 : 0.1);
         const digits = step >= 1 ? 0 : Math.min(2, String(step).split(".")[1]?.length ?? 1);
         return `${Number(v).toFixed(digits)}${entry.unit ? " " + entry.unit : ""}`;

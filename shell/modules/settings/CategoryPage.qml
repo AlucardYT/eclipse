@@ -29,7 +29,8 @@ StyledFlickable {
         }
         return cols.map(c => c.items);
     }
-    readonly property int columns: width > 1300 ? 2 : 1
+    readonly property bool wide: width > 1300
+    readonly property int columns: wide && features.length > 1 ? 2 : 1
     readonly property int onCount: features.filter(f => !f.core && Features.on(f.id)).length
     readonly property int optional: features.filter(f => !f.core).length
 
@@ -68,6 +69,12 @@ StyledFlickable {
         anchors.leftMargin: Tokens.padding.extraLarge + Tokens.padding.large
         spacing: Tokens.spacing.large
 
+        Loader {
+            Layout.fillWidth: true
+            active: root.category === "appearance"
+            visible: active
+            sourceComponent: AppearanceHero {}
+        }
 
         RowLayout {
             Layout.fillWidth: true
@@ -93,6 +100,7 @@ StyledFlickable {
                             required property var modelData
 
                             feature: modelData
+                            groupColumns: root.columns === 1 && root.wide ? 2 : 1
                             onFocusMe: item => root.scrollTo(item)
                         }
                     }

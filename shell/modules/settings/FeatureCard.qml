@@ -19,6 +19,21 @@ StyledRect {
     readonly property bool wanted: Features.wanted(feature.id)
     readonly property bool blocked: wanted && !on
     readonly property var entries: Settings.schema.filter(s => s.feature === feature.id)
+    property int groupColumns: 1
+    readonly property var groupSplit: {
+        const cols = Array.from({
+            length: groupColumns
+        }, () => ({
+                    height: 0,
+                    items: []
+                }));
+        for (const g of groups) {
+            const target = cols.reduce((a, b) => b.height < a.height ? b : a);
+            target.items.push(g);
+            target.height += g.entries.length + 1;
+        }
+        return cols.map(c => c.items);
+    }
     readonly property var groups: {
         const out = [];
         for (const e of entries) {
@@ -272,38 +287,58 @@ StyledRect {
             }
         }
 
-        Repeater {
-            model: root.showSettings && root.on && !root.confirming ? root.groups : []
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Tokens.spacing.large
 
-            ColumnLayout {
-                id: group
+            Repeater {
+                model: root.groupColumns
 
-                required property var modelData
-                required property int index
+                ColumnLayout {
+                    id: gcol
 
-                Layout.fillWidth: true
-                spacing: 0
+                    required property int index
 
-                StyledText {
                     Layout.fillWidth: true
-                    Layout.leftMargin: Tokens.padding.largeIncreased
-                    Layout.topMargin: group.index === 0 ? 0 : Tokens.padding.medium
-                    Layout.bottomMargin: Tokens.spacing.small
-                    visible: !!group.modelData.name
-                    text: group.modelData.name ? Tr.tr(group.modelData.name) : ""
-                    font: Tokens.font.label.large
-                    color: Colours.palette.m3primary
-                }
+                    Layout.preferredWidth: 1
+                    Layout.alignment: Qt.AlignTop
+                    spacing: 0
 
                 Repeater {
-                    model: group.modelData.entries
+                    model: root.showSettings && root.on && !root.confirming ? root.groupSplit[gcol.index] : []
 
-                    SettingRow {
+                    ColumnLayout {
+                        id: group
+
                         required property var modelData
+                        required property int index
 
-                        entry: modelData
-                        onFocusMe: item => root.focusMe(item)
+                        Layout.fillWidth: true
+                        spacing: 0
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            Layout.leftMargin: Tokens.padding.largeIncreased
+                            Layout.topMargin: group.index === 0 ? 0 : Tokens.padding.medium
+                            Layout.bottomMargin: Tokens.spacing.small
+                            visible: !!group.modelData.name
+                            text: group.modelData.name ? Tr.tr(group.modelData.name) : ""
+                            font: Tokens.font.label.large
+                            color: Colours.palette.m3primary
+                        }
+
+                        Repeater {
+                            model: group.modelData.entries
+
+                            SettingRow {
+                                required property var modelData
+
+                                entry: modelData
+                                onFocusMe: item => root.focusMe(item)
+                            }
+                        }
                     }
+                }
                 }
             }
         }

@@ -29,7 +29,7 @@ for f in registry:
         errors.append(f"{f['id']}: never gated in the shell")
 
 types = {"bool", "int", "real", "choice", "text", "color", "list"}
-stores = {"own", "feature", "shell", "tokens", "extras", "sunrice", "dock"}
+stores = {"own", "feature", "shell", "tokens", "extras", "sunrice", "dock", "pauser", "wallpapers"}
 pt = json.loads((shell / "i18n/pt_BR.json").read_text())
 settings = 0
 for f in registry:

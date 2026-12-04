@@ -18,7 +18,9 @@ Singleton {
             tokens: TokenConfig,
             extras: ShellExtras,
             sunrice: Sunrice,
-            dock: DockSettings
+            dock: DockSettings,
+            pauser: WallpaperPauser,
+            wallpapers: Wallpapers
         })
     readonly property list<string> types: ["bool", "int", "real", "choice", "text", "color", "list"]
 
@@ -160,7 +162,18 @@ Singleton {
             const t = target(entry);
             if (!t)
                 return false;
-            t.object[t.key] = next;
+            const setter = t.object["set" + t.key.charAt(0).toUpperCase() + t.key.slice(1)];
+            if (typeof setter === "function")
+                setter(next);
+            else
+                t.object[t.key] = next;
+            for (const m of entry.mirror ?? []) {
+                const mt = target({
+                    source: m
+                });
+                if (mt)
+                    mt.object[mt.key] = next;
+            }
             if (s.store === "shell")
                 GlobalConfig.save();
             else if (s.store === "tokens")
