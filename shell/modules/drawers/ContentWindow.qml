@@ -665,5 +665,8 @@ StyledWindow {
         color: "transparent"
         border.width: Sunrice.rim.width
         border.color: Sunrice.rim.color
+        transform: Matrix4x4 {
+            matrix: bg.deformMatrix
+        }
     }
 }
