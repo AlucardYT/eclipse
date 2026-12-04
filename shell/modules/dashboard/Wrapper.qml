@@ -5,7 +5,6 @@ import Quickshell
 import Eclipse
 import Eclipse.Config
 import qs.components
-import qs.services
 import qs.components.filedialog
 import qs.utils
 import qs.i18n
@@ -26,9 +25,7 @@ Item {
         }
     }
 
-    readonly property bool side: ShellExtras.dashEdge === "left" || ShellExtras.dashEdge === "right"
-    property real maxHeight: 1000
-    readonly property real nonAnimHeight: content.item?.nonAnimHeight ?? 0
+    readonly property real nonAnimHeight: (content.item as Content)?.nonAnimHeight ?? 0
     readonly property bool shouldBeActive: screenState.dashboard && Config.dashboard.enabled
     property real offsetScale: shouldBeActive ? 0 : 1
 
@@ -49,24 +46,9 @@ Item {
 
         active: true
 
-        sourceComponent: root.side ? sideComponent : fullComponent
-    }
-
-    Component {
-        id: fullComponent
-
-        Content {
+        sourceComponent: Content {
             screenState: root.screenState
             facePicker: root.facePicker
-        }
-    }
-
-    Component {
-        id: sideComponent
-
-        SideContent {
-            screenState: root.screenState
-            maxHeight: root.maxHeight
         }
     }
 }
