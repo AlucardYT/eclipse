@@ -19,6 +19,7 @@ Singleton {
     property string confirmFeature
     property bool undoing
     property real mapStamp
+    property string lastPreset
     readonly property string mapPath: `${Quickshell.env("XDG_RUNTIME_DIR")}/eclipse-settings-map.jpg`
     readonly property var nexusPages: ({
             appearance: 0,
@@ -142,7 +143,9 @@ Singleton {
         if (!last)
             return;
         undoing = true;
-        if (last.kind === "feature")
+        if (last.kind === "preset")
+            Presets.undo();
+        else if (last.kind === "feature")
             Features.set(last.key, last.previous);
         else
             Settings.set(last.key, last.previous);
@@ -202,6 +205,39 @@ Singleton {
                 icon: f?.icon ?? "extension"
             });
         }
+    }
+
+    Component.onCompleted: lastPreset = Presets.atual
+
+    Connections {
+        target: Presets
+
+        function onAtualChanged(): void {
+            const id = Presets.atual;
+            if (id === root.lastPreset)
+                return;
+            root.lastPreset = id;
+            const p = Presets.lista.find(x => x.id === id);
+            if (id)
+                root.remember({
+                    kind: "preset",
+                    key: "preset",
+                    label: p?.nome ?? id,
+                    detail: `${Tr.tr("Presets")} · ${Tr.tr("applied")}`,
+                    icon: "auto_awesome"
+                });
+            if (root.open) {
+                root.open = false;
+                recapture.restart();
+            }
+        }
+    }
+
+    Timer {
+        id: recapture
+
+        interval: 4000
+        onTriggered: root.show("")
     }
 
     Process {

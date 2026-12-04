@@ -79,7 +79,7 @@ StyledFlickable {
                     spacing: Tokens.spacing.medium
 
                     Repeater {
-                        model: Presets.visibleList.slice(0, 3)
+                        model: Presets.visibleList.filter(p => p.id === Presets.atual).concat(Presets.visibleList.filter(p => p.id !== Presets.atual)).slice(0, 3)
 
                         StyledClippingRect {
                             id: preset
