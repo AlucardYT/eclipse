@@ -50,7 +50,7 @@
     {
         "key": "islandGap",
         "type": "int",
-        "min": 8,
+        "min": 4,
         "max": 40,
         "default": 10,
         "unit": "px",

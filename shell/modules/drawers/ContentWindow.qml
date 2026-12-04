@@ -199,6 +199,13 @@ StyledWindow {
                 smoothing: GlobalConfig.appearance.islands ? Math.max(root.contentItem.Config.border.smoothing, Tokens.spacing.extraLarge * 1.5) : root.contentItem.Config.border.smoothing
             }
 
+            BlobGroup {
+                id: islandGroup
+
+                color: blobGroup.color
+                smoothing: root.contentItem.Config.border.smoothing
+            }
+
             BlobInvertedRect {
                 Config.screen: root.screen.name
                 anchors.fill: parent
@@ -227,6 +234,7 @@ StyledWindow {
                 id: dashBg
 
                 panel: panels.dashboard
+                island: ShellExtras.dashIsland
                 deformAmount: 0.1
             }
 
@@ -255,6 +263,7 @@ StyledWindow {
                 id: dockBg
 
                 panel: panels.dock
+                island: ShellExtras.dockIsland
                 deformAmount: 0.25
             }
 
@@ -613,6 +622,7 @@ StyledWindow {
     component PanelBg: BlobRect {
         required property Item panel
         property real deformAmount: 0.15
+        property bool island
         property real bx: panel.x + panels.leftMargin
         property real by: panel.y + panels.topMargin
         property real bw: panel.width
@@ -626,7 +636,7 @@ StyledWindow {
         Config.screen: root.screen.name
 
         visible: panel.visible && x2 - x1 > 1 && y2 - y1 > 1
-        group: visible ? blobGroup : null
+        group: visible ? (island ? islandGroup : blobGroup) : null
         x: x1
         y: y1
         implicitWidth: Math.max(0, x2 - x1)
