@@ -20,6 +20,7 @@ ColumnLayout {
     property string readout
     property string toggleIcon: active ? "volume_up" : "volume_off"
     property bool toggleable: true
+    property bool checked: active
 
     signal moved(real v)
     signal toggled
@@ -57,7 +58,7 @@ ColumnLayout {
         icon: root.toggleIcon
         type: IconButton.Filled
         isToggle: true
-        checked: root.active
+        checked: root.checked
         onClicked: root.toggled()
     }
 }

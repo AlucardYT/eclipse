@@ -23,6 +23,7 @@ Singleton {
             treble: [7, 8, 9]
         })
     property var gains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    property var bands: [true, true, true, true, true, true, true, true, true, true]
 
     readonly property real bass: average("bass")
     readonly property real mid: average("mid")
@@ -118,6 +119,13 @@ Singleton {
         writeTimer.restart();
     }
 
+    function toggleBand(index: int): void {
+        const next = bands.slice();
+        next[index] = !next[index];
+        bands = next;
+        writeTimer.restart();
+    }
+
     function setGains(list: var): void {
         gains = freqs.map((_, i) => Math.max(-12, Math.min(12, Number(list[i] ?? 0))));
         writeTimer.restart();
@@ -135,12 +143,12 @@ Singleton {
         setGains([]);
     }
 
-    function bandJson(freq: real, gain: real, type: string): var {
+    function bandJson(freq: real, gain: real, type: string, on: bool): var {
         return {
             frequency: freq,
             gain: gain,
             mode: "RLC (BT)",
-            mute: false,
+            mute: !on,
             q: 1.41,
             slope: "x1",
             solo: false,
@@ -151,7 +159,7 @@ Singleton {
 
     function presetText(): string {
         const ch = {};
-        freqs.forEach((f, i) => ch[`band${i}`] = bandJson(f, gains[i], i === 0 ? "Lo-shelf" : i === freqs.length - 1 ? "Hi-shelf" : "Bell"));
+        freqs.forEach((f, i) => ch[`band${i}`] = bandJson(f, gains[i], i === 0 ? "Lo-shelf" : i === freqs.length - 1 ? "Hi-shelf" : "Bell", bands[i] !== false));
         return JSON.stringify({
             output: {
                 blocklist: [],
@@ -199,8 +207,10 @@ Singleton {
                 const eq = JSON.parse(text()).output["equalizer#0"];
                 const n = eq["num-bands"];
                 const band = i => eq.left[`band${i}`]?.gain ?? 0;
-                if (n === root.freqs.length)
+                if (n === root.freqs.length) {
                     root.gains = root.freqs.map((_, i) => band(i));
+                    root.bands = root.freqs.map((_, i) => !eq.left[`band${i}`]?.mute);
+                }
                 else if (n === 3)
                     root.gains = root.freqs.map((_, i) => band(i < 3 ? 0 : i < 7 ? 1 : 2));
             } catch (e) {}

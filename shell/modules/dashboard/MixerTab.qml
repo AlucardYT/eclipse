@@ -121,13 +121,20 @@ Item {
                         to: 12
                         step: 0.5
                         bipolar: true
-                        toggleable: false
+                        readonly property bool bandOn: EasyEffects.bands[index] !== false
+
                         label: root.freq(EasyEffects.freqs[index])
-                        readout: root.db(gain)
+                        readout: bandOn ? root.db(gain) : "—"
                         value: gain
-                        active: root.on
+                        active: root.on && bandOn
+                        toggleIcon: "power_settings_new"
+                        checked: bandOn
                         onMoved: v => {
                             EasyEffects.setGain(index, v);
+                            root.useEq();
+                        }
+                        onToggled: {
+                            EasyEffects.toggleBand(index);
                             root.useEq();
                         }
                     }
