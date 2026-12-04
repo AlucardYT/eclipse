@@ -74,7 +74,7 @@ StyledFlickable {
 
                 Layout.fillWidth: true
                 Layout.preferredWidth: 2
-                implicitHeight: root.wide ? 400 : 300
+                implicitHeight: Math.round(width * 9 / 16)
                 radius: Tokens.rounding.extraLarge
                 color: Colours.tPalette.m3surfaceContainer
 
