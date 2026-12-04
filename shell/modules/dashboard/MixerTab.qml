@@ -2,203 +2,198 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
-import Quickshell.Services.Pipewire
 import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
-import qs.utils
 import qs.i18n
-import "media"
+import "mixer"
 
 Item {
     id: root
 
-    readonly property var apps: {
-        const groups = [];
-        for (const n of Audio.streams) {
-            const cls = n?.properties?.["media.class"] ?? "";
-            if (cls ? cls !== "Stream/Output/Audio" : n.isSink)
-                continue;
-            const name = Audio.getStreamName(n);
-            const g = groups.find(x => x.name === name);
-            if (g)
-                g.nodes.push(n);
-            else
-                groups.push({
-                    name,
-                    binary: n.properties["application.process.binary"] || "",
-                    nodes: [n]
-                });
-        }
-        return groups;
+    property bool saving
+
+    readonly property bool on: EasyEffects.running && !EasyEffects.bypass
+    readonly property string curve: EasyEffects.curves.find(c => JSON.stringify(c.gains) === JSON.stringify(EasyEffects.gains))?.id ?? ""
+
+    function freq(f: int): string {
+        return f >= 1000 ? `${f / 1000}k` : `${f}`;
+    }
+
+    function db(v: real): string {
+        return `${v > 0 ? "+" : ""}${v.toFixed(1)}`;
+    }
+
+    function useEq(): void {
+        if (EasyEffects.activePreset !== EasyEffects.eqPreset)
+            EasyEffects.activePreset = EasyEffects.eqPreset;
     }
 
     implicitWidth: 840
-    implicitHeight: Math.max(left.implicitHeight, right.implicitHeight)
+    implicitHeight: 400
 
-    RowLayout {
+    Component.onCompleted: EasyEffects.refresh()
+
+    Surface {
         anchors.fill: parent
-        spacing: Tokens.spacing.large
+        radius: Tokens.rounding.large
+        level: Surface.High
 
         ColumnLayout {
-            id: left
-
-            Layout.fillWidth: true
-            Layout.preferredWidth: 1
-            Layout.alignment: Qt.AlignTop
+            anchors.fill: parent
+            anchors.margins: Tokens.padding.large
             spacing: Tokens.spacing.medium
 
-            Surface {
+            RowLayout {
                 Layout.fillWidth: true
-                implicitHeight: outCol.implicitHeight + Tokens.padding.large * 2
-                radius: Tokens.rounding.large
-                level: Surface.High
+                spacing: Tokens.spacing.small
 
                 ColumnLayout {
-                    id: outCol
-
-                    anchors.fill: parent
-                    anchors.margins: Tokens.padding.large
-                    spacing: Tokens.spacing.medium
-
-                    VolumeRow {
-                        icon: Icons.getVolumeIcon(Audio.volume, Audio.muted)
-                        label: Audio.sink?.description || Tr.tr("Output")
-                        value: Audio.volume
-                        muted: Audio.muted
-                        strong: true
-                        onMoved: v => Audio.setVolume(v)
-                        onMuteToggled: if (Audio.sink?.audio)
-                            Audio.sink.audio.muted = !Audio.muted
-                    }
-
-                    Flow {
-                        Layout.fillWidth: true
-                        visible: Audio.sinks.length > 1
-                        spacing: Tokens.spacing.small
-
-                        Repeater {
-                            model: Audio.sinks
-
-                            Chip {
-                                required property PwNode modelData
-
-                                text: modelData.description || modelData.name
-                                selected: Audio.sink === modelData
-                                onClicked: Audio.setAudioSink(modelData)
-                            }
-                        }
-                    }
-                }
-            }
-
-            Surface {
-                Layout.fillWidth: true
-                implicitHeight: appCol.implicitHeight + Tokens.padding.large * 2
-                radius: Tokens.rounding.large
-                level: Surface.High
-
-                ColumnLayout {
-                    id: appCol
-
-                    anchors.fill: parent
-                    anchors.margins: Tokens.padding.large
-                    spacing: Tokens.spacing.medium
+                    spacing: 0
 
                     StyledText {
-                        text: Tr.tr("Apps")
+                        text: Tr.tr("Equalizer")
                         font: Tokens.font.title.small
                     }
 
                     StyledText {
-                        visible: root.apps.length === 0
-                        text: Tr.tr("No apps playing audio")
+                        text: !EasyEffects.running ? Tr.tr("Easy Effects is off") : EasyEffects.bypass ? Tr.tr("Effects bypassed") : (EasyEffects.activePreset === EasyEffects.eqPreset ? Tr.tr("Custom") : EasyEffects.activePreset || Tr.tr("No preset"))
                         font: Tokens.font.body.small
                         color: Colours.palette.m3onSurfaceVariant
                     }
+                }
 
-                    ListView {
-                        Layout.fillWidth: true
-                        implicitHeight: Math.min(contentHeight, 290)
-                        visible: count > 0
-                        clip: true
-                        spacing: Tokens.spacing.medium
-                        boundsBehavior: Flickable.StopAtBounds
-                        model: ScriptModel {
-                            values: root.apps
-                            objectProp: "name"
+                Item {
+                    Layout.fillWidth: true
+                }
+
+                Repeater {
+                    model: EasyEffects.curves
+
+                    Chip {
+                        required property var modelData
+
+                        text: Tr.tr(modelData.label)
+                        selected: root.curve === modelData.id && EasyEffects.activePreset === EasyEffects.eqPreset
+                        onClicked: {
+                            EasyEffects.setGains(modelData.gains);
+                            root.useEq();
                         }
+                    }
+                }
 
-                        delegate: VolumeRow {
-                            required property var modelData
+                IconButton {
+                    icon: "open_in_new"
+                    type: IconButton.Text
+                    onClicked: EasyEffects.openApp()
+                }
 
-                            width: ListView.view.width
-                            appIcon: Icons.getAppIcon(modelData.binary || modelData.name, "audio-x-generic")
-                            label: modelData.name
-                            value: Math.max(...modelData.nodes.map(n => n?.audio?.volume ?? 0))
-                            muted: modelData.nodes.every(n => !!n?.audio?.muted)
-                            onMoved: v => modelData.nodes.forEach(n => Audio.setStreamVolume(n, v))
-                            onMuteToggled: {
-                                const next = !muted;
-                                modelData.nodes.forEach(n => Audio.setStreamMuted(n, next));
-                            }
+                IconButton {
+                    icon: "power_settings_new"
+                    type: IconButton.Filled
+                    isToggle: true
+                    checked: root.on
+                    onClicked: {
+                        if (!EasyEffects.running)
+                            EasyEffects.start();
+                        else
+                            EasyEffects.setBypass(!EasyEffects.bypass);
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: Tokens.spacing.medium
+
+                Repeater {
+                    model: EasyEffects.freqs.length
+
+                    Strip {
+                        required property int index
+                        readonly property real gain: EasyEffects.gains[index] ?? 0
+
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        from: -12
+                        to: 12
+                        step: 0.5
+                        bipolar: true
+                        toggleable: false
+                        label: root.freq(EasyEffects.freqs[index])
+                        readout: root.db(gain)
+                        value: gain
+                        active: root.on
+                        onMoved: v => {
+                            EasyEffects.setGain(index, v);
+                            root.useEq();
                         }
                     }
                 }
             }
-        }
 
-        ColumnLayout {
-            id: right
-
-            Layout.fillWidth: true
-            Layout.preferredWidth: 1
-            Layout.alignment: Qt.AlignTop
-            spacing: Tokens.spacing.medium
-
-            EasyEffectsCard {
+            RowLayout {
                 Layout.fillWidth: true
-            }
+                spacing: Tokens.spacing.small
 
-            Surface {
-                Layout.fillWidth: true
-                visible: EasyEffects.running
-                implicitHeight: saveRow.implicitHeight + Tokens.padding.large * 2
-                radius: Tokens.rounding.large
-                level: Surface.High
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: Tokens.spacing.small
+                    visible: !root.saving
 
-                RowLayout {
-                    id: saveRow
+                    Repeater {
+                        model: EasyEffects.presets.filter(p => p !== EasyEffects.eqPreset)
 
-                    anchors.fill: parent
-                    anchors.margins: Tokens.padding.large
-                    spacing: Tokens.spacing.medium
+                        Chip {
+                            required property string modelData
 
-                    StyledTextField {
-                        id: presetName
-
-                        Layout.fillWidth: true
-                        placeholderText: Tr.tr("Save equalizer as…")
-                        onAccepted: save.clicked()
+                            icon: "bookmark"
+                            text: modelData
+                            selected: EasyEffects.activePreset === modelData
+                            onClicked: EasyEffects.loadPreset(modelData)
+                        }
                     }
+                }
 
-                    TextButton {
-                        id: save
+                StyledTextField {
+                    id: presetName
 
-                        text: Tr.tr("Save")
-                        type: TextButton.Tonal
-                        enabled: presetName.text.trim() !== ""
-                        onClicked: if (EasyEffects.savePreset(presetName.text))
-                            presetName.text = ""
+                    Layout.fillWidth: true
+                    visible: root.saving
+                    placeholderText: Tr.tr("Preset name")
+                    onAccepted: saveBtn.clicked()
+                }
+
+                IconButton {
+                    id: saveBtn
+
+                    visible: root.saving
+                    icon: "check"
+                    type: IconButton.Filled
+                    disabled: presetName.text.trim() === ""
+                    onClicked: if (EasyEffects.savePreset(presetName.text)) {
+                        presetName.text = "";
+                        root.saving = false;
                     }
+                }
 
-                    IconButton {
-                        visible: EasyEffects.activePreset !== "" && EasyEffects.activePreset !== EasyEffects.eqPreset && EasyEffects.presets.includes(EasyEffects.activePreset)
-                        icon: "delete"
-                        type: IconButton.Text
-                        onClicked: EasyEffects.removePreset(EasyEffects.activePreset)
+                IconButton {
+                    visible: !root.saving && EasyEffects.activePreset !== "" && EasyEffects.activePreset !== EasyEffects.eqPreset && EasyEffects.presets.includes(EasyEffects.activePreset)
+                    icon: "delete"
+                    type: IconButton.Text
+                    onClicked: EasyEffects.removePreset(EasyEffects.activePreset)
+                }
+
+                Chip {
+                    visible: EasyEffects.running
+                    icon: root.saving ? "close" : "add"
+                    text: root.saving ? Tr.tr("Cancel") : Tr.tr("Save preset")
+                    onClicked: {
+                        root.saving = !root.saving;
+                        if (root.saving)
+                            presetName.forceActiveFocus();
                     }
                 }
             }
@@ -209,12 +204,13 @@ Item {
         id: chip
 
         property string text
+        property string icon
         property bool selected
 
         signal clicked
 
-        implicitWidth: Math.min(chipText.implicitWidth, 220) + Tokens.padding.large * 2
-        implicitHeight: chipText.implicitHeight + Tokens.padding.small * 2
+        implicitWidth: chipRow.implicitWidth + Tokens.padding.medium * 2
+        implicitHeight: 30
         radius: Tokens.rounding.full
         color: selected ? Colours.palette.m3secondaryContainer : Qt.alpha(Colours.palette.m3surfaceContainerHighest, 0.7)
 
@@ -224,88 +220,25 @@ Item {
             onClicked: chip.clicked()
         }
 
-        StyledText {
-            id: chipText
+        RowLayout {
+            id: chipRow
 
             anchors.centerIn: parent
-            width: Math.min(implicitWidth, 220)
-            text: chip.text
-            elide: Text.ElideRight
-            font: Tokens.font.label.large
-            color: chip.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
-        }
-    }
-
-    component VolumeRow: RowLayout {
-        id: row
-
-        property string icon
-        property string appIcon
-        property string label
-        property real value
-        property bool muted
-        property bool strong
-
-        signal moved(real v)
-        signal muteToggled
-
-        Layout.fillWidth: true
-        spacing: Tokens.spacing.medium
-
-        Item {
-            implicitWidth: 36
-            implicitHeight: 36
-
-            IconButton {
-                anchors.centerIn: parent
-                visible: !row.appIcon
-                icon: row.icon
-                type: row.strong ? IconButton.Tonal : IconButton.Text
-                onClicked: row.muteToggled()
-            }
-
-            Image {
-                anchors.fill: parent
-                visible: !!row.appIcon
-                source: row.appIcon
-                sourceSize: Qt.size(72, 72)
-                opacity: row.muted ? 0.4 : 1
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: row.muteToggled()
-                }
-            }
-        }
-
-        ColumnLayout {
-            Layout.fillWidth: true
             spacing: Tokens.spacing.extraSmall
 
-            RowLayout {
-                Layout.fillWidth: true
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: row.label
-                    elide: Text.ElideRight
-                    font: row.strong ? Tokens.font.title.small : Tokens.font.body.medium
-                }
-
-                StyledText {
-                    text: row.muted ? Tr.tr("Muted") : `${Math.round(row.value * 100)}%`
-                    font: Tokens.font.label.medium
-                    color: Colours.palette.m3onSurfaceVariant
-                }
+            MaterialIcon {
+                visible: !!chip.icon
+                text: chip.icon
+                fontStyle: Tokens.font.icon.small
+                color: Colours.palette.m3primary
             }
 
-            StyledSlider {
-                Layout.fillWidth: true
-                implicitHeight: row.strong ? 28 : 22
-                enabled: !row.muted
-                value: row.value
-                onInteraction: v => row.moved(v)
+            StyledText {
+                Layout.maximumWidth: 200
+                text: chip.text
+                elide: Text.ElideRight
+                font: Tokens.font.label.large
+                color: chip.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
             }
         }
     }

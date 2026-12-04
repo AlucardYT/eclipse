@@ -16,9 +16,46 @@ Singleton {
     property string activePreset: ""
     property list<string> presets: []
 
-    property real bass: 0
-    property real mid: 0
-    property real treble: 0
+    readonly property var freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]
+    readonly property var groups: ({
+            bass: [0, 1, 2],
+            mid: [3, 4, 5, 6],
+            treble: [7, 8, 9]
+        })
+    property var gains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+    readonly property real bass: average("bass")
+    readonly property real mid: average("mid")
+    readonly property real treble: average("treble")
+    readonly property bool flat: gains.every(g => g === 0)
+
+    readonly property var curves: [
+        {
+            id: "flat",
+            label: "Flat",
+            gains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        },
+        {
+            id: "bass",
+            label: "Bass boost",
+            gains: [6, 5, 4, 2, 0, 0, 0, 0, 0, 0]
+        },
+        {
+            id: "voice",
+            label: "Voice",
+            gains: [-3, -2, -1, 0, 2, 3, 3, 2, 0, -1]
+        },
+        {
+            id: "treble",
+            label: "Treble boost",
+            gains: [0, 0, 0, 0, 0, 1, 2, 4, 5, 6]
+        },
+        {
+            id: "loudness",
+            label: "Loudness",
+            gains: [5, 4, 2, 0, -1, -1, 0, 2, 4, 5]
+        }
+    ]
 
     function refresh(): void {
         runningProc.running = true;
@@ -69,14 +106,33 @@ Singleton {
             loadPreset(eqPreset);
     }
 
-    function setEq(band: string, gain: real): void {
-        root[band] = Math.round(gain * 2) / 2;
+    function average(group: string): real {
+        const idx = groups[group];
+        return Math.round(idx.reduce((a, i) => a + gains[i], 0) / idx.length * 2) / 2;
+    }
+
+    function setGain(index: int, gain: real): void {
+        const next = gains.slice();
+        next[index] = Math.max(-12, Math.min(12, Math.round(gain * 2) / 2));
+        gains = next;
+        writeTimer.restart();
+    }
+
+    function setGains(list: var): void {
+        gains = freqs.map((_, i) => Math.max(-12, Math.min(12, Number(list[i] ?? 0))));
+        writeTimer.restart();
+    }
+
+    function setEq(group: string, gain: real): void {
+        const next = gains.slice();
+        for (const i of groups[group])
+            next[i] = Math.max(-12, Math.min(12, Math.round(gain * 2) / 2));
+        gains = next;
         writeTimer.restart();
     }
 
     function resetEq(): void {
-        bass = mid = treble = 0;
-        writeTimer.restart();
+        setGains([]);
     }
 
     function bandJson(freq: real, gain: real, type: string): var {
@@ -85,7 +141,7 @@ Singleton {
             gain: gain,
             mode: "RLC (BT)",
             mute: false,
-            q: 0.7,
+            q: 1.41,
             slope: "x1",
             solo: false,
             type: type,
@@ -94,11 +150,8 @@ Singleton {
     }
 
     function presetText(): string {
-        const ch = {
-            band0: bandJson(100, bass, "Lo-shelf"),
-            band1: bandJson(1000, mid, "Bell"),
-            band2: bandJson(8000, treble, "Hi-shelf")
-        };
+        const ch = {};
+        freqs.forEach((f, i) => ch[`band${i}`] = bandJson(f, gains[i], i === 0 ? "Lo-shelf" : i === freqs.length - 1 ? "Hi-shelf" : "Bell"));
         return JSON.stringify({
             output: {
                 blocklist: [],
@@ -108,7 +161,7 @@ Singleton {
                     "input-gain": 0,
                     "output-gain": 0,
                     mode: "IIR",
-                    "num-bands": 3,
+                    "num-bands": root.freqs.length,
                     "split-channels": false,
                     left: ch,
                     right: ch
@@ -143,10 +196,13 @@ Singleton {
         atomicWrites: true
         onLoaded: {
             try {
-                const eq = JSON.parse(text()).output["equalizer#0"].left;
-                root.bass = eq.band0.gain;
-                root.mid = eq.band1.gain;
-                root.treble = eq.band2.gain;
+                const eq = JSON.parse(text()).output["equalizer#0"];
+                const n = eq["num-bands"];
+                const band = i => eq.left[`band${i}`]?.gain ?? 0;
+                if (n === root.freqs.length)
+                    root.gains = root.freqs.map((_, i) => band(i));
+                else if (n === 3)
+                    root.gains = root.freqs.map((_, i) => band(i < 3 ? 0 : i < 7 ? 1 : 2));
             } catch (e) {}
         }
     }

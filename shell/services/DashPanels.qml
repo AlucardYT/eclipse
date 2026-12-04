@@ -47,8 +47,8 @@ Singleton {
         },
         {
             id: "mixer",
-            icon: "tune",
-            label: Tr.tr("Mixer")
+            icon: "graphic_eq",
+            label: Tr.tr("Equalizer")
         },
         {
             id: "focus",
