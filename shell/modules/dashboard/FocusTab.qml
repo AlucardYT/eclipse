@@ -36,9 +36,13 @@ Item {
 
             title: Tr.tr("Stopwatch")
 
+            Item {
+                Layout.fillHeight: true
+                visible: watch.laps.length === 0
+            }
+
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
-                Layout.topMargin: Tokens.spacing.large
                 spacing: 2
 
                 StyledText {
@@ -85,10 +89,16 @@ Item {
                 }
             }
 
+            Item {
+                Layout.fillHeight: true
+                visible: watch.laps.length === 0
+            }
+
             ListView {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.topMargin: Tokens.spacing.small
+                visible: watch.laps.length > 0
                 clip: true
                 spacing: Tokens.spacing.extraSmall
                 model: watch.laps.slice().reverse()
@@ -141,9 +151,16 @@ Item {
                 }
             }
 
+            Empty {
+                visible: todo.tasks.length === 0
+                icon: "checklist"
+                text: Tr.tr("Nothing to do")
+            }
+
             ListView {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                visible: todo.tasks.length > 0
                 clip: true
                 spacing: Tokens.spacing.extraSmall
                 model: todo.tasks
@@ -204,6 +221,13 @@ Item {
 
             title: Tr.tr("Notes")
             Component.onCompleted: open(0)
+            actions: [
+                IconButton {
+                    icon: "add"
+                    type: IconButton.Tonal
+                    onClicked: notes.open(Notes.add())
+                }
+            ]
 
             Connections {
                 target: Notes
@@ -214,53 +238,43 @@ Item {
                 }
             }
 
-            RowLayout {
+            ListView {
                 Layout.fillWidth: true
+                implicitHeight: 32
+                visible: count > 0
+                orientation: ListView.Horizontal
                 spacing: Tokens.spacing.small
+                clip: true
+                model: Notes.list
 
-                ListView {
-                    Layout.fillWidth: true
+                delegate: StyledRect {
+                    id: chip
+
+                    required property var modelData
+                    required property int index
+                    readonly property bool selected: index === notes.current
+
+                    implicitWidth: Math.min(chipText.implicitWidth, 120) + Tokens.padding.large * 2
                     implicitHeight: 32
-                    orientation: ListView.Horizontal
-                    spacing: Tokens.spacing.small
-                    clip: true
-                    model: Notes.list
+                    radius: Tokens.rounding.full
+                    color: selected ? Colours.palette.m3secondaryContainer : Qt.alpha(Colours.palette.m3surfaceContainerHighest, 0.7)
 
-                    delegate: StyledRect {
-                        id: chip
-
-                        required property var modelData
-                        required property int index
-                        readonly property bool selected: index === notes.current
-
-                        implicitWidth: Math.min(chipText.implicitWidth, 120) + Tokens.padding.large * 2
-                        implicitHeight: 32
-                        radius: Tokens.rounding.full
-                        color: selected ? Colours.palette.m3secondaryContainer : Qt.alpha(Colours.palette.m3surfaceContainerHighest, 0.7)
-
-                        StateLayer {
-                            radius: Tokens.rounding.full
-                            color: Colours.palette.m3onSurface
-                            onClicked: notes.open(chip.index)
-                        }
-
-                        StyledText {
-                            id: chipText
-
-                            anchors.centerIn: parent
-                            width: Math.min(implicitWidth, 120)
-                            text: Notes.title(chip.modelData) || Tr.tr("Empty note")
-                            elide: Text.ElideRight
-                            font: Tokens.font.label.large
-                            color: chip.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
-                        }
+                    StateLayer {
+                    radius: Tokens.rounding.full
+                    color: Colours.palette.m3onSurface
+                    onClicked: notes.open(chip.index)
                     }
-                }
 
-                IconButton {
-                    icon: "add"
-                    type: IconButton.Tonal
-                    onClicked: notes.open(Notes.add())
+                    StyledText {
+                        id: chipText
+
+                        anchors.centerIn: parent
+                        width: Math.min(implicitWidth, 120)
+                        text: Notes.title(chip.modelData) || Tr.tr("Empty note")
+                        elide: Text.ElideRight
+                        font: Tokens.font.label.large
+                        color: chip.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                    }
                 }
             }
 
@@ -298,14 +312,10 @@ Item {
                 }
             }
 
-            StyledText {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
+            Empty {
                 visible: notes.note === null
+                icon: "sticky_note_2"
                 text: Tr.tr("No notes yet")
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                color: Colours.palette.m3onSurfaceVariant
             }
 
             TextButton {
@@ -326,6 +336,7 @@ Item {
 
         property string title
         property string detail
+        property alias actions: head.data
         default property alias items: body.data
 
         Layout.fillWidth: true
@@ -342,7 +353,11 @@ Item {
             spacing: Tokens.spacing.medium
 
             RowLayout {
+                id: head
+
                 Layout.fillWidth: true
+                Layout.preferredHeight: 48
+                Layout.maximumHeight: 48
 
                 StyledText {
                     Layout.fillWidth: true
@@ -357,6 +372,41 @@ Item {
                     color: Colours.palette.m3primary
                 }
             }
+        }
+    }
+
+    component Empty: ColumnLayout {
+        id: empty
+
+        property string icon
+        property string text
+
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        spacing: Tokens.spacing.small
+
+        Item {
+            Layout.fillHeight: true
+        }
+
+        MaterialIcon {
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+            text: empty.icon
+            fontStyle: Tokens.font.icon.extraLarge
+            color: Colours.palette.m3outline
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+            text: empty.text
+            font: Tokens.font.body.medium
+            color: Colours.palette.m3onSurfaceVariant
+        }
+
+        Item {
+            Layout.fillHeight: true
         }
     }
 }
