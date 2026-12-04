@@ -64,7 +64,7 @@ Region {
         panel: root.panels.dock
         y: root.win.height - height
         height: {
-            const base = panel.height * (1 - root.panels.dock.offsetScale) + root.borderThickness + (ShellExtras.dockIsland ? Tokens.spacing.extraLarge : 0);
+            const base = panel.height * (1 - root.panels.dock.offsetScale) + root.borderThickness + (ShellExtras.dockIsland ? ShellExtras.islandGap : 0);
             return root.panels.dock.contextMenuOpen ? base + root.panels.dock.contextMenuHeight : base;
         }
     }

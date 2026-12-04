@@ -46,5 +46,23 @@
         "group": "Motion",
         "label": "Reduce motion",
         "description": "Shorter, calmer animations everywhere"
+    },
+    {
+        "key": "islandGap",
+        "type": "int",
+        "min": 8,
+        "max": 40,
+        "default": 10,
+        "unit": "px",
+        "source": "extras:islandGap",
+        "group": "Islands",
+        "label": "Distance from the edge",
+        "description": "How far the panel and the dock float when they are islands",
+        "keywords": [
+            "ilha",
+            "island",
+            "gap",
+            "distância"
+        ]
     }
 ]

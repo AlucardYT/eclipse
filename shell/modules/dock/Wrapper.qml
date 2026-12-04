@@ -21,7 +21,7 @@ Item {
     readonly property bool workspaceEmpty: monitor?.activeWorkspace ? windows.length === 0 && !hasSpecial : false
     readonly property bool pinnedVisible: DockSettings.pinned && !hasFullscreen
     readonly property bool alwaysVisible: !screenState.launcher && (pinnedVisible || (DockSettings.showOnEmpty && workspaceEmpty))
-    readonly property real reservedHeight: pinnedVisible ? content.implicitHeight + (ShellExtras.dockIsland ? Tokens.spacing.extraLarge : 0) : 0
+    readonly property real reservedHeight: pinnedVisible ? content.implicitHeight + (ShellExtras.dockIsland ? ShellExtras.islandGap : 0) : 0
 
     readonly property bool shouldBeActive: Features.on("dock") && (screenState.dock || alwaysVisible)
 

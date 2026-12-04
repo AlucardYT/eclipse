@@ -277,14 +277,14 @@ Item {
         panels: root
 
         x: (root.width - width) / 2 - root.screenState.assistantShift / 2
-        y: root.height - height - (ShellExtras.dockIsland ? Tokens.spacing.extraLarge : 0) + (height + 5 + (ShellExtras.dockIsland ? Tokens.spacing.extraLarge : 0)) * offsetScale
+        y: root.height - height - (ShellExtras.dockIsland ? ShellExtras.islandGap : 0) + (height + 5 + (ShellExtras.dockIsland ? ShellExtras.islandGap : 0)) * offsetScale
     }
 
     Dashboard.Wrapper {
         id: dashboard
 
         readonly property string edge: ShellExtras.dashEdge
-        readonly property real gap: ShellExtras.dashIsland ? Tokens.spacing.extraLarge : 0
+        readonly property real gap: ShellExtras.dashIsland ? ShellExtras.islandGap : 0
         readonly property real hidden: -(edge === "left" || edge === "right" ? width : height) - 5 - gap
 
         screenState: root.screenState
