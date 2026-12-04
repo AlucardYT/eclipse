@@ -2,60 +2,39 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Wayland
 import Eclipse.Config
 import qs.components
-import qs.components.containers
 import qs.services
+import qs.i18n
 
 Scope {
-    id: root
+    LazyLoader {
+        active: SettingsUi.open
 
-    Variants {
-        model: Screens.screens
+        FloatingWindow {
+            id: win
 
-        Scope {
-            id: scope
+            title: Tr.tr("Settings")
+            color: Colours.palette.m3surface
 
-            required property ShellScreen modelData
-            readonly property bool here: SettingsUi.open && (SettingsUi.screenName === "" || SettingsUi.screenName === modelData.name)
-            property real reveal: here ? 1 : 0
+            implicitWidth: 1480
+            implicitHeight: 900
+            minimumSize.width: 760
+            minimumSize.height: 520
 
-            Behavior on reveal {
-                Anim {
-                    type: scope.here ? Anim.DefaultSpatial : Anim.FastEffects
-                }
+            contentItem.Config.screen: screen.name
+            contentItem.Tokens.screen: screen.name
+
+            onVisibleChanged: {
+                if (!visible)
+                    SettingsUi.close();
             }
 
-            LazyLoader {
-                active: scope.here || scope.reveal > 0
-
-                StyledWindow {
-                    id: win
-
-                    screen: scope.modelData
-                    name: "settings"
-                    WlrLayershell.layer: WlrLayer.Overlay
-                    WlrLayershell.keyboardFocus: scope.here ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-
-                    anchors.top: true
-                    anchors.bottom: true
-                    anchors.right: true
-                    anchors.left: true
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: SettingsUi.close()
-                    }
-
-                    SettingsPanel {
-                        anchors.fill: parent
-                        anchors.margins: Config.border.thickness + Tokens.padding.small
-                        screen: win.screen
-                        opacity: scope.reveal
-                        scale: 0.97 + 0.03 * scope.reveal
-                    }
-                }
+            SettingsPanel {
+                anchors.fill: parent
+                screen: win.screen
+                radius: 0
+                border.width: 0
             }
         }
     }
