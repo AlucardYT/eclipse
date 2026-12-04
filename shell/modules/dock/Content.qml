@@ -488,6 +488,7 @@ Item {
                             anchors.centerIn: parent
                             tint: DockSettings.iconTint
                             colour: DockSettings.tintColour
+                            saturation: DockSettings.iconSaturation
                         }
 
                         Rectangle {
@@ -610,6 +611,7 @@ Item {
                     anchors.centerIn: parent
                     tint: DockSettings.iconTint
                     colour: DockSettings.tintColour
+                    saturation: DockSettings.iconSaturation
                 }
 
                 Rectangle {

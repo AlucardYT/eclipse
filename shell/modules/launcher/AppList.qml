@@ -90,6 +90,7 @@ StyledListView {
                     TintedIcon {
                         tint: IconThemes.shellTint
                         colour: IconThemes.tintColour
+                        saturation: IconThemes.shellSaturation
                         source: IconThemes.shellIcon(tile.modelData?.icon, "image-missing")
                         implicitSize: 40
                         anchors.centerIn: parent

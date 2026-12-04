@@ -44,6 +44,7 @@ RowLayout {
                 TintedIcon {
                     tint: IconThemes.shellTint
                     colour: IconThemes.tintColour
+                    saturation: IconThemes.shellSaturation
                     id: fallbackIcon
 
                     asynchronous: true
@@ -98,6 +99,7 @@ RowLayout {
                     TintedIcon {
                         tint: IconThemes.shellTint
                         colour: IconThemes.tintColour
+                        saturation: IconThemes.shellSaturation
                         asynchronous: true
                         Layout.alignment: Qt.AlignVCenter
                         implicitSize: titleText.implicitHeight

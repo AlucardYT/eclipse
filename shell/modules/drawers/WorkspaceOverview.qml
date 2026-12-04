@@ -372,6 +372,7 @@ Item {
                                         TintedIcon {
                                             tint: IconThemes.shellTint
                                             colour: IconThemes.tintColour
+                                            saturation: IconThemes.shellSaturation
                                             id: appIcon
 
                                             anchors.centerIn: parent

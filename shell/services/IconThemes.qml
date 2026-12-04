@@ -17,6 +17,7 @@ Singleton {
     readonly property bool everywhere: DockSettings.iconsEverywhere
     readonly property string shellTint: everywhere ? DockSettings.iconTint : "original"
     readonly property color tintColour: DockSettings.tintColour
+    readonly property real shellSaturation: everywhere ? DockSettings.iconSaturation : 1
 
     readonly property var activeTheme: themes.find(t => t.id === active) ?? null
     readonly property string mode: DockSettings.iconVariant

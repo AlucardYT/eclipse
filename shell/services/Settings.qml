@@ -135,6 +135,8 @@ Singleton {
             return (entry.options ?? []).some(o => o.value === value) ? value : get(entry.id);
         case "list":
             return Array.isArray(value) ? value : [];
+        case "color":
+            return /^#[0-9a-fA-F]{6}$/.test(String(value)) ? String(value).toLowerCase() : get(entry.id);
         default:
             return String(value);
         }
@@ -200,7 +202,9 @@ Singleton {
         if (!entry.requires)
             return true;
         const negated = entry.requires.startsWith("!");
-        const on = !!get(`${entry.feature}.${negated ? entry.requires.slice(1) : entry.requires}`);
+        const [key, wanted] = (negated ? entry.requires.slice(1) : entry.requires).split("=");
+        const value = get(`${entry.feature}.${key}`);
+        const on = wanted === undefined ? !!value : String(value) === wanted;
         return negated ? !on : on;
     }
 

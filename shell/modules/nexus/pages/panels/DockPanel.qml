@@ -186,6 +186,7 @@ PageBase {
                         implicitSize: Math.round(Tokens.font.icon.large.pointSize * 2.2)
                         tint: DockSettings.iconTint
                         colour: DockSettings.tintColour
+                        saturation: DockSettings.iconSaturation
                     }
                 }
             }
@@ -315,6 +316,7 @@ PageBase {
                     TintedIcon {
                         tint: DockSettings.iconTint
                         colour: DockSettings.tintColour
+                        saturation: DockSettings.iconSaturation
                         source: IconThemes.icon(root.appEntry(pinnedRow.modelData)?.icon ?? "", "application-x-executable")
                         implicitSize: Math.round(Tokens.font.icon.large.pointSize * 1.5)
                     }

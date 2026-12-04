@@ -48,6 +48,7 @@ PageBase {
             TintedIcon {
                 tint: IconThemes.shellTint
                 colour: IconThemes.tintColour
+                saturation: IconThemes.shellSaturation
                 asynchronous: true
                 implicitSize: Math.round(Tokens.font.icon.large.pointSize * 3)
                 source: IconThemes.shellIcon(root.app?.icon, "image-missing")

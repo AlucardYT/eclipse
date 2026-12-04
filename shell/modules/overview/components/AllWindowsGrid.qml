@@ -109,6 +109,7 @@ Item {
                                         TintedIcon {
                                             tint: IconThemes.shellTint
                                             colour: IconThemes.tintColour
+                                            saturation: IconThemes.shellSaturation
                                             asynchronous: true
                                             source: Icons.getAppIcon(itemCard.ipc.class || itemCard.ipc.initialClass || "", "image-missing")
                                             implicitSize: closeBtn.implicitHeight

@@ -140,6 +140,7 @@ Item {
                         TintedIcon {
                             tint: IconThemes.shellTint
                             colour: IconThemes.tintColour
+                            saturation: IconThemes.shellSaturation
                             id: icon
                             asynchronous: true
                             source: Icons.getAppIcon(root.ipc.class || root.ipc.initialClass || "", "image-missing")

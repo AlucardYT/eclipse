@@ -18,9 +18,13 @@ Singleton {
     property alias iconsEverywhere: adapter.iconsEverywhere
     property alias iconColour: adapter.iconColour
     property alias iconVariant: adapter.iconVariant
+    property alias iconSaturation: adapter.iconSaturation
+    property alias iconCustom: adapter.iconCustom
 
     readonly property color tintColour: {
         const p = Colours.palette;
+        if (iconColour === "custom")
+            return iconCustom;
         return iconColour === "secondary" ? p.m3secondary : iconColour === "tertiary" ? p.m3tertiary : p.m3primary;
     }
 
@@ -50,6 +54,8 @@ Singleton {
             property bool iconsEverywhere: false
             property string iconColour: "primary"
             property string iconVariant: "auto"
+            property real iconSaturation: 1
+            property string iconCustom: "#d0bcff"
         }
     }
 }

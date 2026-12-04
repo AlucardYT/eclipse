@@ -59,8 +59,12 @@ for f in registry:
                     errors.append(f"{sid}: choice without options")
                 elif "default" in e and e["default"] not in values:
                     errors.append(f"{sid}: default not among options")
-            req = e.get("requires", "").lstrip("!")
-            if req and next((x for x in entries if x.get("key") == req and x.get("type") == "bool"), None) is None:
+            req, _, wanted = e.get("requires", "").lstrip("!").partition("=")
+            dep = next((x for x in entries if x.get("key") == req), None)
+            if req and wanted:
+                if dep is None or dep.get("type") != "choice" or wanted not in [o["value"] for o in dep.get("options", [])]:
+                    errors.append(f"{sid}: requires unknown choice value {req}={wanted}")
+            elif req and (dep is None or dep.get("type") != "bool"):
                 errors.append(f"{sid}: requires unknown bool {req}")
             texts += [e.get(k) for k in ("label", "description", "group") if e.get(k)]
             texts += [o["label"] for o in e.get("options", [])]

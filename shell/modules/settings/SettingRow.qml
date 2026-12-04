@@ -21,7 +21,18 @@ Item {
     readonly property bool lit: SettingsUi.highlight === sid
     readonly property real span: (entry.max ?? 1) - (entry.min ?? 0)
 
+    property bool picking
+
     signal focusMe(item: Item)
+
+    Timer {
+        id: pending
+
+        property string colour
+
+        interval: 150
+        onTriggered: Settings.set(root.sid, colour)
+    }
 
     function format(v: real): string {
         return SettingsUi.format(entry, v);
@@ -148,6 +159,22 @@ Item {
                 color: Colours.palette.m3primary
             }
 
+            StyledRect {
+                visible: root.entry.type === "color"
+                implicitWidth: 36
+                implicitHeight: 36
+                radius: Tokens.rounding.full
+                color: root.entry.type === "color" ? root.value : "transparent"
+                border.width: root.picking ? 3 : 1
+                border.color: root.picking ? Colours.palette.m3primary : Colours.palette.m3outlineVariant
+
+                StateLayer {
+                    radius: parent.radius
+                    color: Colours.palette.m3onSurface
+                    onClicked: root.picking = !root.picking
+                }
+            }
+
             StyledSwitch {
                 visible: root.entry.type === "bool"
                 checked: !!root.value
@@ -165,6 +192,21 @@ Item {
             radius: Tokens.rounding.small
             value: root.numeric ? root.fraction(root.value) : 0
             onReleased: v => Settings.set(root.sid, root.fromFraction(v))
+        }
+
+        Loader {
+            Layout.fillWidth: true
+            Layout.topMargin: Tokens.spacing.small
+            active: root.entry.type === "color" && root.picking && root.available
+            visible: active
+
+            sourceComponent: ColourPicker {
+                value: root.value
+                onPicked: c => {
+                    pending.colour = c.toString();
+                    pending.restart();
+                }
+            }
         }
 
         Flow {

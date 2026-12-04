@@ -114,6 +114,27 @@
         ]
     },
     {
+        "key": "iconSaturation",
+        "type": "real",
+        "min": 0,
+        "max": 2,
+        "step": 0.05,
+        "unit": "%",
+        "default": 1,
+        "source": "dock:iconSaturation",
+        "group": "Icons",
+        "label": "Icon saturation",
+        "description": "Duller or more vivid icons, in any style",
+        "keywords": [
+            "saturação",
+            "saturation",
+            "ícones",
+            "icons",
+            "cor",
+            "vivo"
+        ]
+    },
+    {
         "key": "iconColour",
         "type": "choice",
         "default": "primary",
@@ -132,8 +153,29 @@
             {
                 "value": "tertiary",
                 "label": "Tertiary"
+            },
+            {
+                "value": "custom",
+                "label": "Custom"
             }
-        ]
+        ],
+        "requires": "!iconTint=original"
+    },
+    {
+        "key": "iconCustom",
+        "type": "color",
+        "default": "#d0bcff",
+        "source": "dock:iconCustom",
+        "group": "Icons",
+        "label": "Custom color",
+        "keywords": [
+            "cor",
+            "colour",
+            "color",
+            "ícone",
+            "icon"
+        ],
+        "requires": "iconColour=custom"
     },
     {
         "key": "iconVariant",

@@ -6,6 +6,7 @@ layout(std140, binding = 0) uniform buf {
     float qt_Opacity;
     vec4 accent;
     float mode;
+    float saturation;
 };
 layout(binding = 1) uniform sampler2D source;
 
@@ -48,7 +49,9 @@ void main() {
     float w = smoothstep(0.04, 0.18, hsl.y);
     vec3 outRgb = rgb;
 
-    if (mode < 1.5) {
+    if (mode < 0.5) {
+        outRgb = rgb;
+    } else if (mode < 1.5) {
         float t = smoothstep(0.05, 0.9, qt_TexCoord0.y);
         vec3 tinted = hsl2rgb(vec3(acc.x, mix(0.05, max(acc.y, 0.8), t), hsl.z * mix(0.8, 1.0, t)));
         outRgb = mix(rgb, tinted, w);
@@ -62,6 +65,9 @@ void main() {
         float l = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
         outRgb = vec3(l);
     }
+
+    float lum = dot(outRgb, vec3(0.2126, 0.7152, 0.0722));
+    outRgb = clamp(mix(vec3(lum), outRgb, saturation), 0.0, 1.0);
 
     fragColor = vec4(outRgb * c.a, c.a) * qt_Opacity;
 }

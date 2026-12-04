@@ -91,7 +91,7 @@ Singleton {
             "shell.json": ["appearance", "bar", "border", "background", "dashboard"],
             "shell-tokens.json": "*",
             "extras.json": ["wallBeat", "parallax", "dashEdge", "dashIsland", "dashElo", "dockEdge", "dockIsland", "islandGap"],
-            "dock.json": ["pinnedApps", "showOnHover", "maxSlots", "iconTint", "iconFill", "iconsEverywhere", "iconColour", "iconVariant"],
+            "dock.json": ["pinnedApps", "showOnHover", "maxSlots", "iconTint", "iconFill", "iconsEverywhere", "iconColour", "iconVariant", "iconSaturation", "iconCustom"],
             "widgets.json": "*",
             "widgets-ii.json": "*",
             "relogio-end4.json": ["background"]
@@ -110,7 +110,9 @@ Singleton {
                 iconFill: false,
                 iconsEverywhere: false,
                 iconColour: "primary",
-                iconVariant: "auto"
+                iconVariant: "auto",
+                iconSaturation: 1,
+                iconCustom: "#d0bcff"
             }
         })
 

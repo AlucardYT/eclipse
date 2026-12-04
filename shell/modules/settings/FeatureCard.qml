@@ -327,6 +327,17 @@ StyledRect {
                             color: Colours.palette.m3primary
                         }
 
+                        Loader {
+                            Layout.fillWidth: true
+                            Layout.leftMargin: Tokens.padding.largeIncreased
+                            Layout.rightMargin: Tokens.padding.largeIncreased
+                            Layout.bottomMargin: Tokens.spacing.medium
+                            active: root.feature.id === "dock" && group.modelData.name === "Icons"
+                            visible: active
+
+                            sourceComponent: IconPreview {}
+                        }
+
                         Repeater {
                             model: group.modelData.entries
 
