@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Eclipse.Config
 import qs.components
+import qs.components.containers
 import qs.components.controls
 import qs.services
 import qs.i18n
@@ -11,12 +12,35 @@ import qs.i18n
 Item {
     id: root
 
-    readonly property bool compact: !!Settings.get("settings.compactMenu")
+    property bool narrow
+    property bool peek
+    readonly property bool compact: (narrow || !!Settings.get("settings.compactMenu")) && !peek
+
+    function toggle(): void {
+        if (narrow)
+            peek = !peek;
+        else
+            Settings.set("settings.compactMenu", !compact);
+    }
 
     function focusSearch(): void {
-        if (compact)
-            Settings.set("settings.compactMenu", false);
+        if (compact) {
+            if (narrow)
+                peek = true;
+            else
+                Settings.set("settings.compactMenu", false);
+        }
         search.forceActiveFocus();
+    }
+
+    onNarrowChanged: peek = false
+
+    Connections {
+        target: SettingsUi
+
+        function onPageChanged(): void {
+            root.peek = false;
+        }
     }
 
     implicitWidth: compact ? 88 : 340
@@ -29,6 +53,8 @@ Item {
     }
 
     ColumnLayout {
+        id: head
+
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
@@ -44,7 +70,7 @@ Item {
             IconButton {
                 icon: root.compact ? "menu" : "menu_open"
                 type: IconButton.Text
-                onClicked: Settings.set("settings.compactMenu", !root.compact)
+                onClicked: root.toggle()
             }
 
             StyledText {
@@ -76,107 +102,129 @@ Item {
                 onClicked: root.focusSearch()
             }
         }
+    }
 
-        Repeater {
-            model: SettingsUi.categories
+    StyledFlickable {
+        id: list
 
-            ColumnLayout {
-                id: item
+        anchors.top: head.bottom
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: Tokens.padding.large
+        anchors.rightMargin: Tokens.padding.large
+        contentHeight: items.implicitHeight + Tokens.padding.large
+        flickableDirection: Flickable.VerticalFlick
+        boundsBehavior: Flickable.StopAtBounds
+        clip: true
 
-                required property var modelData
+        ColumnLayout {
+            id: items
 
-                readonly property bool active: SettingsUi.query.trim() === "" && SettingsUi.page === modelData.id
+            width: list.width
+            spacing: Tokens.spacing.small
 
-                Layout.fillWidth: true
-                spacing: 0
+            Repeater {
+                model: SettingsUi.categories
 
-                StyledRect {
-                    visible: !!item.modelData.separated
+                ColumnLayout {
+                    id: item
+
+                    required property var modelData
+
+                    readonly property bool active: SettingsUi.query.trim() === "" && SettingsUi.page === modelData.id
+
                     Layout.fillWidth: true
-                    Layout.topMargin: Tokens.spacing.small
-                    Layout.bottomMargin: Tokens.spacing.small
-                    Layout.leftMargin: Tokens.padding.medium
-                    Layout.rightMargin: Tokens.padding.medium
-                    implicitHeight: 1
-                    color: Colours.palette.m3outlineVariant
-                }
+                    spacing: 0
 
-                StyledRect {
-                    id: row
-
-                    Layout.fillWidth: true
-                    implicitHeight: 68
-                    radius: Tokens.rounding.large
-                    color: item.active ? Colours.tPalette.m3surfaceContainerHighest : "transparent"
-
-                    Behavior on color {
-                        CAnim {}
-                    }
-
-                    StateLayer {
-                        radius: row.radius
-                        color: Colours.palette.m3onSurface
-                        onClicked: SettingsUi.go(item.modelData.id)
+                    StyledRect {
+                        visible: !!item.modelData.separated
+                        Layout.fillWidth: true
+                        Layout.topMargin: Tokens.spacing.small
+                        Layout.bottomMargin: Tokens.spacing.small
+                        Layout.leftMargin: Tokens.padding.medium
+                        Layout.rightMargin: Tokens.padding.medium
+                        implicitHeight: 1
+                        color: Colours.palette.m3outlineVariant
                     }
 
                     StyledRect {
-                        id: bubble
+                        id: row
 
-                        anchors.verticalCenter: parent.verticalCenter
-                        x: root.compact ? (row.width - width) / 2 : Tokens.padding.medium
-                        implicitWidth: 44
-                        implicitHeight: 44
-                        radius: Tokens.rounding.full
-                        color: item.active ? Colours.palette.m3primary : Colours.palette.m3secondaryContainer
-
-                        Behavior on x {
-                            Anim {
-                                type: Anim.DefaultSpatial
-                            }
-                        }
+                        Layout.fillWidth: true
+                        implicitHeight: 68
+                        radius: Tokens.rounding.large
+                        color: item.active ? Colours.tPalette.m3surfaceContainerHighest : "transparent"
 
                         Behavior on color {
                             CAnim {}
                         }
 
-                        MaterialIcon {
-                            anchors.centerIn: parent
-                            text: item.modelData.icon
-                            fill: item.active ? 1 : 0
-                            fontStyle: Tokens.font.icon.medium
-                            color: item.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSecondaryContainer
+                        StateLayer {
+                            radius: row.radius
+                            color: Colours.palette.m3onSurface
+                            onClicked: SettingsUi.go(item.modelData.id)
                         }
-                    }
 
-                    ColumnLayout {
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: bubble.right
-                        anchors.leftMargin: Tokens.spacing.large
-                        anchors.right: parent.right
-                        anchors.rightMargin: Tokens.padding.medium
-                        spacing: 0
-                        opacity: root.compact ? 0 : 1
+                        StyledRect {
+                            id: bubble
 
-                        Behavior on opacity {
-                            Anim {
-                                type: Anim.FastEffects
+                            anchors.verticalCenter: parent.verticalCenter
+                            x: root.compact ? (row.width - width) / 2 : Tokens.padding.medium
+                            implicitWidth: 44
+                            implicitHeight: 44
+                            radius: Tokens.rounding.full
+                            color: item.active ? Colours.palette.m3primary : Colours.palette.m3secondaryContainer
+
+                            Behavior on x {
+                                Anim {
+                                    type: Anim.DefaultSpatial
+                                }
+                            }
+
+                            Behavior on color {
+                                CAnim {}
+                            }
+
+                            MaterialIcon {
+                                anchors.centerIn: parent
+                                text: item.modelData.icon
+                                fill: item.active ? 1 : 0
+                                fontStyle: Tokens.font.icon.medium
+                                color: item.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSecondaryContainer
                             }
                         }
 
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: item.modelData.label
-                            font: Tokens.font.title.small
-                            color: Colours.palette.m3onSurface
-                            elide: Text.ElideRight
-                        }
+                        ColumnLayout {
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: bubble.right
+                            anchors.leftMargin: Tokens.spacing.large
+                            anchors.right: parent.right
+                            anchors.rightMargin: Tokens.padding.medium
+                            spacing: 0
+                            opacity: root.compact ? 0 : 1
 
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: item.modelData.description ?? ""
-                            font: Tokens.font.body.small
-                            color: Colours.palette.m3onSurfaceVariant
-                            elide: Text.ElideRight
+                            Behavior on opacity {
+                                Anim {
+                                    type: Anim.FastEffects
+                                }
+                            }
+
+                            StyledText {
+                                Layout.fillWidth: true
+                                text: item.modelData.label
+                                font: Tokens.font.title.small
+                                color: Colours.palette.m3onSurface
+                                elide: Text.ElideRight
+                            }
+
+                            StyledText {
+                                Layout.fillWidth: true
+                                text: item.modelData.description ?? ""
+                                font: Tokens.font.body.small
+                                color: Colours.palette.m3onSurfaceVariant
+                                elide: Text.ElideRight
+                            }
                         }
                     }
                 }

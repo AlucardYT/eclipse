@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtMultimedia
 import Quickshell
 import M3Shapes
 import Eclipse.Config
@@ -23,7 +22,6 @@ StyledFlickable {
     readonly property int widgetCount: Features.on("widgets") ? Widgets.instancias.filter(i => Widgets.localDe(i) === "mesa").length : 0
     readonly property int panelCount: [Config.dashboard.showDashboard, Config.dashboard.showMedia, Config.dashboard.showPerformance, ShellExtras.dashElo, Config.dashboard.showWeather, Config.dashboard.showTerminal].filter(x => x).length
     readonly property string wall: Wallpapers.actualCurrent
-    readonly property bool video: Wallpapers.isVideo(wall)
     readonly property bool wide: width > 1250
     readonly property bool stacked: width < 900
     readonly property var presets: Presets.visibleList.filter(p => p.id === Presets.atual).concat(Presets.visibleList.filter(p => p.id !== Presets.atual))
@@ -82,39 +80,11 @@ StyledFlickable {
                 radius: Tokens.rounding.extraLarge
                 color: Colours.tPalette.m3surfaceContainer
 
-                Item {
+                WallpaperView {
                     id: wallLayer
 
                     anchors.fill: parent
-
-                    Image {
-                        anchors.fill: parent
-                        source: root.wall ? `file://${Wallpapers.getThumbnailPath(root.wall)}` : ""
-                        sourceSize.width: 1280
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                    }
-
-                    MediaPlayer {
-                        id: player
-
-                        source: root.video ? `file://${root.wall}` : ""
-                        loops: MediaPlayer.Infinite
-                        videoOutput: videoOut
-                        autoPlay: true
-                        onSourceChanged: if (source != "")
-                            play()
-                        onMediaStatusChanged: if (mediaStatus === MediaPlayer.LoadedMedia && playbackState !== MediaPlayer.PlayingState)
-                            play()
-                    }
-
-                    VideoOutput {
-                        id: videoOut
-
-                        anchors.fill: parent
-                        visible: root.video && player.playbackState === MediaPlayer.PlayingState && player.position > 0
-                        fillMode: VideoOutput.PreserveAspectCrop
-                    }
+                    path: root.wall
                 }
 
                 MiniShell {
@@ -226,7 +196,7 @@ StyledFlickable {
                 StatTile {
                     compact: true
                     icon: "extension"
-                    label: Tr.tr("Modules on")
+                    label: Tr.tr("Modules")
                     value: root.onCount
                     suffix: `/ ${root.optional.length}`
                     shape: MaterialShape.Flower
@@ -235,9 +205,11 @@ StyledFlickable {
             }
         }
 
-        RowLayout {
+        GridLayout {
             Layout.fillWidth: true
-            spacing: Tokens.spacing.large
+            columns: root.width < 640 ? 1 : root.stacked ? 2 : 3
+            rowSpacing: Tokens.spacing.large
+            columnSpacing: Tokens.spacing.large
 
             Card {
                 Layout.preferredWidth: 1
@@ -245,6 +217,8 @@ StyledFlickable {
                 title: Tr.tr("This computer")
 
                 StyledText {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
                     text: SysInfo.hostname || SysInfo.user
                     font.family: Tokens.font.headline.medium.family
                     font.pointSize: Tokens.font.headline.medium.pointSize * 1.1

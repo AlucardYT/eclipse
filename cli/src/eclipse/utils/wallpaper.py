@@ -345,7 +345,7 @@ def set_wallpaper(wall: Path, no_smart: bool) -> None:
         fast_thumb = videothumbs_dir / f"{djb2_hash(str(wall.resolve()))}.jpg"
         if not fast_thumb.exists():
             import shutil
-            shutil.copy2(thumb, fast_thumb)
+            shutil.copy2(wall_cache, fast_thumb)
 
     scheme = get_scheme()
 

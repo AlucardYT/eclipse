@@ -75,15 +75,24 @@ ColumnLayout {
         return s.flavour === "default" ? "" : s.flavour;
     }
 
+    function centre(list: ListView, index: int): void {
+        if (list.width <= 0 || list.count === 0)
+            return;
+        list.positionViewAtIndex(Math.max(0, index), ListView.Center);
+        list.contentX = Math.max(list.originX, Math.min(list.contentX, list.originX + list.contentWidth - list.width));
+    }
+
     function setScheme(args: list<string>): void {
         Quickshell.execDetached(["eclipse", "scheme", "set"].concat(args));
     }
 
     spacing: Tokens.spacing.large
 
-    RowLayout {
+    GridLayout {
         Layout.fillWidth: true
-        spacing: Tokens.spacing.large
+        columns: root.width < 820 ? 1 : 2
+        rowSpacing: Tokens.spacing.large
+        columnSpacing: Tokens.spacing.large
 
         StyledClippingRect {
             Layout.fillWidth: true
@@ -93,12 +102,8 @@ ColumnLayout {
             radius: Tokens.rounding.extraLarge
             color: Colours.tPalette.m3surfaceContainer
 
-            Image {
+            WallpaperView {
                 anchors.fill: parent
-                source: Wallpapers.actualCurrent ? `file://${Wallpapers.getThumbnailPath(Wallpapers.actualCurrent)}` : ""
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                sourceSize.width: 900
             }
 
             StyledRect {
@@ -279,7 +284,8 @@ ColumnLayout {
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 model: root.walls
-                Component.onCompleted: positionViewAtIndex(Math.max(0, root.walls.findIndex(w => w.path === Wallpapers.actualCurrent)), ListView.Center)
+                onWidthChanged: root.centre(this, root.walls.findIndex(w => w.path === Wallpapers.actualCurrent))
+                onCountChanged: root.centre(this, root.walls.findIndex(w => w.path === Wallpapers.actualCurrent))
 
                 delegate: StyledClippingRect {
                     id: wall
@@ -358,7 +364,8 @@ ColumnLayout {
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 model: root.schemes
-                onCountChanged: positionViewAtIndex(Math.max(0, root.schemes.findIndex(x => x.name === Colours.scheme && x.flavour === Colours.flavour)), ListView.Center)
+                onWidthChanged: root.centre(this, root.schemes.findIndex(x => x.name === Colours.scheme && x.flavour === Colours.flavour))
+                onCountChanged: root.centre(this, root.schemes.findIndex(x => x.name === Colours.scheme && x.flavour === Colours.flavour))
 
                 delegate: Item {
                     id: scheme

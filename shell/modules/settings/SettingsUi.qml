@@ -33,55 +33,55 @@ Singleton {
         {
             id: "home",
             label: Tr.tr("Home"),
-            description: Tr.tr("Overview, presets and recent changes"),
+            description: Tr.tr("Overview and presets"),
             icon: "home"
         },
         {
             id: "appearance",
             label: Tr.tr("Appearance"),
-            description: Tr.tr("Wallpaper, colors, transparency and motion"),
+            description: Tr.tr("Wallpaper, colors, effects"),
             icon: "palette"
         },
         {
             id: "desktop",
             label: Tr.tr("Desktop"),
-            description: Tr.tr("Widgets, parallax and wallpaper extras"),
+            description: Tr.tr("Widgets and parallax"),
             icon: "wallpaper"
         },
         {
             id: "bar",
             label: Tr.tr("Bar"),
-            description: Tr.tr("Workspaces, music and bar items"),
+            description: Tr.tr("Workspaces and bar items"),
             icon: "side_navigation"
         },
         {
             id: "panels",
             label: Tr.tr("Panels"),
-            description: Tr.tr("Dashboard, dock, launcher and other panels"),
+            description: Tr.tr("Dashboard, dock, launcher"),
             icon: "dashboard"
         },
         {
             id: "media",
             label: Tr.tr("Media"),
-            description: Tr.tr("Players, music island and lyrics"),
+            description: Tr.tr("Players, island, lyrics"),
             icon: "graphic_eq"
         },
         {
             id: "devices",
             label: Tr.tr("Devices"),
-            description: Tr.tr("Phone, alerts and sharing"),
+            description: Tr.tr("Phone and sharing"),
             icon: "devices"
         },
         {
             id: "system",
             label: Tr.tr("System"),
-            description: Tr.tr("Services, game panel and integrations"),
+            description: Tr.tr("Services and game panel"),
             icon: "settings"
         },
         {
             id: "modules",
             label: Tr.tr("Modules"),
-            description: Tr.tr("Turn whole features on or off"),
+            description: Tr.tr("Turn features on or off"),
             icon: "extension",
             separated: true
         }
@@ -137,6 +137,20 @@ Singleton {
         highlight = kind === "feature" ? `feature:${id}` : id;
     }
 
+    function format(entry: var, v: var): string {
+        if (typeof v === "boolean")
+            return v ? Tr.tr("On") : Tr.tr("Off");
+        if (entry.type === "choice")
+            return Tr.tr(entry.options.find(o => o.value === v)?.label ?? String(v));
+        if (entry.type !== "int" && entry.type !== "real")
+            return String(v);
+        if (entry.unit === "%")
+            return `${Math.round(v * 100)}%`;
+        const step = entry.step ?? (entry.type === "int" ? 1 : 0.1);
+        const digits = step >= 1 ? 0 : Math.min(2, String(step).split(".")[1]?.length ?? 1);
+        return `${Number(v).toFixed(digits)}${entry.unit ? " " + entry.unit : ""}`;
+    }
+
     function remember(item: var): void {
         if (undoing)
             return;
@@ -183,9 +197,7 @@ Singleton {
             if (!entry)
                 return;
             const f = Features.byId[entry.feature];
-            let detail = typeof value === "boolean" ? (value ? Tr.tr("On") : Tr.tr("Off")) : `${value}${entry.unit ? " " + entry.unit : ""}`;
-            if (entry.type === "choice")
-                detail = Tr.tr(entry.options.find(o => o.value === value)?.label ?? detail);
+            const detail = root.format(entry, value);
             root.remember({
                 kind: "setting",
                 key: id,

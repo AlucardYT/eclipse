@@ -44,7 +44,7 @@ StyledFlickable {
         scrollAnim.restart();
     }
 
-    readonly property string eyebrow: optional > 0 ? Tr.tr("%1 of %2 optional modules on").arg(onCount).arg(optional) : Tr.tr("Always on")
+    readonly property string eyebrow: optional > 0 ? Tr.tr("%1 of %2 optional modules on").arg(onCount).arg(optional) : SettingsUi.category(category).description ?? ""
     readonly property string title: SettingsUi.category(category).label
 
     contentHeight: content.implicitHeight + Tokens.padding.extraLarge * 2

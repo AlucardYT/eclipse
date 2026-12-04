@@ -48,6 +48,7 @@ StyledRect {
     Rail {
         id: rail
 
+        narrow: root.width < 1000
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.left: parent.left
