@@ -223,7 +223,7 @@ CustomMouseArea {
             }
         }
 
-        const showDashboard = Config.dashboard.showOnHover && inTopPanel(panels.dashboard, x, y);
+        const showDashboard = Config.dashboard.showOnHover && inDashboard(x, y);
 
         if (!dashboardShortcutActive) {
             screenState.dashboard = showDashboard;
@@ -231,10 +231,13 @@ CustomMouseArea {
             dashboardShortcutActive = false;
         }
 
-        if (pressed && inTopPanel(panels.dashboard, dragStart.x, dragStart.y) && withinPanelWidth(panels.dashboard, x, y)) {
-            if (dragY > Config.dashboard.dragThreshold)
+        if (pressed && inDashboard(dragStart.x, dragStart.y)) {
+            const edge = panels.dashboard.edge;
+            const along = edge === "left" || edge === "right" ? withinPanelHeight(panels.dashboard, x, y) : withinPanelWidth(panels.dashboard, x, y);
+            const pull = edge === "top" ? dragY : edge === "bottom" ? -dragY : edge === "left" ? dragX : -dragX;
+            if (along && pull > Config.dashboard.dragThreshold)
                 screenState.dashboard = true;
-            else if (dragY < -Config.dashboard.dragThreshold)
+            else if (along && pull < -Config.dashboard.dragThreshold)
                 screenState.dashboard = false;
         }
 
@@ -337,6 +340,23 @@ CustomMouseArea {
         return x > Math.min(screen.width - Config.border.minThickness, panels.leftMargin + panel.x) && withinPanelHeight(panel, x, y);
     }
 
+    function inDashboard(x: real, y: real): bool {
+        const panel = panels.dashboard;
+        const edge = panel.edge;
+        const reach = (edge === "left" || edge === "right" ? panel.width : panel.height) * (1 - panel.offsetScale) + panel.gap;
+        const min = Config.border.minThickness;
+        if (edge === "top")
+            return y < Math.max(min, Config.border.thickness + reach) && withinPanelWidth(panel, x, y);
+        if (edge === "bottom")
+            return y > screen.height - Math.max(min, Config.border.thickness + reach) && withinPanelWidth(panel, x, y);
+        if (edge === "left") {
+            const start = Config.bar.position === "left" ? bar.x + bar.implicitWidth : 0;
+            return x >= start && x < Math.max(start + min, panels.leftMargin + reach) && withinPanelHeight(panel, x, y);
+        }
+        const end = Config.bar.position === "right" ? bar.x : screen.width;
+        return x <= end && x > Math.min(end - min, screen.width - panels.rightMargin - reach) && withinPanelHeight(panel, x, y);
+    }
+
     function inTopPanel(panel: Item, x: real, y: real): bool {
         const panelHeight = panel.height * (1 - (panel.offsetScale ?? 0)); // qmllint disable missing-property
         return y < Math.max(Config.border.minThickness, Config.border.thickness + panelHeight) && withinPanelWidth(panel, x, y);
@@ -371,7 +391,7 @@ CustomMouseArea {
                 root.utilitiesShortcutActive = false;
                 root.dockShortcutActive = false;
 
-                const inDashboardArea = root.inTopPanel(root.panels.dashboard, root.mouseX, root.mouseY);
+                const inDashboardArea = root.inDashboard(root.mouseX, root.mouseY);
                 const inOsdArea = root.inRightPanel(root.panels.osdWrapper, root.mouseX, root.mouseY);
 
                 if (!inDashboardArea) {
@@ -386,7 +406,7 @@ CustomMouseArea {
 
         function onDashboardChanged() {
             if (root.screenState.dashboard) {
-                const inDashboardArea = root.inTopPanel(root.panels.dashboard, root.mouseX, root.mouseY);
+                const inDashboardArea = root.inDashboard(root.mouseX, root.mouseY);
                 if (!inDashboardArea) {
                     root.dashboardShortcutActive = true;
                 }

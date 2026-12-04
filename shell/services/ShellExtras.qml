@@ -13,6 +13,9 @@ Singleton {
     property alias modernSounds: adapter.modernSounds
     property alias autostart: adapter.autostart
     property alias dashElo: adapter.dashElo
+    property alias dashEdge: adapter.dashEdge
+    property alias dashIsland: adapter.dashIsland
+    property alias dockIsland: adapter.dockIsland
     property alias eloBattery: adapter.eloBattery
     property alias eloNotifs: adapter.eloNotifs
     property alias eloMaxNotifs: adapter.eloMaxNotifs
@@ -88,6 +91,9 @@ Singleton {
             property bool modernSounds: false
             property var autostart: []
             property bool dashElo: true
+            property string dashEdge: "top"
+            property bool dashIsland: false
+            property bool dockIsland: false
             property bool eloBattery: true
             property bool eloNotifs: true
             property int eloMaxNotifs: 4

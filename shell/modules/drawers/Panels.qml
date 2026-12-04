@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Eclipse.Config
 import qs.components
+import qs.services
 import qs.modules.bar as Bar
 import qs.modules.dashboard as Dashboard
 import qs.modules.launcher as Launcher
@@ -275,19 +276,21 @@ Item {
         screenState: root.screenState
         panels: root
 
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.horizontalCenterOffset: -root.screenState.assistantShift / 2
-        anchors.bottom: parent.bottom
+        x: (root.width - width) / 2 - root.screenState.assistantShift / 2
+        y: root.height - height - (ShellExtras.dockIsland ? Tokens.spacing.extraLarge : 0) + (height + 5 + (ShellExtras.dockIsland ? Tokens.spacing.extraLarge : 0)) * offsetScale
     }
 
     Dashboard.Wrapper {
         id: dashboard
 
+        readonly property string edge: ShellExtras.dashEdge
+        readonly property real gap: ShellExtras.dashIsland ? Tokens.spacing.extraLarge : 0
+        readonly property real hidden: -(edge === "left" || edge === "right" ? width : height) - 5 - gap
+
         screenState: root.screenState
 
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.horizontalCenterOffset: -root.screenState.assistantShift / 2
-        anchors.top: parent.top
+        x: edge === "left" ? gap + hidden * offsetScale : edge === "right" ? root.width - width - gap - hidden * offsetScale : (root.width - width) / 2 - root.screenState.assistantShift / 2
+        y: edge === "top" ? gap + hidden * offsetScale : edge === "bottom" ? root.height - height - gap - hidden * offsetScale : (root.height - height) / 2
     }
 
     BarPopouts.ClipWrapper {

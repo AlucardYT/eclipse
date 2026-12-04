@@ -1,0 +1,47 @@
+[
+    {
+        "key": "edge",
+        "type": "choice",
+        "default": "top",
+        "source": "extras:dashEdge",
+        "label": "Position",
+        "description": "Edge of the screen the panel comes out of",
+        "options": [
+            {
+                "value": "top",
+                "label": "Top"
+            },
+            {
+                "value": "left",
+                "label": "Left"
+            },
+            {
+                "value": "right",
+                "label": "Right"
+            },
+            {
+                "value": "bottom",
+                "label": "Bottom"
+            }
+        ],
+        "keywords": [
+            "lado",
+            "borda",
+            "edge",
+            "side"
+        ]
+    },
+    {
+        "key": "island",
+        "type": "bool",
+        "default": false,
+        "source": "extras:dashIsland",
+        "label": "Island",
+        "description": "Floats apart from the screen edge instead of growing out of it",
+        "keywords": [
+            "ilha",
+            "flutuante",
+            "floating"
+        ]
+    }
+]

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Eclipse.Config
+import qs.services
 import qs.modules.bar as Bar
 
 Region {
@@ -29,9 +30,16 @@ Region {
     intersection: Intersection.Xor
 
     R {
+        id: dashRegion
+
+        readonly property string edge: root.panels.dashboard.edge
+        readonly property real reach: (edge === "left" || edge === "right" ? panel.width : panel.height) * (1 - root.panels.dashboard.offsetScale) + root.borderThickness + root.panels.dashboard.gap
+
         panel: root.panels.dashboard
-        y: 0
-        height: panel.height * (1 - root.panels.dashboard.offsetScale) + root.borderThickness
+        x: edge === "left" ? 0 : edge === "right" ? root.win.width - dashRegion.reach : panel.x + root.panels.leftMargin
+        y: edge === "top" ? 0 : edge === "bottom" ? root.win.height - dashRegion.reach : panel.y + root.panels.topMargin
+        width: edge === "left" || edge === "right" ? dashRegion.reach + (edge === "left" ? root.panels.leftMargin - root.borderThickness : root.panels.rightMargin - root.borderThickness) : panel.width
+        height: edge === "top" || edge === "bottom" ? dashRegion.reach + (edge === "top" ? root.panels.topMargin - root.borderThickness : root.panels.bottomMargin - root.borderThickness) : panel.height
     }
 
     R {
@@ -56,7 +64,7 @@ Region {
         panel: root.panels.dock
         y: root.win.height - height
         height: {
-            const base = panel.height * (1 - root.panels.dock.offsetScale) + root.borderThickness;
+            const base = panel.height * (1 - root.panels.dock.offsetScale) + root.borderThickness + (ShellExtras.dockIsland ? Tokens.spacing.extraLarge : 0);
             return root.panels.dock.contextMenuOpen ? base + root.panels.dock.contextMenuHeight : base;
         }
     }

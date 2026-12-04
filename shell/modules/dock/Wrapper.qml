@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Eclipse.Config
 import qs.components
 import qs.services
 
@@ -20,7 +21,7 @@ Item {
     readonly property bool workspaceEmpty: monitor?.activeWorkspace ? windows.length === 0 && !hasSpecial : false
     readonly property bool pinnedVisible: DockSettings.pinned && !hasFullscreen
     readonly property bool alwaysVisible: !screenState.launcher && (pinnedVisible || (DockSettings.showOnEmpty && workspaceEmpty))
-    readonly property real reservedHeight: pinnedVisible ? content.implicitHeight : 0
+    readonly property real reservedHeight: pinnedVisible ? content.implicitHeight + (ShellExtras.dockIsland ? Tokens.spacing.extraLarge : 0) : 0
 
     readonly property bool shouldBeActive: Features.on("dock") && (screenState.dock || alwaysVisible)
 
@@ -32,7 +33,6 @@ Item {
     property bool loadedOnce: false
 
     visible: offsetScale < 1
-    anchors.bottomMargin: (-implicitHeight - 5) * offsetScale
     implicitHeight: content.implicitHeight
     implicitWidth: content.implicitWidth || 300
     width: implicitWidth

@@ -1,5 +1,19 @@
 [
     {
+        "key": "island",
+        "type": "bool",
+        "default": false,
+        "source": "extras:dockIsland",
+        "group": "Behaviour",
+        "label": "Island",
+        "description": "Floats apart from the screen edge instead of growing out of it",
+        "keywords": [
+            "ilha",
+            "flutuante",
+            "floating"
+        ]
+    },
+    {
         "key": "showOnHover",
         "type": "bool",
         "default": false,

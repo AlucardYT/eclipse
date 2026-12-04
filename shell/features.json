@@ -43,6 +43,15 @@
         "core": true
     },
     {
+        "id": "dashboard",
+        "name": "Dashboard",
+        "description": "Weather, calendar, media, performance and more in one panel",
+        "category": "panels",
+        "icon": "dashboard",
+        "core": true,
+        "settings": "settings/dashboard.json"
+    },
+    {
         "id": "dock",
         "name": "Dock",
         "description": "Pinned and running apps at the bottom of the screen",

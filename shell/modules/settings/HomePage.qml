@@ -115,10 +115,12 @@ StyledFlickable {
                 }
 
                 Pin {
+                    readonly property string pos: ShellExtras.dashEdge
+
                     icon: "dashboard"
-                    text: Tr.tr("Panel · top")
-                    x: (wallCard.width - width) / 2
-                    y: Tokens.padding.large
+                    text: Tr.tr("Panel · %1").arg(root.side(pos))
+                    x: pos === "left" ? Tokens.padding.large : pos === "right" ? wallCard.width - width - Tokens.padding.large : (wallCard.width - width) / 2
+                    y: pos === "top" ? Tokens.padding.large : pos === "bottom" ? wallCard.height - height - Tokens.padding.large * 2 - 32 : wallCard.height * 0.3
                     onClicked: SettingsUi.go("panels")
                 }
 
