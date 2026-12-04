@@ -1,0 +1,129 @@
+[
+    {
+        "key": "showOnHover",
+        "type": "bool",
+        "default": false,
+        "source": "dock:showOnHover",
+        "group": "Behaviour",
+        "label": "Show on hover",
+        "description": "Reveal the dock when the pointer touches the bottom edge"
+    },
+    {
+        "key": "pinned",
+        "type": "bool",
+        "default": false,
+        "source": "dock:pinned",
+        "group": "Behaviour",
+        "label": "Always visible",
+        "description": "Keeps the dock on screen and reserves its space"
+    },
+    {
+        "key": "showOnEmpty",
+        "type": "bool",
+        "default": false,
+        "source": "dock:showOnEmpty",
+        "group": "Behaviour",
+        "label": "Show on empty workspace"
+    },
+    {
+        "key": "maxSlots",
+        "type": "int",
+        "min": 3,
+        "max": 15,
+        "default": 5,
+        "source": "dock:maxSlots",
+        "group": "Behaviour",
+        "label": "Running apps shown"
+    },
+    {
+        "key": "iconTint",
+        "type": "choice",
+        "default": "original",
+        "source": "dock:iconTint",
+        "group": "Icons",
+        "label": "Icon style",
+        "options": [
+            {
+                "value": "original",
+                "label": "Original"
+            },
+            {
+                "value": "gradient",
+                "label": "Gradient"
+            },
+            {
+                "value": "accent",
+                "label": "Accent"
+            },
+            {
+                "value": "mono",
+                "label": "Monochrome"
+            },
+            {
+                "value": "grey",
+                "label": "Grayscale"
+            }
+        ]
+    },
+    {
+        "key": "iconColour",
+        "type": "choice",
+        "default": "primary",
+        "source": "dock:iconColour",
+        "group": "Icons",
+        "label": "Tint color",
+        "options": [
+            {
+                "value": "primary",
+                "label": "Primary"
+            },
+            {
+                "value": "secondary",
+                "label": "Secondary"
+            },
+            {
+                "value": "tertiary",
+                "label": "Tertiary"
+            }
+        ]
+    },
+    {
+        "key": "iconVariant",
+        "type": "choice",
+        "default": "auto",
+        "source": "dock:iconVariant",
+        "group": "Icons",
+        "label": "Variant",
+        "options": [
+            {
+                "value": "auto",
+                "label": "Auto"
+            },
+            {
+                "value": "light",
+                "label": "Light"
+            },
+            {
+                "value": "dark",
+                "label": "Dark"
+            }
+        ]
+    },
+    {
+        "key": "iconFill",
+        "type": "bool",
+        "default": false,
+        "source": "dock:iconFill",
+        "group": "Icons",
+        "label": "Fill the square"
+    },
+    {
+        "key": "iconsEverywhere",
+        "type": "bool",
+        "default": false,
+        "source": "dock:iconsEverywhere",
+        "group": "Icons",
+        "label": "Use in the whole shell",
+        "description": "The icon pack and style also apply to the launcher, bar and overview"
+    }
+]

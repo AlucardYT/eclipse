@@ -6,6 +6,8 @@ import qs.services
 Scope {
     Component.onCompleted: {
 
+        Features;
+        Settings;
         IdleInhibitor;
         GameMode;
         Notifs;

@@ -1,0 +1,50 @@
+[
+    {
+        "key": "effects",
+        "type": "bool",
+        "default": true,
+        "source": "sunrice:enabled",
+        "group": "Effects",
+        "label": "Refined surfaces",
+        "description": "Thin rims, accent glow and focus rings across the shell"
+    },
+    {
+        "key": "rims",
+        "type": "bool",
+        "default": true,
+        "source": "sunrice:rimsEnabled",
+        "group": "Effects",
+        "label": "Rims",
+        "description": "Thin outline around cards and panels",
+        "requires": "effects"
+    },
+    {
+        "key": "accentGlow",
+        "type": "bool",
+        "default": true,
+        "source": "sunrice:accentGlowEnabled",
+        "group": "Effects",
+        "label": "Accent glow",
+        "description": "Soft glow under active elements",
+        "requires": "effects"
+    },
+    {
+        "key": "focusRings",
+        "type": "bool",
+        "default": true,
+        "source": "sunrice:focusRingsEnabled",
+        "group": "Effects",
+        "label": "Focus rings",
+        "description": "Outline on the element the keyboard is on",
+        "requires": "effects"
+    },
+    {
+        "key": "reducedMotion",
+        "type": "bool",
+        "default": false,
+        "source": "sunrice:reducedMotion",
+        "group": "Motion",
+        "label": "Reduce motion",
+        "description": "Shorter, calmer animations everywhere"
+    }
+]

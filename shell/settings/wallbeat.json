@@ -1,0 +1,41 @@
+[
+    {
+        "key": "mode",
+        "type": "choice",
+        "default": "ambos",
+        "source": "extras:wallBeatMode",
+        "label": "Effect",
+        "options": [
+            {
+                "value": "pulsar",
+                "label": "Pulse"
+            },
+            {
+                "value": "balancar",
+                "label": "Sway"
+            },
+            {
+                "value": "ambos",
+                "label": "Pulse and sway"
+            }
+        ]
+    },
+    {
+        "key": "intensity",
+        "type": "real",
+        "min": 0.2,
+        "max": 2,
+        "step": 0.05,
+        "default": 1,
+        "source": "extras:wallBeatIntensity",
+        "label": "Intensity"
+    },
+    {
+        "key": "onlyPlaying",
+        "type": "bool",
+        "default": true,
+        "source": "extras:wallBeatOnlyPlaying",
+        "label": "Only while music plays",
+        "description": "Stays still when no player is playing (applies to \"All apps\")"
+    }
+]

@@ -1,11 +1,21 @@
 [
     {
+        "id": "appearance",
+        "name": "Appearance",
+        "description": "Colors, effects and motion of the whole shell",
+        "category": "appearance",
+        "icon": "palette",
+        "core": true,
+        "settings": "settings/appearance.json"
+    },
+    {
         "id": "bar",
         "name": "Bar",
         "description": "Workspaces, clock, tray and status icons",
         "category": "bar",
         "icon": "side_navigation",
-        "core": true
+        "core": true,
+        "settings": "settings/bar.json"
     },
     {
         "id": "media",
@@ -29,7 +39,8 @@
         "description": "Pinned and running apps at the bottom of the screen",
         "category": "panels",
         "icon": "dock_to_bottom",
-        "visual": true
+        "visual": true,
+        "settings": "settings/dock.json"
     },
     {
         "id": "musicpeek",
@@ -41,7 +52,8 @@
             "bar",
             "media"
         ],
-        "visual": true
+        "visual": true,
+        "settings": "settings/musicpeek.json"
     },
     {
         "id": "musicisland",
@@ -143,7 +155,8 @@
         "requires": [
             "wallpaper"
         ],
-        "visual": true
+        "visual": true,
+        "settings": "settings/parallax.json"
     },
     {
         "id": "wallbeat",
@@ -155,7 +168,8 @@
             "wallpaper",
             "media"
         ],
-        "visual": true
+        "visual": true,
+        "settings": "settings/wallbeat.json"
     },
     {
         "id": "lyrics",

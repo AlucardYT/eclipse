@@ -26,6 +26,8 @@ Singleton {
     property var applied: null
 
     function read(path: string, fallback: var): var {
+        if (!CUtils.fileExists(path))
+            return fallback;
         try {
             const text = CUtils.readFile(path);
             return text ? JSON.parse(text) : fallback;
@@ -182,7 +184,7 @@ end
 
     function syncKeybinds(): void {
         const text = keybindsLua();
-        if (CUtils.readFile(keybindsPath) === text)
+        if (CUtils.fileExists(keybindsPath) && CUtils.readFile(keybindsPath) === text)
             return;
         CUtils.writeFile(keybindsPath, text);
         Quickshell.execDetached(["hyprctl", "reload"]);

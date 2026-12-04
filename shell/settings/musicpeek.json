@@ -1,0 +1,14 @@
+[
+    {
+        "key": "hold",
+        "type": "real",
+        "min": 1,
+        "max": 8,
+        "step": 0.2,
+        "default": 2.6,
+        "unit": "s",
+        "label": "Time on screen",
+        "description": "How long the song and the artist stay before the pill goes back",
+        "group": "Behaviour"
+    }
+]

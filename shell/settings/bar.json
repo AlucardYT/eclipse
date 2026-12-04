@@ -1,0 +1,167 @@
+[
+    {
+        "key": "workspacesShown",
+        "type": "int",
+        "min": 1,
+        "max": 10,
+        "default": 5,
+        "source": "shell:bar.workspaces.shown",
+        "group": "Workspaces",
+        "label": "Workspaces shown",
+        "description": "How many workspace dots the bar shows",
+        "keywords": [
+            "dots",
+            "pill"
+        ]
+    },
+    {
+        "key": "activeIndicator",
+        "type": "bool",
+        "default": true,
+        "source": "shell:bar.workspaces.activeIndicator",
+        "group": "Workspaces",
+        "label": "Active indicator",
+        "description": "Highlight pill on the current workspace"
+    },
+    {
+        "key": "activeTrail",
+        "type": "bool",
+        "default": true,
+        "source": "shell:bar.workspaces.activeTrail",
+        "group": "Workspaces",
+        "label": "Indicator trail",
+        "description": "The indicator stretches while it moves",
+        "requires": "activeIndicator"
+    },
+    {
+        "key": "occupiedBg",
+        "type": "bool",
+        "default": false,
+        "source": "shell:bar.workspaces.occupiedBg",
+        "group": "Workspaces",
+        "label": "Occupied background",
+        "description": "Fill behind workspaces that have windows"
+    },
+    {
+        "key": "showWindows",
+        "type": "bool",
+        "default": true,
+        "source": "shell:bar.workspaces.showWindows",
+        "group": "Workspaces",
+        "label": "Window icons",
+        "description": "App icons under each workspace"
+    },
+    {
+        "key": "maxWindowIcons",
+        "type": "int",
+        "min": 0,
+        "max": 10,
+        "default": 5,
+        "source": "shell:bar.workspaces.maxWindowIcons",
+        "group": "Workspaces",
+        "label": "Icons per workspace",
+        "requires": "showWindows"
+    },
+    {
+        "key": "mediaBackground",
+        "type": "bool",
+        "default": false,
+        "source": "shell:bar.spotify.background",
+        "group": "Media",
+        "label": "Background",
+        "description": "Render a solid background behind the Spotify widget"
+    },
+    {
+        "key": "mediaVisualiser",
+        "type": "bool",
+        "default": true,
+        "source": "shell:bar.spotify.showVisualiser",
+        "group": "Media",
+        "label": "Show visualizer",
+        "description": "Display animated frequency visualizer bars"
+    },
+    {
+        "key": "mediaCoverShape",
+        "type": "choice",
+        "default": "cookie",
+        "source": "extras:barMediaShape",
+        "group": "Media",
+        "label": "Cover shape",
+        "options": [
+            {
+                "value": "cookie",
+                "label": "Cookie"
+            },
+            {
+                "value": "cookie7",
+                "label": "Cookie 7"
+            },
+            {
+                "value": "clover",
+                "label": "Clover"
+            },
+            {
+                "value": "flower",
+                "label": "Flower"
+            },
+            {
+                "value": "sunny",
+                "label": "Sun"
+            },
+            {
+                "value": "burst",
+                "label": "Burst"
+            },
+            {
+                "value": "gem",
+                "label": "Gem"
+            },
+            {
+                "value": "ghost",
+                "label": "Ghost"
+            },
+            {
+                "value": "circle",
+                "label": "Circle"
+            }
+        ]
+    },
+    {
+        "key": "mediaMaxTitle",
+        "type": "int",
+        "min": 5,
+        "max": 100,
+        "default": 25,
+        "source": "shell:bar.spotify.maxTitleLength",
+        "group": "Media",
+        "label": "Max title length",
+        "description": "Cut off character count for track title"
+    },
+    {
+        "key": "mediaInverted",
+        "type": "bool",
+        "default": false,
+        "source": "shell:bar.spotify.inverted",
+        "group": "Media",
+        "label": "Inverted text direction",
+        "description": "Rotate text in the opposite direction when the bar is vertical"
+    },
+    {
+        "key": "mediaAutoHide",
+        "type": "bool",
+        "default": false,
+        "source": "shell:bar.spotify.autoHide",
+        "group": "Media",
+        "label": "Auto-hide",
+        "description": "Hide the widget when there is no media source available"
+    },
+    {
+        "key": "mediaHorizontalVolume",
+        "type": "bool",
+        "default": false,
+        "source": "shell:bar.spotify.horizontalVolume",
+        "group": "Media",
+        "label": "Horizontal volume slider",
+        "description": "Volume slider under the playback controls"
+    }
+]

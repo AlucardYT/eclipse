@@ -43,7 +43,7 @@ Item {
         open = true;
         closeAnim.stop();
         openAnim.restart();
-        holdTimer.interval = 2600;
+        holdTimer.interval = Math.round(Settings.get("musicpeek.hold") * 1000);
         holdTimer.restart();
     }
 
@@ -137,7 +137,7 @@ Item {
             if (root.stage === 0 && root.artist) {
                 root.stage = 1;
                 swap.start();
-                interval = 2600;
+                interval = Math.round(Settings.get("musicpeek.hold") * 1000);
                 restart();
             } else {
                 root.hide();
