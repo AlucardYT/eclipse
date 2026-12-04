@@ -33,46 +33,55 @@ Singleton {
         {
             id: "home",
             label: Tr.tr("Home"),
+            description: Tr.tr("Overview, presets and recent changes"),
             icon: "home"
         },
         {
             id: "appearance",
             label: Tr.tr("Appearance"),
+            description: Tr.tr("Wallpaper, colors, transparency and motion"),
             icon: "palette"
         },
         {
             id: "desktop",
             label: Tr.tr("Desktop"),
+            description: Tr.tr("Widgets, parallax and wallpaper extras"),
             icon: "wallpaper"
         },
         {
             id: "bar",
             label: Tr.tr("Bar"),
+            description: Tr.tr("Workspaces, music and bar items"),
             icon: "side_navigation"
         },
         {
             id: "panels",
             label: Tr.tr("Panels"),
+            description: Tr.tr("Dashboard, dock, launcher and other panels"),
             icon: "dashboard"
         },
         {
             id: "media",
             label: Tr.tr("Media"),
+            description: Tr.tr("Players, music island and lyrics"),
             icon: "graphic_eq"
         },
         {
             id: "devices",
             label: Tr.tr("Devices"),
+            description: Tr.tr("Phone, alerts and sharing"),
             icon: "devices"
         },
         {
             id: "system",
             label: Tr.tr("System"),
+            description: Tr.tr("Services, game panel and integrations"),
             icon: "settings"
         },
         {
             id: "modules",
             label: Tr.tr("Modules"),
+            description: Tr.tr("Turn whole features on or off"),
             icon: "extension",
             separated: true
         }

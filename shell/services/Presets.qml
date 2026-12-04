@@ -90,11 +90,19 @@ Singleton {
     readonly property var visualKeys: ({
             "shell.json": ["appearance", "bar", "border", "background", "dashboard"],
             "shell-tokens.json": "*",
-            "extras.json": ["wallBeat", "parallax"],
+            "extras.json": ["wallBeat", "parallax", "dashEdge", "dashIsland", "dashElo", "dockEdge", "dockIsland", "islandGap"],
             "dock.json": ["pinnedApps", "showOnHover", "maxSlots"],
             "widgets.json": "*",
             "widgets-ii.json": "*",
             "relogio-end4.json": ["background"]
+        })
+
+    readonly property var layoutDefaults: ({
+            dashEdge: "top",
+            dashIsland: false,
+            dockEdge: "bottom",
+            dockIsland: false,
+            islandGap: 10
         })
 
     function _isVisual(file: string, key: string): bool {
@@ -140,6 +148,10 @@ Singleton {
         const current = _readJson(real) ?? {};
         if (!preset)
             return;
+        if (file === "extras.json")
+            for (const [key, value] of Object.entries(layoutDefaults))
+                if (!(key in preset))
+                    preset[key] = value;
         for (const key of Object.keys(preset))
             if (_isVisual(file, key))
                 current[key] = preset[key];

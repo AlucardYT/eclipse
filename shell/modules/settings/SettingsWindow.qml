@@ -15,7 +15,8 @@ Scope {
             id: win
 
             title: Tr.tr("Settings")
-            color: Colours.palette.m3surface
+            color: "transparent"
+            surfaceFormat.opaque: false
 
             implicitWidth: 1480
             implicitHeight: 900

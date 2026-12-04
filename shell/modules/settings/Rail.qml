@@ -13,7 +13,13 @@ Item {
 
     readonly property bool compact: !!Settings.get("settings.compactMenu")
 
-    implicitWidth: compact ? 84 : 272
+    function focusSearch(): void {
+        if (compact)
+            Settings.set("settings.compactMenu", false);
+        search.forceActiveFocus();
+    }
+
+    implicitWidth: compact ? 88 : 340
     clip: true
 
     Behavior on implicitWidth {
@@ -29,11 +35,10 @@ Item {
         anchors.topMargin: Tokens.padding.extraLarge
         anchors.leftMargin: Tokens.padding.large
         anchors.rightMargin: Tokens.padding.large
-        spacing: 2
+        spacing: Tokens.spacing.small
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.bottomMargin: Tokens.spacing.large
             spacing: Tokens.spacing.small
 
             IconButton {
@@ -49,12 +54,26 @@ Item {
                 font: Tokens.font.title.medium
                 elide: Text.ElideRight
             }
+        }
+
+        Item {
+            Layout.fillWidth: true
+            Layout.bottomMargin: Tokens.spacing.medium
+            implicitHeight: 48
+
+            SearchField {
+                id: search
+
+                anchors.fill: parent
+                visible: !root.compact
+            }
 
             IconButton {
-                visible: !root.compact
-                icon: "close"
-                type: IconButton.Text
-                onClicked: SettingsUi.close()
+                anchors.centerIn: parent
+                visible: root.compact
+                icon: "search"
+                type: IconButton.Tonal
+                onClicked: root.focusSearch()
             }
         }
 
@@ -74,8 +93,8 @@ Item {
                 StyledRect {
                     visible: !!item.modelData.separated
                     Layout.fillWidth: true
-                    Layout.topMargin: Tokens.spacing.medium
-                    Layout.bottomMargin: Tokens.spacing.medium
+                    Layout.topMargin: Tokens.spacing.small
+                    Layout.bottomMargin: Tokens.spacing.small
                     Layout.leftMargin: Tokens.padding.medium
                     Layout.rightMargin: Tokens.padding.medium
                     implicitHeight: 1
@@ -86,9 +105,9 @@ Item {
                     id: row
 
                     Layout.fillWidth: true
-                    implicitHeight: 48
-                    radius: Tokens.rounding.full
-                    color: item.active ? Colours.palette.m3secondaryContainer : "transparent"
+                    implicitHeight: 68
+                    radius: Tokens.rounding.large
+                    color: item.active ? Colours.tPalette.m3surfaceContainerHighest : "transparent"
 
                     Behavior on color {
                         CAnim {}
@@ -96,43 +115,68 @@ Item {
 
                     StateLayer {
                         radius: row.radius
-                        color: item.active ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+                        color: Colours.palette.m3onSurface
                         onClicked: SettingsUi.go(item.modelData.id)
                     }
 
-                    MaterialIcon {
-                        id: icon
+                    StyledRect {
+                        id: bubble
 
                         anchors.verticalCenter: parent.verticalCenter
-                        x: root.compact ? (row.width - width) / 2 : Tokens.padding.large
-                        text: item.modelData.icon
-                        fill: item.active ? 1 : 0
-                        fontStyle: Tokens.font.icon.medium
-                        color: item.active ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                        x: root.compact ? (row.width - width) / 2 : Tokens.padding.medium
+                        implicitWidth: 44
+                        implicitHeight: 44
+                        radius: Tokens.rounding.full
+                        color: item.active ? Colours.palette.m3primary : Colours.palette.m3secondaryContainer
 
                         Behavior on x {
                             Anim {
                                 type: Anim.DefaultSpatial
                             }
                         }
+
+                        Behavior on color {
+                            CAnim {}
+                        }
+
+                        MaterialIcon {
+                            anchors.centerIn: parent
+                            text: item.modelData.icon
+                            fill: item.active ? 1 : 0
+                            fontStyle: Tokens.font.icon.medium
+                            color: item.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSecondaryContainer
+                        }
                     }
 
-                    StyledText {
+                    ColumnLayout {
                         anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: icon.right
+                        anchors.left: bubble.right
                         anchors.leftMargin: Tokens.spacing.large
                         anchors.right: parent.right
                         anchors.rightMargin: Tokens.padding.medium
+                        spacing: 0
                         opacity: root.compact ? 0 : 1
-                        text: item.modelData.label
-                        font: Tokens.font.label.large
-                        color: item.active ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
-                        elide: Text.ElideRight
 
                         Behavior on opacity {
                             Anim {
                                 type: Anim.FastEffects
                             }
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: item.modelData.label
+                            font: Tokens.font.title.small
+                            color: Colours.palette.m3onSurface
+                            elide: Text.ElideRight
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: item.modelData.description ?? ""
+                            font: Tokens.font.body.small
+                            color: Colours.palette.m3onSurfaceVariant
+                            elide: Text.ElideRight
                         }
                     }
                 }

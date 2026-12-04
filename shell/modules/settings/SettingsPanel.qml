@@ -15,7 +15,7 @@ StyledRect {
     required property ShellScreen screen
 
     radius: Tokens.rounding.extraLarge
-    color: Colours.palette.m3surface
+    color: Colours.tPalette.m3surface
     border.width: 1
     border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.7)
     focus: true
@@ -30,10 +30,10 @@ StyledRect {
                 SettingsUi.close();
             event.accepted = true;
         } else if (event.key === Qt.Key_Slash || (event.key === Qt.Key_F && event.modifiers & Qt.ControlModifier)) {
-            search.forceActiveFocus();
+            rail.focusSearch();
             event.accepted = true;
         } else if (event.text.length === 1 && event.text.trim() !== "" && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
-            search.forceActiveFocus();
+            rail.focusSearch();
             SettingsUi.query += event.text;
             event.accepted = true;
         }
@@ -84,13 +84,6 @@ StyledRect {
             PageHeader {
                 eyebrow: page.item?.eyebrow ?? ""
                 title: page.item?.title ?? ""
-            }
-
-            SearchField {
-                id: search
-
-                Layout.alignment: Qt.AlignVCenter
-                Layout.preferredWidth: Math.min(560, body.width * 0.42)
             }
         }
 
