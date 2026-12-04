@@ -29,7 +29,20 @@ Item {
         anchors.right: parent.right
         y: root.flipped ? separator.implicitHeight + indicator.implicitHeight + Tokens.sizes.dashboard.tabIndicatorSpacing : Tokens.sizes.dashboard.tabIndicatorSpacing
 
-        currentIndex: root.screenState.dashboardTab
+        function sync(): void {
+            const wanted = Math.max(0, Math.min(root.screenState.dashboardTab, count - 1));
+            if (count > 0 && currentIndex !== wanted)
+                setCurrentIndex(wanted);
+        }
+
+        function refresh(): void {
+            if (count === 0)
+                return;
+            const wanted = Math.max(0, Math.min(root.screenState.dashboardTab, count - 1));
+            currentIndex = -1;
+            setCurrentIndex(wanted);
+        }
+
         implicitHeight: contentHeight
         background: null
         contentItem: RowLayout {
@@ -40,7 +53,12 @@ Item {
             }
         }
 
-        onCurrentIndexChanged: root.screenState.dashboardTab = currentIndex
+        onCurrentIndexChanged: {
+            if (currentIndex >= 0 && root.screenState.dashboardTab !== currentIndex)
+                root.screenState.dashboardTab = currentIndex;
+        }
+        onCountChanged: Qt.callLater(refresh)
+        Component.onCompleted: sync()
 
         Repeater {
             model: ScriptModel {
@@ -53,6 +71,16 @@ Item {
                 iconName: modelData.iconName
                 text: modelData.text
             }
+        }
+    }
+
+    onTabsChanged: Qt.callLater(bar.refresh)
+
+    Connections {
+        target: root.screenState
+
+        function onDashboardTabChanged(): void {
+            bar.sync();
         }
     }
 
