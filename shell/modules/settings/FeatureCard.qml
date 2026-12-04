@@ -354,6 +354,28 @@ StyledRect {
             }
         }
 
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.leftMargin: Tokens.padding.largeIncreased
+            Layout.rightMargin: Tokens.padding.largeIncreased
+            Layout.topMargin: Tokens.padding.medium
+            visible: root.feature.id === "dashboard" && root.showSettings && root.on && !root.confirming
+            spacing: Tokens.spacing.small
+
+            StyledText {
+                text: Tr.tr("Pages")
+                font: Tokens.font.label.large
+                color: Colours.palette.m3primary
+            }
+
+            Loader {
+                Layout.fillWidth: true
+                active: parent.visible
+
+                sourceComponent: DashPagesEditor {}
+            }
+        }
+
         Item {
             visible: root.showSettings && root.on && root.entries.length > 0 && !root.confirming
             implicitHeight: Tokens.padding.medium

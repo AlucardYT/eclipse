@@ -20,7 +20,6 @@ StyledFlickable {
     readonly property var optional: Features.registry.filter(f => !f.core)
     readonly property int onCount: optional.filter(f => Features.on(f.id)).length
     readonly property int widgetCount: Features.on("widgets") ? Widgets.instancias.filter(i => Widgets.localDe(i) === "mesa").length : 0
-    readonly property int panelCount: [Config.dashboard.showDashboard, Config.dashboard.showMedia, Config.dashboard.showPerformance, ShellExtras.dashElo, Config.dashboard.showWeather, Config.dashboard.showTerminal].filter(x => x).length
     readonly property string wall: Wallpapers.actualCurrent
     readonly property bool wide: width > 1250
     readonly property bool stacked: width < 900
@@ -186,9 +185,9 @@ StyledFlickable {
                 StatTile {
                     compact: true
                     icon: "dashboard"
-                    label: Tr.tr("Panel tabs")
-                    value: root.panelCount
-                    suffix: "/ 6"
+                    label: Tr.tr("Panels")
+                    value: DashPanels.used.length
+                    suffix: `/ ${DashPanels.registry.length}`
                     shape: MaterialShape.Clover4Leaf
                     target: "panels"
                 }

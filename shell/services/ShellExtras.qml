@@ -15,6 +15,9 @@ Singleton {
     property alias dashElo: adapter.dashElo
     property alias dashEdge: adapter.dashEdge
     property alias dashIsland: adapter.dashIsland
+    property alias dashPages: adapter.dashPages
+    property alias dashHoverPage: adapter.dashHoverPage
+    property alias dashPageKeys: adapter.dashPageKeys
     property alias dockIsland: adapter.dockIsland
     property alias dockEdge: adapter.dockEdge
     property alias islandGap: adapter.islandGap
@@ -95,6 +98,9 @@ Singleton {
             property bool dashElo: true
             property string dashEdge: "top"
             property bool dashIsland: false
+            property var dashPages: []
+            property int dashHoverPage: 0
+            property var dashPageKeys: []
             property bool dockIsland: false
             property string dockEdge: "bottom"
             property int islandGap: 10

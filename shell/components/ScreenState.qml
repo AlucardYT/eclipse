@@ -21,6 +21,9 @@ PersistentProperties {
     property real assistantShift
 
     property int dashboardTab
+    property int dashboardPage
+
+    onDashboardPageChanged: dashboardTab = 0
     property date dashboardDate: new Date()
 
     onLauncherChanged: {

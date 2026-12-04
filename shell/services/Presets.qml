@@ -90,7 +90,7 @@ Singleton {
     readonly property var visualKeys: ({
             "shell.json": ["appearance", "bar", "border", "background", "dashboard"],
             "shell-tokens.json": "*",
-            "extras.json": ["wallBeat", "parallax", "dashEdge", "dashIsland", "dashElo", "dockEdge", "dockIsland", "islandGap"],
+            "extras.json": ["wallBeat", "parallax", "dashEdge", "dashIsland", "dashElo", "dashPages", "dashHoverPage", "dockEdge", "dockIsland", "islandGap"],
             "dock.json": ["pinnedApps", "showOnHover", "maxSlots", "iconTint", "iconFill", "iconsEverywhere", "iconColour", "iconVariant", "iconSaturation", "iconCustom"],
             "widgets.json": "*",
             "widgets-ii.json": "*",
@@ -101,6 +101,8 @@ Singleton {
             "extras.json": {
                 dashEdge: "top",
                 dashIsland: false,
+                dashPages: [],
+                dashHoverPage: 0,
                 dockEdge: "bottom",
                 dockIsland: false,
                 islandGap: 10

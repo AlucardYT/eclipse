@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Eclipse
 
 Singleton {
     id: root
@@ -40,6 +41,32 @@ Singleton {
     function loadPreset(name: string): void {
         activePreset = name;
         Quickshell.execDetached(["easyeffects", "-l", name]);
+    }
+
+    function cleanName(name: string): string {
+        return name.replace(/[\/\\]/g, "").replace(/^\.+/, "").trim();
+    }
+
+    function savePreset(name: string): bool {
+        const clean = cleanName(name);
+        if (!clean || clean === eqPreset)
+            return false;
+        if (!CUtils.writeFile(`${presetDir}/${clean}.json`, presetText()))
+            return false;
+        listProc.running = true;
+        if (running)
+            loadPreset(clean);
+        return true;
+    }
+
+    function removePreset(name: string): void {
+        const clean = cleanName(name);
+        if (!clean || clean === eqPreset)
+            return;
+        Quickshell.execDetached(["rm", "-f", "--", `${presetDir}/${clean}.json`]);
+        presets = presets.filter(p => p !== clean);
+        if (activePreset === clean)
+            loadPreset(eqPreset);
     }
 
     function setEq(band: string, gain: real): void {

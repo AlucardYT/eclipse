@@ -226,6 +226,8 @@ CustomMouseArea {
         const showDashboard = Config.dashboard.showOnHover && inDashboard(x, y);
 
         if (!dashboardShortcutActive) {
+            if (showDashboard && !screenState.dashboard)
+                screenState.dashboardPage = DashPanels.hoverPage;
             screenState.dashboard = showDashboard;
         } else if (showDashboard) {
             dashboardShortcutActive = false;

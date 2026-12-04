@@ -45,6 +45,23 @@ Scope {
         }
     }
 
+    Variants {
+        model: [1, 2, 3, 4]
+
+        // qmllint disable unresolved-type
+        CustomShortcut {
+            // qmllint enable unresolved-type
+            required property int modelData
+
+            name: `dashPage${modelData}`
+            description: `Toggle dashboard page ${modelData}`
+            onPressed: {
+                if (!root.hasFullscreen)
+                    DashPanels.toggle(modelData - 1);
+            }
+        }
+    }
+
     // qmllint disable unresolved-type
     CustomShortcut {
         // qmllint enable unresolved-type
@@ -325,6 +342,14 @@ Scope {
         }
 
         target: "drawers"
+    }
+
+    IpcHandler {
+        function page(n: int): void {
+            DashPanels.toggle(n - 1);
+        }
+
+        target: "dashboard"
     }
 
     IpcHandler {

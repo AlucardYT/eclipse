@@ -17,50 +17,19 @@ Item {
     required property ScreenState screenState
     required property FileDialog facePicker
 
-    readonly property var dashboardTabs: {
-        const allTabs = [
-            {
-                component: dashComponent,
-                iconName: "dashboard",
-                text: Tr.tr("Dashboard"),
-                enabled: Config.dashboard.showDashboard
-            },
-            {
-                component: mediaComponent,
-                iconName: "queue_music",
-                text: Tr.tr("Media"),
-                enabled: Config.dashboard.showMedia
-            },
-            {
-                component: performanceComponent,
-                iconName: "speed",
-                text: Tr.tr("Performance"),
-                enabled: Config.dashboard.showPerformance
-            },
-            {
-                component: eloComponent,
-                iconName: "smartphone",
-                text: Tr.tr("Elo"),
-                enabled: ShellExtras.dashElo
-            },
-            {
-                component: weatherComponent,
-                iconName: "cloud",
-                text: Tr.tr("Weather"),
-                enabled: Config.dashboard.showWeather
-            },
-            {
-                component: terminalComponent,
-                iconName: "terminal",
-                text: Tr.tr("Terminal"),
-                enabled: Config.dashboard.showTerminal
-            }
-        ];
-        return allTabs.filter(tab => tab.enabled);
-    }
+    readonly property int page: Math.max(0, Math.min(screenState.dashboardPage, DashPanels.pages.length - 1))
+    readonly property var dashboardTabs: DashPanels.pages[page].map(id => ({
+                id,
+                component: view.components[id],
+                iconName: DashPanels.byId[id].icon,
+                text: DashPanels.byId[id].label
+            }))
+    readonly property bool showTabs: dashboardTabs.length > 1
+    readonly property bool showDots: DashPanels.pages.length > 1
+    readonly property real headerHeight: (showTabs ? tabs.implicitHeight : 0) + (showDots ? dots.implicitHeight + Tokens.spacing.small : 0) + tabs.edgeMargin
 
     readonly property real nonAnimWidth: view.implicitWidth + viewWrapper.anchors.margins * 2
-    readonly property real nonAnimHeight: tabs.implicitHeight + tabs.edgeMargin + view.implicitHeight + viewWrapper.anchors.margins * 2
+    readonly property real nonAnimHeight: headerHeight + view.implicitHeight + viewWrapper.anchors.margins * 2
 
     implicitWidth: nonAnimWidth
     implicitHeight: nonAnimHeight
@@ -74,6 +43,7 @@ Item {
         anchors.right: parent.right
         anchors.margins: Tokens.padding.large
         y: flipped ? parent.height - implicitHeight - edgeMargin : edgeMargin
+        visible: root.showTabs
 
         flipped: ShellExtras.dashEdge === "bottom"
 
@@ -88,8 +58,12 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.margins: Tokens.padding.large
-        y: tabs.flipped ? Tokens.padding.large : tabs.y + tabs.implicitHeight + Tokens.padding.large
-        height: parent.height - tabs.implicitHeight - tabs.edgeMargin - Tokens.padding.large * 2
+        y: {
+            const near = root.showTabs ? tabs.implicitHeight + tabs.edgeMargin : tabs.edgeMargin;
+            const far = root.showDots ? dots.implicitHeight + Tokens.spacing.small : 0;
+            return Tokens.padding.large + (tabs.flipped ? far : near);
+        }
+        height: parent.height - root.headerHeight - Tokens.padding.large * 2
 
         radius: Tokens.rounding.large
         color: "transparent"
@@ -97,6 +71,16 @@ Item {
         Flickable {
             id: view
 
+            readonly property var components: ({
+                    dash: dashComponent,
+                    media: mediaComponent,
+                    performance: performanceComponent,
+                    elo: eloComponent,
+                    weather: weatherComponent,
+                    terminal: terminalComponent,
+                    mixer: mixerComponent,
+                    focus: focusComponent
+                })
             readonly property int currentIndex: root.screenState.dashboardTab
             readonly property Item currentItem: {
                 repeater.count;
@@ -133,7 +117,7 @@ Item {
 
                 const x = contentX - currentItem.x;
                 if (x > currentItem.implicitWidth / 2)
-                    root.screenState.dashboardTab = Math.min(root.screenState.dashboardTab + 1, tabs.count - 1);
+                    root.screenState.dashboardTab = Math.min(root.screenState.dashboardTab + 1, root.dashboardTabs.length - 1);
                 else if (x < -currentItem.implicitWidth / 2)
                     root.screenState.dashboardTab = Math.max(root.screenState.dashboardTab - 1, 0);
             }
@@ -144,7 +128,7 @@ Item {
 
                 const x = contentX - currentItem.x;
                 if (x > currentItem.implicitWidth / 10)
-                    root.screenState.dashboardTab = Math.min(root.screenState.dashboardTab + 1, tabs.count - 1);
+                    root.screenState.dashboardTab = Math.min(root.screenState.dashboardTab + 1, root.dashboardTabs.length - 1);
                 else if (x < -currentItem.implicitWidth / 10)
                     root.screenState.dashboardTab = Math.max(root.screenState.dashboardTab - 1, 0);
                 else
@@ -177,7 +161,7 @@ Item {
 
                         Layout.alignment: Qt.AlignTop
 
-                        sourceComponent: modelData.component
+                        sourceComponent: modelData.component ?? null
 
                         active: true
                         asynchronous: true
@@ -233,10 +217,33 @@ Item {
                 TerminalTab {}
             }
 
+            Component {
+                id: mixerComponent
+
+                MixerTab {}
+            }
+
+            Component {
+                id: focusComponent
+
+                FocusTab {}
+            }
+
             Behavior on contentX {
                 Anim {}
             }
         }
+    }
+
+    PageDots {
+        id: dots
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: tabs.flipped ? Tokens.padding.large : parent.height - implicitHeight - Tokens.padding.large
+        visible: root.showDots
+        count: DashPanels.pages.length
+        current: root.page
+        onPicked: index => root.screenState.dashboardPage = index
     }
 
     Behavior on implicitWidth {

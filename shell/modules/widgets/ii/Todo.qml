@@ -13,6 +13,19 @@ Singleton {
     function addTask(texto: string): void {
         list = [...list, { content: texto, done: false }];
     }
+    function toggle(i: int): void {
+        const l = [...list];
+        if (l[i]) {
+            l[i] = Object.assign({}, l[i], { done: !l[i].done, completedAt: l[i].done ? 0 : Date.now() });
+            list = l;
+        }
+    }
+    function remove(i: int): void {
+        list = list.filter((_, j) => j !== i);
+    }
+    function clearDone(): void {
+        list = list.filter(t => !t.done);
+    }
     function markDone(i: int): void {
         const l = [...list];
         if (l[i]) {
