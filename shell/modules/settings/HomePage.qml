@@ -125,11 +125,13 @@ StyledFlickable {
                 }
 
                 Pin {
+                    readonly property string pos: ShellExtras.dockEdge
+
                     visible: Features.on("dock")
                     icon: "dock_to_bottom"
-                    text: Tr.tr("Dock · bottom")
-                    x: (wallCard.width - width) / 2
-                    y: wallCard.height - height - Tokens.padding.large
+                    text: Tr.tr("Dock · %1").arg(root.side(pos))
+                    x: pos === "left" ? Tokens.padding.large : pos === "right" ? wallCard.width - width - Tokens.padding.large : (wallCard.width - width) / 2
+                    y: pos === "top" ? Tokens.padding.large * 2 + 32 : pos === "bottom" ? wallCard.height - height - Tokens.padding.large : wallCard.height * 0.6
                     onClicked: SettingsUi.go("panels")
                 }
 

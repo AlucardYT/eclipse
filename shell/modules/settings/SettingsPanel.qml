@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Eclipse.Blobs
 import Eclipse.Config
 import qs.components
 import qs.components.controls
@@ -52,12 +53,53 @@ StyledRect {
         anchors.left: parent.left
     }
 
-    StyledRect {
+    BlobGroup {
+        id: frame
+
+        smoothing: Tokens.rounding.medium
+        color: Colours.tPalette.m3surfaceContainerLow
+    }
+
+    BlobInvertedRect {
+        anchors.fill: parent
+        group: frame
+        opacity: frame.color.a
+        radius: Tokens.rounding.large
+        borderLeft: rail.width
+        borderRight: Tokens.padding.medium
+        borderTop: Tokens.padding.medium
+        borderBottom: Tokens.padding.medium
+    }
+
+    BlobRect {
+        id: closeTab
+
+        anchors.right: parent.right
         anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        anchors.left: rail.right
-        implicitWidth: 1
-        color: Qt.alpha(Colours.palette.m3outlineVariant, 0.5)
+        group: frame
+        opacity: frame.color.a
+        radius: Tokens.rounding.medium
+        implicitWidth: closeBtn.implicitWidth + Tokens.padding.extraSmall * 2
+        implicitHeight: closeBtn.implicitHeight + Tokens.padding.extraSmall
+    }
+
+    IconButton {
+        id: closeBtn
+
+        z: 2
+
+        anchors.centerIn: closeTab
+        icon: "close"
+        type: IconButton.Text
+        label.fill: 0
+        inactiveOnColour: hovered ? Colours.palette.m3error : Colours.palette.m3onSurfaceVariant
+        stateLayer.opacity: 0
+        label.scale: pressed ? 0.8 : 1
+        onClicked: SettingsUi.close()
+
+        Behavior on label.scale {
+            Anim {}
+        }
     }
 
     Item {
@@ -67,7 +109,8 @@ StyledRect {
         anchors.bottom: parent.bottom
         anchors.left: rail.right
         anchors.right: parent.right
-        anchors.leftMargin: 1
+        anchors.margins: Tokens.padding.medium
+        anchors.leftMargin: 0
         clip: true
 
         RowLayout {

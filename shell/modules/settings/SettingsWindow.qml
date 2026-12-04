@@ -36,6 +36,7 @@ Scope {
                 screen: win.screen
                 radius: 0
                 border.width: 0
+                color: Colours.tPalette.m3surface
             }
         }
     }
