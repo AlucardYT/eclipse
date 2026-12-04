@@ -5,6 +5,7 @@ import Eclipse
 import Eclipse.Config
 import qs.components.misc
 import qs.services
+import qs.modules.settings
 import qs.modules.nexus
 import qs.modules.elo
 import qs.modules.widgets as WidgetsMod
@@ -21,6 +22,14 @@ Scope {
         name: "nexus"
         description: "Open nexus"
         onPressed: WindowFactory.create()
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "settings"
+        description: "Open settings"
+        onPressed: SettingsUi.toggle()
     }
 
     // qmllint disable unresolved-type

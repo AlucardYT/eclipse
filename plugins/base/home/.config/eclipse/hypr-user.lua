@@ -94,6 +94,7 @@ hl.bind("CTRL + SUPER + T", hl.dsp.exec_cmd("foot --app-id=foot-fetch --window-s
 
 -- Nexus (configurações do Caelestia)
 hl.bind("SUPER + I", hl.dsp.global("eclipse:nexus"), { description = "Shell: Abrir Nexus (configurações)" })
+hl.bind("SUPER + comma", hl.dsp.global("eclipse:settings"), { description = "Shell: Abrir Configurações" })
 
 -- Print abre a captura com a barra de modos (região, janela, círculo, tela inteira);
 -- Shift + Print tira a tela inteira direto, sem barra

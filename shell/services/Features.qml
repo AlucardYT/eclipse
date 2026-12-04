@@ -25,6 +25,8 @@ Singleton {
     readonly property var state: resolve(overrides)
     property var applied: null
 
+    signal toggled(id: string, value: bool)
+
     function read(path: string, fallback: var): var {
         if (!CUtils.fileExists(path))
             return fallback;
@@ -147,6 +149,7 @@ Singleton {
             next[t] = value;
         overrides = next;
         save();
+        toggled(id, value);
         return touched;
     }
 

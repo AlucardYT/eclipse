@@ -23,6 +23,7 @@ import QtQuick
 import "modules/polkit"
 import qs.modules.emojikb
 import qs.modules.cheatsheet
+import qs.modules.settings as SettingsMod
 import qs.modules.end4 as End4
 import qs.modules.gamepanel as PainelMod
 import qs.modules.osk as OskMod
@@ -45,6 +46,7 @@ ShellRoot {
 
     GSFLoader {}
     ServiceLoader {}
+    SettingsMod.SettingsWindow {}
 
     Background {}
     FeatureLoader {
