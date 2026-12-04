@@ -288,6 +288,7 @@ Item {
         readonly property real hidden: -(edge === "left" || edge === "right" ? width : height) - 5 - gap
 
         screenState: root.screenState
+        maxHeight: root.height - gap * 2
 
         x: edge === "left" ? gap + hidden * offsetScale : edge === "right" ? root.width - width - gap - hidden * offsetScale : (root.width - width) / 2 - root.screenState.assistantShift / 2
         y: edge === "top" ? gap + hidden * offsetScale : edge === "bottom" ? root.height - height - gap - hidden * offsetScale : (root.height - height) / 2
