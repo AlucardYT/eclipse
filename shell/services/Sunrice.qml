@@ -10,9 +10,6 @@ Singleton {
 
     property alias enabled: adapter.enabled
     property alias rimsEnabled: adapter.rims
-    property alias rimWidth: adapter.rimWidth
-    property alias rimStrength: adapter.rimStrength
-    property alias rimColour: adapter.rimColour
     property alias accentGlowEnabled: adapter.accentGlow
     property alias focusRingsEnabled: adapter.focusRings
     property alias reducedMotion: adapter.reducedMotion
@@ -31,11 +28,9 @@ Singleton {
     }
 
     readonly property QtObject rim: QtObject {
-        readonly property color base: root.rimColour === "primary" ? Colours.palette.m3primary : root.rimColour === "secondary" ? Colours.palette.m3secondary : root.rimColour === "tertiary" ? Colours.palette.m3tertiary : Colours.palette.m3onSurface
-        readonly property real boost: root.rimColour === "neutral" ? 1 : 3
-        readonly property int width: root.rimWidth
-        readonly property color color: Qt.alpha(base, Math.min(1, (root.light ? 0.1 : 0.08) * boost * root.rimStrength))
-        readonly property color strong: Qt.alpha(base, Math.min(1, (root.light ? 0.16 : 0.13) * boost * root.rimStrength))
+        readonly property int width: 1
+        readonly property color color: Qt.alpha(Colours.palette.m3onSurface, root.light ? 0.1 : 0.08)
+        readonly property color strong: Qt.alpha(Colours.palette.m3onSurface, root.light ? 0.16 : 0.13)
         readonly property color accent: Qt.alpha(Colours.palette.m3primary, root.light ? 0.45 : 0.4)
     }
 
@@ -82,9 +77,6 @@ Singleton {
 
             property bool enabled: true
             property bool rims: true
-            property int rimWidth: 1
-            property real rimStrength: 1
-            property string rimColour: "neutral"
             property bool accentGlow: true
             property bool focusRings: true
             property bool reducedMotion: false
