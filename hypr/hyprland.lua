@@ -67,3 +67,5 @@ require("hyprland.keybinds")
 
 maybe_create(home .. "/.config/eclipse/hypr-user.lua")
 require("hypr-user")
+
+pcall(require, "hypr-features")
