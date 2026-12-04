@@ -17,6 +17,8 @@ Item {
     required property ScreenState screenState
     required property var panels
 
+    readonly property string edge: ShellExtras.dockEdge
+    readonly property bool vertical: edge === "left" || edge === "right"
     readonly property int padding: Tokens.padding.large
     readonly property int rounding: Tokens.rounding.extraLarge
     readonly property int baseItemSize: Tokens.sizes.launcher.itemHeight * 1.2
@@ -24,7 +26,7 @@ Item {
     readonly property real shrinkFactor: {
         const n = Math.max(1, itemCount);
         const bySlots = Math.max(1, DockSettings.maxSlots) / n;
-        const screenW = QsWindow.window?.screen?.width ?? 1920;
+        const screenW = root.vertical ? (QsWindow.window?.screen?.height ?? 1080) : (QsWindow.window?.screen?.width ?? 1920);
         const byScreen = (screenW * 0.85 - padding * 2) / (n * baseItemSize * 1.15);
         return Math.max(0.55, Math.min(1, bySlots, byScreen));
     }
@@ -35,6 +37,7 @@ Item {
     property bool editMode: false
     readonly property bool contextMenuOpen: contextMenu.expanded
     readonly property real contextMenuHeight: contextMenu.expanded ? contextMenu.menuHeight + padding * 2 : 0
+    readonly property rect contextMenuRect: contextMenu.expanded ? contextMenu.menuRect : Qt.rect(0, 0, 0, 0)
 
     property var updateMenuContext: null
 
@@ -151,12 +154,11 @@ Item {
         if (!contextMenu.parent) return;
         const pos = sourceItem.mapToItem(contextMenu.parent, mouseX, mouseY);
 
-        const dockLeft = root.mapToItem(contextMenu.parent, 0, 0).x;
-        const dockRight = root.mapToItem(contextMenu.parent, root.width, 0).x;
+        const tl = root.mapToItem(contextMenu.parent, 0, 0);
         const menuWidth = 260;
-        const clampedX = Math.max(dockLeft, Math.min(pos.x, dockRight - menuWidth));
+        const clampedX = Math.max(tl.x, Math.min(pos.x, tl.x + root.width - menuWidth));
 
-        contextMenu.open(clampedX, pos.y, items);
+        contextMenu.open(clampedX, pos.y, items, root.edge, Qt.rect(tl.x, tl.y, root.width, root.height));
     }
 
     function openPinnedAppMenu(sourceItem: Item, mouseX: real, mouseY: real, appId: string, index: int): void {
@@ -353,17 +355,22 @@ Item {
         }
     }
 
-    Row {
+    Grid {
         id: row
 
         anchors.centerIn: parent
-        spacing: root.itemSpacing
+        columns: root.vertical ? 1 : 64
+        rowSpacing: root.itemSpacing
+        columnSpacing: root.itemSpacing
+        horizontalItemAlignment: Grid.AlignHCenter
+        verticalItemAlignment: Grid.AlignVCenter
 
         ListView {
             id: listView
-            width: count * root.itemSize + Math.max(0, count - 1) * root.itemSpacing
-            height: root.itemSize
-            orientation: ListView.Horizontal
+            readonly property real span: count * root.itemSize + Math.max(0, count - 1) * root.itemSpacing
+            width: root.vertical ? root.itemSize : span
+            height: root.vertical ? span : root.itemSize
+            orientation: root.vertical ? ListView.Vertical : ListView.Horizontal
             spacing: root.itemSpacing
             interactive: false
 
@@ -548,9 +555,8 @@ Item {
 
         Rectangle {
             visible: DockSettings.pinnedApps.length > 0 && root.runningOnlyApps.length > 0
-            width: 2
-            height: root.itemSize * 0.5
-            y: (root.itemSize - height) / 2
+            width: root.vertical ? root.itemSize * 0.5 : 2
+            height: root.vertical ? 2 : root.itemSize * 0.5
             radius: Tokens.rounding.full
             color: Colours.palette.m3outlineVariant
             opacity: 0.6

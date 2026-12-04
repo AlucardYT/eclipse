@@ -91,18 +91,27 @@ Singleton {
             "shell.json": ["appearance", "bar", "border", "background", "dashboard"],
             "shell-tokens.json": "*",
             "extras.json": ["wallBeat", "parallax", "dashEdge", "dashIsland", "dashElo", "dockEdge", "dockIsland", "islandGap"],
-            "dock.json": ["pinnedApps", "showOnHover", "maxSlots"],
+            "dock.json": ["pinnedApps", "showOnHover", "maxSlots", "iconTint", "iconFill", "iconsEverywhere", "iconColour", "iconVariant"],
             "widgets.json": "*",
             "widgets-ii.json": "*",
             "relogio-end4.json": ["background"]
         })
 
-    readonly property var layoutDefaults: ({
-            dashEdge: "top",
-            dashIsland: false,
-            dockEdge: "bottom",
-            dockIsland: false,
-            islandGap: 10
+    readonly property var presetDefaults: ({
+            "extras.json": {
+                dashEdge: "top",
+                dashIsland: false,
+                dockEdge: "bottom",
+                dockIsland: false,
+                islandGap: 10
+            },
+            "dock.json": {
+                iconTint: "original",
+                iconFill: false,
+                iconsEverywhere: false,
+                iconColour: "primary",
+                iconVariant: "auto"
+            }
         })
 
     function _isVisual(file: string, key: string): bool {
@@ -148,10 +157,9 @@ Singleton {
         const current = _readJson(real) ?? {};
         if (!preset)
             return;
-        if (file === "extras.json")
-            for (const [key, value] of Object.entries(layoutDefaults))
-                if (!(key in preset))
-                    preset[key] = value;
+        for (const [key, value] of Object.entries(presetDefaults[file] ?? {}))
+            if (!(key in preset))
+                preset[key] = value;
         for (const key of Object.keys(preset))
             if (_isVisual(file, key))
                 current[key] = preset[key];

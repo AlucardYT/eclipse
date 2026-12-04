@@ -16,6 +16,7 @@ Singleton {
     property alias dashEdge: adapter.dashEdge
     property alias dashIsland: adapter.dashIsland
     property alias dockIsland: adapter.dockIsland
+    property alias dockEdge: adapter.dockEdge
     property alias islandGap: adapter.islandGap
     property alias eloBattery: adapter.eloBattery
     property alias eloNotifs: adapter.eloNotifs
@@ -95,6 +96,7 @@ Singleton {
             property string dashEdge: "top"
             property bool dashIsland: false
             property bool dockIsland: false
+            property string dockEdge: "bottom"
             property int islandGap: 10
             property bool eloBattery: true
             property bool eloNotifs: true

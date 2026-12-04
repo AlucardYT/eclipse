@@ -16,7 +16,10 @@ MouseArea {
     property real menuX: 0
     property real menuY: 0
     property var menuItems: []
+    property string edge: "bottom"
+    property rect dock
     readonly property real menuHeight: menu.implicitHeight
+    readonly property rect menuRect: Qt.rect(menu.x, menu.y, menu.width, menu.height)
 
     parent: {
         const win = QsWindow.window;
@@ -33,7 +36,9 @@ MouseArea {
 
     onClicked: expanded = false
 
-    function open(x: real, y: real, items: var): void {
+    function open(x: real, y: real, items: var, dockEdge: string, dockRect: rect): void {
+        edge = dockEdge;
+        dock = dockRect;
         menuX = x;
         menuY = y;
         menuItems = items;
@@ -53,8 +58,11 @@ MouseArea {
     Elevation {
         id: menu
 
-        x: Math.min(Math.max(0, root.menuX), (root.parent?.width ?? 0) - width - Tokens.padding.medium)
-        y: Math.max(Tokens.padding.medium, root.menuY - height - Tokens.padding.small)
+        readonly property real maxX: (root.parent?.width ?? 0) - width - Tokens.padding.medium
+        readonly property real maxY: (root.parent?.height ?? 0) - height - Tokens.padding.medium
+
+        x: root.edge === "left" ? root.dock.x + root.dock.width + Tokens.padding.small : root.edge === "right" ? root.dock.x - width - Tokens.padding.small : Math.min(Math.max(0, root.menuX), maxX)
+        y: root.edge === "top" ? Math.min(root.dock.y + root.dock.height + Tokens.padding.small, maxY) : root.edge === "bottom" ? Math.max(Tokens.padding.medium, root.menuY - height - Tokens.padding.small) : Math.max(Tokens.padding.medium, Math.min(root.menuY - height / 2, maxY))
 
         radius: Tokens.rounding.large
         level: 2
@@ -64,7 +72,7 @@ MouseArea {
 
         transform: Scale {
             yScale: root.expanded ? 1 : 0.1
-            origin.y: menu.height
+            origin.y: root.edge === "top" ? 0 : root.edge === "bottom" ? menu.height : menu.height / 2
 
             Behavior on yScale {
                 Anim {}

@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Eclipse.Config
 import qs.components.containers
+import qs.services
 import qs.modules.bar as Bar
 
 Scope {
@@ -15,25 +16,25 @@ Scope {
 
     ExclusionZone {
         anchors.left: true
-        exclusiveZone: Config.bar.position === "left" ? root.bar.exclusiveZone : contentItem.Config.border.thickness
+        exclusiveZone: (Config.bar.position === "left" ? root.bar.exclusiveZone : contentItem.Config.border.thickness) + (ShellExtras.dockEdge === "left" ? root.dockReserve : 0)
         Config.screen: root.screen.name
     }
 
     ExclusionZone {
         anchors.top: true
-        exclusiveZone: Config.bar.position === "top" ? root.bar.exclusiveZone : contentItem.Config.border.thickness
+        exclusiveZone: (Config.bar.position === "top" ? root.bar.exclusiveZone : contentItem.Config.border.thickness) + (ShellExtras.dockEdge === "top" ? root.dockReserve : 0)
         Config.screen: root.screen.name
     }
 
     ExclusionZone {
         anchors.right: true
-        exclusiveZone: Config.bar.position === "right" ? root.bar.exclusiveZone : contentItem.Config.border.thickness
+        exclusiveZone: (Config.bar.position === "right" ? root.bar.exclusiveZone : contentItem.Config.border.thickness) + (ShellExtras.dockEdge === "right" ? root.dockReserve : 0)
         Config.screen: root.screen.name
     }
 
     ExclusionZone {
         anchors.bottom: true
-        exclusiveZone: (Config.bar.position === "bottom" ? root.bar.exclusiveZone : contentItem.Config.border.thickness) + root.dockReserve
+        exclusiveZone: (Config.bar.position === "bottom" ? root.bar.exclusiveZone : contentItem.Config.border.thickness) + (ShellExtras.dockEdge === "bottom" ? root.dockReserve : 0)
         Config.screen: root.screen.name
     }
 

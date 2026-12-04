@@ -61,12 +61,27 @@ Region {
     }
 
     R {
+        id: dockRegion
+
+        readonly property string edge: root.panels.dock.edge
+        readonly property real reach: (root.panels.dock.vertical ? panel.width : panel.height) * (1 - root.panels.dock.offsetScale) + root.borderThickness + root.panels.dock.gap
+
         panel: root.panels.dock
-        y: root.win.height - height
-        height: {
-            const base = panel.height * (1 - root.panels.dock.offsetScale) + root.borderThickness + (ShellExtras.dockIsland ? ShellExtras.islandGap : 0);
-            return root.panels.dock.contextMenuOpen ? base + root.panels.dock.contextMenuHeight : base;
-        }
+        x: edge === "left" ? 0 : edge === "right" ? root.win.width - dockRegion.reach : panel.x + root.panels.leftMargin
+        y: edge === "top" ? 0 : edge === "bottom" ? root.win.height - dockRegion.reach : panel.y + root.panels.topMargin
+        width: edge === "left" || edge === "right" ? dockRegion.reach + (edge === "left" ? root.panels.leftMargin - root.borderThickness : root.panels.rightMargin - root.borderThickness) : panel.width
+        height: edge === "top" || edge === "bottom" ? dockRegion.reach + (edge === "top" ? root.panels.topMargin - root.borderThickness : root.panels.bottomMargin - root.borderThickness) : panel.height
+    }
+
+    Region {
+        readonly property rect menu: root.panels.dock.contextMenuRect
+
+        Config.screen: root.win.screen.name
+        x: menu.x
+        y: menu.y
+        width: root.panels.dock.contextMenuOpen ? menu.width : 0
+        height: root.panels.dock.contextMenuOpen ? menu.height : 0
+        intersection: Intersection.Subtract
     }
 
     R {

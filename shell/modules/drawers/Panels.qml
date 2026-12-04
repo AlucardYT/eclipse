@@ -276,8 +276,10 @@ Item {
         screenState: root.screenState
         panels: root
 
-        x: (root.width - width) / 2 - root.screenState.assistantShift / 2
-        y: root.height - height - (ShellExtras.dockIsland ? ShellExtras.islandGap : 0) + (height + 5 + (ShellExtras.dockIsland ? ShellExtras.islandGap : 0)) * offsetScale
+        readonly property real hidden: -(vertical ? width : height) - 5 - gap
+
+        x: edge === "left" ? gap + hidden * offsetScale : edge === "right" ? root.width - width - gap - hidden * offsetScale : (root.width - width) / 2 - root.screenState.assistantShift / 2
+        y: edge === "top" ? gap + hidden * offsetScale : edge === "bottom" ? root.height - height - gap - hidden * offsetScale : (root.height - height) / 2
     }
 
     Dashboard.Wrapper {

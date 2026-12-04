@@ -21,15 +21,19 @@ Item {
     readonly property bool workspaceEmpty: monitor?.activeWorkspace ? windows.length === 0 && !hasSpecial : false
     readonly property bool pinnedVisible: DockSettings.pinned && !hasFullscreen
     readonly property bool alwaysVisible: !screenState.launcher && (pinnedVisible || (DockSettings.showOnEmpty && workspaceEmpty))
-    readonly property real reservedHeight: pinnedVisible ? content.implicitHeight + (ShellExtras.dockIsland ? ShellExtras.islandGap : 0) : 0
+    readonly property string edge: ShellExtras.dockEdge
+    readonly property bool vertical: edge === "left" || edge === "right"
+    readonly property real gap: ShellExtras.dockIsland ? ShellExtras.islandGap : 0
+    readonly property real reservedHeight: pinnedVisible ? (vertical ? content.implicitWidth : content.implicitHeight) + gap : 0
 
-    readonly property bool dashOverlap: screenState.dashboard && ShellExtras.dashEdge === "bottom"
+    readonly property bool dashOverlap: screenState.dashboard && ShellExtras.dashEdge === edge
     readonly property bool shouldBeActive: Features.on("dock") && !dashOverlap && (screenState.dock || alwaysVisible)
 
     property real offsetScale: shouldBeActive ? 0 : 1
     property bool editMode: false
     property bool contextMenuOpen: false
     property real contextMenuHeight: 0
+    property rect contextMenuRect
 
     property bool loadedOnce: false
 
@@ -67,6 +71,7 @@ Item {
             onEditModeChanged: root.editMode = editMode
             onContextMenuOpenChanged: root.contextMenuOpen = contextMenuOpen
             onContextMenuHeightChanged: root.contextMenuHeight = contextMenuHeight
+            onContextMenuRectChanged: root.contextMenuRect = contextMenuRect
         }
     }
 }

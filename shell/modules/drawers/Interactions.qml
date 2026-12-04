@@ -192,11 +192,11 @@ CustomMouseArea {
                 dockHideTimer.stop();
             }
 
-            if (Features.on("dock") && pressed && inBottomPanel(panels.dock, dragStart.x, dragStart.y) && !screenState.launcher) {
-                if (dragY < -DockSettings.dragThreshold) {
+            if (Features.on("dock") && pressed && inDock(dragStart.x, dragStart.y) && !screenState.launcher) {
+                if (dockPull(dragX, dragY) > DockSettings.dragThreshold) {
                     dockHideTimer.stop();
                     screenState.dock = true;
-                } else if (dragY > DockSettings.dragThreshold && !panels.dock.editMode) {
+                } else if (dockPull(dragX, dragY) < -DockSettings.dragThreshold && !panels.dock.editMode) {
                     screenState.dock = false;
                 }
             }
@@ -212,7 +212,7 @@ CustomMouseArea {
             }
 
             if (Features.on("dock") && DockSettings.showOnHover && !pressed) {
-                const showDockHover = inBottomPanel(panels.dock, x, y) && !screenState.launcher;
+                const showDockHover = inDock(x, y) && !screenState.launcher;
                 if (showDockHover) {
                     dockHideTimer.stop();
                     if (!screenState.dock)
@@ -341,7 +341,19 @@ CustomMouseArea {
     }
 
     function inDashboard(x: real, y: real): bool {
-        const panel = panels.dashboard;
+        return inEdgePanel(panels.dashboard, x, y);
+    }
+
+    function inDock(x: real, y: real): bool {
+        return inEdgePanel(panels.dock, x, y);
+    }
+
+    function dockPull(dx: real, dy: real): real {
+        const edge = panels.dock.edge;
+        return edge === "bottom" ? -dy : edge === "top" ? dy : edge === "left" ? dx : -dx;
+    }
+
+    function inEdgePanel(panel: Item, x: real, y: real): bool {
         const edge = panel.edge;
         const reach = (edge === "left" || edge === "right" ? panel.width : panel.height) * (1 - panel.offsetScale) + panel.gap;
         const min = Config.border.minThickness;
@@ -440,7 +452,7 @@ CustomMouseArea {
         function onDockChanged() {
             if (root.screenState.dock) {
                 dockHideTimer.stop();
-                const inDockArea = root.inBottomPanel(root.panels.dock, root.mouseX, root.mouseY);
+                const inDockArea = root.inDock(root.mouseX, root.mouseY);
                 if (!inDockArea)
                     root.dockShortcutActive = true;
             } else {
