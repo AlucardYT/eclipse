@@ -80,8 +80,7 @@ StyledFlickable {
 
                 Image {
                     anchors.fill: parent
-                    visible: !root.video
-                    source: !root.video && root.wall ? `file://${Wallpapers.getThumbnailPath(root.wall)}` : ""
+                    source: root.wall ? `file://${Wallpapers.getThumbnailPath(root.wall)}` : ""
                     sourceSize.width: 1280
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
@@ -94,13 +93,17 @@ StyledFlickable {
                     loops: MediaPlayer.Infinite
                     videoOutput: videoOut
                     autoPlay: true
+                    onSourceChanged: if (source != "")
+                        play()
+                    onMediaStatusChanged: if (mediaStatus === MediaPlayer.LoadedMedia && playbackState !== MediaPlayer.PlayingState)
+                        play()
                 }
 
                 VideoOutput {
                     id: videoOut
 
                     anchors.fill: parent
-                    visible: root.video
+                    visible: root.video && player.playbackState === MediaPlayer.PlayingState && player.position > 0
                     fillMode: VideoOutput.PreserveAspectCrop
                 }
 
