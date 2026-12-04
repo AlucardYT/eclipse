@@ -107,62 +107,24 @@ StyledFlickable {
                     fillMode: VideoOutput.PreserveAspectCrop
                 }
 
-                Pin {
-                    readonly property string pos: Config.bar.position
+                MiniShell {
+                    id: mini
 
-                    icon: "side_navigation"
-                    text: Tr.tr("Bar · %1").arg(root.side(pos))
-                    x: pos === "right" ? wallCard.width - width - Tokens.padding.large : Tokens.padding.large
-                    y: pos === "bottom" ? wallCard.height - height - Tokens.padding.large : pos === "top" ? Tokens.padding.large : (wallCard.height - height) / 2
-                    onClicked: SettingsUi.go("bar")
-                }
-
-                Pin {
-                    readonly property string pos: ShellExtras.dashEdge
-
-                    icon: "dashboard"
-                    text: Tr.tr("Panel · %1").arg(root.side(pos))
-                    x: pos === "left" ? Tokens.padding.large : pos === "right" ? wallCard.width - width - Tokens.padding.large : (wallCard.width - width) / 2
-                    y: pos === "top" ? Tokens.padding.large : pos === "bottom" ? wallCard.height - height - Tokens.padding.large * 2 - 32 : wallCard.height * 0.3
-                    onClicked: SettingsUi.go("panels")
-                }
-
-                Pin {
-                    readonly property string pos: ShellExtras.dockEdge
-
-                    visible: Features.on("dock")
-                    icon: "dock_to_bottom"
-                    text: Tr.tr("Dock · %1").arg(root.side(pos))
-                    x: pos === "left" ? Tokens.padding.large : pos === "right" ? wallCard.width - width - Tokens.padding.large : (wallCard.width - width) / 2
-                    y: pos === "top" ? Tokens.padding.large * 2 + 32 : pos === "bottom" ? wallCard.height - height - Tokens.padding.large : wallCard.height * 0.6
-                    onClicked: SettingsUi.go("panels")
-                }
-
-                Pin {
-                    icon: "right_panel_open"
-                    text: Tr.tr("Sidebar · right")
-                    x: wallCard.width - width - Tokens.padding.large
-                    y: (wallCard.height - height) / 2
-                    onClicked: SettingsUi.go("panels")
-                }
-
-                Pin {
-                    visible: Config.bar.position !== "bottom"
-                    icon: root.video ? "movie" : "image"
-                    text: root.wall.split("/").pop()
-                    maxWidth: wallCard.width * 0.3
-                    x: Tokens.padding.large
-                    y: wallCard.height - height - Tokens.padding.large
-                    onClicked: SettingsUi.go("desktop")
+                    anchors.fill: parent
+                    screen: root.screen
+                    onPicked: page => SettingsUi.go(page)
                 }
 
                 StyledRect {
                     id: palettePin
 
-                    x: wallCard.width - width - Tokens.padding.large
-                    y: wallCard.height - height - Tokens.padding.large
+                    readonly property bool up: ShellExtras.dockEdge === "bottom" || ShellExtras.dashEdge === "bottom"
+                    readonly property real pad: Tokens.padding.medium
+
+                    x: wallCard.width - width - mini.rightIn - pad
+                    y: up ? mini.topIn + pad : wallCard.height - height - mini.bottomIn - pad
                     implicitWidth: swatchRow.implicitWidth + Tokens.padding.medium * 2
-                    implicitHeight: 40
+                    implicitHeight: 32
                     radius: Tokens.rounding.full
                     color: paletteArea.containsMouse ? Colours.palette.m3primaryContainer : Qt.alpha(Colours.palette.m3surface, 0.86)
 
@@ -203,7 +165,7 @@ StyledFlickable {
                             MaterialShape {
                                 required property var modelData
 
-                                implicitSize: 28
+                                implicitSize: 22
                                 shape: modelData.s
                                 color: modelData.c
                             }
@@ -455,58 +417,6 @@ StyledFlickable {
                     onClicked: SettingsUi.undo()
                 }
             }
-        }
-    }
-
-    component Pin: StyledRect {
-        id: pin
-
-        property string icon
-        property string text
-        property real maxWidth: 260
-
-        signal clicked
-
-        implicitWidth: Math.min(pinRow.implicitWidth + Tokens.padding.medium * 2, maxWidth)
-        implicitHeight: 32
-        radius: Tokens.rounding.full
-        color: pinArea.containsMouse ? Colours.palette.m3primary : Qt.alpha(Colours.palette.m3surface, 0.86)
-
-        Behavior on color {
-            CAnim {}
-        }
-
-        Row {
-            id: pinRow
-
-            anchors.verticalCenter: parent.verticalCenter
-            x: Tokens.padding.medium
-            spacing: 6
-
-            MaterialIcon {
-                anchors.verticalCenter: parent.verticalCenter
-                text: pin.icon
-                fontStyle: Tokens.font.icon.small
-                color: pinArea.containsMouse ? Colours.palette.m3onPrimary : Colours.palette.m3primary
-            }
-
-            StyledText {
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(implicitWidth, pin.maxWidth - Tokens.padding.medium * 2 - 26)
-                text: pin.text
-                font: Tokens.font.label.large
-                elide: Text.ElideMiddle
-                color: pinArea.containsMouse ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
-            }
-        }
-
-        MouseArea {
-            id: pinArea
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: pin.clicked()
         }
     }
 
