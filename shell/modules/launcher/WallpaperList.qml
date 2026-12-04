@@ -16,6 +16,8 @@ PathView {
     required property var content
     required property var contentList
 
+    property string selectedPath
+
     readonly property int itemWidth: Tokens.sizes.launcher.wallpaperWidth * 0.8 + Tokens.padding.medium * 2
 
     readonly property int numItems: {
@@ -98,6 +100,8 @@ PathView {
             const color = contentList.activeColor;
             if (color)
                 return walls.filter(w => Wallpapers.colorFolderFor(w) === color);
+            if (search && Wallpapers.usesTags(search))
+                return Wallpapers.tagQuery(walls, search);
             if (search) {
                 const paths = new Set(walls.map(w => w.path));
                 walls = Wallpapers.query(search).filter(w => paths.has(w.path));
@@ -105,7 +109,9 @@ PathView {
             return walls;
         }
         onValuesChanged: {
-            let idx = search ? 0 : values.findIndex(w => w.path === Wallpapers.actualCurrent);
+            let idx = root.selectedPath ? values.findIndex(w => w.path === root.selectedPath) : -1;
+            if (idx < 0)
+                idx = search ? 0 : values.findIndex(w => w.path === Wallpapers.actualCurrent);
             root.currentIndex = Math.max(0, idx);
             if (values.length > 0 && root.currentIndex >= 0 && root.currentIndex < values.length) {
                 previewTimer.restart();
@@ -159,8 +165,10 @@ PathView {
         id: previewTimer
         interval: 100
         onTriggered: {
-            if (root.currentItem)
-                Wallpapers.preview((root.currentItem as WallpaperItem).modelData.path);
+            if (!root.currentItem)
+                return;
+            root.selectedPath = (root.currentItem as WallpaperItem).modelData.path;
+            Wallpapers.preview(root.selectedPath);
         }
     }
 

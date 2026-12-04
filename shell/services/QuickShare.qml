@@ -56,7 +56,7 @@ QtObject {
             root.currentPinCode = ""
         })
 
-        if (GlobalConfig.services.quickShareAutoStart) {
+        if (GlobalConfig.services.quickShareAutoStart && Features.on("quickshare")) {
             root.setEnabled(true);
             root.setVisible(true);
         }

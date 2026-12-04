@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Widgets
 import Eclipse.Config
 import qs.components
+import qs.components.effects
 import qs.modules.launcher.services
 import qs.services
 import QtQml.Models
@@ -28,7 +29,7 @@ Item {
         return Math.max(0.55, Math.min(1, bySlots, byScreen));
     }
     property real itemSize: Math.round(baseItemSize * shrinkFactor)
-    readonly property int iconSize: itemSize * 0.7
+    readonly property int iconSize: itemSize * (DockSettings.iconFill ? 1 : 0.7)
     readonly property real itemSpacing: Math.max(Tokens.spacing.small, Tokens.spacing.medium * shrinkFactor)
 
     property bool editMode: false
@@ -445,6 +446,7 @@ Item {
                         Surface {
                             anchors.fill: parent
                             radius: Tokens.rounding.large
+                            visible: !DockSettings.iconFill
                         }
 
                         StateLayer {
@@ -471,12 +473,14 @@ Item {
                             }
                         }
 
-                        IconImage {
+                        TintedIcon {
                             asynchronous: true
-                            source: Quickshell.iconPath(entry?.icon, "image-missing")
+                            source: IconThemes.icon(entry?.icon, "image-missing")
                             width: root.iconSize
                             height: root.iconSize
                             anchors.centerIn: parent
+                            tint: DockSettings.iconTint
+                            colour: DockSettings.tintColour
                         }
 
                         Rectangle {
@@ -571,6 +575,7 @@ Item {
                 Surface {
                     anchors.fill: parent
                     radius: Tokens.rounding.large
+                    visible: !DockSettings.iconFill
                 }
 
                 StateLayer {
@@ -591,12 +596,14 @@ Item {
                     }
                 }
 
-                IconImage {
+                TintedIcon {
                     asynchronous: true
-                    source: Quickshell.iconPath(runningItem.appEntry?.icon ?? runningItem.className, "image-missing")
+                    source: IconThemes.icon(runningItem.appEntry?.icon ?? runningItem.className, "image-missing")
                     width: root.iconSize
                     height: root.iconSize
                     anchors.centerIn: parent
+                    tint: DockSettings.iconTint
+                    colour: DockSettings.tintColour
                 }
 
                 Rectangle {

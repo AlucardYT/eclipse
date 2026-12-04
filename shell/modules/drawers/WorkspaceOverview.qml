@@ -369,7 +369,9 @@ Item {
                                             color: Colours.tPalette.m3surface
                                         }
 
-                                        IconImage {
+                                        TintedIcon {
+                                            tint: IconThemes.shellTint
+                                            colour: IconThemes.tintColour
                                             id: appIcon
 
                                             anchors.centerIn: parent

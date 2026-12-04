@@ -195,7 +195,7 @@ Variants {
                 section: "dock"
                 caption: Tr.tr("Dock")
                 zoom: card.g.s
-                visible: win.editing && DockSettings.enabled && !win.lockLayer
+                visible: win.editing && Features.on("dock") && !win.lockLayer
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 width: Math.min(parent.width * 0.5, DockSettings.pinnedApps.length * 84 + 160)

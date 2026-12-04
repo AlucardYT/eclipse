@@ -11,6 +11,7 @@ Scope {
 
     required property ShellScreen screen
     required property Bar.BarWrapper bar
+    property real dockReserve
 
     ExclusionZone {
         anchors.left: true
@@ -32,7 +33,7 @@ Scope {
 
     ExclusionZone {
         anchors.bottom: true
-        exclusiveZone: Config.bar.position === "bottom" ? root.bar.exclusiveZone : contentItem.Config.border.thickness
+        exclusiveZone: (Config.bar.position === "bottom" ? root.bar.exclusiveZone : contentItem.Config.border.thickness) + root.dockReserve
         Config.screen: root.screen.name
     }
 

@@ -24,6 +24,13 @@ from eclipse.utils.scheme import get_scheme_names, scheme_variants
 from eclipse.utils.wallpaper import get_wallpaper
 
 
+def add_seed_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("-p", "--primary", required=True, metavar="HEX", help="the primary colour")
+    p.add_argument("-s", "--secondary", metavar="HEX", help="the secondary colour")
+    p.add_argument("-t", "--tertiary", metavar="HEX", help="the tertiary colour")
+    p.add_argument("-b", "--neutral", metavar="HEX", help="the background tint")
+
+
 def parse_args() -> tuple[argparse.ArgumentParser, argparse.Namespace]:
     parser = argparse.ArgumentParser(prog="eclipse", description="Main control script for the Eclipse dotfiles")
     parser.add_argument("-v", "--version", action="store_true", help="print the current version")
@@ -71,6 +78,25 @@ def parse_args() -> tuple[argparse.ArgumentParser, argparse.Namespace]:
     set_parser.add_argument("-f", "--flavour", help="the flavour to switch to")
     set_parser.add_argument("-m", "--mode", choices=["dark", "light"], help="the mode to switch to")
     set_parser.add_argument("-v", "--variant", choices=scheme_variants, help="the variant to switch to")
+
+    save_parser = scheme_command_parser.add_parser("save", help="create or update a custom palette")
+    save_parser.set_defaults(cls=scheme.Save)
+    save_parser.add_argument("title", help="the palette name")
+    save_parser.add_argument("--id", help="the palette to overwrite")
+    save_parser.add_argument("-a", "--apply", action="store_true", help="switch to the palette")
+    save_parser.add_argument("--no-tint", action="store_true", help="keep the wallpaper untinted")
+    add_seed_args(save_parser)
+
+    remove_parser = scheme_command_parser.add_parser("remove", help="delete a custom palette")
+    remove_parser.set_defaults(cls=scheme.Remove)
+    remove_parser.add_argument("id", help="the palette to delete")
+
+    palettes_parser = scheme_command_parser.add_parser("palettes", help="list custom palettes as JSON")
+    palettes_parser.set_defaults(cls=scheme.Palettes)
+
+    preview_parser = scheme_command_parser.add_parser("preview", help="print the colours a palette would produce")
+    preview_parser.set_defaults(cls=scheme.Preview)
+    add_seed_args(preview_parser)
 
     search_parser = command_parser.add_parser("search", help="search using a screen region")
     search_parser.set_defaults(cls=search.Command)

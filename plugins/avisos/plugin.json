@@ -18,7 +18,7 @@
   ],
   "etc": [],
   "shell": [
-    "avisos"
+    "alerts"
   ],
   "extra": "eclipse-avisos parear <código> liga o serviço"
 }

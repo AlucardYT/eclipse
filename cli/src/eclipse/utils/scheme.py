@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from eclipse.utils.notify import notify
-from eclipse.utils.paths import atomic_dump, scheme_data_dir, scheme_path
+from eclipse.utils.paths import atomic_dump, scheme_data_dir, scheme_path, user_scheme_dir
 
 
 class Scheme:
@@ -118,7 +118,7 @@ class Scheme:
         return self._colours
 
     def get_colours_path(self) -> Path:
-        return (scheme_data_dir / self.name / self.flavour / self.mode).with_suffix(".txt")
+        return (scheme_dir(self.name) / self.flavour / self.mode).with_suffix(".txt")
 
     def save(self) -> None:
         scheme_path.parent.mkdir(parents=True, exist_ok=True)
@@ -221,8 +221,16 @@ def get_scheme() -> Scheme:
     return scheme
 
 
+def scheme_dir(name: str) -> Path:
+    user = user_scheme_dir / name
+    return user if user.is_dir() else scheme_data_dir / name
+
+
 def get_scheme_names() -> list[str]:
-    return [*(f.name for f in scheme_data_dir.iterdir() if f.is_dir()), "dynamic"]
+    names = {f.name for f in scheme_data_dir.iterdir() if f.is_dir()}
+    if user_scheme_dir.is_dir():
+        names.update(f.name for f in user_scheme_dir.iterdir() if f.is_dir())
+    return [*sorted(names), "dynamic"]
 
 
 def get_scheme_flavours(name: str | None = None) -> list[str]:
@@ -230,7 +238,7 @@ def get_scheme_flavours(name: str | None = None) -> list[str]:
         name = get_scheme().name
 
     return (
-        ["default", "hard"] if name == "dynamic" else [f.name for f in (scheme_data_dir / name).iterdir() if f.is_dir()]
+        ["default", "hard"] if name == "dynamic" else [f.name for f in scheme_dir(name).iterdir() if f.is_dir()]
     )
 
 
@@ -243,4 +251,4 @@ def get_scheme_modes(name: str | None = None, flavour: str | None = None) -> lis
     if name == "dynamic":
         return ["light", "dark"]
     else:
-        return [f.stem for f in (scheme_data_dir / name / flavour).iterdir() if f.is_file()]
+        return [f.stem for f in (scheme_dir(name) / flavour).iterdir() if f.is_file()]

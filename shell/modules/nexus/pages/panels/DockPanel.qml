@@ -7,6 +7,7 @@ import Quickshell.Widgets
 import Eclipse.Config
 import qs.components
 import qs.components.controls
+import qs.components.effects
 import qs.services
 import qs.modules.nexus.common
 import qs.i18n
@@ -78,12 +79,11 @@ PageBase {
             Layout.fillWidth: true
             text: Tr.tr("Enabled")
             subtext: Tr.tr("Shows the app dock at the bottom of the screen")
-            checked: DockSettings.enabled
-            onToggled: DockSettings.enabled = checked
+            checked: Features.on("dock")
+            onToggled: Features.set("dock", checked)
         }
 
         ToggleRow {
-            last: true
             Layout.fillWidth: true
             text: Tr.tr("Show on hover")
             subtext: DockSettings.showOnHover ? Tr.tr("The dock appears on hover; the launcher opens on drag") : Tr.tr("The dock appears on drag; the launcher opens on hover")
@@ -92,6 +92,25 @@ PageBase {
                 DockSettings.showOnHover = checked;
                 GlobalConfig.launcher.showOnHover = !checked;
             }
+        }
+
+        ToggleRow {
+            Layout.fillWidth: true
+            text: Tr.tr("Always visible")
+            subtext: Tr.tr("Keeps the dock on screen and windows above it; hides in fullscreen")
+            checked: DockSettings.pinned
+            onToggled: DockSettings.pinned = checked
+        }
+
+        ToggleRow {
+            last: true
+            Layout.fillWidth: true
+            enabled: !DockSettings.pinned
+            opacity: enabled ? 1 : 0.5
+            text: Tr.tr("Show on empty workspaces")
+            subtext: Tr.tr("The dock stays open while the workspace has no windows")
+            checked: DockSettings.showOnEmpty
+            onToggled: DockSettings.showOnEmpty = checked
         }
 
         SectionHeader {
@@ -120,6 +139,91 @@ PageBase {
             to: 200
             stepSize: 5
             onMoved: v => DockSettings.dragThreshold = Math.round(v)
+        }
+
+        SectionHeader {
+            text: Tr.tr("Icons")
+        }
+
+        ChipRow {
+            first: true
+            label: Tr.tr("Icon pack")
+            values: IconThemes.themes.map(t => t.id)
+            labels: IconThemes.themes.map(t => t.id.replace(/[-_]/g, " "))
+            current: IconThemes.active
+            onPicked: v => IconThemes.select(v)
+        }
+
+        ChipRow {
+            enabled: IconThemes.hasVariants
+            opacity: enabled ? 1 : 0.5
+            label: Tr.tr("Variant")
+            values: ["auto", "light", "dark"]
+            labels: [Tr.tr("Auto"), Tr.tr("Light"), Tr.tr("Dark")]
+            current: DockSettings.iconVariant
+            onPicked: v => DockSettings.iconVariant = v
+        }
+
+        ConnectedRect {
+            Layout.fillWidth: true
+            implicitHeight: previewRow.implicitHeight + Tokens.padding.large * 2
+
+            Row {
+                id: previewRow
+
+                anchors.centerIn: parent
+                spacing: Tokens.spacing.medium
+
+                Repeater {
+                    model: ScriptModel {
+                        values: DockSettings.pinnedApps.slice(0, 8)
+                    }
+
+                    TintedIcon {
+                        required property string modelData
+
+                        source: IconThemes.icon(root.appEntry(modelData)?.icon ?? "", "application-x-executable")
+                        implicitSize: Math.round(Tokens.font.icon.large.pointSize * 2.2)
+                        tint: DockSettings.iconTint
+                        colour: DockSettings.tintColour
+                    }
+                }
+            }
+        }
+
+        ChipRow {
+            label: Tr.tr("Style")
+            values: ["original", "gradient", "accent", "mono", "grey"]
+            labels: [Tr.tr("Original"), Tr.tr("Gradient"), Tr.tr("Accent"), Tr.tr("Monochrome"), Tr.tr("Grayscale")]
+            current: DockSettings.iconTint
+            onPicked: v => DockSettings.iconTint = v
+        }
+
+        ChipRow {
+            enabled: DockSettings.iconTint !== "original" && DockSettings.iconTint !== "grey"
+            opacity: enabled ? 1 : 0.5
+            label: Tr.tr("Color")
+            values: ["primary", "secondary", "tertiary"]
+            labels: [Tr.tr("Primary"), Tr.tr("Secondary"), Tr.tr("Tertiary")]
+            current: DockSettings.iconColour
+            onPicked: v => DockSettings.iconColour = v
+        }
+
+        ToggleRow {
+            Layout.fillWidth: true
+            text: Tr.tr("Fill the tile")
+            subtext: Tr.tr("The icon takes the whole square instead of sitting on a background")
+            checked: DockSettings.iconFill
+            onToggled: DockSettings.iconFill = checked
+        }
+
+        ToggleRow {
+            last: true
+            Layout.fillWidth: true
+            text: Tr.tr("Use everywhere")
+            subtext: Tr.tr("Pack and style also apply to the launcher, overview, popouts and notifications")
+            checked: DockSettings.iconsEverywhere
+            onToggled: DockSettings.iconsEverywhere = checked
         }
 
         SectionHeader {
@@ -208,8 +312,10 @@ PageBase {
                         }
                     }
 
-                    IconImage {
-                        source: Quickshell.iconPath(root.appEntry(pinnedRow.modelData)?.icon ?? "", "application-x-executable")
+                    TintedIcon {
+                        tint: DockSettings.iconTint
+                        colour: DockSettings.tintColour
+                        source: IconThemes.icon(root.appEntry(pinnedRow.modelData)?.icon ?? "", "application-x-executable")
                         implicitSize: Math.round(Tokens.font.icon.large.pointSize * 1.5)
                     }
 

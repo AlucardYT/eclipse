@@ -7,6 +7,7 @@ import qs.components.controls
 import qs.services
 import qs.utils
 import qs.modules.launcher.services
+import qs.components.effects
 
 Item {
     id: root
@@ -41,11 +42,13 @@ Item {
         anchors.rightMargin: Tokens.padding.medium
         anchors.margins: Tokens.padding.small
 
-        IconImage {
+        TintedIcon {
+            tint: IconThemes.shellTint
+            colour: IconThemes.tintColour
             id: icon
 
             asynchronous: true
-            source: Quickshell.iconPath(root.modelData?.icon, "image-missing")
+            source: IconThemes.shellIcon(root.modelData?.icon, "image-missing")
             implicitSize: Math.max(1, parent.height * 0.8)
 
             anchors.verticalCenter: parent.verticalCenter

@@ -1,6 +1,8 @@
 import json
 from argparse import Namespace
 
+from eclipse.utils import palette
+from eclipse.utils.palette import SEEDS, parse_hex
 from eclipse.utils.scheme import (
     Scheme,
     get_scheme,
@@ -118,3 +120,59 @@ class List:
                         pass
 
             print(json.dumps(schemes))
+
+
+def _seeds(args: Namespace) -> dict[str, str]:
+    return {k: parse_hex(v) for k in SEEDS if (v := getattr(args, k))}
+
+
+class Save:
+    args: Namespace
+
+    def __init__(self, args: Namespace) -> None:
+        self.args = args
+
+    def run(self) -> None:
+        slug = palette.save(self.args.title, _seeds(self.args), self.args.id, not self.args.no_tint)
+        scheme = get_scheme()
+        if scheme.name == slug:
+            scheme.update_colours()
+            apply_colours(scheme.colours, scheme.mode)
+        elif self.args.apply:
+            scheme.name = slug
+            apply_colours(scheme.colours, scheme.mode)
+        print(slug)
+
+
+class Remove:
+    args: Namespace
+
+    def __init__(self, args: Namespace) -> None:
+        self.args = args
+
+    def run(self) -> None:
+        palette.remove(self.args.id)
+        scheme = get_scheme()
+        if scheme.name == self.args.id:
+            scheme.name = "dynamic"
+            apply_colours(scheme.colours, scheme.mode)
+
+
+class Palettes:
+    args: Namespace
+
+    def __init__(self, args: Namespace) -> None:
+        self.args = args
+
+    def run(self) -> None:
+        print(json.dumps(palette.load_all()))
+
+
+class Preview:
+    args: Namespace
+
+    def __init__(self, args: Namespace) -> None:
+        self.args = args
+
+    def run(self) -> None:
+        print(json.dumps(palette.build(_seeds(self.args))))

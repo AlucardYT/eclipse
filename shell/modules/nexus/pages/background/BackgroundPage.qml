@@ -18,7 +18,7 @@ PageBase {
 
         NavRow {
             first: true
-            visible: Plugins.ativo("widgets")
+            visible: Features.on("widgets")
             icon: "widgets"
             text: Tr.tr("Widgets")
             subtext: Widgets.instancias.length === 0 ? Tr.tr("Add desktop widgets · Super+Alt+W") : Widgets.instancias.length === 1 ? Tr.tr("1 widget on desktop · Super+Alt+W") : Tr.tr("%1 widgets on desktop · Super+Alt+W").arg(Widgets.instancias.length)
@@ -29,7 +29,7 @@ PageBase {
         }
 
         NavRow {
-            first: !Plugins.ativo("widgets")
+            first: !Features.on("widgets")
             icon: "schedule"
             text: Tr.tr("Desktop clock")
             subtext: Tr.tr("Eclipse, cookie or digital")
@@ -53,7 +53,7 @@ PageBase {
         NavRow {
             icon: "graphic_eq"
             text: Tr.tr("Wallpaper to the beat")
-            subtext: ShellExtras.wallBeat ? Tr.tr("Enabled") : Tr.tr("Disabled")
+            subtext: Features.on("wallbeat") ? Tr.tr("Enabled") : Tr.tr("Disabled")
             onClicked: root.nState.openSubPage(5)
         }
 
@@ -61,7 +61,7 @@ PageBase {
             last: true
             icon: "3d_rotation"
             text: Tr.tr("Parallax")
-            subtext: ShellExtras.parallax ? Tr.tr("Enabled") : Tr.tr("Disabled")
+            subtext: Features.on("parallax") ? Tr.tr("Enabled") : Tr.tr("Disabled")
             onClicked: root.nState.openSubPage(6)
         }
     }

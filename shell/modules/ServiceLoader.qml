@@ -10,6 +10,7 @@ Scope {
         GameMode;
         Notifs;
         Players;
+        Presets;
         Brightness;
         Weather.reload();
 

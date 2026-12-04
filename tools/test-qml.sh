@@ -77,4 +77,6 @@ if [[ -z $total ]]; then
     exit 1
 fi
 echo "$total"
-[[ $total == *"ERRORS 0" ]]
+features_ok=0
+python3 "$root/tools/check-features.py" || features_ok=1
+[[ $total == *"ERRORS 0" && $features_ok == 0 ]]

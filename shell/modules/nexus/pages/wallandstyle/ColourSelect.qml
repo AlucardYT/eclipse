@@ -37,7 +37,7 @@ PageBase {
             model: Schemes.list
             MenuItem {
                 required property var modelData
-                text: `${modelData.name} ${modelData.flavour}`
+                text: Palettes.nameOf(modelData.name) || `${modelData.name} ${modelData.flavour}`
                 onClicked: {
                     Quickshell.execDetached(["eclipse", "scheme", "set", "-n", modelData.name, "-f", modelData.flavour]);
                 }
@@ -81,7 +81,7 @@ PageBase {
             subtext: Tr.tr("Base color scheme style")
             menuItems: schemeItems.instances
             active: {
-                const current = Colours.scheme + " " + Colours.flavour;
+                const current = Palettes.nameOf(Colours.scheme) || Colours.scheme + " " + Colours.flavour;
                 const list = menuItems;
                 for (let i = 0; i < list.length; i++) {
                     if (list[i].text === current)
@@ -89,7 +89,7 @@ PageBase {
                 }
                 return null;
             }
-            fallbackText: Colours.scheme + " " + Colours.flavour
+            fallbackText: Palettes.nameOf(Colours.scheme) || Colours.scheme + " " + Colours.flavour
         }
 
         SelectRow {
@@ -115,6 +115,10 @@ PageBase {
                 return null;
             }
             fallbackText: Colours.variant
+        }
+
+        PaletteSection {
+            Layout.fillWidth: true
         }
     }
 }

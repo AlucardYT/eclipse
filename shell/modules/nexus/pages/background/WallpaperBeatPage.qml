@@ -69,12 +69,12 @@ PageBase {
             Layout.fillWidth: true
             text: Tr.tr("Wallpaper to the music beat")
             subtext: Tr.tr("Images and videos pulse and sway with the bass. Wallpaper Engine scenes don't move")
-            checked: ShellExtras.wallBeat
-            onToggled: ShellExtras.wallBeat = checked
+            checked: Features.on("wallbeat")
+            onToggled: Features.set("wallbeat", checked)
         }
 
         ChipRow {
-            enabled: ShellExtras.wallBeat
+            enabled: Features.on("wallbeat")
             label: Tr.tr("Effect")
             values: ["pulsar", "balancar", "ambos"]
             labels: [Tr.tr("Pulse"), Tr.tr("Sway"), Tr.tr("Pulse and sway")]
@@ -84,7 +84,7 @@ PageBase {
 
         SliderRow {
             Layout.fillWidth: true
-            enabled: ShellExtras.wallBeat
+            enabled: Features.on("wallbeat")
             label: Tr.tr("Intensity")
             value: (ShellExtras.wallBeatIntensity - 0.2) / 1.8
             valueLabel: Math.round(ShellExtras.wallBeatIntensity * 100) + "%"
@@ -94,7 +94,7 @@ PageBase {
         ToggleRow {
             last: true
             Layout.fillWidth: true
-            enabled: ShellExtras.wallBeat && !(ShellExtras.wallBeatApps ?? []).length
+            enabled: Features.on("wallbeat") && !(ShellExtras.wallBeatApps ?? []).length
             text: Tr.tr("Only while music plays")
             subtext: Tr.tr("Stays still when no player is playing (applies to \"All apps\")")
             checked: ShellExtras.wallBeatOnlyPlaying
@@ -109,7 +109,7 @@ PageBase {
             first: true
             last: root.appList.length === 0
             Layout.fillWidth: true
-            enabled: ShellExtras.wallBeat
+            enabled: Features.on("wallbeat")
             text: Tr.tr("All apps")
             subtext: Tr.tr("Reacts to all PC sound. Turn on an app below to follow only it")
             checked: !(ShellExtras.wallBeatApps ?? []).length
@@ -135,7 +135,7 @@ PageBase {
                 Layout.fillWidth: true
                 Layout.topMargin: Tokens.spacing.extraSmall / 2 - column.spacing
                 last: index === root.appList.length - 1
-                enabled: ShellExtras.wallBeat
+                enabled: Features.on("wallbeat")
                 opacity: enabled ? 1 : 0.5
                 implicitHeight: appLayout.implicitHeight + Tokens.padding.medium * 2
 

@@ -147,6 +147,94 @@ Searcher {
         return validVideoExtensions.includes(ext);
     }
 
+    readonly property var tagAliases: ({
+            "WE": ["we", "wallpaper engine", "wallpaperengine", "workshop", "oficina"],
+            "KNCHAN": ["knchan", "konachan", "kc"],
+            "WHAVEN": ["whaven", "wallhaven", "wh"],
+            "LOCAL": ["local"],
+            "red": ["vermelho"],
+            "blue": ["azul"],
+            "green": ["verde"],
+            "orange": ["laranja"],
+            "pink": ["rosa"],
+            "purple": ["roxo"],
+            "black and white": ["preto e branco", "bw", "pb", "black", "white", "preto", "branco"],
+            "video": ["vídeo", "animated", "animado", "animada"],
+            "image": ["imagem", "static", "estático", "estatico"],
+            "scene": ["cena"]
+        })
+    property var _tagCache: ({})
+
+    function originOf(w: FileSystemEntry): string {
+        const dir = String(w.parentDir).toLowerCase();
+        const name = String(w.name).toLowerCase();
+        if (dir.includes("steamapps/workshop/content/431960"))
+            return "WE";
+        if (dir.includes("/konachan") || name.startsWith("konachan"))
+            return "KNCHAN";
+        if (dir.includes("/wallhaven") || name.startsWith("wallhaven-"))
+            return "WHAVEN";
+        return "LOCAL";
+    }
+
+    function tagsFor(w: FileSystemEntry): var {
+        const cached = _tagCache[w.path];
+        if (cached)
+            return cached;
+        const base = [originOf(w), colorFolderFor(w)];
+        let title = w.name;
+        if (w.name === "project.json") {
+            let type = "";
+            try {
+                const p = JSON.parse(CUtils.readFile(w.path)) || {};
+                title = p.title || w.parentDir.split("/").pop();
+                type = String(p.type || "").toLowerCase();
+            } catch (e) {}
+            base.push(type, type === "scene" ? "video" : "");
+        } else {
+            const ext = String(w.name).split(".").pop().toLowerCase();
+            base.push(ext, ext === "jpeg" ? "jpg" : "", isVideo(w.name) || ext === "gif" ? "video" : "image");
+        }
+        const tags = new Set();
+        for (const t of base) {
+            if (!t)
+                continue;
+            const k = t.toLowerCase();
+            tags.add(k);
+            for (const [main, alts] of Object.entries(tagAliases))
+                if (main.toLowerCase() === k)
+                    alts.forEach(a => tags.add(a));
+        }
+        return _tagCache[w.path] = { tags: [...tags], title: String(title).toLowerCase() };
+    }
+
+    function isTag(term: string): bool {
+        const t = term.toLowerCase();
+        return Object.entries(tagAliases).some(([m, alts]) => m.toLowerCase() === t || alts.includes(t))
+            || colorFolders.some(c => c.toLowerCase() === t) || ["mp4", "webm", "mkv", "jpg", "jpeg", "png", "gif", "webp"].includes(t);
+    }
+
+    function matchesGroup(w: FileSystemEntry, group: string): bool {
+        const info = tagsFor(w);
+        let rest = ` ${group} `;
+        for (const t of info.tags)
+            if (t.includes(" ") && rest.includes(` ${t} `))
+                rest = rest.replace(` ${t} `, " ");
+        return rest.trim().split(" ").filter(x => x).every(word => info.tags.includes(word) || info.title.includes(word));
+    }
+
+    function tagQuery(walls: var, search: string): var {
+        const groups = search.toLowerCase().split(/[,;|]/).map(g => g.trim().replace(/\s+/g, " ")).filter(g => g);
+        return walls.filter(w => groups.some(g => matchesGroup(w, g)));
+    }
+
+    function usesTags(search: string): bool {
+        if (/[,;|]/.test(search))
+            return true;
+        const s = search.toLowerCase().trim().replace(/\s+/g, " ");
+        return s.split(" ").some(isTag) || Object.values(tagAliases).some(alts => alts.some(a => a.includes(" ") && s.includes(a)));
+    }
+
     function colorFolderFor(w: FileSystemEntry): string {
         const baseDir = Paths.wallsdir;
         const p = w.parentDir;
@@ -286,6 +374,8 @@ Searcher {
         }
         return path;
     }
+
+    onListChanged: _tagCache = {}
 
     function updateCombinedList() {
         let arr = [];

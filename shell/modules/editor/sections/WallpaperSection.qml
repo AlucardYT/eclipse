@@ -332,8 +332,8 @@ ColumnLayout {
             ToggleRow {
                 text: Tr.tr("Wallpaper to the beat")
                 subtext: Tr.tr("Background pulses with the bass")
-                checked: ShellExtras.wallBeat
-                onToggled: ShellExtras.wallBeat = checked
+                checked: Features.on("wallbeat")
+                onToggled: Features.set("wallbeat", checked)
             }
 
             NavRow {
@@ -345,8 +345,8 @@ ColumnLayout {
             ToggleRow {
                 text: Tr.tr("Parallax")
                 subtext: Tr.tr("Background slides between workspaces")
-                checked: ShellExtras.parallax
-                onToggled: ShellExtras.parallax = checked
+                checked: Features.on("parallax")
+                onToggled: Features.set("parallax", checked)
             }
 
             NavRow {

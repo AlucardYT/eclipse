@@ -1,0 +1,232 @@
+[
+    {
+        "id": "bar",
+        "name": "Bar",
+        "description": "Workspaces, clock, tray and status icons",
+        "category": "bar",
+        "icon": "side_navigation",
+        "core": true
+    },
+    {
+        "id": "media",
+        "name": "Media",
+        "description": "Music players and media controls",
+        "category": "media",
+        "icon": "music_note",
+        "core": true
+    },
+    {
+        "id": "wallpaper",
+        "name": "Wallpaper",
+        "description": "Static, animated and scene wallpapers",
+        "category": "desktop",
+        "icon": "wallpaper",
+        "core": true
+    },
+    {
+        "id": "dock",
+        "name": "Dock",
+        "description": "Pinned and running apps at the bottom of the screen",
+        "category": "panels",
+        "icon": "dock_to_bottom",
+        "visual": true
+    },
+    {
+        "id": "musicpeek",
+        "name": "Track preview",
+        "description": "Song and artist in the workspace pill when the track changes",
+        "category": "bar",
+        "icon": "music_note",
+        "requires": [
+            "bar",
+            "media"
+        ],
+        "visual": true
+    },
+    {
+        "id": "musicisland",
+        "name": "Music island",
+        "description": "Now playing card that drops from the top when a song starts",
+        "category": "media",
+        "icon": "queue_music",
+        "requires": [
+            "media"
+        ],
+        "visual": true
+    },
+    {
+        "id": "recordbar",
+        "name": "Recording bar",
+        "description": "Floating controls while the screen is being recorded",
+        "category": "panels",
+        "icon": "radio_button_checked"
+    },
+    {
+        "id": "assistant",
+        "name": "Assistant",
+        "description": "AI, translator, media and phone panel",
+        "category": "panels",
+        "icon": "auto_awesome",
+        "keybinds": [
+            "var:kbShowAssistant"
+        ]
+    },
+    {
+        "id": "overview",
+        "name": "Overview",
+        "description": "All workspaces and windows at a glance",
+        "category": "panels",
+        "icon": "view_cozy",
+        "keybinds": [
+            "SUPER + TAB"
+        ]
+    },
+    {
+        "id": "cheatsheet",
+        "name": "Shortcut sheet",
+        "description": "Every keybind in a drawer at the bottom",
+        "category": "panels",
+        "icon": "keyboard",
+        "keybinds": [
+            "SUPER + Slash",
+            "SUPER + semicolon"
+        ]
+    },
+    {
+        "id": "emojikb",
+        "name": "Emoji keyboard",
+        "description": "Emoji picker that types into the focused app",
+        "category": "panels",
+        "icon": "mood",
+        "keybinds": [
+            "SUPER + Period"
+        ]
+    },
+    {
+        "id": "osk",
+        "name": "On-screen keyboard",
+        "description": "Virtual keyboard, also driven by the controller",
+        "category": "panels",
+        "icon": "keyboard_alt",
+        "keybinds": [
+            "SUPER + CTRL + Slash",
+            "SUPER + CTRL + semicolon"
+        ]
+    },
+    {
+        "id": "gamepanel",
+        "name": "Game panel",
+        "description": "FPS, recording and shortcuts on top of games",
+        "category": "system",
+        "icon": "sports_esports",
+        "keybinds": [
+            "SUPER + G"
+        ],
+        "units": [
+            "painel-daemon.service"
+        ]
+    },
+    {
+        "id": "widgets",
+        "name": "Widgets",
+        "description": "Clocks, media, weather and photos on the desktop",
+        "category": "desktop",
+        "icon": "widgets",
+        "visual": true
+    },
+    {
+        "id": "parallax",
+        "name": "Parallax",
+        "description": "The wallpaper slides when you switch workspaces",
+        "category": "desktop",
+        "icon": "3d_rotation",
+        "requires": [
+            "wallpaper"
+        ],
+        "visual": true
+    },
+    {
+        "id": "wallbeat",
+        "name": "Wallpaper beat",
+        "description": "The wallpaper pulses with the music",
+        "category": "desktop",
+        "icon": "graphic_eq",
+        "requires": [
+            "wallpaper",
+            "media"
+        ],
+        "visual": true
+    },
+    {
+        "id": "lyrics",
+        "name": "Desktop lyrics",
+        "description": "Synced lyrics of the current song over the wallpaper",
+        "category": "desktop",
+        "icon": "lyrics",
+        "requires": [
+            "media"
+        ],
+        "visual": true
+    },
+    {
+        "id": "end4clock",
+        "name": "end-4 clock",
+        "description": "Clock from illogical-impulse placed on the emptiest area of the wallpaper",
+        "category": "desktop",
+        "icon": "schedule",
+        "visual": true,
+        "obsolete": true
+    },
+    {
+        "id": "alerts",
+        "name": "Clicker",
+        "description": "Remote nudges between this PC and the phone app",
+        "category": "devices",
+        "icon": "touch_app",
+        "keybinds": [
+            "SUPER + bracketright",
+            "SUPER + SHIFT + bracketright"
+        ],
+        "units": [
+            "eclipse-avisos.service"
+        ]
+    },
+    {
+        "id": "github",
+        "name": "GitHub activity",
+        "description": "Contribution graph in the bar",
+        "category": "bar",
+        "icon": "code",
+        "default": false,
+        "bar": [
+            "github"
+        ]
+    },
+    {
+        "id": "discordrpc",
+        "name": "Discord activity",
+        "description": "Shows the game you are playing on your Discord profile",
+        "category": "system",
+        "icon": "sports_esports",
+        "default": false
+    },
+    {
+        "id": "pip",
+        "name": "Picture in picture",
+        "description": "Keeps PiP windows on top and in their corner",
+        "category": "system",
+        "icon": "picture_in_picture",
+        "default": false
+    },
+    {
+        "id": "quickshare",
+        "name": "Quick Share",
+        "description": "Send and receive files from nearby Android phones",
+        "category": "devices",
+        "icon": "share",
+        "default": false,
+        "toggles": [
+            "quickshare"
+        ]
+    }
+]

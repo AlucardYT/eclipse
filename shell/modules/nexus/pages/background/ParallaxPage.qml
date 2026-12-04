@@ -29,13 +29,13 @@ PageBase {
             Layout.fillWidth: true
             text: Tr.tr("Wallpaper parallax")
             subtext: Tr.tr("The wallpaper is zoomed in and slides when you switch workspaces. Wallpaper Engine scenes only move with the native engine")
-            checked: ShellExtras.parallax
-            onToggled: ShellExtras.parallax = checked
+            checked: Features.on("parallax")
+            onToggled: Features.set("parallax", checked)
         }
 
         SliderRow {
             Layout.fillWidth: true
-            enabled: ShellExtras.parallax
+            enabled: Features.on("parallax")
             label: Tr.tr("Zoom (more zoom = more movement)")
             value: (ShellExtras.parallaxZoom - 1.02) / 0.98
             valueLabel: Math.round(ShellExtras.parallaxZoom * 100) + "%"
@@ -43,7 +43,7 @@ PageBase {
         }
 
         ChipRow {
-            enabled: ShellExtras.parallax
+            enabled: Features.on("parallax")
             label: Tr.tr("Direction")
             values: ["horizontal", "vertical"]
             labels: [Tr.tr("↔ Horizontal"), Tr.tr("↕ Vertical")]
@@ -53,7 +53,7 @@ PageBase {
 
         ToggleRow {
             Layout.fillWidth: true
-            enabled: ShellExtras.parallax
+            enabled: Features.on("parallax")
             text: Tr.tr("Inverted")
             subtext: ShellExtras.parallaxDirection === "vertical"
                 ? (ShellExtras.parallaxInvert ? Tr.tr("Next workspace: the view goes up") : Tr.tr("Next workspace: the view goes down"))
@@ -64,7 +64,7 @@ PageBase {
 
         SliderRow {
             Layout.fillWidth: true
-            enabled: ShellExtras.parallax
+            enabled: Features.on("parallax")
             label: Tr.tr("Workspaces to reach the wallpaper's end")
             value: ShellExtras.parallaxWorkspaces / Parallax.maxWorkspaces
             valueLabel: ShellExtras.parallaxWorkspaces > 0 ? String(ShellExtras.parallaxWorkspaces) : Tr.tr("Automatic (%1)").arg(Parallax.maxWorkspaces)
@@ -76,7 +76,7 @@ PageBase {
 
         SliderRow {
             Layout.fillWidth: true
-            enabled: ShellExtras.parallax
+            enabled: Features.on("parallax")
             label: Tr.tr("Movement duration")
             value: (ShellExtras.parallaxDuration - 150) / 1350
             valueLabel: ShellExtras.parallaxDuration + " ms"
@@ -86,7 +86,7 @@ PageBase {
         ToggleRow {
             last: true
             Layout.fillWidth: true
-            enabled: ShellExtras.parallax
+            enabled: Features.on("parallax")
             text: Tr.tr("Move with the sidebar")
             subtext: Tr.tr("Slides a bit to the right when the sidebar opens")
             checked: ShellExtras.parallaxSidebar
@@ -100,7 +100,7 @@ PageBase {
         ToggleRow {
             first: true
             Layout.fillWidth: true
-            enabled: ShellExtras.parallax
+            enabled: Features.on("parallax")
             text: Tr.tr("Move the widgets too")
             subtext: Tr.tr("Desktop clock, weather and lyrics move along with the wallpaper")
             checked: ShellExtras.parallaxWidgets
@@ -110,7 +110,7 @@ PageBase {
         SliderRow {
             last: true
             Layout.fillWidth: true
-            enabled: ShellExtras.parallax && ShellExtras.parallaxWidgets
+            enabled: Features.on("parallax") && ShellExtras.parallaxWidgets
             label: Tr.tr("How much the widgets move (100% = same as the wallpaper)")
             value: (ShellExtras.parallaxWidgetsFactor - 0.5) / 1.5
             valueLabel: Math.round(ShellExtras.parallaxWidgetsFactor * 100) + "%"

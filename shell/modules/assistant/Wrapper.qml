@@ -4,13 +4,14 @@ import QtQuick
 import Eclipse
 import Eclipse.Config
 import qs.components
+import qs.services
 
 Item {
     id: root
 
     required property ScreenState screenState
 
-    readonly property bool shouldBeActive: screenState.assistant
+    readonly property bool shouldBeActive: Features.on("assistant") && screenState.assistant
     property real offsetScale: shouldBeActive ? 0 : 1
 
     visible: offsetScale < 0.999

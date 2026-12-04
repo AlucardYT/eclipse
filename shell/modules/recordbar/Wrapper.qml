@@ -16,7 +16,7 @@ Item {
     readonly property bool onSpecial: (Hypr.monitorFor(screen)?.lastIpcObject?.specialWorkspace?.name.length ?? 0) > 0
     readonly property bool hasTiled: Hypr.monitorFor(screen)?.activeWorkspace?.toplevels?.values.some(t => !t.lastIpcObject?.floating && !(t.lastIpcObject?.fullscreen > 0)) ?? false
     property bool dismissed
-    readonly property bool shouldBeActive: Recorder.running && !dismissed && !hasTiled && !onSpecial && !(screenState.utilities && Config.utilities.enabled) && !screenState.sidebar && !(screenState.session && Config.session.enabled)
+    readonly property bool shouldBeActive: Features.on("recordbar") && Recorder.running && !dismissed && !hasTiled && !onSpecial && !(screenState.utilities && Config.utilities.enabled) && !screenState.sidebar && !(screenState.session && Config.session.enabled)
     property real offsetScale: shouldBeActive ? 0 : 1
 
     visible: offsetScale < 1

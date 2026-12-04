@@ -18,6 +18,8 @@ Item {
     readonly property string activeSpecial: (GlobalConfig.bar.workspaces.perMonitorWorkspaces ? monitor : Hypr.focusedMonitor)?.lastIpcObject.specialWorkspace?.name ?? ""
 
     readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
+    readonly property real indicatorStart: isHorizontal ? ((view.currentItem?.x ?? 0) - view.contentX) : ((view.currentItem?.y ?? 0) - view.contentY)
+    readonly property real indicatorSize: (view.currentItem as SpecialWsDelegate)?.size ?? 0
 
     layer.enabled: true
     layer.effect: Mask {

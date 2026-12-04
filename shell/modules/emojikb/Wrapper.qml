@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Eclipse.Config
 import qs.components
+import qs.services
 
 Item {
     id: root
@@ -11,7 +12,7 @@ Item {
     required property ShellScreen screen
     required property ScreenState screenState
 
-    readonly property bool shouldBeActive: EmojiKb.open && EmojiKb.screenName === screen.name
+    readonly property bool shouldBeActive: Features.on("emojikb") && EmojiKb.open && EmojiKb.screenName === screen.name
     property real offsetScale: shouldBeActive ? 0 : 1
 
     clip: Config.bar.position === "bottom"

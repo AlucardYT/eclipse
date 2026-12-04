@@ -8,7 +8,7 @@ import qs.services
 Singleton {
     id: root
 
-    readonly property bool enabled: ShellExtras.parallax
+    readonly property bool enabled: Features.on("parallax")
     readonly property real zoom: Math.max(1, ShellExtras.parallaxZoom)
     readonly property bool vertical: ShellExtras.parallaxDirection === "vertical"
     readonly property bool inverted: ShellExtras.parallaxInvert

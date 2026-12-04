@@ -13,6 +13,7 @@ import qs.services
 import qs.utils
 import ".."
 import qs.i18n
+import qs.components.effects
 
 Item {
     id: root
@@ -105,7 +106,9 @@ Item {
                                         anchors.rightMargin: closeBtn.implicitWidth + Tokens.padding.small
                                         spacing: Tokens.spacing.small
 
-                                        IconImage {
+                                        TintedIcon {
+                                            tint: IconThemes.shellTint
+                                            colour: IconThemes.tintColour
                                             asynchronous: true
                                             source: Icons.getAppIcon(itemCard.ipc.class || itemCard.ipc.initialClass || "", "image-missing")
                                             implicitSize: closeBtn.implicitHeight

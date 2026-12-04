@@ -6,6 +6,7 @@ import Quickshell.Io
 import Eclipse
 import Eclipse.Config
 import qs.services
+import qs.i18n
 
 Singleton {
     id: root
@@ -86,6 +87,65 @@ Singleton {
         return id;
     }
 
+    readonly property var visualKeys: ({
+            "shell.json": ["appearance", "bar", "border", "background", "dashboard"],
+            "shell-tokens.json": "*",
+            "extras.json": ["wallBeat", "parallax"],
+            "dock.json": ["pinnedApps", "showOnHover", "maxSlots"],
+            "widgets.json": "*",
+            "widgets-ii.json": "*",
+            "relogio-end4.json": ["background"]
+        })
+
+    function _isVisual(file: string, key: string): bool {
+        const rule = visualKeys[file];
+        if (file === "extras.json")
+            return rule.some(prefix => key.startsWith(prefix));
+        return rule.includes(key);
+    }
+
+    function _readJson(path: string): var {
+        try {
+            return JSON.parse(CUtils.readFile(path) || "{}");
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function _storeVisual(file: string, real: string, target: string): bool {
+        const rule = visualKeys[file];
+        if (!rule || !CUtils.fileExists(real))
+            return false;
+        if (rule === "*")
+            return CUtils.copyFile(_url(real), _url(target), true);
+        const data = _readJson(real);
+        if (!data)
+            return false;
+        const out = {};
+        for (const key of Object.keys(data))
+            if (_isVisual(file, key))
+                out[key] = data[key];
+        return CUtils.writeFile(target, JSON.stringify(out, null, 4) + "\n");
+    }
+
+    function _applyVisual(file: string, source: string, real: string): void {
+        const rule = visualKeys[file];
+        if (!rule || !CUtils.fileExists(source))
+            return;
+        if (rule === "*") {
+            CUtils.copyFile(_url(source), _url(real), true);
+            return;
+        }
+        const preset = _readJson(source);
+        const current = _readJson(real) ?? {};
+        if (!preset)
+            return;
+        for (const key of Object.keys(preset))
+            if (_isVisual(file, key))
+                current[key] = preset[key];
+        CUtils.writeFile(real, JSON.stringify(current, null, 4) + "\n");
+    }
+
     function _url(caminho: string): url {
         return Qt.resolvedUrl(`file://${caminho}`);
     }
@@ -95,7 +155,7 @@ Singleton {
         CUtils.mkdirp(dir);
         const stored = [];
         for (const [a, real] of Object.entries(arquivos)) {
-            if (CUtils.fileExists(real) && CUtils.copyFile(_url(real), _url(`${dir}/${a}`), true))
+            if (root._storeVisual(a, real, `${dir}/${a}`))
                 stored.push(a);
             else
                 CUtils.deleteFile(_url(`${dir}/${a}`));
@@ -196,7 +256,7 @@ Singleton {
         const dir = `${pasta}/${id}`;
         for (const [a, real] of Object.entries(arquivos)) {
             if ((p.arquivos ?? []).includes(a))
-                CUtils.copyFile(_url(`${dir}/${a}`), _url(real), true);
+                root._applyVisual(a, `${dir}/${a}`, real);
         }
         if (withLook)
             _applyLook(p);
@@ -260,5 +320,36 @@ Singleton {
 
     Process {
         id: colorsProc
+    }
+
+    function cycle(step: int): void {
+        const ids = lista.map(p => p.id).filter(i => i !== idAnterior);
+        if (ids.length === 0)
+            return;
+        const i = ids.indexOf(atual);
+        const next = ids[((i < 0 ? (step > 0 ? -1 : 0) : i) + step + ids.length) % ids.length];
+        aplicar(next, true);
+        const nome = lista.find(p => p.id === next)?.nome ?? next;
+        Toaster.toast(Tr.tr("Preset"), nome, "palette", Toast.Info);
+    }
+
+    IpcHandler {
+        target: "presets"
+
+        function next(): void {
+            root.cycle(1);
+        }
+
+        function previous(): void {
+            root.cycle(-1);
+        }
+
+        function apply(id: string): void {
+            root.aplicar(id, true);
+        }
+
+        function list(): string {
+            return root.lista.filter(p => p.id !== root.idAnterior).map(p => `${p.id}\t${p.nome}${p.id === root.atual ? "\t*" : ""}`).join("\n");
+        }
     }
 }

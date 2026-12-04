@@ -31,13 +31,12 @@ Singleton {
     property alias mediaLyricGlow: adapter.mediaLyricGlow
     property alias mediaShowLyrics: adapter.mediaShowLyrics
     property alias mediaFullTitle: adapter.mediaFullTitle
-    property alias wallBeat: adapter.wallBeat
     property alias wallBeatMode: adapter.wallBeatMode
     property alias wallBeatIntensity: adapter.wallBeatIntensity
     property alias wallBeatOnlyPlaying: adapter.wallBeatOnlyPlaying
-    property alias parallax: adapter.parallax
     property alias parallaxZoom: adapter.parallaxZoom
     property alias parallaxDirection: adapter.parallaxDirection
+    property alias barMediaShape: adapter.barMediaShape
     property alias parallaxInvert: adapter.parallaxInvert
     property alias parallaxWidgets: adapter.parallaxWidgets
     property alias parallaxWidgetsFactor: adapter.parallaxWidgetsFactor
@@ -107,13 +106,12 @@ Singleton {
             property bool mediaLyricGlow: false
             property bool mediaShowLyrics: true
             property bool mediaFullTitle: false
-            property bool wallBeat: false
             property string wallBeatMode: "ambos"
             property real wallBeatIntensity: 1.0
             property bool wallBeatOnlyPlaying: true
-            property bool parallax: false
             property real parallaxZoom: 1.3
             property string parallaxDirection: "horizontal"
+            property string barMediaShape: "cookie"
             property bool parallaxInvert: false
             property bool parallaxWidgets: false
             property real parallaxWidgetsFactor: 1.2

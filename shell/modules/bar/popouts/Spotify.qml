@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
@@ -8,18 +9,19 @@ import Eclipse.Components
 import Eclipse.Config
 import qs.components
 import qs.components.controls
-import qs.components.effects
 import qs.components.images
 import qs.services
+import qs.i18n
 
-ColumnLayout {
+Item {
     id: root
 
     required property PopoutState popouts
 
     readonly property MprisPlayer player: Players.active
     readonly property real trackLength: Players.lengthOf(player)
-    readonly property bool hasUnknownLength: trackLength < 0
+    readonly property bool hasLength: trackLength > 0
+    readonly property string artUrl: Players.getArtUrl(player)
 
     readonly property PwNode playerStream: Audio.streams.find(s => {
         const identity = root.player?.identity?.toLowerCase() ?? "";
@@ -34,34 +36,29 @@ ColumnLayout {
     }) || null
     readonly property real currentVolume: (Players.supportsAppVolume(root.player) && typeof root.player?.volume !== "undefined" && root.player?.volume !== null) ? root.player.volume : (root.playerStream ? Audio.getStreamVolume(root.playerStream) : Audio.volume)
 
-    readonly property bool isHorizontalVolume: Config.bar.spotify.horizontalVolume
-
-    width: root.isHorizontalVolume ? 235 : 275
-    spacing: Tokens.spacing.small
-
-    function setSpotifyVolume(v: real): void {
+    function setVolume(v: real): void {
         const clamped = Math.max(0, Math.min(1, v));
-        if (Players.supportsAppVolume(root.player) && root.player && typeof root.player.volume !== "undefined") {
+        if (Players.supportsAppVolume(root.player) && root.player && typeof root.player.volume !== "undefined")
             root.player.volume = clamped;
-        } else if (root.playerStream) {
+        else if (root.playerStream)
             Audio.setStreamVolume(root.playerStream, clamped);
-        } else {
+        else
             Audio.setVolume(clamped);
-        }
     }
 
-    function lengthStr(length: int): string {
-        if (length < 0)
-            return "-1:-1";
-
-        const hours = Math.floor(length / 3600);
-        const mins = Math.floor((length % 3600) / 60);
-        const secs = Math.floor(length % 60).toString().padStart(2, "0");
-
-        if (hours > 0)
-            return `${hours}:${mins.toString().padStart(2, "0")}:${secs}`;
-        return `${mins}:${secs}`;
+    function timeStr(seconds: real): string {
+        if (seconds < 0 || isNaN(seconds))
+            return "--:--";
+        const hours = Math.floor(seconds / 3600);
+        const mins = Math.floor((seconds % 3600) / 60);
+        const secs = Math.floor(seconds % 60).toString().padStart(2, "0");
+        return hours > 0 ? `${hours}:${mins.toString().padStart(2, "0")}:${secs}` : `${mins}:${secs}`;
     }
+
+    readonly property int artSize: 96
+
+    implicitWidth: 500
+    implicitHeight: artSize + Tokens.padding.large * 2
 
     Timer {
         running: root.visible && (root.player?.isPlaying ?? false)
@@ -71,334 +68,174 @@ ColumnLayout {
         onTriggered: root.player?.positionChanged()
     }
 
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: 0
+    StyledClippingRect {
+        id: card
 
-        Item {
-            id: coverContainer
+        anchors.fill: parent
+        radius: Tokens.rounding.large
+        color: Colours.palette.m3surfaceContainerHigh
 
-            Layout.preferredWidth: root.isHorizontalVolume ? 235 : 225
-            Layout.preferredHeight: root.isHorizontalVolume ? 235 : 225
+        Image {
+            id: backdrop
 
-            Item {
-                id: maskWrapper
+            anchors.fill: parent
+            source: root.artUrl
+            sourceSize.width: 200
+            sourceSize.height: 200
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            visible: false
+        }
 
-                anchors.fill: parent
-                layer.enabled: true
-                visible: false
+        MultiEffect {
+            anchors.fill: parent
+            source: backdrop
+            visible: backdrop.status === Image.Ready
+            blurEnabled: true
+            blurMax: 64
+            blur: 1
+            saturation: 0.2
+            autoPaddingEnabled: false
+        }
 
-                Rectangle {
-                    anchors.fill: parent
-                    radius: Tokens.rounding.medium
-                    color: "black"
-                }
+        Rectangle {
+            anchors.fill: parent
+            color: Qt.alpha(Colours.palette.m3surfaceContainer, backdrop.status === Image.Ready ? 0.6 : 1)
+        }
+
+        CustomMouseArea {
+            anchors.fill: parent
+            onWheel: event => {
+                if (event.angleDelta.y > 0)
+                    root.setVolume(root.currentVolume + 0.05);
+                else if (event.angleDelta.y < 0)
+                    root.setVolume(root.currentVolume - 0.05);
             }
+        }
 
-            StyledRect {
-                anchors.fill: parent
-                radius: Tokens.rounding.medium
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: Tokens.padding.large
+            spacing: Tokens.spacing.large
+
+            StyledClippingRect {
+                Layout.preferredWidth: root.artSize
+                Layout.preferredHeight: root.artSize
+                radius: Tokens.rounding.large
                 color: Colours.palette.m3surfaceContainerHighest
 
                 MaterialIcon {
                     anchors.centerIn: parent
+                    visible: !root.artUrl
                     text: "music_note"
-                    fontStyle: Tokens.font.icon.size(64).build()
+                    fontStyle: Tokens.font.icon.size(36).build()
                     color: Colours.palette.m3onSurfaceVariant
-                    visible: !Players.getArtUrl(root.player)
+                }
+
+                FadeImage {
+                    anchors.fill: parent
+                    source: root.artUrl
+                    visible: !!root.artUrl
                 }
             }
 
-            FadeImage {
-                id: coverImage
-
-                anchors.fill: parent
-                source: Players.getArtUrl(root.player)
-                visible: !!Players.getArtUrl(root.player)
-
-                layer.enabled: true
-                layer.effect: Mask {
-                    maskSource: maskWrapper
-                }
-            }
-        }
-
-        Item {
-            visible: !root.isHorizontalVolume
-            Layout.fillWidth: true
-            Layout.preferredHeight: coverContainer.Layout.preferredHeight
-            Layout.leftMargin: Tokens.spacing.medium
-
-            Item {
-                id: verticalSlider
-
-                readonly property color fgColour: Colours.palette.m3primary
-                readonly property color bgColour: Colours.palette.m3secondaryContainer
-                readonly property real pos: Math.max(0, Math.min(1, root.currentVolume))
-
-                readonly property real filledHeight: Math.max(0, (height - handle.implicitHeight - handle.anchors.bottomMargin) * pos)
-
-                width: 24
-                height: parent.height
-                anchors.centerIn: parent
-
-                StyledRect {
-                    id: remaining
-
-                    anchors.top: parent.top
-                    anchors.bottom: handle.top
-                    anchors.bottomMargin: Tokens.spacing.extraSmall
-                    anchors.horizontalCenter: parent.horizontalCenter
-
-                    implicitWidth: parent.width
-                    opacity: Math.min(Math.max(0, height), 12) / 12
-
-                    radius: Tokens.rounding.medium
-                    bottomLeftRadius: Tokens.rounding.extraSmall / 2
-                    bottomRightRadius: Tokens.rounding.extraSmall / 2
-                    color: verticalSlider.bgColour
-                }
-
-                StyledRect {
-                    anchors.top: parent.top
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.topMargin: 4 * remaining.opacity
-
-                    implicitWidth: 4 * remaining.opacity
-                    implicitHeight: 4 * remaining.opacity
-                    opacity: remaining.opacity
-
-                    radius: Tokens.rounding.full
-                    color: verticalSlider.fgColour
-                }
-
-                StyledRect {
-                    id: handle
-
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.bottom: filled.top
-                    anchors.bottomMargin: Tokens.spacing.extraSmall
-
-                    implicitHeight: 4
-                    implicitWidth: {
-                        const t = Math.max(0, Math.min(1, (parent.width - 12) / 16));
-                        const lerp = (a, b) => a + (b - a) * t;
-                        return parent.width * (volumeMouse.pressed ? lerp(3.5, 1.5) : lerp(3, 1.2));
-                    }
-
-                    radius: Tokens.rounding.full
-                    color: verticalSlider.fgColour
-
-                    Behavior on implicitWidth {
-                        Anim {
-                            type: Anim.FastSpatial
-                        }
-                    }
-                }
-
-                StyledRect {
-                    id: filled
-
-                    anchors.bottom: parent.bottom
-                    anchors.horizontalCenter: parent.horizontalCenter
-
-                    implicitWidth: parent.width
-                    implicitHeight: verticalSlider.filledHeight
-
-                    radius: Tokens.rounding.medium
-                    topLeftRadius: Tokens.rounding.extraSmall / 2
-                    topRightRadius: Tokens.rounding.extraSmall / 2
-                    color: verticalSlider.fgColour
-                }
-            }
-
-            MouseArea {
-                id: volumeMouse
-
-                anchors.fill: parent
-                preventStealing: true
-
-                onPressed: e => {
-                    const clickVol = 1.0 - (e.y / height);
-                    root.setSpotifyVolume(clickVol);
-                }
-
-                onPositionChanged: e => {
-                    if (pressed) {
-                        const dragVol = 1.0 - (e.y / height);
-                        root.setSpotifyVolume(dragVol);
-                    }
-                }
-
-                onWheel: event => {
-                    if (event.angleDelta.y > 0)
-                        root.setSpotifyVolume(root.currentVolume + 0.05);
-                    else if (event.angleDelta.y < 0)
-                        root.setSpotifyVolume(root.currentVolume - 0.05);
-                }
-            }
-        }
-    }
-
-    ColumnLayout {
-        Layout.fillWidth: true
-        spacing: Tokens.spacing.small
-
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.topMargin: Tokens.spacing.medium
-            Layout.bottomMargin: Tokens.spacing.medium
-            spacing: Tokens.spacing.small
-
-            TextMetrics {
-                id: timeMetrics
-
-                text: root.player ? root.lengthStr(Math.max(root.player.position, Math.max(0, root.trackLength))).replace(/[1-9]/g, "0") : "00:00"
-                font: Tokens.font.label.medium
-            }
-
-            StyledText {
-                id: positionLabel
-
-                Layout.preferredWidth: timeMetrics.width
-                text: root.lengthStr(root.player?.position ?? -1)
-                color: Colours.palette.m3onSurfaceVariant
-                font: timeMetrics.font
-                horizontalAlignment: Text.AlignHCenter
-            }
-
-            StyledSlider {
-                id: positionSlider
-
+            ColumnLayout {
                 Layout.fillWidth: true
-                value: root.player && !root.hasUnknownLength ? Math.min(1, root.player.position / (root.trackLength || 1)) : 0
-                enabled: dragging || ((root.player?.canSeek ?? false) && !root.hasUnknownLength)
-                wavy: true
-                animateWave: root.player?.isPlaying ?? false
-                waveFrequency: 5
-                waveDuration: 2000
-                interactionOnMove: false
-                onInteraction: value => {
-                    const p = root.player;
-                    if (p?.canSeek && p?.positionSupported)
-                        p.position = value * root.trackLength;
+                Layout.alignment: Qt.AlignVCenter
+                spacing: 0
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: root.player?.trackTitle || Tr.tr("No media")
+                    font: Tokens.font.title.medium
+                    color: Colours.palette.m3onSurface
+                    elide: Text.ElideRight
+                    animate: true
                 }
 
-                Binding {
-                    target: positionLabel
-                    property: "text"
-                    value: root.lengthStr(positionSlider.pos * Math.max(0, root.trackLength))
-                    when: positionSlider.dragging
+                StyledText {
+                    Layout.fillWidth: true
+                    Layout.topMargin: Tokens.spacing.extraSmall
+                    visible: text.length > 0
+                    text: root.player?.trackArtist ?? ""
+                    font: Tokens.font.body.medium
+                    color: Colours.palette.m3onSurfaceVariant
+                    elide: Text.ElideRight
+                    animate: true
+                }
+
+                StyledSlider {
+                    id: seek
+
+                    Layout.fillWidth: true
+                    Layout.topMargin: Tokens.spacing.medium
+                    value: root.player && root.hasLength ? Math.min(1, root.player.position / root.trackLength) : 0
+                    enabled: dragging || ((root.player?.canSeek ?? false) && root.hasLength)
+                    wavy: true
+                    animateWave: root.player?.isPlaying ?? false
+                    waveFrequency: 4
+                    waveDuration: 2000
+                    interactionOnMove: false
+                    onInteraction: value => {
+                        if (root.player?.canSeek && root.player?.positionSupported)
+                            root.player.position = value * root.trackLength;
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: Tokens.spacing.extraSmall
+
+                    StyledText {
+                        text: seek.dragging ? root.timeStr(seek.pos * root.trackLength) : root.timeStr(root.player?.position ?? -1)
+                        color: Colours.palette.m3onSurfaceVariant
+                        font: Tokens.font.label.small
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    StyledText {
+                        text: root.hasLength ? root.timeStr(root.trackLength) : "--:--"
+                        color: Colours.palette.m3onSurfaceVariant
+                        font: Tokens.font.label.small
+                    }
                 }
             }
 
-            StyledText {
-                Layout.preferredWidth: timeMetrics.width
-                text: root.hasUnknownLength ? "--:--" : root.lengthStr(root.trackLength)
-                color: Colours.palette.m3onSurfaceVariant
-                font: timeMetrics.font
-                horizontalAlignment: Text.AlignHCenter
-            }
-        }
+            RowLayout {
+                Layout.alignment: Qt.AlignVCenter
+                spacing: Tokens.spacing.small
 
-        ButtonRow {
-            Layout.fillWidth: true
-            spacing: Tokens.spacing.extraSmall
+                IconButton {
+                    type: IconButton.Text
+                    icon: "skip_previous"
+                    font: Tokens.font.icon.large
+                    disabled: !root.player?.canGoPrevious
+                    onClicked: root.player?.previous()
+                }
 
-            IconButton {
-                type: IconButton.Tonal
-                icon: "shuffle"
-                isRound: true
-                shapeMorph: true
-                checked: root.player?.shuffle ?? false
-                font: Tokens.font.icon.builders.medium.weight(Font.Medium).build()
-                disabled: !root.player?.shuffleSupported
-                implicitWidth: Math.round(implicitHeight * 0.9)
+                IconButton {
+                    icon: root.player?.isPlaying ? "pause" : "play_arrow"
+                    shapeMorph: true
+                    checked: root.player?.isPlaying ?? false
+                    font: Tokens.font.icon.large
+                    implicitWidth: 50
+                    implicitHeight: 50
+                    disabled: !root.player?.canTogglePlaying
+                    onClicked: root.player?.togglePlaying()
+                }
 
-                onClicked: if (root.player) root.player.shuffle = !root.player.shuffle
-            }
-
-            IconButton {
-                id: previousBtn
-
-                type: IconButton.Tonal
-                icon: "skip_previous"
-                isRound: true
-                shapeMorph: true
-                font: Tokens.font.icon.large
-                disabled: !root.player?.canGoPrevious
-                onClicked: root.player?.previous()
-            }
-
-            IconButton {
-                id: playPauseBtn
-
-                icon: root.player?.isPlaying ? "pause" : "play_arrow"
-                isRound: true
-                shapeMorph: true
-                fillWidth: true
-                checked: root.player?.isPlaying ?? false
-                font: Tokens.font.icon.large
-                disabled: !root.player?.canTogglePlaying
-                onClicked: root.player?.togglePlaying()
-            }
-
-            IconButton {
-                id: nextBtn
-
-                type: IconButton.Tonal
-                icon: "skip_next"
-                isRound: true
-                shapeMorph: true
-                font: Tokens.font.icon.large
-                disabled: !root.player?.canGoNext
-                onClicked: root.player?.next()
-            }
-
-            IconButton {
-                type: IconButton.Tonal
-                icon: root.player?.loopState === MprisLoopState.Track ? "repeat_one" : "repeat"
-                isRound: true
-                shapeMorph: true
-                checked: root.player?.loopState === MprisLoopState.Track || root.player?.loopState === MprisLoopState.Playlist
-                font: Tokens.font.icon.builders.medium.weight(Font.Medium).build()
-                disabled: !root.player?.loopSupported
-                implicitWidth: Math.round(implicitHeight * 0.9)
-
-                onClicked: {
-                    if (!root.player) return;
-                    const state = root.player.loopState;
-                    if (state === MprisLoopState.None)
-                        root.player.loopState = MprisLoopState.Track;
-                    else if (state === MprisLoopState.Track)
-                        root.player.loopState = MprisLoopState.Playlist;
-                    else
-                        root.player.loopState = MprisLoopState.None;
+                IconButton {
+                    type: IconButton.Text
+                    icon: "skip_next"
+                    font: Tokens.font.icon.large
+                    disabled: !root.player?.canGoNext
+                    onClicked: root.player?.next()
                 }
             }
         }
 
-        CustomMouseArea {
-            Layout.fillWidth: true
-            Layout.topMargin: Tokens.spacing.small
-            visible: root.isHorizontalVolume
-            implicitHeight: Tokens.padding.medium * 3
-
-            onWheel: event => {
-                if (event.angleDelta.y > 0)
-                    root.setSpotifyVolume(root.currentVolume + 0.05);
-                else if (event.angleDelta.y < 0)
-                    root.setSpotifyVolume(root.currentVolume - 0.05);
-            }
-
-            StyledSlider {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                implicitHeight: parent.implicitHeight
-
-                value: root.currentVolume
-                onInteraction: v => root.setSpotifyVolume(v)
-            }
-        }
     }
 }

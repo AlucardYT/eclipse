@@ -29,7 +29,7 @@ Singleton {
     readonly property string targetKey: targets.join(" ")
     readonly property bool filtered: (ShellExtras.wallBeatApps ?? []).length > 0
 
-    readonly property bool active: ShellExtras.wallBeat && !GameMode.enabled && !WallpaperPauser.paused && (filtered ? (targets.length > 0 && Players.list.some(p => p.isPlaying)) : (!ShellExtras.wallBeatOnlyPlaying || (Players.active?.isPlaying ?? false)))
+    readonly property bool active: Features.on("wallbeat") && !GameMode.enabled && !WallpaperPauser.paused && (filtered ? (targets.length > 0 && Players.list.some(p => p.isPlaying)) : (!ShellExtras.wallBeatOnlyPlaying || (Players.active?.isPlaying ?? false)))
 
     property real zoom: 1
     property real dx: 0

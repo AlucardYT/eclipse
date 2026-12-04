@@ -250,6 +250,17 @@ def tela_real() -> tuple[int, int]:
 
 # ---------------------------------------------------------------- Wallpaper Engine num gamescope sem tela
 
+def instalar_distribuicao():
+    dist = WE_DIR / "distribution"
+    if not (dist / "wallpaper64.exe").is_file():
+        return
+    versao = lambda d: (d / "version.json").read_bytes() if (d / "version.json").is_file() else None
+    if (WE_DIR / "wallpaper64.exe").is_file() and versao(dist) == versao(WE_DIR):
+        return
+    log(f"instalando a versão nova do WE ({dist} → {WE_DIR})")
+    shutil.copytree(dist, WE_DIR, dirs_exist_ok=True)
+
+
 def env_proton() -> dict:
     e = dict(os.environ)
     e.update(STEAM_COMPAT_DATA_PATH=str(PREFIXO), STEAM_COMPAT_CLIENT_INSTALL_PATH=str(STEAM),
@@ -641,6 +652,9 @@ def main():
     if not alvos:
         ap.print_help()
         return
+    instalar_distribuicao()
+    if not (WE_DIR / "wallpaper64.exe").is_file():
+        sys.exit("Wallpaper Engine não está instalado (wallpaper64.exe não encontrado)")
     cfg = WE_DIR / "config.json"
     original = cfg.read_bytes() if cfg.exists() else None
     try:

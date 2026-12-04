@@ -192,7 +192,7 @@ CustomMouseArea {
                 dockHideTimer.stop();
             }
 
-            if (DockSettings.enabled && pressed && inBottomPanel(panels.dock, dragStart.x, dragStart.y) && !screenState.launcher) {
+            if (Features.on("dock") && pressed && inBottomPanel(panels.dock, dragStart.x, dragStart.y) && !screenState.launcher) {
                 if (dragY < -DockSettings.dragThreshold) {
                     dockHideTimer.stop();
                     screenState.dock = true;
@@ -211,7 +211,7 @@ CustomMouseArea {
                 }
             }
 
-            if (DockSettings.enabled && DockSettings.showOnHover && !pressed) {
+            if (Features.on("dock") && DockSettings.showOnHover && !pressed) {
                 const showDockHover = inBottomPanel(panels.dock, x, y) && !screenState.launcher;
                 if (showDockHover) {
                     dockHideTimer.stop();

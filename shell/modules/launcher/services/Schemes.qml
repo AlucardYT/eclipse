@@ -27,6 +27,7 @@ Searcher {
     }
 
     function reload(): void {
+        listing.running = true;
         getCurrent.running = true;
     }
 
@@ -37,6 +38,8 @@ Searcher {
     }
 
     Process {
+        id: listing
+
         running: true
         command: ["eclipse", "scheme", "list"]
         stdout: StdioCollector {

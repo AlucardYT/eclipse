@@ -44,12 +44,12 @@ StyledFlickable {
             first: true
             text: Tr.tr("Show dock")
             subtext: Tr.tr("App bar at the bottom of the screen")
-            checked: DockSettings.enabled
-            onToggled: DockSettings.enabled = checked
+            checked: Features.on("dock")
+            onToggled: Features.set("dock", checked)
         }
 
         ToggleRow {
-            enabled: DockSettings.enabled
+            enabled: Features.on("dock")
             text: Tr.tr("Show on hover")
             subtext: Tr.tr("When off, drag up from the bottom edge")
             checked: DockSettings.showOnHover
@@ -58,7 +58,7 @@ StyledFlickable {
 
         StepperRow {
             last: true
-            enabled: DockSettings.enabled
+            enabled: Features.on("dock")
             label: Tr.tr("Apps at full size")
             subtext: Tr.tr("Icons shrink past this many apps")
             value: DockSettings.maxSlots
@@ -76,7 +76,7 @@ StyledFlickable {
             implicitHeight: pinnedApps.implicitHeight + Tokens.padding.large * 2
             radius: Tokens.rounding.extraLarge
             color: Colours.palette.m3surfaceContainerHigh
-            opacity: DockSettings.enabled ? 1 : 0.5
+            opacity: Features.on("dock") ? 1 : 0.5
 
             Flow {
                 id: pinnedApps

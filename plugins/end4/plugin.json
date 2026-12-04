@@ -17,7 +17,7 @@
   ],
   "etc": [],
   "shell": [
-    "end4"
+    "end4clock"
   ],
   "extra": "venv ~/.local/state/quickshell/.venv com numpy + opencv-python-headless (posição automática do relógio)",
   "preservar": [

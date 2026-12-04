@@ -326,14 +326,14 @@ PageBase {
             NavRow {
                 icon: "graphic_eq"
                 text: Tr.tr("Wallpaper to the beat")
-                subtext: ShellExtras.wallBeat ? Tr.tr("Enabled") : Tr.tr("Disabled")
+                subtext: Features.on("wallbeat") ? Tr.tr("Enabled") : Tr.tr("Disabled")
                 onClicked: root.nState.openSearchResult(1, 5)
             }
 
             NavRow {
                 icon: "3d_rotation"
                 text: Tr.tr("Parallax")
-                subtext: ShellExtras.parallax ? Tr.tr("Enabled") : Tr.tr("Disabled")
+                subtext: Features.on("parallax") ? Tr.tr("Enabled") : Tr.tr("Disabled")
                 onClicked: root.nState.openSearchResult(1, 6)
             }
 

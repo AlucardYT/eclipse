@@ -190,6 +190,7 @@ Singleton {
 
     Connections {
         target: Hyprland
+        enabled: Features.on("pip")
         function onRawEvent(event: HyprlandEvent): void {
             const n = event.name;
             if (n === "closewindow" || n === "openwindow" || n === "windowtitle" || n === "changefloatingmode" || n === "activewindow" || n === "configreloaded" || n === "workspace" || n === "focusedmon") {

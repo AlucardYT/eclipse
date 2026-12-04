@@ -75,7 +75,7 @@ PageBase {
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: Tokens.spacing.small
-                    text: Tr.tr("by Alucard • based on Eclipse and MiDnight")
+                    text: Tr.tr("by Alucard • based on Caelestia and Midnight")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.label.medium
                     opacity: 0.8
@@ -165,6 +165,91 @@ PageBase {
             last: true
             label: "Qt"
             value: CUtils.qtVersion || "…"
+        }
+
+        SectionHeader {
+            text: Tr.tr("Credits")
+        }
+
+        Repeater {
+            model: [
+                { title: "Caelestia", url: "https://github.com/caelestia-dots/shell", icon: "caelestia.svg" },
+                { title: "Midnight", url: "https://github.com/dim-ghub/midnight-shell", icon: "midnight.svg" },
+                { title: "illogical-impulse (end-4)", url: "https://github.com/end-4/dots-hyprland", icon: "ii.svg" },
+                { title: "ii-p3drovfx", url: "https://github.com/P3DROVFX/ii-p3drovfx", icon: "ii-p3drovfx-icon.png" },
+                { title: "Quickshell", url: "https://quickshell.org", icon: "" },
+                { title: "linux-wallpaperengine", url: "https://github.com/Almamu/linux-wallpaperengine", icon: "" },
+                { title: "RePKG", url: "https://github.com/notscuffed/repkg", icon: "" },
+                { title: "MacOS-Like", url: "https://github.com/Scrimas/MacOS-Like", icon: "" }
+            ]
+
+            ConnectedRect {
+                id: credit
+
+                required property var modelData
+                required property int index
+
+                Layout.fillWidth: true
+                first: index === 0
+                last: index === 7
+                implicitHeight: creditRow.implicitHeight + Tokens.padding.medium * 2
+
+                StateLayer {
+                    onClicked: Qt.openUrlExternally(credit.modelData.url)
+                }
+
+                RowLayout {
+                    id: creditRow
+
+                    anchors.fill: parent
+                    anchors.leftMargin: Tokens.padding.largeIncreased
+                    anchors.rightMargin: Tokens.padding.largeIncreased
+                    spacing: Tokens.spacing.medium
+
+                    StyledClippingRect {
+                        visible: credit.modelData.icon !== ""
+                        Layout.preferredWidth: 40
+                        Layout.preferredHeight: 40
+                        radius: Tokens.rounding.medium
+                        color: Colours.palette.m3surfaceContainerHighest
+
+                        Image {
+                            anchors.fill: parent
+                            anchors.margins: 4
+                            source: credit.modelData.icon ? Qt.resolvedUrl(`../../../assets/credits/${credit.modelData.icon}`) : ""
+                            sourceSize.width: 80
+                            sourceSize.height: 80
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                        }
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: credit.modelData.title
+                            font: Tokens.font.body.medium
+                            elide: Text.ElideRight
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: credit.modelData.url.replace("https://", "")
+                            color: Colours.palette.m3primary
+                            font: Tokens.font.label.medium
+                            elide: Text.ElideRight
+                        }
+                    }
+
+                    MaterialIcon {
+                        text: "open_in_new"
+                        color: Colours.palette.m3onSurfaceVariant
+                    }
+                }
+            }
         }
 
         SectionHeader {

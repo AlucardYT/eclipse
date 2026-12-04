@@ -7,8 +7,11 @@ import Eclipse.Config
 import qs.components
 import qs.components.containers
 import qs.components.controls
+import qs.components.filedialog
 import qs.services
+import qs.utils
 import qs.modules.nexus.common
+import qs.modules.widgets.ii as II
 import qs.i18n
 
 StyledFlickable {
@@ -53,6 +56,14 @@ StyledFlickable {
     ]
 
     readonly property var ids: Widgets.alvos(id_)
+    readonly property var photoIds: ids.filter(i => Widgets.byType[Widgets.instancias.find(w => w.id === i)?.tipo]?.categoria === "Photo")
+    readonly property string photo: instance?.opcoes?.imagePath ?? ""
+    readonly property bool cookie: instance?.tipo === "clock_cookie" && II.Config.ready
+    readonly property var cookieOpts: II.Config.options.background.widgets.clock_cookie
+
+    function setPhoto(path: string): void {
+        Widgets.batched(() => photoIds.forEach(i => Widgets.setOption(i, "imagePath", path || undefined)));
+    }
     function forAll(fn: var): void {
         const l = ids;
         if (l.length === 1)
@@ -176,6 +187,187 @@ StyledFlickable {
                 label: Tr.tr("Remove")
                 danger: true
                 onActivated: root.forAll(i => Widgets.remover(i))
+            }
+        }
+
+        SectionHeader {
+            first: true
+            visible: root.photoIds.length > 0
+            text: Tr.trCtx("Photo", "widget section")
+        }
+
+        StyledRect {
+            Layout.fillWidth: true
+            Layout.bottomMargin: Tokens.spacing.large
+            visible: root.photoIds.length > 0
+            implicitHeight: photoRow.implicitHeight + Tokens.padding.medium * 2
+            radius: Tokens.rounding.large
+            color: Colours.palette.m3surfaceContainerHigh
+
+            RowLayout {
+                id: photoRow
+
+                anchors.fill: parent
+                anchors.margins: Tokens.padding.medium
+                spacing: Tokens.spacing.medium
+
+                StyledClippingRect {
+                    implicitWidth: 72
+                    implicitHeight: 72
+                    radius: Tokens.rounding.medium
+                    color: Colours.palette.m3surfaceContainerHighest
+
+                    Image {
+                        anchors.fill: parent
+                        source: root.photo ? "file://" + root.photo : Wallpapers.getThumbnailPath(Wallpapers.actualCurrent)
+                        sourceSize: Qt.size(144, 144)
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: Tokens.spacing.small
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: root.photo ? root.photo.split("/").pop() : Tr.tr("Showing the wallpaper")
+                        color: Colours.palette.m3onSurfaceVariant
+                        font: Tokens.font.body.small
+                        elide: Text.ElideMiddle
+                    }
+
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: Tokens.spacing.small
+
+                        IconTextButton {
+                            icon: "add_photo_alternate"
+                            text: Tr.tr("Choose image")
+                            type: IconTextButton.Tonal
+                            onClicked: photoPicker.open()
+                        }
+
+                        IconTextButton {
+                            visible: !!root.photo
+                            icon: "wallpaper"
+                            text: Tr.tr("Use wallpaper")
+                            type: IconTextButton.Text
+                            onClicked: root.setPhoto("")
+                        }
+                    }
+                }
+            }
+
+            FileDialog {
+                id: photoPicker
+
+                title: Tr.tr("Choose a photo")
+                filterLabel: Tr.tr("Images")
+                filters: Images.validImageExtensions
+                onAccepted: path => root.setPhoto(path)
+            }
+        }
+
+        SectionHeader {
+            first: true
+            visible: root.cookie
+            text: Tr.trCtx("Clock", "widget section")
+        }
+
+        Loader {
+            Layout.fillWidth: true
+            Layout.bottomMargin: Tokens.spacing.large
+            active: root.cookie
+            visible: active
+
+            sourceComponent: ColumnLayout {
+                spacing: Tokens.spacing.extraSmall / 2
+
+                ChipRow {
+                    first: true
+                    label: Tr.tr("Shape")
+                    values: ["cookie", "sine"]
+                    labels: [Tr.tr("Cookie"), Tr.tr("Wavy")]
+                    current: root.cookieOpts.backgroundStyle === "sine" ? "sine" : "cookie"
+                    onPicked: v => root.cookieOpts.backgroundStyle = v
+                }
+
+                StepperRow {
+                    Layout.fillWidth: true
+                    label: Tr.tr("Cookie sides")
+                    subtext: Tr.tr("0 makes the clock round")
+                    from: 0
+                    to: 36
+                    value: root.cookieOpts.sides
+                    onMoved: v => root.cookieOpts.sides = Math.round(v)
+                }
+
+                ChipRow {
+                    label: Tr.tr("Dial")
+                    values: ["full", "numbers", "dots", "none"]
+                    labels: [Tr.tr("Full"), Tr.tr("Numbers"), Tr.tr("Dots"), Tr.tr("None")]
+                    current: root.cookieOpts.dialNumberStyle
+                    onPicked: v => root.cookieOpts.dialNumberStyle = v
+                }
+
+                ChipRow {
+                    label: Tr.tr("Hour hand")
+                    values: ["fill", "classic", "hollow", "hide"]
+                    labels: [Tr.tr("Filled"), Tr.tr("Classic"), Tr.tr("Hollow"), Tr.tr("Hide")]
+                    current: root.cookieOpts.hourHandStyle
+                    onPicked: v => root.cookieOpts.hourHandStyle = v
+                }
+
+                ChipRow {
+                    label: Tr.tr("Minute hand")
+                    values: ["medium", "classic", "thin", "bold", "hide"]
+                    labels: [Tr.tr("Medium"), Tr.tr("Classic"), Tr.tr("Thin"), Tr.tr("Thick"), Tr.tr("Hide")]
+                    current: root.cookieOpts.minuteHandStyle
+                    onPicked: v => root.cookieOpts.minuteHandStyle = v
+                }
+
+                ChipRow {
+                    label: Tr.tr("Second hand")
+                    values: ["dot", "line", "classic", "hide"]
+                    labels: [Tr.tr("Dot"), Tr.tr("Line"), Tr.tr("Classic"), Tr.tr("Hide")]
+                    current: root.cookieOpts.secondHandStyle
+                    onPicked: v => root.cookieOpts.secondHandStyle = v
+                }
+
+                ChipRow {
+                    label: Tr.tr("Date")
+                    values: ["bubble", "border", "rect", "hide"]
+                    labels: [Tr.tr("Bubble"), Tr.tr("Border"), Tr.tr("Rectangle"), Tr.tr("Hide")]
+                    current: root.cookieOpts.dateStyle
+                    onPicked: v => root.cookieOpts.dateStyle = v
+                }
+
+                ToggleRow {
+                    text: Tr.tr("Date inside the clock")
+                    checked: root.cookieOpts.dateInClock
+                    onToggled: root.cookieOpts.dateInClock = checked
+                }
+
+                ToggleRow {
+                    text: Tr.tr("Hour indicators")
+                    checked: root.cookieOpts.timeIndicators
+                    onToggled: root.cookieOpts.timeIndicators = checked
+                }
+
+                ToggleRow {
+                    text: Tr.tr("Hour marks")
+                    checked: root.cookieOpts.hourMarks
+                    onToggled: root.cookieOpts.hourMarks = checked
+                }
+
+                ToggleRow {
+                    last: true
+                    text: Tr.tr("Spin constantly")
+                    checked: root.cookieOpts.constantlyRotate
+                    onToggled: root.cookieOpts.constantlyRotate = checked
+                }
             }
         }
 

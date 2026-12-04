@@ -15,7 +15,7 @@ Surface {
 
     required property ScreenState screenState
 
-    readonly property int pages: 3
+    readonly property int pages: Features.on("alerts") ? 3 : 2
     readonly property int currentPage: Math.max(0, Math.min(ShellExtras.utilitiesPagina, pages - 1))
     readonly property real pageHeight: [pg1.implicitHeight, pg2.implicitHeight, pg3.implicitHeight][currentPage]
     readonly property real nonAnimHeight: pageHeight + pontos.height + Tokens.spacing.medium + Tokens.padding.large * 2
@@ -232,6 +232,7 @@ Surface {
             Item {
                 id: pg3
 
+                visible: Features.on("alerts")
                 width: trilho.width
                 implicitHeight: clickerCol.implicitHeight
 

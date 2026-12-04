@@ -5,6 +5,7 @@ import Eclipse.Config
 import qs.components
 import qs.services
 import qs.utils
+import qs.components.effects
 
 Item {
     id: root
@@ -27,7 +28,9 @@ Item {
             anchors.right: parent.right
             spacing: Tokens.spacing.medium
 
-            IconImage {
+            TintedIcon {
+                tint: IconThemes.shellTint
+                colour: IconThemes.tintColour
                 id: icon
 
                 asynchronous: true

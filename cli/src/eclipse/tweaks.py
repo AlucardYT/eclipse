@@ -25,8 +25,8 @@ def _patch(gen):
         hue = sanitize_degrees_double(base.hue + rot * rotation_direction(base.hue, target.hue))
         return Hct.from_hct(hue, base.chroma * (f + (1 - f) * keep), base.tone * (1 + tone_boost))
 
-    def gen_scheme(scheme, primary):
-        colours = original(scheme, primary)
+    def gen_scheme(scheme, primary, palettes=None):
+        colours = original(scheme, primary, palettes)
         if scheme.variant == "monochrome":
             return colours
         f = min(max((primary.chroma - LOW) / (HIGH - LOW), 0.0), 1.0)

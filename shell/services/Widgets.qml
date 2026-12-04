@@ -249,12 +249,16 @@ Singleton {
 
     function setOption(id: string, chave: string, amount: var): void {
         const i = instancias.find(i => i.id === id);
-        if (i)
-            _change(id, {
-                opcoes: Object.assign({}, i.opcoes ?? {}, {
-                    [chave]: amount
-                })
-            });
+        if (!i)
+            return;
+        const opcoes = Object.assign({}, i.opcoes ?? {});
+        if (amount === undefined)
+            delete opcoes[chave];
+        else
+            opcoes[chave] = amount;
+        _change(id, {
+            opcoes
+        });
     }
 
     function remover(id: string): void {

@@ -12,7 +12,7 @@ from .system import HOME, PACKAGES_SH, REPO, missing
 
 PLUGINS = os.path.join(REPO, "plugins")
 STATE = os.path.join(HOME, ".local/state/eclipse/instalado.json")
-PLUGINS_JSON = os.path.join(HOME, ".config/eclipse/plugins.json")
+FEATURES_JSON = os.path.join(HOME, ".config/eclipse/features.json")
 SHELL_LINK = os.path.join(HOME, ".config/quickshell/eclipse")
 BACKUP = os.path.join(HOME, ".cache/eclipse")
 DOTS_MANIFEST = os.path.join(REPO, "dots/manifest.toml")
@@ -144,11 +144,17 @@ def installed():
 
 
 def disabled():
-    return set(_read_json(PLUGINS_JSON, {}).get("desligados", []))
+    return {k for k, v in _read_json(FEATURES_JSON, {}).items() if v is False}
 
 
 def save_disabled(keys):
-    _write_json(PLUGINS_JSON, {"desligados": sorted(keys)})
+    state = _read_json(FEATURES_JSON, {})
+    for key in {k for p in all_plugins().values() for k in p.shell}:
+        if key in keys:
+            state[key] = False
+        elif state.get(key) is False:
+            del state[key]
+    _write_json(FEATURES_JSON, state)
 
 
 def save_state(ids):

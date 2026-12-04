@@ -7,6 +7,7 @@ import qs.components
 import qs.components.controls
 import qs.services
 import qs.utils
+import qs.components.effects
 
 RowLayout {
     id: root
@@ -40,7 +41,9 @@ RowLayout {
                 Layout.fillWidth: true
                 spacing: Tokens.spacing.medium
 
-                IconImage {
+                TintedIcon {
+                    tint: IconThemes.shellTint
+                    colour: IconThemes.tintColour
                     id: fallbackIcon
 
                     asynchronous: true
@@ -92,7 +95,9 @@ RowLayout {
                     Layout.fillWidth: true
                     Layout.maximumWidth: targetWidth
 
-                    IconImage {
+                    TintedIcon {
+                        tint: IconThemes.shellTint
+                        colour: IconThemes.tintColour
                         asynchronous: true
                         Layout.alignment: Qt.AlignVCenter
                         implicitSize: titleText.implicitHeight

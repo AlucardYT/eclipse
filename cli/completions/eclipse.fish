@@ -72,11 +72,15 @@ complete -c eclipse -n "$seen shell && $seen notifs && not $seen clear" -a 'clea
 set -l commands communication music specialws sysmon todo
 complete -c eclipse -n "$seen toggle && not $seen drawers && not $seen $commands" -a "$commands" -d 'toggle'
 
-set -l commands list get set
+set -l commands list get set save remove palettes preview
 set -l not_seen "$seen scheme && not $seen $commands"
 complete -c eclipse -n $not_seen -a 'list' -d 'List available schemes'
 complete -c eclipse -n $not_seen -a 'get' -d 'Get scheme properties'
 complete -c eclipse -n $not_seen -a 'set' -d 'Set the current scheme'
+complete -c eclipse -n $not_seen -a 'save' -d 'Create or update a custom palette'
+complete -c eclipse -n $not_seen -a 'remove' -d 'Delete a custom palette'
+complete -c eclipse -n $not_seen -a 'palettes' -d 'List custom palettes'
+complete -c eclipse -n $not_seen -a 'preview' -d 'Preview a palette'
 
 complete -c eclipse -n "$seen scheme && $seen list" -s 'n' -l 'names' -d 'List scheme names'
 complete -c eclipse -n "$seen scheme && $seen list" -s 'f' -l 'flavours' -d 'List scheme flavours'

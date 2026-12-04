@@ -46,6 +46,30 @@ Item {
         return { icon: ext === "GIF" ? "gif_box" : "image", text: ext };
     }
 
+    readonly property string origin: Wallpapers.originOf(modelData)
+
+    ColorQuantizer {
+        id: quantizer
+
+        source: thumbImg.status === Image.Ready && thumbImg.path ? "file://" + thumbImg.path : ""
+        depth: 5
+        rescaleSize: 64
+    }
+
+    readonly property var palette: {
+        const picked = [];
+        const score = c => c.hsvSaturation * 0.7 + c.hsvValue * 0.3;
+        const lit = quantizer.colors.filter(c => c.hsvValue > 0.18);
+        const ranked = (lit.length >= 2 ? lit : [...quantizer.colors]).sort((a, b) => score(b) - score(a));
+        for (const c of ranked) {
+            if (picked.every(p => Math.abs(p.hsvHue - c.hsvHue) + Math.abs(p.hsvValue - c.hsvValue) > 0.12))
+                picked.push(c);
+            if (picked.length === 4)
+                break;
+        }
+        return picked;
+    }
+
     scale: 0.5
     opacity: 0
     z: PathView.z ?? 0 // qmllint disable missing-property
@@ -159,6 +183,62 @@ Item {
                 text: root.badge?.text ?? ""
                 font: Tokens.font.label.small
                 color: Colours.palette.m3onSurface
+            }
+        }
+    }
+
+    StyledRect {
+        z: 2
+        anchors.top: image.top
+        anchors.right: image.right
+        anchors.margins: Tokens.spacing.small
+
+        color: Qt.alpha(Colours.palette.m3surfaceContainer, 0.8)
+        radius: Tokens.rounding.small
+        implicitWidth: originText.implicitWidth + Tokens.padding.small * 2
+        implicitHeight: originText.implicitHeight + Tokens.padding.extraSmall * 2
+
+        StyledText {
+            id: originText
+
+            anchors.centerIn: parent
+            text: root.origin
+            font: Tokens.font.label.small
+            color: Colours.palette.m3onSurface
+        }
+    }
+
+    StyledRect {
+        z: 2
+        anchors.bottom: image.bottom
+        anchors.left: image.left
+        anchors.margins: Tokens.spacing.small
+        visible: root.palette.length > 0
+
+        color: Qt.alpha(Colours.palette.m3surfaceContainer, 0.8)
+        radius: Tokens.rounding.full
+        implicitWidth: swatches.implicitWidth + Tokens.padding.extraSmall * 2
+        implicitHeight: swatches.implicitHeight + Tokens.padding.extraSmall * 2
+
+        Row {
+            id: swatches
+
+            anchors.centerIn: parent
+            spacing: Tokens.spacing.extraSmall
+
+            Repeater {
+                model: root.palette
+
+                Rectangle {
+                    required property color modelData
+
+                    width: 12
+                    height: 12
+                    radius: 6
+                    color: modelData
+                    border.width: 1
+                    border.color: Qt.alpha(Colours.palette.m3onSurface, 0.25)
+                }
             }
         }
     }

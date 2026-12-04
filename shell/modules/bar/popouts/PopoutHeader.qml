@@ -1,3 +1,4 @@
+import QtQuick
 import QtQuick.Layouts
 import Eclipse.Config
 import qs.components

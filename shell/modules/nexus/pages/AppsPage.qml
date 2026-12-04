@@ -13,6 +13,7 @@ import qs.services
 import qs.utils
 import qs.modules.nexus.common
 import qs.i18n
+import qs.components.effects
 
 PageBase {
     id: root
@@ -193,10 +194,12 @@ PageBase {
                         anchors.margins: Tokens.padding.medium
                         spacing: Tokens.spacing.medium
 
-                        IconImage {
+                        TintedIcon {
+                            tint: IconThemes.shellTint
+                            colour: IconThemes.tintColour
                             asynchronous: true
                             implicitSize: Math.round(Tokens.font.icon.large.pointSize * 1.8)
-                            source: Quickshell.iconPath(appItem.modelData.icon, "image-missing")
+                            source: IconThemes.shellIcon(appItem.modelData.icon, "image-missing")
                         }
 
                         ColumnLayout {

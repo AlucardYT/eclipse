@@ -3,7 +3,7 @@ import Qt5Compat.GraphicalEffects
 import QtQuick.Shapes as Shapes
 
 
-import qs.modules.widgets.types.clock.minuteMarks
+import "minuteMarks"
 import "concentric"
 import qs.modules.widgets.ii
 

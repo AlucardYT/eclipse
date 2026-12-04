@@ -309,7 +309,7 @@ Item {
             id: repeater
 
             model: ScriptModel {
-                values: section.values.filter(e => e.enabled)
+                values: section.values.filter(e => e.enabled && Features.slotOn("bar", e.id))
             }
 
             delegate: EntryChooser {}

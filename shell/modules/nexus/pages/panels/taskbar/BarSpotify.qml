@@ -1,7 +1,9 @@
 pragma ComponentBehavior: Bound
 
+import QtQuick
 import QtQuick.Layouts
 import Eclipse.Config
+import qs.services
 import qs.modules.nexus.common
 import qs.i18n
 
@@ -45,6 +47,21 @@ PageBase {
                 root.targetConfig.bar.spotify.showVisualiser = checked;
                 root.targetConfig.save();
             }
+        }
+
+        ToggleRow {
+            text: Tr.tr("Track preview on workspaces")
+            subtext: Tr.tr("Show the song and artist in the workspace pill when the track changes")
+            checked: Features.on("musicpeek")
+            onToggled: Features.set("musicpeek", checked)
+        }
+
+        ChipRow {
+            label: Tr.tr("Cover shape")
+            values: ["cookie", "cookie7", "clover", "flower", "sunny", "burst", "gem", "ghost", "circle"]
+            labels: [Tr.tr("Cookie"), Tr.tr("Cookie 7"), Tr.tr("Clover"), Tr.tr("Flower"), Tr.tr("Sun"), Tr.tr("Burst"), Tr.tr("Gem"), Tr.tr("Ghost"), Tr.tr("Circle")]
+            current: ShellExtras.barMediaShape
+            onPicked: v => ShellExtras.barMediaShape = v
         }
 
         StepperRow {

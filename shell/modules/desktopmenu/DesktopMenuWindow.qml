@@ -321,8 +321,8 @@ Variants {
                             owner: win
                             required property var modelData
 
-                            icon: Presets.current === modelData.id ? "check" : "style"
-                            label: modelData.name
+                            icon: Presets.atual === modelData.id ? "check" : "style"
+                            label: modelData.nome ?? modelData.id
                             onActivated: win.doIt(() => Presets.aplicar(modelData.id, true))
                         }
                     }
@@ -359,7 +359,7 @@ Variants {
                             required property string modelData
                             readonly property var entrada: DesktopEntries.heuristicLookup(modelData)
 
-                            image: Quickshell.iconPath(entrada?.icon ?? "", "application-x-executable")
+                            image: IconThemes.shellIcon(entrada?.icon ?? "", "application-x-executable")
                             label: entrada?.name ?? modelData
                             onActivated: win.doIt(() => entrada?.execute())
                         }

@@ -12,6 +12,7 @@ import qs.services
 import qs.utils
 import ".."
 import qs.i18n
+import qs.components.effects
 
 Item {
     id: root
@@ -136,7 +137,9 @@ Item {
                         spacing: Tokens.spacing.extraSmall
                         clip: true
 
-                        IconImage {
+                        TintedIcon {
+                            tint: IconThemes.shellTint
+                            colour: IconThemes.tintColour
                             id: icon
                             asynchronous: true
                             source: Icons.getAppIcon(root.ipc.class || root.ipc.initialClass || "", "image-missing")

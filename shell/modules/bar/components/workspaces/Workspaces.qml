@@ -30,8 +30,12 @@ StyledClippingRect {
 
     readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
 
-    implicitWidth: isHorizontal ? (layout.implicitWidth + Tokens.padding.small) : Tokens.sizes.bar.innerWidth
-    implicitHeight: isHorizontal ? Tokens.sizes.bar.innerWidth : (layout.implicitHeight + Tokens.padding.small)
+    readonly property real baseLength: (isHorizontal ? layout.implicitWidth : layout.implicitHeight) + Tokens.padding.small
+    readonly property real peekLength: 5 * (Tokens.sizes.bar.innerWidth - Tokens.padding.small) + 4 * Math.floor(Tokens.spacing.small) + Tokens.padding.small
+    property real peekExtra: musicPeek.open && Config.bar.workspaces.shown < 3 ? Math.max(0, peekLength - baseLength) : 0
+
+    implicitWidth: isHorizontal ? baseLength + peekExtra : Tokens.sizes.bar.innerWidth
+    implicitHeight: isHorizontal ? Tokens.sizes.bar.innerWidth : baseLength + peekExtra
 
     color: Colours.tPalette.m3surfaceContainer
     radius: Tokens.rounding.full
@@ -39,7 +43,7 @@ StyledClippingRect {
     Item {
         anchors.fill: parent
         scale: root.onSpecial ? 0.8 : 1
-        opacity: root.onSpecial ? 0.5 : 1
+        opacity: root.onSpecial ? 0.5 : musicPeek.open ? 0 : 1
         visible: !root.fullscreen
 
         layer.enabled: root.blur > 0
@@ -132,6 +136,30 @@ StyledClippingRect {
         }
     }
 
+    MusicPeek {
+        id: musicPeek
+
+        anchors.fill: parent
+        anchors.margins: Tokens.padding.small / 2
+        isHorizontal: root.isHorizontal
+        blocked: root.fullscreen
+        special: root.onSpecial
+        originStart: {
+            if (root.onSpecial && specialWs.item)
+                return (root.isHorizontal ? specialWs.x : specialWs.y) + specialWs.item.indicatorStart - anchors.margins;
+            if (indicatorLoader.item)
+                return (root.isHorizontal ? indicatorLoader.item.x : indicatorLoader.item.y) - anchors.margins;
+            return (root.baseLength - Tokens.sizes.bar.innerWidth) / 2;
+        }
+        originLength: {
+            if (root.onSpecial && specialWs.item)
+                return specialWs.item.indicatorSize;
+            if (indicatorLoader.item)
+                return root.isHorizontal ? indicatorLoader.item.width : indicatorLoader.item.height;
+            return 0;
+        }
+    }
+
     Loader {
         id: specialWs
 
@@ -140,10 +168,10 @@ StyledClippingRect {
         anchors.fill: parent
         anchors.margins: Tokens.padding.extraSmall
 
-        active: opacity > 0
+        active: opacity > 0 || root.onSpecial
 
         scale: root.onSpecial ? 1 : 0.5
-        opacity: root.onSpecial ? 1 : 0
+        opacity: root.onSpecial && !musicPeek.open ? 1 : 0
 
         sourceComponent: SpecialWorkspaces {
             screen: root.screen
@@ -157,6 +185,12 @@ StyledClippingRect {
             Anim {
                 type: Anim.DefaultEffects
             }
+        }
+    }
+
+    Behavior on peekExtra {
+        Anim {
+            type: musicPeek.open ? Anim.DefaultSpatial : Anim.Emphasized
         }
     }
 

@@ -16,7 +16,7 @@ Item {
     property bool showing: false
     property bool armed: false
     property var track: ({ title: "", artist: "", art: "", icon: "" })
-    readonly property bool shouldBeActive: showing && Hypr.focusedMonitor?.name === screen.name && !screenState.dashboard
+    readonly property bool shouldBeActive: Features.on("musicisland") && showing && Hypr.focusedMonitor?.name === screen.name && !screenState.dashboard
     property real offsetScale: shouldBeActive ? 0 : 1
 
     property int combo: 0
@@ -67,7 +67,7 @@ Item {
     }
 
     Connections {
-        target: Plugins.ativo("avisos") ? AvisosMod.Alerts : null
+        target: Features.on("alerts") ? AvisosMod.Alerts : null
         ignoreUnknownSignals: true
 
         function onReceived(titulo: string, texto: string, icone: string): void {

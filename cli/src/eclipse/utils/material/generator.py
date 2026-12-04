@@ -1,5 +1,6 @@
 from materialyoucolor.blend import Blend
 from materialyoucolor.dynamiccolor.material_dynamic_colors import MaterialDynamicColors
+from materialyoucolor.dynamiccolor.variant import Variant
 from materialyoucolor.hct import Hct
 from materialyoucolor.scheme.scheme_content import SchemeContent
 from materialyoucolor.scheme.scheme_expressive import SchemeExpressive
@@ -172,12 +173,21 @@ def get_scheme(scheme: str) -> SchemeConstructor:
     return SchemeVibrant
 
 
-def gen_scheme(scheme, primary: Hct) -> dict[str, str]:
+def gen_scheme(scheme, primary: Hct, palettes: dict | None = None) -> dict[str, str]:
     is_light = scheme.mode == "light"
 
     colours = {}
 
-    primary_scheme = get_scheme(scheme.variant)(source_color_hct=primary, is_dark=not is_light, contrast_level=0.0)
+    if palettes:
+        primary_scheme = DynamicScheme(
+            source_color_hct=primary,
+            variant=Variant.TONAL_SPOT,
+            contrast_level=0.0,
+            is_dark=not is_light,
+            **palettes,
+        )
+    else:
+        primary_scheme = get_scheme(scheme.variant)(source_color_hct=primary, is_dark=not is_light, contrast_level=0.0)
     if hasattr(MaterialDynamicColors, "all_colors"):
         dyn_colours = MaterialDynamicColors()
         for colour in dyn_colours.all_colors:

@@ -20,7 +20,7 @@
   ],
   "etc": [],
   "shell": [
-    "painel"
+    "gamepanel"
   ],
   "extra": "código do daemon em ~/Projetos/painel-daemon (instalar.sh compila com cargo); usuário precisa estar no grupo input para ler o controle",
   "preservar": [

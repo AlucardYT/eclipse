@@ -15,6 +15,7 @@ Variants {
         Exclusions {
             screen: scope.modelData
             bar: content.bar
+            dockReserve: Features.on("dock") ? content.panels.dock.reservedHeight : 0
         }
 
         ContentWindow {

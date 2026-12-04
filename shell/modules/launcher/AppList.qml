@@ -10,6 +10,7 @@ import qs.components.controls
 import qs.services
 import qs.modules.launcher.items
 import qs.modules.launcher.services
+import qs.components.effects
 
 StyledListView {
     id: root
@@ -86,8 +87,10 @@ StyledListView {
                         }
                     }
 
-                    IconImage {
-                        source: Quickshell.iconPath(tile.modelData?.icon, "image-missing")
+                    TintedIcon {
+                        tint: IconThemes.shellTint
+                        colour: IconThemes.tintColour
+                        source: IconThemes.shellIcon(tile.modelData?.icon, "image-missing")
                         implicitSize: 40
                         anchors.centerIn: parent
                     }

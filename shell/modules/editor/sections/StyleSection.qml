@@ -89,13 +89,13 @@ StyledFlickable {
             tokyonight: "Tokyo Night"
         })
     readonly property bool dynamic: Colours.scheme === "dynamic"
-    readonly property string currentName: dynamic ? Tr.tr("From the wallpaper") : (themeNames[Colours.scheme] ?? Colours.scheme)
+    readonly property string currentName: dynamic ? Tr.tr("From the wallpaper") : (themeNames[Colours.scheme] ?? (Palettes.nameOf(Colours.scheme) || Colours.scheme))
     readonly property string currentVariant: variants.find(v => v.name === Colours.variant)?.caption ?? ""
 
     readonly property var themes: {
         const byName = {};
         for (const s of Schemes.list) {
-            if (s.name === "dynamic")
+            if (s.name === "dynamic" || Palettes.list[s.name])
                 continue;
             const isLight = /light|latte|dawn|day/i.test(s.flavour);
             if (!byName[s.name] || isLight === Colours.currentLight && !byName[s.name].matches)
@@ -495,6 +495,10 @@ StyledFlickable {
                     }
                 }
             }
+        }
+
+        PaletteSection {
+            Layout.fillWidth: true
         }
 
         SectionHeader {

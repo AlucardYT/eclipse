@@ -13,7 +13,7 @@ import qs.services
 Item {
     id: root
 
-    property bool active: GlobalConfig.services.arpcEnabled
+    property bool active: GlobalConfig.services.arpcEnabled && Features.on("discordrpc")
     property string clientId: GlobalConfig.services.arpcClientId || "1126685412586733678"
 
     property string steamGridDbKey: ""

@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Eclipse.Config
 import qs.components
+import qs.services
 import qs.modules.emojikb as Emoji
 
 Item {
@@ -12,7 +13,7 @@ Item {
     required property ShellScreen screen
     required property ScreenState screenState
 
-    readonly property bool shouldBeActive: Cheatsheet.open && Cheatsheet.screenName === screen.name
+    readonly property bool shouldBeActive: Features.on("cheatsheet") && Cheatsheet.open && Cheatsheet.screenName === screen.name
     property real offsetScale: shouldBeActive ? 0 : 1
 
     clip: Config.bar.position === "bottom"

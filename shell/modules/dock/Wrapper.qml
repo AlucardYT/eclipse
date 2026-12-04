@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import qs.components
 import qs.services
 
@@ -12,7 +13,16 @@ Item {
     required property ScreenState screenState
     required property var panels
 
-    readonly property bool shouldBeActive: screenState.dock && DockSettings.enabled
+    readonly property HyprlandMonitor monitor: Hypr.monitorFor(screen)
+    readonly property var windows: monitor?.activeWorkspace?.toplevels.values ?? []
+    readonly property bool hasSpecial: (monitor?.lastIpcObject.specialWorkspace?.name.length ?? 0) > 0
+    readonly property bool hasFullscreen: windows.some(t => t.lastIpcObject.fullscreen > 1)
+    readonly property bool workspaceEmpty: monitor?.activeWorkspace ? windows.length === 0 && !hasSpecial : false
+    readonly property bool pinnedVisible: DockSettings.pinned && !hasFullscreen
+    readonly property bool alwaysVisible: !screenState.launcher && (pinnedVisible || (DockSettings.showOnEmpty && workspaceEmpty))
+    readonly property real reservedHeight: pinnedVisible ? content.implicitHeight : 0
+
+    readonly property bool shouldBeActive: Features.on("dock") && (screenState.dock || alwaysVisible)
 
     property real offsetScale: shouldBeActive ? 0 : 1
     property bool editMode: false

@@ -56,6 +56,21 @@ Item {
         }
     }
 
+    Item {
+        id: maskWrapper
+
+        anchors.fill: parent
+        layer.enabled: root.visible
+        visible: false
+
+        MaterialShape {
+            implicitSize: root.width
+            shape: shape.shape
+            rotation: shape.rotation
+            color: "black"
+        }
+    }
+
     MaterialIcon {
         anchors.centerIn: parent
 
@@ -98,9 +113,9 @@ Item {
 
         source: Players.getArtUrl(Players.active)
 
-        layer.enabled: true
+        layer.enabled: root.visible
         layer.effect: Mask {
-            maskSource: shapeWrapper
+            maskSource: maskWrapper
         }
     }
 }

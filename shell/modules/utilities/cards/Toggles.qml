@@ -22,7 +22,7 @@ Surface {
     readonly property var quickToggles: {
         const seenIds = new Set();
         return Config.utilities.quickToggles.values.filter(item => {
-            if (!item.enabled)
+            if (!item.enabled || !Features.slotOn("toggles", item.id))
                 return false;
             if (seenIds.has(item.id))
                 return false;

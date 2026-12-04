@@ -10,6 +10,7 @@ import QtQml
 import Quickshell
 import Eclipse.Config
 import qs.components.containers
+import qs.components.misc
 import qs.utils
 import qs.services
 import "modules"
@@ -46,16 +47,16 @@ ShellRoot {
     ServiceLoader {}
 
     Background {}
-    LazyLoader {
-        active: Plugins.ativo("letras")
+    FeatureLoader {
+        feature: "lyrics"
         DesktopLyricsOverlay {}
     }
-    LazyLoader {
-        active: Plugins.ativo("end4")
+    FeatureLoader {
+        feature: "end4clock"
         End4.End4 {}
     }
-    LazyLoader {
-        active: Plugins.ativo("widgets")
+    FeatureLoader {
+        feature: "widgets"
         WidgetsMod.Layer {}
     }
     LazyLoader {
@@ -66,17 +67,20 @@ ShellRoot {
         active: Editor.shown
         EditorMod.EditorRoot {}
     }
-    LazyLoader {
-        active: Plugins.ativo("painel")
+    FeatureLoader {
+        feature: "gamepanel"
         PainelMod.GamePanelRoot {}
     }
-    LazyLoader {
-        active: Plugins.ativo("osk")
+    FeatureLoader {
+        feature: "osk"
         OskMod.OskWindow {}
     }
 
     Drawers {}
-    Overview {}
+    FeatureLoader {
+        feature: "overview"
+        Overview {}
+    }
     AreaPicker {}
     Lock {
         id: lock
@@ -99,16 +103,16 @@ ShellRoot {
     BluetoothReconnect {}
     Autostart {}
 
-    property var _arpcInit: DiscordRPC
+    property var _arpcInit: Features.on("discordrpc") ? DiscordRPC : null
     property var _gameModeInit: GameMode
-    property var _pipInit: PipManager
+    property var _pipInit: Features.on("pip") ? PipManager : null
     property var _systemTrayInit: SystemTray
-    property var _emojiKbInit: Plugins.ativo("emojikb") ? EmojiKb : null
-    property var _cheatsheetInit: Plugins.ativo("cheatsheet") ? Cheatsheet : null
-    property var _oskInit: Plugins.ativo("osk") ? OskMod.Osk : null
-    property var _alertsInit: Plugins.ativo("avisos") ? AvisosMod.Alerts : null
-    property var _panelInit: Plugins.ativo("painel") ? PainelMod.GamePanel : null
-    property var _widgetsInit: Plugins.ativo("widgets") ? Widgets : null
+    property var _emojiKbInit: Features.on("emojikb") ? EmojiKb : null
+    property var _cheatsheetInit: Features.on("cheatsheet") ? Cheatsheet : null
+    property var _oskInit: Features.on("osk") ? OskMod.Osk : null
+    property var _alertsInit: Features.on("alerts") ? AvisosMod.Alerts : null
+    property var _panelInit: Features.on("gamepanel") ? PainelMod.GamePanel : null
+    property var _widgetsInit: Features.on("widgets") ? Widgets : null
     property var _editorInit: Editor
     property var _menuInit: MenuDesktop
 }

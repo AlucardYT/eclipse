@@ -1,8 +1,8 @@
 import QtQuick
 import Quickshell.Io
 
-import qs.modules.widgets.types.clock.dateIndicator
-import qs.modules.widgets.types.clock.minuteMarks
+import "dateIndicator"
+import "minuteMarks"
 import qs.modules.widgets.ii
 Item {
     id: root

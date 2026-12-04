@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
 import Eclipse.Config
+import qs.services
 
 Singleton {
     id: root
@@ -137,6 +138,8 @@ Singleton {
 
     function getAppIcon(name: string, fallback: string): string {
         const icon = DesktopEntries.heuristicLookup(name)?.icon;
+        if (IconThemes.everywhere)
+            return IconThemes.icon(icon ?? name, fallback !== "undefined" ? fallback : "image-missing");
         if (fallback !== "undefined")
             return Quickshell.iconPath(icon, fallback);
         return Quickshell.iconPath(icon);
