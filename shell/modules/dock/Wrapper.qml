@@ -23,7 +23,8 @@ Item {
     readonly property bool alwaysVisible: !screenState.launcher && (pinnedVisible || (DockSettings.showOnEmpty && workspaceEmpty))
     readonly property real reservedHeight: pinnedVisible ? content.implicitHeight + (ShellExtras.dockIsland ? ShellExtras.islandGap : 0) : 0
 
-    readonly property bool shouldBeActive: Features.on("dock") && (screenState.dock || alwaysVisible)
+    readonly property bool dashOverlap: screenState.dashboard && ShellExtras.dashEdge === "bottom"
+    readonly property bool shouldBeActive: Features.on("dock") && !dashOverlap && (screenState.dock || alwaysVisible)
 
     property real offsetScale: shouldBeActive ? 0 : 1
     property bool editMode: false

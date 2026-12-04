@@ -68,11 +68,15 @@ Item {
     Tabs {
         id: tabs
 
-        anchors.top: parent.top
+        anchors.top: flipped ? undefined : parent.top
+        anchors.bottom: flipped ? parent.bottom : undefined
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.topMargin: CUtils.clamp(anchors.margins - Config.border.thickness, 0, anchors.margins)
+        anchors.bottomMargin: CUtils.clamp(anchors.margins - Config.border.thickness, 0, anchors.margins)
         anchors.margins: Tokens.padding.large
+
+        flipped: ShellExtras.dashEdge === "bottom"
 
         nonAnimWidth: root.nonAnimWidth - anchors.margins * 2
         screenState: root.screenState
@@ -82,10 +86,10 @@ Item {
     ClippingRectangle {
         id: viewWrapper
 
-        anchors.top: tabs.bottom
+        anchors.top: tabs.flipped ? parent.top : tabs.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.bottom: parent.bottom
+        anchors.bottom: tabs.flipped ? tabs.top : parent.bottom
         anchors.margins: Tokens.padding.large
 
         radius: Tokens.rounding.large

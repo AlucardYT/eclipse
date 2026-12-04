@@ -16,17 +16,18 @@ Item {
     required property real nonAnimWidth
     required property ScreenState screenState
     required property var tabs
+    property bool flipped
 
     readonly property alias count: bar.count
 
-    implicitHeight: bar.implicitHeight + bar.anchors.topMargin + indicator.implicitHeight + indicator.anchors.topMargin + separator.implicitHeight
+    implicitHeight: bar.implicitHeight + Tokens.sizes.dashboard.tabIndicatorSpacing * 2 + indicator.implicitHeight + separator.implicitHeight
 
     TabBar {
         id: bar
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: parent.top
+        anchors.top: root.flipped ? indicator.bottom : parent.top
         anchors.topMargin: Tokens.sizes.dashboard.tabIndicatorSpacing
 
         currentIndex: root.screenState.dashboardTab
@@ -64,8 +65,8 @@ Item {
     Item {
         id: indicator
 
-        anchors.top: bar.bottom
-        anchors.topMargin: Tokens.sizes.dashboard.tabIndicatorSpacing
+        anchors.top: root.flipped ? separator.bottom : bar.bottom
+        anchors.topMargin: root.flipped ? 0 : Tokens.sizes.dashboard.tabIndicatorSpacing
 
         implicitWidth: {
             const tab = bar.currentItem;
@@ -86,7 +87,8 @@ Item {
         clip: true
 
         StyledRect {
-            anchors.top: parent.top
+            anchors.top: root.flipped ? undefined : parent.top
+            anchors.bottom: root.flipped ? parent.bottom : undefined
             anchors.left: parent.left
             anchors.right: parent.right
             implicitHeight: parent.implicitHeight * 2
@@ -107,7 +109,7 @@ Item {
     StyledRect {
         id: separator
 
-        anchors.top: indicator.bottom
+        anchors.top: root.flipped ? parent.top : indicator.bottom
         anchors.left: parent.left
         anchors.right: parent.right
 
