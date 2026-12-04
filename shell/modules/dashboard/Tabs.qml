@@ -27,8 +27,7 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: root.flipped ? indicator.bottom : parent.top
-        anchors.topMargin: Tokens.sizes.dashboard.tabIndicatorSpacing
+        y: root.flipped ? separator.implicitHeight + indicator.implicitHeight + Tokens.sizes.dashboard.tabIndicatorSpacing : Tokens.sizes.dashboard.tabIndicatorSpacing
 
         currentIndex: root.screenState.dashboardTab
         implicitHeight: contentHeight
@@ -65,8 +64,7 @@ Item {
     Item {
         id: indicator
 
-        anchors.top: root.flipped ? separator.bottom : bar.bottom
-        anchors.topMargin: root.flipped ? 0 : Tokens.sizes.dashboard.tabIndicatorSpacing
+        y: root.flipped ? separator.implicitHeight : Tokens.sizes.dashboard.tabIndicatorSpacing * 2 + bar.implicitHeight
 
         implicitWidth: {
             const tab = bar.currentItem;
@@ -109,7 +107,7 @@ Item {
     StyledRect {
         id: separator
 
-        anchors.top: root.flipped ? parent.top : indicator.bottom
+        y: root.flipped ? 0 : Tokens.sizes.dashboard.tabIndicatorSpacing * 2 + bar.implicitHeight + indicator.implicitHeight
         anchors.left: parent.left
         anchors.right: parent.right
 

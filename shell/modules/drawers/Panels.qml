@@ -277,6 +277,27 @@ Item {
         panels: root
 
         readonly property real hidden: -(vertical ? width : height) - 5 - gap
+        property real homeW: 92
+        property real homeH: 92
+        readonly property rect home: {
+            const w = homeW;
+            const h = homeH;
+            const hx = edge === "left" ? gap : edge === "right" ? root.width - w - gap : (root.width - w) / 2 - root.screenState.assistantShift / 2;
+            const hy = edge === "top" ? gap : edge === "bottom" ? root.height - h - gap : (root.height - h) / 2;
+            return Qt.rect(hx, hy, w, h);
+        }
+
+        onImplicitWidthChanged: if (implicitWidth > 8)
+            homeW = implicitWidth
+        onImplicitHeightChanged: if (implicitHeight > 8)
+            homeH = implicitHeight
+
+        blocked: [osdWrapper, notifications, sessionWrapper, launcher, emojiKb, cheatsheet, dashboard, popoutsWrapper, utilities, musicIsland, recordBar, toasts, sidebar, workspaceOverview, assistant].some(p => {
+            if (!p || !p.visible || p.width < 8 || p.height < 8 || (p.offsetScale ?? 0) >= 0.95)
+                return false;
+            const m = Tokens.spacing.small;
+            return p.x < home.x + home.width + m && p.x + p.width > home.x - m && p.y < home.y + home.height + m && p.y + p.height > home.y - m;
+        })
 
         x: edge === "left" ? gap + hidden * offsetScale : edge === "right" ? root.width - width - gap - hidden * offsetScale : (root.width - width) / 2 - root.screenState.assistantShift / 2
         y: edge === "top" ? gap + hidden * offsetScale : edge === "bottom" ? root.height - height - gap - hidden * offsetScale : (root.height - height) / 2

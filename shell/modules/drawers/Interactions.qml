@@ -123,7 +123,7 @@ CustomMouseArea {
         }
 
         if (panels.sidebar.offsetScale === 1) {
-            const showOsd = inRightPanel(panels.osdWrapper, x, y);
+            const showOsd = !dockOnRight && inRightPanel(panels.osdWrapper, x, y);
 
             if (!osdShortcutActive) {
                 screenState.osd = showOsd;
@@ -154,7 +154,7 @@ CustomMouseArea {
             }
         } else {
             const outOfSidebar = Config.bar.position === "right" ? x > panels.leftMargin + panels.sidebar.width * (1 - panels.sidebar.offsetScale) : x < screen.width - panels.sidebar.width * (1 - panels.sidebar.offsetScale);
-            const showOsd = outOfSidebar && inRightPanel(panels.osdWrapper, x, y);
+            const showOsd = !dockOnRight && outOfSidebar && inRightPanel(panels.osdWrapper, x, y);
 
             if (!osdShortcutActive) {
                 screenState.osd = showOsd;
@@ -343,6 +343,8 @@ CustomMouseArea {
     function inDashboard(x: real, y: real): bool {
         return inEdgePanel(panels.dashboard, x, y);
     }
+
+    readonly property bool dockOnRight: Features.on("dock") && panels.dock.edge === "right"
 
     function inDock(x: real, y: real): bool {
         return inEdgePanel(panels.dock, x, y);

@@ -26,8 +26,8 @@ Item {
     readonly property real gap: ShellExtras.dockIsland ? ShellExtras.islandGap : 0
     readonly property real reservedHeight: pinnedVisible ? (vertical ? content.implicitWidth : content.implicitHeight) + gap : 0
 
-    readonly property bool dashOverlap: screenState.dashboard && ShellExtras.dashEdge === edge
-    readonly property bool shouldBeActive: Features.on("dock") && !dashOverlap && (screenState.dock || alwaysVisible)
+    property bool blocked
+    readonly property bool shouldBeActive: Features.on("dock") && !blocked && (screenState.dock || alwaysVisible)
 
     property real offsetScale: shouldBeActive ? 0 : 1
     property bool editMode: false

@@ -60,7 +60,7 @@ Item {
     }
 
     readonly property real nonAnimWidth: view.implicitWidth + viewWrapper.anchors.margins * 2
-    readonly property real nonAnimHeight: tabs.implicitHeight + tabs.anchors.topMargin + view.implicitHeight + viewWrapper.anchors.margins * 2
+    readonly property real nonAnimHeight: tabs.implicitHeight + tabs.edgeMargin + view.implicitHeight + viewWrapper.anchors.margins * 2
 
     implicitWidth: nonAnimWidth
     implicitHeight: nonAnimHeight
@@ -68,13 +68,12 @@ Item {
     Tabs {
         id: tabs
 
-        anchors.top: flipped ? undefined : parent.top
-        anchors.bottom: flipped ? parent.bottom : undefined
+        readonly property real edgeMargin: CUtils.clamp(Tokens.padding.large - Config.border.thickness, 0, Tokens.padding.large)
+
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.topMargin: CUtils.clamp(anchors.margins - Config.border.thickness, 0, anchors.margins)
-        anchors.bottomMargin: CUtils.clamp(anchors.margins - Config.border.thickness, 0, anchors.margins)
         anchors.margins: Tokens.padding.large
+        y: flipped ? parent.height - implicitHeight - edgeMargin : edgeMargin
 
         flipped: ShellExtras.dashEdge === "bottom"
 
@@ -86,11 +85,11 @@ Item {
     ClippingRectangle {
         id: viewWrapper
 
-        anchors.top: tabs.flipped ? parent.top : tabs.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.bottom: tabs.flipped ? tabs.top : parent.bottom
         anchors.margins: Tokens.padding.large
+        y: tabs.flipped ? Tokens.padding.large : tabs.y + tabs.implicitHeight + Tokens.padding.large
+        height: parent.height - tabs.implicitHeight - tabs.edgeMargin - Tokens.padding.large * 2
 
         radius: Tokens.rounding.large
         color: "transparent"
