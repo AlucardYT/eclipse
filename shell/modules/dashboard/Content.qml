@@ -26,6 +26,7 @@ Item {
             }))
     readonly property bool showTabs: dashboardTabs.length > 1
     readonly property bool showDots: DashPanels.pages.length > 1
+    readonly property real dotsHeight: showDots ? dots.implicitHeight + Tokens.spacing.small : 0
     readonly property real headerHeight: (showTabs ? tabs.implicitHeight : 0) + (showDots ? dots.implicitHeight + Tokens.spacing.small : 0) + tabs.edgeMargin
 
     readonly property real nonAnimWidth: view.implicitWidth + viewWrapper.anchors.margins * 2
@@ -42,7 +43,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.margins: Tokens.padding.large
-        y: flipped ? parent.height - implicitHeight - edgeMargin : edgeMargin
+        y: flipped ? parent.height - implicitHeight - edgeMargin - root.dotsHeight : edgeMargin + root.dotsHeight
         visible: root.showTabs
 
         flipped: ShellExtras.dashEdge === "bottom"
@@ -60,8 +61,7 @@ Item {
         anchors.margins: Tokens.padding.large
         y: {
             const near = root.showTabs ? tabs.implicitHeight + tabs.edgeMargin : tabs.edgeMargin;
-            const far = root.showDots ? dots.implicitHeight + Tokens.spacing.small : 0;
-            return Tokens.padding.large + (tabs.flipped ? far : near);
+            return Tokens.padding.large + (tabs.flipped ? 0 : near + root.dotsHeight);
         }
         height: parent.height - root.headerHeight - Tokens.padding.large * 2
 
@@ -239,7 +239,7 @@ Item {
         id: dots
 
         anchors.horizontalCenter: parent.horizontalCenter
-        y: tabs.flipped ? Tokens.padding.large : parent.height - implicitHeight - Tokens.padding.large
+        y: tabs.flipped ? parent.height - implicitHeight - tabs.edgeMargin : tabs.edgeMargin
         visible: root.showDots
         count: DashPanels.pages.length
         current: root.page
