@@ -61,6 +61,7 @@ StyledRect {
     }
 
     BlobInvertedRect {
+        z: -1
         anchors.fill: parent
         group: frame
         opacity: frame.color.a
@@ -73,6 +74,8 @@ StyledRect {
 
     BlobRect {
         id: closeTab
+
+        z: -1
 
         anchors.right: parent.right
         anchors.top: parent.top
