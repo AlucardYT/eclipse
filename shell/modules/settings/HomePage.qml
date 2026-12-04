@@ -25,6 +25,7 @@ StyledFlickable {
     readonly property string wall: Wallpapers.actualCurrent
     readonly property bool video: Wallpapers.isVideo(wall)
     readonly property bool wide: width > 1250
+    readonly property bool stacked: width < 900
     readonly property var presets: Presets.visibleList.filter(p => p.id === Presets.atual).concat(Presets.visibleList.filter(p => p.id !== Presets.atual))
 
     readonly property string eyebrow: {
@@ -65,16 +66,19 @@ StyledFlickable {
         anchors.leftMargin: Tokens.padding.extraLarge + Tokens.padding.large
         spacing: Tokens.spacing.large
 
-        RowLayout {
+        GridLayout {
             Layout.fillWidth: true
-            spacing: Tokens.spacing.large
+            columns: root.stacked ? 1 : 2
+            rowSpacing: Tokens.spacing.large
+            columnSpacing: Tokens.spacing.large
 
             StyledClippingRect {
                 id: wallCard
 
                 Layout.fillWidth: true
                 Layout.preferredWidth: 2
-                implicitHeight: Math.round(width * 9 / 16)
+                Layout.alignment: Qt.AlignTop
+                implicitHeight: Math.round(width * (root.screen?.height ?? 9) / Math.max(1, root.screen?.width ?? 16))
                 radius: Tokens.rounding.extraLarge
                 color: Colours.tPalette.m3surfaceContainer
 
@@ -118,11 +122,11 @@ StyledFlickable {
                 StyledRect {
                     id: palettePin
 
-                    readonly property bool up: ShellExtras.dockEdge === "bottom" || ShellExtras.dashEdge === "bottom"
-                    readonly property real pad: Tokens.padding.medium
+                    readonly property point spot: mini.freeSpot(width, height, Tokens.padding.medium)
 
-                    x: wallCard.width - width - mini.rightIn - pad
-                    y: up ? mini.topIn + pad : wallCard.height - height - mini.bottomIn - pad
+                    visible: spot.x >= 0
+                    x: spot.x
+                    y: spot.y
                     implicitWidth: swatchRow.implicitWidth + Tokens.padding.medium * 2
                     implicitHeight: 32
                     radius: Tokens.rounding.full
@@ -183,14 +187,18 @@ StyledFlickable {
                 }
             }
 
-            ColumnLayout {
+            GridLayout {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
-                Layout.fillHeight: true
-                spacing: Tokens.spacing.large
+                Layout.fillHeight: !root.stacked
+                columns: root.stacked ? 3 : 2
+                rowSpacing: Tokens.spacing.large
+                columnSpacing: Tokens.spacing.large
 
                 StatTile {
-                    Layout.fillHeight: true
+                    Layout.columnSpan: root.stacked ? 1 : 2
+                    Layout.fillHeight: !root.stacked
+                    compact: root.stacked
                     icon: "widgets"
                     label: Tr.tr("Widgets")
                     value: root.widgetCount
@@ -198,29 +206,24 @@ StyledFlickable {
                     target: "desktop"
                 }
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Tokens.spacing.large
+                StatTile {
+                    compact: true
+                    icon: "dashboard"
+                    label: Tr.tr("Panel tabs")
+                    value: root.panelCount
+                    suffix: "/ 6"
+                    shape: MaterialShape.Clover4Leaf
+                    target: "panels"
+                }
 
-                    StatTile {
-                        compact: true
-                        icon: "dashboard"
-                        label: Tr.tr("Panel tabs")
-                        value: root.panelCount
-                        suffix: "/ 6"
-                        shape: MaterialShape.Clover4Leaf
-                        target: "panels"
-                    }
-
-                    StatTile {
-                        compact: true
-                        icon: "extension"
-                        label: Tr.tr("Modules on")
-                        value: root.onCount
-                        suffix: `/ ${root.optional.length}`
-                        shape: MaterialShape.Flower
-                        target: "modules"
-                    }
+                StatTile {
+                    compact: true
+                    icon: "extension"
+                    label: Tr.tr("Modules on")
+                    value: root.onCount
+                    suffix: `/ ${root.optional.length}`
+                    shape: MaterialShape.Flower
+                    target: "modules"
                 }
             }
         }
