@@ -9,6 +9,15 @@
         "settings": "settings/appearance.json"
     },
     {
+        "id": "settings",
+        "name": "Settings",
+        "description": "This window: the side menu and the home page",
+        "category": "system",
+        "icon": "tune",
+        "core": true,
+        "settings": "settings/settings.json"
+    },
+    {
         "id": "bar",
         "name": "Bar",
         "description": "Workspaces, clock, tray and status icons",

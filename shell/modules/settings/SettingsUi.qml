@@ -18,9 +18,7 @@ Singleton {
     property var recent: []
     property string confirmFeature
     property bool undoing
-    property real mapStamp
     property string lastPreset
-    readonly property string mapPath: `${Quickshell.env("XDG_RUNTIME_DIR")}/eclipse-settings-map.jpg`
     readonly property var nexusPages: ({
             appearance: 0,
             desktop: 1,
@@ -95,11 +93,10 @@ Singleton {
     function show(target: string): void {
         if (target)
             go(target);
-        if (open || capture.running)
+        if (open)
             return;
         screenName = Hypr.focusedMonitor?.name ?? "";
-        capture.command = ["grim", "-o", screenName, "-s", "0.5", "-t", "jpeg", "-q", "85", mapPath];
-        capture.running = true;
+        open = true;
     }
 
     function close(): void {
@@ -226,27 +223,6 @@ Singleton {
                     detail: `${Tr.tr("Presets")} · ${Tr.tr("applied")}`,
                     icon: "auto_awesome"
                 });
-            if (root.open) {
-                root.open = false;
-                recapture.restart();
-            }
-        }
-    }
-
-    Timer {
-        id: recapture
-
-        interval: 4000
-        onTriggered: root.show("")
-    }
-
-    Process {
-        id: capture
-
-        onExited: code => {
-            if (code === 0)
-                root.mapStamp = Date.now();
-            root.open = true;
         }
     }
 

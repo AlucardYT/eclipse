@@ -2,12 +2,15 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import QtMultimedia
 import Quickshell
+import M3Shapes
 import Eclipse.Config
 import qs.components
 import qs.components.containers
 import qs.components.controls
 import qs.services
+import qs.utils
 import qs.i18n
 
 StyledFlickable {
@@ -17,7 +20,12 @@ StyledFlickable {
 
     readonly property var optional: Features.registry.filter(f => !f.core)
     readonly property int onCount: optional.filter(f => Features.on(f.id)).length
+    readonly property int widgetCount: Features.on("widgets") ? Widgets.instancias.filter(i => Widgets.localDe(i) === "mesa").length : 0
+    readonly property int panelCount: [Config.dashboard.showDashboard, Config.dashboard.showMedia, Config.dashboard.showPerformance, ShellExtras.dashElo, Config.dashboard.showWeather, Config.dashboard.showTerminal].filter(x => x).length
+    readonly property string wall: Wallpapers.actualCurrent
+    readonly property bool video: Wallpapers.isVideo(wall)
     readonly property bool wide: width > 1250
+    readonly property var presets: Presets.visibleList.filter(p => p.id === Presets.atual).concat(Presets.visibleList.filter(p => p.id !== Presets.atual))
 
     readonly property string eyebrow: {
         const s = Time.date.toLocaleDateString(Tr.locale, "dddd, d MMMM");
@@ -25,8 +33,14 @@ StyledFlickable {
     }
     readonly property string title: Tr.tr("Your Eclipse")
 
-    contentHeight: content.implicitHeight + Tokens.padding.extraLarge * 2
-    flickableDirection: Flickable.VerticalFlick
+    function side(position: string): string {
+        return {
+            left: Tr.tr("left"),
+            right: Tr.tr("right"),
+            top: Tr.tr("top"),
+            bottom: Tr.tr("bottom")
+        }[position] ?? position;
+    }
 
     function relative(time: real): string {
         const minutes = Math.floor((Date.now() - time) / 60000);
@@ -37,6 +51,9 @@ StyledFlickable {
         return Tr.tr("%1 h").arg(Math.floor(minutes / 60));
     }
 
+    contentHeight: content.implicitHeight + Tokens.padding.extraLarge * 2
+    flickableDirection: Flickable.VerticalFlick
+
     ColumnLayout {
         id: content
 
@@ -46,40 +63,220 @@ StyledFlickable {
         anchors.margins: Tokens.padding.extraLarge
         anchors.topMargin: Tokens.padding.small
         anchors.leftMargin: Tokens.padding.extraLarge + Tokens.padding.large
-        spacing: Tokens.spacing.extraLarge
+        spacing: Tokens.spacing.large
 
-
-        GridLayout {
+        RowLayout {
             Layout.fillWidth: true
-            columns: root.wide ? 2 : 1
-            columnSpacing: Tokens.spacing.extraLarge
-            rowSpacing: Tokens.spacing.extraLarge
+            spacing: Tokens.spacing.large
 
-            ShellMap {
+            StyledClippingRect {
+                id: wallCard
+
                 Layout.fillWidth: true
-                Layout.alignment: Qt.AlignTop
-                screen: root.screen
-            }
+                Layout.preferredWidth: 2
+                implicitHeight: root.wide ? 400 : 300
+                radius: Tokens.rounding.extraLarge
+                color: Colours.tPalette.m3surfaceContainer
 
-            ColumnLayout {
-                Layout.alignment: Qt.AlignTop
-                Layout.fillWidth: !root.wide
-                Layout.preferredWidth: 440
-                spacing: Tokens.spacing.large
-
-                StyledText {
-                    visible: Presets.visibleList.length > 0
-                    text: Tr.tr("Presets")
-                    font: Tokens.font.title.small
+                Image {
+                    anchors.fill: parent
+                    visible: !root.video
+                    source: !root.video && root.wall ? `file://${Wallpapers.getThumbnailPath(root.wall)}` : ""
+                    sourceSize.width: 1280
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
                 }
 
-                RowLayout {
-                    visible: Presets.visibleList.length > 0
+                MediaPlayer {
+                    id: player
+
+                    source: root.video ? `file://${root.wall}` : ""
+                    loops: MediaPlayer.Infinite
+                    videoOutput: videoOut
+                    autoPlay: true
+                }
+
+                VideoOutput {
+                    id: videoOut
+
+                    anchors.fill: parent
+                    visible: root.video
+                    fillMode: VideoOutput.PreserveAspectCrop
+                }
+
+                Pin {
+                    readonly property string pos: Config.bar.position
+
+                    icon: "side_navigation"
+                    text: Tr.tr("Bar · %1").arg(root.side(pos))
+                    x: pos === "right" ? wallCard.width - width - Tokens.padding.large : Tokens.padding.large
+                    y: pos === "bottom" ? wallCard.height - height - Tokens.padding.large : pos === "top" ? Tokens.padding.large : (wallCard.height - height) / 2
+                    onClicked: SettingsUi.go("bar")
+                }
+
+                Pin {
+                    icon: "dashboard"
+                    text: Tr.tr("Panel · top")
+                    x: (wallCard.width - width) / 2
+                    y: Tokens.padding.large
+                    onClicked: SettingsUi.go("panels")
+                }
+
+                Pin {
+                    visible: Features.on("dock")
+                    icon: "dock_to_bottom"
+                    text: Tr.tr("Dock · bottom")
+                    x: (wallCard.width - width) / 2
+                    y: wallCard.height - height - Tokens.padding.large
+                    onClicked: SettingsUi.go("panels")
+                }
+
+                Pin {
+                    icon: "right_panel_open"
+                    text: Tr.tr("Sidebar · right")
+                    x: wallCard.width - width - Tokens.padding.large
+                    y: (wallCard.height - height) / 2
+                    onClicked: SettingsUi.go("panels")
+                }
+
+                Pin {
+                    visible: Config.bar.position !== "bottom"
+                    icon: root.video ? "movie" : "image"
+                    text: root.wall.split("/").pop()
+                    maxWidth: wallCard.width * 0.3
+                    x: Tokens.padding.large
+                    y: wallCard.height - height - Tokens.padding.large
+                    onClicked: SettingsUi.go("desktop")
+                }
+            }
+
+            PaletteCard {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                Layout.fillHeight: true
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Tokens.spacing.large
+
+            StatTile {
+                icon: "widgets"
+                label: Tr.tr("Widgets")
+                value: root.widgetCount
+                shape: MaterialShape.Cookie12Sided
+                target: "desktop"
+            }
+
+            StatTile {
+                icon: "dashboard"
+                label: Tr.tr("Panel tabs")
+                value: root.panelCount
+                suffix: "/ 6"
+                shape: MaterialShape.Clover4Leaf
+                target: "panels"
+            }
+
+            StatTile {
+                icon: "auto_awesome"
+                label: Tr.tr("Presets")
+                value: Presets.visibleList.length
+                shape: MaterialShape.SoftBurst
+            }
+
+            StatTile {
+                icon: "extension"
+                label: Tr.tr("Modules on")
+                value: root.onCount
+                suffix: `/ ${root.optional.length}`
+                shape: MaterialShape.Flower
+                target: "modules"
+            }
+
+            StatTile {
+                visible: root.wide
+                icon: "tune"
+                label: Tr.tr("Options here")
+                value: Settings.schema.length
+                shape: MaterialShape.Puffy
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Tokens.spacing.large
+
+            Card {
+                Layout.preferredWidth: 1
+                Layout.alignment: Qt.AlignTop
+                title: Tr.tr("This computer")
+
+                StyledText {
+                    text: SysInfo.hostname || SysInfo.user
+                    font.family: Tokens.font.headline.medium.family
+                    font.pointSize: Tokens.font.headline.medium.pointSize * 1.1
+                }
+
+                Repeater {
+                    model: [
+                        {
+                            k: Tr.tr("System"),
+                            v: SysInfo.osPrettyName
+                        },
+                        {
+                            k: Tr.tr("Kernel"),
+                            v: SysInfo.kernel
+                        },
+                        {
+                            k: Tr.tr("Session"),
+                            v: SysInfo.wm
+                        },
+                        {
+                            k: Tr.tr("Up for"),
+                            v: SysInfo.uptimeShort || SysInfo.uptime
+                        }
+                    ]
+
+                    RowLayout {
+                        id: info
+
+                        required property var modelData
+
+                        Layout.fillWidth: true
+                        spacing: Tokens.spacing.large
+
+                        StyledText {
+                            text: info.modelData.k
+                            font: Tokens.font.body.small
+                            color: Colours.palette.m3onSurfaceVariant
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignRight
+                            text: info.modelData.v ?? ""
+                            font: Tokens.font.body.medium
+                            elide: Text.ElideRight
+                        }
+                    }
+                }
+            }
+
+            Card {
+                Layout.preferredWidth: 1
+                Layout.alignment: Qt.AlignTop
+                visible: root.presets.length > 0
+                title: Tr.tr("Presets")
+
+                GridLayout {
                     Layout.fillWidth: true
-                    spacing: Tokens.spacing.medium
+                    columns: 2
+                    columnSpacing: Tokens.spacing.medium
+                    rowSpacing: Tokens.spacing.medium
 
                     Repeater {
-                        model: Presets.visibleList.filter(p => p.id === Presets.atual).concat(Presets.visibleList.filter(p => p.id !== Presets.atual)).slice(0, 3)
+                        model: root.presets.slice(0, 4)
 
                         StyledClippingRect {
                             id: preset
@@ -90,7 +287,7 @@ StyledFlickable {
 
                             Layout.fillWidth: true
                             Layout.preferredWidth: 1
-                            implicitHeight: 100
+                            implicitHeight: 76
                             radius: Tokens.rounding.large
                             color: Colours.tPalette.m3surfaceContainerHigh
 
@@ -106,17 +303,20 @@ StyledFlickable {
                                 anchors.left: parent.left
                                 anchors.bottom: parent.bottom
                                 anchors.margins: Tokens.padding.small
-                                implicitWidth: presetName.implicitWidth + Tokens.padding.medium * 2
+                                implicitWidth: presetName.width + Tokens.padding.medium * 2
                                 implicitHeight: presetName.implicitHeight + Tokens.padding.small
                                 radius: Tokens.rounding.full
-                                color: Qt.alpha(Colours.palette.m3surface, 0.8)
+                                color: preset.current ? Colours.palette.m3primary : Qt.alpha(Colours.palette.m3surface, 0.85)
 
                                 StyledText {
                                     id: presetName
 
                                     anchors.centerIn: parent
+                                    width: Math.min(implicitWidth, preset.width - Tokens.padding.medium * 4)
                                     text: preset.modelData.nome ?? preset.modelData.id
                                     font: Tokens.font.label.medium
+                                    color: preset.current ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                                    elide: Text.ElideRight
                                 }
                             }
 
@@ -136,166 +336,144 @@ StyledFlickable {
                         }
                     }
                 }
+            }
 
-                StyledText {
-                    Layout.topMargin: Tokens.spacing.small
-                    text: Tr.tr("Recent changes")
-                    font: Tokens.font.title.small
-                }
+            Card {
+                Layout.preferredWidth: 1
+                Layout.alignment: Qt.AlignTop
+                visible: SettingsUi.recent.length > 0
+                title: Tr.tr("Recent changes")
 
-                StyledRect {
-                    Layout.fillWidth: true
-                    implicitHeight: recentColumn.implicitHeight
-                    radius: Tokens.rounding.extraLarge
-                    color: Colours.tPalette.m3surfaceContainer
-                    border.width: 1
-                    border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.6)
-
-                    ColumnLayout {
-                        id: recentColumn
-
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        spacing: 0
-
-                        StyledText {
-                            visible: SettingsUi.recent.length === 0
-                            Layout.fillWidth: true
-                            Layout.margins: Tokens.padding.largeIncreased
-                            text: Tr.tr("What you change here shows up in this list, and the last change can be undone.")
-                            font: Tokens.font.body.small
-                            color: Colours.palette.m3onSurfaceVariant
-                            wrapMode: Text.WordWrap
-                        }
-
-                        Repeater {
-                            model: SettingsUi.recent.slice(0, 4)
-
-                            RowLayout {
-                                id: change
-
-                                required property var modelData
-                                required property int index
-
-                                Layout.fillWidth: true
-                                Layout.margins: Tokens.padding.large
-                                Layout.leftMargin: Tokens.padding.largeIncreased
-                                Layout.rightMargin: Tokens.padding.largeIncreased
-                                spacing: Tokens.spacing.large
-
-                                MaterialIcon {
-                                    text: change.modelData.icon
-                                    color: Colours.palette.m3onSurfaceVariant
-                                }
-
-                                ColumnLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 0
-
-                                    StyledText {
-                                        Layout.fillWidth: true
-                                        text: change.modelData.label
-                                        font: Tokens.font.body.medium
-                                        elide: Text.ElideRight
-                                    }
-
-                                    StyledText {
-                                        Layout.fillWidth: true
-                                        text: change.modelData.detail
-                                        font: Tokens.font.body.small
-                                        color: Colours.palette.m3onSurfaceVariant
-                                        elide: Text.ElideRight
-                                    }
-                                }
-
-                                StyledText {
-                                    text: root.relative(change.modelData.time)
-                                    font: Tokens.font.label.small
-                                    color: Colours.palette.m3outline
-                                }
-                            }
-                        }
-
-                        RowLayout {
-                            visible: SettingsUi.recent.length > 0
-                            Layout.fillWidth: true
-                            Layout.margins: Tokens.padding.medium
-                            Layout.topMargin: 0
-
-                            Item {
-                                Layout.fillWidth: true
-                            }
-
-                            TextButton {
-                                text: Tr.tr("Undo")
-                                type: TextButton.Tonal
-                                onClicked: SettingsUi.undo()
-                            }
-                        }
-                    }
-                }
-
-                StyledRect {
-                    Layout.fillWidth: true
-                    Layout.topMargin: Tokens.spacing.small
-                    implicitHeight: stats.implicitHeight + Tokens.padding.largeIncreased * 2
-                    radius: Tokens.rounding.extraLarge
-                    color: Colours.tPalette.m3surfaceContainer
-                    border.width: 1
-                    border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.6)
+                Repeater {
+                    model: SettingsUi.recent.slice(0, 3)
 
                     RowLayout {
-                        id: stats
+                        id: change
 
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.margins: Tokens.padding.largeIncreased
-                        spacing: Tokens.spacing.large
+                        required property var modelData
+
+                        Layout.fillWidth: true
+                        spacing: Tokens.spacing.medium
+
+                        MaterialIcon {
+                            text: change.modelData.icon
+                            color: Colours.palette.m3primary
+                        }
 
                         ColumnLayout {
+                            Layout.fillWidth: true
                             spacing: 0
 
                             StyledText {
-                                text: root.onCount
-                                font.family: Tokens.font.headline.medium.family
-                                font.pointSize: Tokens.font.headline.medium.pointSize * 1.2
+                                Layout.fillWidth: true
+                                text: change.modelData.label
+                                font: Tokens.font.body.medium
+                                elide: Text.ElideRight
                             }
 
                             StyledText {
-                                text: Tr.tr("of %1 modules on").arg(root.optional.length)
+                                Layout.fillWidth: true
+                                text: change.modelData.detail
                                 font: Tokens.font.body.small
                                 color: Colours.palette.m3onSurfaceVariant
+                                elide: Text.ElideRight
                             }
                         }
 
-                        StyledRect {
-                            Layout.fillWidth: true
-                            implicitHeight: 6
-                            radius: 3
-                            color: Colours.tPalette.m3surfaceContainerHighest
-
-                            StyledRect {
-                                implicitWidth: parent.width * root.onCount / Math.max(1, root.optional.length)
-                                implicitHeight: parent.height
-                                radius: 3
-                                color: Colours.palette.m3primary
-
-                                Behavior on implicitWidth {
-                                    Anim {
-                                        type: Anim.DefaultSpatial
-                                    }
-                                }
-                            }
-                        }
-
-                        TextButton {
-                            text: Tr.tr("Modules")
-                            type: TextButton.Tonal
-                            onClicked: SettingsUi.go("modules")
+                        StyledText {
+                            text: root.relative(change.modelData.time)
+                            font: Tokens.font.label.small
+                            color: Colours.palette.m3outline
                         }
                     }
                 }
+
+                TextButton {
+                    Layout.alignment: Qt.AlignRight
+                    text: Tr.tr("Undo")
+                    type: TextButton.Tonal
+                    onClicked: SettingsUi.undo()
+                }
+            }
+        }
+    }
+
+    component Pin: StyledRect {
+        id: pin
+
+        property string icon
+        property string text
+        property real maxWidth: 260
+
+        signal clicked
+
+        implicitWidth: Math.min(pinRow.implicitWidth + Tokens.padding.medium * 2, maxWidth)
+        implicitHeight: 32
+        radius: Tokens.rounding.full
+        color: pinArea.containsMouse ? Colours.palette.m3primary : Qt.alpha(Colours.palette.m3surface, 0.86)
+
+        Behavior on color {
+            CAnim {}
+        }
+
+        Row {
+            id: pinRow
+
+            anchors.verticalCenter: parent.verticalCenter
+            x: Tokens.padding.medium
+            spacing: 6
+
+            MaterialIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: pin.icon
+                fontStyle: Tokens.font.icon.small
+                color: pinArea.containsMouse ? Colours.palette.m3onPrimary : Colours.palette.m3primary
+            }
+
+            StyledText {
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.min(implicitWidth, pin.maxWidth - Tokens.padding.medium * 2 - 26)
+                text: pin.text
+                font: Tokens.font.label.large
+                elide: Text.ElideMiddle
+                color: pinArea.containsMouse ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+            }
+        }
+
+        MouseArea {
+            id: pinArea
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: pin.clicked()
+        }
+    }
+
+    component Card: StyledRect {
+        id: card
+
+        property string title
+        default property alias items: body.data
+
+        Layout.fillWidth: true
+        implicitHeight: body.implicitHeight + Tokens.padding.largeIncreased * 2
+        radius: Tokens.rounding.extraLarge
+        color: Colours.tPalette.m3surfaceContainer
+
+        ColumnLayout {
+            id: body
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: Tokens.padding.largeIncreased
+            spacing: Tokens.spacing.medium
+
+            StyledText {
+                text: card.title
+                font: Tokens.font.label.large
+                color: Colours.palette.m3primary
             }
         }
     }

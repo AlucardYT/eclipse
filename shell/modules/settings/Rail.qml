@@ -6,25 +6,56 @@ import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
+import qs.i18n
 
 Item {
     id: root
 
-    implicitWidth: 108
+    readonly property bool compact: !!Settings.get("settings.compactMenu")
+
+    implicitWidth: compact ? 84 : 272
+    clip: true
+
+    Behavior on implicitWidth {
+        Anim {
+            type: Anim.DefaultSpatial
+        }
+    }
 
     ColumnLayout {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.topMargin: Tokens.padding.extraLarge
-        spacing: Tokens.spacing.small
+        anchors.leftMargin: Tokens.padding.large
+        anchors.rightMargin: Tokens.padding.large
+        spacing: 2
 
-        IconButton {
-            Layout.alignment: Qt.AlignHCenter
+        RowLayout {
+            Layout.fillWidth: true
             Layout.bottomMargin: Tokens.spacing.large
-            icon: "close"
-            type: IconButton.Text
-            onClicked: SettingsUi.close()
+            spacing: Tokens.spacing.small
+
+            IconButton {
+                icon: root.compact ? "menu" : "menu_open"
+                type: IconButton.Text
+                onClicked: Settings.set("settings.compactMenu", !root.compact)
+            }
+
+            StyledText {
+                Layout.fillWidth: true
+                visible: !root.compact
+                text: Tr.tr("Settings")
+                font: Tokens.font.title.medium
+                elide: Text.ElideRight
+            }
+
+            IconButton {
+                visible: !root.compact
+                icon: "close"
+                type: IconButton.Text
+                onClicked: SettingsUi.close()
+            }
         }
 
         Repeater {
@@ -38,69 +69,71 @@ Item {
                 readonly property bool active: SettingsUi.query.trim() === "" && SettingsUi.page === modelData.id
 
                 Layout.fillWidth: true
-                spacing: Tokens.spacing.small
+                spacing: 0
 
                 StyledRect {
                     visible: !!item.modelData.separated
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.topMargin: Tokens.spacing.small
-                    Layout.bottomMargin: Tokens.spacing.small
-                    implicitWidth: 40
+                    Layout.fillWidth: true
+                    Layout.topMargin: Tokens.spacing.medium
+                    Layout.bottomMargin: Tokens.spacing.medium
+                    Layout.leftMargin: Tokens.padding.medium
+                    Layout.rightMargin: Tokens.padding.medium
                     implicitHeight: 1
                     color: Colours.palette.m3outlineVariant
                 }
 
-                Item {
+                StyledRect {
+                    id: row
+
                     Layout.fillWidth: true
-                    implicitHeight: pill.implicitHeight + label.implicitHeight + 4
+                    implicitHeight: 48
+                    radius: Tokens.rounding.full
+                    color: item.active ? Colours.palette.m3secondaryContainer : "transparent"
 
-                    StyledRect {
-                        id: pill
+                    Behavior on color {
+                        CAnim {}
+                    }
 
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        implicitWidth: item.active ? 56 : 32
-                        implicitHeight: 32
-                        radius: Tokens.rounding.full
-                        color: item.active ? Colours.palette.m3secondaryContainer : "transparent"
+                    StateLayer {
+                        radius: row.radius
+                        color: item.active ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+                        onClicked: SettingsUi.go(item.modelData.id)
+                    }
 
-                        Behavior on implicitWidth {
+                    MaterialIcon {
+                        id: icon
+
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: root.compact ? (row.width - width) / 2 : Tokens.padding.large
+                        text: item.modelData.icon
+                        fill: item.active ? 1 : 0
+                        fontStyle: Tokens.font.icon.medium
+                        color: item.active ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+
+                        Behavior on x {
                             Anim {
-                                type: Anim.FastSpatial
+                                type: Anim.DefaultSpatial
                             }
-                        }
-
-                        MaterialIcon {
-                            anchors.centerIn: parent
-                            text: item.modelData.icon
-                            fill: item.active ? 1 : 0
-                            color: item.active ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                         }
                     }
 
                     StyledText {
-                        id: label
-
-                        anchors.top: pill.bottom
-                        anchors.topMargin: 4
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: root.width - Tokens.padding.small * 2
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: icon.right
+                        anchors.leftMargin: Tokens.spacing.large
+                        anchors.right: parent.right
+                        anchors.rightMargin: Tokens.padding.medium
+                        opacity: root.compact ? 0 : 1
                         text: item.modelData.label
-                        font: Tokens.font.label.medium
-                        wrapMode: Text.WordWrap
-                        maximumLineCount: 2
-                        lineHeight: 0.9
-                        horizontalAlignment: Text.AlignHCenter
-                        color: item.active ? Colours.palette.m3onSurface : Colours.palette.m3onSurfaceVariant
-                    }
+                        font: Tokens.font.label.large
+                        color: item.active ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                        elide: Text.ElideRight
 
-                    StateLayer {
-                        anchors.fill: undefined
-                        anchors.centerIn: parent
-                        implicitWidth: parent.width - Tokens.padding.small * 2
-                        implicitHeight: parent.height + Tokens.padding.small
-                        radius: Tokens.rounding.large
-                        color: Colours.palette.m3onSurface
-                        onClicked: SettingsUi.go(item.modelData.id)
+                        Behavior on opacity {
+                            Anim {
+                                type: Anim.FastEffects
+                            }
+                        }
                     }
                 }
             }

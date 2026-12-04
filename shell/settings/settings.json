@@ -1,0 +1,9 @@
+[
+    {
+        "key": "compactMenu",
+        "type": "bool",
+        "default": false,
+        "label": "Compact menu",
+        "description": "Side menu shows only the icons"
+    }
+]
