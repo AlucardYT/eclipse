@@ -143,7 +143,7 @@ ColumnLayout {
 
     StyledText {
         Layout.fillWidth: true
-        text: Tr.tr("Up to %1 panels per page. A page with one panel opens alone, without tabs.").arg(DashPanels.maxPerPage)
+        text: Tr.tr("The main page shows up to %1 panels. Any active panel past that goes to the next page.").arg(DashPanels.maxPerPage)
         font: Tokens.font.body.small
         color: Colours.palette.m3onSurfaceVariant
         wrapMode: Text.WordWrap
@@ -174,7 +174,7 @@ ColumnLayout {
             ChoiceChip {
                 required property int index
 
-                text: Tr.tr("Page %1").arg(index + 1)
+                text: index === 0 ? Tr.tr("Main") : Tr.tr("Page %1").arg(index + 1)
                 selected: Config.dashboard.showOnHover && DashPanels.hoverPage === index
                 onClicked: DashPanels.setHover(index)
             }
@@ -207,7 +207,7 @@ ColumnLayout {
                     spacing: Tokens.spacing.small
 
                     StyledText {
-                        text: Tr.tr("Page %1").arg(pageCard.index + 1)
+                        text: pageCard.index === 0 ? Tr.tr("Main page") : Tr.tr("Page %1").arg(pageCard.index + 1)
                         font: Tokens.font.title.small
                     }
 
@@ -377,25 +377,14 @@ ColumnLayout {
             onClicked: DashPanels.shift(root.selected, 1)
         }
 
-        Repeater {
-            model: DashPanels.pages.length
-
-            ActionChip {
-                required property int index
-
-                visible: index !== actions.page
-                enabled: DashPanels.pages[index].length < DashPanels.maxPerPage
-                icon: "arrow_forward"
-                text: Tr.tr("To page %1").arg(index + 1)
-                onClicked: DashPanels.move(root.selected, index)
-            }
-        }
-
         ActionChip {
-            visible: DashPanels.pages.length < DashPanels.maxPages && !(actions.page >= 0 && DashPanels.pages[actions.page].length === 1)
+            visible: actions.page < 0
             icon: "add"
-            text: Tr.tr("New page")
-            onClicked: DashPanels.move(root.selected, DashPanels.pages.length)
+            text: Tr.tr("Add to page %1").arg(Math.floor(DashPanels.active.length / DashPanels.maxPerPage) + 1)
+            onClicked: {
+                DashPanels.add(root.selected);
+                root.selected = "";
+            }
         }
 
         ActionChip {
@@ -403,7 +392,7 @@ ColumnLayout {
             icon: "remove"
             text: Tr.tr("Take out")
             onClicked: {
-                DashPanels.move(root.selected, -1);
+                DashPanels.remove(root.selected);
                 root.selected = "";
             }
         }

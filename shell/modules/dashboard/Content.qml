@@ -79,7 +79,9 @@ Item {
                     weather: weatherComponent,
                     terminal: terminalComponent,
                     mixer: mixerComponent,
-                    focus: focusComponent
+                    stopwatch: stopwatchComponent,
+                    todo: todoComponent,
+                    notes: notesComponent
                 })
             readonly property int currentIndex: root.screenState.dashboardTab
             readonly property Item currentItem: {
@@ -94,17 +96,19 @@ Item {
             anchors.fill: parent
 
             flickableDirection: Flickable.HorizontalFlick
-            implicitWidth: currentItem ? currentItem.implicitWidth : lastValidImplicitWidth
-            implicitHeight: currentItem ? currentItem.implicitHeight : lastValidImplicitHeight
+            implicitWidth: currentItem?.implicitWidth > 0 ? currentItem.implicitWidth : lastValidImplicitWidth
+            implicitHeight: currentItem?.implicitHeight > 0 ? currentItem.implicitHeight : lastValidImplicitHeight
             contentX: currentItem ? currentItem.x : lastValidContentX
             contentWidth: row.implicitWidth
             contentHeight: row.implicitHeight
 
             onImplicitWidthChanged: {
-                if (currentItem) lastValidImplicitWidth = currentItem.implicitWidth;
+                if (currentItem?.implicitWidth > 0)
+                    lastValidImplicitWidth = currentItem.implicitWidth;
             }
             onImplicitHeightChanged: {
-                if (currentItem) lastValidImplicitHeight = currentItem.implicitHeight;
+                if (currentItem?.implicitHeight > 0)
+                    lastValidImplicitHeight = currentItem.implicitHeight;
             }
 
             onContentXChanged: {
@@ -138,6 +142,9 @@ Item {
             RowLayout {
                 id: row
 
+                onImplicitWidthChanged: if (view.instant)
+                    instantTimer.restart()
+
                 Repeater {
                     id: repeater
 
@@ -160,6 +167,7 @@ Item {
                         }
 
                         Layout.alignment: Qt.AlignTop
+                        opacity: view.instant && index !== view.currentIndex ? 0 : 1
 
                         sourceComponent: modelData.component ?? null
 
@@ -224,12 +232,44 @@ Item {
             }
 
             Component {
-                id: focusComponent
+                id: stopwatchComponent
 
-                FocusTab {}
+                StopwatchTab {}
+            }
+
+            Component {
+                id: todoComponent
+
+                TodoTab {}
+            }
+
+            Component {
+                id: notesComponent
+
+                NotesTab {}
+            }
+
+            property bool instant
+
+            Timer {
+                id: instantTimer
+
+                interval: 180
+                onTriggered: view.instant = false
+            }
+
+            Connections {
+                target: root
+
+                function onPageChanged(): void {
+                    view.instant = true;
+                    instantTimer.restart();
+                }
             }
 
             Behavior on contentX {
+                enabled: !view.instant
+
                 Anim {}
             }
         }
