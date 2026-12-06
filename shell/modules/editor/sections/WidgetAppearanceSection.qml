@@ -60,6 +60,7 @@ StyledFlickable {
     readonly property string photo: instance?.opcoes?.imagePath ?? ""
     readonly property bool cookie: instance?.tipo === "clock_cookie" && II.Config.ready
     readonly property var cookieOpts: II.Config.options.background.widgets.clock_cookie
+    readonly property bool lyrics: instance?.tipo === "eclipse_letras"
 
     function setPhoto(path: string): void {
         Widgets.batched(() => photoIds.forEach(i => Widgets.setOption(i, "imagePath", path || undefined)));
@@ -369,6 +370,21 @@ StyledFlickable {
                     onToggled: root.cookieOpts.constantlyRotate = checked
                 }
             }
+        }
+
+        SectionHeader {
+            first: true
+            visible: root.lyrics
+            text: Tr.trCtx("Lyrics", "widget section")
+        }
+
+        Loader {
+            Layout.fillWidth: true
+            Layout.bottomMargin: Tokens.spacing.large
+            active: root.lyrics
+            visible: active
+
+            sourceComponent: LyricsOptions {}
         }
 
         SectionHeader {

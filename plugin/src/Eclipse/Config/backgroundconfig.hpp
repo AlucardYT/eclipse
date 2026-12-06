@@ -72,8 +72,6 @@ class DesktopLyrics : public settings::ObjectNode {
     CONFIG_PROPERTY(bool, autoHideTiled, true)
     CONFIG_PROPERTY(qreal, scale, 1.0)
     CONFIG_PROPERTY(QString, position, u"bottom-center"_s)
-    // style/x/y/width/options: chaves do karaokê portado de vacuited/shell @ e5265642 (GPL-3.0).
-    // Mesmos nomes de lá, assim um shell.json do vacuited funciona aqui.
     CONFIG_PROPERTY(QString, style, u"apple"_s)
     CONFIG_PROPERTY(int, x, -1)
     CONFIG_PROPERTY(int, y, -1)

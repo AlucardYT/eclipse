@@ -1,5 +1,4 @@
-// Portado de vacuited/shell (https://github.com/vacuited/shell) @ e5265642
-// Arquivo original: assets/shaders/frag/karaokeword.frag. Licença: GPL-3.0.
+// Ported from vacuited/shell (https://github.com/vacuited/shell) @ e5265642, GPL-3.0.
 #version 450
 
 layout(location = 0) in vec2 qt_TexCoord0;

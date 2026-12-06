@@ -20,6 +20,7 @@ ColumnLayout {
 
     property string tab: "images"
     property string folder: ""
+    property bool lyricsOpen: false
 
     readonly property var wallpapers: {
         const all = Wallpapers.list ?? [];
@@ -309,8 +310,19 @@ ColumnLayout {
 
             NavRow {
                 icon: "lyrics"
-                text: Tr.tr("Lyrics settings")
-                onClicked: root.panel.openNexus(1, 2)
+                text: Tr.tr("Lyrics style")
+                trailingIcon: root.lyricsOpen ? "expand_less" : "expand_more"
+                onClicked: root.lyricsOpen = !root.lyricsOpen
+            }
+
+            Loader {
+                Layout.fillWidth: true
+                Layout.topMargin: Tokens.spacing.medium
+                Layout.bottomMargin: Tokens.spacing.large
+                active: root.lyricsOpen
+                visible: active
+
+                sourceComponent: LyricsOptions {}
             }
 
             ToggleRow {

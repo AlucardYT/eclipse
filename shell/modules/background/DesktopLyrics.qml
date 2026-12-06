@@ -1,7 +1,4 @@
-// Karaokê de letras no desktop.
-// Baseado em modules/background/DesktopLyrics.qml de vacuited/shell (https://github.com/vacuited/shell) @ e5265642,
-// licença GPL-3.0. Adaptado para o Eclipse: sem o popover/WidgetSurface do vacuited (a edição fica no modo
-// editor do Eclipse), fundo e desfoque com os componentes do Eclipse, prévia em PT dentro do editor.
+// Based on vacuited/shell (https://github.com/vacuited/shell) @ e5265642, GPL-3.0.
 
 pragma ComponentBehavior: Bound
 
@@ -26,7 +23,6 @@ Item {
     required property real absX
     required property real absY
 
-    // Modo editor aberto nesta tela: mostra a letra mesmo com janelas e, sem música, uma prévia.
     readonly property bool editing: Editor.ativo && Editor.monitor === (screen?.name ?? "")
 
     property real lyricsScale: Config.background.desktopLyrics.scale
@@ -46,7 +42,6 @@ Item {
     readonly property bool hasTiled: Hypr.monitorFor(screen)?.activeWorkspace?.toplevels?.values.some(t => !t.lastIpcObject?.floating && t.lastIpcObject?.fullscreen === 0) ?? false
     readonly property bool shouldHide: !editing && ((autoHideFullscreen && hasFullscreen) || (autoHideTiled && hasTiled))
 
-    // --- Opções (mapa livre `options`, mesmas chaves do vacuited) ---
     readonly property int effectiveLineCount: {
         const raw = Number(lyricsOptions?.lineCount);
         if (raw === 1 || raw === 3 || raw === 5)
@@ -89,7 +84,6 @@ Item {
     readonly property bool showBackingVocals: Boolean(lyricsOptions?.showBackingVocals ?? true)
     readonly property bool duetOppositeAlign: Boolean(lyricsOptions?.duetOppositeAlign ?? true)
     readonly property string secondaryTextMode: String(lyricsOptions?.secondaryTextMode ?? "auto")
-    // Letra só por linha (ex.: LRCLIB) ganha uma varredura pela linha inteira. No Eclipse vem ligado.
     readonly property bool lineSyncedSweep: Boolean(lyricsOptions?.lineSyncedSweep ?? true)
     readonly property string verticalAnchor: {
         const raw = String(lyricsOptions?.verticalAnchor ?? "center").toLowerCase();
@@ -120,7 +114,6 @@ Item {
         }
     }
 
-    // --- Cores ---
     readonly property color safePrimary: useLightSet ? Colours.palette.m3primaryContainer : Colours.palette.m3primary
     readonly property color safeSecondary: useLightSet ? Colours.palette.m3secondaryContainer : Colours.palette.m3secondary
     readonly property color safeTertiary: useLightSet ? Colours.palette.m3tertiaryContainer : Colours.palette.m3tertiary
@@ -177,7 +170,6 @@ Item {
         return Tokens.font.body.large.pointSize * lyricsScale;
     }
 
-    // --- Tempo: posição suavizada a cada quadro, corrigida pelo MPRIS ---
     property real smoothPosition: 0
     property real previewPosition: 0
     property int _lastScrolledIndex: 0
@@ -191,11 +183,10 @@ Item {
     readonly property bool shouldDisplay: (hasDisplayContent || Lyrics.loading) && !shouldHide
     readonly property real effectiveTime: showingPreview ? previewPosition : (smoothPosition - Lyrics.offset)
 
-    // Prévia mostrada no modo editor quando nada está tocando.
     readonly property var sampleRichLines: [
-        makeSampleLine(0.0, 3.3, ["A", "letra", "acende", "palavra", "por", "palavra"], false, ""),
-        makeSampleLine(3.3, 6.7, ["no", "ritmo", "da", "música", "que", "toca"], false, "(segunda voz)"),
-        makeSampleLine(6.7, 9.95, ["e", "segue", "a", "voz", "até", "o", "fim"], true, "")
+        makeSampleLine(0.0, 3.3, Tr.tr("Every word lights up on time").split(" "), false, ""),
+        makeSampleLine(3.3, 6.7, Tr.tr("following the song that is playing").split(" "), false, Tr.tr("second voice")),
+        makeSampleLine(6.7, 9.95, Tr.tr("and the duet answers from the side").split(" "), true, "")
     ]
 
     readonly property var sourceLines: showingPreview ? sampleRichLines : (Lyrics.hasLyrics ? Lyrics.richLines : [])
@@ -280,7 +271,6 @@ Item {
         return Number(line?.time ?? 0);
     }
 
-    // Junta as linhas do serviço e põe os "pontinhos" nos trechos instrumentais longos.
     function buildDisplayLines(rich: var, includeDots: bool): var {
         const out = [];
         if (!rich || rich.length === 0)
@@ -316,7 +306,6 @@ Item {
             if (prevLineStart >= 0 && effStart < prevLineStart)
                 effStart = prevLineStart;
             prevLineStart = effStart;
-            // Linha sem fim conhecido (só por linha) vai até a próxima, para a varredura não acabar na hora.
             let effEnd = Math.max(curEnd, isFinite(lastWordEnd) ? lastWordEnd : curEnd);
             if (!isWord && nxt && effEnd <= effStart + 0.05)
                 effEnd = Math.max(effStart + 0.5, nxtStart - 0.1);
@@ -399,7 +388,6 @@ Item {
         const rawChanged = root._lastRawMprisPos < 0 || Math.abs(rawPos - root._lastRawMprisPos) > 0.005;
         const drift = rawPos - root.smoothPosition;
         if (!rawChanged && !allowStaleSnap) {
-            // O player ainda não mandou posição nova: não puxa pra trás, a não ser que tenha travado de verdade.
             if (Math.abs(drift) > 2.0)
                 root.smoothPosition = rawPos;
             return;
@@ -618,7 +606,6 @@ Item {
 
         anchors.fill: parent
 
-        // Fundo opcional, igual ao de antes no Eclipse: desfoque do papel de parede + placa da paleta.
         Loader {
             asynchronous: true
             anchors.fill: parent

@@ -265,11 +265,7 @@
         "categoria": "Media",
         "arquivo": "eclipse/LyricsWidget.qml",
         "icone": "lyrics",
-        "descricao": "A letra da música tocando, sincronizada, com as opções da página do Nexus.",
-        "nexus": [
-            1,
-            2
-        ]
+        "descricao": "A letra da música tocando, sincronizada, em karaokê."
     },
     {
         "id": "cael_midia_compacta",

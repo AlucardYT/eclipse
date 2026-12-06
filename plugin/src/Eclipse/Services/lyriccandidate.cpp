@@ -1,5 +1,4 @@
-// Portado de vacuited/shell (https://github.com/vacuited/shell) @ e5265642
-// Arquivo original: plugin/src/Caelestia/Services/lyriccandidate.cpp. Licença: GPL-3.0. Adaptado para o Eclipse.
+// Ported from vacuited/shell (https://github.com/vacuited/shell) @ e5265642, GPL-3.0.
 
 #include "lyriccandidate.hpp"
 
