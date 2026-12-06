@@ -172,11 +172,14 @@ PageBase {
         }
 
         Repeater {
+            id: creditsRepeater
+
             model: [
                 { title: "Caelestia", url: "https://github.com/caelestia-dots/shell", icon: "caelestia.svg" },
                 { title: "Midnight", url: "https://github.com/dim-ghub/midnight-shell", icon: "midnight.svg" },
                 { title: "illogical-impulse (end-4)", url: "https://github.com/end-4/dots-hyprland", icon: "ii.svg" },
                 { title: "ii-p3drovfx", url: "https://github.com/P3DROVFX/ii-p3drovfx", icon: "ii-p3drovfx-icon.png" },
+                { title: "Vacuited Shell", url: "https://github.com/vacuited/shell", icon: "vacuited.svg" },
                 { title: "Quickshell", url: "https://quickshell.org", icon: "" },
                 { title: "linux-wallpaperengine", url: "https://github.com/Almamu/linux-wallpaperengine", icon: "" },
                 { title: "RePKG", url: "https://github.com/notscuffed/repkg", icon: "" },
@@ -191,7 +194,7 @@ PageBase {
 
                 Layout.fillWidth: true
                 first: index === 0
-                last: index === 7
+                last: index === creditsRepeater.count - 1
                 implicitHeight: creditRow.implicitHeight + Tokens.padding.medium * 2
 
                 StateLayer {

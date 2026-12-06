@@ -4,6 +4,8 @@ Shell para Hyprland feito em [Quickshell](https://quickshell.org), com instalado
 
 O Eclipse nasceu como fork do [Caelestia](https://github.com/caelestia-dots/shell) (soramanew e colaboradores), passando pelo [MiDnight](https://github.com/dim-ghub/midnight-shell) (dim-ghub e colaboradores), que hoje não é mais mantido. A partir da base `midnight-shell r3277.4bf39b4` / `midnight-cli r768.17010c4` / `caelestia-dots 158ac30` ele segue sozinho, sem acompanhar nenhum dos três. Licença GPL-3.0, como os originais.
 
+O serviço de letras (sincronia por palavra, tradução/romanização e os provedores Boidu e LyricsPlus) e o karaokê da letra no desktop (`modules/background/lyrics/`, shader `karaokeword`) foram portados do [Vacuited Shell](https://github.com/vacuited/shell) (vacuited), commit `e5265642`, também GPL-3.0.
+
 ## Instalar
 
 O repo é privado: aceite o convite do Alucard no GitHub antes.

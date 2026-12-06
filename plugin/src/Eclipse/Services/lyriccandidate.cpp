@@ -1,15 +1,22 @@
+// Portado de vacuited/shell (https://github.com/vacuited/shell) @ e5265642
+// Arquivo original: plugin/src/Caelestia/Services/lyriccandidate.cpp. Licença: GPL-3.0. Adaptado para o Eclipse.
+
 #include "lyriccandidate.hpp"
 
 namespace eclipse::services {
 
-LyricCandidate::LyricCandidate(
-    LyricsBackend backend, QString id, QString title, QString artist, QString album, qreal duration)
+LyricCandidate::LyricCandidate(LyricsBackend backend, QString id, QString title, QString artist, QString album,
+    qreal duration, QString syncType, bool hasTranslation, bool hasRomanization, QString providerDetail)
     : m_backend(backend)
     , m_id(std::move(id))
     , m_title(std::move(title))
     , m_artist(std::move(artist))
     , m_album(std::move(album))
-    , m_duration(duration) {}
+    , m_duration(duration)
+    , m_syncType(syncType.isEmpty() ? QStringLiteral("line") : std::move(syncType))
+    , m_hasTranslation(hasTranslation)
+    , m_hasRomanization(hasRomanization)
+    , m_providerDetail(std::move(providerDetail)) {}
 
 LyricsBackend LyricCandidate::backend() const {
     return m_backend;
@@ -35,6 +42,22 @@ qreal LyricCandidate::duration() const {
     return m_duration;
 }
 
+QString LyricCandidate::syncType() const {
+    return m_syncType;
+}
+
+bool LyricCandidate::hasTranslation() const {
+    return m_hasTranslation;
+}
+
+bool LyricCandidate::hasRomanization() const {
+    return m_hasRomanization;
+}
+
+QString LyricCandidate::providerDetail() const {
+    return m_providerDetail;
+}
+
 bool LyricCandidate::isValid() const {
     return !m_id.isEmpty();
 }
@@ -47,4 +70,4 @@ bool LyricCandidate::operator!=(const LyricCandidate& o) const noexcept {
     return !(*this == o);
 }
 
-}
+} // namespace eclipse::services

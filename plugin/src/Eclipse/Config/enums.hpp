@@ -20,7 +20,9 @@ namespace eclipse::config {
 
 ENUM(BarWorkspaceDisplay, Shapes, Text, Icons)
 ENUM(BarWorkspaceCapitalisation, Preserve, Upper, Lower)
-ENUM(LyricsBackend, Auto, Local, LRCLIB, NetEase)
+// Boidu e LyricsPlus vêm do serviço de lyrics portado de vacuited/shell @ e5265642 (GPL-3.0).
+// Ficam no fim para não mudar o valor numérico dos existentes (o menu do Nexus usa a posição).
+ENUM(LyricsBackend, Auto, Local, LRCLIB, NetEase, Boidu, LyricsPlus)
 ENUM(GpuType, Auto, Nvidia, Generic, None)
 ENUM(NotifsFullscreen, On, Off)
 ENUM(TemperatureUnit, Auto, Celsius, Fahrenheit, Kelvin)

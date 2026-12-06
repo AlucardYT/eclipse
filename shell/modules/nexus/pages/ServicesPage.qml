@@ -23,6 +23,12 @@ PageBase {
         },
         MenuItem {
             text: "NetEase"
+        },
+        MenuItem {
+            text: "Boidu"
+        },
+        MenuItem {
+            text: "LyricsPlus"
         }
     ]
 
