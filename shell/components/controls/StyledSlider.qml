@@ -24,6 +24,7 @@ Slider {
 
     property real pos: visualPosition
     property real filledWidth
+    property real origin: -1
 
     signal interaction(v: real)
     signal released(v: real)
@@ -108,8 +109,20 @@ Slider {
                 radius: root.radius
                 topRightRadius: Tokens.rounding.extraSmall / 2
                 bottomRightRadius: Tokens.rounding.extraSmall / 2
-                color: root.fgColour
+                color: root.origin >= 0 ? root.bgColour : root.fgColour
             }
+        }
+
+        StyledRect {
+            readonly property real from: (root.width - handle.implicitWidth - handle.anchors.leftMargin) * root.origin
+
+            visible: root.origin >= 0 && !root.wavy
+            x: Math.min(from, root.filledWidth)
+            anchors.verticalCenter: parent.verticalCenter
+            implicitWidth: Math.abs(root.filledWidth - from)
+            implicitHeight: root.height
+            radius: Tokens.rounding.extraSmall / 2
+            color: root.fgColour
         }
 
         Component {

@@ -9,6 +9,8 @@ SearchBar {
 
     placeholderText: Tr.tr("Search options and modules")
     font: Tokens.font.body.medium
+    topPadding: 0
+    bottomPadding: 0
     text: SettingsUi.query
     bg.color: Colours.tPalette.m3surfaceContainerHigh
 

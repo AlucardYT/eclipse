@@ -30,11 +30,6 @@
   "n": "wallpaper saved"
  },
  {
-  "route": "appearance/wallpaper",
-  "t": "Saved to %1",
-  "n": "saved to %1"
- },
- {
   "route": "appearance/wallpaper/all",
   "t": "General",
   "n": "general"
@@ -1770,11 +1765,6 @@
   "n": "keybind categories"
  },
  {
-  "route": "panels/cheatsheet",
-  "t": "%1 keybinds",
-  "n": "%1 keybinds"
- },
- {
   "route": "media/audio",
   "t": "Output",
   "n": "output"
@@ -2031,11 +2021,6 @@
  },
  {
   "route": "media/audio/sounds",
-  "t": "Saved to ~/.local/share/sounds/calmo-%1",
-  "n": "saved to ~/.local/share/sounds/calmo-%1"
- },
- {
-  "route": "media/audio/sounds",
   "t": "Reset to defaults",
   "n": "reset to defaults"
  },
@@ -2043,11 +2028,6 @@
   "route": "devices/network",
   "t": "Wi-Fi",
   "n": "wi-fi"
- },
- {
-  "route": "devices/network",
-  "t": "Show all networks (%1)",
-  "n": "show all networks (%1)"
  },
  {
   "route": "devices/network",
@@ -2351,11 +2331,6 @@
  },
  {
   "route": "devices/network/wifi",
-  "t": "%1 MHz",
-  "n": "%1 mhz"
- },
- {
-  "route": "devices/network/wifi",
   "t": "IP address",
   "n": "ip address"
  },
@@ -2580,11 +2555,6 @@
   "n": "unknown"
  },
  {
-  "route": "devices/network/saved",
-  "t": "Connected • %1",
-  "n": "connected • %1"
- },
- {
   "route": "devices/bluetooth",
   "t": "Connected devices",
   "n": "connected devices"
@@ -2608,11 +2578,6 @@
   "route": "devices/bluetooth",
   "t": "Saved",
   "n": "saved"
- },
- {
-  "route": "devices/bluetooth",
-  "t": "Connected • %1",
-  "n": "connected • %1"
  },
  {
   "route": "devices/bluetooth",
@@ -2643,11 +2608,6 @@
   "route": "devices/bluetooth",
   "t": "Allow nearby devices to pair with this one",
   "n": "allow nearby devices to pair with this one"
- },
- {
-  "route": "devices/bluetooth/device",
-  "t": "Connected • %1",
-  "n": "connected • %1"
  },
  {
   "route": "devices/bluetooth/device",
@@ -2791,16 +2751,6 @@
  },
  {
   "route": "devices/displays",
-  "t": "%1 (off)",
-  "n": "%1 (off)"
- },
- {
-  "route": "devices/displays",
-  "t": "%1 (mirror)",
-  "n": "%1 (mirror)"
- },
- {
-  "route": "devices/displays",
   "t": "Identify displays",
   "n": "identify displays"
  },
@@ -2823,11 +2773,6 @@
   "route": "devices/displays",
   "t": "Resolution",
   "n": "resolution"
- },
- {
-  "route": "devices/displays",
-  "t": "Usable area: %1 × %2",
-  "n": "usable area: %1 × %2"
  },
  {
   "route": "devices/displays",
@@ -2931,11 +2876,6 @@
  },
  {
   "route": "devices/displays/workspaces",
-  "t": "name “%1”",
-  "n": "name “%1”"
- },
- {
-  "route": "devices/displays/workspaces",
   "t": "Display only",
   "n": "display only"
  },
@@ -2951,11 +2891,6 @@
  },
  {
   "route": "devices/displays/workspaces",
-  "t": "Workspace %1 name",
-  "n": "workspace %1 name"
- },
- {
-  "route": "devices/displays/workspaces",
   "t": "Enter saves · empty goes back to the number",
   "n": "enter saves · empty goes back to the number"
  },
@@ -2966,11 +2901,6 @@
  },
  {
   "route": "devices/displays/workspaces",
-  "t": "What is on %1 goes to %2 and vice versa",
-  "n": "what is on %1 goes to %2 and vice versa"
- },
- {
-  "route": "devices/displays/workspaces",
   "t": "Click to go · drag to another display · right-click to rename",
   "n": "click to go · drag to another display · right-click to rename"
  },
@@ -2978,11 +2908,6 @@
   "route": "devices/displays/workspaces",
   "t": "Fixed rules",
   "n": "fixed rules"
- },
- {
-  "route": "devices/displays/workspaces",
-  "t": "Workspace %1 → %2",
-  "n": "workspace %1 → %2"
  },
  {
   "route": "devices/displays/workspaces",
@@ -2998,11 +2923,6 @@
   "route": "devices/displays/workspaces",
   "t": "Pin a workspace to a display, name it and keep it always open",
   "n": "pin a workspace to a display, name it and keep it always open"
- },
- {
-  "route": "devices/displays/rule",
-  "t": "Workspace %1",
-  "n": "workspace %1"
  },
  {
   "route": "devices/displays/rule",
@@ -3701,11 +3621,6 @@
  },
  {
   "route": "system/hyprland/user",
-  "t": "Line %1: ",
-  "n": "line %1: "
- },
- {
-  "route": "system/hyprland/user",
   "t": "Nothing was saved.",
   "n": "nothing was saved."
  },
@@ -3831,28 +3746,13 @@
  },
  {
   "route": "system/services",
-  "t": "Amount the volume changes per scroll (%)",
-  "n": "amount the volume changes per scroll (%)"
- },
- {
-  "route": "system/services",
   "t": "Brightness step",
   "n": "brightness step"
  },
  {
   "route": "system/services",
-  "t": "Amount the brightness changes per scroll (%)",
-  "n": "amount the brightness changes per scroll (%)"
- },
- {
-  "route": "system/services",
   "t": "Max volume",
   "n": "max volume"
- },
- {
-  "route": "system/services",
-  "t": "Upper limit for output volume (%)",
-  "n": "upper limit for output volume (%)"
  },
  {
   "route": "system/services",
@@ -3898,11 +3798,6 @@
   "route": "system/services",
   "t": "Auto-start and discoverability settings",
   "n": "auto-start and discoverability settings"
- },
- {
-  "route": "system/services",
-  "t": "Monitoring: %1",
-  "n": "monitoring: %1"
  },
  {
   "route": "system/services",
@@ -4278,11 +4173,6 @@
   "route": "system/discordrpc",
   "t": "No hidden games",
   "n": "no hidden games"
- },
- {
-  "route": "system/discordrpc",
-  "t": "Steam App ID: %1",
-  "n": "steam app id: %1"
  },
  {
   "route": "system/discordrpc",
@@ -4776,11 +4666,6 @@
  },
  {
   "route": "system/gamepanel",
-  "t": "Game %1",
-  "n": "game %1"
- },
- {
-  "route": "system/gamepanel",
   "t": "Window class (regex); empty removes",
   "n": "window class (regex); empty removes"
  },
@@ -5043,11 +4928,6 @@
   "route": "system/about",
   "t": "Developer mode is already on.",
   "n": "developer mode is already on."
- },
- {
-  "route": "system/about",
-  "t": "%1 steps away from developer mode.",
-  "n": "%1 steps away from developer mode."
  },
  {
   "route": "system/about",

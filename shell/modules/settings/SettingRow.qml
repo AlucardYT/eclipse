@@ -286,6 +286,7 @@ Item {
             implicitHeight: Tokens.padding.medium * 2
             radius: Tokens.rounding.small
             value: root.numeric ? root.fraction(root.value) : 0
+            origin: root.numeric && (root.entry.min ?? 0) < 0 && (root.entry.max ?? 1) > 0 ? root.fraction(0) : -1
             onReleased: v => root.write(root.fromFraction(v))
         }
 

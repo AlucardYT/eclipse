@@ -33,7 +33,7 @@ for s in sections:
             if text in seen or text in schema:
                 continue
             seen.add(text)
-            if len(re.sub(r"%\d|[^A-Za-zÀ-ÿ]", "", text)) < 3:
+            if "%" in text or len(re.sub(r"[^A-Za-zÀ-ÿ]", "", text)) < 3:
                 continue
             out.append({"route": route, "t": text, "n": fold(text)})
 

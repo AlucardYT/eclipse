@@ -21,7 +21,7 @@ ColumnLayout {
     property bool scrollable: true
     property bool scrollLocked
     property Item viewport
-    readonly property int cappedWidth: Math.min(Tokens.sizes.nexus.maxContentWidth, width)
+    readonly property int cappedWidth: embedded ? width : Math.min(Tokens.sizes.nexus.maxContentWidth, width)
     readonly property Item flickable: embedded ? (viewport ?? plain) : scroller
 
     default property Item contentChild
