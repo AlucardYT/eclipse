@@ -361,7 +361,7 @@ ColumnLayout {
 
                             Layout.fillWidth: true
                             Layout.columnSpan: index === swatchGrid.count - 1 ? swatchGrid.columns - index % swatchGrid.columns : 1
-                            label: root.showPalettes ? root.paletteLabel(modelData) : modelData.label
+                            label: root.showPalettes ? root.paletteLabel(modelData) : (modelData.label ?? "")
                             primary: root.showPalettes ? `#${c.primary ?? "888888"}` : (c.primary ?? Colours.palette.m3primary)
                             secondary: root.showPalettes ? `#${c.secondary ?? "777777"}` : (c.secondary ?? Colours.palette.m3secondary)
                             tertiary: root.showPalettes ? `#${c.tertiary ?? "666666"}` : (c.tertiary ?? Colours.palette.m3tertiary)
