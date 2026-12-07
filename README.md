@@ -61,6 +61,10 @@ python3 -m eclipse_central install --here      # instala os padrão neste termin
 
 Plugins de shell desligados ficam em `~/.config/eclipse/plugins.json` (`{"desligados": [...]}`); o shell lê esse arquivo e não carrega nada do que está desligado.
 
+## Configurações
+
+Super + I abre as Configurações (`qs -c eclipse ipc call config open <rota>`; rotas como `devices/network/wifi`). Opções simples ficam em `shell/settings/*.json` e aparecem sozinhas; telas próprias são seções em `shell/settings/sections.json` (componentes em `shell/modules/settings/sections/`). Depois de mexer nelas, rode `python3 tools/gen-settings-index.py` (busca) e `python3 tools/check-features.py`. O IPC `nexus` antigo continua funcionando e abre as Configurações.
+
 ## Migração do Caelestia
 
 `tools/migrate-from-caelestia.sh` (o instalador roda sozinho quando acha `~/.config/caelestia`): guarda antes um pacote com os mesmos arquivos do midnight, move `~/.config|.local/state|.cache|.local/share/caelestia` para `eclipse` (deixa links no lugar antigo), troca os atalhos `caelestia:*` do Hyprland e do controle do Xbox, passa as senhas do secret-tool e tira do lugar o shell e os scripts antigos. Tudo que sai do lugar fica em `~/.local/share/eclipse-migracao/`.
