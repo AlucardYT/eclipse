@@ -41,7 +41,7 @@ Variants {
         }
 
         EditorCard {
-            tela: win.modelData.name
+            monitor: win.modelData.name
             paintBg: true
             bgImage: Wallpapers.actualCurrent ? `file://${Wallpapers.getThumbnailPath(Wallpapers.actualCurrent)}` : ""
 

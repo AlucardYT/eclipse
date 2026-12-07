@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Effects
 import qs.components
 import qs.components.effects
@@ -7,15 +8,16 @@ import qs.services
 Item {
     id: root
 
-    required property string tela
+    required property string monitor
     property bool paintBg: false
     property string bgImage: ""
-    property bool hideOnLock: true
-    readonly property bool oculto: hideOnLock && Editor.noBloqueio && Editor.monitor === tela
-    default property alias content: dentro.data
-    readonly property alias dentro: dentro
+    property bool snapshot: false
+    readonly property bool snapping: snapshot && shrunk
+    readonly property real textureScale: Math.min(1, Editor.cardScale(width, height) * (Window.window?.devicePixelRatio ?? 1) * 1.25)
+    default property alias content: stage.data
+    readonly property alias stage: stage
     readonly property alias area: cutoff
-    readonly property var g: Editor.geometry(tela, width, height)
+    readonly property var g: Editor.geometry(monitor, width, height)
     readonly property bool shrunk: g.p > 0
 
     anchors.fill: parent
@@ -81,20 +83,32 @@ Item {
             maskSource: mascara
         }
 
-        Item {
-            id: dentro
+        ShaderEffectSource {
+            anchors.fill: parent
+            visible: root.snapping
+            live: true
+            hideSource: root.snapping
+            sourceItem: root.snapping ? stage : null
+            textureSize: Qt.size(Math.ceil(root.width * root.textureScale), Math.ceil(root.height * root.textureScale))
+            smooth: true
+            mipmap: true
+        }
+    }
 
-            width: root.width
-            height: root.height
-            transformOrigin: Item.TopLeft
-            scale: root.g.s
-            opacity: root.oculto ? 0 : 1
-            visible: opacity > 0
+    Item {
+        id: stage
 
-            Behavior on opacity {
-                Anim {
-                    type: Anim.DefaultEffects
-                }
+        parent: root.snapping ? root : cutoff
+        width: root.width
+        height: root.height
+        transformOrigin: Item.TopLeft
+        scale: root.snapping ? 1 : root.g.s
+        z: -1
+        visible: opacity > 0
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
             }
         }
     }

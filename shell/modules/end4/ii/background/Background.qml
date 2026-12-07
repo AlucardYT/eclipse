@@ -125,7 +125,7 @@ Variants {
         }
 
         EM.EditorCard {
-            tela: bgRoot.modelData.name
+            monitor: bgRoot.modelData.name
 
         Item {
             anchors.fill: parent

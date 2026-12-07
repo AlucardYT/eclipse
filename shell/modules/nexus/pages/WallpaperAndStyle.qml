@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Eclipse
 import Eclipse.Components
 import Eclipse.Config
+import qs.components.rows
 import qs.components
 import qs.components.controls
 import qs.components.images

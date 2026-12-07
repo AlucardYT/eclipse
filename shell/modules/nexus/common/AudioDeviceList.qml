@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Pipewire
 import Eclipse.Config
+import qs.components.rows
 import qs.components
 import qs.services
 import qs.modules.nexus.common

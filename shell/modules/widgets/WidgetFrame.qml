@@ -47,7 +47,10 @@ Item {
     readonly property bool selected: editing && Widgets.selectedId === instance.id
     readonly property bool inSelection: editing && Widgets.selecao.includes(instance.id)
     readonly property bool carried: inSelection && Widgets.dragSource !== "" && Widgets.dragSource !== instance.id
-    readonly property real zoom: resizing ? liveScale : (instance.escala ?? 1)
+    readonly property bool sized: entry?.sized ?? false
+    property rect liveBox
+    readonly property rect box: resizing && sized ? liveBox : Qt.rect(instance.x, instance.y, instance.w ?? entry?.tamanho?.[0] ?? 0.5, instance.h ?? entry?.tamanho?.[1] ?? 0.25)
+    readonly property real zoom: sized ? 1 : resizing ? liveScale : (instance.escala ?? 1)
     readonly property var cell: entry?.celula ?? null
     readonly property real adjust: cell && content.item ? Math.min(1, cell[0] / Math.max(1, content.item.implicitWidth), cell[1] / Math.max(1, content.item.implicitHeight)) : 1
     readonly property real effectiveScale: zoom * adjust
@@ -61,8 +64,8 @@ Item {
     property real liveScale: 1
     property real pivotX: 0.5
     property real pivotY: 0.5
-    readonly property real centerDx: resizing ? baseWidth * ((instance.escala ?? 1) - liveScale) * pivotX : 0
-    readonly property real centerDy: resizing ? baseHeight * ((instance.escala ?? 1) - liveScale) * pivotY : 0
+    readonly property real centerDx: !resizing ? 0 : sized ? (liveBox.x - instance.x) * screenWidth : baseWidth * ((instance.escala ?? 1) - liveScale) * pivotX
+    readonly property real centerDy: !resizing ? 0 : sized ? (liveBox.y - instance.y) * screenHeight : baseHeight * ((instance.escala ?? 1) - liveScale) * pivotY
     function recordSize(): void {
         if (content.width <= 0 || screenWidth <= 0)
             return;
@@ -365,8 +368,8 @@ Item {
             y: painting.slack
             onWidthChanged: root.recordSize()
             onHeightChanged: root.recordSize()
-            width: root.cell ? root.cell[0] / root.adjust : (item?.implicitWidth ?? 0)
-            height: root.cell ? root.cell[1] / root.adjust : (item?.implicitHeight ?? 0)
+            width: root.sized ? root.box.width * root.screenWidth : root.cell ? root.cell[0] / root.adjust : (item?.implicitWidth ?? 0)
+            height: root.sized ? root.box.height * root.screenHeight : root.cell ? root.cell[1] / root.adjust : (item?.implicitHeight ?? 0)
             transformOrigin: Item.TopLeft
             scale: root.effectiveScale
             asynchronous: true
@@ -545,7 +548,6 @@ Item {
                 Widgets.toggleSelection(root.instance.id);
             else
                 Widgets.selecionar([root.instance.id], root.instance.id);
-            Editor.secao = "widgets";
         }
         onDoubleTapped: Widgets.bringToFront(root.instance.id)
     }
@@ -689,7 +691,20 @@ Item {
 
                 target: null
                 grabPermissions: PointerHandler.CanTakeOverFromAnything
+                property rect start
+
                 onActiveChanged: {
+                    if (root.sized) {
+                        if (active) {
+                            start = root.box;
+                            root.liveBox = start;
+                            root.resizing = true;
+                        } else {
+                            Widgets.resize(root.instance.id, root.liveBox.x, root.liveBox.y, root.liveBox.width, root.liveBox.height);
+                            root.resizing = false;
+                        }
+                        return;
+                    }
                     if (active) {
                         initial = root.instance.escala ?? 1;
                         root.pivotX = corner.modelData.sx > 0 ? 0 : 1;
@@ -702,7 +717,30 @@ Item {
                     }
                 }
                 onTranslationChanged: {
-                    if (!active || content.width <= 0)
+                    if (!active)
+                        return;
+                    if (root.sized) {
+                        const dx = translation.x / root.screenWidth, dy = translation.y / root.screenHeight;
+                        const min = 0.04;
+                        let x = start.x, y = start.y, w = start.width, h = start.height;
+                        if (corner.modelData.sx > 0)
+                            w = Math.max(min, Math.min(1 - x, w + dx));
+                        else {
+                            const nx = Math.max(0, Math.min(x + w - min, x + dx));
+                            w += x - nx;
+                            x = nx;
+                        }
+                        if (corner.modelData.sy > 0)
+                            h = Math.max(min, Math.min(1 - y, h + dy));
+                        else {
+                            const ny = Math.max(0, Math.min(y + h - min, y + dy));
+                            h += y - ny;
+                            y = ny;
+                        }
+                        root.liveBox = Qt.rect(x, y, w, h);
+                        return;
+                    }
+                    if (content.width <= 0)
                         return;
                     const w0 = Math.max(1, root.baseWidth * initial);
                     const h0 = Math.max(1, root.baseHeight * initial);

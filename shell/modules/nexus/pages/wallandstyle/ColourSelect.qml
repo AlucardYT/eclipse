@@ -2,6 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Eclipse.Config
+import qs.components.rows
+import qs.modules.editor.parts
 import qs.components.controls
 import qs.services
 import qs.modules.nexus.common

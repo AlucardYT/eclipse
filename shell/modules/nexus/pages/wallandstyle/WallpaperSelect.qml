@@ -7,6 +7,7 @@ import Eclipse.Components
 import Eclipse.Config
 import Eclipse.Images
 import Eclipse.Models
+import qs.components.rows
 import qs.components
 import qs.components.controls
 import qs.components.filedialog

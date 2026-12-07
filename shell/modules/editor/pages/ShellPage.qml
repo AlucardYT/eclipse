@@ -4,18 +4,20 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Eclipse.Config
+import qs.components.rows
 import qs.components
 import qs.components.containers
 import qs.components.controls
 import qs.services
-import qs.modules.nexus.common
+import qs.modules.editor.parts
+import qs.modules.editor.sections
 import qs.modules.launcher.services
 import qs.i18n
 
 StyledFlickable {
     id: root
 
-    required property Item panel
+    property Item panel
 
     property bool saving: false
 
@@ -59,9 +61,9 @@ StyledFlickable {
     ]
 
     function cardRegion(): string {
-        const scr = Quickshell.screens.find(s => s.name === panel.monitor);
-        const g = panel.card;
-        if (!scr || !g || g.p < 0.99)
+        const scr = Quickshell.screens.find(s => s.name === panel?.monitor);
+        const g = panel?.card;
+        if (!panel || !scr || !g || g.p < 0.99)
             return "";
         const w = Math.round(panel.screenWidth * g.s), h = Math.round(panel.screenHeight * g.s);
         return `${Math.round(scr.x + g.x)},${Math.round(scr.y + g.y)} ${w}x${h}`;
@@ -526,48 +528,32 @@ StyledFlickable {
             }
         }
 
-        SectionHeader {
-            text: Tr.tr("Appearance")
-        }
+        Group {
+            Layout.topMargin: Tokens.spacing.large
+            title: Tr.tr("Surfaces")
 
-        ToggleRow {
-            first: true
-            text: Tr.tr("Transparency")
-            subtext: Tr.tr("Translucent, blurred panels")
-            checked: GlobalConfig.appearance.transparency.enabled
-            onToggled: {
-                GlobalConfig.appearance.transparency.enabled = checked;
-                GlobalConfig.save();
+            SchemaRows {
+                feature: "appearance"
+                groups: ["Surfaces", "Colors"]
             }
         }
 
-        SliderRow {
-            visible: GlobalConfig.appearance.transparency.enabled
-            label: Tr.tr("Panel opacity")
-            valueLabel: Math.round(value * 100) + "%"
-            value: GlobalConfig.appearance.transparency.base
-            onMoved: v => {
-                GlobalConfig.appearance.transparency.base = v;
-                GlobalConfig.save();
+        Group {
+            title: Tr.tr("Islands")
+
+            SchemaRows {
+                feature: "appearance"
+                groups: ["Islands"]
             }
         }
 
-        ToggleRow {
-            text: Tr.tr("Pure black")
-            subtext: Tr.tr("Black panels for OLED screens")
-            checked: GlobalConfig.appearance.pitchBlack
-            onToggled: {
-                GlobalConfig.appearance.pitchBlack = checked;
-                GlobalConfig.save();
-            }
-        }
+        Group {
+            title: Tr.tr("Motion and effects")
 
-        NavRow {
-            last: true
-            icon: "tune"
-            text: Tr.tr("More appearance options")
-            subtext: Tr.tr("Video decoder, islands, layer transparency")
-            onClicked: root.panel.openNexus(0, 0)
+            SchemaRows {
+                feature: "appearance"
+                groups: ["Motion", "Effects"]
+            }
         }
     }
 

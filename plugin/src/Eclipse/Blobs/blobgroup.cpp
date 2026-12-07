@@ -51,6 +51,24 @@ void BlobGroup::setCornerFill(bool e) {
     markDirty();
 }
 
+QQuickItem* BlobGroup::frame() const {
+    return m_frame;
+}
+
+void BlobGroup::setFrame(QQuickItem* item) {
+    if (m_frame == item)
+        return;
+    m_frame = item;
+    emit frameChanged();
+    markDirty();
+}
+
+QQuickItem* BlobGroup::frameItem() const {
+    if (m_frame)
+        return m_frame;
+    return qobject_cast<QQuickItem*>(parent());
+}
+
 void BlobGroup::addShape(BlobShape* shape) {
     if (!shape || m_shapes.contains(shape))
         return;

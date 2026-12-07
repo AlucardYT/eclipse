@@ -18,8 +18,12 @@ class VisualiserBars : public QQuickPaintedItem {
     Q_PROPERTY(QColor secondaryColor READ secondaryColor WRITE setSecondaryColor NOTIFY secondaryColorChanged)
     Q_PROPERTY(qreal rounding READ rounding WRITE setRounding NOTIFY roundingChanged)
     Q_PROPERTY(qreal spacing READ spacing WRITE setSpacing NOTIFY spacingChanged)
+    Q_PROPERTY(qreal centerGap READ centerGap WRITE setCenterGap NOTIFY centerGapChanged)
     Q_PROPERTY(int animationDuration READ animationDuration WRITE setAnimationDuration NOTIFY animationDurationChanged)
     Q_PROPERTY(bool settled READ settled NOTIFY settledChanged)
+
+    Q_PROPERTY(bool mirrored READ mirrored WRITE setMirrored NOTIFY mirroredChanged)
+    Q_PROPERTY(bool singleRow READ singleRow WRITE setSingleRow NOTIFY singleRowChanged)
 
 public:
     explicit VisualiserBars(QQuickItem* parent = nullptr);
@@ -45,10 +49,19 @@ public:
     [[nodiscard]] qreal spacing() const;
     void setSpacing(qreal spacing);
 
+    [[nodiscard]] qreal centerGap() const;
+    void setCenterGap(qreal centerGap);
+
     [[nodiscard]] int animationDuration() const;
     void setAnimationDuration(int duration);
 
     [[nodiscard]] bool settled() const;
+
+    [[nodiscard]] bool mirrored() const;
+    void setMirrored(bool mirrored);
+
+    [[nodiscard]] bool singleRow() const;
+    void setSingleRow(bool singleRow);
 
 signals:
     void valuesChanged();
@@ -57,11 +70,14 @@ signals:
     void secondaryColorChanged();
     void roundingChanged();
     void spacingChanged();
+    void centerGapChanged();
     void animationDurationChanged();
     void settledChanged();
+    void mirroredChanged();
+    void singleRowChanged();
 
 private:
-    void drawSide(QPainter* painter, bool rightSide);
+    void drawGroup(QPainter* painter, qreal xOffset, qreal groupWidth, bool reverse);
 
     QVector<double> m_targetValues;
     QVector<double> m_displayValues;
@@ -69,8 +85,11 @@ private:
     QColor m_secondaryColor;
     qreal m_rounding = 0.0;
     qreal m_spacing = 0.0;
+    qreal m_centerGap = 0.2;
     int m_animationDuration = 200;
     bool m_settled = true;
+    bool m_mirrored = false;
+    bool m_singleRow = false;
 };
 
-}
+} // namespace eclipse::components

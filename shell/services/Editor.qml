@@ -11,103 +11,145 @@ import qs.services
 Singleton {
     id: root
 
-    readonly property var sections: ["estilo", "papel", "widgets", "barra", "dock"]
+    readonly property var pages: ["home", "widget", "wallpaper", "bar", "dock", "dashboard", "add", "elements", "visualizer", "lyrics", "wallbeat", "parallax", "lock", "shell"]
+    readonly property var parents: ({
+            visualizer: "elements",
+            lyrics: "elements",
+            wallbeat: "elements",
+            parallax: "elements"
+        })
+    readonly property var aliases: ({
+            estilo: "shell",
+            papel: "wallpaper",
+            widgets: "add",
+            barra: "bar",
+            elementos: "elements",
+            bloqueio: "lock"
+        })
 
-    property bool ativo: false
+    property bool active: false
     property string monitor: ""
-    property string secao: "estilo"
-    property string camada: "mesa"
-    readonly property bool noBloqueio: camada === "bloqueio" && shown
-    property real openProgress: ativo ? 1 : 0
-    readonly property bool shown: ativo || openProgress > 0.001
+    property string page: "home"
+    property string barItem: ""
+    property real openProgress: active ? 1 : 0
+    readonly property bool shown: active || openProgress > 0.001
 
-    property string wsAnterior: ""
+    property string previousWorkspace: ""
 
     property bool panelOpen: true
     property real openness: panelOpen ? 1 : 0
 
-    property bool panelWide: false
-    property real panelWidth: panelWide ? 600 : 400
+    readonly property real panelWidth: 420
     readonly property int topStrip: 104
     readonly property int bottomStrip: 64
     readonly property int margin: 24
     readonly property real radiusValue: Tokens.rounding.extraLarge * 1.4
     readonly property color bgColor: Colours.palette.m3surfaceContainerLow
 
-    onCamadaChanged: Widgets.selecionar([], "")
+    function resolve(name: string): string {
+        const p = aliases[name] ?? name;
+        return pages.includes(p) ? p : "";
+    }
 
-    function abrir(secao: string, monitor: string): void {
-        if (secao && sections.includes(secao))
-            root.secao = secao;
-        const m = monitor || Hypr.focusedMonitor?.name || Quickshell.screens[0]?.name || "";
-        if (!ativo) {
+    function show(name: string): void {
+        const p = resolve(name);
+        if (!p)
+            return;
+        if (p !== "widget" && Widgets.selectedId)
+            Widgets.selecionar([], "");
+        if (p !== "bar")
+            barItem = "";
+        page = p;
+        panelOpen = true;
+    }
+
+    function back(): void {
+        show(parents[page] ?? "home");
+    }
+
+    function open(name: string, screenName: string): void {
+        const m = screenName || Hypr.focusedMonitor?.name || Quickshell.screens[0]?.name || "";
+        if (!active) {
             root.monitor = m;
+            root.page = "home";
             const ws = Hypr.focusedWorkspace;
             if (ws && Hypr.focusedMonitor?.name === m && (ws.toplevels?.values?.length ?? 0) > 0 && !ws.name.startsWith("special:")) {
-                wsAnterior = String(ws.id);
-                const occupiedList = new Set(Hypr.toplevels.values.map(t => t.workspace?.id).filter(i => i !== undefined));
+                previousWorkspace = String(ws.id);
+                const occupied = new Set(Hypr.toplevels.values.map(t => t.workspace?.id).filter(i => i !== undefined));
                 for (const w of Hyprland.workspaces.values)
                     if (w.monitor && w.monitor.name !== m)
-                        occupiedList.add(w.id);
+                        occupied.add(w.id);
                 let free = 0;
                 for (let i = 1; i <= 20 && !free; i++)
-                    if (!occupiedList.has(i))
+                    if (!occupied.has(i))
                         free = i;
                 if (free)
                     Hypr.focusWorkspace(free);
                 else
-                    wsAnterior = "";
+                    previousWorkspace = "";
             } else {
-                wsAnterior = "";
+                previousWorkspace = "";
             }
         }
-        if (ativo && m && m !== root.monitor) {
-            const st0 = _state();
-            if (st0)
-                st0.dock = false;
+        if (active && m && m !== root.monitor) {
+            const previous = screenState();
+            if (previous)
+                previous.dock = false;
             root.monitor = m;
         }
-        ativo = true;
+        active = true;
         Widgets.editInEditor(root.monitor);
-        const st = _state();
+        const st = screenState();
         if (st)
             st.dock = true;
+        if (name)
+            show(name);
     }
 
-    function _state(): var {
-        const tela = Quickshell.screens.find(s => s.name === root.monitor);
-        return tela ? ShellState.forScreen(tela) : null;
-    }
-
-    function fechar(): void {
-        if (!ativo)
+    function close(): void {
+        if (!active)
             return;
-        ativo = false;
-        camada = "mesa";
+        active = false;
         Widgets.stopEditing();
-        const st = _state();
-        if (st)
+        const st = screenState();
+        if (st) {
             st.dock = false;
-        if (wsAnterior) {
-            Hypr.focusWorkspace(wsAnterior);
-            wsAnterior = "";
+            if (page === "dashboard")
+                st.dashboard = false;
+        }
+        if (previousWorkspace) {
+            Hypr.focusWorkspace(previousWorkspace);
+            previousWorkspace = "";
         }
     }
 
-    function alternar(secao: string): void {
-        if (ativo && (!secao || secao === root.secao))
-            fechar();
+    function toggle(name: string): void {
+        const p = resolve(name);
+        if (active && (!p || p === page))
+            close();
         else
-            abrir(secao, "");
+            open(name, "");
     }
 
-    function barZone(tela: string): int {
-        const cfg = GlobalConfig.forScreen(tela);
-        return Visibilities.barFor(tela)?.exclusiveZone ?? (Tokens.sizes.bar.innerWidth + cfg.border.thickness);
+    function screenState(): var {
+        const s = Quickshell.screens.find(s => s.name === root.monitor);
+        return s ? ShellState.forScreen(s) : null;
     }
 
-    function geometry(tela: string, w: real, h: real): var {
-        const p = tela === root.monitor ? root.openProgress : 0;
+    function barZone(screenName: string): int {
+        const cfg = GlobalConfig.forScreen(screenName);
+        return Visibilities.barFor(screenName)?.exclusiveZone ?? (Tokens.sizes.bar.innerWidth + cfg.border.thickness);
+    }
+
+    function cardScale(w: real, h: real): real {
+        const free = w - (root.panelWidth + root.margin * 2);
+        const lw = Math.max(100, free - root.margin * 4);
+        const lh = Math.max(100, h - root.topStrip - root.bottomStrip);
+        return Math.min(1, lw / w, lh / h);
+    }
+
+    function geometry(screenName: string, w: real, h: real): var {
+        const p = screenName === root.monitor ? root.openProgress : 0;
         if (p <= 0 || w <= 0 || h <= 0)
             return {
                 x: 0,
@@ -129,15 +171,25 @@ Singleton {
         };
     }
 
-    function toCard(tela: string, w: real, h: real, px: real, py: real): point {
-        const g = geometry(tela, w, h);
+    function toCard(screenName: string, w: real, h: real, px: real, py: real): point {
+        const g = geometry(screenName, w, h);
         return Qt.point((px - g.x) / (w * g.s), (py - g.y) / (h * g.s));
     }
 
-    Behavior on panelWidth {
-        NumberAnimation {
-            duration: Math.round(420 * Sunrice.motion.spatialScale)
-            easing: Tokens.anim.emphasizedDecel
+    onPageChanged: {
+        const st = screenState();
+        if (st && active)
+            st.dashboard = page === "dashboard";
+    }
+
+    Connections {
+        target: Widgets
+
+        function onSelectedIdChanged(): void {
+            if (Widgets.selectedId)
+                root.page = "widget";
+            else if (root.page === "widget")
+                root.page = "home";
         }
     }
 
@@ -150,28 +202,28 @@ Singleton {
 
     Behavior on openProgress {
         NumberAnimation {
-            duration: Math.round((root.ativo ? 520 : 260) * Sunrice.motion.spatialScale)
-            easing: root.ativo ? Tokens.anim.emphasizedDecel : Tokens.anim.emphasizedAccel
+            duration: Math.round((root.active ? 520 : 260) * Sunrice.motion.spatialScale)
+            easing: root.active ? Tokens.anim.emphasizedDecel : Tokens.anim.emphasizedAccel
         }
     }
 
     IpcHandler {
         target: "editor"
 
-        function abrir(secao: string): void {
-            root.abrir(secao, "");
+        function open(page: string): void {
+            root.open(page, "");
         }
 
-        function abrirEm(secao: string, monitor: string): void {
-            root.abrir(secao, monitor);
+        function openOn(page: string, monitor: string): void {
+            root.open(page, monitor);
         }
 
-        function fechar(): void {
-            root.fechar();
+        function close(): void {
+            root.close();
         }
 
-        function alternar(): void {
-            root.alternar("");
+        function toggle(): void {
+            root.toggle("");
         }
     }
 }

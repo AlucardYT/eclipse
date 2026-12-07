@@ -23,20 +23,21 @@ Item {
     required property real absX
     required property real absY
 
-    readonly property bool editing: Editor.ativo && Editor.monitor === (screen?.name ?? "")
+    readonly property bool editing: Editor.active && Editor.monitor === (screen?.name ?? "")
 
-    property real lyricsScale: Config.background.desktopLyrics.scale
-    readonly property string stylePreset: String(Config.background.desktopLyrics.style || "apple")
-    readonly property var lyricsOptions: Config.background.desktopLyrics.options || ({})
+    property var cfg: Config.background.desktopLyrics
+    property real lyricsScale: cfg.scale
+    readonly property string stylePreset: String(root.cfg.style || "apple")
+    readonly property var lyricsOptions: root.cfg.options || ({})
 
     readonly property bool weActive: wallpaper?.weSurfaceActive ?? wallpaper?.weSurfaceVisible ?? false
-    readonly property bool bgEnabled: Config.background.desktopLyrics.background.enabled
-    readonly property bool blurEnabled: bgEnabled && Config.background.desktopLyrics.background.blur && !GameMode.enabled
-    readonly property bool invertColors: Config.background.desktopLyrics.invertColors
+    readonly property bool bgEnabled: root.cfg.background.enabled
+    readonly property bool blurEnabled: bgEnabled && root.cfg.background.blur && !GameMode.enabled
+    readonly property bool invertColors: root.cfg.invertColors
     readonly property bool useLightSet: Colours.light ? !invertColors : invertColors
-    readonly property int alignment: Config.background.desktopLyrics.alignment
-    readonly property bool autoHideFullscreen: Config.background.desktopLyrics.autoHideFullscreen
-    readonly property bool autoHideTiled: Config.background.desktopLyrics.autoHideTiled
+    readonly property int alignment: root.cfg.alignment
+    readonly property bool autoHideFullscreen: root.cfg.autoHideFullscreen
+    readonly property bool autoHideTiled: root.cfg.autoHideTiled
 
     readonly property bool hasFullscreen: Hypr.monitorFor(screen)?.activeWorkspace?.toplevels?.values.some(t => t.lastIpcObject?.fullscreen !== 0) ?? false
     readonly property bool hasTiled: Hypr.monitorFor(screen)?.activeWorkspace?.toplevels?.values.some(t => !t.lastIpcObject?.floating && t.lastIpcObject?.fullscreen === 0) ?? false
@@ -479,7 +480,7 @@ Item {
         root.scheduleSnapScroll();
     }
 
-    implicitWidth: Math.max(260, Math.round(Config.background.desktopLyrics.width * lyricsScale))
+    implicitWidth: Math.max(260, Math.round(root.cfg.width * lyricsScale))
     implicitHeight: {
         if (effectiveLineCount === 1)
             return Math.max(Math.round(80 * lyricsScale), Math.round(lyricsFlick.activeItemH + padV * 2 + 20 * lyricsScale));
@@ -631,7 +632,7 @@ Item {
             visible: root.bgEnabled
             anchors.fill: parent
             radius: Tokens.rounding.large * root.lyricsScale
-            opacity: Config.background.desktopLyrics.background.opacity
+            opacity: root.cfg.background.opacity
             color: Colours.palette.m3surface
 
             layer.enabled: root.blurEnabled
@@ -835,9 +836,9 @@ Item {
                                     lineSyncedSweep: root.lineSyncedSweep
                                     weActive: root.weActive
                                     lyricsScale: root.lyricsScale
-                                    textShadowEnabled: !root.bgEnabled && Config.background.desktopLyrics.shadow.enabled
-                                    textShadowOpacity: Config.background.desktopLyrics.shadow.opacity
-                                    textShadowBlur: Math.max(0.0, Math.min(1.0, Config.background.desktopLyrics.shadow.blur / 2.0))
+                                    textShadowEnabled: !root.bgEnabled && root.cfg.shadow.enabled
+                                    textShadowOpacity: root.cfg.shadow.opacity
+                                    textShadowBlur: Math.max(0.0, Math.min(1.0, root.cfg.shadow.blur / 2.0))
                                     inRenderWindow: lineSlot.inRenderWindow
                                 }
                             }
@@ -863,9 +864,9 @@ Item {
                                     unsungColor: root.resolvedUnsungColor
                                     glowColor: root.resolvedGlowColor
                                     glowStrength: root.glowStrength
-                                    textShadowEnabled: !root.bgEnabled && Config.background.desktopLyrics.shadow.enabled
-                                    textShadowOpacity: Config.background.desktopLyrics.shadow.opacity
-                                    textShadowBlur: Math.max(0.0, Math.min(1.0, Config.background.desktopLyrics.shadow.blur / 2.0))
+                                    textShadowEnabled: !root.bgEnabled && root.cfg.shadow.enabled
+                                    textShadowOpacity: root.cfg.shadow.opacity
+                                    textShadowBlur: Math.max(0.0, Math.min(1.0, root.cfg.shadow.blur / 2.0))
                                 }
                             }
                         }

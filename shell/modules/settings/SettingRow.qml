@@ -13,13 +13,19 @@ Item {
 
     required property var entry
     property bool divider: true
+    property var store: null
 
-    readonly property string sid: entry.id
-    readonly property var value: Settings.get(sid)
-    readonly property bool available: Settings.available(sid)
+    readonly property string sid: entry.id ?? entry.key
+    readonly property var value: store ? store.get(entry) : Settings.get(sid)
+    readonly property bool available: store ? store.available(entry) : Settings.available(sid)
+    readonly property bool atDefault: store ? store.isDefault(entry) : Settings.isDefault(sid)
     readonly property bool numeric: entry.type === "int" || entry.type === "real"
     readonly property bool lit: SettingsUi.highlight === sid
     readonly property real span: (entry.max ?? 1) - (entry.min ?? 0)
+    readonly property var choices: entry.type === "choice" ? entry.options ?? [] : []
+    readonly property bool swatches: choices.some(o => o.value !== "" && o.value !== "custom") && choices.every(o => typeof o.value === "string" && (o.value === "" || o.value === "custom" || Colours.palette[`m3${o.value}`] !== undefined))
+    readonly property bool iconic: choices.length > 0 && choices.every(o => !!o.icon)
+    readonly property bool sliding: !swatches && !iconic && choices.length > 5
 
     property bool picking
 
@@ -31,7 +37,14 @@ Item {
         property string colour
 
         interval: 150
-        onTriggered: Settings.set(root.sid, colour)
+        onTriggered: root.write(colour)
+    }
+
+    function write(v: var): void {
+        if (store)
+            store.set(entry, v);
+        else
+            Settings.set(sid, v);
     }
 
     function format(v: real): string {
@@ -131,7 +144,7 @@ Item {
                     Layout.fillWidth: true
                     text: Tr.tr(root.entry.label)
                     font: Tokens.font.body.medium
-                    elide: Text.ElideRight
+                    wrapMode: Text.WordWrap
                 }
 
                 StyledText {
@@ -145,11 +158,18 @@ Item {
             }
 
             IconButton {
-                visible: !Settings.isDefault(root.sid) && root.entry.default !== undefined
+                visible: !root.atDefault && root.entry.default !== undefined
                 icon: "restart_alt"
                 type: IconButton.Text
                 font: Tokens.font.icon.small
-                onClicked: Settings.reset(root.sid)
+                onClicked: root.store ? root.store.reset(root.entry) : Settings.reset(root.sid)
+            }
+
+            StyledText {
+                visible: root.swatches
+                text: Tr.tr(root.choices.find(o => o.value === (root.value ?? ""))?.label ?? "")
+                font: Tokens.font.label.large
+                color: Colours.palette.m3primary
             }
 
             StyledText {
@@ -178,7 +198,7 @@ Item {
             StyledSwitch {
                 visible: root.entry.type === "bool"
                 checked: !!root.value
-                onToggled: Settings.set(root.sid, checked)
+                onToggled: root.write(checked)
             }
         }
 
@@ -191,7 +211,7 @@ Item {
             implicitHeight: Tokens.padding.medium * 2
             radius: Tokens.rounding.small
             value: root.numeric ? root.fraction(root.value) : 0
-            onReleased: v => Settings.set(root.sid, root.fromFraction(v))
+            onReleased: v => root.write(root.fromFraction(v))
         }
 
         Loader {
@@ -209,23 +229,157 @@ Item {
             }
         }
 
+        StyledRect {
+            Layout.topMargin: Tokens.spacing.small
+            visible: root.iconic
+            implicitWidth: iconRow.implicitWidth + 8
+            implicitHeight: iconRow.implicitHeight + 8
+            radius: Tokens.rounding.full
+            color: Colours.palette.m3surfaceContainerHighest
+
+            Row {
+                id: iconRow
+
+                anchors.centerIn: parent
+                spacing: 2
+
+                Repeater {
+                    model: root.iconic ? root.choices : []
+
+                    StyledRect {
+                        id: iconChoice
+
+                        required property var modelData
+                        readonly property bool chosen: root.value === modelData.value
+
+                        implicitWidth: 38
+                        implicitHeight: 32
+                        radius: Tokens.rounding.full
+                        color: chosen ? Colours.palette.m3secondaryContainer : "transparent"
+
+                        MaterialIcon {
+                            anchors.centerIn: parent
+                            text: iconChoice.modelData.icon
+                            color: iconChoice.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                            fontStyle: Tokens.font.icon.small
+                        }
+
+                        StateLayer {
+                            radius: iconChoice.radius
+                            onClicked: root.write(iconChoice.modelData.value)
+                        }
+                    }
+                }
+            }
+        }
+
         Flow {
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.small
-            visible: root.entry.type === "choice"
+            visible: root.choices.length > 0 && !root.swatches && !root.sliding && !root.iconic
             spacing: Tokens.spacing.small
 
             Repeater {
-                model: root.entry.type === "choice" ? root.entry.options : []
+                model: !root.swatches && !root.sliding && !root.iconic ? root.choices : []
 
                 ChoiceChip {
                     required property var modelData
 
                     text: Tr.tr(modelData.label)
                     selected: root.value === modelData.value
-                    onClicked: Settings.set(root.sid, modelData.value)
+                    onClicked: root.write(modelData.value)
                 }
             }
+        }
+
+        Flickable {
+            id: slide
+
+            Layout.fillWidth: true
+            Layout.topMargin: Tokens.spacing.small
+            visible: root.sliding
+            implicitHeight: slideRow.implicitHeight
+            contentWidth: slideRow.implicitWidth
+            flickableDirection: Flickable.HorizontalFlick
+            boundsBehavior: Flickable.StopAtBounds
+            clip: true
+
+            function reveal(): void {
+                const chip = slideRepeater.itemAt(root.choices.findIndex(o => o.value === root.value));
+                if (chip && width > 0)
+                    contentX = Math.max(0, Math.min(contentWidth - width, chip.x - (width - chip.width) / 2));
+            }
+
+            onWidthChanged: reveal()
+            Component.onCompleted: Qt.callLater(reveal)
+
+            WheelHandler {
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                onWheel: event => {
+                    const d = event.angleDelta.x !== 0 ? event.angleDelta.x : event.angleDelta.y;
+                    slide.contentX = Math.max(0, Math.min(slide.contentWidth - slide.width, slide.contentX - d));
+                }
+            }
+
+            Row {
+                id: slideRow
+
+                spacing: Tokens.spacing.small
+
+                Repeater {
+                    id: slideRepeater
+
+                    model: root.sliding ? root.choices : []
+
+                    ChoiceChip {
+                        required property var modelData
+
+                        text: Tr.tr(modelData.label)
+                        selected: root.value === modelData.value
+                        onClicked: root.write(modelData.value)
+                    }
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.topMargin: Tokens.spacing.small
+            visible: root.swatches
+            spacing: Tokens.spacing.small
+
+            Repeater {
+                model: root.swatches ? root.choices : []
+
+                StyledRect {
+                    id: swatch
+
+                    required property var modelData
+                    readonly property bool chosen: (root.value ?? "") === modelData.value
+                    readonly property bool special: modelData.value === "" || modelData.value === "custom"
+
+                    implicitWidth: 28
+                    implicitHeight: 28
+                    radius: Tokens.rounding.full
+                    color: special ? Colours.palette.m3surfaceContainerHighest : Colours.palette[`m3${modelData.value}`]
+                    border.width: chosen ? 3 : 1
+                    border.color: chosen ? Colours.palette.m3onSurface : Colours.palette.m3outlineVariant
+
+                    MaterialIcon {
+                        anchors.centerIn: parent
+                        visible: swatch.chosen || swatch.special
+                        text: swatch.special && !swatch.chosen ? (swatch.modelData.value === "" ? "auto_awesome" : "colorize") : "check"
+                        color: swatch.special ? Colours.palette.m3onSurface : Colours.palette.m3surface
+                        fontStyle: Tokens.font.icon.small
+                    }
+
+                    StateLayer {
+                        radius: swatch.radius
+                        onClicked: root.write(swatch.modelData.value)
+                    }
+                }
+            }
+
         }
     }
 }

@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Eclipse.Config
 import M3Shapes
+import qs.components.rows
 import qs.components.controls
 import qs.modules.nexus.common
 import qs.modules.gamepanel

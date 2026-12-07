@@ -30,7 +30,7 @@ Variants {
         }
 
         function editor(section: string): void {
-            doIt(() => Editor.abrir(section, win.modelData.name));
+            doIt(() => Editor.open(section, win.modelData.name));
         }
 
         function openSub(name: string, row: Item): void {
@@ -199,7 +199,7 @@ Variants {
                         owner: win
                         icon: "edit"
                         label: Tr.tr("Edit layout")
-                        onActivated: win.editor("widgets")
+                        onActivated: win.editor("add")
                     }
 
                     MenuRow {
@@ -311,7 +311,7 @@ Variants {
                         visible: win.sub === "colors"
                         icon: "tune"
                         label: Tr.tr("More in editor")
-                        onActivated: win.editor("estilo")
+                        onActivated: win.editor("shell")
                     }
 
                     Repeater {
@@ -332,7 +332,7 @@ Variants {
                         visible: win.sub === "presets"
                         icon: "add"
                         label: Tr.tr("Save current look")
-                        onActivated: win.editor("estilo")
+                        onActivated: win.editor("shell")
                     }
 
                     MenuRow {
@@ -370,7 +370,7 @@ Variants {
                         visible: win.sub === "apps"
                         icon: "widgets"
                         label: Tr.tr("Widget")
-                        onActivated: win.editor("widgets")
+                        onActivated: win.editor("add")
                     }
                 }
             }

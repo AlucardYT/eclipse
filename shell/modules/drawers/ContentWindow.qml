@@ -167,7 +167,8 @@ StyledWindow {
     EditorCard {
         id: editorCard
 
-        tela: root.screen.name
+        monitor: root.screen.name
+        snapshot: true
 
         StyledRect {
             anchors.fill: parent

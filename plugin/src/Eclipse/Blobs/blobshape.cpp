@@ -202,10 +202,17 @@ QRectF BlobShape::paddedSceneRect(const QPointF& scenePos, float pad) const {
     return localPaddedRect(pad).translated(scenePos);
 }
 
+QPointF BlobShape::framePos(const QQuickItem* item, const QPointF& point) const {
+    const QQuickItem* frame = m_group ? m_group->frameItem() : nullptr;
+    if (!frame)
+        frame = parentItem();
+    return frame ? item->mapToItem(frame, point) : item->mapToScene(point);
+}
+
 void BlobShape::updatePaddedBounds(float pad) {
     m_localPaddedRect = localPaddedRect(pad);
 
-    const QRectF padded = m_localPaddedRect.translated(mapToScene(QPointF(0, 0)));
+    const QRectF padded = m_localPaddedRect.translated(framePos(this));
     m_cachedPaddedX = static_cast<float>(padded.x());
     m_cachedPaddedY = static_cast<float>(padded.y());
     m_cachedPaddedW = static_cast<float>(padded.width());
@@ -266,7 +273,7 @@ void BlobShape::collectNearbyRects(float pad, QVector<BlobShape*>& rectShapes) {
         if (isExcluded(other))
             continue;
 
-        const QPointF otherScene = other->mapToScene(QPointF(0, 0));
+        const QPointF otherScene = framePos(other);
 
         if (!inverted && !myPadded.intersects(other->paddedSceneRect(otherScene, pad)))
             continue;
@@ -320,7 +327,7 @@ void BlobShape::cacheInvertedRect(float pad) {
     if (!inv)
         return;
 
-    const QPointF invScene = inv->mapToScene(QPointF(0, 0));
+    const QPointF invScene = framePos(inv);
     const auto outerCX = static_cast<float>(invScene.x() + inv->width() / 2.0);
     const auto outerCY = static_cast<float>(invScene.y() + inv->height() / 2.0);
     const auto outerHW = static_cast<float>(inv->width() / 2.0);

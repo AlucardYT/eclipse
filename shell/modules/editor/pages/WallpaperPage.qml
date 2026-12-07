@@ -5,22 +5,15 @@ import QtQuick.Layouts
 import Quickshell
 import Eclipse.Config
 import qs.components
-import qs.components.containers
 import qs.components.controls
 import qs.services
-import qs.utils
-import qs.modules.nexus.common
-import qs.modules.end4.common as E4
+import qs.modules.editor.parts
 import qs.i18n
 
-ColumnLayout {
+InspectorPage {
     id: root
 
-    required property Item panel
-
-    property string tab: "images"
     property string folder: ""
-    property bool lyricsOpen: false
 
     readonly property var wallpapers: {
         const all = Wallpapers.list ?? [];
@@ -31,67 +24,10 @@ ColumnLayout {
         return all.filter(w => Wallpapers.colorFolderFor(w) === folder);
     }
 
-    spacing: Tokens.spacing.medium
-
     Component.onDestruction: Wallpapers.showPreview = false
-
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Tokens.spacing.small
-
-        Repeater {
-            model: [
-                {
-                    id: "images",
-                    label: Tr.tr("Images"),
-                    icon: "image"
-                },
-                {
-                    id: "elements",
-                    label: Tr.tr("Elements"),
-                    icon: "auto_awesome"
-                }
-            ]
-
-            StyledRect {
-                id: tabItem
-
-                required property var modelData
-                readonly property bool chosen: root.tab === modelData.id
-
-                Layout.fillWidth: true
-                implicitHeight: 44
-                radius: Tokens.rounding.full
-                color: chosen ? Colours.palette.m3secondaryContainer : Colours.palette.m3surfaceContainerHigh
-
-                StateLayer {
-                    onClicked: root.tab = tabItem.modelData.id
-                }
-
-                RowLayout {
-                    anchors.centerIn: parent
-                    spacing: Tokens.spacing.small
-
-                    MaterialIcon {
-                        text: tabItem.modelData.icon
-                        fill: tabItem.chosen ? 1 : 0
-                        color: tabItem.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
-                    }
-
-                    StyledText {
-                        text: tabItem.modelData.label
-                        color: tabItem.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
-                        font: Tokens.font.label.large
-                    }
-                }
-            }
-        }
-    }
 
     ColumnLayout {
         Layout.fillWidth: true
-        Layout.fillHeight: true
-        visible: root.tab === "images"
         spacing: Tokens.spacing.medium
 
         RowLayout {
@@ -158,7 +94,7 @@ ColumnLayout {
             id: grid
 
             Layout.fillWidth: true
-            Layout.fillHeight: true
+            implicitHeight: 400
             clip: true
             cellWidth: Math.floor(width / 2)
             cellHeight: Math.round(cellWidth * 0.62)
@@ -263,127 +199,12 @@ ColumnLayout {
         }
     }
 
-    StyledFlickable {
-        id: elementList
+    Group {
+        title: Tr.tr("Wallpaper")
 
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        visible: root.tab === "elements"
-
-        SmoothWheel {
-            goal: elementList
-        }
-
-        contentHeight: elements.implicitHeight + Tokens.padding.large
-        clip: true
-        flickableDirection: Flickable.VerticalFlick
-
-        ColumnLayout {
-            id: elements
-
-            width: parent.width
-            spacing: Tokens.spacing.extraSmall / 2
-
-            ToggleRow {
-                first: true
-                text: Tr.tr("Clock")
-                subtext: Tr.tr("Big background clock (Eclipse, cookie or digital)")
-                checked: E4.Config.options.background.widgets.clock.enable
-                onToggled: E4.Config.options.background.widgets.clock.enable = checked
-            }
-
-            NavRow {
-                icon: "schedule"
-                text: Tr.tr("Clock style and position")
-                onClicked: root.panel.openNexus(1, 4)
-            }
-
-            ToggleRow {
-                text: Tr.tr("Lyrics")
-                subtext: Tr.tr("Synced lyrics for what's playing")
-                checked: GlobalConfig.background.desktopLyrics.enabled
-                onToggled: {
-                    GlobalConfig.background.desktopLyrics.enabled = checked;
-                    GlobalConfig.save();
-                }
-            }
-
-            NavRow {
-                icon: "lyrics"
-                text: Tr.tr("Lyrics style")
-                trailingIcon: root.lyricsOpen ? "expand_less" : "expand_more"
-                onClicked: root.lyricsOpen = !root.lyricsOpen
-            }
-
-            Loader {
-                Layout.fillWidth: true
-                Layout.topMargin: Tokens.spacing.medium
-                Layout.bottomMargin: Tokens.spacing.large
-                active: root.lyricsOpen
-                visible: active
-
-                sourceComponent: LyricsOptions {}
-            }
-
-            ToggleRow {
-                text: Tr.tr("Visualiser")
-                subtext: Tr.tr("Audio bars along the bottom")
-                checked: GlobalConfig.background.visualiser.enabled
-                onToggled: {
-                    GlobalConfig.background.visualiser.enabled = checked;
-                    GlobalConfig.save();
-                }
-            }
-
-            NavRow {
-                icon: "equalizer"
-                text: Tr.tr("Visualizer settings")
-                onClicked: root.panel.openNexus(1, 3)
-            }
-
-            ToggleRow {
-                text: Tr.tr("Wallpaper to the beat")
-                subtext: Tr.tr("Background pulses with the bass")
-                checked: Features.on("wallbeat")
-                onToggled: Features.set("wallbeat", checked)
-            }
-
-            NavRow {
-                icon: "graphic_eq"
-                text: Tr.tr("Beat settings")
-                onClicked: root.panel.openNexus(1, 5)
-            }
-
-            ToggleRow {
-                text: Tr.tr("Parallax")
-                subtext: Tr.tr("Background slides between workspaces")
-                checked: Features.on("parallax")
-                onToggled: Features.set("parallax", checked)
-            }
-
-            NavRow {
-                icon: "3d_rotation"
-                text: Tr.tr("Parallax settings")
-                onClicked: root.panel.openNexus(1, 6)
-            }
-
-            ToggleRow {
-                text: Tr.tr("Recolor wallpaper")
-                subtext: Tr.tr("Tint the wallpaper with the fixed scheme colors")
-                checked: GlobalConfig.background.wallpaperRecolor
-                onToggled: {
-                    GlobalConfig.background.wallpaperRecolor = checked;
-                    GlobalConfig.save();
-                }
-            }
-
-            NavRow {
-                last: true
-                icon: "tune"
-                text: Tr.tr("More wallpaper options")
-                subtext: Tr.tr("Video, pause behind windows, transition")
-                onClicked: root.panel.openNexus(0, 0)
-            }
+        SchemaRows {
+            feature: "appearance"
+            groups: ["Wallpaper", "Animated wallpapers"]
         }
     }
 }

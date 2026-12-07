@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import qs.components.rows
 import qs.modules.nexus.common
 import qs.services
 import Eclipse.Config

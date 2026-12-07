@@ -34,7 +34,7 @@ Variants {
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "eclipse-editor"
-        WlrLayershell.keyboardFocus: Editor.ativo && own ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: Editor.active && own ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         mask: Region {
             regions: [toolsReg, panelReg, hintsReg]
@@ -79,12 +79,10 @@ Variants {
                 };
                 const step = 0.0025;
                 if (ev.key === Qt.Key_Escape) {
-                    if (panel.nexusPage)
-                        panel.closeNexus();
-                    else if (selected)
-                        Widgets.selectedId = "";
+                    if (Editor.page !== "home")
+                        Editor.back();
                     else
-                        Editor.fechar();
+                        Editor.close();
                 } else if (ctrl && ev.key === Qt.Key_Z) {
                     if (shift)
                         Widgets.redo();
@@ -113,9 +111,6 @@ Variants {
                     });
                 } else if (ev.key === Qt.Key_Tab) {
                     Editor.panelOpen = !Editor.panelOpen;
-                } else if (ev.key >= Qt.Key_1 && ev.key <= Qt.Key_6 && (ev.modifiers & Qt.AltModifier)) {
-                    Editor.secao = Editor.sections[ev.key - Qt.Key_1];
-                    Editor.panelOpen = true;
                 } else {
                     return;
                 }
@@ -126,7 +121,6 @@ Variants {
                 id: tools
 
                 readonly property real free: win.width - (Editor.panelWidth + Editor.margin * 2) * Editor.openness
-                compact: free < 1180
                 x: Math.max(Tokens.padding.large, (free - width) / 2)
 
                 y: Math.max(Tokens.padding.large, win.g.y - height - Tokens.padding.extraLarge) - (1 - win.pBar) * 72
@@ -145,7 +139,7 @@ Variants {
 
                 Hint {
                     keys: "Esc"
-                    label: Tr.tr("exit")
+                    label: Editor.page === "home" ? Tr.tr("exit") : Tr.tr("back")
                 }
 
                 Hint {
@@ -183,12 +177,12 @@ Variants {
 
                 Hint {
                     visible: !Widgets.selectedId
-                    keys: Tr.tr("double-click")
-                    label: Tr.tr("change wallpaper")
+                    keys: Tr.tr("click")
+                    label: Tr.tr("edit anything")
                 }
             }
 
-            SidePanel {
+            Inspector {
                 id: panel
 
                 monitor: win.modelData.name

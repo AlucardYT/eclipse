@@ -94,6 +94,21 @@ Singleton {
         }
     }
 
+    function applyAutoMode(): void {
+        const hour = new Date().getHours();
+        const light = hour >= 6 && hour < 18;
+        if (light !== root.currentLight)
+            setMode(light ? "light" : "dark");
+    }
+
+    Timer {
+        running: ShellExtras.autoMode && root.scheme !== ""
+        interval: 60000
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: root.applyAutoMode()
+    }
+
     function setMode(mode: string): void {
         Quickshell.execDetached(["eclipse", "scheme", "set", "--notify", "-m", mode]);
     }

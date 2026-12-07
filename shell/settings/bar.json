@@ -1,5 +1,109 @@
 [
     {
+        "key": "position",
+        "type": "choice",
+        "default": "left",
+        "source": "shell:bar.position",
+        "group": "Behaviour",
+        "label": "Position",
+        "description": "Screen edge the bar sits on",
+        "options": [
+            {
+                "value": "left",
+                "label": "Left",
+                "icon": "align_horizontal_left"
+            },
+            {
+                "value": "top",
+                "label": "Top",
+                "icon": "align_vertical_top"
+            },
+            {
+                "value": "right",
+                "label": "Right",
+                "icon": "align_horizontal_right"
+            },
+            {
+                "value": "bottom",
+                "label": "Bottom",
+                "icon": "align_vertical_bottom"
+            }
+        ],
+        "keywords": [
+            "posição",
+            "lado",
+            "edge",
+            "side"
+        ]
+    },
+    {
+        "key": "persistent",
+        "type": "bool",
+        "default": true,
+        "source": "shell:bar.persistent",
+        "group": "Behaviour",
+        "label": "Always visible",
+        "description": "When off, the bar hides until you touch the edge",
+        "keywords": [
+            "auto hide",
+            "esconder",
+            "fixa"
+        ]
+    },
+    {
+        "key": "showOnHover",
+        "type": "bool",
+        "default": true,
+        "source": "shell:bar.showOnHover",
+        "group": "Behaviour",
+        "label": "Open panels on hover",
+        "description": "Bar panels open when the pointer rests on them",
+        "keywords": [
+            "hover",
+            "popout",
+            "passar o mouse"
+        ]
+    },
+    {
+        "key": "scrollWorkspaces",
+        "type": "bool",
+        "default": true,
+        "source": "shell:bar.scrollActions.workspaces",
+        "group": "Behaviour",
+        "label": "Scroll switches workspace",
+        "keywords": [
+            "rolar",
+            "scroll",
+            "roda"
+        ]
+    },
+    {
+        "key": "scrollVolume",
+        "type": "bool",
+        "default": true,
+        "source": "shell:bar.scrollActions.volume",
+        "group": "Behaviour",
+        "label": "Scroll changes volume",
+        "keywords": [
+            "rolar",
+            "scroll",
+            "som"
+        ]
+    },
+    {
+        "key": "scrollBrightness",
+        "type": "bool",
+        "default": true,
+        "source": "shell:bar.scrollActions.brightness",
+        "group": "Behaviour",
+        "label": "Scroll changes brightness",
+        "keywords": [
+            "rolar",
+            "scroll",
+            "brilho"
+        ]
+    },
+    {
         "key": "workspacesShown",
         "type": "int",
         "min": 1,
@@ -163,5 +267,152 @@
         "group": "Media",
         "label": "Horizontal volume slider",
         "description": "Volume slider under the playback controls"
+    },
+    {
+        "key": "workspacesUnoccupied",
+        "type": "bool",
+        "default": true,
+        "source": "shell:bar.workspaces.showUnoccupied",
+        "group": "Workspaces",
+        "label": "Show empty workspaces"
+    },
+    {
+        "key": "workspacesPerMonitor",
+        "type": "bool",
+        "default": true,
+        "source": "shell:bar.workspaces.perMonitor",
+        "group": "Workspaces",
+        "label": "Only this monitor's workspaces"
+    },
+    {
+        "key": "windowCompact",
+        "type": "bool",
+        "default": false,
+        "source": "shell:bar.activeWindow.compact",
+        "group": "Active window",
+        "label": "Compact"
+    },
+    {
+        "key": "windowInverted",
+        "type": "bool",
+        "default": false,
+        "source": "shell:bar.activeWindow.inverted",
+        "group": "Active window",
+        "label": "Inverted text direction"
+    },
+    {
+        "key": "windowHover",
+        "type": "bool",
+        "default": true,
+        "source": "shell:bar.activeWindow.showOnHover",
+        "group": "Active window",
+        "label": "Preview on hover",
+        "description": "Shows the window preview when the pointer rests on it"
+    },
+    {
+        "key": "trayBackground",
+        "type": "bool",
+        "default": false,
+        "source": "shell:bar.tray.background",
+        "group": "System tray",
+        "label": "Background"
+    },
+    {
+        "key": "trayRecolour",
+        "type": "bool",
+        "default": false,
+        "source": "shell:bar.tray.recolour",
+        "group": "System tray",
+        "label": "Recolor icons",
+        "description": "Tints tray icons with the scheme colors"
+    },
+    {
+        "key": "trayCompact",
+        "type": "bool",
+        "default": false,
+        "source": "shell:bar.tray.compact",
+        "group": "System tray",
+        "label": "Compact",
+        "description": "Icons stay folded until you open them"
+    },
+    {
+        "key": "trayPopout",
+        "type": "bool",
+        "default": true,
+        "source": "shell:bar.popouts.tray",
+        "group": "System tray",
+        "label": "Menus on hover"
+    },
+    {
+        "key": "clockBackground",
+        "type": "bool",
+        "default": false,
+        "source": "shell:bar.clock.background",
+        "group": "Clock",
+        "label": "Background"
+    },
+    {
+        "key": "clockDate",
+        "type": "bool",
+        "default": false,
+        "source": "shell:bar.clock.showDate",
+        "group": "Clock",
+        "label": "Show the date"
+    },
+    {
+        "key": "clockIcon",
+        "type": "bool",
+        "default": true,
+        "source": "shell:bar.clock.showIcon",
+        "group": "Clock",
+        "label": "Show the icon"
+    },
+    {
+        "key": "clockSeconds",
+        "type": "bool",
+        "default": false,
+        "source": "shell:bar.clock.showSeconds",
+        "group": "Clock",
+        "label": "Show seconds"
+    },
+    {
+        "key": "statusPopout",
+        "type": "bool",
+        "default": true,
+        "source": "shell:bar.popouts.statusIcons",
+        "group": "Status icons",
+        "label": "Details on hover"
+    },
+    {
+        "key": "dockCenter",
+        "type": "bool",
+        "default": true,
+        "source": "shell:bar.dock.monitorCenter",
+        "group": "Dock in the bar",
+        "label": "Center on the screen"
+    },
+    {
+        "key": "dockRecolour",
+        "type": "bool",
+        "default": false,
+        "source": "shell:bar.dock.recolourIcons",
+        "group": "Dock in the bar",
+        "label": "Recolor icons"
+    },
+    {
+        "key": "githubBackground",
+        "type": "bool",
+        "default": false,
+        "source": "shell:bar.github.background",
+        "group": "GitHub",
+        "label": "Background"
+    },
+    {
+        "key": "githubRecolour",
+        "type": "bool",
+        "default": false,
+        "source": "shell:bar.github.recolourIcons",
+        "group": "GitHub",
+        "label": "Recolor icons"
     }
 ]

@@ -4,6 +4,8 @@
 
 #include <cava/cavacore.h>
 
+#include <algorithm>
+#include <cmath>
 #include <cstddef>
 
 #include "audiocollector.hpp"
@@ -14,7 +16,7 @@ namespace {
 Q_LOGGING_CATEGORY(lcCava, "eclipse.services.cava", QtInfoMsg)
 Q_LOGGING_CATEGORY(lcCavaProcessor, "eclipse.services.cava.processor", QtInfoMsg)
 
-}
+} // namespace
 
 namespace eclipse::services {
 
@@ -37,33 +39,72 @@ void CavaProcessor::process() {
 
     const int count = static_cast<int>(AudioCollector::instance().readChunk(m_in));
 
+    bool inputSilent = true;
+    for (int i = 0; i < count; ++i) {
+        if (std::abs(m_in[i]) > 1e-6) {
+            inputSilent = false;
+            break;
+        }
+    }
+    if (inputSilent && m_allZero) {
+        return;
+    }
+
+    // Process in data via cava
     cava_execute(m_in, count, m_out, m_plan);
 
+    // Apply optional monstercat spatial filter
     QVector<double> values(m_bars);
 
-    const double inv = 1.0 / 1.5;
-    double carry = 0.0;
+    if (m_monstercat.load(std::memory_order_relaxed)) {
+        // Left to right pass
+        const double inv = 1.0 / 1.5;
+        double carry = 0.0;
+        for (int i = 0; i < m_bars; ++i) {
+            carry = std::max(m_out[i], carry * inv);
+            values[i] = carry;
+        }
+
+        // Right to left pass and combine
+        carry = 0.0;
+        for (int i = m_bars - 1; i >= 0; --i) {
+            carry = std::max(m_out[i], carry * inv);
+            values[i] = std::max(values[i], carry);
+        }
+    } else {
+        for (int i = 0; i < m_bars; ++i) {
+            values[i] = m_out[i];
+        }
+    }
+
+    bool allZero = true;
+    bool changed = (values.size() != m_values.size());
     for (int i = 0; i < m_bars; ++i) {
-        carry = std::max(m_out[i], carry * inv);
-        values[i] = carry;
+        if (values[i] < 0.0005) {
+            values[i] = 0.0;
+        } else {
+            allZero = false;
+        }
+        if (!changed && std::abs(values[i] - m_values[i]) > 0.0005) {
+            changed = true;
+        }
     }
-
-    carry = 0.0;
-    for (int i = m_bars - 1; i >= 0; --i) {
-        carry = std::max(m_out[i], carry * inv);
-        values[i] = std::max(values[i], carry);
+    if (allZero && !m_allZero) {
+        changed = true;
     }
+    m_allZero = allZero;
 
-    if (values != m_values) {
+    // Update values
+    if (changed) {
         m_values = std::move(values);
         emit valuesChanged(m_values);
     }
 }
 
 void CavaProcessor::setBars(int bars) {
-    if (bars < 0) {
-        qCWarning(lcCavaProcessor) << "setBars: bars must be greater than 0. Setting to 0.";
-        bars = 0;
+    if (bars < 0 || bars > 256) {
+        qCWarning(lcCavaProcessor) << "setBars: bars must be between 0 and 256. Clamping.";
+        bars = std::clamp(bars, 0, 256);
     }
 
     if (m_bars != bars) {
@@ -72,7 +113,13 @@ void CavaProcessor::setBars(int bars) {
     }
 }
 
+void CavaProcessor::setMonstercat(bool monstercat) {
+    m_monstercat.store(monstercat, std::memory_order_relaxed);
+}
+
 void CavaProcessor::reload() {
+    m_allZero = false;
+    m_values.clear();
     cleanup();
     initCava();
 }
@@ -94,7 +141,7 @@ void CavaProcessor::initCava() {
         return;
     }
 
-    m_plan = cava_init(m_bars, ac::k_sampleRate, 1, 1, 0.85, 50, 10000);
+    m_plan = cava_init(m_bars, ac::k_sampleRate, 1, 1, 0.78, 50, 10000);
     m_out = new double[static_cast<size_t>(m_bars)];
 }
 
@@ -113,9 +160,9 @@ int CavaProvider::bars() const {
 }
 
 void CavaProvider::setBars(int bars) {
-    if (bars < 0) {
-        qCWarning(lcCava) << "setBars: bars must be greater than 0. Setting to 0.";
-        bars = 0;
+    if (bars < 0 || bars > 256) {
+        qCWarning(lcCava) << "setBars: bars must be between 0 and 256. Clamping.";
+        bars = std::clamp(bars, 0, 256);
     }
 
     if (m_bars == bars) {
@@ -131,15 +178,33 @@ void CavaProvider::setBars(int bars) {
         static_cast<CavaProcessor*>(m_processor), &CavaProcessor::setBars, Qt::QueuedConnection, bars);
 }
 
+bool CavaProvider::monstercat() const {
+    return m_monstercat;
+}
+
+void CavaProvider::setMonstercat(bool monstercat) {
+    if (m_monstercat == monstercat) {
+        return;
+    }
+
+    m_monstercat = monstercat;
+    emit monstercatChanged();
+
+    static_cast<CavaProcessor*>(m_processor)->setMonstercat(monstercat);
+}
+
 QVector<double> CavaProvider::values() const {
     return m_values;
 }
 
 void CavaProvider::updateValues(const QVector<double>& values) {
+    if (values.size() != m_bars) {
+        return;
+    }
     if (values != m_values) {
         m_values = values;
         emit valuesChanged();
     }
 }
 
-}
+} // namespace eclipse::services

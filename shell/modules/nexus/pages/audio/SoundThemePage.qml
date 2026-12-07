@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Eclipse.Config
+import qs.components.rows
 import qs.components
 import qs.components.controls
 import qs.services

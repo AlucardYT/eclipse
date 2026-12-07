@@ -113,6 +113,18 @@ Item {
         return null;
     }
 
+    function keyFor(wrapper: Item, shown: int): string {
+        const zone = sectionIdFor(wrapper);
+        if (!zone)
+            return "";
+        const all = Config.bar.entries[zone].values;
+        let n = -1;
+        for (let i = 0; i < all.length; i++)
+            if (all[i].enabled && Features.slotOn("bar", all[i].id) && ++n === shown)
+                return all[i].id === "spacer" ? "" : `${zone}:${i}`;
+        return "";
+    }
+
     function closeTray(): void {
         if (!Config.bar.tray.compact)
             return;
@@ -429,6 +441,24 @@ Item {
         implicitWidth: item?.implicitWidth ?? 0
         implicitHeight: item?.implicitHeight ?? 0
 
-        children: item
+        readonly property string key: Editor.active ? root.keyFor(this, index) : ""
+        readonly property bool marked: key !== "" && Editor.barItem === key
+
+        property Item mark: StyledRect {
+            anchors.fill: parent
+            anchors.margins: -4
+            visible: opacity > 0
+            opacity: parent?.marked ? 1 : 0
+            radius: Tokens.rounding.small
+            color: Qt.alpha(Colours.palette.m3primary, 0.18)
+            border.width: 2
+            border.color: Colours.palette.m3primary
+
+            Behavior on opacity {
+                Anim {}
+            }
+        }
+
+        children: [item, mark]
     }
 }

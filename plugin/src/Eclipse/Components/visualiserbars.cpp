@@ -4,6 +4,7 @@
 #include <qpainter.h>
 #include <qpainterpath.h>
 #include <qpen.h>
+#include <qrect.h>
 
 #include <algorithm>
 #include <cmath>
@@ -19,6 +20,7 @@ void VisualiserBars::advance(qreal dt) {
     if (m_displayValues.isEmpty() || m_settled)
         return;
 
+    // dt is in seconds (from FrameAnimation.frameTime), convert to ms
     const qreal dtMs = dt * 1000.0;
     const qreal tau = m_animationDuration / 3.0;
     const qreal alpha = 1.0 - std::exp(-dtMs / tau);
@@ -54,50 +56,69 @@ void VisualiserBars::paint(QPainter* painter) {
     painter->setRenderHint(QPainter::Antialiasing, true);
     painter->setPen(Qt::NoPen);
 
+    const qreal w = width();
     const qreal h = height();
     const qreal maxBarHeight = h * 0.4;
+    const qreal baseline = m_mirrored ? h / 2.0 : h;
 
-    QLinearGradient gradient(0, h - maxBarHeight, 0, h);
+    QLinearGradient gradient(0, baseline - maxBarHeight, 0, m_mirrored ? baseline + maxBarHeight : baseline);
     gradient.setColorAt(0, m_primaryColor);
-    gradient.setColorAt(1, m_secondaryColor);
+    if (m_mirrored) {
+        gradient.setColorAt(0.5, m_secondaryColor);
+        gradient.setColorAt(1, m_primaryColor);
+    } else {
+        gradient.setColorAt(1, m_secondaryColor);
+    }
     painter->setBrush(gradient);
 
-    drawSide(painter, false);
-    drawSide(painter, true);
+    if (m_singleRow) {
+        drawGroup(painter, 0, w, false);
+    } else {
+        const qreal gap = std::clamp(m_centerGap, 0.0, 0.9);
+        const qreal sideWidth = w * (1.0 - gap) / 2.0;
+        drawGroup(painter, 0, sideWidth, true);
+        drawGroup(painter, w - sideWidth, sideWidth, false);
+    }
 }
 
-void VisualiserBars::drawSide(QPainter* painter, bool rightSide) {
-    const qreal w = width();
+void VisualiserBars::drawGroup(QPainter* painter, qreal xOffset, qreal groupWidth, bool reverse) {
     const qreal h = height();
     const auto count = m_displayValues.size();
 
     if (count == 0)
         return;
 
-    const qreal sideWidth = w * 0.4;
-    const qreal slotWidth = sideWidth / static_cast<qreal>(count);
+    const qreal slotWidth = groupWidth / static_cast<qreal>(count);
     const qreal barWidth = slotWidth - m_spacing;
 
     if (barWidth <= 0)
         return;
 
-    const qreal sideOffset = rightSide ? w * 0.6 : 0;
     const qreal maxBarHeight = h * 0.4;
+    const qreal baseline = m_mirrored ? h / 2.0 : h;
 
     for (qsizetype i = 0; i < count; ++i) {
-        const qsizetype valueIndex = rightSide ? i : (count - i - 1);
+        const qsizetype valueIndex = reverse ? (count - i - 1) : i;
         const qreal value = std::clamp(m_displayValues[valueIndex], 0.0, 1.0);
         const qreal barHeight = value * maxBarHeight;
 
         if (barHeight <= 0)
             continue;
 
-        const qreal x = static_cast<qreal>(i) * slotWidth + sideOffset;
-        const qreal y = h - barHeight;
+        const qreal x = static_cast<qreal>(i) * slotWidth + xOffset;
         const qreal r = std::min({ m_rounding, barWidth / 2.0, barHeight });
 
         QPainterPath path;
-        path.moveTo(x, h);
+
+        if (m_mirrored) {
+            path.addRoundedRect(QRectF(x, baseline - barHeight, barWidth, barHeight * 2.0), r, r);
+            painter->drawPath(path);
+            continue;
+        }
+
+        const qreal y = baseline - barHeight;
+
+        path.moveTo(x, baseline);
         path.lineTo(x, y + r);
 
         if (r > 0) {
@@ -109,7 +130,7 @@ void VisualiserBars::drawSide(QPainter* painter, bool rightSide) {
             path.lineTo(x + barWidth, y);
         }
 
-        path.lineTo(x + barWidth, h);
+        path.lineTo(x + barWidth, baseline);
         path.closeSubpath();
 
         painter->drawPath(path);
@@ -144,6 +165,30 @@ bool VisualiserBars::settled() const {
     return m_settled;
 }
 
+bool VisualiserBars::mirrored() const {
+    return m_mirrored;
+}
+
+void VisualiserBars::setMirrored(bool mirrored) {
+    if (m_mirrored == mirrored)
+        return;
+    m_mirrored = mirrored;
+    emit mirroredChanged();
+    update();
+}
+
+bool VisualiserBars::singleRow() const {
+    return m_singleRow;
+}
+
+void VisualiserBars::setSingleRow(bool singleRow) {
+    if (m_singleRow == singleRow)
+        return;
+    m_singleRow = singleRow;
+    emit singleRowChanged();
+    update();
+}
+
 QColor VisualiserBars::primaryColor() const {
     return m_primaryColor;
 }
@@ -151,6 +196,7 @@ QColor VisualiserBars::primaryColor() const {
 void VisualiserBars::setPrimaryColor(const QColor& color) {
     if (m_primaryColor == color)
         return;
+
     m_primaryColor = color;
     emit primaryColorChanged();
     update();
@@ -163,6 +209,7 @@ QColor VisualiserBars::secondaryColor() const {
 void VisualiserBars::setSecondaryColor(const QColor& color) {
     if (m_secondaryColor == color)
         return;
+
     m_secondaryColor = color;
     emit secondaryColorChanged();
     update();
@@ -173,8 +220,9 @@ qreal VisualiserBars::rounding() const {
 }
 
 void VisualiserBars::setRounding(qreal rounding) {
-    if (qFuzzyCompare(m_rounding, rounding))
+    if (qFuzzyCompare(m_rounding + 1.0, rounding + 1.0))
         return;
+
     m_rounding = rounding;
     emit roundingChanged();
     update();
@@ -185,10 +233,24 @@ qreal VisualiserBars::spacing() const {
 }
 
 void VisualiserBars::setSpacing(qreal spacing) {
-    if (qFuzzyCompare(m_spacing, spacing))
+    if (qFuzzyCompare(m_spacing + 1.0, spacing + 1.0))
         return;
+
     m_spacing = spacing;
     emit spacingChanged();
+    update();
+}
+
+qreal VisualiserBars::centerGap() const {
+    return m_centerGap;
+}
+
+void VisualiserBars::setCenterGap(qreal centerGap) {
+    if (qFuzzyCompare(m_centerGap + 1.0, centerGap + 1.0))
+        return;
+
+    m_centerGap = centerGap;
+    emit centerGapChanged();
     update();
 }
 
@@ -199,8 +261,9 @@ int VisualiserBars::animationDuration() const {
 void VisualiserBars::setAnimationDuration(int duration) {
     if (m_animationDuration == duration)
         return;
+
     m_animationDuration = duration;
     emit animationDurationChanged();
 }
 
-}
+} // namespace eclipse::components

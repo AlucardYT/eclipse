@@ -94,6 +94,15 @@ def extract():
     for name in ("catalog.json", "catalog-full.json"):
         for t in json.loads((root / "modules/widgets" / name).read_text()):
             found.setdefault(t["nome"], (None, f"modules/widgets/{name}"))
+    for f in json.loads((root / "features.json").read_text()):
+        for text in filter(None, (f.get("name"), f.get("description"))):
+            found.setdefault(text, (None, "features.json"))
+    for path in sorted((root / "settings").glob("*.json")) + sorted((root / "modules/background/options").glob("*.json")):
+        for e in json.loads(path.read_text()):
+            texts = [e.get("label"), e.get("description"), e.get("group")]
+            texts += [o.get("label") for o in e.get("options", []) if isinstance(o, dict)]
+            for text in filter(None, texts):
+                found.setdefault(text, (None, str(path.relative_to(root))))
     return found
 
 

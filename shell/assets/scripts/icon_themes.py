@@ -94,8 +94,7 @@ def size_rank(rel: str) -> int:
     return int(m.group(1)) if m else 0
 
 
-def index_theme(name: str) -> None:
-    icons: dict[str, str] = {}
+def app_dirs(name: str):
     queue, visited = [name], set()
     while queue:
         t = queue.pop(0)
@@ -107,19 +106,40 @@ def index_theme(name: str) -> None:
             continue
         rels = [r.strip() for r in section.get("Directories", "").split(",") if "apps" in r]
         rels.sort(key=size_rank, reverse=True)
+        yield [base / rel for base in theme_dirs(t) for rel in rels if (base / rel).is_dir()]
+        queue += [i.strip() for i in section.get("Inherits", "").split(",") if i.strip()]
+
+
+def index_theme(name: str) -> None:
+    icons: dict[str, str] = {}
+    for dirs in app_dirs(name):
         found: dict[str, str] = {}
-        for base in theme_dirs(t):
-            for rel in rels:
-                d = base / rel
-                if not d.is_dir():
-                    continue
-                for f in d.iterdir():
-                    if f.suffix in EXTS and f.stem not in found:
-                        found[f.stem] = str(f)
+        for d in dirs:
+            for f in d.iterdir():
+                if f.suffix in EXTS and f.stem not in found:
+                    found[f.stem] = str(f)
         for k, v in found.items():
             icons.setdefault(k, v)
-        queue += [i.strip() for i in section.get("Inherits", "").split(",") if i.strip()]
     print(json.dumps(icons))
+
+
+def preview_themes(themes: list[str], names: list[str]) -> None:
+    out: dict[str, dict[str, str]] = {}
+    for theme in themes:
+        icons: dict[str, str] = {}
+        for dirs in app_dirs(theme):
+            if len(icons) == len(names):
+                break
+            for name in names:
+                if name in icons:
+                    continue
+                for d in dirs:
+                    hit = next((d / f"{name}{e}" for e in EXTS if (d / f"{name}{e}").is_file()), None)
+                    if hit:
+                        icons[name] = str(hit)
+                        break
+        out[theme] = icons
+    print(json.dumps(out))
 
 
 def apply_theme(light: str, dark: str, current: str) -> None:
@@ -156,5 +176,7 @@ if __name__ == "__main__":
         index_theme(sys.argv[2])
     elif cmd == "apply" and len(sys.argv) > 4:
         apply_theme(sys.argv[2], sys.argv[3], sys.argv[4])
+    elif cmd == "preview" and len(sys.argv) > 3:
+        preview_themes(sys.argv[2].split(","), sys.argv[3].split(","))
     else:
-        sys.exit("usage: icon_themes.py list | index THEME | apply LIGHT DARK CURRENT")
+        sys.exit("usage: icon_themes.py list | index THEME | apply LIGHT DARK CURRENT | preview THEMES NAMES")

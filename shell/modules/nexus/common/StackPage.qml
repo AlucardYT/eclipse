@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import Eclipse.Config
+import qs.components.rows
 import qs.components
 import qs.modules.nexus
 

@@ -39,6 +39,19 @@ Singleton {
     property alias mediaLyricGlow: adapter.mediaLyricGlow
     property alias mediaShowLyrics: adapter.mediaShowLyrics
     property alias mediaFullTitle: adapter.mediaFullTitle
+    property alias lockClockStyle: adapter.lockClockStyle
+    property alias lockBlur: adapter.lockBlur
+    property alias lockSaturation: adapter.lockSaturation
+    property alias lockDim: adapter.lockDim
+    property alias lockFrameOpacity: adapter.lockFrameOpacity
+    property alias lockSize: adapter.lockSize
+    property alias lockTransition: adapter.lockTransition
+    property alias autoMode: adapter.autoMode
+    property alias lockWeather: adapter.lockWeather
+    property alias lockFetch: adapter.lockFetch
+    property alias lockMedia: adapter.lockMedia
+    property alias lockResources: adapter.lockResources
+    property alias lockNotifs: adapter.lockNotifs
     property alias wallBeatMode: adapter.wallBeatMode
     property alias wallBeatIntensity: adapter.wallBeatIntensity
     property alias wallBeatOnlyPlaying: adapter.wallBeatOnlyPlaying
@@ -122,6 +135,19 @@ Singleton {
             property bool mediaLyricGlow: false
             property bool mediaShowLyrics: true
             property bool mediaFullTitle: false
+            property string lockClockStyle: "split"
+            property real lockBlur: 1
+            property real lockSaturation: 0
+            property real lockDim: 0
+            property real lockFrameOpacity: 1
+            property real lockSize: 1
+            property string lockTransition: "spin"
+            property bool autoMode: false
+            property bool lockWeather: true
+            property bool lockFetch: true
+            property bool lockMedia: true
+            property bool lockResources: true
+            property bool lockNotifs: true
             property string wallBeatMode: "ambos"
             property real wallBeatIntensity: 1.0
             property bool wallBeatOnlyPlaying: true

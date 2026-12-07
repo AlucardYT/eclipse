@@ -19,7 +19,7 @@ StyledFlickable {
 
     readonly property var optional: Features.registry.filter(f => !f.core)
     readonly property int onCount: optional.filter(f => Features.on(f.id)).length
-    readonly property int widgetCount: Features.on("widgets") ? Widgets.instancias.filter(i => Widgets.localDe(i) === "mesa").length : 0
+    readonly property int widgetCount: Features.on("widgets") ? Widgets.instancias.length : 0
     readonly property string wall: Wallpapers.actualCurrent
     readonly property bool wide: width > 1250
     readonly property bool stacked: width < 900

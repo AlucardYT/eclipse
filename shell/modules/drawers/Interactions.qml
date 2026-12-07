@@ -21,6 +21,7 @@ CustomMouseArea {
 
     property point dragStart
     property bool dashboardShortcutActive
+    readonly property bool dashboardPinned: Editor.active && Editor.page === "dashboard" && Editor.monitor === screen.name
     property bool osdShortcutActive
     property bool utilitiesShortcutActive
     property bool dockShortcutActive
@@ -56,7 +57,7 @@ CustomMouseArea {
                 root.panels.osd.hovered = false;
             }
 
-            if (!dashboardShortcutActive)
+            if (!dashboardShortcutActive && !dashboardPinned)
                 screenState.dashboard = false;
 
             if (!utilitiesShortcutActive)
@@ -225,7 +226,7 @@ CustomMouseArea {
 
         const showDashboard = Config.dashboard.showOnHover && inDashboard(x, y);
 
-        if (!dashboardShortcutActive) {
+        if (!dashboardShortcutActive && !dashboardPinned) {
             if (showDashboard && !screenState.dashboard)
                 screenState.dashboardPage = DashPanels.hoverPage;
             screenState.dashboard = showDashboard;

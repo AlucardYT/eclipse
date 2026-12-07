@@ -25,10 +25,15 @@ Singleton {
     readonly property int activeWsId: focusedWorkspace?.id ?? 1
 
     readonly property HyprKeyboard keyboard: extras.devices.keyboards.find(kb => kb.main) ?? null
+    readonly property HyprKeyboard layoutKeyboard: {
+        const kbs = extras.devices.keyboards;
+        const real = kb => !!kb.activeKeymap && kb.activeKeymap !== "error" && !/virtual|passthrough|ydotool/i.test(kb.name);
+        return kbs.find(kb => kb.main && real(kb)) ?? kbs.find(real) ?? keyboard;
+    }
     readonly property bool capsLock: keyboard?.capsLock ?? false
     readonly property bool numLock: keyboard?.numLock ?? false
-    readonly property string defaultKbLayout: keyboard?.layout.split(",")[0] ?? "??"
-    readonly property string kbLayoutFull: keyboard?.activeKeymap ?? Tr.trCtx("Unknown", "keyboard layout")
+    readonly property string defaultKbLayout: layoutKeyboard?.layout.split(",")[0] ?? "??"
+    readonly property string kbLayoutFull: layoutKeyboard?.activeKeymap && layoutKeyboard.activeKeymap !== "error" ? layoutKeyboard.activeKeymap : Tr.trCtx("Unknown", "keyboard layout")
     readonly property string kbLayout: kbMap.get(kbLayoutFull) ?? "??"
     readonly property var kbMap: new Map()
 

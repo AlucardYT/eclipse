@@ -131,13 +131,7 @@ StyledFlickable {
                         text: {
                             const e = Settings.byId[result.modelData.id];
                             const v = Settings.get(result.modelData.id);
-                            if (!e)
-                                return "";
-                            if (e.type === "bool")
-                                return v ? Tr.tr("On") : Tr.tr("Off");
-                            if (e.type === "choice")
-                                return Tr.tr(e.options.find(o => o.value === v)?.label ?? "");
-                            return `${v}${e.unit ? " " + e.unit : ""}`;
+                            return e ? SettingsUi.format(e, v) : "";
                         }
                         font: Tokens.font.label.large
                         color: Colours.palette.m3primary

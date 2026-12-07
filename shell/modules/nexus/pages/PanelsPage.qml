@@ -1,5 +1,6 @@
 import QtQuick.Layouts
 import Eclipse.Config
+import qs.components.rows
 import qs.services
 import qs.modules.nexus
 import qs.modules.nexus.common
@@ -29,7 +30,7 @@ PageBase {
             text: Tr.tr("Bar and dock")
             subtext: Tr.tr("In the look editor · Super+Alt+W")
             onClicked: {
-                Editor.abrir("barra", "");
+                Editor.open("barra", "");
                 Qt.callLater(() => WindowFactory.close());
             }
         }

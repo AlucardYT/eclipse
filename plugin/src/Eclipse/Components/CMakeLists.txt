@@ -9,6 +9,7 @@ qml_module(eclipse-components
         linearindicatormanager.cpp
         sparklineitem.cpp
         visualiserbars.cpp
+        visualiserview.cpp
     LIBRARIES
         Qt::Gui
         Qt::Quick
@@ -23,5 +24,11 @@ qt_add_shaders(eclipse-components "component_shaders"
     PREFIX "/"
     FILES
         shaders/visualiser.frag
+        shaders/visualiser.vert
+        shaders/visualiser_aurora.frag
+        shaders/visualiser_bars.frag
+        shaders/visualiser_wave.frag
+        shaders/visualiser_dots.frag
+        shaders/visualiser_glow.frag
 )
 

@@ -7,6 +7,7 @@ import Quickshell.Hyprland
 import Quickshell.Widgets
 import Eclipse
 import Eclipse.Config
+import qs.components.rows
 import qs.components
 import qs.components.containers
 import qs.modules.nexus.common

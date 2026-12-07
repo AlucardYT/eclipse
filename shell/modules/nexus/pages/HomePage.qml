@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Eclipse.Config
+import qs.components.rows
 import qs.components
 import qs.components.controls
 import qs.services
@@ -72,7 +73,7 @@ PageBase {
     title: Tr.tr("Home")
 
     function editor(secao: string): void {
-        Editor.abrir(secao, "");
+        Editor.open(secao, "");
         Qt.callLater(() => WindowFactory.close());
     }
 

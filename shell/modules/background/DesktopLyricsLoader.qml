@@ -121,6 +121,7 @@ Loader {
     }
 
     sourceComponent: DesktopLyrics {
+        cfg: Elements.lyricsConfig()
         screen: root.screen
         wallpaper: root.wallpaper
         absX: root.x

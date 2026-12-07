@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Eclipse.Config
+import qs.components.rows
 import qs.modules.nexus.common
 import Quickshell.Hyprland
 import qs.i18n

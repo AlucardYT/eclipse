@@ -6,7 +6,6 @@ import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
-import qs.modules.nexus.common
 import qs.i18n
 
 ColumnLayout {
@@ -22,7 +21,6 @@ ColumnLayout {
         return !category || t.categoria === category;
     })
     readonly property int isOnScreen: Widgets.doMonitor(panel.monitor).length
-    readonly property bool withSelection: !!Widgets.selectedId && Widgets.instancias.some(i => i.id === Widgets.selectedId && i.monitor === panel.monitor)
 
     readonly property var names: ({
             Clock: Tr.tr("Clocks"),
@@ -70,53 +68,8 @@ ColumnLayout {
 
     spacing: Tokens.spacing.medium
 
-    WidgetAppearanceSection {
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        visible: root.withSelection
-    }
-
-    ColumnLayout {
-        Layout.fillWidth: true
-        visible: !root.withSelection
-        spacing: 2
-
-        ToggleRow {
-            first: true
-            last: !Widgets.gridActive
-            text: Tr.tr("Snap to grid")
-            subtext: Widgets.gridActive ? Tr.tr("%1 columns · %2 px cells").arg(Widgets.gridColumns).arg(Math.round(root.panel.screenWidth / Math.max(4, Widgets.gridColumns))) : Tr.tr("Widgets snap to the dots")
-            checked: Widgets.gridActive
-            onToggled: Widgets.setGrid({
-                    ativa: checked
-                })
-        }
-
-        SliderRow {
-            visible: Widgets.gridActive
-            label: Tr.tr("Cell size")
-            valueLabel: Math.round(root.panel.screenWidth / Math.max(4, Widgets.gridColumns)) + " px"
-            value: (160 - Widgets.gridColumns) / 152
-            onMoved: v => Widgets.setGrid({
-                    colunas: Math.round(160 - v * 152)
-                })
-        }
-
-        SliderRow {
-            visible: Widgets.gridActive
-            last: true
-            label: Tr.tr("Snap gap")
-            valueLabel: Math.round(Widgets.snapGap) + " px"
-            value: Widgets.snapGap / 32
-            onMoved: v => Widgets.setGrid({
-                    espaco: Math.round(v * 32)
-                })
-        }
-    }
-
     RowLayout {
         Layout.fillWidth: true
-        visible: !root.withSelection
         spacing: Tokens.spacing.small
 
         SearchBar {
@@ -148,7 +101,6 @@ ColumnLayout {
 
         Layout.fillWidth: true
         implicitHeight: 34
-        visible: !root.withSelection
         opacity: root.filterText ? 0.4 : 1
         enabled: !root.filterText
         contentWidth: categoryRow.implicitWidth
@@ -218,13 +170,12 @@ ColumnLayout {
 
         Layout.fillWidth: true
         Layout.fillHeight: true
-        visible: !root.withSelection
         clip: true
         cellWidth: Math.floor(width / 2)
         cellHeight: Math.round(cellWidth * 0.95)
         interactive: false
         cacheBuffer: Math.max(0, height)
-        model: Editor.ativo ? root.entries : []
+        model: Editor.active ? root.entries : []
         bottomMargin: Tokens.padding.large
 
         property real targetY: 0

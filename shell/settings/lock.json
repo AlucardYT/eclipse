@@ -1,0 +1,302 @@
+[
+    {
+        "key": "useWallpaper",
+        "type": "bool",
+        "default": false,
+        "source": "shell:lock.useWallpaper",
+        "group": "Background",
+        "label": "Use the wallpaper",
+        "description": "Instead of a blurred picture of your windows"
+    },
+    {
+        "key": "blur",
+        "type": "real",
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.05,
+        "unit": "%",
+        "default": 1.0,
+        "source": "extras:lockBlur",
+        "group": "Background",
+        "label": "Blur"
+    },
+    {
+        "key": "saturation",
+        "type": "real",
+        "min": -1.0,
+        "max": 1.0,
+        "step": 0.05,
+        "unit": "%",
+        "default": 0.0,
+        "source": "extras:lockSaturation",
+        "group": "Background",
+        "label": "Saturation"
+    },
+    {
+        "key": "dim",
+        "type": "real",
+        "min": 0.0,
+        "max": 0.9,
+        "step": 0.05,
+        "unit": "%",
+        "default": 0.0,
+        "source": "extras:lockDim",
+        "group": "Background",
+        "label": "Dim"
+    },
+    {
+        "key": "frameOpacity",
+        "type": "real",
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.05,
+        "unit": "%",
+        "default": 1.0,
+        "source": "extras:lockFrameOpacity",
+        "group": "Background",
+        "label": "Panel opacity"
+    },
+    {
+        "key": "size",
+        "type": "real",
+        "min": 0.8,
+        "max": 1.15,
+        "step": 0.05,
+        "unit": "%",
+        "default": 1.0,
+        "source": "extras:lockSize",
+        "group": "Background",
+        "label": "Panel size"
+    },
+    {
+        "key": "transition",
+        "type": "choice",
+        "default": "spin",
+        "source": "extras:lockTransition",
+        "group": "Background",
+        "label": "Transition",
+        "options": [
+            {
+                "value": "spin",
+                "label": "Spin",
+                "icon": "autorenew"
+            },
+            {
+                "value": "fade",
+                "label": "Fade",
+                "icon": "gradient"
+            }
+        ]
+    },
+    {
+        "key": "clockStyle",
+        "type": "choice",
+        "default": "split",
+        "source": "extras:lockClockStyle",
+        "group": "Clock",
+        "label": "Style",
+        "options": [
+            {
+                "value": "split",
+                "label": "Split",
+                "icon": "view_column"
+            },
+            {
+                "value": "stacked",
+                "label": "Stacked",
+                "icon": "view_agenda"
+            },
+            {
+                "value": "inline",
+                "label": "Single line",
+                "icon": "horizontal_rule"
+            },
+            {
+                "value": "analog",
+                "label": "Analog",
+                "icon": "schedule"
+            }
+        ]
+    },
+    {
+        "key": "showWeather",
+        "type": "bool",
+        "default": true,
+        "source": "extras:lockWeather",
+        "group": "Weather",
+        "label": "Show on the lock screen"
+    },
+    {
+        "key": "showFetch",
+        "type": "bool",
+        "default": true,
+        "source": "extras:lockFetch",
+        "group": "System info",
+        "label": "Show on the lock screen"
+    },
+    {
+        "key": "recolourLogo",
+        "type": "bool",
+        "default": true,
+        "source": "shell:lock.recolourLogo",
+        "group": "System info",
+        "label": "Tint the logo",
+        "description": "Paints the distro logo with the theme colors"
+    },
+    {
+        "key": "showMedia",
+        "type": "bool",
+        "default": true,
+        "source": "extras:lockMedia",
+        "group": "Media",
+        "label": "Show on the lock screen"
+    },
+    {
+        "key": "profilePicShape",
+        "type": "choice",
+        "default": 12,
+        "source": "shell:lock.profilePicShape",
+        "group": "Photo",
+        "label": "Photo shape",
+        "options": [
+            {
+                "value": 0,
+                "label": "Circle"
+            },
+            {
+                "value": 1,
+                "label": "Square"
+            },
+            {
+                "value": 8,
+                "label": "Pill"
+            },
+            {
+                "value": 10,
+                "label": "Diamond"
+            },
+            {
+                "value": 11,
+                "label": "Clam Shell"
+            },
+            {
+                "value": 12,
+                "label": "Pentagon"
+            },
+            {
+                "value": 13,
+                "label": "Gem"
+            },
+            {
+                "value": 16,
+                "label": "Cookie 4-Sided"
+            },
+            {
+                "value": 17,
+                "label": "Cookie 6-Sided"
+            },
+            {
+                "value": 18,
+                "label": "Cookie 7-Sided"
+            },
+            {
+                "value": 19,
+                "label": "Cookie 9-Sided"
+            },
+            {
+                "value": 20,
+                "label": "Cookie 12-Sided"
+            }
+        ]
+    },
+    {
+        "key": "showResources",
+        "type": "bool",
+        "default": true,
+        "source": "extras:lockResources",
+        "group": "Resources",
+        "label": "Show on the lock screen"
+    },
+    {
+        "key": "showNotifications",
+        "type": "bool",
+        "default": true,
+        "source": "extras:lockNotifs",
+        "group": "Notifications",
+        "label": "Show on the lock screen"
+    },
+    {
+        "key": "hideNotifs",
+        "type": "bool",
+        "default": false,
+        "source": "shell:lock.hideNotifs",
+        "group": "Notifications",
+        "label": "Hide notifications",
+        "description": "Keeps their content off the lock screen"
+    },
+    {
+        "key": "enableSessionControls",
+        "type": "bool",
+        "default": true,
+        "source": "shell:lock.enableSessionControls",
+        "group": "Session",
+        "label": "Power buttons",
+        "description": "Shut down, restart and sleep from the lock screen"
+    },
+    {
+        "key": "lockOnStartup",
+        "type": "bool",
+        "default": false,
+        "source": "shell:lock.lockOnStartup",
+        "group": "Session",
+        "label": "Lock on startup",
+        "description": "Asks for the password when the shell starts"
+    },
+    {
+        "key": "enableFprint",
+        "type": "bool",
+        "default": true,
+        "source": "shell:lock.enableFprint",
+        "group": "Unlock",
+        "label": "Fingerprint"
+    },
+    {
+        "key": "maxFprintTries",
+        "type": "int",
+        "min": 1,
+        "max": 10,
+        "default": 3,
+        "source": "shell:lock.maxFprintTries",
+        "group": "Unlock",
+        "label": "Fingerprint attempts",
+        "requires": "enableFprint"
+    },
+    {
+        "key": "enableHowdy",
+        "type": "bool",
+        "default": true,
+        "source": "shell:lock.enableHowdy",
+        "group": "Unlock",
+        "label": "Face (Howdy)"
+    },
+    {
+        "key": "maxHowdyTries",
+        "type": "int",
+        "min": 1,
+        "max": 10,
+        "default": 3,
+        "source": "shell:lock.maxHowdyTries",
+        "group": "Unlock",
+        "label": "Face attempts",
+        "requires": "enableHowdy"
+    },
+    {
+        "key": "triggerHowdyOnWake",
+        "type": "bool",
+        "default": true,
+        "source": "shell:lock.triggerHowdyOnWake",
+        "group": "Unlock",
+        "label": "Try the face on wake",
+        "requires": "enableHowdy"
+    }
+]

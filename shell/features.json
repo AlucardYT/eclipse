@@ -52,6 +52,15 @@
         "settings": "settings/dashboard.json"
     },
     {
+        "id": "lock",
+        "name": "Lock Screen",
+        "description": "Password, clock, photo and notifications when the session is locked",
+        "category": "system",
+        "icon": "lock",
+        "core": true,
+        "settings": "settings/lock.json"
+    },
+    {
         "id": "dock",
         "name": "Dock",
         "description": "Pinned and running apps at the bottom of the screen",

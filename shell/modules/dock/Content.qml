@@ -545,6 +545,8 @@ Item {
                         SequentialAnimation on rotation {
                             running: root.editMode && !dragHandler.active
                             loops: Animation.Infinite
+                            onRunningChanged: if (!running)
+                                parent.rotation = 0
                             Anim { from: 0; to: 3; duration: 150; type: Anim.DefaultEffects }
                             Anim { from: 3; to: -3; duration: 300; type: Anim.DefaultEffects }
                             Anim { from: -3; to: 0; duration: 150; type: Anim.DefaultEffects }

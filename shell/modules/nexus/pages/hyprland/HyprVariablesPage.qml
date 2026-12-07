@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Widgets
 import Eclipse
 import Eclipse.Config
+import qs.components.rows
 import qs.components
 import qs.components.controls
 import qs.components.containers

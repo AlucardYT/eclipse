@@ -10,19 +10,23 @@
         "options": [
             {
                 "value": "bottom",
-                "label": "Bottom"
+                "label": "Bottom",
+                "icon": "align_vertical_bottom"
             },
             {
                 "value": "left",
-                "label": "Left"
+                "label": "Left",
+                "icon": "align_horizontal_left"
             },
             {
                 "value": "right",
-                "label": "Right"
+                "label": "Right",
+                "icon": "align_horizontal_right"
             },
             {
                 "value": "top",
-                "label": "Top"
+                "label": "Top",
+                "icon": "align_vertical_top"
             }
         ],
         "keywords": [
@@ -82,6 +86,19 @@
         "source": "dock:maxSlots",
         "group": "Behaviour",
         "label": "Running apps shown"
+    },
+    {
+        "key": "dragThreshold",
+        "type": "int",
+        "min": 0,
+        "max": 200,
+        "step": 5,
+        "unit": "px",
+        "default": 50,
+        "source": "dock:dragThreshold",
+        "group": "Behaviour",
+        "label": "Drag to open",
+        "description": "How far to drag from the edge before the dock appears"
     },
     {
         "key": "iconTint",

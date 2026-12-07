@@ -1,0 +1,431 @@
+[
+    {
+        "key": "style",
+        "type": "choice",
+        "label": "Style",
+        "default": "apple",
+        "options": [
+            {
+                "value": "apple",
+                "label": "Soft"
+            },
+            {
+                "value": "neon",
+                "label": "Neon"
+            },
+            {
+                "value": "editorial",
+                "label": "Editorial"
+            },
+            {
+                "value": "minimal",
+                "label": "Minimal"
+            }
+        ],
+        "group": "Style"
+    },
+    {
+        "key": "lineCount",
+        "type": "choice",
+        "label": "Lines",
+        "default": "3",
+        "options": [
+            {
+                "value": "1",
+                "label": "1"
+            },
+            {
+                "value": "3",
+                "label": "3"
+            },
+            {
+                "value": "5",
+                "label": "5"
+            }
+        ],
+        "group": "Style"
+    },
+    {
+        "key": "verticalAnchor",
+        "type": "choice",
+        "label": "Active line",
+        "default": "center",
+        "options": [
+            {
+                "value": "top",
+                "label": "Top",
+                "icon": "vertical_align_top"
+            },
+            {
+                "value": "center",
+                "label": "Middle",
+                "icon": "vertical_align_center"
+            },
+            {
+                "value": "bottom",
+                "label": "Bottom",
+                "icon": "vertical_align_bottom"
+            }
+        ],
+        "group": "Style",
+        "requires": "!lineCount=1"
+    },
+    {
+        "key": "alignment",
+        "type": "choice",
+        "label": "Alignment",
+        "default": 1,
+        "options": [
+            {
+                "value": 0,
+                "label": "Left",
+                "icon": "format_align_left"
+            },
+            {
+                "value": 1,
+                "label": "Center",
+                "icon": "format_align_center"
+            },
+            {
+                "value": 2,
+                "label": "Right",
+                "icon": "format_align_right"
+            }
+        ],
+        "group": "Style"
+    },
+    {
+        "key": "scale",
+        "type": "real",
+        "label": "Size",
+        "default": 1,
+        "min": 0.5,
+        "max": 2.5,
+        "step": 0.05,
+        "group": "Style",
+        "unit": "×"
+    },
+    {
+        "key": "width",
+        "type": "int",
+        "label": "Width",
+        "default": 480,
+        "min": 260,
+        "max": 1600,
+        "step": 10,
+        "group": "Style",
+        "unit": "px"
+    },
+    {
+        "key": "fontFamily",
+        "type": "choice",
+        "label": "Font",
+        "default": "body",
+        "options": [
+            {
+                "value": "body",
+                "label": "Text"
+            },
+            {
+                "value": "display",
+                "label": "Display"
+            },
+            {
+                "value": "clock",
+                "label": "Clock"
+            },
+            {
+                "value": "mono",
+                "label": "Mono"
+            }
+        ],
+        "group": "Text"
+    },
+    {
+        "key": "fontWeight",
+        "type": "choice",
+        "label": "Weight",
+        "default": "bold",
+        "options": [
+            {
+                "value": "regular",
+                "label": "Regular"
+            },
+            {
+                "value": "medium",
+                "label": "Medium"
+            },
+            {
+                "value": "demibold",
+                "label": "Semibold"
+            },
+            {
+                "value": "bold",
+                "label": "Bold"
+            },
+            {
+                "value": "black",
+                "label": "Black"
+            }
+        ],
+        "group": "Text"
+    },
+    {
+        "key": "activeColor",
+        "type": "choice",
+        "label": "Sung line",
+        "default": "",
+        "options": [
+            {
+                "value": "",
+                "label": "Auto"
+            },
+            {
+                "value": "primary",
+                "label": "Primary"
+            },
+            {
+                "value": "secondary",
+                "label": "Secondary"
+            },
+            {
+                "value": "tertiary",
+                "label": "Tertiary"
+            },
+            {
+                "value": "onSurface",
+                "label": "Text"
+            }
+        ],
+        "group": "Colors"
+    },
+    {
+        "key": "unsungColor",
+        "type": "choice",
+        "label": "Words still to sing",
+        "default": "",
+        "options": [
+            {
+                "value": "",
+                "label": "Auto"
+            },
+            {
+                "value": "primary",
+                "label": "Primary"
+            },
+            {
+                "value": "secondary",
+                "label": "Secondary"
+            },
+            {
+                "value": "tertiary",
+                "label": "Tertiary"
+            },
+            {
+                "value": "onSurface",
+                "label": "Text"
+            }
+        ],
+        "group": "Colors"
+    },
+    {
+        "key": "inactiveColor",
+        "type": "choice",
+        "label": "Other lines",
+        "default": "",
+        "options": [
+            {
+                "value": "",
+                "label": "Auto"
+            },
+            {
+                "value": "primary",
+                "label": "Primary"
+            },
+            {
+                "value": "secondary",
+                "label": "Secondary"
+            },
+            {
+                "value": "tertiary",
+                "label": "Tertiary"
+            },
+            {
+                "value": "onSurface",
+                "label": "Text"
+            }
+        ],
+        "group": "Colors"
+    },
+    {
+        "key": "glowStrength",
+        "type": "real",
+        "label": "Glow",
+        "default": 0.4,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "group": "Colors",
+        "unit": "%"
+    },
+    {
+        "key": "invertColors",
+        "type": "bool",
+        "label": "Invert light and dark",
+        "default": false,
+        "group": "Colors"
+    },
+    {
+        "key": "secondaryTextMode",
+        "type": "choice",
+        "label": "Under each line",
+        "default": "auto",
+        "options": [
+            {
+                "value": "auto",
+                "label": "Auto"
+            },
+            {
+                "value": "translation",
+                "label": "Translation"
+            },
+            {
+                "value": "romanization",
+                "label": "Romanization"
+            },
+            {
+                "value": "off",
+                "label": "Nothing"
+            }
+        ],
+        "group": "Content"
+    },
+    {
+        "key": "wordLift",
+        "type": "bool",
+        "label": "Lift the sung word",
+        "default": true,
+        "group": "Content"
+    },
+    {
+        "key": "depthBlur",
+        "type": "bool",
+        "label": "Blur distant lines",
+        "default": true,
+        "group": "Content"
+    },
+    {
+        "key": "fadeEdges",
+        "type": "bool",
+        "label": "Fade the edges",
+        "default": true,
+        "group": "Content"
+    },
+    {
+        "key": "showInstrumentalDots",
+        "type": "bool",
+        "label": "Dots during instrumentals",
+        "default": true,
+        "group": "Content"
+    },
+    {
+        "key": "showBackingVocals",
+        "type": "bool",
+        "label": "Backing vocals",
+        "default": true,
+        "group": "Content"
+    },
+    {
+        "key": "duetOppositeAlign",
+        "type": "bool",
+        "label": "Duets on opposite sides",
+        "default": true,
+        "group": "Content"
+    },
+    {
+        "key": "lineSyncedSweep",
+        "type": "bool",
+        "label": "Sweep line-synced lyrics",
+        "default": true,
+        "group": "Content",
+        "description": "For sources without word timing"
+    },
+    {
+        "key": "background",
+        "type": "bool",
+        "label": "Background card",
+        "default": false,
+        "group": "Background"
+    },
+    {
+        "key": "backgroundBlur",
+        "type": "bool",
+        "label": "Blur behind",
+        "default": true,
+        "group": "Background",
+        "requires": "background"
+    },
+    {
+        "key": "backgroundOpacity",
+        "type": "real",
+        "label": "Card opacity",
+        "default": 0.7,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "group": "Background",
+        "requires": "background",
+        "unit": "%"
+    },
+    {
+        "key": "shadow",
+        "type": "bool",
+        "label": "Text shadow",
+        "default": true,
+        "group": "Background",
+        "requires": "!background"
+    },
+    {
+        "key": "shadowOpacity",
+        "type": "real",
+        "label": "Shadow strength",
+        "default": 0.7,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "group": "Background",
+        "requires": [
+            "!background",
+            "shadow"
+        ],
+        "unit": "%"
+    },
+    {
+        "key": "shadowBlur",
+        "type": "real",
+        "label": "Shadow blur",
+        "default": 0.4,
+        "min": 0,
+        "max": 2,
+        "step": 0.05,
+        "group": "Background",
+        "requires": [
+            "!background",
+            "shadow"
+        ]
+    },
+    {
+        "key": "autoHideTiled",
+        "type": "bool",
+        "label": "Hide behind windows",
+        "default": true,
+        "group": "Behaviour"
+    },
+    {
+        "key": "autoHideFullscreen",
+        "type": "bool",
+        "label": "Hide in fullscreen",
+        "default": true,
+        "group": "Behaviour"
+    }
+]

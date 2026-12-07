@@ -57,6 +57,7 @@ protected:
 
     [[nodiscard]] QRectF localPaddedRect(float pad) const;
     [[nodiscard]] QRectF paddedSceneRect(const QPointF& scenePos, float pad) const;
+    [[nodiscard]] QPointF framePos(const QQuickItem* item, const QPointF& point = {}) const;
     void writeRectData(BlobRectData& r, const QPointF& scenePos) const;
     void updatePaddedBounds(float pad);
     void collectNearbyRects(float pad, QVector<BlobShape*>& rectShapes);

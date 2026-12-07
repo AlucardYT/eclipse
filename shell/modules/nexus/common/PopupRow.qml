@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Eclipse.Config
+import qs.components.rows
 import qs.components
 import qs.services
 import qs.modules.drawers

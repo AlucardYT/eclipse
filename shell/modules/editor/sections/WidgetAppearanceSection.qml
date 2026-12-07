@@ -4,13 +4,14 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Eclipse.Config
+import qs.components.rows
 import qs.components
 import qs.components.containers
 import qs.components.controls
 import qs.components.filedialog
 import qs.services
+import qs.modules.editor.parts
 import qs.utils
-import qs.modules.nexus.common
 import qs.modules.widgets.ii as II
 import qs.i18n
 
@@ -94,36 +95,6 @@ StyledFlickable {
 
         width: root.width
         spacing: Tokens.spacing.extraSmall / 2
-
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.bottomMargin: Tokens.spacing.medium
-            spacing: Tokens.spacing.small
-
-            IconButton {
-                icon: "arrow_back"
-                type: IconButton.Tonal
-                onClicked: Widgets.selectedId = ""
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 0
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: root.ids.length > 1 ? Tr.tr("%1 widgets").arg(root.ids.length) : root.entry ? Tr.tr(root.entry.nome) : ""
-                    font: Tokens.font.title.medium
-                    elide: Text.ElideRight
-                }
-
-                StyledText {
-                    text: root.ids.length > 1 ? Tr.tr("Changes apply to all") : Tr.tr("Selected widget")
-                    color: Colours.palette.m3onSurfaceVariant
-                    font: Tokens.font.label.medium
-                }
-            }
-        }
 
         GridLayout {
             Layout.fillWidth: true
@@ -460,23 +431,9 @@ StyledFlickable {
             }
         }
 
-        IconTextButton {
-            Layout.fillWidth: true
-            Layout.bottomMargin: Tokens.spacing.medium
-            visible: !!root.entry?.nexus
-            inactiveColour: Colours.palette.m3primaryContainer
-            inactiveOnColour: Colours.palette.m3onPrimaryContainer
-            verticalPadding: Tokens.padding.small
-            text: Tr.tr("Colors, style, text…")
-            icon: "tune"
-            onClicked: {
-                const n = root.entry.nexus;
-                Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "nexus", "openPage", String(n[0]), String(n[1])]);
-            }
-        }
-
         SliderRow {
             first: true
+            visible: !(root.entry?.sized ?? false)
             label: Tr.tr("Size")
             valueLabel: Math.round((root.instance?.escala ?? 1) * 100) + "%"
             value: ((root.instance?.escala ?? 1) - 0.4) / 2.6
@@ -492,6 +449,7 @@ StyledFlickable {
         }
 
         SliderRow {
+            first: root.entry?.sized ?? false
             last: true
             label: Tr.tr("Opacity")
             valueLabel: Math.round((root.ap.opacidade ?? 1) * 100) + "%"

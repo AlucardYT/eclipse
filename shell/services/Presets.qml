@@ -22,6 +22,7 @@ Singleton {
             "opcoes.json": `${config}/opcoes.json`,
             "widgets.json": `${config}/widgets.json`,
             "widgets-ii.json": `${config}/widgets-ii.json`,
+            "elements.json": `${config}/elements.json`,
             "relogio-end4.json": `${home}/.config/illogical-impulse/config.json`
         })
     readonly property string idAnterior: "_anterior"
@@ -91,9 +92,10 @@ Singleton {
             "shell.json": ["appearance", "bar", "border", "background", "dashboard"],
             "shell-tokens.json": "*",
             "extras.json": ["wallBeat", "parallax", "dashEdge", "dashIsland", "dashElo", "dashPages", "dashHoverPage", "dockEdge", "dockIsland", "islandGap"],
-            "dock.json": ["pinnedApps", "showOnHover", "maxSlots", "iconTint", "iconFill", "iconsEverywhere", "iconColour", "iconVariant", "iconSaturation", "iconCustom"],
+            "dock.json": ["showOnHover", "maxSlots", "iconTint", "iconFill", "iconsEverywhere", "iconColour", "iconVariant", "iconSaturation", "iconCustom"],
             "widgets.json": "*",
             "widgets-ii.json": "*",
+            "elements.json": "*",
             "relogio-end4.json": ["background"]
         })
 

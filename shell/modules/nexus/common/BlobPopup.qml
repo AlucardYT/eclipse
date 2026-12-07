@@ -1,6 +1,7 @@
 import QtQuick
 import Eclipse.Blobs
 import Eclipse.Config
+import qs.components.rows
 import qs.components
 import qs.services
 

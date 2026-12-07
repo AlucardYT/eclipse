@@ -15,24 +15,69 @@ Item {
     required property ShellScreen screen
     required property Item wallpaper
 
-    readonly property bool mediaPlaying: Players.list.some(p => p.isPlaying)
-    readonly property bool shouldBeActive: Config.background.visualiser.enabled && mediaPlaying && !(GameMode.enabled && GlobalConfig.utilities.gameMode.disableVisualizer) && (!Config.background.visualiser.autoHide || (Hypr.monitorFor(screen)?.activeWorkspace?.toplevels?.values.every(t => t.lastIpcObject?.floating) ?? true))
-    property real offset: shouldBeActive ? 0 : screen.height * 0.2
+    readonly property var vis: Elements.vis
+    readonly property bool enabled_: Config.background.visualiser.enabled
+    readonly property bool workspaceOccupied: !(Hypr.monitorFor(screen)?.activeWorkspace?.toplevels?.values.every(t => t.lastIpcObject?.floating) ?? true)
+    readonly property bool workspaceFullscreen: Hypr.monitorFor(screen)?.activeWorkspace?.toplevels?.values.some(t => (t.lastIpcObject?.fullscreen ?? 0) > 0) ?? false
+    readonly property bool shouldBeActive: enabled_ && (Editor.active || !workspaceFullscreen) && !(GameMode.enabled && GlobalConfig.utilities.gameMode.disableVisualizer) && (Editor.active || !vis.autoHide || !workspaceOccupied)
+    property real offset: shouldBeActive ? 0 : (vis.position === "left" || vis.position === "right" ? screen.width : screen.height) * 0.2
 
     readonly property int barExclusiveZone: Visibilities.barFor(root.screen.name)?.exclusiveZone ?? (Tokens.sizes.bar.innerWidth + Math.max(Tokens.padding.small, Config.border.thickness))
-    readonly property real fallbackMargin: Tokens.padding.large + Tokens.spacing.small
+
+    readonly property bool useGpuPipeline: vis.renderer !== "cpu" || vis.style !== "bars"
+    readonly property bool weActive: !!(wallpaper?.weSurfaceActive || wallpaper?.weSurfaceVisible)
+    readonly property bool visFadedOut: visLoader.item?.fadedOut ?? false
+
+    property color primaryCol: Qt.alpha(resolveM3Color(vis.primaryColorRole), vis.opacity)
+    property color secondaryCol: Qt.alpha(resolveM3Color(vis.secondaryColorRole), vis.opacity)
+    property color accentCol: Qt.alpha(resolveM3Color(vis.accentColorRole), vis.opacity)
+
+    function resolveM3Color(role: string): color {
+        switch (role) {
+        case "secondary":
+            return Colours.palette.m3secondary;
+        case "tertiary":
+            return Colours.palette.m3tertiary;
+        case "inversePrimary":
+            return Colours.palette.m3inversePrimary;
+        case "onSurface":
+            return Colours.palette.m3onSurface;
+        case "primaryContainer":
+            return Colours.palette.m3primaryContainer;
+        case "secondaryContainer":
+            return Colours.palette.m3secondaryContainer;
+        case "tertiaryContainer":
+            return Colours.palette.m3tertiaryContainer;
+        case "inverseSurface":
+            return Colours.palette.m3inverseSurface;
+        default:
+            return Colours.palette.m3primary;
+        }
+    }
 
     opacity: shouldBeActive ? 1 : 0
+
+    Behavior on primaryCol {
+        CAnim {}
+    }
+    Behavior on secondaryCol {
+        CAnim {}
+    }
+    Behavior on accentCol {
+        CAnim {}
+    }
 
     Loader {
         asynchronous: true
         anchors.fill: parent
-        active: root.opacity > 0 && Config.background.visualiser.blur
+        active: root.opacity > 0 && Config.background.visualiser.blur && !root.weActive && !root.visFadedOut
 
         sourceComponent: MultiEffect {
             source: root.wallpaper
             maskSource: wrapper
             maskEnabled: true
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1.0
             blurEnabled: true
             blur: 1
             blurMax: 32
@@ -44,52 +89,61 @@ Item {
         id: wrapper
 
         anchors.fill: parent
-        layer.enabled: true
+        layer.enabled: root.opacity > 0 && Config.background.visualiser.blur && !root.weActive && !root.visFadedOut
 
         Loader {
+            id: visLoader
+
             asynchronous: true
             anchors.fill: parent
-            anchors.topMargin: root.offset
-            anchors.bottomMargin: -root.offset
+            readonly property string edge: root.vis.position ?? "bottom"
+            readonly property real dx: edge === "left" ? -root.offset : edge === "right" ? root.offset : 0
+            readonly property real dy: edge === "top" ? -root.offset : edge === "left" || edge === "right" ? 0 : root.offset
+
+            anchors.topMargin: dy
+            anchors.bottomMargin: -dy
+            anchors.leftMargin: dx
+            anchors.rightMargin: -dx
 
             active: root.opacity > 0
 
             sourceComponent: Item {
-                id: visItem
-
-                readonly property real peak: {
-                    let m = 0;
-                    for (const v of Audio.cava.values)
-                        m = Math.max(m, v);
-                    return m;
-                }
-                property bool quiet: true
-                readonly property var zeros: new Array(Math.max(0, Audio.cava.bars)).fill(0)
-
-                onPeakChanged: quiet = quiet ? peak < 0.02 : peak < 0.008
+                readonly property bool fadedOut: root.useGpuPipeline && gpuView.fadedOut
 
                 ServiceRef {
                     service: Audio.cava
                 }
 
-                VisualiserBars {
-                    id: bars
+                ServiceRef {
+                    service: root.useGpuPipeline && root.vis.beatReactivity > 0.001 && !gpuView.idle && !gpuView.settled ? Audio.beatTracker : null
+                }
+
+                Binding {
+                    target: Audio.cava
+                    property: "monstercat"
+                    value: root.vis.monstercat
+                    when: root.opacity > 0
+                }
+
+                Connections {
+                    function onBeat(bpm: real): void {
+                        gpuView.triggerBeat(bpm);
+                    }
+
+                    target: Audio.beatTracker
+                    enabled: root.useGpuPipeline && root.vis.beatReactivity > 0.001 && !gpuView.idle && !gpuView.settled
+                }
+
+                Item {
+                    id: stageBounds
+
+                    readonly property real borderInset: GlobalConfig.appearance.islands ? 0 : Config.border.thickness
 
                     anchors.fill: parent
-                    anchors.margins: Config.border.thickness
-                    anchors.leftMargin: Config.bar.position === "left" ? (root.barExclusiveZone + root.fallbackMargin) : root.fallbackMargin
-                    anchors.rightMargin: Config.bar.position === "right" ? (root.barExclusiveZone + root.fallbackMargin) : root.fallbackMargin
-                    anchors.topMargin: Config.bar.position === "top" ? root.barExclusiveZone : Config.border.thickness
-                    anchors.bottomMargin: Config.bar.position === "bottom" ? root.barExclusiveZone : (GlobalConfig.appearance.islands ? 0 : Config.border.thickness)
-
-                    visible: false
-
-                    values: visItem.quiet ? visItem.zeros : Audio.cava.values
-                    primaryColor: Qt.alpha(Colours.palette.m3primary, 0.7)
-                    secondaryColor: Qt.alpha(Colours.palette.m3inversePrimary, 0.7)
-                    rounding: Tokens.rounding.medium * Config.background.visualiser.rounding
-                    spacing: Tokens.spacing.extraSmall * Config.background.visualiser.spacing
-                    animationDuration: Tokens.anim.durations.expressiveDefaultEffects
+                    anchors.leftMargin: Config.bar.position === "left" ? root.barExclusiveZone : borderInset
+                    anchors.rightMargin: Config.bar.position === "right" ? root.barExclusiveZone : borderInset
+                    anchors.topMargin: Config.bar.position === "top" ? root.barExclusiveZone : borderInset
+                    anchors.bottomMargin: Config.bar.position === "bottom" ? root.barExclusiveZone : borderInset
 
                     Behavior on anchors.leftMargin {
                         Anim {}
@@ -103,83 +157,72 @@ Item {
                     Behavior on anchors.bottomMargin {
                         Anim {}
                     }
-                }
 
-                Loader {
-                    id: gpuLoader
+                    VisualiserView {
+                        id: gpuView
 
-                    anchors.fill: bars
+                        anchors.fill: parent
+                        visible: root.useGpuPipeline
 
-                    sourceComponent: Item {
-                        function repaint(): void {
-                            dataCanvas.requestPaint();
-                        }
+                        values: Audio.cava.values
+                        style: root.vis.style
+                        position: root.vis.position
+                        layout: root.vis.layout
+                        mirrored: root.vis.mirrored
+                        heightScale: root.vis.heightScale
+                        rounding: Tokens.rounding.medium * root.vis.rounding
+                        spacing: Tokens.spacing.extraSmall * root.vis.spacing
+                        centerGap: root.vis.centerGap
+                        gradientMode: root.vis.gradientMode
+                        primaryColor: root.primaryCol
+                        secondaryColor: root.secondaryCol
+                        accentColor: root.accentCol
+                        glow: root.vis.glow
+                        sensitivity: root.vis.sensitivity
+                        attackMs: root.vis.attackMs
+                        decayMs: root.vis.decayMs
+                        beatReactivity: root.vis.beatReactivity
+                        idleMode: root.vis.idleMode
+                        idleTimeout: root.vis.idleTimeout
+                        styleOptions: root.vis
+                        previewMode: Editor.active
+                    }
 
-                        Canvas {
-                            id: dataCanvas
+                    VisualiserBars {
+                        id: legacyBars
 
-                            visible: false
-                            width: Math.max(1, bars.values.length)
-                            height: 1
+                        anchors.fill: parent
+                        visible: !root.useGpuPipeline
 
-                            renderTarget: Canvas.Image
-                            renderStrategy: Canvas.Cooperative
-
-                            onPaint: {
-                                const ctx = getContext("2d");
-                                const vals = bars.displayValues;
-                                const n = vals.length;
-                                for (let i = 0; i < n; i++) {
-                                    const b = vals[i];
-                                    const q = b <= 0 ? 0 : b >= 1 ? 65025 : Math.round(b * 65025);
-                                    ctx.fillStyle = Qt.rgba((q >> 8) / 255, (q & 255) / 255, 0, 1);
-                                    ctx.fillRect(i, 0, 1, 1);
-                                }
-                                dataTexSource.scheduleUpdate();
-                            }
-
-                            Component.onCompleted: requestPaint()
-                        }
-
-                        ShaderEffectSource {
-                            id: dataTexSource
-
-                            sourceItem: dataCanvas
-                            hideSource: true
-                            smooth: false
-                            live: false
-                        }
-
-                        ShaderEffect {
-                            property variant dataTex: dataTexSource
-                            property real itemWidth: width
-                            property real itemHeight: height
-                            property int barCount: dataCanvas.width
-                            property real rounding: bars.rounding
-                            property real spacing: bars.spacing
-                            property color primaryColor: bars.primaryColor
-                            property color secondaryColor: bars.secondaryColor
-                            property real dpr: root.screen.devicePixelRatio
-
-                            anchors.fill: parent
-
-                            fragmentShader: "qrc:/shaders/visualiser.frag.qsb"
-                        }
+                        values: !root.useGpuPipeline ? Audio.cava.values : []
+                        mirrored: root.vis.mirrored
+                        singleRow: root.vis.layout === "full"
+                        primaryColor: root.primaryCol
+                        secondaryColor: root.secondaryCol
+                        rounding: Tokens.rounding.medium * root.vis.rounding
+                        spacing: Tokens.spacing.extraSmall * root.vis.spacing
+                        centerGap: root.vis.layout === "symmetric" ? 0 : root.vis.centerGap
+                        animationDuration: Math.max(40, root.vis.decayMs)
                     }
                 }
 
                 FrameAnimation {
-                    property real acc: 0
+                    property real frameAccum: 0
+                    readonly property real minFrameInterval: (root.weActive || root.workspaceOccupied) ? (1.0 / 30.0) : (1.0 / 60.0)
 
-                    running: root.opacity > 0 && !bars.settled
-                    onRunningChanged: acc = 0
+                    running: root.opacity > 0 && (root.useGpuPipeline ? !gpuView.settled : !legacyBars.settled)
+                    onRunningChanged: if (!running) frameAccum = 0
                     onTriggered: {
-                        acc += frameTime;
-                        if (acc < 1 / 90)
+                        frameAccum += frameTime;
+                        if (frameAccum < minFrameInterval)
                             return;
-                        bars.advance(acc);
-                        acc = 0;
-                        gpuLoader.item?.repaint();
+                        const dt = frameAccum;
+                        frameAccum = 0;
+                        if (root.useGpuPipeline) {
+                            gpuView.advance(dt);
+                        } else {
+                            legacyBars.advance(dt);
+                        }
                     }
                 }
             }
@@ -187,7 +230,9 @@ Item {
     }
 
     Behavior on offset {
-        Anim {}
+        Anim {
+            type: Anim.SlowEffects
+        }
     }
 
     Behavior on opacity {

@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Eclipse.Config
 import qs.components
 import qs.components.controls
@@ -12,61 +11,12 @@ import qs.i18n
 StyledRect {
     id: root
 
-    readonly property var info: ({
-            estilo: {
-                icon: "palette",
-                label: Tr.tr("Style")
-            },
-            papel: {
-                icon: "wallpaper",
-                label: Tr.tr("Wallpaper")
-            },
-            widgets: {
-                icon: "widgets",
-                label: Tr.tr("Widgets")
-            },
-            barra: {
-                icon: "side_navigation",
-                label: Tr.tr("Bar")
-            },
-            dock: {
-                icon: "dock_to_bottom",
-                label: Tr.tr("Dock")
-            }
-        })
-
-    property bool compact: false
-
-    property Item tabSelected: null
-
     implicitWidth: row.implicitWidth + Tokens.padding.small * 2
     implicitHeight: 60
     radius: Tokens.rounding.full
     color: Colours.palette.m3surfaceContainer
     border.width: 1
     border.color: Colours.palette.m3outlineVariant
-
-    StyledRect {
-        visible: !!root.tabSelected
-        x: row.x + (root.tabSelected?.x ?? 0)
-        y: row.y + (root.tabSelected?.y ?? 0)
-        width: root.tabSelected?.width ?? 0
-        height: root.tabSelected?.height ?? 0
-        radius: Tokens.rounding.full
-        color: Colours.palette.m3secondaryContainer
-
-        Behavior on x {
-            Anim {
-                type: Anim.DefaultSpatial
-            }
-        }
-
-        Behavior on width {
-            Anim {
-                type: Anim.DefaultSpatial
-            }
-        }
-    }
 
     RowLayout {
         id: row
@@ -75,49 +25,121 @@ StyledRect {
         spacing: Tokens.spacing.extraSmall
 
         Repeater {
-            model: Editor.sections
+            model: [
+                {
+                    page: "add",
+                    icon: "add",
+                    label: Tr.tr("Widgets"),
+                    count: Widgets.doMonitor(Editor.monitor).length
+                },
+                {
+                    page: "elements",
+                    icon: "graphic_eq",
+                    label: Tr.tr("Elements")
+                },
+                {
+                    divider: true
+                },
+                {
+                    page: "wallpaper",
+                    icon: "wallpaper",
+                    label: Tr.tr("Wallpaper")
+                },
+                {
+                    page: "bar",
+                    icon: "side_navigation",
+                    label: Tr.tr("Bar")
+                },
+                {
+                    page: "dock",
+                    icon: "dock_to_bottom",
+                    label: Tr.tr("Dock"),
+                    hidden: !Features.on("dock")
+                },
+                {
+                    page: "dashboard",
+                    icon: "dashboard",
+                    label: Tr.tr("Dashboard")
+                },
+                {
+                    divider: true
+                },
+                {
+                    page: "lock",
+                    icon: "lock",
+                    label: Tr.tr("Lock Screen")
+                },
+                {
+                    page: "shell",
+                    icon: "home",
+                    label: Tr.tr("Main")
+                }
+            ]
 
-            StyledRect {
-                id: tab
+            Item {
+                id: slot
 
-                required property string modelData
-                readonly property bool chosen: Editor.secao === modelData
+                required property var modelData
 
-                implicitHeight: 48
-                implicitWidth: tabContent.implicitWidth + Tokens.padding.large * 2
-                radius: Tokens.rounding.full
-                color: "transparent"
-                onChosenChanged: if (chosen)
-                    root.tabSelected = tab
-                Component.onCompleted: if (chosen)
-                    root.tabSelected = tab
+                Layout.leftMargin: modelData.divider ? Tokens.spacing.small : Tokens.padding.small / 2
+                Layout.rightMargin: modelData.divider ? Tokens.spacing.small / 2 : 0
+                visible: !modelData.hidden
+                implicitWidth: modelData.divider ? 1 : tab.implicitWidth
+                implicitHeight: modelData.divider ? 28 : tab.implicitHeight
 
-                StateLayer {
-                    color: tab.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
-                    onClicked: {
-                        Editor.secao = tab.modelData;
-                        Editor.panelOpen = true;
-                    }
+                Rectangle {
+                    anchors.fill: parent
+                    visible: !!slot.modelData.divider
+                    color: Colours.palette.m3outlineVariant
                 }
 
-                RowLayout {
-                    id: tabContent
+                StyledRect {
+                    id: tab
 
-                    anchors.centerIn: parent
-                    spacing: Tokens.spacing.small
+                    readonly property var modelData: slot.modelData
+                    readonly property bool chosen: !!modelData.page && (Editor.page === modelData.page || Editor.parents[Editor.page] === modelData.page)
 
-                    MaterialIcon {
-                        text: root.info[tab.modelData].icon
-                        color: tab.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
-                        fill: tab.chosen ? 1 : 0
-                        fontStyle: Tokens.font.icon.medium
+                    visible: !modelData.divider
+                    implicitHeight: 48
+                    implicitWidth: chosen ? tabContent.implicitWidth + Tokens.padding.large * 2 : Math.max(48, tabContent.implicitWidth + Tokens.padding.medium * 2)
+                    radius: Tokens.rounding.full
+                    color: chosen ? Colours.palette.m3secondaryContainer : "transparent"
+
+                    Behavior on implicitWidth {
+                        Anim {}
                     }
 
-                    StyledText {
-                        visible: !root.compact || tab.chosen
-                        text: root.info[tab.modelData].label
-                        color: tab.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
-                        font: Tokens.font.label.large
+                    StateLayer {
+                        color: tab.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+                        onClicked: Editor.page === tab.modelData.page ? Editor.back() : Editor.show(tab.modelData.page)
+                    }
+
+                    RowLayout {
+                        id: tabContent
+
+                        anchors.centerIn: parent
+                        spacing: Tokens.spacing.small
+
+                        MaterialIcon {
+                            text: tab.modelData.icon ?? ""
+                            color: tab.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                            fill: tab.chosen ? 1 : 0
+                            fontStyle: Tokens.font.icon.medium
+                        }
+
+                        StyledText {
+                            visible: tab.chosen
+                            text: tab.modelData.label ?? ""
+                            color: Colours.palette.m3onSecondaryContainer
+                            font: Tokens.font.label.large
+                        }
+
+                        StyledText {
+                            visible: !tab.chosen && tab.modelData.count !== undefined
+                            text: tab.modelData.count ?? ""
+                            color: Colours.palette.m3onSurfaceVariant
+                            font: Tokens.font.label.large
+                        }
                     }
                 }
             }
@@ -137,8 +159,8 @@ StyledRect {
             checked: Widgets.gridActive
             isToggle: true
             onClicked: Widgets.setGrid({
-                    ativa: !Widgets.gridActive
-                })
+                ativa: !Widgets.gridActive
+            })
         }
 
         IconButton {
@@ -161,21 +183,12 @@ StyledRect {
             onClicked: Editor.panelOpen = !Editor.panelOpen
         }
 
-        IconButton {
-            icon: "settings"
-            type: IconButton.Text
-            onClicked: {
-                Editor.fechar();
-                Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "nexus", "open"]);
-            }
-        }
-
         IconTextButton {
             Layout.rightMargin: Tokens.padding.small
             icon: "check"
             text: Tr.tr("Done")
             type: IconTextButton.Filled
-            onClicked: Editor.fechar()
+            onClicked: Editor.close()
         }
     }
 }

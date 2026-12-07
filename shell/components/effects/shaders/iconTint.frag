@@ -40,6 +40,10 @@ vec3 hsl2rgb(vec3 hsl) {
     return vec3(hue2rgb(p, q, hsl.x + 1.0 / 3.0), hue2rgb(p, q, hsl.x), hue2rgb(p, q, hsl.x - 1.0 / 3.0));
 }
 
+float satFor(float chroma, float l) {
+    return clamp(chroma / max(1e-4, 1.0 - abs(2.0 * l - 1.0)), 0.0, 1.0);
+}
+
 void main() {
     vec4 c = texture(source, qt_TexCoord0);
     if (c.a < 1e-4) { fragColor = vec4(0.0); return; }
@@ -47,16 +51,19 @@ void main() {
     vec3 hsl = rgb2hsl(rgb);
     vec3 acc = rgb2hsl(accent.rgb);
     float w = smoothstep(0.04, 0.18, hsl.y);
+    float accC = max(accent.r, max(accent.g, accent.b)) - min(accent.r, min(accent.g, accent.b));
+    float pixC = hsl.y * (1.0 - abs(2.0 * hsl.z - 1.0));
     vec3 outRgb = rgb;
 
     if (mode < 0.5) {
         outRgb = rgb;
     } else if (mode < 1.5) {
         float t = smoothstep(0.05, 0.9, qt_TexCoord0.y);
-        vec3 tinted = hsl2rgb(vec3(acc.x, mix(0.05, max(acc.y, 0.8), t), hsl.z * mix(0.8, 1.0, t)));
+        float l = hsl.z * mix(0.8, 1.0, t);
+        vec3 tinted = hsl2rgb(vec3(acc.x, satFor(mix(0.03, max(accC, 0.08), t), l), l));
         outRgb = mix(rgb, tinted, w);
     } else if (mode < 2.5) {
-        vec3 tinted = hsl2rgb(vec3(acc.x, mix(hsl.y, max(hsl.y, acc.y), 0.6), hsl.z));
+        vec3 tinted = hsl2rgb(vec3(acc.x, satFor(mix(pixC, accC, 0.8), hsl.z), hsl.z));
         outRgb = mix(rgb, tinted, w);
     } else if (mode < 3.5) {
         float l = dot(rgb, vec3(0.2126, 0.7152, 0.0722));

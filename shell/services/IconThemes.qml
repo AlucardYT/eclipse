@@ -13,6 +13,7 @@ Singleton {
     property string active
     property var icons: ({})
     property string indexed
+    property var previews: ({})
 
     readonly property bool everywhere: DockSettings.iconsEverywhere
     readonly property string shellTint: everywhere ? DockSettings.iconTint : "original"
@@ -51,6 +52,20 @@ Singleton {
 
     function reload(): void {
         listProc.running = true;
+    }
+
+    function preview(names: list<string>): void {
+        const variants = themes.map(t => useLight ? t.light : t.dark);
+        if (!variants.length || !names.length || previewProc.running)
+            return;
+        previewProc.command = ["python3", script, "preview", variants.join(","), names.join(",")];
+        previewProc.running = true;
+    }
+
+    function previewIcon(themeId: string, name: string): string {
+        const theme = themes.find(t => t.id === themeId);
+        const path = theme ? previews[useLight ? theme.light : theme.dark]?.[name] : undefined;
+        return path ? `file://${path}` : Quickshell.iconPath(name ?? "", "image-missing");
     }
 
     onModeChanged: {
@@ -101,5 +116,17 @@ Singleton {
 
     Process {
         id: applyProc
+    }
+
+    Process {
+        id: previewProc
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.previews = Object.assign({}, root.previews, JSON.parse(text));
+                } catch (e) {}
+            }
+        }
     }
 }

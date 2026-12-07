@@ -44,7 +44,7 @@ void BlobRect::updatePolish() {
 }
 
 void BlobRect::updatePhysics() {
-    const QPointF scenePos = mapToScene(QPointF(width() / 2.0, height() / 2.0));
+    const QPointF scenePos = framePos(this, QPointF(width() / 2.0, height() / 2.0));
 
     if (!m_hasPrevPos) {
         m_prevScenePos = scenePos;

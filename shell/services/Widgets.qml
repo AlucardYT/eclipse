@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Eclipse
+import Eclipse.Config
 import qs.services
 
 Singleton {
@@ -24,6 +25,19 @@ Singleton {
         return m;
     }
     readonly property var categories: [...new Set(catalog.map(t => t.categoria))]
+    readonly property var optionSchemas: {
+        const m = {};
+        for (const t of catalog) {
+            if (!t.options)
+                continue;
+            try {
+                m[t.id] = JSON.parse(CUtils.readFile(Quickshell.shellPath(`modules/widgets/options/${t.id}.json`)));
+            } catch (e) {
+                console.warn("Widgets: unreadable options for", t.id, e);
+            }
+        }
+        return m;
+    }
 
     property alias instancias: adapter.instancias
     property alias grade: adapter.grade
@@ -55,7 +69,6 @@ Singleton {
 
     readonly property string activeMonitor: Hypr.focusedMonitor?.name ?? Quickshell.screens[0]?.name ?? ""
 
-    readonly property string currentPlace: Editor.ativo ? Editor.camada : "mesa"
 
     property var sizes: ({})
 
@@ -158,20 +171,16 @@ Singleton {
         _lastKey = "";
     }
 
-    function localDe(i: var): string {
-        return i?.local ?? "mesa";
-    }
-
     function doMonitor(monitor: string): var {
-        return instancias.filter(i => i.monitor === monitor && localDe(i) === currentPlace);
+        return instancias.filter(i => i.monitor === monitor);
     }
 
     function editar(monitor: string): void {
-        Editor.abrir("widgets", monitor);
+        Editor.open("", monitor);
     }
 
     function openGallery(monitor: string): void {
-        Editor.abrir("widgets", monitor);
+        Editor.open("add", monitor);
     }
 
     function editInEditor(monitor: string): void {
@@ -198,17 +207,22 @@ Singleton {
         if (!byType[tipo])
             return "";
         const id = `${tipo}-${Date.now().toString(36)}`;
+        const size = byType[tipo].sized ? (byType[tipo].tamanho ?? [0.5, 0.25]) : null;
         _store("");
-        instancias = [...instancias, {
-                id,
-                tipo,
-                monitor,
-                x: Math.max(0, Math.min(0.95, x)),
-                y: Math.max(0, Math.min(0.95, y)),
-                escala: byType[tipo].escala ?? 1,
-                opcoes: {},
-                local: currentPlace
-            }];
+        const fresh = {
+            id,
+            tipo,
+            monitor,
+            x: size ? Math.max(0, Math.min(1 - size[0], x)) : Math.max(0, Math.min(0.95, x)),
+            y: size ? Math.max(0, Math.min(1 - size[1], y)) : Math.max(0, Math.min(0.95, y)),
+            escala: byType[tipo].escala ?? 1,
+            opcoes: {}
+        };
+        if (size) {
+            fresh.w = size[0];
+            fresh.h = size[1];
+        }
+        instancias = [...instancias, fresh];
         recente = id;
         selectedId = id;
         clearRecent.restart();
@@ -245,6 +259,43 @@ Singleton {
         }
         _store(`escalar:${id}`);
         _change(id, fields);
+    }
+
+    function resize(id: string, x: real, y: real, w: real, h: real): void {
+        const nw = Math.max(0.04, Math.min(1, w));
+        const nh = Math.max(0.04, Math.min(1, h));
+        _store(`resize:${id}`);
+        _change(id, {
+            x: Math.max(0, Math.min(1 - nw, x)),
+            y: Math.max(0, Math.min(1 - nh, y)),
+            w: nw,
+            h: nh
+        });
+    }
+
+    function optionSchema(tipo: string): var {
+        return optionSchemas[tipo] ?? [];
+    }
+
+    function option(instance: var, key: string): var {
+        const v = instance?.opcoes?.[key];
+        if (v !== undefined)
+            return v;
+        return optionSchema(instance?.tipo ?? "").find(e => e.key === key)?.default;
+    }
+
+    function options(instance: var): var {
+        const out = {};
+        for (const e of optionSchema(instance?.tipo ?? ""))
+            out[e.key] = instance?.opcoes?.[e.key] ?? e.default;
+        return out;
+    }
+
+    function setWidgetOption(ids: var, key: string, amount: var): void {
+        _store(`option:${ids.join(",")}:${key}`);
+        _batch = true;
+        ids.forEach(i => setOption(i, key, amount));
+        _batch = false;
     }
 
     function setOption(id: string, chave: string, amount: var): void {
@@ -372,6 +423,10 @@ Singleton {
     }
 
     function originalSize(id: string): void {
+        const i = instancias.find(i => i.id === id);
+        const size = i ? byType[i.tipo]?.tamanho : null;
+        if (i && byType[i.tipo]?.sized && size)
+            return resize(id, i.x + ((i.w ?? size[0]) - size[0]) / 2, i.y + ((i.h ?? size[1]) - size[1]) / 2, size[0], size[1]);
         escalar(id, 1, 0.5, 0.5);
     }
 
@@ -458,11 +513,11 @@ Singleton {
         }
 
         function pronto(): void {
-            Editor.fechar();
+            Editor.close();
         }
 
         function alternar(): void {
-            Editor.alternar("widgets");
+            Editor.toggle("");
         }
 
         function listar(): string {

@@ -28,8 +28,7 @@ Variants {
             return false;
         }
         readonly property bool editing: Widgets.editando && Widgets.monitorEditando === modelData.name
-        readonly property bool lockLayer: editing && Editor.camada === "bloqueio"
-        readonly property var instances: Widgets.instancias.filter(i => i.monitor === modelData.name && Widgets.byType[i.tipo] && Widgets.localDe(i) === (lockLayer ? "bloqueio" : "mesa"))
+        readonly property var instances: Widgets.instancias.filter(i => i.monitor === modelData.name && Widgets.byType[i.tipo])
         readonly property bool paused: WallpaperPauser.paused || GameMode.enabled
         readonly property var ids: instances.map(i => i.id)
 
@@ -90,8 +89,7 @@ Variants {
         EditorCard {
             id: card
 
-            tela: win.modelData.name
-            hideOnLock: false
+            monitor: win.modelData.name
 
             TapHandler {
                 enabled: !win.editing
@@ -104,17 +102,13 @@ Variants {
 
                 function inBackground(pos: point): bool {
                     const p = tapBg.parent.mapToItem(desk, pos.x, pos.y);
-                    return !win.hitsWidget(p) && !barShortcut.hovered && !dockShortcut.hovered;
+                    return !win.hitsWidget(p);
                 }
 
                 enabled: win.editing
                 onTapped: ev => {
-                    if (inBackground(ev.position))
-                        Widgets.selectedId = "";
-                }
-                onDoubleTapped: ev => {
-                    if (inBackground(ev.position) && !win.lockLayer)
-                        Editor.secao = "papel";
+                    if (inBackground(ev.position) && Widgets.selectedId)
+                        Editor.show("home");
                 }
             }
 
@@ -128,7 +122,7 @@ Variants {
                 property bool accumulate: false
 
                 function inBackground(p: point): bool {
-                    return !win.hitsWidget(p) && !barShortcut.hovered && !dockShortcut.hovered;
+                    return !win.hitsWidget(p);
                 }
 
                 function mark(): void {
@@ -160,7 +154,6 @@ Variants {
                         dragStart = p;
                         dragEnd = parent.mapToItem(desk, centroid.position.x, centroid.position.y);
                         mark();
-                        Editor.secao = "widgets";
                     } else {
                         armedOn = false;
                     }
@@ -171,35 +164,6 @@ Variants {
                     dragEnd = parent.mapToItem(desk, centroid.position.x, centroid.position.y);
                     mark();
                 }
-            }
-
-            CardShortcut {
-                id: barShortcut
-
-                readonly property string pos: GlobalConfig.forScreen(win.modelData.name).bar.position
-                readonly property real zone: Editor.barZone(win.modelData.name)
-
-                section: "barra"
-                caption: Tr.tr("Bar")
-                visible: Widgets.editando && !win.lockLayer
-                zoom: card.g.s
-                x: pos === "right" ? parent.width - zone : 0
-                y: pos === "bottom" ? parent.height - zone : 0
-                width: pos === "left" || pos === "right" ? zone : parent.width
-                height: pos === "left" || pos === "right" ? parent.height : zone
-            }
-
-            CardShortcut {
-                id: dockShortcut
-
-                section: "dock"
-                caption: Tr.tr("Dock")
-                zoom: card.g.s
-                visible: win.editing && Features.on("dock") && !win.lockLayer
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                width: Math.min(parent.width * 0.5, DockSettings.pinnedApps.length * 84 + 160)
-                height: 110
             }
 
             Item {
@@ -246,13 +210,34 @@ Variants {
                     onVisibleChanged: if (visible)
                         requestPaint()
 
+                    Connections {
+                        target: Widgets
+
+                        function onInstanciasChanged(): void {
+                            dots.requestPaint();
+                        }
+
+                        function onSizesChanged(): void {
+                            dots.requestPaint();
+                        }
+                    }
+
                     onPaint: {
                         const ctx = getContext("2d");
                         ctx.reset();
                         ctx.fillStyle = dotColor;
                         const c = cell;
+                        const pad = c * 0.4;
+                        const covered = [];
+                        for (let i = 0; i < frames.count; i++) {
+                            const f = frames.itemAt(i);
+                            if (f && f.visible)
+                                covered.push([f.baseX - pad, f.baseY - pad, f.baseX + f.width + pad, f.baseY + f.height + pad]);
+                        }
                         for (let x = c; x < width; x += c)
                             for (let y = c; y < height; y += c) {
+                                if (covered.some(r => x > r[0] && x < r[2] && y > r[1] && y < r[3]))
+                                    continue;
                                 ctx.beginPath();
                                 ctx.arc(x, y, dotRadius, 0, Math.PI * 2);
                                 ctx.fill();
@@ -347,57 +332,6 @@ Variants {
                     color: Colours.palette.m3primary
                     opacity: 0.8
                 }
-            }
-        }
-    }
-
-    component CardShortcut: Item {
-        id: shortcut
-
-        required property string section
-        property string caption
-        property real zoom: 1
-        readonly property bool hovered: hover.hovered
-
-        visible: Widgets.editando
-        z: -1
-
-        HoverHandler {
-            id: hover
-
-            cursorShape: Qt.PointingHandCursor
-        }
-
-        TapHandler {
-            onTapped: Editor.secao = shortcut.section
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: 6
-            visible: hover.hovered || Editor.secao === shortcut.section
-            radius: 20
-            color: Qt.alpha(Colours.palette.m3primary, hover.hovered ? 0.12 : 0.05)
-            border.width: 3
-            border.color: Qt.alpha(Colours.palette.m3primary, hover.hovered ? 0.9 : 0.45)
-        }
-
-        StyledRect {
-            anchors.centerIn: parent
-            visible: hover.hovered
-            scale: 1 / Math.max(0.2, shortcut.zoom)
-            implicitWidth: shortcutText.implicitWidth + 24
-            implicitHeight: 32
-            radius: 16
-            color: Colours.palette.m3primary
-
-            StyledText {
-                id: shortcutText
-
-                anchors.centerIn: parent
-                text: Tr.tr("%1 · click to edit").arg(shortcut.caption)
-                color: Colours.palette.m3onPrimary
-                font.pointSize: 10
             }
         }
     }

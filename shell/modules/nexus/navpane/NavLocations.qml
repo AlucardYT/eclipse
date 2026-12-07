@@ -61,7 +61,7 @@ VerticalFadeFlickable {
     }
 
     function openEditor(secao: string): void {
-        Editor.abrir(secao, "");
+        Editor.open(secao, "");
         Qt.callLater(() => WindowFactory.close());
     }
 

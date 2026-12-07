@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell.Bluetooth
 import Eclipse.Components
 import Eclipse.Config
+import qs.components.rows
 import qs.components
 import qs.components.controls
 import qs.services

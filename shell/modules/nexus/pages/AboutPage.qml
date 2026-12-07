@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell.Io
 import Eclipse
 import Eclipse.Config
+import qs.components.rows
 import qs.components
 import qs.services
 import qs.utils

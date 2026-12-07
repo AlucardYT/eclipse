@@ -209,7 +209,7 @@ Item {
         readonly property real inactiveScale1: Math.max(0.74, Math.min(0.92, root.inactivePointSize / Math.max(1, root.activePointSize)))
         readonly property real targetScale: root.isActive ? 1.0 : (Math.abs(root.distance) === 1 ? inactiveScale1 : Math.max(0.68, inactiveScale1 - 0.05))
         readonly property bool hasGlowMode: root.glowStrength > 0.05
-        readonly property real targetGlowOpacity: hasGlowMode ? Math.min(0.95, root.glowStrength * (root.stylePreset === "neon" ? 0.90 : 0.65)) : 0.0
+        readonly property real targetGlowOpacity: hasGlowMode ? Math.min(1.0, root.glowStrength * (root.stylePreset === "neon" ? 1.25 : 0.65)) : 0.0
         readonly property real targetGlowBlur: hasGlowMode ? Math.min(0.92, 0.34 + root.glowStrength * 0.50) : 0.0
         readonly property real idleShadowOpacity: root.textShadowEnabled ? Math.min(0.65, root.textShadowOpacity * (root.weActive ? 0.25 : 0.65)) : 0.0
         readonly property real idleShadowBlur: root.textShadowEnabled ? Math.max(0.15, Math.min(0.75, root.textShadowBlur * 0.65)) : 0.0
@@ -234,7 +234,8 @@ Item {
         layer.effect: MultiEffect {
             blurEnabled: contentLayer.animatedDepthBlur > 0.005
             blur: contentLayer.animatedDepthBlur
-            blurMax: 20
+            blurMax: root.stylePreset === "neon" ? 40 : 20
+            brightness: root.stylePreset === "neon" ? 0.12 * contentLayer.glowBlend : 0
 
             shadowEnabled: contentLayer.effShadowOpacity > 0.005
             shadowColor: contentLayer.effShadowColor
