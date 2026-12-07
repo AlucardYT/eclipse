@@ -9,7 +9,7 @@ import Eclipse.Config
 import qs.components
 import qs.components.controls
 import qs.services
-import qs.modules.nexus
+import qs.modules.settings
 import qs.modules.bar.popouts as BarPopouts
 import qs.i18n
 
@@ -157,7 +157,7 @@ Surface {
                         isToggle: false
                         onClicked: {
                             root.screenState.utilities = false;
-                            WindowFactory.create();
+                            SettingsUi.show("home");
                         }
                     }
                 }

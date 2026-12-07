@@ -52,7 +52,7 @@ Singleton {
             icon: "deployed_code",
             items: [
                 { cmd: "hyprctl reload", desc: Tr.tr("Reloads the Hyprland config") },
-                { cmd: "qs -c eclipse ipc call nexus open", desc: Tr.tr("Opens Nexus (or Super + I)") },
+                { cmd: "qs -c eclipse ipc call config open home", desc: Tr.tr("Opens Settings (or Super + I)") },
                 { cmd: "qs log -c eclipse", desc: Tr.tr("Eclipse log, to find errors") }
             ]
         }

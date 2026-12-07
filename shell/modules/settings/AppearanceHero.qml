@@ -217,6 +217,8 @@ ColumnLayout {
             Card {
                 title: Tr.tr("Wallpaper")
                 note: Tr.tr("%1 in the folder").arg(root.walls.length)
+                action: Tr.tr("See all")
+                onActionClicked: SettingsUi.push("appearance/wallpaper/all", {})
 
                 ListView {
                     id: wallList
@@ -485,7 +487,10 @@ ColumnLayout {
 
         property string title
         property string note
+        property string action
         default property alias body: cardCol.data
+
+        signal actionClicked
 
         Layout.fillWidth: true
         implicitHeight: cardCol.implicitHeight + Tokens.padding.largeIncreased * 2
@@ -521,6 +526,13 @@ ColumnLayout {
                     font: Tokens.font.body.small
                     color: Colours.palette.m3onSurfaceVariant
                     elide: Text.ElideRight
+                }
+
+                TextButton {
+                    visible: card.action !== ""
+                    text: card.action
+                    type: TextButton.Text
+                    onClicked: card.actionClicked()
                 }
             }
         }

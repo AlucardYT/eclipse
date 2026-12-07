@@ -1,6 +1,6 @@
 {
   "nome": "RGB: cor do wallpaper",
-  "descricao": "RGB: eclipse-rgb (cor do wallpaper, modos/brilho pelo Nexus) + Editor de LED",
+  "descricao": "RGB: eclipse-rgb (cor do wallpaper, modos/brilho pelas Configurações) + Editor de LED",
   "tipo": "sistema",
   "padrao": true,
   "obrigatorio": false,

@@ -78,7 +78,7 @@ Singleton {
     function apply(): void {
         const lua = configLua();
         Quickshell.execDetached(["hyprctl", "eval", lua]);
-        writeProc.content = "-- Gerado pelo Nexus › Idioma e região › Teclado. Não edite à mão: é sobrescrito ao salvar.\n" + lua + "\n";
+        writeProc.content = "-- Gerado por Configurações › Sistema › Idioma e região › Teclado. Não edite à mão: é sobrescrito ao salvar.\n" + lua + "\n";
         writeProc.running = true;
         readProc.running = true;
     }

@@ -8,6 +8,7 @@ import qs.components
 import qs.components.controls
 import qs.components.misc
 import qs.services
+import qs.modules.settings
 import qs.i18n
 
 Surface {
@@ -25,10 +26,10 @@ Surface {
 
     Component.onCompleted: EasyEffects.refresh()
 
-    function nexus(currentPage: int, sub: int): void {
+    function settingsPage(currentPage: int, sub: int): void {
         root.screenState.utilities = false;
         root.screenState.sidebar = false;
-        Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "nexus", "openPage", String(currentPage), String(sub)]);
+        SettingsUi.openLegacy(currentPage, sub);
     }
 
     function goTo(i: int): void {
@@ -115,7 +116,7 @@ Surface {
                     activeColor: Colours.palette.m3error
                     activeTextColor: Colours.palette.m3onError
                     onClicado: Recorder.running ? Recorder.stop() : Recorder.start()
-                    onDireito: root.nexus(5, 0)
+                    onDireito: root.settingsPage(5, 0)
                 }
 
                 Tile {
@@ -124,7 +125,7 @@ Surface {
                     subtitulo: IdleInhibitor.enabled ? Tr.tr("since %1").arg(Qt.formatTime(IdleInhibitor.enabledSince, "hh:mm")) : Tr.tr("Off")
                     ligado: IdleInhibitor.enabled
                     onClicado: IdleInhibitor.enabled = !IdleInhibitor.enabled
-                    onDireito: root.nexus(10, 0)
+                    onDireito: root.settingsPage(10, 0)
                 }
 
                 Tile {
@@ -151,7 +152,7 @@ Surface {
                     subtitulo: GameMode.enabled ? Tr.tr("On") : Tr.tr("Off")
                     ligado: GameMode.enabled
                     onClicado: GameMode.enabled = !GameMode.enabled
-                    onDireito: root.nexus(10, 2)
+                    onDireito: root.settingsPage(10, 2)
                 }
             }
 

@@ -32,7 +32,8 @@
         "description": "Music players and media controls",
         "category": "media",
         "icon": "music_note",
-        "core": true
+        "core": true,
+        "settings": "settings/media.json"
     },
     {
         "id": "wallpaper",
@@ -40,7 +41,8 @@
         "description": "Static, animated and scene wallpapers",
         "category": "desktop",
         "icon": "wallpaper",
-        "core": true
+        "core": true,
+        "settings": "settings/wallpaper.json"
     },
     {
         "id": "dashboard",
@@ -50,6 +52,15 @@
         "icon": "dashboard",
         "core": true,
         "settings": "settings/dashboard.json"
+    },
+    {
+        "id": "panels",
+        "name": "Panels",
+        "description": "Launcher, sidebar and utilities",
+        "category": "panels",
+        "icon": "view_sidebar",
+        "core": true,
+        "settings": "settings/panels.json"
     },
     {
         "id": "lock",
@@ -129,7 +140,8 @@
         "keybinds": [
             "SUPER + Slash",
             "SUPER + semicolon"
-        ]
+        ],
+        "settings": "settings/cheatsheet.json"
     },
     {
         "id": "emojikb",
@@ -207,7 +219,8 @@
         "requires": [
             "media"
         ],
-        "visual": true
+        "visual": true,
+        "settings": "settings/lyrics.json"
     },
     {
         "id": "end4clock",
@@ -249,7 +262,8 @@
         "description": "Shows the game you are playing on your Discord profile",
         "category": "system",
         "icon": "sports_esports",
-        "default": false
+        "default": false,
+        "settings": "settings/discordrpc.json"
     },
     {
         "id": "pip",
@@ -257,7 +271,8 @@
         "description": "Keeps PiP windows on top and in their corner",
         "category": "system",
         "icon": "picture_in_picture",
-        "default": false
+        "default": false,
+        "settings": "settings/pip.json"
     },
     {
         "id": "quickshare",
@@ -268,6 +283,7 @@
         "default": false,
         "toggles": [
             "quickshare"
-        ]
+        ],
+        "settings": "settings/quickshare.json"
     }
 ]

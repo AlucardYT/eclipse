@@ -202,6 +202,81 @@ Item {
             }
         }
 
+        StyledTextField {
+            id: textField
+
+            Layout.fillWidth: true
+            Layout.topMargin: Tokens.spacing.small
+            visible: root.entry.type === "text"
+            text: root.entry.type === "text" ? String(root.value ?? "") : ""
+            placeholderText: root.entry.placeholder ?? ""
+            echoMode: root.entry.secret ? TextInput.Password : TextInput.Normal
+            onEditingFinished: if (root.entry.type === "text" && text !== String(root.value ?? ""))
+                root.write(text)
+        }
+
+        Flow {
+            Layout.fillWidth: true
+            Layout.topMargin: Tokens.spacing.small
+            visible: root.entry.type === "list"
+            spacing: Tokens.spacing.small
+
+            Repeater {
+                model: root.entry.type === "list" ? (root.value ?? []) : []
+
+                StyledRect {
+                    id: item
+
+                    required property var modelData
+                    required property int index
+
+                    implicitWidth: itemRow.implicitWidth + Tokens.padding.medium * 2
+                    implicitHeight: 32
+                    radius: Tokens.rounding.full
+                    color: Colours.palette.m3secondaryContainer
+
+                    Row {
+                        id: itemRow
+
+                        anchors.centerIn: parent
+                        spacing: Tokens.spacing.small
+
+                        StyledText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: String(item.modelData)
+                            font: Tokens.font.label.large
+                            color: Colours.palette.m3onSecondaryContainer
+                        }
+
+                        MaterialIcon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "close"
+                            fontStyle: Tokens.font.icon.small
+                            color: Colours.palette.m3onSecondaryContainer
+
+                            StateLayer {
+                                anchors.margins: -4
+                                radius: Tokens.rounding.full
+                                color: Colours.palette.m3onSecondaryContainer
+                                onClicked: root.write((root.value ?? []).filter((_, i) => i !== item.index))
+                            }
+                        }
+                    }
+                }
+            }
+
+            StyledTextField {
+                implicitWidth: 180
+                placeholderText: Tr.tr("Add")
+                onAccepted: {
+                    const v = text.trim();
+                    if (v !== "" && !(root.value ?? []).includes(v))
+                        root.write((root.value ?? []).concat([v]));
+                    text = "";
+                }
+            }
+        }
+
         StyledSlider {
             id: slider
 

@@ -14,11 +14,14 @@ StyledRect {
     required property var feature
     property bool showSettings: true
     property bool compact
+    property Item viewport
+    readonly property var sections: Settings.sections.filter(s => s.feature === feature.id && s.category === feature.category).sort((a, b) => a.order - b.order)
 
     readonly property bool on: Features.on(feature.id)
     readonly property bool wanted: Features.wanted(feature.id)
     readonly property bool blocked: wanted && !on
-    readonly property var entries: Settings.schema.filter(s => s.feature === feature.id)
+    readonly property var entries: Settings.schema.filter(s => s.feature === feature.id && !s.section)
+    readonly property bool empty: !!feature.core && entries.length === 0 && sections.length === 0 && feature.id !== "dashboard"
     property int groupColumns: 1
     readonly property var groupSplit: {
         const cols = Array.from({
@@ -51,7 +54,7 @@ StyledRect {
     }
     readonly property bool confirming: SettingsUi.confirmFeature === feature.id
     readonly property var dependents: Features.dependents(feature.id).filter(d => Features.on(d))
-    readonly property bool lit: SettingsUi.highlight === `feature:${feature.id}`
+    readonly property bool lit: SettingsUi.highlight === `feature:${feature.id}` || sections.some(s => SettingsUi.highlight === `section:${s.category}/${s.id}`)
     readonly property var tags: {
         const out = [];
         for (const r of feature.requires ?? [])
@@ -376,8 +379,58 @@ StyledRect {
             }
         }
 
+        Repeater {
+            model: root.showSettings && root.on && !root.confirming ? root.sections : []
+
+            ColumnLayout {
+                id: extra
+
+                required property var modelData
+                required property int index
+
+                Layout.fillWidth: true
+                Layout.leftMargin: Tokens.padding.largeIncreased
+                Layout.rightMargin: Tokens.padding.largeIncreased
+                Layout.topMargin: root.entries.length > 0 || index > 0 ? Tokens.padding.medium : 0
+                Layout.bottomMargin: Tokens.padding.largeIncreased
+                spacing: Tokens.spacing.small
+
+                StyledText {
+                    visible: root.sections.length > 1 || root.entries.length > 0
+                    text: Tr.tr(extra.modelData.title)
+                    font: Tokens.font.label.large
+                    color: Colours.palette.m3primary
+                }
+
+                Repeater {
+                    model: Settings.schema.filter(e => e.section === extra.modelData.id && e.category === extra.modelData.category)
+
+                    SettingRow {
+                        required property var modelData
+
+                        Layout.leftMargin: -Tokens.padding.largeIncreased
+                        Layout.rightMargin: -Tokens.padding.largeIncreased
+                        entry: modelData
+                        onFocusMe: item => root.focusMe(item)
+                    }
+                }
+
+                Loader {
+                    Layout.fillWidth: true
+                    active: !!extra.modelData.component
+                    visible: active
+
+                    sourceComponent: SectionBody {
+                        entry: extra.modelData
+                        legacy: extra.modelData.legacy[0]
+                        viewport: root.viewport
+                    }
+                }
+            }
+        }
+
         Item {
-            visible: root.showSettings && root.on && root.entries.length > 0 && !root.confirming
+            visible: root.showSettings && root.on && root.entries.length > 0 && !root.confirming && root.sections.length === 0
             implicitHeight: Tokens.padding.medium
         }
     }

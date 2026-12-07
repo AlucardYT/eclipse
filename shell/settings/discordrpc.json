@@ -1,0 +1,31 @@
+[
+    {
+        "key": "arpcEnabled",
+        "source": "shell:services.arpcEnabled",
+        "label": "Enable rich presence",
+        "description": "Broadcast custom presence to Vesktop",
+        "type": "bool"
+    },
+    {
+        "key": "arpcSteamAutoDetect",
+        "source": "shell:services.arpcSteamAutoDetect",
+        "label": "Auto-detect Steam games",
+        "description": "Automatically broadcast running Steam games",
+        "type": "bool"
+    },
+    {
+        "key": "arpcEclipseInfo",
+        "source": "shell:services.arpcEclipseInfo",
+        "label": "Broadcast Eclipse info",
+        "description": "Broadcast shell uptime and system info",
+        "type": "bool"
+    },
+    {
+        "key": "arpcManualOverride",
+        "source": "shell:services.arpcManualOverride",
+        "label": "Enable manual override",
+        "description": "Force broadcast this custom presence and ignore all other apps",
+        "group": "Manual custom presence",
+        "type": "bool"
+    }
+]

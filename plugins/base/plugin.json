@@ -1,6 +1,6 @@
 {
   "nome": "Base do Eclipse",
-  "descricao": "Configuração do shell (barra, painel, dock, Nexus), atalhos extras do Hyprland, sincronizar e capas de wallpaper. Sempre instalada.",
+  "descricao": "Configuração do shell (barra, painel, dock, Configurações), atalhos extras do Hyprland, sincronizar e capas de wallpaper. Sempre instalada.",
   "tipo": "sistema",
   "padrao": true,
   "obrigatorio": true,
@@ -29,7 +29,7 @@
     ".config/eclipse/end4-binddesc.lua",
     ".local/bin/eclipse-sync",
     ".local/bin/eclipse-we-capas",
-    ".local/share/applications/eclipse-nexus.desktop",
+    ".local/share/applications/eclipse-settings.desktop",
     ".local/bin/eclipse-central",
     ".local/share/applications/eclipse-central.desktop",
     ".local/bin/eclipse-we-nativo",

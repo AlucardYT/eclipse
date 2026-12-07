@@ -201,11 +201,8 @@
         "categoria": "Clock",
         "arquivo": "eclipse/End4ClockWidget.qml",
         "icone": "schedule",
-        "descricao": "O relógio do end-4 (cookie, mostrador, digital, frase) com todas as opções da página do Nexus.",
-        "nexus": [
-            1,
-            4
-        ]
+        "descricao": "O relógio do end-4 (cookie, mostrador, digital, frase) com todas as opções das Configurações.",
+        "settings": "desktop/end4clock"
     },
     {
         "id": "eclipse_relogio_caelestia",
@@ -214,10 +211,7 @@
         "arquivo": "eclipse/CaelestiaClockWidget.qml",
         "icone": "nest_clock_farsight_digital",
         "descricao": "O relógio do Caelestia/Eclipse, com fundo, sombra e a frase do end-4.",
-        "nexus": [
-            1,
-            1
-        ]
+        "settings": "desktop/deskclock"
     },
     {
         "id": "cael_rel_digital",

@@ -1,0 +1,197 @@
+[
+    {
+        "key": "desktopClockEnabled",
+        "source": "shell:background.desktopClock.enabled",
+        "label": "Enable desktop clock",
+        "section": "deskclock",
+        "type": "bool"
+    },
+    {
+        "key": "desktopClockPosition",
+        "source": "shell:background.desktopClock.position",
+        "label": "Position",
+        "group": "Appearance",
+        "type": "choice",
+        "options": [
+            {
+                "value": "top-left",
+                "label": "Top Left"
+            },
+            {
+                "value": "top-center",
+                "label": "Top Center"
+            },
+            {
+                "value": "top-right",
+                "label": "Top Right"
+            },
+            {
+                "value": "middle-left",
+                "label": "Middle Left"
+            },
+            {
+                "value": "middle-center",
+                "label": "Middle Center"
+            },
+            {
+                "value": "middle-right",
+                "label": "Middle Right"
+            },
+            {
+                "value": "bottom-left",
+                "label": "Bottom Left"
+            },
+            {
+                "value": "bottom-center",
+                "label": "Bottom Center"
+            },
+            {
+                "value": "bottom-right",
+                "label": "Bottom Right"
+            }
+        ],
+        "section": "deskclock"
+    },
+    {
+        "key": "desktopClockScale",
+        "source": "shell:background.desktopClock.scale",
+        "label": "Scale",
+        "group": "Appearance",
+        "section": "deskclock",
+        "type": "real",
+        "min": 0.5,
+        "max": 3.0,
+        "step": 0.05
+    },
+    {
+        "key": "desktopClockInvertColors",
+        "source": "shell:background.desktopClock.invertColors",
+        "label": "Invert colors",
+        "description": "Invert the clock color when using light wallpaper",
+        "group": "Appearance",
+        "section": "deskclock",
+        "type": "bool"
+    },
+    {
+        "key": "desktopClockBackgroundEnabled",
+        "source": "shell:background.desktopClock.background.enabled",
+        "label": "Enable background",
+        "group": "Background",
+        "section": "deskclock",
+        "type": "bool"
+    },
+    {
+        "key": "desktopClockBackgroundOpacity",
+        "source": "shell:background.desktopClock.background.opacity",
+        "label": "Opacity",
+        "group": "Background",
+        "section": "deskclock",
+        "type": "real",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "unit": "%",
+        "requires": "desktopClockBackgroundEnabled"
+    },
+    {
+        "key": "desktopClockBackgroundBlur",
+        "source": "shell:background.desktopClock.background.blur",
+        "label": "Blur",
+        "group": "Background",
+        "section": "deskclock",
+        "type": "bool",
+        "requires": "desktopClockBackgroundEnabled"
+    },
+    {
+        "key": "desktopClockShadowEnabled",
+        "source": "shell:background.desktopClock.shadow.enabled",
+        "label": "Enable shadow",
+        "group": "Shadow",
+        "section": "deskclock",
+        "type": "bool"
+    },
+    {
+        "key": "desktopClockShadowOpacity",
+        "source": "shell:background.desktopClock.shadow.opacity",
+        "label": "Opacity",
+        "group": "Shadow",
+        "section": "deskclock",
+        "type": "real",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "unit": "%",
+        "requires": "desktopClockShadowEnabled"
+    },
+    {
+        "key": "desktopClockShadowBlur",
+        "source": "shell:background.desktopClock.shadow.blur",
+        "label": "Blur strength",
+        "group": "Shadow",
+        "section": "deskclock",
+        "type": "real",
+        "min": 0,
+        "max": 2.0,
+        "step": 0.02,
+        "requires": "desktopClockShadowEnabled"
+    },
+    {
+        "key": "visualiserEnabled",
+        "source": "shell:background.visualiser.enabled",
+        "label": "Enable background visualiser",
+        "section": "visualiser",
+        "type": "bool"
+    },
+    {
+        "key": "visualiserAutoHide",
+        "source": "shell:background.visualiser.autoHide",
+        "label": "Auto-hide visualiser",
+        "description": "Hide visualiser when a window is open",
+        "section": "visualiser",
+        "type": "bool",
+        "requires": "visualiserEnabled"
+    },
+    {
+        "key": "visualiserBlur",
+        "source": "shell:background.visualiser.blur",
+        "label": "Blur background",
+        "description": "Blur the wallpaper behind the visualiser",
+        "section": "visualiser",
+        "type": "bool",
+        "requires": "visualiserEnabled"
+    },
+    {
+        "key": "visualiserRounding",
+        "source": "shell:background.visualiser.rounding",
+        "label": "Rounding",
+        "group": "Appearance",
+        "section": "visualiser",
+        "type": "real",
+        "min": 0,
+        "max": 10.0,
+        "step": 0.1
+    },
+    {
+        "key": "visualiserSpacing",
+        "source": "shell:background.visualiser.spacing",
+        "label": "Spacing",
+        "group": "Appearance",
+        "section": "visualiser",
+        "type": "real",
+        "min": 0,
+        "max": 10.0,
+        "step": 0.1
+    },
+    {
+        "key": "visualiserBars",
+        "source": "shell:services.visualiserBars",
+        "label": "Visualiser bars",
+        "description": "Number of bars in the audio visualisers",
+        "group": "Appearance",
+        "section": "visualiser",
+        "type": "int",
+        "min": 10,
+        "max": 120,
+        "step": 2
+    }
+]

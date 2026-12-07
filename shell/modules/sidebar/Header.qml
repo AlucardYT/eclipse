@@ -14,7 +14,7 @@ import qs.components.filedialog
 import qs.services
 import qs.utils
 import qs.i18n
-import qs.modules.nexus as Nexus
+import qs.modules.settings
 
 SurfaceClip {
     id: root
@@ -323,7 +323,7 @@ SurfaceClip {
             onClicked: {
                 root.screenState.sidebar = false;
                 root.screenState.utilities = false;
-                Nexus.WindowFactory.create();
+                SettingsUi.show("home");
             }
         }
 

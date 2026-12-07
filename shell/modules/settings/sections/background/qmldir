@@ -1,0 +1,3 @@
+module qs.modules.settings.sections.background
+End4ClockPage 1.0 End4ClockPage.qml
+WallpaperBeatPage 1.0 WallpaperBeatPage.qml

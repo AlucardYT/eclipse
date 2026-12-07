@@ -48,7 +48,8 @@ StyledFlickable {
                 required property int index
 
                 readonly property var feature: Features.byId[modelData.feature]
-                readonly property bool on: Features.on(modelData.feature)
+                readonly property bool on: !modelData.feature || Features.on(modelData.feature)
+                readonly property bool place: modelData.kind === "section" || modelData.kind === "text"
 
                 Layout.fillWidth: true
                 Layout.maximumWidth: 900
@@ -60,7 +61,10 @@ StyledFlickable {
                     radius: result.radius
                     color: Colours.palette.m3onSurface
                     onClicked: {
-                        SettingsUi.reveal(result.modelData.kind, result.modelData.id);
+                        if (result.place)
+                            SettingsUi.go(result.modelData.id);
+                        else
+                            SettingsUi.reveal(result.modelData.kind, result.modelData.id);
                         root.picked();
                     }
                 }
@@ -82,7 +86,7 @@ StyledFlickable {
 
                         MaterialIcon {
                             anchors.centerIn: parent
-                            text: result.modelData.kind === "feature" ? (result.feature?.icon ?? "extension") : "tune"
+                            text: result.modelData.kind === "feature" ? (result.feature?.icon ?? "extension") : result.place ? (result.modelData.icon ?? "tune") : "tune"
                             color: result.modelData.kind === "feature" ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                         }
                     }
@@ -108,6 +112,11 @@ StyledFlickable {
                                         path.push(name);
                                     if (result.modelData.group)
                                         path.push(Tr.tr(result.modelData.group));
+                                } else if (result.place) {
+                                    if (result.modelData.group)
+                                        path.push(Tr.tr(result.modelData.group));
+                                    if (result.modelData.page)
+                                        path.push(Tr.tr(result.modelData.page));
                                 } else {
                                     path.push(Tr.tr("Module"));
                                 }

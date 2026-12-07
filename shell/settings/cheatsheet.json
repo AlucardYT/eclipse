@@ -1,0 +1,16 @@
+[
+    {
+        "key": "cheatsheetFit",
+        "source": "extras:cheatsheetFit",
+        "label": "Fit to screen",
+        "description": "Shrinks the cheatsheet so everything shows without scrolling",
+        "type": "bool"
+    },
+    {
+        "key": "cheatsheetCommands",
+        "source": "extras:cheatsheetCommands",
+        "label": "Commands tab",
+        "description": "Show the tab with terminal commands",
+        "type": "bool"
+    }
+]

@@ -4,7 +4,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.services
-import qs.modules.nexus
 import qs.i18n
 
 Singleton {
@@ -19,15 +18,30 @@ Singleton {
     property string confirmFeature
     property bool undoing
     property string lastPreset
-    readonly property var nexusPages: ({
-            appearance: 0,
-            desktop: 1,
-            bar: 0,
-            panels: 6,
-            media: 5,
-            devices: 4,
-            system: 10
-        })
+    property var stack: []
+    property string targetScreen
+    property var navs: ({})
+    readonly property string route: stack.length > 0 ? stack[stack.length - 1].route : page
+    readonly property var legacyRoutes: {
+        const map = {
+            "0/0": "appearance",
+            "1/0": "desktop",
+            "1/2": "desktop/@lyrics",
+            "1/6": "desktop/@parallax",
+            "6/0": "panels",
+            "6/2": "bar",
+            "16/0": "home"
+        };
+        for (const s of Settings.sections) {
+            const base = `${s.category}/${s.id}`;
+            if (s.legacy)
+                map[s.legacy.join("/")] = base;
+            for (const p of s.subpages ?? [])
+                if (p.legacy)
+                    map[p.legacy.join("/")] = `${base}/${p.id}`;
+        }
+        return map;
+    }
 
     readonly property var categories: [
         {
@@ -45,37 +59,37 @@ Singleton {
         {
             id: "desktop",
             label: Tr.tr("Desktop"),
-            description: Tr.tr("Widgets and parallax"),
+            description: Tr.tr("Clock, lyrics, visualizer and parallax"),
             icon: "wallpaper"
         },
         {
             id: "bar",
             label: Tr.tr("Bar"),
-            description: Tr.tr("Workspaces and bar items"),
+            description: Tr.tr("Items, workspaces and their order"),
             icon: "side_navigation"
         },
         {
             id: "panels",
             label: Tr.tr("Panels"),
-            description: Tr.tr("Dashboard, dock, launcher"),
+            description: Tr.tr("Dashboard, dock, launcher and sidebar"),
             icon: "dashboard"
         },
         {
             id: "media",
             label: Tr.tr("Media"),
-            description: Tr.tr("Players, island, lyrics"),
+            description: Tr.tr("Sound, players, music island and lyrics"),
             icon: "graphic_eq"
         },
         {
             id: "devices",
             label: Tr.tr("Devices"),
-            description: Tr.tr("Phone and sharing"),
+            description: Tr.tr("Network, Bluetooth, displays, phone and sharing"),
             icon: "devices"
         },
         {
             id: "system",
             label: Tr.tr("System"),
-            description: Tr.tr("Services and game panel"),
+            description: Tr.tr("Apps, startup, Hyprland, services, language and about"),
             icon: "settings"
         },
         {
@@ -110,6 +124,7 @@ Singleton {
 
     function close(): void {
         open = false;
+        stack = [];
         query = "";
         confirmFeature = "";
     }
@@ -125,7 +140,50 @@ Singleton {
         query = "";
         highlight = "";
         confirmFeature = "";
-        page = target;
+        const parts = (target ?? "").split("/");
+        const found = Settings.findRoute(target);
+        const known = categories.some(c => c.id === parts[0]);
+        stack = [];
+        if (known || parts[0] === "")
+            page = known ? parts[0] : page;
+        if (found.section)
+            highlight = `section:${found.category}/${found.section.id}`;
+        else if (parts[1]?.startsWith("@"))
+            highlight = `feature:${parts[1].slice(1)}`;
+        if (found.page)
+            push(target, {});
+    }
+
+    function push(target: string, props: var): void {
+        stack = stack.concat([{
+                route: target,
+                props: props ?? {}
+            }]);
+    }
+
+    function pop(): void {
+        if (stack.length > 0)
+            stack = stack.slice(0, -1);
+    }
+
+    function openLegacy(p: int, s: int): void {
+        const target = legacyRoutes[`${p}/${s}`] ?? legacyRoutes[`${p}/0`] ?? "home";
+        const found = Settings.findRoute(target);
+        if (found.page && found.category === page && open)
+            push(target, {});
+        else
+            show(target);
+    }
+
+    function nav(legacy: int): var {
+        if (!navs[legacy]) {
+            const next = Object.assign({}, navs);
+            next[legacy] = navComp.createObject(root, {
+                legacy
+            });
+            navs = next;
+        }
+        return navs[legacy];
     }
 
     function reveal(kind: string, id: string): void {
@@ -171,11 +229,6 @@ Singleton {
             Settings.set(last.key, last.previous);
         undoing = false;
         recent = recent.slice(1);
-    }
-
-    function openNexus(category: string): void {
-        close();
-        WindowFactory.openPage(nexusPages[category] ?? 0, -1);
     }
 
     function toggleFeature(id: string, value: bool): void {
@@ -245,6 +298,18 @@ Singleton {
                     icon: "auto_awesome"
                 });
         }
+    }
+
+    Binding {
+        target: Settings
+        property: "screenTarget"
+        value: root.targetScreen
+    }
+
+    Component {
+        id: navComp
+
+        PageNav {}
     }
 
     IpcHandler {

@@ -1,0 +1,5117 @@
+[
+ {
+  "route": "appearance/wallpaper",
+  "t": "All wallpapers",
+  "n": "all wallpapers"
+ },
+ {
+  "route": "appearance/wallpaper",
+  "t": "Folders, filters and your own images",
+  "n": "folders, filters and your own images"
+ },
+ {
+  "route": "appearance/wallpaper",
+  "t": "Color scheme",
+  "n": "color scheme"
+ },
+ {
+  "route": "appearance/wallpaper",
+  "t": "Scheme, variant and custom palettes",
+  "n": "scheme, variant and custom palettes"
+ },
+ {
+  "route": "appearance/wallpaper",
+  "t": "Save Recolored",
+  "n": "save recolored"
+ },
+ {
+  "route": "appearance/wallpaper",
+  "t": "Wallpaper saved",
+  "n": "wallpaper saved"
+ },
+ {
+  "route": "appearance/wallpaper",
+  "t": "Saved to %1",
+  "n": "saved to %1"
+ },
+ {
+  "route": "appearance/wallpaper/all",
+  "t": "General",
+  "n": "general"
+ },
+ {
+  "route": "appearance/wallpaper/all",
+  "t": "Browse",
+  "n": "browse"
+ },
+ {
+  "route": "appearance/wallpaper/all",
+  "t": "Select an image",
+  "n": "select an image"
+ },
+ {
+  "route": "appearance/wallpaper/all",
+  "t": "Image files",
+  "n": "image files"
+ },
+ {
+  "route": "appearance/wallpaper/all",
+  "t": "Konachan",
+  "n": "konachan"
+ },
+ {
+  "route": "appearance/wallpaper/all",
+  "t": "Wallpaper Engine",
+  "n": "wallpaper engine"
+ },
+ {
+  "route": "appearance/wallpaper/all",
+  "t": "Random",
+  "n": "random"
+ },
+ {
+  "route": "appearance/wallpaper/all",
+  "t": "Featured wallpapers",
+  "n": "featured wallpapers"
+ },
+ {
+  "route": "appearance/wallpaper/all",
+  "t": "All",
+  "n": "all"
+ },
+ {
+  "route": "appearance/wallpaper/all",
+  "t": "Images",
+  "n": "images"
+ },
+ {
+  "route": "appearance/wallpaper/all",
+  "t": "GIFs",
+  "n": "gifs"
+ },
+ {
+  "route": "appearance/wallpaper/all",
+  "t": "Videos",
+  "n": "videos"
+ },
+ {
+  "route": "appearance/wallpaper/all",
+  "t": "Local wallpapers",
+  "n": "local wallpapers"
+ },
+ {
+  "route": "appearance/wallpaper/all",
+  "t": "No local wallpapers found",
+  "n": "no local wallpapers found"
+ },
+ {
+  "route": "appearance/wallpaper/colours",
+  "t": "Vibrant",
+  "n": "vibrant"
+ },
+ {
+  "route": "appearance/wallpaper/colours",
+  "t": "Tonal Spot",
+  "n": "tonal spot"
+ },
+ {
+  "route": "appearance/wallpaper/colours",
+  "t": "Expressive",
+  "n": "expressive"
+ },
+ {
+  "route": "appearance/wallpaper/colours",
+  "t": "Fidelity",
+  "n": "fidelity"
+ },
+ {
+  "route": "appearance/wallpaper/colours",
+  "t": "Content",
+  "n": "content"
+ },
+ {
+  "route": "appearance/wallpaper/colours",
+  "t": "Fruit Salad",
+  "n": "fruit salad"
+ },
+ {
+  "route": "appearance/wallpaper/colours",
+  "t": "Rainbow",
+  "n": "rainbow"
+ },
+ {
+  "route": "appearance/wallpaper/colours",
+  "t": "Neutral",
+  "n": "neutral"
+ },
+ {
+  "route": "appearance/wallpaper/colours",
+  "t": "Monochrome",
+  "n": "monochrome"
+ },
+ {
+  "route": "appearance/wallpaper/colours",
+  "t": "Scheme Settings",
+  "n": "scheme settings"
+ },
+ {
+  "route": "appearance/wallpaper/colours",
+  "t": "Color Scheme",
+  "n": "color scheme"
+ },
+ {
+  "route": "appearance/wallpaper/colours",
+  "t": "Base color scheme style",
+  "n": "base color scheme style"
+ },
+ {
+  "route": "appearance/wallpaper/colours",
+  "t": "Scheme Variant",
+  "n": "scheme variant"
+ },
+ {
+  "route": "appearance/wallpaper/colours",
+  "t": "Select the color distribution algorithm",
+  "n": "select the color distribution algorithm"
+ },
+ {
+  "route": "appearance/tokens",
+  "t": "General",
+  "n": "general"
+ },
+ {
+  "route": "appearance/tokens",
+  "t": "Rounding & Spacing",
+  "n": "rounding & spacing"
+ },
+ {
+  "route": "appearance/tokens",
+  "t": "Adjust outer margins, paddings, and corner rounding",
+  "n": "adjust outer margins, paddings, and corner rounding"
+ },
+ {
+  "route": "appearance/tokens",
+  "t": "Font Sizes",
+  "n": "font sizes"
+ },
+ {
+  "route": "appearance/tokens",
+  "t": "Set typography scaling for interface text",
+  "n": "set typography scaling for interface text"
+ },
+ {
+  "route": "appearance/tokens",
+  "t": "Bar & Dashboard Sizes",
+  "n": "bar & dashboard sizes"
+ },
+ {
+  "route": "appearance/tokens",
+  "t": "Adjust widths of top bar widgets and dashboard tiles",
+  "n": "adjust widths of top bar widgets and dashboard tiles"
+ },
+ {
+  "route": "appearance/tokens",
+  "t": "Window & Lock Sizes",
+  "n": "window & lock sizes"
+ },
+ {
+  "route": "appearance/tokens",
+  "t": "Modify proportions for main settings window and lock screen",
+  "n": "modify proportions for main settings window and lock screen"
+ },
+ {
+  "route": "appearance/tokens",
+  "t": "Shell Element Sizes",
+  "n": "shell element sizes"
+ },
+ {
+  "route": "appearance/tokens",
+  "t": "Configure launcher grid, notifications, OSD, and sidebars",
+  "n": "configure launcher grid, notifications, osd, and sidebars"
+ },
+ {
+  "route": "appearance/tokens/rounding",
+  "t": "Corner Rounding",
+  "n": "corner rounding"
+ },
+ {
+  "route": "appearance/tokens/rounding",
+  "t": "Extra Small",
+  "n": "extra small"
+ },
+ {
+  "route": "appearance/tokens/rounding",
+  "t": "Small",
+  "n": "small"
+ },
+ {
+  "route": "appearance/tokens/rounding",
+  "t": "Medium",
+  "n": "medium"
+ },
+ {
+  "route": "appearance/tokens/rounding",
+  "t": "Large",
+  "n": "large"
+ },
+ {
+  "route": "appearance/tokens/rounding",
+  "t": "Large Increased",
+  "n": "large increased"
+ },
+ {
+  "route": "appearance/tokens/rounding",
+  "t": "Extra Large",
+  "n": "extra large"
+ },
+ {
+  "route": "appearance/tokens/rounding",
+  "t": "Extra Large Increased",
+  "n": "extra large increased"
+ },
+ {
+  "route": "appearance/tokens/rounding",
+  "t": "Extra Extra Large",
+  "n": "extra extra large"
+ },
+ {
+  "route": "appearance/tokens/rounding",
+  "t": "Layout Spacing",
+  "n": "layout spacing"
+ },
+ {
+  "route": "appearance/tokens/rounding",
+  "t": "Inner Padding",
+  "n": "inner padding"
+ },
+ {
+  "route": "appearance/tokens/fonts",
+  "t": "Standard Fonts",
+  "n": "standard fonts"
+ },
+ {
+  "route": "appearance/tokens/fonts",
+  "t": "Small",
+  "n": "small"
+ },
+ {
+  "route": "appearance/tokens/fonts",
+  "t": "Smaller",
+  "n": "smaller"
+ },
+ {
+  "route": "appearance/tokens/fonts",
+  "t": "Normal",
+  "n": "normal"
+ },
+ {
+  "route": "appearance/tokens/fonts",
+  "t": "Larger",
+  "n": "larger"
+ },
+ {
+  "route": "appearance/tokens/fonts",
+  "t": "Large",
+  "n": "large"
+ },
+ {
+  "route": "appearance/tokens/fonts",
+  "t": "Extra Large",
+  "n": "extra large"
+ },
+ {
+  "route": "appearance/tokens/fonts",
+  "t": "Monospace Fonts",
+  "n": "monospace fonts"
+ },
+ {
+  "route": "appearance/tokens/fonts",
+  "t": "Mono Small",
+  "n": "mono small"
+ },
+ {
+  "route": "appearance/tokens/fonts",
+  "t": "Mono Medium",
+  "n": "mono medium"
+ },
+ {
+  "route": "appearance/tokens/fonts",
+  "t": "Mono Large",
+  "n": "mono large"
+ },
+ {
+  "route": "appearance/tokens/sizes",
+  "t": "Status Bar Widgets",
+  "n": "status bar widgets"
+ },
+ {
+  "route": "appearance/tokens/sizes",
+  "t": "Inner Width",
+  "n": "inner width"
+ },
+ {
+  "route": "appearance/tokens/sizes",
+  "t": "Window Preview Size",
+  "n": "window preview size"
+ },
+ {
+  "route": "appearance/tokens/sizes",
+  "t": "Tray Menu Width",
+  "n": "tray menu width"
+ },
+ {
+  "route": "appearance/tokens/sizes",
+  "t": "Battery Width",
+  "n": "battery width"
+ },
+ {
+  "route": "appearance/tokens/sizes",
+  "t": "Network Width",
+  "n": "network width"
+ },
+ {
+  "route": "appearance/tokens/sizes",
+  "t": "Keyboard Layout Width",
+  "n": "keyboard layout width"
+ },
+ {
+  "route": "appearance/tokens/sizes",
+  "t": "Dashboard Widgets",
+  "n": "dashboard widgets"
+ },
+ {
+  "route": "appearance/tokens/sizes",
+  "t": "User Card Width",
+  "n": "user card width"
+ },
+ {
+  "route": "appearance/tokens/sizes",
+  "t": "Logo Size",
+  "n": "logo size"
+ },
+ {
+  "route": "appearance/tokens/sizes",
+  "t": "Uptime Text Size",
+  "n": "uptime text size"
+ },
+ {
+  "route": "appearance/tokens/sizes",
+  "t": "Date/Time Widget Width",
+  "n": "date/time widget width"
+ },
+ {
+  "route": "appearance/tokens/sizes",
+  "t": "Weather Width",
+  "n": "weather width"
+ },
+ {
+  "route": "appearance/tokens/sizes",
+  "t": "Media Widget Width",
+  "n": "media widget width"
+ },
+ {
+  "route": "appearance/tokens/sizes",
+  "t": "Media Section Width",
+  "n": "media section width"
+ },
+ {
+  "route": "appearance/tokens/sizes",
+  "t": "Media Cover Art Size",
+  "n": "media cover art size"
+ },
+ {
+  "route": "appearance/tokens/sizes",
+  "t": "Media Tab Width",
+  "n": "media tab width"
+ },
+ {
+  "route": "appearance/tokens/sizes",
+  "t": "Media Tab Height",
+  "n": "media tab height"
+ },
+ {
+  "route": "appearance/tokens/window",
+  "t": "Lock Screen",
+  "n": "lock screen"
+ },
+ {
+  "route": "appearance/tokens/window",
+  "t": "Height Multiplier",
+  "n": "height multiplier"
+ },
+ {
+  "route": "appearance/tokens/window",
+  "t": "Aspect Ratio",
+  "n": "aspect ratio"
+ },
+ {
+  "route": "appearance/tokens/window",
+  "t": "Center Card Width",
+  "n": "center card width"
+ },
+ {
+  "route": "appearance/tokens/window",
+  "t": "Forecast Item Width",
+  "n": "forecast item width"
+ },
+ {
+  "route": "appearance/tokens/window",
+  "t": "Large Logo Width",
+  "n": "large logo width"
+ },
+ {
+  "route": "appearance/tokens/window",
+  "t": "Large Font Width",
+  "n": "large font width"
+ },
+ {
+  "route": "appearance/tokens/window",
+  "t": "Settings window",
+  "n": "settings window"
+ },
+ {
+  "route": "appearance/tokens/window",
+  "t": "Minimum Width",
+  "n": "minimum width"
+ },
+ {
+  "route": "appearance/tokens/window",
+  "t": "Minimum Height",
+  "n": "minimum height"
+ },
+ {
+  "route": "appearance/tokens/window",
+  "t": "Max Navigation Width",
+  "n": "max navigation width"
+ },
+ {
+  "route": "appearance/tokens/window",
+  "t": "Max Content Width",
+  "n": "max content width"
+ },
+ {
+  "route": "appearance/tokens/window",
+  "t": "Popup Width",
+  "n": "popup width"
+ },
+ {
+  "route": "appearance/tokens/window",
+  "t": "Window Information Overlay",
+  "n": "window information overlay"
+ },
+ {
+  "route": "appearance/tokens/window",
+  "t": "Details Pane Width",
+  "n": "details pane width"
+ },
+ {
+  "route": "appearance/tokens/elements",
+  "t": "App Launcher",
+  "n": "app launcher"
+ },
+ {
+  "route": "appearance/tokens/elements",
+  "t": "Item Width",
+  "n": "item width"
+ },
+ {
+  "route": "appearance/tokens/elements",
+  "t": "Item Height",
+  "n": "item height"
+ },
+ {
+  "route": "appearance/tokens/elements",
+  "t": "Wallpaper Grid Width",
+  "n": "wallpaper grid width"
+ },
+ {
+  "route": "appearance/tokens/elements",
+  "t": "Wallpaper Grid Height",
+  "n": "wallpaper grid height"
+ },
+ {
+  "route": "appearance/tokens/elements",
+  "t": "Notification Width",
+  "n": "notification width"
+ },
+ {
+  "route": "appearance/tokens/elements",
+  "t": "App Image Size",
+  "n": "app image size"
+ },
+ {
+  "route": "appearance/tokens/elements",
+  "t": "Badge Indicator Size",
+  "n": "badge indicator size"
+ },
+ {
+  "route": "appearance/tokens/elements",
+  "t": "OSD & Volume Sliders",
+  "n": "osd & volume sliders"
+ },
+ {
+  "route": "appearance/tokens/elements",
+  "t": "Slider Width",
+  "n": "slider width"
+ },
+ {
+  "route": "appearance/tokens/elements",
+  "t": "Slider Height",
+  "n": "slider height"
+ },
+ {
+  "route": "appearance/tokens/elements",
+  "t": "Desktop Popouts & Panels",
+  "n": "desktop popouts & panels"
+ },
+ {
+  "route": "appearance/tokens/elements",
+  "t": "Session Menu Button Size",
+  "n": "session menu button size"
+ },
+ {
+  "route": "appearance/tokens/elements",
+  "t": "Sidebar Width",
+  "n": "sidebar width"
+ },
+ {
+  "route": "appearance/tokens/elements",
+  "t": "Utilities Drawer Width",
+  "n": "utilities drawer width"
+ },
+ {
+  "route": "appearance/tokens/elements",
+  "t": "Toast Notification Width",
+  "n": "toast notification width"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Desktop clock",
+  "n": "desktop clock"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Cute",
+  "n": "cute"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Food",
+  "n": "food"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Objects",
+  "n": "objects"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Distros",
+  "n": "distros"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Quote icon",
+  "n": "quote icon"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Random",
+  "n": "random"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "No icon",
+  "n": "no icon"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Clock color",
+  "n": "clock color"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Solid color",
+  "n": "solid color"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Split",
+  "n": "split"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Gradient",
+  "n": "gradient"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Auto",
+  "n": "auto"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Light",
+  "n": "light"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Dark",
+  "n": "dark"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Primary",
+  "n": "primary"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Secondary",
+  "n": "secondary"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Tertiary",
+  "n": "tertiary"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Container",
+  "n": "container"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Text",
+  "n": "text"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Screen position",
+  "n": "screen position"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "General",
+  "n": "general"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Show clock",
+  "n": "show clock"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Draggable",
+  "n": "draggable"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Pinned to screen",
+  "n": "pinned to screen"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Emptiest area of the wallpaper",
+  "n": "emptiest area of the wallpaper"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Busiest area of the wallpaper",
+  "n": "busiest area of the wallpaper"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Placement",
+  "n": "placement"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Distance from edge",
+  "n": "distance from edge"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "In pixels",
+  "n": "in pixels"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Eclipse",
+  "n": "eclipse"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Cookie (analog)",
+  "n": "cookie (analog)"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Digital",
+  "n": "digital"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Reset position",
+  "n": "reset position"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Goes back to draggable mode, in the top-left corner",
+  "n": "goes back to draggable mode, in the top-left corner"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Cookie",
+  "n": "cookie"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Cookie sides",
+  "n": "cookie sides"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "0 makes the clock round",
+  "n": "0 makes the clock round"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Full",
+  "n": "full"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Numbers",
+  "n": "numbers"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Dots",
+  "n": "dots"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "None",
+  "n": "none"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Dial",
+  "n": "dial"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Filled",
+  "n": "filled"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Classic",
+  "n": "classic"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Hollow",
+  "n": "hollow"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Hide",
+  "n": "hide"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Hour hand",
+  "n": "hour hand"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Medium",
+  "n": "medium"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Thin",
+  "n": "thin"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Thick",
+  "n": "thick"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Minute hand",
+  "n": "minute hand"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Dot",
+  "n": "dot"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Line",
+  "n": "line"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Second hand",
+  "n": "second hand"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Bubble",
+  "n": "bubble"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Border",
+  "n": "border"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Rectangle",
+  "n": "rectangle"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Date",
+  "n": "date"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Date inside the clock",
+  "n": "date inside the clock"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Hour indicators",
+  "n": "hour indicators"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Hour marks",
+  "n": "hour marks"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Wavy edges (sine)",
+  "n": "wavy edges (sine)"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Spin constantly",
+  "n": "spin constantly"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Shadow",
+  "n": "shadow"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Shadow size",
+  "n": "shadow size"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Show date",
+  "n": "show date"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Vertical",
+  "n": "vertical"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Animate digit changes",
+  "n": "animate digit changes"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Color",
+  "n": "color"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Hours color",
+  "n": "hours color"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Minutes color",
+  "n": "minutes color"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Date color",
+  "n": "date color"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Quote color",
+  "n": "quote color"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Gradient: start color",
+  "n": "gradient: start color"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Gradient: end color",
+  "n": "gradient: end color"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Horizontal",
+  "n": "horizontal"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Diagonal",
+  "n": "diagonal"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Gradient direction",
+  "n": "gradient direction"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Google Sans Flex",
+  "n": "google sans flex"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Nunito (rounded)",
+  "n": "nunito (rounded)"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Rubik",
+  "n": "rubik"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Space Grotesk",
+  "n": "space grotesk"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "JetBrains Mono",
+  "n": "jetbrains mono"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Digital (LCD)",
+  "n": "digital (lcd)"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Font",
+  "n": "font"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Italic",
+  "n": "italic"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Font size",
+  "n": "font size"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Font weight",
+  "n": "font weight"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Width",
+  "n": "width"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Hard",
+  "n": "hard"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Soft (blurred)",
+  "n": "soft (blurred)"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Outline",
+  "n": "outline"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Shadow color",
+  "n": "shadow color"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Custom",
+  "n": "custom"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Distance",
+  "n": "distance"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Shadow direction",
+  "n": "shadow direction"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Spread",
+  "n": "spread"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Quote",
+  "n": "quote"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Show a quote next to the clock",
+  "n": "show a quote next to the clock"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Rounded background (like the cookie)",
+  "n": "rounded background (like the cookie)"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Quote text",
+  "n": "quote text"
+ },
+ {
+  "route": "desktop/end4clock",
+  "t": "Write something…",
+  "n": "write something…"
+ },
+ {
+  "route": "desktop/wallbeat",
+  "t": "Applications",
+  "n": "applications"
+ },
+ {
+  "route": "desktop/wallbeat",
+  "t": "All apps",
+  "n": "all apps"
+ },
+ {
+  "route": "desktop/wallbeat",
+  "t": "Reacts to all PC sound. Turn on an app below to follow only it",
+  "n": "reacts to all pc sound. turn on an app below to follow only it"
+ },
+ {
+  "route": "desktop/wallbeat",
+  "t": "Playing sound now",
+  "n": "playing sound now"
+ },
+ {
+  "route": "desktop/wallbeat",
+  "t": "Closed",
+  "n": "closed"
+ },
+ {
+  "route": "bar/components",
+  "t": "Logo",
+  "n": "logo"
+ },
+ {
+  "route": "bar/components",
+  "t": "Workspaces",
+  "n": "workspaces"
+ },
+ {
+  "route": "bar/components",
+  "t": "GitHub",
+  "n": "github"
+ },
+ {
+  "route": "bar/components",
+  "t": "Spotify",
+  "n": "spotify"
+ },
+ {
+  "route": "bar/components",
+  "t": "Spacer",
+  "n": "spacer"
+ },
+ {
+  "route": "bar/components",
+  "t": "Active window",
+  "n": "active window"
+ },
+ {
+  "route": "bar/components",
+  "t": "System tray",
+  "n": "system tray"
+ },
+ {
+  "route": "bar/components",
+  "t": "Clock",
+  "n": "clock"
+ },
+ {
+  "route": "bar/components",
+  "t": "Status icons",
+  "n": "status icons"
+ },
+ {
+  "route": "bar/components",
+  "t": "Dock",
+  "n": "dock"
+ },
+ {
+  "route": "bar/components",
+  "t": "Power menu",
+  "n": "power menu"
+ },
+ {
+  "route": "bar/components",
+  "t": "Left",
+  "n": "left"
+ },
+ {
+  "route": "bar/components",
+  "t": "Top",
+  "n": "top"
+ },
+ {
+  "route": "bar/components",
+  "t": "Right",
+  "n": "right"
+ },
+ {
+  "route": "bar/components",
+  "t": "Bottom",
+  "n": "bottom"
+ },
+ {
+  "route": "bar/components",
+  "t": "Center",
+  "n": "center"
+ },
+ {
+  "route": "bar/components",
+  "t": "Add entry",
+  "n": "add entry"
+ },
+ {
+  "route": "bar/components",
+  "t": "Add new entry",
+  "n": "add new entry"
+ },
+ {
+  "route": "bar/components",
+  "t": "Add",
+  "n": "add"
+ },
+ {
+  "route": "bar/statusicons",
+  "t": "Lock keys",
+  "n": "lock keys"
+ },
+ {
+  "route": "bar/statusicons",
+  "t": "Keyboard layout",
+  "n": "keyboard layout"
+ },
+ {
+  "route": "bar/statusicons",
+  "t": "Speakers",
+  "n": "speakers"
+ },
+ {
+  "route": "bar/statusicons",
+  "t": "Microphone",
+  "n": "microphone"
+ },
+ {
+  "route": "bar/statusicons",
+  "t": "Bluetooth",
+  "n": "bluetooth"
+ },
+ {
+  "route": "bar/statusicons",
+  "t": "Peripheral battery",
+  "n": "peripheral battery"
+ },
+ {
+  "route": "bar/statusicons",
+  "t": "Visible icons",
+  "n": "visible icons"
+ },
+ {
+  "route": "bar/statusicons",
+  "t": "Add entry",
+  "n": "add entry"
+ },
+ {
+  "route": "bar/statusicons",
+  "t": "Add new entry",
+  "n": "add new entry"
+ },
+ {
+  "route": "bar/statusicons",
+  "t": "Add",
+  "n": "add"
+ },
+ {
+  "route": "bar/github",
+  "t": "Configuration",
+  "n": "configuration"
+ },
+ {
+  "route": "bar/github",
+  "t": "Personal Access Token",
+  "n": "personal access token"
+ },
+ {
+  "route": "bar/github",
+  "t": "Used to fetch your contribution graph (read:user)",
+  "n": "used to fetch your contribution graph (read:user)"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Circle",
+  "n": "circle"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Square",
+  "n": "square"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Pill",
+  "n": "pill"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Diamond",
+  "n": "diamond"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Clam Shell",
+  "n": "clam shell"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Pentagon",
+  "n": "pentagon"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Gem",
+  "n": "gem"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Cookie 4-Sided",
+  "n": "cookie 4-sided"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Cookie 6-Sided",
+  "n": "cookie 6-sided"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Cookie 7-Sided",
+  "n": "cookie 7-sided"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Cookie 9-Sided",
+  "n": "cookie 9-sided"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Cookie 12-Sided",
+  "n": "cookie 12-sided"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Lightweight",
+  "n": "lightweight"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Full",
+  "n": "full"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Minimal",
+  "n": "minimal"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Media tab",
+  "n": "media tab"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Preset",
+  "n": "preset"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Adjusts all effects at once",
+  "n": "adjusts all effects at once"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Custom",
+  "n": "custom"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Song alert",
+  "n": "song alert"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Show the song title when the track changes",
+  "n": "show the song title when the track changes"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Weather location",
+  "n": "weather location"
+ },
+ {
+  "route": "panels/dashboard",
+  "t": "Show the location in the weather tab",
+  "n": "show the location in the weather tab"
+ },
+ {
+  "route": "panels/launcher",
+  "t": "General",
+  "n": "general"
+ },
+ {
+  "route": "panels/launcher",
+  "t": "Action prefix",
+  "n": "action prefix"
+ },
+ {
+  "route": "panels/launcher",
+  "t": "Prefix used to run actions in the launcher",
+  "n": "prefix used to run actions in the launcher"
+ },
+ {
+  "route": "panels/launcher",
+  "t": "Prefix must not be alphanumeric",
+  "n": "prefix must not be alphanumeric"
+ },
+ {
+  "route": "panels/launcher",
+  "t": "Show tab names",
+  "n": "show tab names"
+ },
+ {
+  "route": "panels/launcher",
+  "t": "When off, only icons are shown",
+  "n": "when off, only icons are shown"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Wallpaper",
+  "n": "wallpaper"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Custom",
+  "n": "custom"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Top banner",
+  "n": "top banner"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Follows the current wallpaper (change it with the button on the banner corner)",
+  "n": "follows the current wallpaper (change it with the button on the banner corner)"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "News",
+  "n": "news"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Show News Tab",
+  "n": "show news tab"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Show the Arch Linux news tab in the sidebar",
+  "n": "show the arch linux news tab in the sidebar"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "AI Assistant",
+  "n": "ai assistant"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "OpenRouter API key",
+  "n": "openrouter api key"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Bearer key used for OpenRouter requests",
+  "n": "bearer key used for openrouter requests"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "OpenRouter model",
+  "n": "openrouter model"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Model id used when the OpenRouter provider is active",
+  "n": "model id used when the openrouter provider is active"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "OpenClaw gateway URL",
+  "n": "openclaw gateway url"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Base URL of the OpenClaw gateway",
+  "n": "base url of the openclaw gateway"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "OpenClaw token",
+  "n": "openclaw token"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Gateway bearer token used for authentication",
+  "n": "gateway bearer token used for authentication"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Gateway token",
+  "n": "gateway token"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "OpenClaw model",
+  "n": "openclaw model"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Model id used when the OpenClaw provider is active",
+  "n": "model id used when the openclaw provider is active"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Claude (Anthropic)",
+  "n": "claude (anthropic)"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Enable Claude",
+  "n": "enable claude"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Chat with Claude in the assistant panel (Super+A)",
+  "n": "chat with claude in the assistant panel (super+a)"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Subscription (Claude Code)",
+  "n": "subscription (claude code)"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "API key",
+  "n": "api key"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Connection",
+  "n": "connection"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Uses Claude Code with your Pro/Max subscription. No key, no extra cost",
+  "n": "uses claude code with your pro/max subscription. no key, no extra cost"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Uses the Anthropic API with a key (pay per token)",
+  "n": "uses the anthropic api with a key (pay per token)"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Anthropic API key",
+  "n": "anthropic api key"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Saved to ~/.config/eclipse/claude.json",
+  "n": "saved to ~/.config/eclipse/claude.json"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Using ANTHROPIC_API_KEY from the environment",
+  "n": "using anthropic_api_key from the environment"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Create one at console.anthropic.com",
+  "n": "create one at console.anthropic.com"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Claude model",
+  "n": "claude model"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Model ID, e.g. claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5",
+  "n": "model id, e.g. claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Low",
+  "n": "low"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Medium",
+  "n": "medium"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "High",
+  "n": "high"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Very high",
+  "n": "very high"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Max",
+  "n": "max"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "Effort",
+  "n": "effort"
+ },
+ {
+  "route": "panels/sidebar",
+  "t": "How much Claude thinks before answering (more = slower and costs more)",
+  "n": "how much claude thinks before answering (more = slower and costs more)"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Wi-Fi",
+  "n": "wi-fi"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Toggle wireless networking",
+  "n": "toggle wireless networking"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Bluetooth",
+  "n": "bluetooth"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Toggle the Bluetooth adapter",
+  "n": "toggle the bluetooth adapter"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Microphone",
+  "n": "microphone"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Mute or unmute the default source",
+  "n": "mute or unmute the default source"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Settings",
+  "n": "settings"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Open the settings window",
+  "n": "open the settings window"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Game mode",
+  "n": "game mode"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Toggle game mode",
+  "n": "toggle game mode"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Do not disturb",
+  "n": "do not disturb"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Silence notifications",
+  "n": "silence notifications"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "VPN",
+  "n": "vpn"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Connect or disconnect the VPN",
+  "n": "connect or disconnect the vpn"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Quick Share",
+  "n": "quick share"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Send and receive files nearby",
+  "n": "send and receive files nearby"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Wallpaper selector",
+  "n": "wallpaper selector"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Show the wallpaper picker menu",
+  "n": "show the wallpaper picker menu"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Pause video wallpaper",
+  "n": "pause video wallpaper"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Pause or resume the video wallpaper",
+  "n": "pause or resume the video wallpaper"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Pause PiP",
+  "n": "pause pip"
+ },
+ {
+  "route": "panels/utilities",
+  "t": "Pause or resume picture-in-picture",
+  "n": "pause or resume picture-in-picture"
+ },
+ {
+  "route": "panels/dock",
+  "t": "Icon pack",
+  "n": "icon pack"
+ },
+ {
+  "route": "panels/dock",
+  "t": "Pinned apps — drag ⠿ to reorder",
+  "n": "pinned apps — drag ⠿ to reorder"
+ },
+ {
+  "route": "panels/dock",
+  "t": "Pin an app",
+  "n": "pin an app"
+ },
+ {
+  "route": "panels/dock",
+  "t": "Choose the app to pin",
+  "n": "choose the app to pin"
+ },
+ {
+  "route": "panels/dock",
+  "t": "Pin",
+  "n": "pin"
+ },
+ {
+  "route": "panels/cheatsheet",
+  "t": "Keybind categories",
+  "n": "keybind categories"
+ },
+ {
+  "route": "panels/cheatsheet",
+  "t": "%1 keybinds",
+  "n": "%1 keybinds"
+ },
+ {
+  "route": "media/audio",
+  "t": "Output",
+  "n": "output"
+ },
+ {
+  "route": "media/audio",
+  "t": "Muted",
+  "n": "muted"
+ },
+ {
+  "route": "media/audio",
+  "t": "No output devices",
+  "n": "no output devices"
+ },
+ {
+  "route": "media/audio",
+  "t": "Input",
+  "n": "input"
+ },
+ {
+  "route": "media/audio",
+  "t": "No input devices",
+  "n": "no input devices"
+ },
+ {
+  "route": "media/audio",
+  "t": "App volumes",
+  "n": "app volumes"
+ },
+ {
+  "route": "media/audio",
+  "t": "No apps playing audio",
+  "n": "no apps playing audio"
+ },
+ {
+  "route": "media/audio",
+  "t": "Sound effects",
+  "n": "sound effects"
+ },
+ {
+  "route": "media/audio",
+  "t": "Sound theme",
+  "n": "sound theme"
+ },
+ {
+  "route": "media/audio",
+  "t": "Eclipse default",
+  "n": "eclipse default"
+ },
+ {
+  "route": "media/audio",
+  "t": "SFX Volume",
+  "n": "sfx volume"
+ },
+ {
+  "route": "media/audio",
+  "t": "Notification Volume",
+  "n": "notification volume"
+ },
+ {
+  "route": "media/audio",
+  "t": "Silence notifications",
+  "n": "silence notifications"
+ },
+ {
+  "route": "media/audio",
+  "t": "Mute notification sounds for specific apps",
+  "n": "mute notification sounds for specific apps"
+ },
+ {
+  "route": "media/audio",
+  "t": "Add",
+  "n": "add"
+ },
+ {
+  "route": "media/audio/apps",
+  "t": "Per-app volume for what's playing",
+  "n": "per-app volume for what's playing"
+ },
+ {
+  "route": "media/audio/apps",
+  "t": "No apps playing audio",
+  "n": "no apps playing audio"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Drop",
+  "n": "drop"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Felt",
+  "n": "felt"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Breeze",
+  "n": "breeze"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Theme",
+  "n": "theme"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Eclipse default",
+  "n": "eclipse default"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Sounds built into the shell",
+  "n": "sounds built into the shell"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Listen",
+  "n": "listen"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Notification",
+  "n": "notification"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Information",
+  "n": "information"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Warning",
+  "n": "warning"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Error",
+  "n": "error"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Volume",
+  "n": "volume"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Screenshot",
+  "n": "screenshot"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Recording",
+  "n": "recording"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Lock",
+  "n": "lock"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Unlock",
+  "n": "unlock"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "USB connected",
+  "n": "usb connected"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "USB removed",
+  "n": "usb removed"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Plugged in",
+  "n": "plugged in"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Completed",
+  "n": "completed"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Sounds on",
+  "n": "sounds on"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Turn off the sounds you don't want to hear",
+  "n": "turn off the sounds you don't want to hear"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Volume and buttons",
+  "n": "volume and buttons"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Edit calm theme",
+  "n": "edit calm theme"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Make your own theme. Adjust it and tap \"Generate and apply\" to hear it.",
+  "n": "make your own theme. adjust it and tap \"generate and apply\" to hear it."
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Timbre",
+  "n": "timbre"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Pitch",
+  "n": "pitch"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Semitones; negative = lower",
+  "n": "semitones; negative = lower"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Echo",
+  "n": "echo"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Echo length",
+  "n": "echo length"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Pace",
+  "n": "pace"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Theme volume",
+  "n": "theme volume"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Generating…",
+  "n": "generating…"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Generate and apply",
+  "n": "generate and apply"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Saved to ~/.local/share/sounds/calmo-%1",
+  "n": "saved to ~/.local/share/sounds/calmo-%1"
+ },
+ {
+  "route": "media/audio/sounds",
+  "t": "Reset to defaults",
+  "n": "reset to defaults"
+ },
+ {
+  "route": "devices/network",
+  "t": "Wi-Fi",
+  "n": "wi-fi"
+ },
+ {
+  "route": "devices/network",
+  "t": "Show all networks (%1)",
+  "n": "show all networks (%1)"
+ },
+ {
+  "route": "devices/network",
+  "t": "Saved networks",
+  "n": "saved networks"
+ },
+ {
+  "route": "devices/network",
+  "t": "Add network",
+  "n": "add network"
+ },
+ {
+  "route": "devices/network",
+  "t": "VPN",
+  "n": "vpn"
+ },
+ {
+  "route": "devices/network",
+  "t": "No VPN providers configured",
+  "n": "no vpn providers configured"
+ },
+ {
+  "route": "devices/network",
+  "t": "Tap to select",
+  "n": "tap to select"
+ },
+ {
+  "route": "devices/network",
+  "t": "Connecting…",
+  "n": "connecting…"
+ },
+ {
+  "route": "devices/network",
+  "t": "Disconnecting…",
+  "n": "disconnecting…"
+ },
+ {
+  "route": "devices/network",
+  "t": "Connected",
+  "n": "connected"
+ },
+ {
+  "route": "devices/network",
+  "t": "Authentication required",
+  "n": "authentication required"
+ },
+ {
+  "route": "devices/network",
+  "t": "An error occurred",
+  "n": "an error occurred"
+ },
+ {
+  "route": "devices/network",
+  "t": "Selected",
+  "n": "selected"
+ },
+ {
+  "route": "devices/network",
+  "t": "Interface",
+  "n": "interface"
+ },
+ {
+  "route": "devices/network",
+  "t": "Current ping",
+  "n": "current ping"
+ },
+ {
+  "route": "devices/network",
+  "t": "Add provider",
+  "n": "add provider"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "Disconnect",
+  "n": "disconnect"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "Connect",
+  "n": "connect"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "Connection",
+  "n": "connection"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "Status",
+  "n": "status"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "Connected",
+  "n": "connected"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "Not connected",
+  "n": "not connected"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "Interface",
+  "n": "interface"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "Speed",
+  "n": "speed"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "IP address",
+  "n": "ip address"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "Gateway",
+  "n": "gateway"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "MAC address",
+  "n": "mac address"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "IPv4",
+  "n": "ipv4"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "IP assignment",
+  "n": "ip assignment"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "Automatic (DHCP)",
+  "n": "automatic (dhcp)"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "Automatic, DNS only",
+  "n": "automatic, dns only"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "Manual",
+  "n": "manual"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "Address (CIDR)",
+  "n": "address (cidr)"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "IP and prefix, e.g. 192.168.1.50/24",
+  "n": "ip and prefix, e.g. 192.168.1.50/24"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "Enter a valid address in CIDR notation",
+  "n": "enter a valid address in cidr notation"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "Enter a valid gateway address",
+  "n": "enter a valid gateway address"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "DNS servers",
+  "n": "dns servers"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "Comma-separated",
+  "n": "comma-separated"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "Enter valid DNS server addresses",
+  "n": "enter valid dns server addresses"
+ },
+ {
+  "route": "devices/network/ethernet",
+  "t": "Apply",
+  "n": "apply"
+ },
+ {
+  "route": "devices/network/add",
+  "t": "Connect to a network manually.",
+  "n": "connect to a network manually."
+ },
+ {
+  "route": "devices/network/add",
+  "t": "Network name (SSID)",
+  "n": "network name (ssid)"
+ },
+ {
+  "route": "devices/network/add",
+  "t": "e.g. MyHiddenNetwork",
+  "n": "e.g. myhiddennetwork"
+ },
+ {
+  "route": "devices/network/add",
+  "t": "Network name is required",
+  "n": "network name is required"
+ },
+ {
+  "route": "devices/network/add",
+  "t": "Hidden network",
+  "n": "hidden network"
+ },
+ {
+  "route": "devices/network/add",
+  "t": "Actively probe for a network that doesn't broadcast its name",
+  "n": "actively probe for a network that doesn't broadcast its name"
+ },
+ {
+  "route": "devices/network/add",
+  "t": "Security",
+  "n": "security"
+ },
+ {
+  "route": "devices/network/add",
+  "t": "WPA/WPA2/WPA3 Personal",
+  "n": "wpa/wpa2/wpa3 personal"
+ },
+ {
+  "route": "devices/network/add",
+  "t": "None (open)",
+  "n": "none (open)"
+ },
+ {
+  "route": "devices/network/add",
+  "t": "Password",
+  "n": "password"
+ },
+ {
+  "route": "devices/network/add",
+  "t": "WPA passwords are at least 8 characters",
+  "n": "wpa passwords are at least 8 characters"
+ },
+ {
+  "route": "devices/network/add",
+  "t": "Connection failed — check the password",
+  "n": "connection failed — check the password"
+ },
+ {
+  "route": "devices/network/add",
+  "t": "Password must be at least 8 characters",
+  "n": "password must be at least 8 characters"
+ },
+ {
+  "route": "devices/network/add",
+  "t": "Cancel",
+  "n": "cancel"
+ },
+ {
+  "route": "devices/network/add",
+  "t": "Connect",
+  "n": "connect"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Forget",
+  "n": "forget"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Disconnect",
+  "n": "disconnect"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Connection",
+  "n": "connection"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Signal",
+  "n": "signal"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Security",
+  "n": "security"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Open",
+  "n": "open"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Frequency",
+  "n": "frequency"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "%1 MHz",
+  "n": "%1 mhz"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "IP address",
+  "n": "ip address"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Gateway",
+  "n": "gateway"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "MAC address",
+  "n": "mac address"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Behaviour",
+  "n": "behaviour"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Connect automatically",
+  "n": "connect automatically"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Join this network when it's in range",
+  "n": "join this network when it's in range"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "IPv4",
+  "n": "ipv4"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "IP assignment",
+  "n": "ip assignment"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Automatic (DHCP)",
+  "n": "automatic (dhcp)"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Automatic, DNS only",
+  "n": "automatic, dns only"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Manual",
+  "n": "manual"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Address (CIDR)",
+  "n": "address (cidr)"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "IP and prefix, e.g. 192.168.1.50/24",
+  "n": "ip and prefix, e.g. 192.168.1.50/24"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Enter a valid address in CIDR notation",
+  "n": "enter a valid address in cidr notation"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Enter a valid gateway address",
+  "n": "enter a valid gateway address"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "DNS servers",
+  "n": "dns servers"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Comma-separated",
+  "n": "comma-separated"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Enter valid DNS server addresses",
+  "n": "enter valid dns server addresses"
+ },
+ {
+  "route": "devices/network/wifi",
+  "t": "Apply",
+  "n": "apply"
+ },
+ {
+  "route": "devices/network/vpn",
+  "t": "Edit VPN provider",
+  "n": "edit vpn provider"
+ },
+ {
+  "route": "devices/network/vpn",
+  "t": "Add VPN provider",
+  "n": "add vpn provider"
+ },
+ {
+  "route": "devices/network/vpn",
+  "t": "Known names (wireguard, warp, tailscale, netbird) fill in their commands. Others need connect/disconnect commands.",
+  "n": "known names (wireguard, warp, tailscale, netbird) fill in their commands. others need connect/disconnect commands."
+ },
+ {
+  "route": "devices/network/vpn",
+  "t": "Provider name",
+  "n": "provider name"
+ },
+ {
+  "route": "devices/network/vpn",
+  "t": "Built-in id or a custom name",
+  "n": "built-in id or a custom name"
+ },
+ {
+  "route": "devices/network/vpn",
+  "t": "Provider name is required",
+  "n": "provider name is required"
+ },
+ {
+  "route": "devices/network/vpn",
+  "t": "Display name",
+  "n": "display name"
+ },
+ {
+  "route": "devices/network/vpn",
+  "t": "Shown in the list",
+  "n": "shown in the list"
+ },
+ {
+  "route": "devices/network/vpn",
+  "t": "Interface",
+  "n": "interface"
+ },
+ {
+  "route": "devices/network/vpn",
+  "t": "Network interface (for WireGuard / status checks)",
+  "n": "network interface (for wireguard / status checks)"
+ },
+ {
+  "route": "devices/network/vpn",
+  "t": "Custom commands (optional)",
+  "n": "custom commands (optional)"
+ },
+ {
+  "route": "devices/network/vpn",
+  "t": "Connect command",
+  "n": "connect command"
+ },
+ {
+  "route": "devices/network/vpn",
+  "t": "Leave empty to use the built-in default",
+  "n": "leave empty to use the built-in default"
+ },
+ {
+  "route": "devices/network/vpn",
+  "t": "Disconnect command",
+  "n": "disconnect command"
+ },
+ {
+  "route": "devices/network/vpn",
+  "t": "Delete",
+  "n": "delete"
+ },
+ {
+  "route": "devices/network/vpn",
+  "t": "Cancel",
+  "n": "cancel"
+ },
+ {
+  "route": "devices/network/vpn",
+  "t": "Save",
+  "n": "save"
+ },
+ {
+  "route": "devices/network/vpn",
+  "t": "Add",
+  "n": "add"
+ },
+ {
+  "route": "devices/network/all",
+  "t": "Filters",
+  "n": "filters"
+ },
+ {
+  "route": "devices/network/all",
+  "t": "Saved",
+  "n": "saved"
+ },
+ {
+  "route": "devices/network/all",
+  "t": "Secured",
+  "n": "secured"
+ },
+ {
+  "route": "devices/network/all",
+  "t": "5 GHz",
+  "n": "5 ghz"
+ },
+ {
+  "route": "devices/network/all",
+  "t": "2.4 GHz",
+  "n": "2.4 ghz"
+ },
+ {
+  "route": "devices/network/saved",
+  "t": "No saved networks",
+  "n": "no saved networks"
+ },
+ {
+  "route": "devices/network/saved",
+  "t": "Open",
+  "n": "open"
+ },
+ {
+  "route": "devices/network/saved",
+  "t": "Unknown",
+  "n": "unknown"
+ },
+ {
+  "route": "devices/network/saved",
+  "t": "Connected • %1",
+  "n": "connected • %1"
+ },
+ {
+  "route": "devices/bluetooth",
+  "t": "Connected devices",
+  "n": "connected devices"
+ },
+ {
+  "route": "devices/bluetooth",
+  "t": "No saved devices",
+  "n": "no saved devices"
+ },
+ {
+  "route": "devices/bluetooth",
+  "t": "Bluetooth disabled",
+  "n": "bluetooth disabled"
+ },
+ {
+  "route": "devices/bluetooth",
+  "t": "Unknown",
+  "n": "unknown"
+ },
+ {
+  "route": "devices/bluetooth",
+  "t": "Saved",
+  "n": "saved"
+ },
+ {
+  "route": "devices/bluetooth",
+  "t": "Connected • %1",
+  "n": "connected • %1"
+ },
+ {
+  "route": "devices/bluetooth",
+  "t": "Connected",
+  "n": "connected"
+ },
+ {
+  "route": "devices/bluetooth",
+  "t": "Pair new device",
+  "n": "pair new device"
+ },
+ {
+  "route": "devices/bluetooth",
+  "t": "Discoverable",
+  "n": "discoverable"
+ },
+ {
+  "route": "devices/bluetooth",
+  "t": "Allow nearby devices to find this one",
+  "n": "allow nearby devices to find this one"
+ },
+ {
+  "route": "devices/bluetooth",
+  "t": "Pairable",
+  "n": "pairable"
+ },
+ {
+  "route": "devices/bluetooth",
+  "t": "Allow nearby devices to pair with this one",
+  "n": "allow nearby devices to pair with this one"
+ },
+ {
+  "route": "devices/bluetooth/device",
+  "t": "Connected • %1",
+  "n": "connected • %1"
+ },
+ {
+  "route": "devices/bluetooth/device",
+  "t": "Connected",
+  "n": "connected"
+ },
+ {
+  "route": "devices/bluetooth/device",
+  "t": "Paired",
+  "n": "paired"
+ },
+ {
+  "route": "devices/bluetooth/device",
+  "t": "Not paired",
+  "n": "not paired"
+ },
+ {
+  "route": "devices/bluetooth/device",
+  "t": "Device",
+  "n": "device"
+ },
+ {
+  "route": "devices/bluetooth/device",
+  "t": "Forget",
+  "n": "forget"
+ },
+ {
+  "route": "devices/bluetooth/device",
+  "t": "Disconnect",
+  "n": "disconnect"
+ },
+ {
+  "route": "devices/bluetooth/device",
+  "t": "Connect",
+  "n": "connect"
+ },
+ {
+  "route": "devices/bluetooth/device",
+  "t": "Trusted",
+  "n": "trusted"
+ },
+ {
+  "route": "devices/bluetooth/device",
+  "t": "Allow this device to connect automatically",
+  "n": "allow this device to connect automatically"
+ },
+ {
+  "route": "devices/bluetooth/device",
+  "t": "Reconnect on startup",
+  "n": "reconnect on startup"
+ },
+ {
+  "route": "devices/bluetooth/device",
+  "t": "Attempt to connect this device when the shell starts",
+  "n": "attempt to connect this device when the shell starts"
+ },
+ {
+  "route": "devices/bluetooth/device",
+  "t": "Blocked",
+  "n": "blocked"
+ },
+ {
+  "route": "devices/bluetooth/device",
+  "t": "Prevent this device from connecting",
+  "n": "prevent this device from connecting"
+ },
+ {
+  "route": "devices/bluetooth/device",
+  "t": "Wake allowed",
+  "n": "wake allowed"
+ },
+ {
+  "route": "devices/bluetooth/device",
+  "t": "Allow this device to wake the system",
+  "n": "allow this device to wake the system"
+ },
+ {
+  "route": "devices/bluetooth/device",
+  "t": "Unavailable",
+  "n": "unavailable"
+ },
+ {
+  "route": "devices/bluetooth/device",
+  "t": "Address",
+  "n": "address"
+ },
+ {
+  "route": "devices/bluetooth/pair",
+  "t": "Available devices",
+  "n": "available devices"
+ },
+ {
+  "route": "devices/bluetooth/pair",
+  "t": "Searching for devices…",
+  "n": "searching for devices…"
+ },
+ {
+  "route": "devices/bluetooth/pair",
+  "t": "Unknown device",
+  "n": "unknown device"
+ },
+ {
+  "route": "devices/bluetooth/pair",
+  "t": "Pairing…",
+  "n": "pairing…"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Don't mirror",
+  "n": "don't mirror"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Hyprland default",
+  "n": "hyprland default"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Off",
+  "n": "off"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Always on",
+  "n": "always on"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Fullscreen only",
+  "n": "fullscreen only"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Arrangement",
+  "n": "arrangement"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Selected display",
+  "n": "selected display"
+ },
+ {
+  "route": "devices/displays",
+  "t": "%1 (off)",
+  "n": "%1 (off)"
+ },
+ {
+  "route": "devices/displays",
+  "t": "%1 (mirror)",
+  "n": "%1 (mirror)"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Identify displays",
+  "n": "identify displays"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Shows each display's name in its corner",
+  "n": "shows each display's name in its corner"
+ },
+ {
+  "route": "devices/displays",
+  "t": "It's the only display on",
+  "n": "it's the only display on"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Turning off removes the display from the layout and moves its windows",
+  "n": "turning off removes the display from the layout and moves its windows"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Resolution",
+  "n": "resolution"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Usable area: %1 × %2",
+  "n": "usable area: %1 × %2"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Refresh rate",
+  "n": "refresh rate"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Only scales that divide the resolution evenly are shown (no blur)",
+  "n": "only scales that divide the resolution evenly are shown (no blur)"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Rotation",
+  "n": "rotation"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Normal",
+  "n": "normal"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Color",
+  "n": "color"
+ },
+ {
+  "route": "devices/displays",
+  "t": "VRR (FreeSync / G-Sync)",
+  "n": "vrr (freesync / g-sync)"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Variable refresh rate for this display only",
+  "n": "variable refresh rate for this display only"
+ },
+ {
+  "route": "devices/displays",
+  "t": "This display's EDID reports no VRR range",
+  "n": "this display's edid reports no vrr range"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Mirror",
+  "n": "mirror"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Shows the same image as another display",
+  "n": "shows the same image as another display"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Unapplied changes",
+  "n": "unapplied changes"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Undo",
+  "n": "undo"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Apply",
+  "n": "apply"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Workspaces",
+  "n": "workspaces"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Manage workspaces",
+  "n": "manage workspaces"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Move between displays, rename, pin workspaces to a display",
+  "n": "move between displays, rename, pin workspaces to a display"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Virtual displays",
+  "n": "virtual displays"
+ },
+ {
+  "route": "devices/displays",
+  "t": "Created by streaming (Hermes/Sunshine). Not saved here.",
+  "n": "created by streaming (hermes/sunshine). not saved here."
+ },
+ {
+  "route": "devices/displays/workspaces",
+  "t": "display default",
+  "n": "display default"
+ },
+ {
+  "route": "devices/displays/workspaces",
+  "t": "always exists",
+  "n": "always exists"
+ },
+ {
+  "route": "devices/displays/workspaces",
+  "t": "name “%1”",
+  "n": "name “%1”"
+ },
+ {
+  "route": "devices/displays/workspaces",
+  "t": "Display only",
+  "n": "display only"
+ },
+ {
+  "route": "devices/displays/workspaces",
+  "t": "Open now",
+  "n": "open now"
+ },
+ {
+  "route": "devices/displays/workspaces",
+  "t": " (virtual)",
+  "n": " (virtual)"
+ },
+ {
+  "route": "devices/displays/workspaces",
+  "t": "Workspace %1 name",
+  "n": "workspace %1 name"
+ },
+ {
+  "route": "devices/displays/workspaces",
+  "t": "Enter saves · empty goes back to the number",
+  "n": "enter saves · empty goes back to the number"
+ },
+ {
+  "route": "devices/displays/workspaces",
+  "t": "Swap workspaces between displays",
+  "n": "swap workspaces between displays"
+ },
+ {
+  "route": "devices/displays/workspaces",
+  "t": "What is on %1 goes to %2 and vice versa",
+  "n": "what is on %1 goes to %2 and vice versa"
+ },
+ {
+  "route": "devices/displays/workspaces",
+  "t": "Click to go · drag to another display · right-click to rename",
+  "n": "click to go · drag to another display · right-click to rename"
+ },
+ {
+  "route": "devices/displays/workspaces",
+  "t": "Fixed rules",
+  "n": "fixed rules"
+ },
+ {
+  "route": "devices/displays/workspaces",
+  "t": "Workspace %1 → %2",
+  "n": "workspace %1 → %2"
+ },
+ {
+  "route": "devices/displays/workspaces",
+  "t": "any display",
+  "n": "any display"
+ },
+ {
+  "route": "devices/displays/workspaces",
+  "t": "Add rule",
+  "n": "add rule"
+ },
+ {
+  "route": "devices/displays/workspaces",
+  "t": "Pin a workspace to a display, name it and keep it always open",
+  "n": "pin a workspace to a display, name it and keep it always open"
+ },
+ {
+  "route": "devices/displays/rule",
+  "t": "Workspace %1",
+  "n": "workspace %1"
+ },
+ {
+  "route": "devices/displays/rule",
+  "t": "Any display",
+  "n": "any display"
+ },
+ {
+  "route": "devices/displays/rule",
+  "t": "Workspace number",
+  "n": "workspace number"
+ },
+ {
+  "route": "devices/displays/rule",
+  "t": "Display",
+  "n": "display"
+ },
+ {
+  "route": "devices/displays/rule",
+  "t": "The workspace always opens on this display",
+  "n": "the workspace always opens on this display"
+ },
+ {
+  "route": "devices/displays/rule",
+  "t": "Display default",
+  "n": "display default"
+ },
+ {
+  "route": "devices/displays/rule",
+  "t": "The workspace shown when the display turns on",
+  "n": "the workspace shown when the display turns on"
+ },
+ {
+  "route": "devices/displays/rule",
+  "t": "Always exists",
+  "n": "always exists"
+ },
+ {
+  "route": "devices/displays/rule",
+  "t": "Doesn't disappear when empty",
+  "n": "doesn't disappear when empty"
+ },
+ {
+  "route": "devices/displays/rule",
+  "t": "Name",
+  "n": "name"
+ },
+ {
+  "route": "devices/displays/rule",
+  "t": "Shown instead of the number (empty = number)",
+  "n": "shown instead of the number (empty = number)"
+ },
+ {
+  "route": "devices/displays/rule",
+  "t": "Remove rule",
+  "n": "remove rule"
+ },
+ {
+  "route": "devices/quickshare",
+  "t": "Status",
+  "n": "status"
+ },
+ {
+  "route": "devices/quickshare",
+  "t": "Enable Quick Share",
+  "n": "enable quick share"
+ },
+ {
+  "route": "devices/quickshare",
+  "t": "Discoverable by nearby devices",
+  "n": "discoverable by nearby devices"
+ },
+ {
+  "route": "devices/quickshare",
+  "t": "Disabled",
+  "n": "disabled"
+ },
+ {
+  "route": "system/apps",
+  "t": "None",
+  "n": "none"
+ },
+ {
+  "route": "system/apps",
+  "t": "Library",
+  "n": "library"
+ },
+ {
+  "route": "system/apps",
+  "t": "All apps",
+  "n": "all apps"
+ },
+ {
+  "route": "system/apps",
+  "t": "Installed apps, favorites and hidden apps",
+  "n": "installed apps, favorites and hidden apps"
+ },
+ {
+  "route": "system/apps",
+  "t": "Default applications",
+  "n": "default applications"
+ },
+ {
+  "route": "system/apps",
+  "t": "Audio",
+  "n": "audio"
+ },
+ {
+  "route": "system/apps",
+  "t": "Media playback",
+  "n": "media playback"
+ },
+ {
+  "route": "system/apps",
+  "t": "File manager",
+  "n": "file manager"
+ },
+ {
+  "route": "system/apps",
+  "t": "Browser (links)",
+  "n": "browser (links)"
+ },
+ {
+  "route": "system/apps",
+  "t": "Images",
+  "n": "images"
+ },
+ {
+  "route": "system/apps",
+  "t": "Videos",
+  "n": "videos"
+ },
+ {
+  "route": "system/apps",
+  "t": "Music",
+  "n": "music"
+ },
+ {
+  "route": "system/apps",
+  "t": "Text files",
+  "n": "text files"
+ },
+ {
+  "route": "system/apps",
+  "t": "Code and scripts (HTML, JS, Python, shell…)",
+  "n": "code and scripts (html, js, python, shell…)"
+ },
+ {
+  "route": "system/apps",
+  "t": "PDF and e-books",
+  "n": "pdf and e-books"
+ },
+ {
+  "route": "system/apps",
+  "t": "Documents and spreadsheets",
+  "n": "documents and spreadsheets"
+ },
+ {
+  "route": "system/apps",
+  "t": "Archives (ZIP, RAR, 7z, tar…)",
+  "n": "archives (zip, rar, 7z, tar…)"
+ },
+ {
+  "route": "system/apps",
+  "t": "Torrents and magnet links",
+  "n": "torrents and magnet links"
+ },
+ {
+  "route": "system/apps",
+  "t": "Email",
+  "n": "email"
+ },
+ {
+  "route": "system/apps/info",
+  "t": "Launcher",
+  "n": "launcher"
+ },
+ {
+  "route": "system/apps/info",
+  "t": "Favourite",
+  "n": "favourite"
+ },
+ {
+  "route": "system/apps/info",
+  "t": "Matched by a regex in favouriteApps. Edit the config file to change it",
+  "n": "matched by a regex in favouriteapps. edit the config file to change it"
+ },
+ {
+  "route": "system/apps/info",
+  "t": "Pin to the top of the launcher",
+  "n": "pin to the top of the launcher"
+ },
+ {
+  "route": "system/apps/info",
+  "t": "Hidden",
+  "n": "hidden"
+ },
+ {
+  "route": "system/apps/info",
+  "t": "Matched by a regex in hiddenApps. Edit the config file to change it",
+  "n": "matched by a regex in hiddenapps. edit the config file to change it"
+ },
+ {
+  "route": "system/apps/info",
+  "t": "Hide from the launcher",
+  "n": "hide from the launcher"
+ },
+ {
+  "route": "system/apps/info",
+  "t": "Details",
+  "n": "details"
+ },
+ {
+  "route": "system/apps/info",
+  "t": "App ID",
+  "n": "app id"
+ },
+ {
+  "route": "system/apps/info",
+  "t": "Command",
+  "n": "command"
+ },
+ {
+  "route": "system/startup",
+  "t": "Apps on session start",
+  "n": "apps on session start"
+ },
+ {
+  "route": "system/startup",
+  "t": "No apps yet. Apps here open right after boot, behind the lock screen.",
+  "n": "no apps yet. apps here open right after boot, behind the lock screen."
+ },
+ {
+  "route": "system/startup",
+  "t": "App",
+  "n": "app"
+ },
+ {
+  "route": "system/startup",
+  "t": "Add app",
+  "n": "add app"
+ },
+ {
+  "route": "system/startup",
+  "t": "Choose an app",
+  "n": "choose an app"
+ },
+ {
+  "route": "system/startup",
+  "t": "Add",
+  "n": "add"
+ },
+ {
+  "route": "system/startup",
+  "t": "Add command",
+  "n": "add command"
+ },
+ {
+  "route": "system/startup",
+  "t": "Enter to add (e.g. a script or an app with arguments)",
+  "n": "enter to add (e.g. a script or an app with arguments)"
+ },
+ {
+  "route": "system/startup",
+  "t": "command…",
+  "n": "command…"
+ },
+ {
+  "route": "system/startup",
+  "t": "Lock screen and intro",
+  "n": "lock screen and intro"
+ },
+ {
+  "route": "system/startup",
+  "t": "Watch the intro now",
+  "n": "watch the intro now"
+ },
+ {
+  "route": "system/startup",
+  "t": "Locks the screen and plays the intro (unlock with your password)",
+  "n": "locks the screen and plays the intro (unlock with your password)"
+ },
+ {
+  "route": "system/hyprland",
+  "t": "Variables",
+  "n": "variables"
+ },
+ {
+  "route": "system/hyprland",
+  "t": "Manage your hyprland variables",
+  "n": "manage your hyprland variables"
+ },
+ {
+  "route": "system/hyprland",
+  "t": "Keybinds",
+  "n": "keybinds"
+ },
+ {
+  "route": "system/hyprland",
+  "t": "Manage your hyprland keybinds",
+  "n": "manage your hyprland keybinds"
+ },
+ {
+  "route": "system/hyprland",
+  "t": "User configuration",
+  "n": "user configuration"
+ },
+ {
+  "route": "system/hyprland",
+  "t": "Advanced configuration options",
+  "n": "advanced configuration options"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Browser",
+  "n": "browser"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Editor",
+  "n": "editor"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "File manager",
+  "n": "file manager"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Audio settings",
+  "n": "audio settings"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Touchpad",
+  "n": "touchpad"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Disable while typing",
+  "n": "disable while typing"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Scroll factor",
+  "n": "scroll factor"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Gesture fingers",
+  "n": "gesture fingers"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Fingers to switch workspace",
+  "n": "fingers to switch workspace"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Gesture fingers (extra)",
+  "n": "gesture fingers (extra)"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Blur enabled",
+  "n": "blur enabled"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Blur special workspace",
+  "n": "blur special workspace"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Blur popups",
+  "n": "blur popups"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Blur input methods",
+  "n": "blur input methods"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Blur size",
+  "n": "blur size"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Blur passes",
+  "n": "blur passes"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Xray blur",
+  "n": "xray blur"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Shadow",
+  "n": "shadow"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Shadow enabled",
+  "n": "shadow enabled"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Shadow range",
+  "n": "shadow range"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Shadow strength",
+  "n": "shadow strength"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Shadow color",
+  "n": "shadow color"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Gaps",
+  "n": "gaps"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Workspace gaps",
+  "n": "workspace gaps"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Window inner gaps",
+  "n": "window inner gaps"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Window outer gaps",
+  "n": "window outer gaps"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Outer gaps with a single window",
+  "n": "outer gaps with a single window"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Window styling",
+  "n": "window styling"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Window opacity",
+  "n": "window opacity"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Window rounding",
+  "n": "window rounding"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Window border size",
+  "n": "window border size"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Active window border color",
+  "n": "active window border color"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Inactive window border color",
+  "n": "inactive window border color"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Misc",
+  "n": "misc"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Volume step",
+  "n": "volume step"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Cursor theme",
+  "n": "cursor theme"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Cursor size",
+  "n": "cursor size"
+ },
+ {
+  "route": "system/hyprland/variables",
+  "t": "Sleep gesture command",
+  "n": "sleep gesture command"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Recording…",
+  "n": "recording…"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Unbound",
+  "n": "unbound"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Workspaces",
+  "n": "workspaces"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Move window to workspace",
+  "n": "move window to workspace"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Move window to workspace group",
+  "n": "move window to workspace group"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Go to workspace",
+  "n": "go to workspace"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Go to workspace group",
+  "n": "go to workspace group"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Next workspace",
+  "n": "next workspace"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Previous workspace",
+  "n": "previous workspace"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Window Group",
+  "n": "window group"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Next in group",
+  "n": "next in group"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Previous in group",
+  "n": "previous in group"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Ungroup",
+  "n": "ungroup"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Toggle group",
+  "n": "toggle group"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Window Action",
+  "n": "window action"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Move window",
+  "n": "move window"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Resize window",
+  "n": "resize window"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Picture-in-picture",
+  "n": "picture-in-picture"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Pin window",
+  "n": "pin window"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Fullscreen",
+  "n": "fullscreen"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Bordered fullscreen",
+  "n": "bordered fullscreen"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Toggle floating",
+  "n": "toggle floating"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Close window",
+  "n": "close window"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Special Workspaces",
+  "n": "special workspaces"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Toggle special workspace",
+  "n": "toggle special workspace"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "System monitor",
+  "n": "system monitor"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Music",
+  "n": "music"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Communication",
+  "n": "communication"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Tasks",
+  "n": "tasks"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Browser",
+  "n": "browser"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Editor",
+  "n": "editor"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "File manager",
+  "n": "file manager"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Misc",
+  "n": "misc"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Session menu",
+  "n": "session menu"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Show sidebar",
+  "n": "show sidebar"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Clear notifications",
+  "n": "clear notifications"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Show panels",
+  "n": "show panels"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Lock screen",
+  "n": "lock screen"
+ },
+ {
+  "route": "system/hyprland/keybinds",
+  "t": "Restore lock screen",
+  "n": "restore lock screen"
+ },
+ {
+  "route": "system/hyprland/user",
+  "t": "Line %1: ",
+  "n": "line %1: "
+ },
+ {
+  "route": "system/hyprland/user",
+  "t": "Nothing was saved.",
+  "n": "nothing was saved."
+ },
+ {
+  "route": "system/hyprland/user",
+  "t": "Applying…",
+  "n": "applying…"
+ },
+ {
+  "route": "system/hyprland/user",
+  "t": "Configuration error",
+  "n": "configuration error"
+ },
+ {
+  "route": "system/hyprland/user",
+  "t": "Unsaved changes",
+  "n": "unsaved changes"
+ },
+ {
+  "route": "system/hyprland/user",
+  "t": "Saved and applied",
+  "n": "saved and applied"
+ },
+ {
+  "route": "system/hyprland/user",
+  "t": "Discard",
+  "n": "discard"
+ },
+ {
+  "route": "system/hyprland/user",
+  "t": "Save and apply",
+  "n": "save and apply"
+ },
+ {
+  "route": "system/hyprland/user",
+  "t": "Restore previous version",
+  "n": "restore previous version"
+ },
+ {
+  "route": "system/services",
+  "t": "Auto",
+  "n": "auto"
+ },
+ {
+  "route": "system/services",
+  "t": "Local",
+  "n": "local"
+ },
+ {
+  "route": "system/services",
+  "t": "Generic",
+  "n": "generic"
+ },
+ {
+  "route": "system/services",
+  "t": "None",
+  "n": "none"
+ },
+ {
+  "route": "system/services",
+  "t": "Notifications, toasts, timeouts",
+  "n": "notifications, toasts, timeouts"
+ },
+ {
+  "route": "system/services",
+  "t": "Polling",
+  "n": "polling"
+ },
+ {
+  "route": "system/services",
+  "t": "System stats refresh",
+  "n": "system stats refresh"
+ },
+ {
+  "route": "system/services",
+  "t": "CPU, memory and GPU update interval (seconds)",
+  "n": "cpu, memory and gpu update interval (seconds)"
+ },
+ {
+  "route": "system/services",
+  "t": "Wi-Fi rescan",
+  "n": "wi-fi rescan"
+ },
+ {
+  "route": "system/services",
+  "t": "How often available networks are rescanned (seconds)",
+  "n": "how often available networks are rescanned (seconds)"
+ },
+ {
+  "route": "system/services",
+  "t": "Media & lyrics",
+  "n": "media & lyrics"
+ },
+ {
+  "route": "system/services",
+  "t": "Lyrics backend",
+  "n": "lyrics backend"
+ },
+ {
+  "route": "system/services",
+  "t": "Source used to fetch synced lyrics",
+  "n": "source used to fetch synced lyrics"
+ },
+ {
+  "route": "system/services",
+  "t": "Default player",
+  "n": "default player"
+ },
+ {
+  "route": "system/services",
+  "t": "Preferred media player when several are open",
+  "n": "preferred media player when several are open"
+ },
+ {
+  "route": "system/services",
+  "t": "Input increments",
+  "n": "input increments"
+ },
+ {
+  "route": "system/services",
+  "t": "Volume step",
+  "n": "volume step"
+ },
+ {
+  "route": "system/services",
+  "t": "Amount the volume changes per scroll (%)",
+  "n": "amount the volume changes per scroll (%)"
+ },
+ {
+  "route": "system/services",
+  "t": "Brightness step",
+  "n": "brightness step"
+ },
+ {
+  "route": "system/services",
+  "t": "Amount the brightness changes per scroll (%)",
+  "n": "amount the brightness changes per scroll (%)"
+ },
+ {
+  "route": "system/services",
+  "t": "Max volume",
+  "n": "max volume"
+ },
+ {
+  "route": "system/services",
+  "t": "Upper limit for output volume (%)",
+  "n": "upper limit for output volume (%)"
+ },
+ {
+  "route": "system/services",
+  "t": "Service tuning",
+  "n": "service tuning"
+ },
+ {
+  "route": "system/services",
+  "t": "Game mode",
+  "n": "game mode"
+ },
+ {
+  "route": "system/services",
+  "t": "Manage how Eclipse behaves while gaming",
+  "n": "manage how eclipse behaves while gaming"
+ },
+ {
+  "route": "system/services",
+  "t": "Discord Rich Presence",
+  "n": "discord rich presence"
+ },
+ {
+  "route": "system/services",
+  "t": "Broadcast your status to Vesktop",
+  "n": "broadcast your status to vesktop"
+ },
+ {
+  "route": "system/services",
+  "t": "Picture in Picture",
+  "n": "picture in picture"
+ },
+ {
+  "route": "system/services",
+  "t": "Configure PiP positioning and focus behavior",
+  "n": "configure pip positioning and focus behavior"
+ },
+ {
+  "route": "system/services",
+  "t": "Quick Share",
+  "n": "quick share"
+ },
+ {
+  "route": "system/services",
+  "t": "Auto-start and discoverability settings",
+  "n": "auto-start and discoverability settings"
+ },
+ {
+  "route": "system/services",
+  "t": "Monitoring: %1",
+  "n": "monitoring: %1"
+ },
+ {
+  "route": "system/services",
+  "t": "Override for GPU type",
+  "n": "override for gpu type"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Off",
+  "n": "off"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Important",
+  "n": "important"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Show in fullscreen",
+  "n": "show in fullscreen"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Whether notifications appear over fullscreen apps",
+  "n": "whether notifications appear over fullscreen apps"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Expire automatically",
+  "n": "expire automatically"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Dismiss notifications after their timeout",
+  "n": "dismiss notifications after their timeout"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Open expanded",
+  "n": "open expanded"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Show notifications expanded by default",
+  "n": "show notifications expanded by default"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Default timeout",
+  "n": "default timeout"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Time before a notification dismisses (ms)",
+  "n": "time before a notification dismisses (ms)"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Group preview count",
+  "n": "group preview count"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Notifications shown per group before collapsing",
+  "n": "notifications shown per group before collapsing"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Toasts",
+  "n": "toasts"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Whether toasts appear over fullscreen apps",
+  "n": "whether toasts appear over fullscreen apps"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Visible toasts",
+  "n": "visible toasts"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Maximum number of toasts shown at once",
+  "n": "maximum number of toasts shown at once"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Toast transparency",
+  "n": "toast transparency"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Apply transparency and blur to toast notifications",
+  "n": "apply transparency and blur to toast notifications"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Base transparency",
+  "n": "base transparency"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Events",
+  "n": "events"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Event reminders",
+  "n": "event reminders"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Notify before Google Calendar events",
+  "n": "notify before google calendar events"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Minutes before",
+  "n": "minutes before"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "0 = at start time",
+  "n": "0 = at start time"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Notify at start",
+  "n": "notify at start"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Daily summary",
+  "n": "daily summary"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "One notification with today's events",
+  "n": "one notification with today's events"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Summary time",
+  "n": "summary time"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Toast events",
+  "n": "toast events"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Charging changes",
+  "n": "charging changes"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Game mode changes",
+  "n": "game mode changes"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Do not disturb changes",
+  "n": "do not disturb changes"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Audio output changes",
+  "n": "audio output changes"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Audio input changes",
+  "n": "audio input changes"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Caps lock changes",
+  "n": "caps lock changes"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Num lock changes",
+  "n": "num lock changes"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Keyboard layout changes",
+  "n": "keyboard layout changes"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "VPN changes",
+  "n": "vpn changes"
+ },
+ {
+  "route": "system/services/notifications",
+  "t": "Now playing",
+  "n": "now playing"
+ },
+ {
+  "route": "system/services/gamemode",
+  "t": "Auto-enable rules",
+  "n": "auto-enable rules"
+ },
+ {
+  "route": "system/services/gamemode",
+  "t": "Enable automatically",
+  "n": "enable automatically"
+ },
+ {
+  "route": "system/services/gamemode",
+  "t": "Turn on game mode when a target window is focused or running",
+  "n": "turn on game mode when a target window is focused or running"
+ },
+ {
+  "route": "system/services/gamemode",
+  "t": "Target windows",
+  "n": "target windows"
+ },
+ {
+  "route": "system/services/gamemode",
+  "t": "Add or remove auto-enable targets",
+  "n": "add or remove auto-enable targets"
+ },
+ {
+  "route": "system/services/gamemode",
+  "t": "Hyprland overrides",
+  "n": "hyprland overrides"
+ },
+ {
+  "route": "system/services/gamemode",
+  "t": "Disable animations",
+  "n": "disable animations"
+ },
+ {
+  "route": "system/services/gamemode",
+  "t": "Disable blur",
+  "n": "disable blur"
+ },
+ {
+  "route": "system/services/gamemode",
+  "t": "Disable gaps and rounding",
+  "n": "disable gaps and rounding"
+ },
+ {
+  "route": "system/services/gamemode",
+  "t": "Disable shadows",
+  "n": "disable shadows"
+ },
+ {
+  "route": "system/services/gamemode",
+  "t": "Disable window transparency",
+  "n": "disable window transparency"
+ },
+ {
+  "route": "system/services/gamemode",
+  "t": "Eclipse feature overrides",
+  "n": "eclipse feature overrides"
+ },
+ {
+  "route": "system/services/gamemode",
+  "t": "Disable shell transparency",
+  "n": "disable shell transparency"
+ },
+ {
+  "route": "system/services/gamemode",
+  "t": "Disable toast notifications transparency",
+  "n": "disable toast notifications transparency"
+ },
+ {
+  "route": "system/services/gamemode",
+  "t": "Disable desktop lyrics",
+  "n": "disable desktop lyrics"
+ },
+ {
+  "route": "system/services/gamemode",
+  "t": "Disable visualizer",
+  "n": "disable visualizer"
+ },
+ {
+  "route": "system/services/targets",
+  "t": "Add target window",
+  "n": "add target window"
+ },
+ {
+  "route": "system/services/targets",
+  "t": "Custom regex",
+  "n": "custom regex"
+ },
+ {
+  "route": "system/services/targets",
+  "t": "Add a custom class or regex pattern",
+  "n": "add a custom class or regex pattern"
+ },
+ {
+  "route": "system/services/targets",
+  "t": "Pick from running windows",
+  "n": "pick from running windows"
+ },
+ {
+  "route": "system/services/targets",
+  "t": "Select an open window to add it automatically",
+  "n": "select an open window to add it automatically"
+ },
+ {
+  "route": "system/services/targets",
+  "t": "Target window list",
+  "n": "target window list"
+ },
+ {
+  "route": "system/services/targets",
+  "t": "No target windows",
+  "n": "no target windows"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "SteamGridDB integration",
+  "n": "steamgriddb integration"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "SteamGridDB API Key",
+  "n": "steamgriddb api key"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "Used to fetch game icons for Steam games",
+  "n": "used to fetch game icons for steam games"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "API key…",
+  "n": "api key…"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "Target windows picker",
+  "n": "target windows picker"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "Pick from running windows",
+  "n": "pick from running windows"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "Select an open window to add to ARPC",
+  "n": "select an open window to add to arpc"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "No target windows",
+  "n": "no target windows"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "Hidden Steam Games",
+  "n": "hidden steam games"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "Hide a running Steam game",
+  "n": "hide a running steam game"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "Select an open Steam game to prevent it from broadcasting",
+  "n": "select an open steam game to prevent it from broadcasting"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "No hidden games",
+  "n": "no hidden games"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "Steam App ID: %1",
+  "n": "steam app id: %1"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "Manual custom presence",
+  "n": "manual custom presence"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "App/game name",
+  "n": "app/game name"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "Details",
+  "n": "details"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "State",
+  "n": "state"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "Large image key/URL",
+  "n": "large image key/url"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "Small image key/URL",
+  "n": "small image key/url"
+ },
+ {
+  "route": "system/discordrpc",
+  "t": "Save status",
+  "n": "save status"
+ },
+ {
+  "route": "system/pip",
+  "t": "Top Left",
+  "n": "top left"
+ },
+ {
+  "route": "system/pip",
+  "t": "Top Center",
+  "n": "top center"
+ },
+ {
+  "route": "system/pip",
+  "t": "Top Right",
+  "n": "top right"
+ },
+ {
+  "route": "system/pip",
+  "t": "Middle Left",
+  "n": "middle left"
+ },
+ {
+  "route": "system/pip",
+  "t": "Middle Center",
+  "n": "middle center"
+ },
+ {
+  "route": "system/pip",
+  "t": "Middle Right",
+  "n": "middle right"
+ },
+ {
+  "route": "system/pip",
+  "t": "Bottom Left",
+  "n": "bottom left"
+ },
+ {
+  "route": "system/pip",
+  "t": "Bottom Center",
+  "n": "bottom center"
+ },
+ {
+  "route": "system/pip",
+  "t": "Bottom Right",
+  "n": "bottom right"
+ },
+ {
+  "route": "system/pip",
+  "t": "Behaviour",
+  "n": "behaviour"
+ },
+ {
+  "route": "system/pip",
+  "t": "Anchor quadrant for Picture in Picture windows",
+  "n": "anchor quadrant for picture in picture windows"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Animated planet",
+  "n": "animated planet"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Default fastfetch",
+  "n": "default fastfetch"
+ },
+ {
+  "route": "system/plugins",
+  "t": "None",
+  "n": "none"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Dynamic (wallpaper color)",
+  "n": "dynamic (wallpaper color)"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Rainbow",
+  "n": "rainbow"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Solid color",
+  "n": "solid color"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Two colors",
+  "n": "two colors"
+ },
+ {
+  "route": "system/plugins",
+  "t": "LED Editor drawing",
+  "n": "led editor drawing"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Swirl",
+  "n": "swirl"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Breathing",
+  "n": "breathing"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Wave",
+  "n": "wave"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Wallpaper color",
+  "n": "wallpaper color"
+ },
+ {
+  "route": "system/plugins",
+  "t": "From the wallpaper",
+  "n": "from the wallpaper"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Chosen",
+  "n": "chosen"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Half of each",
+  "n": "half of each"
+ },
+ {
+  "route": "system/plugins",
+  "t": "1st side color",
+  "n": "1st side color"
+ },
+ {
+  "route": "system/plugins",
+  "t": "2nd side color",
+  "n": "2nd side color"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Fire and ice",
+  "n": "fire and ice"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Custom",
+  "n": "custom"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Tailscale",
+  "n": "tailscale"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Admin console",
+  "n": "admin console"
+ },
+ {
+  "route": "system/plugins",
+  "t": "login.tailscale.com",
+  "n": "login.tailscale.com"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Terminal fetch",
+  "n": "terminal fetch"
+ },
+ {
+  "route": "system/plugins",
+  "t": "When opening the terminal",
+  "n": "when opening the terminal"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Applies to newly opened terminals",
+  "n": "applies to newly opened terminals"
+ },
+ {
+  "route": "system/plugins",
+  "t": "OpenRGB",
+  "n": "openrgb"
+ },
+ {
+  "route": "system/plugins",
+  "t": "RGB on",
+  "n": "rgb on"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Motherboard and RAM lit",
+  "n": "motherboard and ram lit"
+ },
+ {
+  "route": "system/plugins",
+  "t": "All LEDs off",
+  "n": "all leds off"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Brightness",
+  "n": "brightness"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Spinning rainbow, synced across everything",
+  "n": "spinning rainbow, synced across everything"
+ },
+ {
+  "route": "system/plugins",
+  "t": "A single color, no effect",
+  "n": "a single color, no effect"
+ },
+ {
+  "route": "system/plugins",
+  "t": "One fixed color on each strip of the fans",
+  "n": "one fixed color on each strip of the fans"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Each LED with the color painted in the LED Editor",
+  "n": "each led with the color painted in the led editor"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Spinning light with a trail, like a swirl",
+  "n": "spinning light with a trail, like a swirl"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Slowly fades in and out",
+  "n": "slowly fades in and out"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Waves of light running through the LEDs",
+  "n": "waves of light running through the leds"
+ },
+ {
+  "route": "system/plugins",
+  "t": "The LEDs change along with the color scheme",
+  "n": "the leds change along with the color scheme"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Effect speed",
+  "n": "effect speed"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Effect color",
+  "n": "effect color"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Hue",
+  "n": "hue"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Color code",
+  "n": "color code"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Hex, e.g. #FF8800",
+  "n": "hex, e.g. #ff8800"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Strip colors",
+  "n": "strip colors"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Two scheme colors, they change with the wallpaper",
+  "n": "two scheme colors, they change with the wallpaper"
+ },
+ {
+  "route": "system/plugins",
+  "t": "The two colors chosen below",
+  "n": "the two colors chosen below"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Preset",
+  "n": "preset"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Color codes",
+  "n": "color codes"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Both in hex, e.g. #00FFD5 #FF1A8C",
+  "n": "both in hex, e.g. #00ffd5 #ff1a8c"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Center ring",
+  "n": "center ring"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Light around the center of the fans",
+  "n": "light around the center of the fans"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Swap sides",
+  "n": "swap sides"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Each side gets the other's color",
+  "n": "each side gets the other's color"
+ },
+ {
+  "route": "system/plugins",
+  "t": "LED Editor",
+  "n": "led editor"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Paint each LED of the fans, RAM and motherboard",
+  "n": "paint each led of the fans, ram and motherboard"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Fix RGB",
+  "n": "fix rgb"
+ },
+ {
+  "route": "system/plugins",
+  "t": "Closes the OpenRGB window and restarts the services",
+  "n": "closes the openrgb window and restarts the services"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "General",
+  "n": "general"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Super + G opens and closes; Esc also closes",
+  "n": "super + g opens and closes; esc also closes"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Disabled: the shortcut does nothing",
+  "n": "disabled: the shortcut does nothing"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Controller Guide button",
+  "n": "controller guide button"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Guide/PS/Xbox opens and closes the panel (needs painel-daemon)",
+  "n": "guide/ps/xbox opens and closes the panel (needs painel-daemon)"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "painel-daemon",
+  "n": "painel-daemon"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Running (controller, metrics and end game)",
+  "n": "running (controller, metrics and end game)"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Stopped: click to start",
+  "n": "stopped: click to start"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Open the panel now",
+  "n": "open the panel now"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Appearance",
+  "n": "appearance"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Dim the game",
+  "n": "dim the game"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "GIF size",
+  "n": "gif size"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Metrics interval (only while the window is visible)",
+  "n": "metrics interval (only while the window is visible)"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "When a game opens",
+  "n": "when a game opens"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Game now",
+  "n": "game now"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "registered in gamemode",
+  "n": "registered in gamemode"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "none",
+  "n": "none"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Automatic do not disturb",
+  "n": "automatic do not disturb"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Turns on when the game opens and off when it closes",
+  "n": "turns on when the game opens and off when it closes"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Automatic clips (Vice)",
+  "n": "automatic clips (vice)"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Starts Vice's replay when the game opens",
+  "n": "starts vice's replay when the game opens"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Stop Vice when the game closes",
+  "n": "stop vice when the game closes"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Only if the panel started it",
+  "n": "only if the panel started it"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Game %1",
+  "n": "game %1"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Window class (regex); empty removes",
+  "n": "window class (regex); empty removes"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Add the focused app now",
+  "n": "add the focused app now"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Focus the game and come back here",
+  "n": "focus the game and come back here"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Windows",
+  "n": "windows"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Open and pinned",
+  "n": "open and pinned"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Open in the panel",
+  "n": "open in the panel"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Reset positions",
+  "n": "reset positions"
+ },
+ {
+  "route": "system/gamepanel",
+  "t": "Moves every window back to its default place",
+  "n": "moves every window back to its default place"
+ },
+ {
+  "route": "system/language",
+  "t": "Auto",
+  "n": "auto"
+ },
+ {
+  "route": "system/language",
+  "t": "Binary (KiB, MiB)",
+  "n": "binary (kib, mib)"
+ },
+ {
+  "route": "system/language",
+  "t": "Decimal (KB, MB)",
+  "n": "decimal (kb, mb)"
+ },
+ {
+  "route": "system/language",
+  "t": "12-hour",
+  "n": "12-hour"
+ },
+ {
+  "route": "system/language",
+  "t": "24-hour",
+  "n": "24-hour"
+ },
+ {
+  "route": "system/language",
+  "t": "Automatic (system)",
+  "n": "automatic (system)"
+ },
+ {
+  "route": "system/language",
+  "t": "Alt + Shift",
+  "n": "alt + shift"
+ },
+ {
+  "route": "system/language",
+  "t": "Super + Space",
+  "n": "super + space"
+ },
+ {
+  "route": "system/language",
+  "t": "Ctrl + Shift",
+  "n": "ctrl + shift"
+ },
+ {
+  "route": "system/language",
+  "t": "Caps Lock",
+  "n": "caps lock"
+ },
+ {
+  "route": "system/language",
+  "t": "None",
+  "n": "none"
+ },
+ {
+  "route": "system/language",
+  "t": "Language",
+  "n": "language"
+ },
+ {
+  "route": "system/language",
+  "t": "UI language",
+  "n": "ui language"
+ },
+ {
+  "route": "system/language",
+  "t": "The language used in the shell UI",
+  "n": "the language used in the shell ui"
+ },
+ {
+  "route": "system/language",
+  "t": "Region",
+  "n": "region"
+ },
+ {
+  "route": "system/language",
+  "t": "Date and time format and automatic units",
+  "n": "date and time format and automatic units"
+ },
+ {
+  "route": "system/language",
+  "t": "Keyboard",
+  "n": "keyboard"
+ },
+ {
+  "route": "system/language",
+  "t": "Add layout",
+  "n": "add layout"
+ },
+ {
+  "route": "system/language",
+  "t": "Add keyboard layout",
+  "n": "add keyboard layout"
+ },
+ {
+  "route": "system/language",
+  "t": "Add",
+  "n": "add"
+ },
+ {
+  "route": "system/language",
+  "t": "Switch shortcut",
+  "n": "switch shortcut"
+ },
+ {
+  "route": "system/language",
+  "t": "Cycles through the layouts in the list (the first one is the default)",
+  "n": "cycles through the layouts in the list (the first one is the default)"
+ },
+ {
+  "route": "system/language",
+  "t": "Current layout",
+  "n": "current layout"
+ },
+ {
+  "route": "system/language",
+  "t": "Loading…",
+  "n": "loading…"
+ },
+ {
+  "route": "system/language",
+  "t": "Weather location",
+  "n": "weather location"
+ },
+ {
+  "route": "system/language",
+  "t": "Automatic location",
+  "n": "automatic location"
+ },
+ {
+  "route": "system/language",
+  "t": "Detects your city from your IP",
+  "n": "detects your city from your ip"
+ },
+ {
+  "route": "system/language",
+  "t": "Current location",
+  "n": "current location"
+ },
+ {
+  "route": "system/language",
+  "t": "Search city",
+  "n": "search city"
+ },
+ {
+  "route": "system/language",
+  "t": "Searching…",
+  "n": "searching…"
+ },
+ {
+  "route": "system/language",
+  "t": "Type the name and pick from the list",
+  "n": "type the name and pick from the list"
+ },
+ {
+  "route": "system/language",
+  "t": "e.g. Santo André",
+  "n": "e.g. santo andre"
+ },
+ {
+  "route": "system/language",
+  "t": "Units",
+  "n": "units"
+ },
+ {
+  "route": "system/language",
+  "t": "Temperature",
+  "n": "temperature"
+ },
+ {
+  "route": "system/language",
+  "t": "Units for weather temperatures",
+  "n": "units for weather temperatures"
+ },
+ {
+  "route": "system/language",
+  "t": "System temperatures",
+  "n": "system temperatures"
+ },
+ {
+  "route": "system/language",
+  "t": "Units for CPU and GPU temperatures",
+  "n": "units for cpu and gpu temperatures"
+ },
+ {
+  "route": "system/language",
+  "t": "Data sizes",
+  "n": "data sizes"
+ },
+ {
+  "route": "system/language",
+  "t": "Units for data sizes and network speeds",
+  "n": "units for data sizes and network speeds"
+ },
+ {
+  "route": "system/language",
+  "t": "Time & date",
+  "n": "time & date"
+ },
+ {
+  "route": "system/language",
+  "t": "Clock format",
+  "n": "clock format"
+ },
+ {
+  "route": "system/language",
+  "t": "How times are shown across the shell",
+  "n": "how times are shown across the shell"
+ },
+ {
+  "route": "system/about",
+  "t": "by Alucard • based on Caelestia and Midnight",
+  "n": "by alucard • based on caelestia and midnight"
+ },
+ {
+  "route": "system/about",
+  "t": "Developer Options",
+  "n": "developer options"
+ },
+ {
+  "route": "system/about",
+  "t": "Developer mode is already on.",
+  "n": "developer mode is already on."
+ },
+ {
+  "route": "system/about",
+  "t": "%1 steps away from developer mode.",
+  "n": "%1 steps away from developer mode."
+ },
+ {
+  "route": "system/about",
+  "t": "You are now a developer!",
+  "n": "you are now a developer!"
+ },
+ {
+  "route": "system/about",
+  "t": "System",
+  "n": "system"
+ },
+ {
+  "route": "system/about",
+  "t": "Hostname",
+  "n": "hostname"
+ },
+ {
+  "route": "system/about",
+  "t": "Device",
+  "n": "device"
+ },
+ {
+  "route": "system/about",
+  "t": "Distro",
+  "n": "distro"
+ },
+ {
+  "route": "system/about",
+  "t": "Kernel",
+  "n": "kernel"
+ },
+ {
+  "route": "system/about",
+  "t": "Firmware",
+  "n": "firmware"
+ },
+ {
+  "route": "system/about",
+  "t": "Software",
+  "n": "software"
+ },
+ {
+  "route": "system/about",
+  "t": "Shell",
+  "n": "shell"
+ },
+ {
+  "route": "system/about",
+  "t": "CLI",
+  "n": "cli"
+ },
+ {
+  "route": "system/about",
+  "t": "Credits",
+  "n": "credits"
+ },
+ {
+  "route": "system/about",
+  "t": "Plugins",
+  "n": "plugins"
+ },
+ {
+  "route": "system/about",
+  "t": "Loaded plugins",
+  "n": "loaded plugins"
+ }
+]

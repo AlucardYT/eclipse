@@ -6,7 +6,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import Eclipse.Config
 import qs.components
-import qs.modules.nexus
+import qs.modules.settings
 import qs.modules.windowinfo
 
 Item {
@@ -18,10 +18,9 @@ Item {
 
     readonly property alias content: content
     readonly property alias winfo: winfo
-    readonly property alias nexus: nexus
 
-    readonly property real nonAnimWidth: content.shouldBeActive ? content.implicitWidth : winfo.shouldBeActive ? winfo.implicitWidth : nexus.shouldBeActive ? nexus.implicitWidth : content.implicitWidth
-    readonly property real nonAnimHeight: content.shouldBeActive ? content.implicitHeight : winfo.shouldBeActive ? winfo.implicitHeight : nexus.shouldBeActive ? nexus.implicitHeight : content.implicitHeight
+    readonly property real nonAnimWidth: content.shouldBeActive ? content.implicitWidth : winfo.shouldBeActive ? winfo.implicitWidth : content.implicitWidth
+    readonly property real nonAnimHeight: content.shouldBeActive ? content.implicitHeight : winfo.shouldBeActive ? winfo.implicitHeight : content.implicitHeight
     readonly property Item current: (content.item as Content)?.current ?? null
     readonly property bool isDetached: detachedMode.length > 0
     readonly property bool sidebarOpen: popoutState.sidebarOpen
@@ -34,7 +33,6 @@ Item {
     property real currentCenter
 
     property string detachedMode
-    property string queuedMode
 
     readonly property QtObject dummy: QtObject {}
     property int animLength: dummy.Tokens.anim.durations.expressiveDefaultSpatial
@@ -73,8 +71,13 @@ Item {
         if (mode === "winfo") {
             detachedMode = mode;
         } else {
-            queuedMode = mode;
-            detachedMode = "any";
+            SettingsUi.show(({
+                    appearance: "appearance",
+                    network: "devices/network",
+                    bluetooth: "devices/bluetooth",
+                    audio: "media/audio"
+                })[mode] ?? "home");
+            close();
         }
         setAnims(false);
         focus = true;
@@ -143,30 +146,6 @@ Item {
         onShouldBeActiveChanged: {
             if (!shouldBeActive) {
                 popoutState.selectedClientAddress = "";
-            }
-        }
-    }
-
-    Comp {
-        id: nexus
-
-        shouldBeActive: root.detachedMode === "any"
-        anchors.centerIn: parent
-
-        sourceComponent: StyledClippingRect {
-            radius: Tokens.rounding.extraLarge
-            implicitWidth: nexusInner.implicitWidth
-            implicitHeight: nexusInner.implicitHeight
-
-            Nexus {
-                id: nexusInner
-
-                anchors.fill: parent
-                compact: true
-                nState.screen: root.screen
-                nState.animatingContainer: nexus.opacity < 1
-                nState.currentPageIdx: ({ "appearance": 0, "network": 3, "bluetooth": 4, "audio": 5 })[root.queuedMode] ?? 0
-                onClose: root.close()
             }
         }
     }

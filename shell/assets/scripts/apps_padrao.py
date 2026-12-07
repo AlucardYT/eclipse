@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apps padrão por tipo de arquivo (xdg mimeapps.list) para o Nexus › Apps.
+"""Apps padrão por tipo de arquivo (xdg mimeapps.list) para Configurações › Sistema › Apps.
 
   apps_padrao.py listar             -> JSON {categoria: {"padrao": id, "suportam": [ids]}}
   apps_padrao.py definir CAT ID     -> grava ID.desktop como padrão de todos os tipos de CAT

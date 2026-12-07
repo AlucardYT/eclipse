@@ -1,0 +1,224 @@
+[
+    {
+        "key": "launcherEnabled",
+        "source": "shell:launcher.enabled",
+        "label": "Enabled",
+        "section": "launcher",
+        "type": "bool"
+    },
+    {
+        "key": "launcherShowOnHover",
+        "source": "shell:launcher.showOnHover",
+        "label": "Show on hover",
+        "description": "Reveal when the cursor reaches the screen edge",
+        "section": "launcher",
+        "type": "bool"
+    },
+    {
+        "key": "launcherMaxShown",
+        "source": "shell:launcher.maxShown",
+        "label": "Max items shown",
+        "group": "Display",
+        "section": "launcher",
+        "type": "int",
+        "min": 1,
+        "max": 20,
+        "step": 1
+    },
+    {
+        "key": "launcherMaxWallpapers",
+        "source": "shell:launcher.maxWallpapers",
+        "label": "Max wallpapers",
+        "group": "Display",
+        "section": "launcher",
+        "type": "int",
+        "min": 1,
+        "max": 30,
+        "step": 1
+    },
+    {
+        "key": "launcherDragThreshold",
+        "source": "shell:launcher.dragThreshold",
+        "label": "Drag threshold",
+        "description": "Pixels dragged before the launcher opens",
+        "group": "Display",
+        "section": "launcher",
+        "type": "int",
+        "min": 0,
+        "max": 200,
+        "step": 5
+    },
+    {
+        "key": "launcherTabs",
+        "source": "extras:launcherTabs",
+        "label": "Category tabs",
+        "group": "Category tabs",
+        "section": "launcher",
+        "type": "bool"
+    },
+    {
+        "key": "launcherVimKeybinds",
+        "source": "shell:launcher.vimKeybinds",
+        "label": "Vim keybinds",
+        "description": "Navigate results with Ctrl+hjkl",
+        "group": "Behaviour",
+        "section": "launcher",
+        "type": "bool"
+    },
+    {
+        "key": "launcherEnableDangerousActions",
+        "source": "shell:launcher.enableDangerousActions",
+        "label": "Enable dangerous actions",
+        "description": "Allow actions that shut down or log out",
+        "group": "Behaviour",
+        "section": "launcher",
+        "type": "bool"
+    },
+    {
+        "key": "launcherUseFuzzyApps",
+        "source": "shell:launcher.useFuzzy.apps",
+        "label": "Apps",
+        "group": "Fuzzy search",
+        "section": "launcher",
+        "type": "bool"
+    },
+    {
+        "key": "launcherUseFuzzyActions",
+        "source": "shell:launcher.useFuzzy.actions",
+        "label": "Actions",
+        "group": "Fuzzy search",
+        "section": "launcher",
+        "type": "bool"
+    },
+    {
+        "key": "launcherUseFuzzySchemes",
+        "source": "shell:launcher.useFuzzy.schemes",
+        "label": "Schemes",
+        "group": "Fuzzy search",
+        "section": "launcher",
+        "type": "bool"
+    },
+    {
+        "key": "launcherUseFuzzyVariants",
+        "source": "shell:launcher.useFuzzy.variants",
+        "label": "Variants",
+        "group": "Fuzzy search",
+        "section": "launcher",
+        "type": "bool"
+    },
+    {
+        "key": "launcherUseFuzzyWallpapers",
+        "source": "shell:launcher.useFuzzy.wallpapers",
+        "label": "Wallpapers",
+        "group": "Fuzzy search",
+        "section": "launcher",
+        "type": "bool"
+    },
+    {
+        "key": "sidebarEnabled",
+        "source": "shell:sidebar.enabled",
+        "label": "Enabled",
+        "section": "sidebar",
+        "type": "bool"
+    },
+    {
+        "key": "sidebarDragThreshold",
+        "source": "shell:sidebar.dragThreshold",
+        "label": "Drag threshold",
+        "description": "Pixels dragged before the sidebar opens",
+        "section": "sidebar",
+        "type": "int",
+        "min": 0,
+        "max": 200,
+        "step": 5
+    },
+    {
+        "key": "sidebarQuick",
+        "source": "extras:sidebarQuick",
+        "label": "Quick controls",
+        "description": "Brightness, volume, network, audio, keep awake and toggles at the top of the panel",
+        "group": "Dashboard",
+        "section": "sidebar",
+        "type": "bool"
+    },
+    {
+        "key": "sidebarCalendar",
+        "source": "extras:sidebarCalendar",
+        "label": "Calendar",
+        "description": "Calendar in the bottom-right drawer",
+        "group": "Dashboard",
+        "section": "sidebar",
+        "type": "bool"
+    },
+    {
+        "key": "aiEnableOllama",
+        "source": "shell:ai.enableOllama",
+        "label": "Enable Assistant",
+        "description": "Show the AI Assistant in the sidebar",
+        "group": "AI Assistant",
+        "section": "sidebar",
+        "type": "bool"
+    },
+    {
+        "key": "aiEnableCelestialMode",
+        "source": "shell:ai.enableCelestialMode",
+        "label": "Enable Tool Usage",
+        "description": "Let the assistant search the web, take screenshots and more",
+        "group": "AI Assistant",
+        "section": "sidebar",
+        "type": "bool"
+    },
+    {
+        "key": "aiEnableOpenRouter",
+        "source": "shell:ai.enableOpenRouter",
+        "label": "Enable OpenRouter",
+        "description": "Use cloud models through the OpenRouter API",
+        "group": "AI Assistant",
+        "section": "sidebar",
+        "type": "bool"
+    },
+    {
+        "key": "aiEnableOpenClaw",
+        "source": "shell:ai.enableOpenClaw",
+        "label": "Enable OpenClaw",
+        "description": "Use a local OpenClaw gateway as the assistant backend",
+        "group": "AI Assistant",
+        "section": "sidebar",
+        "type": "bool"
+    },
+    {
+        "key": "utilitiesEnabled",
+        "source": "shell:utilities.enabled",
+        "label": "Enabled",
+        "description": "Show the utilities panel",
+        "section": "utilities",
+        "type": "bool"
+    },
+    {
+        "key": "utilitiesCardsKeepAwake",
+        "source": "shell:utilities.cards.keepAwake",
+        "label": "Keep awake",
+        "description": "Show the idle inhibitor card",
+        "group": "Cards",
+        "section": "utilities",
+        "type": "bool"
+    },
+    {
+        "key": "utilitiesCardsRecorder",
+        "source": "shell:utilities.cards.recorder",
+        "label": "Screen recorder",
+        "description": "Show the screen recorder card",
+        "group": "Cards",
+        "section": "utilities",
+        "type": "bool"
+    },
+    {
+        "key": "utilitiesCardsQuickToggles",
+        "source": "shell:utilities.cards.quickToggles",
+        "label": "Quick toggles",
+        "description": "Show the quick toggles card",
+        "group": "Cards",
+        "section": "utilities",
+        "type": "bool"
+    }
+]

@@ -1,0 +1,311 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Widgets
+import Eclipse.Config
+import qs.components.rows
+import qs.components
+import qs.services
+import qs.utils
+import qs.modules.settings.common
+import qs.i18n
+
+PageBase {
+    id: root
+
+    readonly property var monitors: Hypr.monitors.values.slice().sort((a, b) => a.x - b.x || a.y - b.y)
+
+    property int dragId: 0
+    property string dragLabel
+    property point dragPos
+    property int renaming: 0
+
+    title: Tr.tr("Workspaces")
+
+    function wsOf(mon: string): var {
+        return Hypr.workspaces.values.filter(w => w.id > 0 && w.monitor?.name === mon).sort((a, b) => a.id - b.id);
+    }
+
+    function ruleText(r: var): string {
+        const bits = [];
+        if (r.isDefault)
+            bits.push(Tr.tr("display default"));
+        if (r.persistent)
+            bits.push(Tr.tr("always exists"));
+        if (r.name)
+            bits.push(Tr.tr("name “%1”").arg(r.name));
+        return bits.join(" · ") || Tr.tr("Display only");
+    }
+
+    function dropAt(p: point): void {
+        for (let i = 0; i < cards.count; i++) {
+            const card = cards.itemAt(i);
+            const q = card.mapFromItem(wrapper, p.x, p.y);
+            if (q.x >= 0 && q.y >= 0 && q.x <= card.width && q.y <= card.height) {
+                const ws = Hypr.workspaces.values.find(w => w.id === root.dragId);
+                if (ws && ws.monitor?.name !== card.modelData.name)
+                    Displays.moveWorkspace(String(root.dragId), card.modelData.name);
+                return;
+            }
+        }
+    }
+
+    Item {
+        id: wrapper
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        width: root.cappedWidth
+        implicitHeight: col.implicitHeight
+
+        ColumnLayout {
+            id: col
+
+            width: parent.width
+            spacing: Tokens.spacing.extraSmall / 2
+
+            SectionHeader {
+                first: true
+                text: Tr.tr("Open now")
+            }
+
+            Repeater {
+                id: cards
+
+                model: root.monitors
+
+                delegate: ConnectedRect {
+                    id: card
+
+                    required property HyprlandMonitor modelData
+                    required property int index
+                    readonly property bool dropHover: root.dragId > 0 && hoverCheck.inside
+
+                    first: index === 0
+                    Layout.fillWidth: true
+                    implicitHeight: cardCol.implicitHeight + Tokens.padding.large * 2
+                    color: dropHover ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainer
+
+                    QtObject {
+                        id: hoverCheck
+
+                        readonly property point q: card.mapFromItem(wrapper, root.dragPos.x, root.dragPos.y)
+                        readonly property bool inside: root.dragId > 0 && q.x >= 0 && q.y >= 0 && q.x <= card.width && q.y <= card.height
+                    }
+
+                    ColumnLayout {
+                        id: cardCol
+
+                        anchors.fill: parent
+                        anchors.margins: Tokens.padding.large
+                        anchors.leftMargin: Tokens.padding.largeIncreased
+                        anchors.rightMargin: Tokens.padding.largeIncreased
+                        spacing: Tokens.spacing.medium
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: Tokens.spacing.medium
+
+                            MaterialIcon {
+                                text: Displays.isVirtual(card.modelData.name) ? "cast" : "desktop_windows"
+                                color: Colours.palette.m3onSurfaceVariant
+                                fontStyle: Tokens.font.icon.medium
+                            }
+
+                            StyledText {
+                                Layout.fillWidth: true
+                                text: card.modelData.name + (Displays.isVirtual(card.modelData.name) ? Tr.tr(" (virtual)") : "")
+                                font: Tokens.font.body.small
+                                elide: Text.ElideRight
+                            }
+                        }
+
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: Tokens.spacing.small
+
+                            Repeater {
+                                model: root.wsOf(card.modelData.name)
+
+                                delegate: StyledRect {
+                                    id: chip
+
+                                    required property HyprlandWorkspace modelData
+                                    readonly property bool active: card.modelData.activeWorkspace?.id === modelData.id
+                                    readonly property var apps: DesktopEntries.applications.values.length >= 0 && [...new Set(modelData.toplevels.values.map(t => t.wayland?.appId || t.lastIpcObject?.class || "").filter(c => c))].slice(0, 4)
+
+                                    implicitWidth: chipRow.implicitWidth + Tokens.padding.large * 2
+                                    implicitHeight: Math.max(36, chipRow.implicitHeight + Tokens.padding.small * 2)
+                                    radius: active ? Tokens.rounding.medium : implicitHeight / 2
+                                    color: active ? Colours.palette.m3primary : Colours.palette.m3secondaryContainer
+                                    opacity: root.dragId === modelData.id ? 0.4 : 1
+
+                                    RowLayout {
+                                        id: chipRow
+
+                                        anchors.centerIn: parent
+                                        spacing: Tokens.spacing.small
+
+                                        StyledText {
+                                            text: chip.modelData.name || chip.modelData.id
+                                            font: Tokens.font.body.small
+                                            color: chip.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSecondaryContainer
+                                        }
+
+                                        Repeater {
+                                            model: chip.apps
+
+                                            delegate: IconImage {
+                                                required property string modelData
+
+                                                implicitSize: 18
+                                                source: Icons.getAppIcon(modelData, "image-missing")
+                                                asynchronous: true
+                                            }
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        property point start
+                                        property bool moved
+
+                                        anchors.fill: parent
+                                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                        cursorShape: root.dragId > 0 ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+                                        preventStealing: true
+
+                                        onPressed: e => {
+                                            start = mapToItem(wrapper, e.x, e.y);
+                                            moved = false;
+                                        }
+                                        onPositionChanged: e => {
+                                            if (!(pressedButtons & Qt.LeftButton))
+                                                return;
+                                            const p = mapToItem(wrapper, e.x, e.y);
+                                            if (!moved && Math.hypot(p.x - start.x, p.y - start.y) > 6) {
+                                                moved = true;
+                                                root.dragId = chip.modelData.id;
+                                                root.dragLabel = chip.modelData.name || String(chip.modelData.id);
+                                            }
+                                            if (moved)
+                                                root.dragPos = p;
+                                        }
+                                        onReleased: e => {
+                                            if (moved)
+                                                root.dropAt(root.dragPos);
+                                            else if (e.button === Qt.RightButton)
+                                                root.renaming = chip.modelData.id;
+                                            else
+                                                Hypr.focusWorkspace(chip.modelData.id);
+                                            root.dragId = 0;
+                                            moved = false;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            TextFieldRow {
+                readonly property var ws: Hypr.workspaces.values.find(w => w.id === root.renaming) ?? null
+
+                visible: root.renaming > 0
+                label: Tr.tr("Workspace %1 name").arg(root.renaming)
+                subtext: Tr.tr("Enter saves · empty goes back to the number")
+                value: ws && ws.name !== String(ws.id) ? ws.name : ""
+                placeholderText: String(root.renaming)
+                onVisibleChanged: if (visible) field.forceActiveFocus()
+                onEditingFinished: v => {
+                    if (root.renaming > 0)
+                        Displays.renameWorkspace(String(root.renaming), v.trim() || String(root.renaming));
+                    root.renaming = 0;
+                }
+            }
+
+            RowButton {
+                visible: root.monitors.length === 2
+                icon: "swap_horiz"
+                text: Tr.tr("Swap workspaces between displays")
+                subtext: root.monitors.length === 2 ? Tr.tr("What is on %1 goes to %2 and vice versa").arg(root.monitors[0].name).arg(root.monitors[1].name) : ""
+                onClicked: Displays.swapMonitors(root.monitors[0].name, root.monitors[1].name)
+            }
+
+            ConnectedRect {
+                last: true
+                Layout.fillWidth: true
+                implicitHeight: hint.implicitHeight + Tokens.padding.medium * 2
+
+                StyledText {
+                    id: hint
+
+                    anchors.fill: parent
+                    anchors.margins: Tokens.padding.medium
+                    anchors.leftMargin: Tokens.padding.largeIncreased
+                    text: Tr.tr("Click to go · drag to another display · right-click to rename")
+                    color: Colours.palette.m3outline
+                    font: Tokens.font.label.small
+                    wrapMode: Text.WordWrap
+                }
+            }
+
+            SectionHeader {
+                text: Tr.tr("Fixed rules")
+            }
+
+            Repeater {
+                model: Displays.rules
+
+                delegate: NavRow {
+                    required property var modelData
+                    required property int index
+
+                    first: index === 0
+                    icon: "push_pin"
+                    text: Tr.tr("Workspace %1 → %2").arg(modelData.workspace).arg(modelData.monitor || Tr.tr("any display"))
+                    subtext: root.ruleText(modelData)
+                    onClicked: {
+                        Displays.editingRule = index;
+                        root.nState.openSubPage(2);
+                    }
+                }
+            }
+
+            RowButton {
+                first: Displays.rules.length === 0
+                last: true
+                icon: "add"
+                text: Tr.tr("Add rule")
+                subtext: Tr.tr("Pin a workspace to a display, name it and keep it always open")
+                onClicked: {
+                    Displays.editingRule = Displays.addRule();
+                    root.nState.openSubPage(2);
+                }
+            }
+        }
+
+        StyledRect {
+            visible: root.dragId > 0
+            x: root.dragPos.x - width / 2
+            y: root.dragPos.y - height / 2
+            z: 10
+            implicitWidth: ghostText.implicitWidth + Tokens.padding.large * 2
+            implicitHeight: 36
+            radius: height / 2
+            color: Colours.palette.m3tertiary
+
+            StyledText {
+                id: ghostText
+
+                anchors.centerIn: parent
+                text: root.dragLabel
+                color: Colours.palette.m3onTertiary
+                font: Tokens.font.body.small
+            }
+        }
+    }
+}

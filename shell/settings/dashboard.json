@@ -37,5 +37,351 @@
             "flutuante",
             "floating"
         ]
+    },
+    {
+        "key": "profilePicShape",
+        "type": "choice",
+        "default": 8,
+        "source": "shell:dashboard.profilePicShape",
+        "label": "Dashboard profile picture shape",
+        "group": "General",
+        "options": [
+            {
+                "value": 0,
+                "label": "Circle"
+            },
+            {
+                "value": 1,
+                "label": "Square"
+            },
+            {
+                "value": 8,
+                "label": "Pill"
+            },
+            {
+                "value": 10,
+                "label": "Diamond"
+            },
+            {
+                "value": 11,
+                "label": "Clam Shell"
+            },
+            {
+                "value": 12,
+                "label": "Pentagon"
+            },
+            {
+                "value": 13,
+                "label": "Gem"
+            },
+            {
+                "value": 16,
+                "label": "Cookie 4-Sided"
+            },
+            {
+                "value": 17,
+                "label": "Cookie 6-Sided"
+            },
+            {
+                "value": 18,
+                "label": "Cookie 7-Sided"
+            },
+            {
+                "value": 19,
+                "label": "Cookie 9-Sided"
+            },
+            {
+                "value": 20,
+                "label": "Cookie 12-Sided"
+            }
+        ]
+    },
+    {
+        "key": "enabled",
+        "source": "shell:dashboard.enabled",
+        "label": "Enabled",
+        "type": "bool"
+    },
+    {
+        "key": "showOnHover",
+        "source": "shell:dashboard.showOnHover",
+        "label": "Show on hover",
+        "description": "Reveal when the cursor reaches the screen edge",
+        "type": "bool"
+    },
+    {
+        "key": "showClockSeconds",
+        "source": "shell:dashboard.showClockSeconds",
+        "label": "Show clock seconds",
+        "description": "Display seconds for the clock in the main panel",
+        "type": "bool"
+    },
+    {
+        "key": "showDashboard",
+        "source": "shell:dashboard.showDashboard",
+        "label": "Dashboard",
+        "group": "Tabs",
+        "type": "bool"
+    },
+    {
+        "key": "showMedia",
+        "source": "shell:dashboard.showMedia",
+        "label": "Media",
+        "group": "Tabs",
+        "type": "bool"
+    },
+    {
+        "key": "showPerformance",
+        "source": "shell:dashboard.showPerformance",
+        "label": "Performance",
+        "group": "Tabs",
+        "type": "bool"
+    },
+    {
+        "key": "dashElo",
+        "source": "extras:dashElo",
+        "label": "Elo",
+        "description": "Phone connected through Elo",
+        "group": "Tabs",
+        "type": "bool"
+    },
+    {
+        "key": "showWeather",
+        "source": "shell:dashboard.showWeather",
+        "label": "Weather",
+        "group": "Tabs",
+        "type": "bool"
+    },
+    {
+        "key": "showTerminal",
+        "source": "shell:dashboard.showTerminal",
+        "label": "Terminal",
+        "group": "Tabs",
+        "type": "bool"
+    },
+    {
+        "key": "showHyprlandSplash",
+        "source": "shell:dashboard.showHyprlandSplash",
+        "label": "Hyprland splash",
+        "description": "Show the current Hyprland splash text",
+        "group": "General",
+        "type": "bool"
+    },
+    {
+        "key": "colorizeMediaGif",
+        "source": "shell:dashboard.colorizeMediaGif",
+        "label": "Recolor media GIF",
+        "description": "Apply system theme colors to the media GIF",
+        "group": "Media",
+        "type": "bool"
+    },
+    {
+        "key": "useMediaShapes",
+        "source": "shell:dashboard.useMediaShapes",
+        "label": "Use material shapes",
+        "description": "Replace the media GIF with audio-reactive material shapes",
+        "group": "Media",
+        "type": "bool"
+    },
+    {
+        "key": "randomizeMediaShapeColors",
+        "source": "shell:dashboard.randomizeMediaShapeColors",
+        "label": "Randomize shape colors",
+        "description": "Randomly shift shape colors while morphing",
+        "group": "Media",
+        "type": "bool"
+    },
+    {
+        "key": "syncMediaShapesToBeat",
+        "source": "shell:dashboard.syncMediaShapesToBeat",
+        "label": "Sync with music",
+        "description": "Randomly pick shapes to the beat instead of bass level",
+        "group": "Media",
+        "type": "bool"
+    },
+    {
+        "key": "replaceMediaLyricsWithVisuals",
+        "source": "shell:dashboard.replaceMediaLyricsWithVisuals",
+        "label": "Replace lyrics with visuals",
+        "description": "Show the GIF/shapes in the media tab instead of lyrics",
+        "group": "Media",
+        "type": "bool"
+    },
+    {
+        "key": "mediaShowLyrics",
+        "source": "extras:mediaShowLyrics",
+        "label": "Lyrics",
+        "description": "Lyrics column next to the controls",
+        "group": "Media tab",
+        "type": "bool"
+    },
+    {
+        "key": "mediaFullTitle",
+        "source": "extras:mediaFullTitle",
+        "label": "Full song title",
+        "description": "Wrap long titles to two lines",
+        "group": "Media tab",
+        "type": "bool"
+    },
+    {
+        "key": "mediaVisualiser",
+        "source": "extras:mediaVisualiser",
+        "label": "Visualiser",
+        "description": "Audio-reactive bars around the cover",
+        "group": "Media tab",
+        "type": "bool"
+    },
+    {
+        "key": "mediaCoverRotate",
+        "source": "extras:mediaCoverRotate",
+        "label": "Rotating cover",
+        "description": "Rotates the album cover while playing",
+        "group": "Media tab",
+        "type": "bool"
+    },
+    {
+        "key": "mediaWavyProgress",
+        "source": "extras:mediaWavyProgress",
+        "label": "Wavy progress bar",
+        "description": "Animated wave on the progress bar",
+        "group": "Media tab",
+        "type": "bool"
+    },
+    {
+        "key": "mediaLyricGlow",
+        "source": "extras:mediaLyricGlow",
+        "label": "Current lyric glow",
+        "description": "Shadow and blur on the playing line",
+        "group": "Media tab",
+        "type": "bool"
+    },
+    {
+        "key": "mediaBgShapes",
+        "source": "extras:mediaBgShapes",
+        "label": "Background shapes",
+        "description": "Shapes floating behind the tab (the heaviest)",
+        "group": "Media tab",
+        "type": "bool"
+    },
+    {
+        "key": "eloWallpaper",
+        "source": "extras:eloWallpaper",
+        "label": "Phone wallpaper",
+        "description": "On the phone art, instead of the theme gradient",
+        "group": "Elo",
+        "type": "bool"
+    },
+    {
+        "key": "eloBattery",
+        "source": "extras:eloBattery",
+        "label": "Battery",
+        "description": "Phone charge bar",
+        "group": "Elo",
+        "type": "bool"
+    },
+    {
+        "key": "eloNotifs",
+        "source": "extras:eloNotifs",
+        "label": "Notifications",
+        "description": "Phone notifications, with a dismiss button",
+        "group": "Elo",
+        "type": "bool"
+    },
+    {
+        "key": "eloShareButton",
+        "source": "extras:eloShareButton",
+        "label": "Send file button",
+        "group": "Elo",
+        "type": "bool"
+    },
+    {
+        "key": "eloMirrorButton",
+        "source": "extras:eloMirrorButton",
+        "label": "Cast screen button",
+        "group": "Elo",
+        "type": "bool"
+    },
+    {
+        "key": "eloOpenButton",
+        "source": "extras:eloOpenButton",
+        "label": "Open Elo button",
+        "group": "Elo",
+        "type": "bool"
+    },
+    {
+        "key": "performanceShowBattery",
+        "source": "shell:dashboard.performance.showBattery",
+        "label": "Battery",
+        "group": "Performance widgets",
+        "type": "bool"
+    },
+    {
+        "key": "performanceShowGpu",
+        "source": "shell:dashboard.performance.showGpu",
+        "label": "GPU",
+        "group": "Performance widgets",
+        "type": "bool"
+    },
+    {
+        "key": "performanceShowCpu",
+        "source": "shell:dashboard.performance.showCpu",
+        "label": "CPU",
+        "group": "Performance widgets",
+        "type": "bool"
+    },
+    {
+        "key": "performanceShowMemory",
+        "source": "shell:dashboard.performance.showMemory",
+        "label": "Memory",
+        "group": "Performance widgets",
+        "type": "bool"
+    },
+    {
+        "key": "performanceShowStorage",
+        "source": "shell:dashboard.performance.showStorage",
+        "label": "Storage",
+        "group": "Performance widgets",
+        "type": "bool"
+    },
+    {
+        "key": "performanceShowNetwork",
+        "source": "shell:dashboard.performance.showNetwork",
+        "label": "Network",
+        "group": "Performance widgets",
+        "type": "bool"
+    },
+    {
+        "key": "dragThreshold",
+        "source": "shell:dashboard.dragThreshold",
+        "label": "Drag threshold",
+        "description": "Pixels dragged before the dashboard opens",
+        "group": "Behaviour",
+        "type": "int",
+        "min": 0,
+        "max": 200,
+        "step": 5
+    },
+    {
+        "key": "mediaVisualiserBars",
+        "source": "extras:mediaVisualiserBars",
+        "label": "Visualiser bars",
+        "description": "Fewer bars = lighter",
+        "group": "Media tab",
+        "type": "int",
+        "min": 8,
+        "max": 48,
+        "step": 4,
+        "requires": "mediaVisualiser"
+    },
+    {
+        "key": "eloMaxNotifs",
+        "source": "extras:eloMaxNotifs",
+        "label": "Notifications shown",
+        "description": "The rest stay in the Elo app",
+        "group": "Elo",
+        "type": "int",
+        "min": 1,
+        "max": 10,
+        "step": 1
     }
 ]

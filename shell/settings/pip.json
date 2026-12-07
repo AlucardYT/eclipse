@@ -1,0 +1,9 @@
+[
+    {
+        "key": "pipFollowFocus",
+        "source": "shell:services.pipFollowFocus",
+        "label": "Follow active focus",
+        "description": "Automatically warp PiP to the active monitor and workspace",
+        "type": "bool"
+    }
+]

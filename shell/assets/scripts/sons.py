@@ -191,7 +191,7 @@ def gerar(estilo):
     salvar(out, "alarm-clock-elapsed", colar([(r * 1.1 + i * gap, T(f)) for r in range(3) for i, f in enumerate((D5, Fs5, A5))]))
 
     (out.parent / "index.theme").write_text(
-        f"[Sound Theme]\nName=Calmo ({estilo})\nComment=Gerado pelo Eclipse (Nexus › Áudio › Tema de sons)\n"
+        f"[Sound Theme]\nName=Calmo ({estilo})\nComment=Gerado pelo Eclipse (Configurações › Mídia › Tema de sons)\n"
         "Directories=stereo\nInherits=freedesktop\n\n[stereo]\nOutputProfile=stereo\n")
     print("ok:", out.parent)
 

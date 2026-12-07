@@ -48,6 +48,6 @@ Singleton {
             ShellState.forActive().launcher = true;
     }
     function openAudioOutputSettings(): void {
-        Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "nexus", "abrir", "audio", ""]);
+        Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "config", "open", "media/audio"]);
     }
 }

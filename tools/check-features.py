@@ -72,7 +72,37 @@ for f in registry:
         if t not in pt:
             errors.append(f"{f['id']}: no pt_BR translation for {t!r}")
 
+categories = {"home", "appearance", "desktop", "bar", "panels", "media", "devices", "system", "modules"}
+sections = json.loads((shell / "settings/sections.json").read_text())
+keys = set()
+legacy = set()
+for s in sections:
+    key = f"{s.get('category')}/{s.get('id')}"
+    if s.get("id") in {x.split("/")[1] for x in keys}:
+        errors.append(f"section {key}: duplicated id")
+    keys.add(key)
+    if s.get("category") not in categories:
+        errors.append(f"section {key}: unknown category")
+    if s.get("feature") and s["feature"] not in ids:
+        errors.append(f"section {key}: unknown feature {s['feature']}")
+    for page in [s] + s.get("subpages", []):
+        if (page is not s or page.get("component")) and not (shell / page.get("component", "")).is_file():
+            errors.append(f"section {key}: missing component {page.get('component')}")
+        if page.get("title") not in pt:
+            errors.append(f"section {key}: no pt_BR translation for {page.get('title')!r}")
+        if page.get("legacy"):
+            pair = tuple(page["legacy"])
+            if pair in legacy:
+                errors.append(f"section {key}: legacy page {pair} used twice")
+            legacy.add(pair)
+    if s.get("description") and s["description"] not in pt:
+        errors.append(f"section {key}: no pt_BR translation for {s['description']!r}")
+    if not s.get("component") and not any(e.get("section") == s.get("id") for f in registry if f.get("settings") and (shell / f["settings"]).exists() for e in json.loads((shell / f["settings"]).read_text())):
+        errors.append(f"section {key}: no component and no settings")
+    if len({p["id"] for p in s.get("subpages", [])}) != len(s.get("subpages", [])):
+        errors.append(f"section {key}: duplicated subpage id")
+
 for e in errors:
     print(f"FEATURE {e}")
-print(f"FEATURES {len(ids)} SETTINGS {settings} ERRORS {len(errors)}")
+print(f"FEATURES {len(ids)} SETTINGS {settings} SECTIONS {len(sections)} ERRORS {len(errors)}")
 sys.exit(1 if errors else 0)

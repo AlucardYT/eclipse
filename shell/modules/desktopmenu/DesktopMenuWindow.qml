@@ -223,7 +223,7 @@ Variants {
                         owner: win
                         icon: "settings"
                         label: Tr.tr("Settings")
-                        onActivated: win.doIt(() => Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "nexus", "open"]))
+                        onActivated: win.doIt(() => Quickshell.execDetached(["qs", "-c", "eclipse", "ipc", "call", "config", "open", "home"]))
                     }
                 }
             }

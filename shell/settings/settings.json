@@ -5,5 +5,62 @@
         "default": false,
         "label": "Compact menu",
         "description": "Side menu shows only the icons"
+    },
+    {
+        "key": "firstBootLock",
+        "source": "extras:firstBootLock",
+        "label": "Boot screen on first lock",
+        "description": "Calm space screen when the PC turns on (other locks use the classic one)",
+        "group": "Lock screen and intro",
+        "section": "startup",
+        "type": "bool"
+    },
+    {
+        "key": "modernSounds",
+        "source": "extras:modernSounds",
+        "label": "Modern sounds",
+        "description": "New sounds on regular locks too",
+        "group": "Lock screen and intro",
+        "section": "startup",
+        "type": "bool"
+    },
+    {
+        "key": "introEnabled",
+        "source": "extras:introEnabled",
+        "label": "Intro on first boot",
+        "description": "Animation before the boot screen",
+        "group": "Lock screen and intro",
+        "section": "startup",
+        "type": "bool",
+        "requires": "firstBootLock"
+    },
+    {
+        "key": "introSound",
+        "source": "extras:introSound",
+        "label": "Boot sounds",
+        "group": "Lock screen and intro",
+        "section": "startup",
+        "type": "bool",
+        "requires": "firstBootLock"
+    },
+    {
+        "key": "pluginTailscale",
+        "source": "extras:pluginTailscale",
+        "label": "Bar icon",
+        "description": "Status, devices, exit node and accounts in a popout",
+        "section": "plugins",
+        "type": "bool"
+    },
+    {
+        "key": "mediaUpdateInterval",
+        "source": "shell:dashboard.mediaUpdateInterval",
+        "label": "Media refresh",
+        "description": "How often the media position updates (ms)",
+        "group": "Polling",
+        "section": "services",
+        "type": "int",
+        "min": 100,
+        "max": 2000,
+        "step": 50
     }
 ]

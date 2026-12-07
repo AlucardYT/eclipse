@@ -33,6 +33,10 @@ Singleton {
     }
 
     property var own: loadOwn()
+    property string screenTarget
+
+    readonly property var sections: readJson("settings/sections.json", [])
+    readonly property var textIndex: readJson("settings/search-index.json", [])
 
     signal changed(id: string, value: var, previous: var)
 
@@ -70,7 +74,7 @@ Singleton {
 
     function target(entry: var): var {
         const s = source(entry);
-        let obj = stores[s.store];
+        let obj = s.store === "shell" && screenTarget !== "" ? GlobalConfig.forScreen(screenTarget) : stores[s.store];
         if (!obj)
             return null;
         for (let i = 0; i < s.path.length - 1; i++) {
@@ -81,6 +85,34 @@ Singleton {
         return {
             object: obj,
             key: s.path[s.path.length - 1]
+        };
+    }
+
+    function readJson(path: string, fallback: var): var {
+        try {
+            return JSON.parse(CUtils.readFile(Quickshell.shellPath(path)) || "null") ?? fallback;
+        } catch (e) {
+            console.warn(`Settings: bad ${path}: ${e}`);
+            return fallback;
+        }
+    }
+
+    function sectionVisible(s: var): bool {
+        if (!s)
+            return false;
+        if (s.feature && !Features.on(s.feature))
+            return false;
+        return !s.developerOnly || GlobalConfig.general.developerMode;
+    }
+
+    function findRoute(route: string): var {
+        const [category, id, sub] = (route ?? "").split("/");
+        const section = sections.find(s => s.category === category && s.id === id) ?? null;
+        const page = section && sub ? (section.subpages ?? []).find(p => p.id === sub) ?? null : null;
+        return {
+            category,
+            section,
+            page
         };
     }
 
@@ -177,7 +209,7 @@ Singleton {
                     mt.object[mt.key] = next;
             }
             if (s.store === "shell")
-                GlobalConfig.save();
+                (screenTarget !== "" ? GlobalConfig.forScreen(screenTarget) : GlobalConfig).save();
             else if (s.store === "tokens")
                 TokenConfig.save();
         }
@@ -225,6 +257,50 @@ Singleton {
                     description: f.description,
                     keywords: f.keywords ?? []
                 });
+        for (const s of sections) {
+            if (!sectionVisible(s))
+                continue;
+            const route = `${s.category}/${s.id}`;
+            out.push({
+                kind: "section",
+                id: route,
+                feature: s.feature ?? "",
+                category: s.category,
+                label: s.title,
+                description: s.description ?? "",
+                icon: s.icon,
+                keywords: s.keywords ?? []
+            });
+            for (const p of s.subpages ?? [])
+                out.push({
+                    kind: "section",
+                    id: `${route}/${p.id}`,
+                    feature: s.feature ?? "",
+                    category: s.category,
+                    label: p.title,
+                    description: "",
+                    group: s.title,
+                    icon: s.icon,
+                    keywords: s.keywords ?? []
+                });
+        }
+        for (const t of textIndex) {
+            const found = findRoute(t.route);
+            if (!sectionVisible(found.section))
+                continue;
+            out.push({
+                kind: "text",
+                id: t.route,
+                feature: found.section.feature ?? "",
+                category: found.category,
+                label: t.t,
+                description: "",
+                group: found.section.title,
+                page: found.page?.title ?? "",
+                icon: found.section.icon,
+                keywords: []
+            });
+        }
         for (const s of schema)
             out.push({
                 kind: "setting",
@@ -265,7 +341,7 @@ Singleton {
             }
             if (score > 0)
                 scored.push(Object.assign({
-                    score: item.kind === "feature" ? score + 1 : score
+                    score: item.kind === "feature" || item.kind === "section" ? score + 1 : item.kind === "text" ? score - 1 : score
                 }, item));
         }
         scored.sort((a, b) => b.score - a.score);

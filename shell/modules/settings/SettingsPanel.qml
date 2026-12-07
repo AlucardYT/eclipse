@@ -25,6 +25,8 @@ StyledRect {
         if (event.key === Qt.Key_Escape) {
             if (SettingsUi.query !== "")
                 SettingsUi.query = "";
+            else if (SettingsUi.stack.length > 0)
+                SettingsUi.pop();
             else if (SettingsUi.confirmFeature !== "")
                 SettingsUi.confirmFeature = "";
             else
@@ -120,6 +122,7 @@ StyledRect {
         RowLayout {
             id: top
 
+            visible: !sub.visible
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
@@ -131,12 +134,17 @@ StyledRect {
             PageHeader {
                 eyebrow: page.item?.eyebrow ?? ""
                 title: page.item?.title ?? ""
+
+                MonitorTarget {
+                    visible: Screens.screens.length > 1 && SettingsUi.query.trim() === "" && ["appearance", "desktop", "bar", "panels"].includes(SettingsUi.page)
+                }
             }
         }
 
         Loader {
             id: page
 
+            visible: !sub.visible
             anchors.top: top.bottom
             anchors.bottom: parent.bottom
             anchors.left: parent.left
@@ -179,6 +187,14 @@ StyledRect {
                 }
             }
         }
+    }
+
+    SubPageView {
+        id: sub
+
+        z: 1
+        anchors.fill: body
+        visible: SettingsUi.stack.length > 0 && SettingsUi.query.trim() === ""
     }
 
     Component {

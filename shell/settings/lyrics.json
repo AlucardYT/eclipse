@@ -1,0 +1,152 @@
+[
+    {
+        "key": "desktopLyricsEnabled",
+        "source": "shell:background.desktopLyrics.enabled",
+        "label": "Enable desktop lyrics",
+        "type": "bool"
+    },
+    {
+        "key": "desktopLyricsOverlay",
+        "source": "shell:background.desktopLyrics.overlay",
+        "label": "Overlay lyrics",
+        "description": "Render lyrics on top of all windows",
+        "type": "bool",
+        "requires": "desktopLyricsEnabled"
+    },
+    {
+        "key": "desktopLyricsAutoHideFullscreen",
+        "source": "shell:background.desktopLyrics.autoHideFullscreen",
+        "label": "Auto-hide for fullscreen windows",
+        "description": "Hide lyrics when a window is fullscreen",
+        "type": "bool",
+        "requires": "desktopLyricsEnabled"
+    },
+    {
+        "key": "desktopLyricsAutoHideTiled",
+        "source": "shell:background.desktopLyrics.autoHideTiled",
+        "label": "Auto-hide for tiled windows",
+        "description": "Hide lyrics when tiled windows are open",
+        "type": "bool",
+        "requires": "desktopLyricsEnabled"
+    },
+    {
+        "key": "desktopLyricsPosition",
+        "source": "shell:background.desktopLyrics.position",
+        "label": "Position",
+        "group": "Appearance",
+        "type": "choice",
+        "options": [
+            {
+                "value": "top-left",
+                "label": "Top Left"
+            },
+            {
+                "value": "top-center",
+                "label": "Top Center"
+            },
+            {
+                "value": "top-right",
+                "label": "Top Right"
+            },
+            {
+                "value": "middle-left",
+                "label": "Middle Left"
+            },
+            {
+                "value": "middle-center",
+                "label": "Middle Center"
+            },
+            {
+                "value": "middle-right",
+                "label": "Middle Right"
+            },
+            {
+                "value": "bottom-left",
+                "label": "Bottom Left"
+            },
+            {
+                "value": "bottom-center",
+                "label": "Bottom Center"
+            },
+            {
+                "value": "bottom-right",
+                "label": "Bottom Right"
+            }
+        ]
+    },
+    {
+        "key": "desktopLyricsScale",
+        "source": "shell:background.desktopLyrics.scale",
+        "label": "Scale",
+        "group": "Appearance",
+        "type": "real",
+        "min": 0.5,
+        "max": 3.0,
+        "step": 0.05
+    },
+    {
+        "key": "desktopLyricsInvertColors",
+        "source": "shell:background.desktopLyrics.invertColors",
+        "label": "Invert colors",
+        "description": "Invert the lyrics color when using light wallpaper",
+        "group": "Appearance",
+        "type": "bool"
+    },
+    {
+        "key": "desktopLyricsBackgroundEnabled",
+        "source": "shell:background.desktopLyrics.background.enabled",
+        "label": "Enable background",
+        "group": "Background",
+        "type": "bool"
+    },
+    {
+        "key": "desktopLyricsBackgroundOpacity",
+        "source": "shell:background.desktopLyrics.background.opacity",
+        "label": "Opacity",
+        "group": "Background",
+        "type": "real",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "unit": "%",
+        "requires": "desktopLyricsBackgroundEnabled"
+    },
+    {
+        "key": "desktopLyricsBackgroundBlur",
+        "source": "shell:background.desktopLyrics.background.blur",
+        "label": "Blur",
+        "group": "Background",
+        "type": "bool",
+        "requires": "desktopLyricsBackgroundEnabled"
+    },
+    {
+        "key": "desktopLyricsShadowEnabled",
+        "source": "shell:background.desktopLyrics.shadow.enabled",
+        "label": "Enable shadow",
+        "group": "Shadow",
+        "type": "bool"
+    },
+    {
+        "key": "desktopLyricsShadowOpacity",
+        "source": "shell:background.desktopLyrics.shadow.opacity",
+        "label": "Opacity",
+        "group": "Shadow",
+        "type": "real",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "unit": "%",
+        "requires": "desktopLyricsShadowEnabled"
+    },
+    {
+        "key": "desktopLyricsShadowBlur",
+        "source": "shell:background.desktopLyrics.shadow.blur",
+        "label": "Blur strength",
+        "group": "Shadow",
+        "type": "real",
+        "min": 0,
+        "max": 2.0,
+        "step": 0.02,
+        "requires": "desktopLyricsShadowEnabled"
+    }
+]

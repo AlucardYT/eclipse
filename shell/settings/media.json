@@ -1,0 +1,73 @@
+[
+    {
+        "key": "soundsEnabled",
+        "source": "shell:audio.sounds.enabled",
+        "label": "Enable sound effects",
+        "section": "audio",
+        "type": "bool"
+    },
+    {
+        "key": "notifSound",
+        "source": "extras:notifSound",
+        "label": "Notifications",
+        "section": "audio",
+        "type": "bool",
+        "requires": "soundsEnabled"
+    },
+    {
+        "key": "soundsCameraClick",
+        "source": "shell:audio.sounds.cameraClick",
+        "label": "Camera click",
+        "section": "audio",
+        "type": "bool",
+        "requires": "soundsEnabled"
+    },
+    {
+        "key": "soundsChargingStarted",
+        "source": "shell:audio.sounds.chargingStarted",
+        "label": "Charging started",
+        "section": "audio",
+        "type": "bool",
+        "requires": "soundsEnabled"
+    },
+    {
+        "key": "soundsEffectTick",
+        "source": "shell:audio.sounds.effectTick",
+        "label": "Volume tick",
+        "section": "audio",
+        "type": "bool",
+        "requires": "soundsEnabled"
+    },
+    {
+        "key": "soundsLock",
+        "source": "shell:audio.sounds.lock",
+        "label": "Screen lock",
+        "section": "audio",
+        "type": "bool",
+        "requires": "soundsEnabled"
+    },
+    {
+        "key": "soundsUnlock",
+        "source": "shell:audio.sounds.unlock",
+        "label": "Screen unlock",
+        "section": "audio",
+        "type": "bool",
+        "requires": "soundsEnabled"
+    },
+    {
+        "key": "soundsLowBattery",
+        "source": "shell:audio.sounds.lowBattery",
+        "label": "Low battery",
+        "section": "audio",
+        "type": "bool",
+        "requires": "soundsEnabled"
+    },
+    {
+        "key": "soundsScreenRecord",
+        "source": "shell:audio.sounds.screenRecord",
+        "label": "Screen record",
+        "section": "audio",
+        "type": "bool",
+        "requires": "soundsEnabled"
+    }
+]

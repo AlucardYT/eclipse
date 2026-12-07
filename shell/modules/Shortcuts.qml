@@ -6,7 +6,6 @@ import Eclipse.Config
 import qs.components.misc
 import qs.services
 import qs.modules.settings
-import qs.modules.nexus
 import qs.modules.elo
 import qs.modules.widgets as WidgetsMod
 
@@ -15,14 +14,6 @@ Scope {
 
     property bool launcherInterrupted
     readonly property bool hasFullscreen: Hypr.focusedWorkspace?.toplevels.values.some(t => t.lastIpcObject.fullscreen > 1) ?? false
-
-    // qmllint disable unresolved-type
-    CustomShortcut {
-        // qmllint enable unresolved-type
-        name: "nexus"
-        description: "Open nexus"
-        onPressed: WindowFactory.create()
-    }
 
     // qmllint disable unresolved-type
     CustomShortcut {
@@ -352,17 +343,18 @@ Scope {
         target: "dashboard"
     }
 
+    // Legacy alias: scripts that still call the old Nexus IPC open Configurações
     IpcHandler {
         function open(): void {
-            WindowFactory.create();
+            SettingsUi.show("home");
         }
 
         function openPage(p: int, s: int): void {
-            WindowFactory.openPage(p, s);
+            SettingsUi.openLegacy(p, s);
         }
 
         function close(): void {
-            WindowFactory.close();
+            SettingsUi.close();
         }
 
         target: "nexus"

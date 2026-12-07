@@ -206,6 +206,48 @@ StyledFlickable {
 
         GridLayout {
             Layout.fillWidth: true
+            columns: root.width < 640 ? 3 : 5
+            rowSpacing: Tokens.spacing.large
+            columnSpacing: Tokens.spacing.large
+
+            QuickTile {
+                icon: Colours.currentLight ? "light_mode" : "dark_mode"
+                label: Colours.currentLight ? Tr.tr("Light mode") : Tr.tr("Dark mode")
+                active: false
+                onClicked: Colours.setMode(Colours.currentLight ? "dark" : "light")
+            }
+
+            QuickTile {
+                icon: "do_not_disturb_on"
+                label: Tr.tr("Do not disturb")
+                active: Notifs.dnd
+                onClicked: Notifs.dnd = !Notifs.dnd
+            }
+
+            QuickTile {
+                icon: "sports_esports"
+                label: Tr.tr("Game mode")
+                active: GameMode.enabled
+                onClicked: GameMode.enabled = !GameMode.enabled
+            }
+
+            QuickTile {
+                icon: "coffee"
+                label: Tr.tr("Keep awake")
+                active: IdleInhibitor.enabled
+                onClicked: IdleInhibitor.enabled = !IdleInhibitor.enabled
+            }
+
+            QuickTile {
+                icon: "nightlight"
+                label: Tr.tr("Night Light")
+                active: HyprSunset.active
+                onClicked: HyprSunset.toggle(HyprSunset.temperature)
+            }
+        }
+
+        GridLayout {
+            Layout.fillWidth: true
             columns: root.width < 640 ? 1 : root.stacked ? 2 : 3
             rowSpacing: Tokens.spacing.large
             columnSpacing: Tokens.spacing.large
@@ -427,6 +469,56 @@ StyledFlickable {
                 text: card.title
                 font: Tokens.font.label.large
                 color: Colours.palette.m3primary
+            }
+        }
+    }
+
+    component QuickTile: StyledRect {
+        id: quick
+
+        property string icon
+        property string label
+        property bool active
+
+        signal clicked
+
+        Layout.fillWidth: true
+        implicitHeight: 76
+        radius: active ? Tokens.rounding.extraLarge : Tokens.rounding.large
+        color: active ? Colours.palette.m3primary : Colours.tPalette.m3surfaceContainer
+
+        Behavior on radius {
+            Anim {}
+        }
+
+        StateLayer {
+            radius: quick.radius
+            color: quick.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+            onClicked: quick.clicked()
+        }
+
+        ColumnLayout {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.margins: Tokens.padding.small
+            spacing: Tokens.spacing.extraSmall
+
+            MaterialIcon {
+                Layout.alignment: Qt.AlignHCenter
+                text: quick.icon
+                fill: quick.active ? 1 : 0
+                color: quick.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+                fontStyle: Tokens.font.icon.medium
+            }
+
+            StyledText {
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                text: quick.label
+                color: quick.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                font: Tokens.font.label.medium
+                elide: Text.ElideRight
             }
         }
     }

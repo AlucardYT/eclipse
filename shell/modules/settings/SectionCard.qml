@@ -1,0 +1,153 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import Eclipse.Config
+import qs.components
+import qs.services
+import qs.i18n
+
+StyledRect {
+    id: root
+
+    required property var section
+    property Item viewport
+    readonly property string key: `${section.category}/${section.id}`
+    readonly property bool lit: SettingsUi.highlight === `section:${key}`
+    readonly property var groups: {
+        const out = [];
+        for (const e of Settings.schema.filter(x => x.section === section.id && x.category === section.category)) {
+            let g = out.find(x => x.name === e.group);
+            if (!g) {
+                g = {
+                    name: e.group,
+                    entries: []
+                };
+                out.push(g);
+            }
+            g.entries.push(e);
+        }
+        return out;
+    }
+
+    signal focusMe(item: Item)
+
+    Layout.fillWidth: true
+    implicitHeight: column.implicitHeight
+    radius: Tokens.rounding.extraLarge
+    color: Colours.tPalette.m3surfaceContainer
+    border.width: 1
+    border.color: lit ? Colours.palette.m3primary : Colours.palette.m3outlineVariant
+    clip: true
+
+    onLitChanged: if (lit)
+        focusMe(root)
+    Component.onCompleted: if (lit)
+        Qt.callLater(() => focusMe(root))
+
+    ColumnLayout {
+        id: column
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        spacing: 0
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.margins: Tokens.padding.largeIncreased
+            spacing: Tokens.spacing.large
+
+            StyledRect {
+                implicitWidth: 44
+                implicitHeight: 44
+                radius: Tokens.rounding.large
+                color: Colours.palette.m3secondaryContainer
+
+                MaterialIcon {
+                    anchors.centerIn: parent
+                    text: root.section.icon ?? "tune"
+                    fill: 1
+                    fontStyle: Tokens.font.icon.medium
+                    color: Colours.palette.m3onSecondaryContainer
+                }
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 2
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: Tr.tr(root.section.title)
+                    font: Tokens.font.title.small
+                    elide: Text.ElideRight
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    visible: text !== ""
+                    text: root.section.description ? Tr.tr(root.section.description) : ""
+                    font: Tokens.font.body.small
+                    color: Colours.palette.m3onSurfaceVariant
+                    wrapMode: Text.WordWrap
+                }
+            }
+        }
+
+        Repeater {
+            model: root.groups
+
+            ColumnLayout {
+                id: group
+
+                required property var modelData
+                required property int index
+
+                Layout.fillWidth: true
+                spacing: 0
+
+                StyledText {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Tokens.padding.largeIncreased
+                    Layout.topMargin: group.index === 0 ? 0 : Tokens.padding.medium
+                    Layout.bottomMargin: Tokens.spacing.small
+                    visible: !!group.modelData.name && root.groups.length > 1
+                    text: group.modelData.name ? Tr.tr(group.modelData.name) : ""
+                    font: Tokens.font.label.large
+                    color: Colours.palette.m3primary
+                }
+
+                Repeater {
+                    model: group.modelData.entries
+
+                    SettingRow {
+                        required property var modelData
+
+                        entry: modelData
+                        onFocusMe: item => root.focusMe(item)
+                    }
+                }
+            }
+        }
+
+        Item {
+            visible: root.groups.length > 0
+            implicitHeight: root.section.component ? Tokens.padding.medium : Tokens.padding.largeIncreased
+        }
+
+        Loader {
+            Layout.fillWidth: true
+            Layout.leftMargin: Tokens.padding.largeIncreased
+            Layout.rightMargin: Tokens.padding.largeIncreased
+            Layout.bottomMargin: Tokens.padding.largeIncreased
+            active: !!root.section.component
+            visible: active
+
+            sourceComponent: SectionBody {
+                entry: root.section
+                legacy: root.section.legacy[0]
+                viewport: root.viewport
+            }
+        }
+    }
+}

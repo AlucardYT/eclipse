@@ -5,7 +5,7 @@ hl.config({
         kb_variant = "intl",
     },
 })
--- Layouts escolhidos no Nexus › Idioma e região › Teclado (substituem o de cima)
+-- Layouts escolhidos em Configurações › Sistema › Idioma e região › Teclado (substituem o de cima)
 pcall(require, "hypr-teclado")
 
 ------------------------------------------------------------
@@ -92,8 +92,7 @@ hl.window_rule({ match = { class = "foot-fetch" }, float = true, center = true }
 hl.bind("CTRL + SUPER + T", hl.dsp.exec_cmd("foot --app-id=foot-fetch --window-size-pixels=925x530"),
     { description = "Apps: Terminal flutuante (tamanho do fetch)" })
 
--- Nexus (configurações do Caelestia)
-hl.bind("SUPER + SHIFT + I", hl.dsp.global("eclipse:nexus"), { description = "Shell: Abrir Nexus" })
+-- Configurações
 hl.bind("SUPER + I", hl.dsp.global("eclipse:settings"), { description = "Shell: Abrir Configurações" })
 
 -- Print abre a captura com a barra de modos (região, janela, círculo, tela inteira);
@@ -160,7 +159,7 @@ end
 hl.layer_rule({ match = { namespace = "linux-wallpaperengine" }, order = 10 })
 hl.layer_rule({ match = { namespace = "linux-wallpaperengine" }, no_anim = true })
 
--- Telas (Nexus › Telas): monitores e regras de workspace, gerado em hypr-telas.lua
+-- Telas (Configurações › Dispositivos › Telas): monitores e regras de workspace, gerado em hypr-telas.lua
 pcall(require, "hypr-telas")
 
 -- Travar atalhos: Super+Alt+F1 desliga todos os atalhos do Hyprland/Caelestia (as teclas

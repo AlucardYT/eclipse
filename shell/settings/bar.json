@@ -111,6 +111,7 @@
         "default": 5,
         "source": "shell:bar.workspaces.shown",
         "group": "Workspaces",
+        "section": "workspaces",
         "label": "Workspaces shown",
         "description": "How many workspace dots the bar shows",
         "keywords": [
@@ -124,6 +125,7 @@
         "default": true,
         "source": "shell:bar.workspaces.activeIndicator",
         "group": "Workspaces",
+        "section": "workspaces",
         "label": "Active indicator",
         "description": "Highlight pill on the current workspace"
     },
@@ -133,6 +135,7 @@
         "default": true,
         "source": "shell:bar.workspaces.activeTrail",
         "group": "Workspaces",
+        "section": "workspaces",
         "label": "Indicator trail",
         "description": "The indicator stretches while it moves",
         "requires": "activeIndicator"
@@ -143,6 +146,7 @@
         "default": false,
         "source": "shell:bar.workspaces.occupiedBg",
         "group": "Workspaces",
+        "section": "workspaces",
         "label": "Occupied background",
         "description": "Fill behind workspaces that have windows"
     },
@@ -152,6 +156,7 @@
         "default": true,
         "source": "shell:bar.workspaces.showWindows",
         "group": "Workspaces",
+        "section": "workspaces",
         "label": "Window icons",
         "description": "App icons under each workspace"
     },
@@ -163,6 +168,7 @@
         "default": 5,
         "source": "shell:bar.workspaces.maxWindowIcons",
         "group": "Workspaces",
+        "section": "workspaces",
         "label": "Icons per workspace",
         "requires": "showWindows"
     },
@@ -172,6 +178,7 @@
         "default": false,
         "source": "shell:bar.spotify.background",
         "group": "Media",
+        "section": "spotify",
         "label": "Background",
         "description": "Render a solid background behind the Spotify widget"
     },
@@ -181,6 +188,7 @@
         "default": true,
         "source": "shell:bar.spotify.showVisualiser",
         "group": "Media",
+        "section": "spotify",
         "label": "Show visualizer",
         "description": "Display animated frequency visualizer bars"
     },
@@ -190,6 +198,7 @@
         "default": "cookie",
         "source": "extras:barMediaShape",
         "group": "Media",
+        "section": "spotify",
         "label": "Cover shape",
         "options": [
             {
@@ -238,6 +247,7 @@
         "default": 25,
         "source": "shell:bar.spotify.maxTitleLength",
         "group": "Media",
+        "section": "spotify",
         "label": "Max title length",
         "description": "Cut off character count for track title"
     },
@@ -247,6 +257,7 @@
         "default": false,
         "source": "shell:bar.spotify.inverted",
         "group": "Media",
+        "section": "spotify",
         "label": "Inverted text direction",
         "description": "Rotate text in the opposite direction when the bar is vertical"
     },
@@ -256,6 +267,7 @@
         "default": false,
         "source": "shell:bar.spotify.autoHide",
         "group": "Media",
+        "section": "spotify",
         "label": "Auto-hide",
         "description": "Hide the widget when there is no media source available"
     },
@@ -265,6 +277,7 @@
         "default": false,
         "source": "shell:bar.spotify.horizontalVolume",
         "group": "Media",
+        "section": "spotify",
         "label": "Horizontal volume slider",
         "description": "Volume slider under the playback controls"
     },
@@ -274,6 +287,7 @@
         "default": true,
         "source": "shell:bar.workspaces.showUnoccupied",
         "group": "Workspaces",
+        "section": "workspaces",
         "label": "Show empty workspaces"
     },
     {
@@ -282,6 +296,7 @@
         "default": true,
         "source": "shell:bar.workspaces.perMonitor",
         "group": "Workspaces",
+        "section": "workspaces",
         "label": "Only this monitor's workspaces"
     },
     {
@@ -290,6 +305,7 @@
         "default": false,
         "source": "shell:bar.activeWindow.compact",
         "group": "Active window",
+        "section": "activewindow",
         "label": "Compact"
     },
     {
@@ -298,6 +314,7 @@
         "default": false,
         "source": "shell:bar.activeWindow.inverted",
         "group": "Active window",
+        "section": "activewindow",
         "label": "Inverted text direction"
     },
     {
@@ -306,6 +323,7 @@
         "default": true,
         "source": "shell:bar.activeWindow.showOnHover",
         "group": "Active window",
+        "section": "activewindow",
         "label": "Preview on hover",
         "description": "Shows the window preview when the pointer rests on it"
     },
@@ -315,6 +333,7 @@
         "default": false,
         "source": "shell:bar.tray.background",
         "group": "System tray",
+        "section": "tray",
         "label": "Background"
     },
     {
@@ -323,6 +342,7 @@
         "default": false,
         "source": "shell:bar.tray.recolour",
         "group": "System tray",
+        "section": "tray",
         "label": "Recolor icons",
         "description": "Tints tray icons with the scheme colors"
     },
@@ -332,6 +352,7 @@
         "default": false,
         "source": "shell:bar.tray.compact",
         "group": "System tray",
+        "section": "tray",
         "label": "Compact",
         "description": "Icons stay folded until you open them"
     },
@@ -341,6 +362,7 @@
         "default": true,
         "source": "shell:bar.popouts.tray",
         "group": "System tray",
+        "section": "tray",
         "label": "Menus on hover"
     },
     {
@@ -349,6 +371,7 @@
         "default": false,
         "source": "shell:bar.clock.background",
         "group": "Clock",
+        "section": "clock",
         "label": "Background"
     },
     {
@@ -357,6 +380,7 @@
         "default": false,
         "source": "shell:bar.clock.showDate",
         "group": "Clock",
+        "section": "clock",
         "label": "Show the date"
     },
     {
@@ -365,6 +389,7 @@
         "default": true,
         "source": "shell:bar.clock.showIcon",
         "group": "Clock",
+        "section": "clock",
         "label": "Show the icon"
     },
     {
@@ -373,6 +398,7 @@
         "default": false,
         "source": "shell:bar.clock.showSeconds",
         "group": "Clock",
+        "section": "clock",
         "label": "Show seconds"
     },
     {
@@ -381,6 +407,7 @@
         "default": true,
         "source": "shell:bar.popouts.statusIcons",
         "group": "Status icons",
+        "section": "statusicons",
         "label": "Details on hover"
     },
     {
@@ -389,6 +416,7 @@
         "default": true,
         "source": "shell:bar.dock.monitorCenter",
         "group": "Dock in the bar",
+        "section": "bardock",
         "label": "Center on the screen"
     },
     {
@@ -397,6 +425,7 @@
         "default": false,
         "source": "shell:bar.dock.recolourIcons",
         "group": "Dock in the bar",
+        "section": "bardock",
         "label": "Recolor icons"
     },
     {
@@ -405,6 +434,7 @@
         "default": false,
         "source": "shell:bar.github.background",
         "group": "GitHub",
+        "section": "github",
         "label": "Background"
     },
     {
@@ -413,6 +443,43 @@
         "default": false,
         "source": "shell:bar.github.recolourIcons",
         "group": "GitHub",
+        "section": "github",
         "label": "Recolor icons"
+    },
+    {
+        "key": "dragThreshold",
+        "source": "shell:bar.dragThreshold",
+        "label": "Drag threshold",
+        "description": "Pixels dragged before the bar reveals",
+        "type": "int",
+        "min": 0,
+        "max": 200,
+        "step": 5,
+        "group": "Behaviour"
+    },
+    {
+        "key": "workspacesUseIcon",
+        "source": "shell:bar.workspaces.useIcon",
+        "label": "Use material icons for indicators",
+        "type": "bool",
+        "group": "Workspaces",
+        "section": "workspaces"
+    },
+    {
+        "key": "workspacesShowWindowsOnSpecialWorkspaces",
+        "source": "shell:bar.workspaces.showWindowsOnSpecialWorkspaces",
+        "label": "Windows on special workspaces",
+        "type": "bool",
+        "group": "Workspaces",
+        "section": "workspaces"
+    },
+    {
+        "key": "popoutsActiveWindow",
+        "source": "shell:bar.popouts.activeWindow",
+        "label": "Popout on hover",
+        "description": "Show a window details popout when hovering",
+        "type": "bool",
+        "group": "Active window",
+        "section": "activewindow"
     }
 ]

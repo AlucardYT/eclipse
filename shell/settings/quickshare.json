@@ -1,0 +1,9 @@
+[
+    {
+        "key": "quickShareAutoStart",
+        "source": "shell:services.quickShareAutoStart",
+        "label": "Auto-start on launch",
+        "description": "Enable Quick Share when the shell starts",
+        "type": "bool"
+    }
+]

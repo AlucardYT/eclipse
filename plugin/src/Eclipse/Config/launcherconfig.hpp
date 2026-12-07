@@ -138,7 +138,7 @@ class LauncherConfig : public settings::ObjectNode {
                 { u"name"_s, markCtx(u"Settings"_s, u"launcher action"_s) },
                 { u"icon"_s, u"settings"_s },
                 { u"description"_s, mark(u"Configure the shell"_s) },
-                { u"command"_s, QStringList{ u"eclipse"_s, u"shell"_s, u"nexus"_s, u"open"_s } },
+                { u"command"_s, QStringList{ u"eclipse"_s, u"shell"_s, u"config"_s, u"open"_s, u"home"_s } },
             }),
             vmap({
                 { u"name"_s, u"Emoji"_s },
