@@ -3,12 +3,14 @@
         "key": "desktopLyricsEnabled",
         "source": "shell:background.desktopLyrics.enabled",
         "label": "Enable desktop lyrics",
+        "icon": "lyrics",
         "type": "bool"
     },
     {
         "key": "desktopLyricsOverlay",
         "source": "shell:background.desktopLyrics.overlay",
         "label": "Overlay lyrics",
+        "icon": "layers",
         "description": "Render lyrics on top of all windows",
         "type": "bool",
         "requires": "desktopLyricsEnabled"
@@ -17,6 +19,7 @@
         "key": "desktopLyricsAutoHideFullscreen",
         "source": "shell:background.desktopLyrics.autoHideFullscreen",
         "label": "Auto-hide for fullscreen windows",
+        "icon": "fullscreen",
         "description": "Hide lyrics when a window is fullscreen",
         "type": "bool",
         "requires": "desktopLyricsEnabled"
@@ -25,6 +28,7 @@
         "key": "desktopLyricsAutoHideTiled",
         "source": "shell:background.desktopLyrics.autoHideTiled",
         "label": "Auto-hide for tiled windows",
+        "icon": "view_quilt",
         "description": "Hide lyrics when tiled windows are open",
         "type": "bool",
         "requires": "desktopLyricsEnabled"
@@ -33,6 +37,7 @@
         "key": "desktopLyricsPosition",
         "source": "shell:background.desktopLyrics.position",
         "label": "Position",
+        "icon": "picture_in_picture_center",
         "group": "Appearance",
         "type": "choice",
         "options": [
@@ -78,6 +83,7 @@
         "key": "desktopLyricsScale",
         "source": "shell:background.desktopLyrics.scale",
         "label": "Scale",
+        "icon": "format_size",
         "group": "Appearance",
         "type": "real",
         "min": 0.5,
@@ -88,6 +94,7 @@
         "key": "desktopLyricsInvertColors",
         "source": "shell:background.desktopLyrics.invertColors",
         "label": "Invert colors",
+        "icon": "invert_colors",
         "description": "Invert the lyrics color when using light wallpaper",
         "group": "Appearance",
         "type": "bool"
@@ -96,6 +103,7 @@
         "key": "desktopLyricsBackgroundEnabled",
         "source": "shell:background.desktopLyrics.background.enabled",
         "label": "Enable background",
+        "icon": "rectangle",
         "group": "Background",
         "type": "bool"
     },
@@ -103,6 +111,7 @@
         "key": "desktopLyricsBackgroundOpacity",
         "source": "shell:background.desktopLyrics.background.opacity",
         "label": "Opacity",
+        "icon": "opacity",
         "group": "Background",
         "type": "real",
         "min": 0,
@@ -115,6 +124,7 @@
         "key": "desktopLyricsBackgroundBlur",
         "source": "shell:background.desktopLyrics.background.blur",
         "label": "Blur",
+        "icon": "blur_on",
         "group": "Background",
         "type": "bool",
         "requires": "desktopLyricsBackgroundEnabled"
@@ -123,6 +133,7 @@
         "key": "desktopLyricsShadowEnabled",
         "source": "shell:background.desktopLyrics.shadow.enabled",
         "label": "Enable shadow",
+        "icon": "shadow",
         "group": "Shadow",
         "type": "bool"
     },
@@ -130,6 +141,7 @@
         "key": "desktopLyricsShadowOpacity",
         "source": "shell:background.desktopLyrics.shadow.opacity",
         "label": "Opacity",
+        "icon": "opacity",
         "group": "Shadow",
         "type": "real",
         "min": 0,
@@ -142,6 +154,7 @@
         "key": "desktopLyricsShadowBlur",
         "source": "shell:background.desktopLyrics.shadow.blur",
         "label": "Blur strength",
+        "icon": "blur_medium",
         "group": "Shadow",
         "type": "real",
         "min": 0,

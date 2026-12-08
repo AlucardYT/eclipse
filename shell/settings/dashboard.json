@@ -5,6 +5,7 @@
         "default": "top",
         "source": "extras:dashEdge",
         "label": "Position",
+        "icon": "vertical_align_top",
         "description": "Edge of the screen the panel comes out of",
         "options": [
             {
@@ -31,6 +32,7 @@
         "default": false,
         "source": "extras:dashIsland",
         "label": "Island",
+        "icon": "view_agenda",
         "description": "Floats apart from the screen edge instead of growing out of it",
         "keywords": [
             "ilha",
@@ -44,6 +46,7 @@
         "default": 8,
         "source": "shell:dashboard.profilePicShape",
         "label": "Dashboard profile picture shape",
+        "icon": "account_circle",
         "group": "General",
         "options": [
             {
@@ -100,12 +103,14 @@
         "key": "enabled",
         "source": "shell:dashboard.enabled",
         "label": "Enabled",
+        "icon": "power_settings_new",
         "type": "bool"
     },
     {
         "key": "showOnHover",
         "source": "shell:dashboard.showOnHover",
         "label": "Show on hover",
+        "icon": "ads_click",
         "description": "Reveal when the cursor reaches the screen edge",
         "type": "bool"
     },
@@ -113,6 +118,7 @@
         "key": "showClockSeconds",
         "source": "shell:dashboard.showClockSeconds",
         "label": "Show clock seconds",
+        "icon": "timer",
         "description": "Display seconds for the clock in the main panel",
         "type": "bool"
     },
@@ -120,6 +126,7 @@
         "key": "showDashboard",
         "source": "shell:dashboard.showDashboard",
         "label": "Dashboard",
+        "icon": "dashboard",
         "group": "Tabs",
         "type": "bool"
     },
@@ -127,6 +134,7 @@
         "key": "showMedia",
         "source": "shell:dashboard.showMedia",
         "label": "Media",
+        "icon": "music_note",
         "group": "Tabs",
         "type": "bool"
     },
@@ -134,6 +142,7 @@
         "key": "showPerformance",
         "source": "shell:dashboard.showPerformance",
         "label": "Performance",
+        "icon": "monitoring",
         "group": "Tabs",
         "type": "bool"
     },
@@ -141,6 +150,7 @@
         "key": "dashElo",
         "source": "extras:dashElo",
         "label": "Elo",
+        "icon": "smartphone",
         "description": "Phone connected through Elo",
         "group": "Tabs",
         "type": "bool"
@@ -149,6 +159,7 @@
         "key": "showWeather",
         "source": "shell:dashboard.showWeather",
         "label": "Weather",
+        "icon": "partly_cloudy_day",
         "group": "Tabs",
         "type": "bool"
     },
@@ -156,6 +167,7 @@
         "key": "showTerminal",
         "source": "shell:dashboard.showTerminal",
         "label": "Terminal",
+        "icon": "terminal",
         "group": "Tabs",
         "type": "bool"
     },
@@ -163,6 +175,7 @@
         "key": "showHyprlandSplash",
         "source": "shell:dashboard.showHyprlandSplash",
         "label": "Hyprland splash",
+        "icon": "format_quote",
         "description": "Show the current Hyprland splash text",
         "group": "General",
         "type": "bool"
@@ -171,6 +184,7 @@
         "key": "colorizeMediaGif",
         "source": "shell:dashboard.colorizeMediaGif",
         "label": "Recolor media GIF",
+        "icon": "gif_box",
         "description": "Apply system theme colors to the media GIF",
         "group": "Media",
         "type": "bool"
@@ -179,6 +193,7 @@
         "key": "useMediaShapes",
         "source": "shell:dashboard.useMediaShapes",
         "label": "Use material shapes",
+        "icon": "interests",
         "description": "Replace the media GIF with audio-reactive material shapes",
         "group": "Media",
         "type": "bool"
@@ -187,6 +202,7 @@
         "key": "randomizeMediaShapeColors",
         "source": "shell:dashboard.randomizeMediaShapeColors",
         "label": "Randomize shape colors",
+        "icon": "shuffle",
         "description": "Randomly shift shape colors while morphing",
         "group": "Media",
         "type": "bool"
@@ -195,6 +211,7 @@
         "key": "syncMediaShapesToBeat",
         "source": "shell:dashboard.syncMediaShapesToBeat",
         "label": "Sync with music",
+        "icon": "music_note",
         "description": "Randomly pick shapes to the beat instead of bass level",
         "group": "Media",
         "type": "bool"
@@ -203,6 +220,7 @@
         "key": "replaceMediaLyricsWithVisuals",
         "source": "shell:dashboard.replaceMediaLyricsWithVisuals",
         "label": "Replace lyrics with visuals",
+        "icon": "swap_horiz",
         "description": "Show the GIF/shapes in the media tab instead of lyrics",
         "group": "Media",
         "type": "bool"
@@ -211,6 +229,7 @@
         "key": "mediaShowLyrics",
         "source": "extras:mediaShowLyrics",
         "label": "Lyrics",
+        "icon": "lyrics",
         "description": "Lyrics column next to the controls",
         "group": "Media tab",
         "type": "bool"
@@ -219,6 +238,7 @@
         "key": "mediaFullTitle",
         "source": "extras:mediaFullTitle",
         "label": "Full song title",
+        "icon": "title",
         "description": "Wrap long titles to two lines",
         "group": "Media tab",
         "type": "bool"
@@ -227,6 +247,7 @@
         "key": "mediaVisualiser",
         "source": "extras:mediaVisualiser",
         "label": "Visualiser",
+        "icon": "graphic_eq",
         "description": "Audio-reactive bars around the cover",
         "group": "Media tab",
         "type": "bool"
@@ -235,6 +256,7 @@
         "key": "mediaCoverRotate",
         "source": "extras:mediaCoverRotate",
         "label": "Rotating cover",
+        "icon": "album",
         "description": "Rotates the album cover while playing",
         "group": "Media tab",
         "type": "bool"
@@ -243,6 +265,7 @@
         "key": "mediaWavyProgress",
         "source": "extras:mediaWavyProgress",
         "label": "Wavy progress bar",
+        "icon": "waves",
         "description": "Animated wave on the progress bar",
         "group": "Media tab",
         "type": "bool"
@@ -251,6 +274,7 @@
         "key": "mediaLyricGlow",
         "source": "extras:mediaLyricGlow",
         "label": "Current lyric glow",
+        "icon": "flare",
         "description": "Shadow and blur on the playing line",
         "group": "Media tab",
         "type": "bool"
@@ -259,6 +283,7 @@
         "key": "mediaBgShapes",
         "source": "extras:mediaBgShapes",
         "label": "Background shapes",
+        "icon": "category",
         "description": "Shapes floating behind the tab (the heaviest)",
         "group": "Media tab",
         "type": "bool"
@@ -267,6 +292,7 @@
         "key": "eloWallpaper",
         "source": "extras:eloWallpaper",
         "label": "Phone wallpaper",
+        "icon": "wallpaper",
         "description": "On the phone art, instead of the theme gradient",
         "group": "Elo",
         "type": "bool"
@@ -275,6 +301,7 @@
         "key": "eloBattery",
         "source": "extras:eloBattery",
         "label": "Battery",
+        "icon": "battery_full",
         "description": "Phone charge bar",
         "group": "Elo",
         "type": "bool"
@@ -283,6 +310,7 @@
         "key": "eloNotifs",
         "source": "extras:eloNotifs",
         "label": "Notifications",
+        "icon": "notifications",
         "description": "Phone notifications, with a dismiss button",
         "group": "Elo",
         "type": "bool"
@@ -291,6 +319,7 @@
         "key": "eloShareButton",
         "source": "extras:eloShareButton",
         "label": "Send file button",
+        "icon": "upload_file",
         "group": "Elo",
         "type": "bool"
     },
@@ -298,6 +327,7 @@
         "key": "eloMirrorButton",
         "source": "extras:eloMirrorButton",
         "label": "Cast screen button",
+        "icon": "cast",
         "group": "Elo",
         "type": "bool"
     },
@@ -305,6 +335,7 @@
         "key": "eloOpenButton",
         "source": "extras:eloOpenButton",
         "label": "Open Elo button",
+        "icon": "open_in_new",
         "group": "Elo",
         "type": "bool"
     },
@@ -312,6 +343,7 @@
         "key": "performanceShowBattery",
         "source": "shell:dashboard.performance.showBattery",
         "label": "Battery",
+        "icon": "battery_full",
         "group": "Performance widgets",
         "type": "bool"
     },
@@ -319,6 +351,7 @@
         "key": "performanceShowGpu",
         "source": "shell:dashboard.performance.showGpu",
         "label": "GPU",
+        "icon": "developer_board",
         "group": "Performance widgets",
         "type": "bool"
     },
@@ -326,6 +359,7 @@
         "key": "performanceShowCpu",
         "source": "shell:dashboard.performance.showCpu",
         "label": "CPU",
+        "icon": "memory",
         "group": "Performance widgets",
         "type": "bool"
     },
@@ -333,6 +367,7 @@
         "key": "performanceShowMemory",
         "source": "shell:dashboard.performance.showMemory",
         "label": "Memory",
+        "icon": "memory_alt",
         "group": "Performance widgets",
         "type": "bool"
     },
@@ -340,6 +375,7 @@
         "key": "performanceShowStorage",
         "source": "shell:dashboard.performance.showStorage",
         "label": "Storage",
+        "icon": "hard_drive",
         "group": "Performance widgets",
         "type": "bool"
     },
@@ -347,6 +383,7 @@
         "key": "performanceShowNetwork",
         "source": "shell:dashboard.performance.showNetwork",
         "label": "Network",
+        "icon": "lan",
         "group": "Performance widgets",
         "type": "bool"
     },
@@ -354,6 +391,7 @@
         "key": "dragThreshold",
         "source": "shell:dashboard.dragThreshold",
         "label": "Drag threshold",
+        "icon": "drag_pan",
         "description": "Pixels dragged before the dashboard opens",
         "group": "Behaviour",
         "type": "int",
@@ -365,6 +403,7 @@
         "key": "mediaVisualiserBars",
         "source": "extras:mediaVisualiserBars",
         "label": "Visualiser bars",
+        "icon": "bar_chart",
         "description": "Fewer bars = lighter",
         "group": "Media tab",
         "type": "int",
@@ -377,6 +416,7 @@
         "key": "eloMaxNotifs",
         "source": "extras:eloMaxNotifs",
         "label": "Notifications shown",
+        "icon": "notifications",
         "description": "The rest stay in the Elo app",
         "group": "Elo",
         "type": "int",

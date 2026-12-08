@@ -6,6 +6,7 @@
         "source": "shell:background.wallpaperEnabled",
         "group": "Wallpaper",
         "label": "Show the wallpaper",
+        "icon": "wallpaper",
         "keywords": [
             "wallpaper",
             "papel de parede",
@@ -19,6 +20,7 @@
         "source": "shell:background.wallpaperRecolor",
         "group": "Wallpaper",
         "label": "Recolor the wallpaper",
+        "icon": "format_color_fill",
         "description": "Tint it to match a fixed palette",
         "requires": "wallpaperEnabled",
         "keywords": [
@@ -37,6 +39,7 @@
         "source": "shell:background.wallpaperRecolorStrength",
         "group": "Wallpaper",
         "label": "Recolor strength",
+        "icon": "opacity",
         "requires": "wallpaperRecolor",
         "keywords": [
             "tingir",
@@ -50,6 +53,7 @@
         "source": "wallpapers:enableAnimation",
         "group": "Wallpaper",
         "label": "Animate wallpaper changes",
+        "icon": "animation",
         "keywords": [
             "transição",
             "animação"
@@ -62,6 +66,7 @@
         "source": "pauser:pauseOnBattery",
         "group": "Animated wallpapers",
         "label": "Pause on battery",
+        "icon": "battery_saver",
         "keywords": [
             "vídeo",
             "bateria",
@@ -75,6 +80,7 @@
         "source": "pauser:pauseOnWindowOverlap",
         "group": "Animated wallpapers",
         "label": "Pause behind windows",
+        "icon": "pause_presentation",
         "keywords": [
             "vídeo",
             "pausar",
@@ -88,6 +94,7 @@
         "source": "pauser:hwDecoder",
         "group": "Animated wallpapers",
         "label": "Video decoder",
+        "icon": "memory",
         "options": [
             {
                 "value": "auto",
@@ -132,6 +139,7 @@
         "source": "shell:services.smartScheme",
         "group": "Colors",
         "label": "Smart palette",
+        "icon": "auto_awesome",
         "description": "Pick light or dark and the color style from the wallpaper",
         "keywords": [
             "cores",
@@ -149,6 +157,7 @@
         ],
         "group": "Surfaces",
         "label": "Transparency",
+        "icon": "blur_on",
         "keywords": [
             "transparência",
             "vidro"
@@ -165,6 +174,7 @@
         "source": "shell:appearance.transparency.base",
         "group": "Surfaces",
         "label": "Panel opacity",
+        "icon": "rectangle",
         "requires": "transparency",
         "keywords": [
             "transparência",
@@ -182,6 +192,7 @@
         "source": "shell:appearance.transparency.layers",
         "group": "Surfaces",
         "label": "Card opacity",
+        "icon": "layers",
         "requires": "transparency",
         "keywords": [
             "transparência",
@@ -195,6 +206,7 @@
         "source": "shell:appearance.pitchBlack",
         "group": "Surfaces",
         "label": "Pitch black",
+        "icon": "contrast",
         "description": "Blend the shell with the screen bezels",
         "keywords": [
             "preto",
@@ -209,6 +221,7 @@
         "source": "shell:appearance.islands",
         "group": "Islands",
         "label": "Everything as islands",
+        "icon": "view_agenda",
         "description": "Every panel floats on its own (experimental)",
         "keywords": [
             "ilha",
@@ -226,6 +239,7 @@
         "source": "shell:appearance.anim.durations.scale",
         "group": "Motion",
         "label": "Animation length",
+        "icon": "speed",
         "description": "Lower is faster",
         "keywords": [
             "animação",
@@ -239,6 +253,7 @@
         "source": "sunrice:enabled",
         "group": "Effects",
         "label": "Refined surfaces",
+        "icon": "auto_fix_high",
         "description": "Thin rims, accent glow and focus rings across the shell"
     },
     {
@@ -248,6 +263,7 @@
         "source": "sunrice:rimsEnabled",
         "group": "Effects",
         "label": "Rims",
+        "icon": "rounded_corner",
         "description": "Thin outline around cards and panels",
         "requires": "effects"
     },
@@ -258,6 +274,7 @@
         "source": "sunrice:accentGlowEnabled",
         "group": "Effects",
         "label": "Accent glow",
+        "icon": "flare",
         "description": "Soft glow under active elements",
         "requires": "effects"
     },
@@ -268,6 +285,7 @@
         "source": "sunrice:focusRingsEnabled",
         "group": "Effects",
         "label": "Focus rings",
+        "icon": "center_focus_strong",
         "description": "Outline on the element the keyboard is on",
         "requires": "effects"
     },
@@ -278,6 +296,7 @@
         "source": "sunrice:reducedMotion",
         "group": "Motion",
         "label": "Reduce motion",
+        "icon": "motion_photos_off",
         "description": "Shorter, calmer animations everywhere"
     },
     {
@@ -290,6 +309,7 @@
         "source": "extras:islandGap",
         "group": "Islands",
         "label": "Distance from the edge",
+        "icon": "padding",
         "description": "How far the panel and the dock float when they are islands",
         "keywords": [
             "ilha",

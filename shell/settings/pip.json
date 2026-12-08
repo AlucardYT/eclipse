@@ -3,6 +3,7 @@
         "key": "pipFollowFocus",
         "source": "shell:services.pipFollowFocus",
         "label": "Follow active focus",
+        "icon": "picture_in_picture",
         "description": "Automatically warp PiP to the active monitor and workspace",
         "type": "bool"
     }

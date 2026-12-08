@@ -8,6 +8,7 @@
         "default": 2.6,
         "unit": "s",
         "label": "Time on screen",
+        "icon": "timer",
         "description": "How long the song and the artist stay before the pill goes back",
         "group": "Behaviour"
     }

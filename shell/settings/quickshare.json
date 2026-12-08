@@ -3,6 +3,7 @@
         "key": "quickShareAutoStart",
         "source": "shell:services.quickShareAutoStart",
         "label": "Auto-start on launch",
+        "icon": "play_circle",
         "description": "Enable Quick Share when the shell starts",
         "type": "bool"
     }

@@ -6,6 +6,7 @@
         "source": "extras:dockEdge",
         "group": "Behaviour",
         "label": "Position",
+        "icon": "dock_to_bottom",
         "description": "Screen edge the dock sits on",
         "options": [
             {
@@ -44,6 +45,7 @@
         "source": "extras:dockIsland",
         "group": "Behaviour",
         "label": "Island",
+        "icon": "view_agenda",
         "description": "Floats apart from the screen edge instead of growing out of it",
         "keywords": [
             "ilha",
@@ -58,6 +60,7 @@
         "source": "dock:showOnHover",
         "group": "Behaviour",
         "label": "Show on hover",
+        "icon": "ads_click",
         "description": "Reveal the dock when the pointer touches its edge"
     },
     {
@@ -67,6 +70,7 @@
         "source": "dock:pinned",
         "group": "Behaviour",
         "label": "Always visible",
+        "icon": "push_pin",
         "description": "Keeps the dock on screen and reserves its space"
     },
     {
@@ -75,7 +79,8 @@
         "default": false,
         "source": "dock:showOnEmpty",
         "group": "Behaviour",
-        "label": "Show on empty workspace"
+        "label": "Show on empty workspace",
+        "icon": "desktop_windows"
     },
     {
         "key": "maxSlots",
@@ -85,7 +90,8 @@
         "default": 5,
         "source": "dock:maxSlots",
         "group": "Behaviour",
-        "label": "Running apps shown"
+        "label": "Running apps shown",
+        "icon": "apps"
     },
     {
         "key": "dragThreshold",
@@ -98,6 +104,7 @@
         "source": "dock:dragThreshold",
         "group": "Behaviour",
         "label": "Drag to open",
+        "icon": "drag_pan",
         "description": "How far to drag from the edge before the dock appears"
     },
     {
@@ -107,6 +114,7 @@
         "source": "dock:iconTint",
         "group": "Icons",
         "label": "Icon style",
+        "icon": "palette",
         "options": [
             {
                 "value": "original",
@@ -141,6 +149,7 @@
         "source": "dock:iconSaturation",
         "group": "Icons",
         "label": "Icon saturation",
+        "icon": "invert_colors",
         "description": "Duller or more vivid icons, in any style",
         "keywords": [
             "saturação",
@@ -158,6 +167,7 @@
         "source": "dock:iconColour",
         "group": "Icons",
         "label": "Tint color",
+        "icon": "colors",
         "options": [
             {
                 "value": "primary",
@@ -185,6 +195,7 @@
         "source": "dock:iconCustom",
         "group": "Icons",
         "label": "Custom color",
+        "icon": "colorize",
         "keywords": [
             "cor",
             "colour",
@@ -201,6 +212,7 @@
         "source": "dock:iconVariant",
         "group": "Icons",
         "label": "Variant",
+        "icon": "style",
         "options": [
             {
                 "value": "auto",
@@ -222,7 +234,8 @@
         "default": false,
         "source": "dock:iconFill",
         "group": "Icons",
-        "label": "Fill the square"
+        "label": "Fill the square",
+        "icon": "crop_square"
     },
     {
         "key": "iconsEverywhere",
@@ -231,6 +244,7 @@
         "source": "dock:iconsEverywhere",
         "group": "Icons",
         "label": "Use in the whole shell",
+        "icon": "select_all",
         "description": "The icon pack and style also apply to the launcher, bar and overview"
     }
 ]

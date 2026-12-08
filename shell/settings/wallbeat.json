@@ -5,6 +5,7 @@
         "default": "ambos",
         "source": "extras:wallBeatMode",
         "label": "Effect",
+        "icon": "auto_awesome_motion",
         "options": [
             {
                 "value": "pulsar",
@@ -28,7 +29,8 @@
         "step": 0.05,
         "default": 1,
         "source": "extras:wallBeatIntensity",
-        "label": "Intensity"
+        "label": "Intensity",
+        "icon": "equalizer"
     },
     {
         "key": "onlyPlaying",
@@ -36,6 +38,7 @@
         "default": true,
         "source": "extras:wallBeatOnlyPlaying",
         "label": "Only while music plays",
+        "icon": "play_circle",
         "description": "Stays still when no player is playing (applies to \"All apps\")"
     }
 ]
