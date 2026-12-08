@@ -15,6 +15,23 @@ StyledClippingRect {
 
     required property string feature
     property bool active: true
+    property Item viewport
+
+    property bool onScreen
+
+    function check(): void {
+        if (!visible || height <= 0) {
+            onScreen = false;
+            return;
+        }
+        if (!viewport) {
+            onScreen = true;
+            return;
+        }
+        const y = mapToItem(viewport, 0, 0).y;
+        onScreen = y + height > 0 && y < viewport.height;
+    }
+    readonly property bool live: active && motion && onScreen
 
     readonly property ShellScreen screen: Quickshell.screens.find(s => s.name === (SettingsUi.targetScreen || SettingsUi.screenName)) ?? Quickshell.screens[0] ?? null
     readonly property bool motion: !Settings.get("appearance.reducedMotion")
@@ -38,6 +55,34 @@ StyledClippingRect {
     }
 
     // Very tall or very wide screens are letterboxed instead of stretching the card.
+    onVisibleChanged: check()
+    onHeightChanged: check()
+    onYChanged: check()
+    Component.onCompleted: Qt.callLater(check)
+
+    Connections {
+        target: root.viewport
+
+        function onContentYChanged(): void {
+            root.check();
+        }
+
+        function onContentHeightChanged(): void {
+            root.check();
+        }
+
+        function onHeightChanged(): void {
+            root.check();
+        }
+    }
+
+    Timer {
+        running: root.visible && !root.onScreen
+        interval: 400
+        repeat: true
+        onTriggered: root.check()
+    }
+
     implicitHeight: Math.round(width * Math.max(0.42, Math.min(0.75, mini.screenH / mini.screenW)))
     radius: Tokens.rounding.large
     color: Colours.tPalette.m3surfaceContainerHigh
@@ -55,6 +100,7 @@ StyledClippingRect {
             property real t: 0.5
 
             sourceWidth: 640
+            playing: root.onScreen
             width: parent.width * zoom
             height: parent.height * zoom
             x: vertical ? -(width - parent.width) / 2 : -(width - parent.width) * t
@@ -63,7 +109,7 @@ StyledClippingRect {
             transformOrigin: Item.Center
 
             SequentialAnimation on t {
-                running: root.feature === "parallax" && root.motion && root.active
+                running: root.feature === "parallax" && root.live
                 loops: Animation.Infinite
 
                 NumberAnimation {
@@ -92,7 +138,7 @@ StyledClippingRect {
             readonly property real strength: root.s("wallbeat.intensity") ?? 0.5
 
             SequentialAnimation on value {
-                running: root.feature === "wallbeat" && root.motion && root.active
+                running: root.feature === "wallbeat" && root.live
                 loops: Animation.Infinite
 
                 NumberAnimation {
@@ -194,7 +240,7 @@ StyledClippingRect {
                     }
 
                     NumberAnimation on progress {
-                        running: root.feature === "lyrics" && root.motion && root.active
+                        running: root.feature === "lyrics" && root.live
                         from: 0.05
                         to: 1
                         duration: 3200
@@ -295,7 +341,7 @@ StyledClippingRect {
         }
 
         NumberAnimation on phase {
-            running: vis.visible && root.motion && root.active
+            running: vis.visible && root.live
             from: 0
             to: Math.PI * 2
             duration: 2600

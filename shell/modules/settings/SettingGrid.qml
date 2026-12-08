@@ -33,11 +33,14 @@ GridLayout {
     function span(e: var): int {
         if (wide(e))
             return columns;
-        const opts = e.options ?? [];
-        return e.type === "choice" && opts.length > 3 ? Math.min(2, columns) : 1;
+        return double(e) ? Math.min(2, columns) : 1;
     }
 
-    readonly property var ordered: entries.filter(e => wide(e)).concat(entries.filter(e => !wide(e) && span(e) > 1), entries.filter(e => !wide(e) && span(e) === 1))
+    function double(e: var): bool {
+        return !wide(e) && e.type === "choice" && (e.options ?? []).length > 3;
+    }
+
+    readonly property var ordered: entries.filter(e => wide(e)).concat(entries.filter(e => double(e)), entries.filter(e => !wide(e) && !double(e)))
 
     Layout.fillWidth: true
     columns: Math.max(1, Math.min(3, Math.floor((width + columnSpacing) / (minCell + columnSpacing))))

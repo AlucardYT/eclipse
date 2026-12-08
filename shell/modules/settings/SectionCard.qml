@@ -68,6 +68,7 @@ StyledRect {
                 visible: active
 
                 sourceComponent: FeaturePreview {
+                    viewport: root.viewport
                     feature: root.preview
                     active: root.previewOn
                     opacity: active ? 1 : 0.45

@@ -7,6 +7,7 @@ Item {
 
     property string path: Wallpapers.actualCurrent
     property int sourceWidth: 1280
+    property bool playing: true
     readonly property bool video: Wallpapers.isVideo(path)
 
     Image {
@@ -20,7 +21,7 @@ Item {
     MediaPlayer {
         id: player
 
-        source: root.video ? `file://${root.path}` : ""
+        source: root.video && root.playing ? `file://${root.path}` : ""
         loops: MediaPlayer.Infinite
         videoOutput: videoOut
         autoPlay: true
@@ -34,7 +35,7 @@ Item {
         id: videoOut
 
         anchors.fill: parent
-        visible: root.video && player.playbackState === MediaPlayer.PlayingState && player.position > 0
+        visible: root.video && root.playing && player.playbackState === MediaPlayer.PlayingState && player.position > 0
         fillMode: VideoOutput.PreserveAspectCrop
     }
 }
