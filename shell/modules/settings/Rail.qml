@@ -165,9 +165,9 @@ Item {
                             anchors.leftMargin: Tokens.padding.medium
                             anchors.bottomMargin: Tokens.spacing.small
                             opacity: root.compact ? 0 : 1
-                            text: item.group
-                            font: Tokens.font.label.large
-                            color: Colours.palette.m3primary
+                            text: item.group.toUpperCase()
+                            font: Tokens.font.label.small
+                            color: Colours.palette.m3outline
                             elide: Text.ElideRight
 
                             Behavior on opacity {
@@ -182,55 +182,54 @@ Item {
                         id: row
 
                         Layout.fillWidth: true
-                        implicitHeight: 44
-                        radius: Tokens.rounding.large
-                        color: item.active ? Colours.tPalette.m3surfaceContainerHighest : "transparent"
+                        implicitHeight: item.active && !root.compact ? 60 : 46
+                        radius: Tokens.rounding.full
+                        color: item.active ? Colours.palette.m3secondaryContainer : "transparent"
 
                         Behavior on color {
                             CAnim {}
                         }
 
+                        Behavior on implicitHeight {
+                            Anim {
+                                type: Anim.DefaultSpatial
+                            }
+                        }
+
+                        HoverHandler {
+                            id: rowHover
+                        }
+
                         StateLayer {
                             radius: row.radius
-                            color: Colours.palette.m3onSurface
+                            color: item.active ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
                             onClicked: SettingsUi.go(item.modelData.id)
                         }
 
-                        StyledRect {
+                        ShapeIcon {
                             id: bubble
 
                             anchors.verticalCenter: parent.verticalCenter
-                            x: root.compact ? (row.width - width) / 2 : Tokens.padding.medium
-                            implicitWidth: 36
-                            implicitHeight: 36
-                            radius: Tokens.rounding.full
-                            color: item.active ? Colours.palette.m3primary : Colours.palette.m3secondaryContainer
+                            x: root.compact ? (row.width - width) / 2 : Tokens.padding.small
+                            size: 38
+                            bare: true
+                            icon: item.modelData.icon
+                            on: item.active
+                            hovered: rowHover.hovered && !item.active
 
                             Behavior on x {
                                 Anim {
                                     type: Anim.DefaultSpatial
                                 }
                             }
-
-                            Behavior on color {
-                                CAnim {}
-                            }
-
-                            MaterialIcon {
-                                anchors.centerIn: parent
-                                text: item.modelData.icon
-                                fill: item.active ? 1 : 0
-                                fontStyle: Tokens.font.icon.medium
-                                color: item.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSecondaryContainer
-                            }
                         }
 
                         ColumnLayout {
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.left: bubble.right
-                            anchors.leftMargin: Tokens.spacing.large
+                            anchors.leftMargin: Tokens.spacing.medium
                             anchors.right: parent.right
-                            anchors.rightMargin: Tokens.padding.medium
+                            anchors.rightMargin: Tokens.padding.large
                             spacing: 0
                             opacity: root.compact ? 0 : 1
 
@@ -244,10 +243,22 @@ Item {
                                 Layout.fillWidth: true
                                 text: item.modelData.label
                                 font: Tokens.font.title.small
-                                color: Colours.palette.m3onSurface
+                                color: item.active ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                                 elide: Text.ElideRight
+
+                                Behavior on color {
+                                    CAnim {}
+                                }
                             }
 
+                            StyledText {
+                                Layout.fillWidth: true
+                                visible: item.active
+                                text: item.modelData.description ?? ""
+                                font: Tokens.font.body.small
+                                color: Qt.alpha(Colours.palette.m3onSecondaryContainer, 0.75)
+                                elide: Text.ElideRight
+                            }
                         }
                     }
                 }

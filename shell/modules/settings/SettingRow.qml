@@ -95,6 +95,12 @@ Item {
         }
     }
 
+    HoverHandler {
+        id: hover
+
+        enabled: root.tile
+    }
+
     StyledRect {
         id: card
 
@@ -171,31 +177,14 @@ Item {
             Layout.fillWidth: true
             spacing: Tokens.spacing.medium
 
-            StyledRect {
+            ShapeIcon {
                 visible: root.tile
                 Layout.alignment: Qt.AlignTop
-                implicitWidth: 40
-                implicitHeight: 40
-                radius: root.lit2 ? Tokens.rounding.full : Tokens.rounding.medium
-                color: root.lit2 ? Colours.palette.m3primary : root.isBool ? Colours.tPalette.m3surfaceContainerHighest : Colours.palette.m3secondaryContainer
-
-                Behavior on radius {
-                    Anim {
-                        type: Anim.FastSpatial
-                    }
-                }
-
-                Behavior on color {
-                    CAnim {}
-                }
-
-                MaterialIcon {
-                    anchors.centerIn: parent
-                    text: root.icon
-                    fill: root.lit2 ? 1 : 0
-                    fontStyle: Tokens.font.icon.medium
-                    color: root.lit2 ? Colours.palette.m3onPrimary : root.isBool ? Colours.palette.m3onSurfaceVariant : Colours.palette.m3onSecondaryContainer
-                }
+                icon: root.icon
+                on: root.lit2
+                tonal: !root.isBool
+                hovered: hover.hovered
+                turn: root.numeric ? (slider.pressed ? slider.value : root.fraction(root.value)) : -1
             }
 
             ColumnLayout {
