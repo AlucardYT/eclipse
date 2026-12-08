@@ -14,6 +14,8 @@ Item {
     required property var entry
     property bool divider: true
     property var store: null
+    // Card look for the settings grid: leading icon, own background, bools toggle on click.
+    property bool tile
 
     readonly property string sid: entry.id ?? entry.key
     readonly property var value: store ? store.get(entry) : Settings.get(sid)
@@ -25,7 +27,18 @@ Item {
     readonly property var choices: entry.type === "choice" ? entry.options ?? [] : []
     readonly property bool swatches: choices.some(o => o.value !== "" && o.value !== "custom") && choices.every(o => typeof o.value === "string" && (o.value === "" || o.value === "custom" || Colours.palette[`m3${o.value}`] !== undefined))
     readonly property bool iconic: choices.length > 0 && choices.every(o => !!o.icon)
-    readonly property bool sliding: !swatches && !iconic && choices.length > 5
+    readonly property bool sliding: !tile && !swatches && !iconic && choices.length > 5
+    readonly property bool isBool: entry.type === "bool"
+    readonly property bool lit2: tile && isBool && !!value
+    readonly property string icon: entry.icon ?? ({
+            bool: "toggle_on",
+            int: "tune",
+            real: "tune",
+            choice: "list",
+            color: "palette",
+            text: "edit",
+            list: "list"
+        })[entry.type] ?? "tune"
 
     property bool picking
 
@@ -83,10 +96,32 @@ Item {
     }
 
     StyledRect {
+        id: card
+
+        visible: root.tile
+        anchors.fill: parent
+        radius: Tokens.rounding.large
+        color: root.lit2 ? Qt.alpha(Colours.palette.m3secondaryContainer, 0.6) : Colours.tPalette.m3surfaceContainerHigh
+        border.width: root.lit2 ? 0 : 1
+        border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.35)
+
+        Behavior on color {
+            CAnim {}
+        }
+
+        StateLayer {
+            visible: root.isBool
+            radius: card.radius
+            color: Colours.palette.m3onSurface
+            onClicked: root.write(!root.value)
+        }
+    }
+
+    StyledRect {
         id: glow
 
         anchors.fill: parent
-        anchors.margins: Tokens.padding.extraSmall
+        anchors.margins: root.tile ? 0 : Tokens.padding.extraSmall
         radius: Tokens.rounding.large
         color: Colours.palette.m3primary
         opacity: 0
@@ -112,7 +147,7 @@ Item {
     }
 
     StyledRect {
-        visible: root.divider
+        visible: root.divider && !root.tile
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
@@ -128,13 +163,40 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: Tokens.padding.largeIncreased
-        anchors.rightMargin: Tokens.padding.largeIncreased
+        anchors.leftMargin: root.tile ? Tokens.padding.large : Tokens.padding.largeIncreased
+        anchors.rightMargin: root.tile ? Tokens.padding.large : Tokens.padding.largeIncreased
         spacing: Tokens.spacing.small
 
         RowLayout {
             Layout.fillWidth: true
             spacing: Tokens.spacing.medium
+
+            StyledRect {
+                visible: root.tile
+                Layout.alignment: Qt.AlignTop
+                implicitWidth: 40
+                implicitHeight: 40
+                radius: root.lit2 ? Tokens.rounding.full : Tokens.rounding.medium
+                color: root.lit2 ? Colours.palette.m3primary : root.isBool ? Colours.tPalette.m3surfaceContainerHighest : Colours.palette.m3secondaryContainer
+
+                Behavior on radius {
+                    Anim {
+                        type: Anim.FastSpatial
+                    }
+                }
+
+                Behavior on color {
+                    CAnim {}
+                }
+
+                MaterialIcon {
+                    anchors.centerIn: parent
+                    text: root.icon
+                    fill: root.lit2 ? 1 : 0
+                    fontStyle: Tokens.font.icon.medium
+                    color: root.lit2 ? Colours.palette.m3onPrimary : root.isBool ? Colours.palette.m3onSurfaceVariant : Colours.palette.m3onSecondaryContainer
+                }
+            }
 
             ColumnLayout {
                 Layout.fillWidth: true
@@ -154,6 +216,8 @@ Item {
                     font: Tokens.font.body.small
                     color: Colours.palette.m3onSurfaceVariant
                     wrapMode: Text.WordWrap
+                    maximumLineCount: root.tile ? 2 : 100
+                    elide: Text.ElideRight
                 }
             }
 
@@ -305,9 +369,72 @@ Item {
             }
         }
 
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.topMargin: Tokens.spacing.small
+            visible: root.tile && root.iconic
+            spacing: Tokens.spacing.small
+            uniformCellSizes: true
+
+            Repeater {
+                model: root.tile && root.iconic ? root.choices : []
+
+                StyledRect {
+                    id: bigChoice
+
+                    required property var modelData
+                    readonly property bool chosen: root.value === modelData.value
+
+                    Layout.fillWidth: true
+                    implicitHeight: 64
+                    radius: chosen ? Tokens.rounding.large : Tokens.rounding.medium
+                    color: chosen ? Colours.palette.m3primary : Colours.tPalette.m3surfaceContainerHighest
+
+                    Behavior on radius {
+                        Anim {
+                            type: Anim.FastSpatial
+                        }
+                    }
+
+                    Behavior on color {
+                        CAnim {}
+                    }
+
+                    StateLayer {
+                        radius: bigChoice.radius
+                        color: bigChoice.chosen ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                        onClicked: root.write(bigChoice.modelData.value)
+                    }
+
+                    Column {
+                        anchors.centerIn: parent
+                        width: parent.width - Tokens.padding.small * 2
+                        spacing: 2
+
+                        MaterialIcon {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: bigChoice.modelData.icon
+                            fill: bigChoice.chosen ? 1 : 0
+                            fontStyle: Tokens.font.icon.large
+                            color: bigChoice.chosen ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+                        }
+
+                        StyledText {
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            text: Tr.tr(bigChoice.modelData.label)
+                            font: Tokens.font.label.medium
+                            elide: Text.ElideRight
+                            color: bigChoice.chosen ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+                        }
+                    }
+                }
+            }
+        }
+
         StyledRect {
             Layout.topMargin: Tokens.spacing.small
-            visible: root.iconic
+            visible: root.iconic && !root.tile
             implicitWidth: iconRow.implicitWidth + 8
             implicitHeight: iconRow.implicitHeight + 8
             radius: Tokens.rounding.full
@@ -320,7 +447,7 @@ Item {
                 spacing: 2
 
                 Repeater {
-                    model: root.iconic ? root.choices : []
+                    model: root.iconic && !root.tile ? root.choices : []
 
                     StyledRect {
                         id: iconChoice

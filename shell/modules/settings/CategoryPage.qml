@@ -121,7 +121,6 @@ StyledFlickable {
                                 FeatureCard {
                                     feature: cell.modelData.data
                                     viewport: root
-                                    groupColumns: root.columns === 1 && root.wide ? 2 : 1
                                     onFocusMe: item => root.scrollTo(item)
                                 }
                             }

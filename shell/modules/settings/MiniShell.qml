@@ -14,6 +14,9 @@ Item {
 
     required property ShellScreen screen
     property Item backdrop
+    // Previews of desktop features hide the panels that would cover the wallpaper.
+    property bool showDash: true
+    property bool showDock: true
 
     readonly property real screenW: Math.max(1, screen?.width ?? 1920)
     readonly property real screenH: Math.max(1, screen?.height ?? 1080)
@@ -38,7 +41,7 @@ Item {
     readonly property real areaW: screenW - leftIn - rightIn
     readonly property real areaH: screenH - topIn - bottomIn
 
-    readonly property bool dockOn: Features.on("dock")
+    readonly property bool dockOn: showDock && Features.on("dock")
     readonly property string dockEdge: ShellExtras.dockEdge
     readonly property bool dockVertical: dockEdge === "left" || dockEdge === "right"
     readonly property bool dockAttached: !ShellExtras.dockIsland
@@ -58,7 +61,7 @@ Item {
         return Qt.rect(x, y, w, h);
     }
 
-    readonly property bool dashOn: Features.on("dashboard")
+    readonly property bool dashOn: showDash && Features.on("dashboard")
     readonly property string dashEdge: ShellExtras.dashEdge
     readonly property real dashBaseW: 880
     readonly property real dashBaseH: 560

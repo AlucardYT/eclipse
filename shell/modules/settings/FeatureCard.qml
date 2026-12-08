@@ -22,21 +22,6 @@ StyledRect {
     readonly property bool blocked: wanted && !on
     readonly property var entries: Settings.schema.filter(s => s.feature === feature.id && !s.section)
     readonly property bool empty: !!feature.core && entries.length === 0 && sections.length === 0 && feature.id !== "dashboard"
-    property int groupColumns: 1
-    readonly property var groupSplit: {
-        const cols = Array.from({
-            length: groupColumns
-        }, () => ({
-                    height: 0,
-                    items: []
-                }));
-        for (const g of groups) {
-            const target = cols.reduce((a, b) => b.height < a.height ? b : a);
-            target.items.push(g);
-            target.height += g.entries.length + 1;
-        }
-        return cols.map(c => c.items);
-    }
     readonly property var groups: {
         const out = [];
         for (const e of entries) {
@@ -52,6 +37,8 @@ StyledRect {
         }
         return out;
     }
+    readonly property bool hasPreview: ["bar", "dock", "dashboard", "lyrics", "parallax", "wallbeat"].includes(feature.id)
+    readonly property bool sidePreview: hasPreview && width > 760
     readonly property bool confirming: SettingsUi.confirmFeature === feature.id
     readonly property var dependents: Features.dependents(feature.id).filter(d => Features.on(d))
     readonly property bool lit: SettingsUi.highlight === `feature:${feature.id}` || sections.some(s => SettingsUi.highlight === `section:${s.category}/${s.id}`)
@@ -91,7 +78,7 @@ StyledRect {
     Layout.fillWidth: true
     implicitHeight: column.implicitHeight
     radius: Tokens.rounding.extraLarge
-    color: on || feature.core ? Colours.tPalette.m3surfaceContainer : "transparent"
+    color: on || feature.core ? Colours.tPalette.m3surfaceContainer : Qt.alpha(Colours.palette.m3surfaceContainer, 0.45)
     border.width: 1
     border.color: lit ? Colours.palette.m3primary : Qt.alpha(Colours.palette.m3outlineVariant, on || feature.core ? 1 : 0.7)
     clip: true
@@ -123,7 +110,17 @@ StyledRect {
             Layout.margins: Tokens.padding.largeIncreased
             spacing: Tokens.spacing.large
 
+            Loader {
+                Layout.preferredWidth: Math.min(420, root.width * 0.4)
+                Layout.alignment: Qt.AlignTop
+                active: root.sidePreview
+                visible: active
+
+                sourceComponent: preview
+            }
+
             StyledRect {
+                Layout.alignment: root.sidePreview ? Qt.AlignTop : Qt.AlignVCenter
                 implicitWidth: 44
                 implicitHeight: 44
                 radius: Tokens.rounding.large
@@ -140,12 +137,13 @@ StyledRect {
 
             ColumnLayout {
                 Layout.fillWidth: true
+                Layout.alignment: root.sidePreview ? Qt.AlignTop : Qt.AlignVCenter
                 spacing: 2
 
                 StyledText {
                     Layout.fillWidth: true
                     text: Tr.tr(root.feature.name)
-                    font: Tokens.font.title.small
+                    font: root.hasPreview ? Tokens.font.title.large : Tokens.font.title.small
                     color: root.on ? Colours.palette.m3onSurface : Colours.palette.m3outline
                     elide: Text.ElideRight
                 }
@@ -202,6 +200,13 @@ StyledRect {
                         }
                     }
                 }
+
+                TextButton {
+                    Layout.topMargin: Tokens.spacing.small
+                    visible: !root.feature.core && !root.wanted && !root.compact && root.sidePreview
+                    text: Tr.tr("Turn on")
+                    onClicked: SettingsUi.toggleFeature(root.feature.id, true)
+                }
             }
 
             StyledSwitch {
@@ -211,6 +216,31 @@ StyledRect {
                 onToggled: {
                     SettingsUi.toggleFeature(root.feature.id, checked);
                     checked = Qt.binding(() => root.wanted);
+                }
+            }
+        }
+
+        Loader {
+            Layout.fillWidth: true
+            Layout.leftMargin: Tokens.padding.large
+            Layout.rightMargin: Tokens.padding.large
+            Layout.bottomMargin: Tokens.padding.large
+            active: root.hasPreview && !root.sidePreview
+            visible: active
+
+            sourceComponent: preview
+        }
+
+        Component {
+            id: preview
+
+            FeaturePreview {
+                feature: root.feature.id
+                active: root.on || !!root.feature.core
+                opacity: active ? 1 : 0.45
+
+                Behavior on opacity {
+                    Anim {}
                 }
             }
         }
@@ -290,69 +320,42 @@ StyledRect {
             }
         }
 
-        RowLayout {
+        ColumnLayout {
             Layout.fillWidth: true
+            Layout.leftMargin: Tokens.padding.large
+            Layout.rightMargin: Tokens.padding.large
             spacing: Tokens.spacing.large
 
             Repeater {
-                model: root.groupColumns
+                model: root.showSettings && root.on && !root.confirming ? root.groups : []
 
                 ColumnLayout {
-                    id: gcol
+                    id: group
 
+                    required property var modelData
                     required property int index
 
                     Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    Layout.alignment: Qt.AlignTop
-                    spacing: 0
+                    spacing: Tokens.spacing.small
 
-                Repeater {
-                    model: root.showSettings && root.on && !root.confirming ? root.groupSplit[gcol.index] : []
-
-                    ColumnLayout {
-                        id: group
-
-                        required property var modelData
-                        required property int index
-
-                        Layout.fillWidth: true
-                        spacing: 0
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            Layout.leftMargin: Tokens.padding.largeIncreased
-                            Layout.topMargin: group.index === 0 ? 0 : Tokens.padding.medium
-                            Layout.bottomMargin: Tokens.spacing.small
-                            visible: !!group.modelData.name
-                            text: group.modelData.name ? Tr.tr(group.modelData.name) : ""
-                            font: Tokens.font.label.large
-                            color: Colours.palette.m3primary
-                        }
-
-                        Loader {
-                            Layout.fillWidth: true
-                            Layout.leftMargin: Tokens.padding.largeIncreased
-                            Layout.rightMargin: Tokens.padding.largeIncreased
-                            Layout.bottomMargin: Tokens.spacing.medium
-                            active: root.feature.id === "dock" && group.modelData.name === "Icons"
-                            visible: active
-
-                            sourceComponent: IconPreview {}
-                        }
-
-                        Repeater {
-                            model: group.modelData.entries
-
-                            SettingRow {
-                                required property var modelData
-
-                                entry: modelData
-                                onFocusMe: item => root.focusMe(item)
-                            }
-                        }
+                    GroupHeader {
+                        visible: !!group.modelData.name
+                        text: group.modelData.name ?? ""
                     }
-                }
+
+                    Loader {
+                        Layout.fillWidth: true
+                        Layout.bottomMargin: Tokens.spacing.small
+                        active: root.feature.id === "dock" && group.modelData.name === "Icons"
+                        visible: active
+
+                        sourceComponent: IconPreview {}
+                    }
+
+                    SettingGrid {
+                        entries: group.modelData.entries
+                        onFocusMe: item => root.focusMe(item)
+                    }
                 }
             }
         }
@@ -389,30 +392,22 @@ StyledRect {
                 required property int index
 
                 Layout.fillWidth: true
-                Layout.leftMargin: Tokens.padding.largeIncreased
-                Layout.rightMargin: Tokens.padding.largeIncreased
+                Layout.leftMargin: Tokens.padding.large
+                Layout.rightMargin: Tokens.padding.large
                 Layout.topMargin: root.entries.length > 0 || index > 0 ? Tokens.padding.medium : 0
                 Layout.bottomMargin: Tokens.padding.largeIncreased
                 spacing: Tokens.spacing.small
 
-                StyledText {
+                GroupHeader {
                     visible: root.sections.length > 1 || root.entries.length > 0
-                    text: Tr.tr(extra.modelData.title)
-                    font: Tokens.font.label.large
-                    color: Colours.palette.m3primary
+                    text: extra.modelData.title
+                    icon: extra.modelData.icon ?? ""
                 }
 
-                Repeater {
-                    model: Settings.schema.filter(e => e.section === extra.modelData.id && e.category === extra.modelData.category)
-
-                    SettingRow {
-                        required property var modelData
-
-                        Layout.leftMargin: -Tokens.padding.largeIncreased
-                        Layout.rightMargin: -Tokens.padding.largeIncreased
-                        entry: modelData
-                        onFocusMe: item => root.focusMe(item)
-                    }
+                SettingGrid {
+                    entries: Settings.schema.filter(e => e.section === extra.modelData.id && e.category === extra.modelData.category)
+                    visible: entries.length > 0
+                    onFocusMe: item => root.focusMe(item)
                 }
 
                 Loader {
@@ -431,7 +426,7 @@ StyledRect {
 
         Item {
             visible: root.showSettings && root.on && root.entries.length > 0 && !root.confirming && root.sections.length === 0
-            implicitHeight: Tokens.padding.medium
+            implicitHeight: Tokens.padding.large
         }
     }
 }

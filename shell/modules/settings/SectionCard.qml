@@ -15,6 +15,9 @@ StyledRect {
     property bool bare
     readonly property string key: `${section.category}/${section.id}`
     readonly property bool lit: SettingsUi.highlight === `section:${key}`
+    // Sections that change something on the desktop get a live picture of it.
+    readonly property string preview: !bare && width > 760 && ["deskclock", "visualiser"].includes(section.id) ? section.id : ""
+    readonly property bool previewOn: section.id === "deskclock" ? !!Settings.get("wallpaper.desktopClockEnabled") : section.id === "visualiser" ? !!Settings.get("wallpaper.visualiserEnabled") : true
     readonly property var groups: {
         const out = [];
         for (const e of Settings.schema.filter(x => x.section === section.id && x.category === section.category)) {
@@ -59,7 +62,24 @@ StyledRect {
             Layout.margins: Tokens.padding.largeIncreased
             spacing: Tokens.spacing.large
 
+            Loader {
+                Layout.preferredWidth: Math.min(420, root.width * 0.4)
+                active: root.preview !== ""
+                visible: active
+
+                sourceComponent: FeaturePreview {
+                    feature: root.preview
+                    active: root.previewOn
+                    opacity: active ? 1 : 0.45
+
+                    Behavior on opacity {
+                        Anim {}
+                    }
+                }
+            }
+
             StyledRect {
+                Layout.alignment: root.preview !== "" ? Qt.AlignTop : Qt.AlignVCenter
                 implicitWidth: 44
                 implicitHeight: 44
                 radius: Tokens.rounding.large
@@ -76,12 +96,13 @@ StyledRect {
 
             ColumnLayout {
                 Layout.fillWidth: true
+                Layout.alignment: root.preview !== "" ? Qt.AlignTop : Qt.AlignVCenter
                 spacing: 2
 
                 StyledText {
                     Layout.fillWidth: true
                     text: Tr.tr(root.section.title)
-                    font: Tokens.font.title.small
+                    font: root.preview !== "" ? Tokens.font.title.large : Tokens.font.title.small
                     elide: Text.ElideRight
                 }
 
@@ -94,6 +115,7 @@ StyledRect {
                     wrapMode: Text.WordWrap
                 }
             }
+
         }
 
         Repeater {
@@ -106,28 +128,19 @@ StyledRect {
                 required property int index
 
                 Layout.fillWidth: true
-                spacing: 0
+                Layout.leftMargin: Tokens.padding.large
+                Layout.rightMargin: Tokens.padding.large
+                Layout.topMargin: group.index === 0 ? 0 : Tokens.padding.medium
+                spacing: Tokens.spacing.small
 
-                StyledText {
-                    Layout.fillWidth: true
-                    Layout.leftMargin: Tokens.padding.largeIncreased
-                    Layout.topMargin: group.index === 0 ? 0 : Tokens.padding.medium
-                    Layout.bottomMargin: Tokens.spacing.small
+                GroupHeader {
                     visible: !!group.modelData.name && root.groups.length > 1
-                    text: group.modelData.name ? Tr.tr(group.modelData.name) : ""
-                    font: Tokens.font.label.large
-                    color: Colours.palette.m3primary
+                    text: group.modelData.name ?? ""
                 }
 
-                Repeater {
-                    model: group.modelData.entries
-
-                    SettingRow {
-                        required property var modelData
-
-                        entry: modelData
-                        onFocusMe: item => root.focusMe(item)
-                    }
+                SettingGrid {
+                    entries: group.modelData.entries
+                    onFocusMe: item => root.focusMe(item)
                 }
             }
         }
