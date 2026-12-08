@@ -77,7 +77,7 @@ StyledRect {
             spacing: Tokens.spacing.large
 
             Loader {
-                Layout.preferredWidth: Math.min(420, root.width * 0.4)
+                Layout.preferredWidth: Math.min(340, root.width * 0.34)
                 active: root.preview !== ""
                 visible: active
 

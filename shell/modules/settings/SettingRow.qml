@@ -75,7 +75,7 @@ Item {
     }
 
     Layout.fillWidth: true
-    implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
+    implicitHeight: Math.max(tile ? 72 : 0, layout.implicitHeight + Tokens.padding.large * 2)
     opacity: available ? 1 : 0.4
     enabled: available
 
@@ -107,23 +107,10 @@ Item {
         visible: root.tile
         anchors.fill: parent
         radius: Tokens.rounding.large
-        color: root.lit2 ? Qt.alpha(Colours.palette.m3secondaryContainer, 0.6) : Colours.tPalette.m3surfaceContainerHigh
-        border.width: root.lit2 ? 0 : 1
-        border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.35)
+        color: root.lit2 ? Qt.alpha(Colours.palette.m3secondaryContainer, 0.45) : Colours.tPalette.m3surfaceContainerHigh
 
         Behavior on color {
             CAnim {}
-        }
-
-        // Switched-on toggles and sliders get a shape in the corner; sliders grow it with the value.
-        CornerShape {
-            key: root.sid
-            radius: card.radius
-            size: root.numeric ? 70 + 120 * Math.max(0, Math.min(1, root.fraction(slider.pressed ? root.fromFraction(slider.value) : root.value))) : 150
-            peek: 0.46
-            hovered: hover.hovered
-            shown: root.lit2 || root.numeric
-            tint: Qt.alpha(Colours.palette.m3primary, root.lit2 ? 0.26 : 0.16)
         }
 
         StateLayer {
@@ -216,7 +203,7 @@ Item {
                     font: Tokens.font.body.small
                     color: Colours.palette.m3onSurfaceVariant
                     wrapMode: Text.WordWrap
-                    maximumLineCount: root.tile ? 2 : 100
+                    maximumLineCount: root.tile ? 1 : 100
                     elide: Text.ElideRight
                 }
             }

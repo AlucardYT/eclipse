@@ -109,7 +109,7 @@ StyledRect {
         size: 300
         peek: 0.5
         hovered: cardHover.hovered
-        tint: root.on || root.feature.core ? Qt.alpha(Colours.palette.m3primary, 0.2) : Qt.alpha(Colours.palette.m3outline, 0.1)
+        tint: root.on || root.feature.core ? Qt.alpha(Colours.palette.m3primary, 0.12) : Qt.alpha(Colours.palette.m3outline, 0.07)
     }
 
     ColumnLayout {
@@ -125,7 +125,7 @@ StyledRect {
             spacing: Tokens.spacing.large
 
             Loader {
-                Layout.preferredWidth: Math.min(420, root.width * 0.4)
+                Layout.preferredWidth: Math.min(340, root.width * 0.34)
                 Layout.alignment: Qt.AlignTop
                 active: root.sidePreview
                 visible: active
@@ -339,7 +339,7 @@ StyledRect {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.large
             Layout.rightMargin: Tokens.padding.large
-            spacing: Tokens.spacing.large
+            spacing: Tokens.spacing.extraLarge
 
             Repeater {
                 model: root.showSettings && root.on && !root.confirming ? root.groups : []

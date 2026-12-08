@@ -40,7 +40,26 @@ GridLayout {
         return !wide(e) && e.type === "choice" && (e.options ?? []).length > 3;
     }
 
-    readonly property var ordered: entries.filter(e => wide(e)).concat(entries.filter(e => double(e)), entries.filter(e => !wide(e) && !double(e)))
+    // Same kinds sit together: big selectors, then switches, then sliders and the rest.
+    readonly property var ordered: entries.filter(e => wide(e)).concat(entries.filter(e => double(e)), entries.filter(e => !wide(e) && !double(e) && e.type === "bool"), entries.filter(e => !wide(e) && !double(e) && e.type !== "bool"))
+
+    // Each item's span, with the last card of a short row stretched to close the gap.
+    readonly property var spans: {
+        const out = ordered.map(e => span(e));
+        let col = 0;
+        for (let i = 0; i < out.length; i++) {
+            if (col + out[i] > columns)
+                col = 0;
+            col += out[i];
+            const next = out[i + 1];
+            const rowEnds = next === undefined || col + next > columns || col === columns;
+            if (rowEnds) {
+                out[i] += columns - col;
+                col = 0;
+            }
+        }
+        return out;
+    }
 
     Layout.fillWidth: true
     columns: Math.max(1, Math.min(3, Math.floor((width + columnSpacing) / (minCell + columnSpacing))))
@@ -53,10 +72,11 @@ GridLayout {
 
         SettingRow {
             required property var modelData
+            required property int index
 
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.columnSpan: root.span(modelData)
+            Layout.columnSpan: root.spans[index] ?? 1
             tile: true
             store: root.store
             entry: modelData
