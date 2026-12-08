@@ -43,6 +43,18 @@ QtObject {
         return raw;
     }
 
+    function bindText(v) {
+        const s = String(v);
+        if (!/^\{.*\}$/.test(s.trim()))
+            return s;
+        const keys = [];
+        const re = /"((?:[^"\\]|\\.)*)"/g;
+        let m;
+        while ((m = re.exec(s)) !== null)
+            keys.push(m[1]);
+        return keys.join("  ·  ");
+    }
+
     function luaString(s) {
         return '"' + String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
     }

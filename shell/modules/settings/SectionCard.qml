@@ -12,6 +12,7 @@ StyledRect {
 
     required property var section
     property Item viewport
+    property bool bare
     readonly property string key: `${section.category}/${section.id}`
     readonly property bool lit: SettingsUi.highlight === `section:${key}`
     readonly property var groups: {
@@ -35,8 +36,8 @@ StyledRect {
     Layout.fillWidth: true
     implicitHeight: column.implicitHeight
     radius: Tokens.rounding.extraLarge
-    color: Colours.tPalette.m3surfaceContainer
-    border.width: 1
+    color: bare ? "transparent" : Colours.tPalette.m3surfaceContainer
+    border.width: bare ? 0 : 1
     border.color: lit ? Colours.palette.m3primary : Colours.palette.m3outlineVariant
     clip: true
 
@@ -53,6 +54,7 @@ StyledRect {
         spacing: 0
 
         RowLayout {
+            visible: !root.bare
             Layout.fillWidth: true
             Layout.margins: Tokens.padding.largeIncreased
             spacing: Tokens.spacing.large
@@ -137,9 +139,9 @@ StyledRect {
 
         Loader {
             Layout.fillWidth: true
-            Layout.leftMargin: Tokens.padding.largeIncreased
-            Layout.rightMargin: Tokens.padding.largeIncreased
-            Layout.bottomMargin: Tokens.padding.largeIncreased
+            Layout.leftMargin: root.bare ? 0 : Tokens.padding.largeIncreased
+            Layout.rightMargin: root.bare ? 0 : Tokens.padding.largeIncreased
+            Layout.bottomMargin: root.bare ? 0 : Tokens.padding.largeIncreased
             active: !!root.section.component
             visible: active
 

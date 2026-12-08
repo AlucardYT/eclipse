@@ -122,7 +122,7 @@ Item {
             id: items
 
             width: list.width
-            spacing: Tokens.spacing.small
+            spacing: 2
 
             Repeater {
                 model: SettingsUi.categories
@@ -131,7 +131,10 @@ Item {
                     id: item
 
                     required property var modelData
+                    required property int index
 
+                    readonly property string group: modelData.group ?? ""
+                    readonly property bool groupStart: group !== "" && (SettingsUi.categories[index - 1]?.group ?? "") !== group
                     readonly property bool active: SettingsUi.query.trim() === "" && SettingsUi.page === modelData.id
 
                     Layout.fillWidth: true
@@ -148,11 +151,38 @@ Item {
                         color: Colours.palette.m3outlineVariant
                     }
 
+                    Item {
+                        visible: item.groupStart
+                        Layout.fillWidth: true
+                        implicitHeight: root.compact ? Tokens.spacing.medium : 34
+
+                        StyledText {
+                            id: groupLabel
+
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            anchors.leftMargin: Tokens.padding.medium
+                            anchors.bottomMargin: Tokens.spacing.small
+                            opacity: root.compact ? 0 : 1
+                            text: item.group
+                            font: Tokens.font.label.large
+                            color: Colours.palette.m3primary
+                            elide: Text.ElideRight
+
+                            Behavior on opacity {
+                                Anim {
+                                    type: Anim.FastEffects
+                                }
+                            }
+                        }
+                    }
+
                     StyledRect {
                         id: row
 
                         Layout.fillWidth: true
-                        implicitHeight: 68
+                        implicitHeight: 44
                         radius: Tokens.rounding.large
                         color: item.active ? Colours.tPalette.m3surfaceContainerHighest : "transparent"
 
@@ -171,8 +201,8 @@ Item {
 
                             anchors.verticalCenter: parent.verticalCenter
                             x: root.compact ? (row.width - width) / 2 : Tokens.padding.medium
-                            implicitWidth: 44
-                            implicitHeight: 44
+                            implicitWidth: 36
+                            implicitHeight: 36
                             radius: Tokens.rounding.full
                             color: item.active ? Colours.palette.m3primary : Colours.palette.m3secondaryContainer
 
@@ -218,13 +248,6 @@ Item {
                                 elide: Text.ElideRight
                             }
 
-                            StyledText {
-                                Layout.fillWidth: true
-                                text: item.modelData.description ?? ""
-                                font: Tokens.font.body.small
-                                color: Colours.palette.m3onSurfaceVariant
-                                elide: Text.ElideRight
-                            }
                         }
                     }
                 }

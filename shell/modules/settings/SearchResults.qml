@@ -120,7 +120,7 @@ StyledFlickable {
                                 } else {
                                     path.push(Tr.tr("Module"));
                                 }
-                                return path.join("  ›  ");
+                                return path.filter((x, i) => x && x !== path[i - 1]).join("  ›  ");
                             }
                             font: Tokens.font.body.small
                             color: Colours.palette.m3onSurfaceVariant

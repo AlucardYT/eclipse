@@ -2025,1122 +2025,1122 @@
   "n": "reset to defaults"
  },
  {
-  "route": "devices/network",
+  "route": "network/network",
   "t": "Wi-Fi",
   "n": "wi-fi"
  },
  {
-  "route": "devices/network",
+  "route": "network/network",
   "t": "Saved networks",
   "n": "saved networks"
  },
  {
-  "route": "devices/network",
+  "route": "network/network",
   "t": "Add network",
   "n": "add network"
  },
  {
-  "route": "devices/network",
+  "route": "network/network",
   "t": "VPN",
   "n": "vpn"
  },
  {
-  "route": "devices/network",
+  "route": "network/network",
   "t": "No VPN providers configured",
   "n": "no vpn providers configured"
  },
  {
-  "route": "devices/network",
+  "route": "network/network",
   "t": "Tap to select",
   "n": "tap to select"
  },
  {
-  "route": "devices/network",
+  "route": "network/network",
   "t": "Connecting…",
   "n": "connecting…"
  },
  {
-  "route": "devices/network",
+  "route": "network/network",
   "t": "Disconnecting…",
   "n": "disconnecting…"
  },
  {
-  "route": "devices/network",
+  "route": "network/network",
   "t": "Connected",
   "n": "connected"
  },
  {
-  "route": "devices/network",
+  "route": "network/network",
   "t": "Authentication required",
   "n": "authentication required"
  },
  {
-  "route": "devices/network",
+  "route": "network/network",
   "t": "An error occurred",
   "n": "an error occurred"
  },
  {
-  "route": "devices/network",
+  "route": "network/network",
   "t": "Selected",
   "n": "selected"
  },
  {
-  "route": "devices/network",
+  "route": "network/network",
   "t": "Interface",
   "n": "interface"
  },
  {
-  "route": "devices/network",
+  "route": "network/network",
   "t": "Current ping",
   "n": "current ping"
  },
  {
-  "route": "devices/network",
+  "route": "network/network",
   "t": "Add provider",
   "n": "add provider"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "Disconnect",
   "n": "disconnect"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "Connect",
   "n": "connect"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "Connection",
   "n": "connection"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "Status",
   "n": "status"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "Connected",
   "n": "connected"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "Not connected",
   "n": "not connected"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "Interface",
   "n": "interface"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "Speed",
   "n": "speed"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "IP address",
   "n": "ip address"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "Gateway",
   "n": "gateway"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "MAC address",
   "n": "mac address"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "IPv4",
   "n": "ipv4"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "IP assignment",
   "n": "ip assignment"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "Automatic (DHCP)",
   "n": "automatic (dhcp)"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "Automatic, DNS only",
   "n": "automatic, dns only"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "Manual",
   "n": "manual"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "Address (CIDR)",
   "n": "address (cidr)"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "IP and prefix, e.g. 192.168.1.50/24",
   "n": "ip and prefix, e.g. 192.168.1.50/24"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "Enter a valid address in CIDR notation",
   "n": "enter a valid address in cidr notation"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "Enter a valid gateway address",
   "n": "enter a valid gateway address"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "DNS servers",
   "n": "dns servers"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "Comma-separated",
   "n": "comma-separated"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "Enter valid DNS server addresses",
   "n": "enter valid dns server addresses"
  },
  {
-  "route": "devices/network/ethernet",
+  "route": "network/network/ethernet",
   "t": "Apply",
   "n": "apply"
  },
  {
-  "route": "devices/network/add",
+  "route": "network/network/add",
   "t": "Connect to a network manually.",
   "n": "connect to a network manually."
  },
  {
-  "route": "devices/network/add",
+  "route": "network/network/add",
   "t": "Network name (SSID)",
   "n": "network name (ssid)"
  },
  {
-  "route": "devices/network/add",
+  "route": "network/network/add",
   "t": "e.g. MyHiddenNetwork",
   "n": "e.g. myhiddennetwork"
  },
  {
-  "route": "devices/network/add",
+  "route": "network/network/add",
   "t": "Network name is required",
   "n": "network name is required"
  },
  {
-  "route": "devices/network/add",
+  "route": "network/network/add",
   "t": "Hidden network",
   "n": "hidden network"
  },
  {
-  "route": "devices/network/add",
+  "route": "network/network/add",
   "t": "Actively probe for a network that doesn't broadcast its name",
   "n": "actively probe for a network that doesn't broadcast its name"
  },
  {
-  "route": "devices/network/add",
+  "route": "network/network/add",
   "t": "Security",
   "n": "security"
  },
  {
-  "route": "devices/network/add",
+  "route": "network/network/add",
   "t": "WPA/WPA2/WPA3 Personal",
   "n": "wpa/wpa2/wpa3 personal"
  },
  {
-  "route": "devices/network/add",
+  "route": "network/network/add",
   "t": "None (open)",
   "n": "none (open)"
  },
  {
-  "route": "devices/network/add",
+  "route": "network/network/add",
   "t": "Password",
   "n": "password"
  },
  {
-  "route": "devices/network/add",
+  "route": "network/network/add",
   "t": "WPA passwords are at least 8 characters",
   "n": "wpa passwords are at least 8 characters"
  },
  {
-  "route": "devices/network/add",
+  "route": "network/network/add",
   "t": "Connection failed — check the password",
   "n": "connection failed — check the password"
  },
  {
-  "route": "devices/network/add",
+  "route": "network/network/add",
   "t": "Password must be at least 8 characters",
   "n": "password must be at least 8 characters"
  },
  {
-  "route": "devices/network/add",
+  "route": "network/network/add",
   "t": "Cancel",
   "n": "cancel"
  },
  {
-  "route": "devices/network/add",
+  "route": "network/network/add",
   "t": "Connect",
   "n": "connect"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Forget",
   "n": "forget"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Disconnect",
   "n": "disconnect"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Connection",
   "n": "connection"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Signal",
   "n": "signal"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Security",
   "n": "security"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Open",
   "n": "open"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Frequency",
   "n": "frequency"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "IP address",
   "n": "ip address"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Gateway",
   "n": "gateway"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "MAC address",
   "n": "mac address"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Behaviour",
   "n": "behaviour"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Connect automatically",
   "n": "connect automatically"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Join this network when it's in range",
   "n": "join this network when it's in range"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "IPv4",
   "n": "ipv4"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "IP assignment",
   "n": "ip assignment"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Automatic (DHCP)",
   "n": "automatic (dhcp)"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Automatic, DNS only",
   "n": "automatic, dns only"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Manual",
   "n": "manual"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Address (CIDR)",
   "n": "address (cidr)"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "IP and prefix, e.g. 192.168.1.50/24",
   "n": "ip and prefix, e.g. 192.168.1.50/24"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Enter a valid address in CIDR notation",
   "n": "enter a valid address in cidr notation"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Enter a valid gateway address",
   "n": "enter a valid gateway address"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "DNS servers",
   "n": "dns servers"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Comma-separated",
   "n": "comma-separated"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Enter valid DNS server addresses",
   "n": "enter valid dns server addresses"
  },
  {
-  "route": "devices/network/wifi",
+  "route": "network/network/wifi",
   "t": "Apply",
   "n": "apply"
  },
  {
-  "route": "devices/network/vpn",
+  "route": "network/network/vpn",
   "t": "Edit VPN provider",
   "n": "edit vpn provider"
  },
  {
-  "route": "devices/network/vpn",
+  "route": "network/network/vpn",
   "t": "Add VPN provider",
   "n": "add vpn provider"
  },
  {
-  "route": "devices/network/vpn",
+  "route": "network/network/vpn",
   "t": "Known names (wireguard, warp, tailscale, netbird) fill in their commands. Others need connect/disconnect commands.",
   "n": "known names (wireguard, warp, tailscale, netbird) fill in their commands. others need connect/disconnect commands."
  },
  {
-  "route": "devices/network/vpn",
+  "route": "network/network/vpn",
   "t": "Provider name",
   "n": "provider name"
  },
  {
-  "route": "devices/network/vpn",
+  "route": "network/network/vpn",
   "t": "Built-in id or a custom name",
   "n": "built-in id or a custom name"
  },
  {
-  "route": "devices/network/vpn",
+  "route": "network/network/vpn",
   "t": "Provider name is required",
   "n": "provider name is required"
  },
  {
-  "route": "devices/network/vpn",
+  "route": "network/network/vpn",
   "t": "Display name",
   "n": "display name"
  },
  {
-  "route": "devices/network/vpn",
+  "route": "network/network/vpn",
   "t": "Shown in the list",
   "n": "shown in the list"
  },
  {
-  "route": "devices/network/vpn",
+  "route": "network/network/vpn",
   "t": "Interface",
   "n": "interface"
  },
  {
-  "route": "devices/network/vpn",
+  "route": "network/network/vpn",
   "t": "Network interface (for WireGuard / status checks)",
   "n": "network interface (for wireguard / status checks)"
  },
  {
-  "route": "devices/network/vpn",
+  "route": "network/network/vpn",
   "t": "Custom commands (optional)",
   "n": "custom commands (optional)"
  },
  {
-  "route": "devices/network/vpn",
+  "route": "network/network/vpn",
   "t": "Connect command",
   "n": "connect command"
  },
  {
-  "route": "devices/network/vpn",
+  "route": "network/network/vpn",
   "t": "Leave empty to use the built-in default",
   "n": "leave empty to use the built-in default"
  },
  {
-  "route": "devices/network/vpn",
+  "route": "network/network/vpn",
   "t": "Disconnect command",
   "n": "disconnect command"
  },
  {
-  "route": "devices/network/vpn",
+  "route": "network/network/vpn",
   "t": "Delete",
   "n": "delete"
  },
  {
-  "route": "devices/network/vpn",
+  "route": "network/network/vpn",
   "t": "Cancel",
   "n": "cancel"
  },
  {
-  "route": "devices/network/vpn",
+  "route": "network/network/vpn",
   "t": "Save",
   "n": "save"
  },
  {
-  "route": "devices/network/vpn",
+  "route": "network/network/vpn",
   "t": "Add",
   "n": "add"
  },
  {
-  "route": "devices/network/all",
+  "route": "network/network/all",
   "t": "Filters",
   "n": "filters"
  },
  {
-  "route": "devices/network/all",
+  "route": "network/network/all",
   "t": "Saved",
   "n": "saved"
  },
  {
-  "route": "devices/network/all",
+  "route": "network/network/all",
   "t": "Secured",
   "n": "secured"
  },
  {
-  "route": "devices/network/all",
+  "route": "network/network/all",
   "t": "5 GHz",
   "n": "5 ghz"
  },
  {
-  "route": "devices/network/all",
+  "route": "network/network/all",
   "t": "2.4 GHz",
   "n": "2.4 ghz"
  },
  {
-  "route": "devices/network/saved",
+  "route": "network/network/saved",
   "t": "No saved networks",
   "n": "no saved networks"
  },
  {
-  "route": "devices/network/saved",
+  "route": "network/network/saved",
   "t": "Open",
   "n": "open"
  },
  {
-  "route": "devices/network/saved",
+  "route": "network/network/saved",
   "t": "Unknown",
   "n": "unknown"
  },
  {
-  "route": "devices/bluetooth",
+  "route": "bluetooth/bluetooth",
   "t": "Connected devices",
   "n": "connected devices"
  },
  {
-  "route": "devices/bluetooth",
+  "route": "bluetooth/bluetooth",
   "t": "No saved devices",
   "n": "no saved devices"
  },
  {
-  "route": "devices/bluetooth",
+  "route": "bluetooth/bluetooth",
   "t": "Bluetooth disabled",
   "n": "bluetooth disabled"
  },
  {
-  "route": "devices/bluetooth",
+  "route": "bluetooth/bluetooth",
   "t": "Unknown",
   "n": "unknown"
  },
  {
-  "route": "devices/bluetooth",
+  "route": "bluetooth/bluetooth",
   "t": "Saved",
   "n": "saved"
  },
  {
-  "route": "devices/bluetooth",
+  "route": "bluetooth/bluetooth",
   "t": "Connected",
   "n": "connected"
  },
  {
-  "route": "devices/bluetooth",
+  "route": "bluetooth/bluetooth",
   "t": "Pair new device",
   "n": "pair new device"
  },
  {
-  "route": "devices/bluetooth",
+  "route": "bluetooth/bluetooth",
   "t": "Discoverable",
   "n": "discoverable"
  },
  {
-  "route": "devices/bluetooth",
+  "route": "bluetooth/bluetooth",
   "t": "Allow nearby devices to find this one",
   "n": "allow nearby devices to find this one"
  },
  {
-  "route": "devices/bluetooth",
+  "route": "bluetooth/bluetooth",
   "t": "Pairable",
   "n": "pairable"
  },
  {
-  "route": "devices/bluetooth",
+  "route": "bluetooth/bluetooth",
   "t": "Allow nearby devices to pair with this one",
   "n": "allow nearby devices to pair with this one"
  },
  {
-  "route": "devices/bluetooth/device",
+  "route": "bluetooth/bluetooth/device",
   "t": "Connected",
   "n": "connected"
  },
  {
-  "route": "devices/bluetooth/device",
+  "route": "bluetooth/bluetooth/device",
   "t": "Paired",
   "n": "paired"
  },
  {
-  "route": "devices/bluetooth/device",
+  "route": "bluetooth/bluetooth/device",
   "t": "Not paired",
   "n": "not paired"
  },
  {
-  "route": "devices/bluetooth/device",
+  "route": "bluetooth/bluetooth/device",
   "t": "Device",
   "n": "device"
  },
  {
-  "route": "devices/bluetooth/device",
+  "route": "bluetooth/bluetooth/device",
   "t": "Forget",
   "n": "forget"
  },
  {
-  "route": "devices/bluetooth/device",
+  "route": "bluetooth/bluetooth/device",
   "t": "Disconnect",
   "n": "disconnect"
  },
  {
-  "route": "devices/bluetooth/device",
+  "route": "bluetooth/bluetooth/device",
   "t": "Connect",
   "n": "connect"
  },
  {
-  "route": "devices/bluetooth/device",
+  "route": "bluetooth/bluetooth/device",
   "t": "Trusted",
   "n": "trusted"
  },
  {
-  "route": "devices/bluetooth/device",
+  "route": "bluetooth/bluetooth/device",
   "t": "Allow this device to connect automatically",
   "n": "allow this device to connect automatically"
  },
  {
-  "route": "devices/bluetooth/device",
+  "route": "bluetooth/bluetooth/device",
   "t": "Reconnect on startup",
   "n": "reconnect on startup"
  },
  {
-  "route": "devices/bluetooth/device",
+  "route": "bluetooth/bluetooth/device",
   "t": "Attempt to connect this device when the shell starts",
   "n": "attempt to connect this device when the shell starts"
  },
  {
-  "route": "devices/bluetooth/device",
+  "route": "bluetooth/bluetooth/device",
   "t": "Blocked",
   "n": "blocked"
  },
  {
-  "route": "devices/bluetooth/device",
+  "route": "bluetooth/bluetooth/device",
   "t": "Prevent this device from connecting",
   "n": "prevent this device from connecting"
  },
  {
-  "route": "devices/bluetooth/device",
+  "route": "bluetooth/bluetooth/device",
   "t": "Wake allowed",
   "n": "wake allowed"
  },
  {
-  "route": "devices/bluetooth/device",
+  "route": "bluetooth/bluetooth/device",
   "t": "Allow this device to wake the system",
   "n": "allow this device to wake the system"
  },
  {
-  "route": "devices/bluetooth/device",
+  "route": "bluetooth/bluetooth/device",
   "t": "Unavailable",
   "n": "unavailable"
  },
  {
-  "route": "devices/bluetooth/device",
+  "route": "bluetooth/bluetooth/device",
   "t": "Address",
   "n": "address"
  },
  {
-  "route": "devices/bluetooth/pair",
+  "route": "bluetooth/bluetooth/pair",
   "t": "Available devices",
   "n": "available devices"
  },
  {
-  "route": "devices/bluetooth/pair",
+  "route": "bluetooth/bluetooth/pair",
   "t": "Searching for devices…",
   "n": "searching for devices…"
  },
  {
-  "route": "devices/bluetooth/pair",
+  "route": "bluetooth/bluetooth/pair",
   "t": "Unknown device",
   "n": "unknown device"
  },
  {
-  "route": "devices/bluetooth/pair",
+  "route": "bluetooth/bluetooth/pair",
   "t": "Pairing…",
   "n": "pairing…"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Don't mirror",
   "n": "don't mirror"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Hyprland default",
   "n": "hyprland default"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Off",
   "n": "off"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Always on",
   "n": "always on"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Fullscreen only",
   "n": "fullscreen only"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Arrangement",
   "n": "arrangement"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Selected display",
   "n": "selected display"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Identify displays",
   "n": "identify displays"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Shows each display's name in its corner",
   "n": "shows each display's name in its corner"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "It's the only display on",
   "n": "it's the only display on"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Turning off removes the display from the layout and moves its windows",
   "n": "turning off removes the display from the layout and moves its windows"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Resolution",
   "n": "resolution"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Refresh rate",
   "n": "refresh rate"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Only scales that divide the resolution evenly are shown (no blur)",
   "n": "only scales that divide the resolution evenly are shown (no blur)"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Rotation",
   "n": "rotation"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Normal",
   "n": "normal"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Color",
   "n": "color"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "VRR (FreeSync / G-Sync)",
   "n": "vrr (freesync / g-sync)"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Variable refresh rate for this display only",
   "n": "variable refresh rate for this display only"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "This display's EDID reports no VRR range",
   "n": "this display's edid reports no vrr range"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Mirror",
   "n": "mirror"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Shows the same image as another display",
   "n": "shows the same image as another display"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Unapplied changes",
   "n": "unapplied changes"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Undo",
   "n": "undo"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Apply",
   "n": "apply"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Workspaces",
   "n": "workspaces"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Manage workspaces",
   "n": "manage workspaces"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Move between displays, rename, pin workspaces to a display",
   "n": "move between displays, rename, pin workspaces to a display"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Virtual displays",
   "n": "virtual displays"
  },
  {
-  "route": "devices/displays",
+  "route": "displays/displays",
   "t": "Created by streaming (Hermes/Sunshine). Not saved here.",
   "n": "created by streaming (hermes/sunshine). not saved here."
  },
  {
-  "route": "devices/displays/workspaces",
+  "route": "displays/displays/workspaces",
   "t": "display default",
   "n": "display default"
  },
  {
-  "route": "devices/displays/workspaces",
+  "route": "displays/displays/workspaces",
   "t": "always exists",
   "n": "always exists"
  },
  {
-  "route": "devices/displays/workspaces",
+  "route": "displays/displays/workspaces",
   "t": "Display only",
   "n": "display only"
  },
  {
-  "route": "devices/displays/workspaces",
+  "route": "displays/displays/workspaces",
   "t": "Open now",
   "n": "open now"
  },
  {
-  "route": "devices/displays/workspaces",
+  "route": "displays/displays/workspaces",
   "t": " (virtual)",
   "n": " (virtual)"
  },
  {
-  "route": "devices/displays/workspaces",
+  "route": "displays/displays/workspaces",
   "t": "Enter saves · empty goes back to the number",
   "n": "enter saves · empty goes back to the number"
  },
  {
-  "route": "devices/displays/workspaces",
+  "route": "displays/displays/workspaces",
   "t": "Swap workspaces between displays",
   "n": "swap workspaces between displays"
  },
  {
-  "route": "devices/displays/workspaces",
+  "route": "displays/displays/workspaces",
   "t": "Click to go · drag to another display · right-click to rename",
   "n": "click to go · drag to another display · right-click to rename"
  },
  {
-  "route": "devices/displays/workspaces",
+  "route": "displays/displays/workspaces",
   "t": "Fixed rules",
   "n": "fixed rules"
  },
  {
-  "route": "devices/displays/workspaces",
+  "route": "displays/displays/workspaces",
   "t": "any display",
   "n": "any display"
  },
  {
-  "route": "devices/displays/workspaces",
+  "route": "displays/displays/workspaces",
   "t": "Add rule",
   "n": "add rule"
  },
  {
-  "route": "devices/displays/workspaces",
+  "route": "displays/displays/workspaces",
   "t": "Pin a workspace to a display, name it and keep it always open",
   "n": "pin a workspace to a display, name it and keep it always open"
  },
  {
-  "route": "devices/displays/rule",
+  "route": "displays/displays/rule",
   "t": "Any display",
   "n": "any display"
  },
  {
-  "route": "devices/displays/rule",
+  "route": "displays/displays/rule",
   "t": "Workspace number",
   "n": "workspace number"
  },
  {
-  "route": "devices/displays/rule",
+  "route": "displays/displays/rule",
   "t": "Display",
   "n": "display"
  },
  {
-  "route": "devices/displays/rule",
+  "route": "displays/displays/rule",
   "t": "The workspace always opens on this display",
   "n": "the workspace always opens on this display"
  },
  {
-  "route": "devices/displays/rule",
+  "route": "displays/displays/rule",
   "t": "Display default",
   "n": "display default"
  },
  {
-  "route": "devices/displays/rule",
+  "route": "displays/displays/rule",
   "t": "The workspace shown when the display turns on",
   "n": "the workspace shown when the display turns on"
  },
  {
-  "route": "devices/displays/rule",
+  "route": "displays/displays/rule",
   "t": "Always exists",
   "n": "always exists"
  },
  {
-  "route": "devices/displays/rule",
+  "route": "displays/displays/rule",
   "t": "Doesn't disappear when empty",
   "n": "doesn't disappear when empty"
  },
  {
-  "route": "devices/displays/rule",
+  "route": "displays/displays/rule",
   "t": "Name",
   "n": "name"
  },
  {
-  "route": "devices/displays/rule",
+  "route": "displays/displays/rule",
   "t": "Shown instead of the number (empty = number)",
   "n": "shown instead of the number (empty = number)"
  },
  {
-  "route": "devices/displays/rule",
+  "route": "displays/displays/rule",
   "t": "Remove rule",
   "n": "remove rule"
  },
  {
-  "route": "devices/quickshare",
+  "route": "phone/quickshare",
   "t": "Status",
   "n": "status"
  },
  {
-  "route": "devices/quickshare",
+  "route": "phone/quickshare",
   "t": "Enable Quick Share",
   "n": "enable quick share"
  },
  {
-  "route": "devices/quickshare",
+  "route": "phone/quickshare",
   "t": "Discoverable by nearby devices",
   "n": "discoverable by nearby devices"
  },
  {
-  "route": "devices/quickshare",
+  "route": "phone/quickshare",
   "t": "Disabled",
   "n": "disabled"
  },
  {
-  "route": "system/apps",
+  "route": "apps/apps",
   "t": "None",
   "n": "none"
  },
  {
-  "route": "system/apps",
+  "route": "apps/apps",
   "t": "Library",
   "n": "library"
  },
  {
-  "route": "system/apps",
+  "route": "apps/apps",
   "t": "All apps",
   "n": "all apps"
  },
  {
-  "route": "system/apps",
+  "route": "apps/apps",
   "t": "Installed apps, favorites and hidden apps",
   "n": "installed apps, favorites and hidden apps"
  },
  {
-  "route": "system/apps",
+  "route": "apps/apps",
   "t": "Default applications",
   "n": "default applications"
  },
  {
-  "route": "system/apps",
+  "route": "apps/apps",
   "t": "Audio",
   "n": "audio"
  },
  {
-  "route": "system/apps",
+  "route": "apps/apps",
   "t": "Media playback",
   "n": "media playback"
  },
  {
-  "route": "system/apps",
+  "route": "apps/apps",
   "t": "File manager",
   "n": "file manager"
  },
  {
-  "route": "system/apps",
+  "route": "apps/apps",
   "t": "Browser (links)",
   "n": "browser (links)"
  },
  {
-  "route": "system/apps",
+  "route": "apps/apps",
   "t": "Images",
   "n": "images"
  },
  {
-  "route": "system/apps",
+  "route": "apps/apps",
   "t": "Videos",
   "n": "videos"
  },
  {
-  "route": "system/apps",
+  "route": "apps/apps",
   "t": "Music",
   "n": "music"
  },
  {
-  "route": "system/apps",
+  "route": "apps/apps",
   "t": "Text files",
   "n": "text files"
  },
  {
-  "route": "system/apps",
+  "route": "apps/apps",
   "t": "Code and scripts (HTML, JS, Python, shell…)",
   "n": "code and scripts (html, js, python, shell…)"
  },
  {
-  "route": "system/apps",
+  "route": "apps/apps",
   "t": "PDF and e-books",
   "n": "pdf and e-books"
  },
  {
-  "route": "system/apps",
+  "route": "apps/apps",
   "t": "Documents and spreadsheets",
   "n": "documents and spreadsheets"
  },
  {
-  "route": "system/apps",
+  "route": "apps/apps",
   "t": "Archives (ZIP, RAR, 7z, tar…)",
   "n": "archives (zip, rar, 7z, tar…)"
  },
  {
-  "route": "system/apps",
+  "route": "apps/apps",
   "t": "Torrents and magnet links",
   "n": "torrents and magnet links"
  },
  {
-  "route": "system/apps",
+  "route": "apps/apps",
   "t": "Email",
   "n": "email"
  },
  {
-  "route": "system/apps/info",
+  "route": "apps/apps/info",
   "t": "Launcher",
   "n": "launcher"
  },
  {
-  "route": "system/apps/info",
+  "route": "apps/apps/info",
   "t": "Favourite",
   "n": "favourite"
  },
  {
-  "route": "system/apps/info",
+  "route": "apps/apps/info",
   "t": "Matched by a regex in favouriteApps. Edit the config file to change it",
   "n": "matched by a regex in favouriteapps. edit the config file to change it"
  },
  {
-  "route": "system/apps/info",
+  "route": "apps/apps/info",
   "t": "Pin to the top of the launcher",
   "n": "pin to the top of the launcher"
  },
  {
-  "route": "system/apps/info",
+  "route": "apps/apps/info",
   "t": "Hidden",
   "n": "hidden"
  },
  {
-  "route": "system/apps/info",
+  "route": "apps/apps/info",
   "t": "Matched by a regex in hiddenApps. Edit the config file to change it",
   "n": "matched by a regex in hiddenapps. edit the config file to change it"
  },
  {
-  "route": "system/apps/info",
+  "route": "apps/apps/info",
   "t": "Hide from the launcher",
   "n": "hide from the launcher"
  },
  {
-  "route": "system/apps/info",
+  "route": "apps/apps/info",
   "t": "Details",
   "n": "details"
  },
  {
-  "route": "system/apps/info",
+  "route": "apps/apps/info",
   "t": "App ID",
   "n": "app id"
  },
  {
-  "route": "system/apps/info",
+  "route": "apps/apps/info",
   "t": "Command",
   "n": "command"
  },
@@ -3205,457 +3205,457 @@
   "n": "locks the screen and plays the intro (unlock with your password)"
  },
  {
-  "route": "system/hyprland",
+  "route": "hyprland/hyprland",
   "t": "Variables",
   "n": "variables"
  },
  {
-  "route": "system/hyprland",
+  "route": "hyprland/hyprland",
   "t": "Manage your hyprland variables",
   "n": "manage your hyprland variables"
  },
  {
-  "route": "system/hyprland",
+  "route": "hyprland/hyprland",
   "t": "Keybinds",
   "n": "keybinds"
  },
  {
-  "route": "system/hyprland",
+  "route": "hyprland/hyprland",
   "t": "Manage your hyprland keybinds",
   "n": "manage your hyprland keybinds"
  },
  {
-  "route": "system/hyprland",
+  "route": "hyprland/hyprland",
   "t": "User configuration",
   "n": "user configuration"
  },
  {
-  "route": "system/hyprland",
+  "route": "hyprland/hyprland",
   "t": "Advanced configuration options",
   "n": "advanced configuration options"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Browser",
   "n": "browser"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Editor",
   "n": "editor"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "File manager",
   "n": "file manager"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Audio settings",
   "n": "audio settings"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Touchpad",
   "n": "touchpad"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Disable while typing",
   "n": "disable while typing"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Scroll factor",
   "n": "scroll factor"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Gesture fingers",
   "n": "gesture fingers"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Fingers to switch workspace",
   "n": "fingers to switch workspace"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Gesture fingers (extra)",
   "n": "gesture fingers (extra)"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Blur enabled",
   "n": "blur enabled"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Blur special workspace",
   "n": "blur special workspace"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Blur popups",
   "n": "blur popups"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Blur input methods",
   "n": "blur input methods"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Blur size",
   "n": "blur size"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Blur passes",
   "n": "blur passes"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Xray blur",
   "n": "xray blur"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Shadow",
   "n": "shadow"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Shadow enabled",
   "n": "shadow enabled"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Shadow range",
   "n": "shadow range"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Shadow strength",
   "n": "shadow strength"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Shadow color",
   "n": "shadow color"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Gaps",
   "n": "gaps"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Workspace gaps",
   "n": "workspace gaps"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Window inner gaps",
   "n": "window inner gaps"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Window outer gaps",
   "n": "window outer gaps"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Outer gaps with a single window",
   "n": "outer gaps with a single window"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Window styling",
   "n": "window styling"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Window opacity",
   "n": "window opacity"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Window rounding",
   "n": "window rounding"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Window border size",
   "n": "window border size"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Active window border color",
   "n": "active window border color"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Inactive window border color",
   "n": "inactive window border color"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Misc",
   "n": "misc"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Volume step",
   "n": "volume step"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Cursor theme",
   "n": "cursor theme"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Cursor size",
   "n": "cursor size"
  },
  {
-  "route": "system/hyprland/variables",
+  "route": "hyprland/hyprland/variables",
   "t": "Sleep gesture command",
   "n": "sleep gesture command"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Recording…",
   "n": "recording…"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Unbound",
   "n": "unbound"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Workspaces",
   "n": "workspaces"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Move window to workspace",
   "n": "move window to workspace"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Move window to workspace group",
   "n": "move window to workspace group"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Go to workspace",
   "n": "go to workspace"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Go to workspace group",
   "n": "go to workspace group"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Next workspace",
   "n": "next workspace"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Previous workspace",
   "n": "previous workspace"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Window Group",
   "n": "window group"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Next in group",
   "n": "next in group"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Previous in group",
   "n": "previous in group"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Ungroup",
   "n": "ungroup"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Toggle group",
   "n": "toggle group"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Window Action",
   "n": "window action"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Move window",
   "n": "move window"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Resize window",
   "n": "resize window"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Picture-in-picture",
   "n": "picture-in-picture"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Pin window",
   "n": "pin window"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Fullscreen",
   "n": "fullscreen"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Bordered fullscreen",
   "n": "bordered fullscreen"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Toggle floating",
   "n": "toggle floating"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Close window",
   "n": "close window"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Special Workspaces",
   "n": "special workspaces"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Toggle special workspace",
   "n": "toggle special workspace"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "System monitor",
   "n": "system monitor"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Music",
   "n": "music"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Communication",
   "n": "communication"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Tasks",
   "n": "tasks"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Browser",
   "n": "browser"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Editor",
   "n": "editor"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "File manager",
   "n": "file manager"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Misc",
   "n": "misc"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Session menu",
   "n": "session menu"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Show sidebar",
   "n": "show sidebar"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Clear notifications",
   "n": "clear notifications"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Show panels",
   "n": "show panels"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Lock screen",
   "n": "lock screen"
  },
  {
-  "route": "system/hyprland/keybinds",
+  "route": "hyprland/hyprland/keybinds",
   "t": "Restore lock screen",
   "n": "restore lock screen"
  },
  {
-  "route": "system/hyprland/user",
+  "route": "hyprland/hyprland/user",
   "t": "Nothing was saved.",
   "n": "nothing was saved."
  },
  {
-  "route": "system/hyprland/user",
+  "route": "hyprland/hyprland/user",
   "t": "Applying…",
   "n": "applying…"
  },
  {
-  "route": "system/hyprland/user",
+  "route": "hyprland/hyprland/user",
   "t": "Configuration error",
   "n": "configuration error"
  },
  {
-  "route": "system/hyprland/user",
+  "route": "hyprland/hyprland/user",
   "t": "Unsaved changes",
   "n": "unsaved changes"
  },
  {
-  "route": "system/hyprland/user",
+  "route": "hyprland/hyprland/user",
   "t": "Saved and applied",
   "n": "saved and applied"
  },
  {
-  "route": "system/hyprland/user",
+  "route": "hyprland/hyprland/user",
   "t": "Discard",
   "n": "discard"
  },
  {
-  "route": "system/hyprland/user",
+  "route": "hyprland/hyprland/user",
   "t": "Save and apply",
   "n": "save and apply"
  },
  {
-  "route": "system/hyprland/user",
+  "route": "hyprland/hyprland/user",
   "t": "Restore previous version",
   "n": "restore previous version"
  },

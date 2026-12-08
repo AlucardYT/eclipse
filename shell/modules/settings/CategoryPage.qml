@@ -131,6 +131,7 @@ StyledFlickable {
 
                                 SectionCard {
                                     section: cell.modelData.data
+                                    bare: root.items.length === 1
                                     viewport: root
                                     onFocusMe: item => root.scrollTo(item)
                                 }

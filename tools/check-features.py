@@ -72,7 +72,7 @@ for f in registry:
         if t not in pt:
             errors.append(f"{f['id']}: no pt_BR translation for {t!r}")
 
-categories = {"home", "appearance", "desktop", "bar", "panels", "media", "devices", "system", "modules"}
+categories = {"home", "appearance", "desktop", "bar", "panels", "network", "bluetooth", "displays", "media", "phone", "apps", "hyprland", "system", "modules"}
 sections = json.loads((shell / "settings/sections.json").read_text())
 keys = set()
 legacy = set()

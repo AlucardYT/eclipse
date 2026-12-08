@@ -393,7 +393,7 @@
     },
     {
         "id": "network",
-        "category": "devices",
+        "category": "network",
         "title": "Network",
         "icon": "wifi",
         "component": "modules/settings/sections/NetworkPage.qml",
@@ -469,7 +469,7 @@
     },
     {
         "id": "bluetooth",
-        "category": "devices",
+        "category": "bluetooth",
         "title": "Bluetooth",
         "icon": "bluetooth",
         "component": "modules/settings/sections/BluetoothPage.qml",
@@ -508,7 +508,7 @@
     },
     {
         "id": "displays",
-        "category": "devices",
+        "category": "displays",
         "title": "Displays",
         "icon": "desktop_windows",
         "component": "modules/settings/sections/displays/DisplaysPage.qml",
@@ -549,7 +549,7 @@
     },
     {
         "id": "quickshare",
-        "category": "devices",
+        "category": "phone",
         "title": "Quick Share",
         "icon": "share",
         "component": "modules/settings/sections/services/QuickSharePage.qml",
@@ -562,7 +562,7 @@
     },
     {
         "id": "apps",
-        "category": "system",
+        "category": "apps",
         "title": "Apps",
         "icon": "apps",
         "component": "modules/settings/sections/AppsPage.qml",
@@ -615,7 +615,7 @@
     },
     {
         "id": "hyprland",
-        "category": "system",
+        "category": "hyprland",
         "title": "Hyprland",
         "icon": "layers",
         "component": "modules/settings/sections/hyprland/HyprlandPage.qml",

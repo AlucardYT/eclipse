@@ -109,9 +109,10 @@ ConnectedRect {
 
                     const win = QsWindow.window;
                     const contentWin = win as ContentWindow;
-                    return contentWin ? contentWin.interactionWrapper : (win as QsWindow).contentItem;
+                    return contentWin ? contentWin.interactionWrapper : (win as QsWindow)?.contentItem ?? triggerArea;
                 }
                 anchors.fill: parent
+                visible: triggerArea.visible
                 enabled: popup.open
                 hoverEnabled: popup.open
                 cursorShape: popup.open ? Qt.ArrowCursor : undefined

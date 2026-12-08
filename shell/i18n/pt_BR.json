@@ -2952,5 +2952,15 @@
  "…": "…",
  "↓%1 ↑%2": "↓%1 ↑%2",
  "↔ Horizontal": "↔ Horizontal",
- "↕ Vertical": "↕ Vertical"
+ "↕ Vertical": "↕ Vertical",
+ "Personalize": "Personalização",
+ "Connections": "Conexões",
+ "Mobile": "Celular",
+ "Wi-Fi, Ethernet and VPN": "Wi-Fi, Ethernet e VPN",
+ "Devices and pairing": "Dispositivos e pareamento",
+ "Resolution, layout and rules": "Resolução, disposição e regras",
+ "Quick Share and Clicker": "Quick Share e Clicker",
+ "Default apps, favorites and hidden ones": "Apps padrão, favoritos e ocultos",
+ "Keybinds, variables and your config": "Atalhos, variáveis e sua configuração",
+ "Startup, services, language and about": "Inicialização, serviços, idioma e sobre"
 }

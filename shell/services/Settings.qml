@@ -107,10 +107,10 @@ Singleton {
 
     function findRoute(route: string): var {
         const [category, id, sub] = (route ?? "").split("/");
-        const section = sections.find(s => s.category === category && s.id === id) ?? null;
+        const section = sections.find(s => s.category === category && s.id === id) ?? (id ? sections.find(s => s.id === id) : null) ?? null;
         const page = section && sub ? (section.subpages ?? []).find(p => p.id === sub) ?? null : null;
         return {
-            category,
+            category: section?.category ?? category,
             section,
             page
         };

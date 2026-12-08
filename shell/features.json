@@ -235,7 +235,7 @@
         "id": "alerts",
         "name": "Clicker",
         "description": "Remote nudges between this PC and the phone app",
-        "category": "devices",
+        "category": "phone",
         "icon": "touch_app",
         "keybinds": [
             "SUPER + bracketright",
@@ -278,7 +278,7 @@
         "id": "quickshare",
         "name": "Quick Share",
         "description": "Send and receive files from nearby Android phones",
-        "category": "devices",
+        "category": "phone",
         "icon": "share",
         "default": false,
         "toggles": [

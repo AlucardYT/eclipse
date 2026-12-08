@@ -73,8 +73,8 @@ Item {
         } else {
             SettingsUi.show(({
                     appearance: "appearance",
-                    network: "devices/network",
-                    bluetooth: "devices/bluetooth",
+                    network: "network",
+                    bluetooth: "bluetooth",
                     audio: "media/audio"
                 })[mode] ?? "home");
             close();

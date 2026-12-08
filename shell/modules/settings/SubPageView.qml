@@ -50,7 +50,7 @@ Item {
                 Layout.fillWidth: true
                 text: {
                     const path = [SettingsUi.category(root.found.category).label];
-                    if (root.found.section)
+                    if (root.found.section && Tr.tr(root.found.section.title) !== path[0])
                         path.push(Tr.tr(root.found.section.title));
                     return path.join("  ›  ");
                 }
@@ -94,8 +94,6 @@ Item {
                 id: body
 
                 Layout.fillWidth: true
-                Layout.maximumWidth: Tokens.sizes.nexus.maxContentWidth
-                Layout.alignment: Qt.AlignHCenter
             }
         }
     }

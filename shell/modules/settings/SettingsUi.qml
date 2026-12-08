@@ -52,44 +52,86 @@ Singleton {
         },
         {
             id: "appearance",
+            group: Tr.tr("Personalize"),
             label: Tr.tr("Appearance"),
             description: Tr.tr("Wallpaper, colors, effects"),
             icon: "palette"
         },
         {
             id: "desktop",
+            group: Tr.tr("Personalize"),
             label: Tr.tr("Desktop"),
             description: Tr.tr("Clock, lyrics, visualizer and parallax"),
             icon: "wallpaper"
         },
         {
             id: "bar",
+            group: Tr.tr("Personalize"),
             label: Tr.tr("Bar"),
             description: Tr.tr("Items, workspaces and their order"),
             icon: "side_navigation"
         },
         {
             id: "panels",
+            group: Tr.tr("Personalize"),
             label: Tr.tr("Panels"),
             description: Tr.tr("Dashboard, dock, launcher and sidebar"),
             icon: "dashboard"
         },
         {
+            id: "network",
+            group: Tr.tr("Connections"),
+            label: Tr.tr("Network"),
+            description: Tr.tr("Wi-Fi, Ethernet and VPN"),
+            icon: "wifi"
+        },
+        {
+            id: "bluetooth",
+            group: Tr.tr("Connections"),
+            label: Tr.tr("Bluetooth"),
+            description: Tr.tr("Devices and pairing"),
+            icon: "bluetooth"
+        },
+        {
+            id: "displays",
+            group: Tr.tr("Connections"),
+            label: Tr.tr("Displays"),
+            description: Tr.tr("Resolution, layout and rules"),
+            icon: "monitor"
+        },
+        {
             id: "media",
+            group: Tr.tr("Connections"),
             label: Tr.tr("Media"),
             description: Tr.tr("Sound, players, music island and lyrics"),
             icon: "graphic_eq"
         },
         {
-            id: "devices",
-            label: Tr.tr("Devices"),
-            description: Tr.tr("Network, Bluetooth, displays, phone and sharing"),
-            icon: "devices"
+            id: "phone",
+            group: Tr.tr("Connections"),
+            label: Tr.tr("Mobile"),
+            description: Tr.tr("Quick Share and Clicker"),
+            icon: "smartphone"
+        },
+        {
+            id: "apps",
+            group: Tr.tr("System"),
+            label: Tr.tr("Apps"),
+            description: Tr.tr("Default apps, favorites and hidden ones"),
+            icon: "apps"
+        },
+        {
+            id: "hyprland",
+            group: Tr.tr("System"),
+            label: Tr.tr("Hyprland"),
+            description: Tr.tr("Keybinds, variables and your config"),
+            icon: "keyboard"
         },
         {
             id: "system",
+            group: Tr.tr("System"),
             label: Tr.tr("System"),
-            description: Tr.tr("Apps, startup, Hyprland, services, language and about"),
+            description: Tr.tr("Startup, services, language and about"),
             icon: "settings"
         },
         {
@@ -142,10 +184,11 @@ Singleton {
         confirmFeature = "";
         const parts = (target ?? "").split("/");
         const found = Settings.findRoute(target);
-        const known = categories.some(c => c.id === parts[0]);
+        const cat = found.section ? found.category : parts[0];
+        const known = categories.some(c => c.id === cat);
         stack = [];
-        if (known || parts[0] === "")
-            page = known ? parts[0] : page;
+        if (known)
+            page = cat;
         if (found.section)
             highlight = `section:${found.category}/${found.section.id}`;
         else if (parts[1]?.startsWith("@"))

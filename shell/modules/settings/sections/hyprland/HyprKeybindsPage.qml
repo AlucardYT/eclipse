@@ -99,7 +99,7 @@ PageBase {
                 }
 
                 StyledText {
-                    text: kroot.recording ? Tr.tr("Recording…") : (root.hyprVars.vars[kroot.varKey] !== undefined ? String(root.hyprVars.vars[kroot.varKey]) : (root.hyprVars.defaults[kroot.varKey] !== undefined ? String(root.hyprVars.defaults[kroot.varKey]) : Tr.tr("Unbound")))
+                    text: kroot.recording ? Tr.tr("Recording…") : (root.hyprVars.vars[kroot.varKey] !== undefined ? root.hyprVars.bindText(root.hyprVars.vars[kroot.varKey]) : (root.hyprVars.defaults[kroot.varKey] !== undefined ? root.hyprVars.bindText(root.hyprVars.defaults[kroot.varKey]) : Tr.tr("Unbound")))
                     color: Colours.palette.m3outline
                     font: Tokens.font.label.small
                     Layout.fillWidth: true
