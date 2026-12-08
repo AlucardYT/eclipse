@@ -2566,6 +2566,13 @@ QVector<LyricLine> Lyrics::parseNetEaseJson(const QByteArray& raw, bool* outIsWo
     const QJsonDocument doc = QJsonDocument::fromJson(raw);
     const QJsonObject obj = doc.object();
 
+    if (outIsWord) {
+        *outIsWord = false;
+    }
+    if (obj.value(u"pureMusic"_s).toBool()) {
+        return {};
+    }
+
     QVector<LyricLine> mainLines;
     bool isWord = false;
 
@@ -2583,6 +2590,8 @@ QVector<LyricLine> Lyrics::parseNetEaseJson(const QByteArray& raw, bool* outIsWo
             mainLines = parseLrc(lrcText);
         }
     }
+
+    mainLines.removeIf([](const LyricLine& l) { return l.text.contains(u"纯音乐"_s); });
 
     if (!mainLines.isEmpty()) {
         const QString transText = obj.value(u"ytlrc"_s).toObject().value(u"lyric"_s).toString().isEmpty()
