@@ -49,6 +49,20 @@ StyledRect {
     Component.onCompleted: if (lit)
         Qt.callLater(() => focusMe(root))
 
+    HoverHandler {
+        id: cardHover
+    }
+
+    CornerShape {
+        visible: !root.bare
+        key: root.key
+        corner: "tr"
+        radius: root.radius
+        size: 300
+        peek: 0.5
+        hovered: cardHover.hovered
+    }
+
     ColumnLayout {
         id: column
 

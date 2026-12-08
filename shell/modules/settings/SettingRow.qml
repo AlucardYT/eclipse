@@ -115,6 +115,17 @@ Item {
             CAnim {}
         }
 
+        // Switched-on toggles and sliders get a shape in the corner; sliders grow it with the value.
+        CornerShape {
+            key: root.sid
+            radius: card.radius
+            size: root.numeric ? 70 + 120 * Math.max(0, Math.min(1, root.fraction(slider.pressed ? root.fromFraction(slider.value) : root.value))) : 150
+            peek: 0.46
+            hovered: hover.hovered
+            shown: root.lit2 || root.numeric
+            tint: Qt.alpha(Colours.palette.m3primary, root.lit2 ? 0.26 : 0.16)
+        }
+
         StateLayer {
             visible: root.isBool
             radius: card.radius

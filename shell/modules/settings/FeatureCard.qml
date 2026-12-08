@@ -98,6 +98,20 @@ StyledRect {
         CAnim {}
     }
 
+    HoverHandler {
+        id: cardHover
+    }
+
+    CornerShape {
+        key: root.feature.id
+        corner: "tr"
+        radius: root.radius
+        size: 300
+        peek: 0.5
+        hovered: cardHover.hovered
+        tint: root.on || root.feature.core ? Qt.alpha(Colours.palette.m3primary, 0.2) : Qt.alpha(Colours.palette.m3outline, 0.1)
+    }
+
     ColumnLayout {
         id: column
 
