@@ -37,10 +37,15 @@ Singleton {
     IdleInhibitor {
         enabled: props.enabled
         window: PanelWindow {
-            implicitWidth: 0
-            implicitHeight: 0
+            anchors.top: true
+            anchors.left: true
+            implicitWidth: 1
+            implicitHeight: 1
             color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
             mask: Region {}
+            WlrLayershell.namespace: "eclipse-idle-inhibitor"
+            WlrLayershell.layer: WlrLayer.Overlay
         }
     }
 
