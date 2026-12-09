@@ -5,6 +5,7 @@ import Quickshell
 import Eclipse.Config
 import qs.components
 import qs.services
+import qs.utils
 
 Item {
     id: root
@@ -54,7 +55,7 @@ Item {
 
             readonly property Workspace start: root.workspaces.count > 0 ? root.workspaces.itemAt(getWsIdx(modelData.start)) ?? null : null // qmllint disable incompatible-type
             readonly property Workspace end: root.workspaces.count > 0 ? root.workspaces.itemAt(getWsIdx(modelData.end)) ?? null : null // qmllint disable incompatible-type
-            readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
+            readonly property bool isHorizontal: BarAxis.horizontal(root, Config.bar.position)
 
             anchors.horizontalCenter: isHorizontal ? undefined : root.horizontalCenter
             anchors.verticalCenter: isHorizontal ? root.verticalCenter : undefined

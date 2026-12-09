@@ -65,7 +65,7 @@ StyledRect {
         console.error("[GitHubWidget] " + msg);
     }
 
-    readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
+    readonly property bool isHorizontal: BarAxis.horizontal(root, Config.bar.position)
 
     implicitWidth: isHorizontal ? (cells.implicitWidth + root.padding * 2) : Tokens.sizes.bar.innerWidth
     implicitHeight: isHorizontal ? Tokens.sizes.bar.innerWidth : (cells.implicitHeight + root.padding * 2)
@@ -141,6 +141,7 @@ print(((d.get("data") or {}).get("viewer") or {}).get("login",""))
 
         payload="$(python - <<'PY'
 import os, json
+import qs.utils
 login = os.environ.get("LOGIN","")
 start = os.environ.get("FROM","")
 end   = os.environ.get("TO","")

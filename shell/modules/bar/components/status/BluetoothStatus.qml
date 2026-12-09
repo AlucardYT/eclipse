@@ -14,7 +14,7 @@ Item {
     required property color colour
     property font iconFont: Tokens.font.icon.medium
 
-    readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
+    readonly property bool isHorizontal: BarAxis.horizontal(root, Config.bar.position)
 
     implicitWidth: layout.implicitWidth
     implicitHeight: layout.implicitHeight

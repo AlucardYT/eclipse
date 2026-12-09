@@ -83,7 +83,7 @@ StyledClippingRect {
         onTriggered: root.check()
     }
 
-    implicitHeight: Math.round(width * Math.max(0.42, Math.min(0.75, mini.screenH / mini.screenW)))
+    implicitHeight: mini.strip ? Math.round(mini.stripHeight) : Math.round(width * Math.max(0.42, Math.min(0.75, mini.screenH / mini.screenW)))
     radius: Tokens.rounding.large
     color: Colours.tPalette.m3surfaceContainerHigh
 
@@ -369,9 +369,11 @@ StyledClippingRect {
         }
     }
 
+    // Over the wallpaper, clear of the bar: at the bottom for the bar strip.
     StyledRect {
         anchors.right: parent.right
-        anchors.top: parent.top
+        anchors.top: mini.strip ? undefined : parent.top
+        anchors.bottom: mini.strip ? parent.bottom : undefined
         anchors.margins: Tokens.padding.small
         visible: root.active
         implicitWidth: liveRow.implicitWidth + Tokens.padding.medium * 2

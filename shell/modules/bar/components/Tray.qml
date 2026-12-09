@@ -6,6 +6,7 @@ import Quickshell.Services.SystemTray
 import Eclipse.Config
 import qs.components
 import qs.services
+import qs.utils
 
 StyledRect {
     id: root
@@ -19,7 +20,7 @@ StyledRect {
 
     property bool expanded
 
-    readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
+    readonly property bool isHorizontal: BarAxis.horizontal(root, Config.bar.position)
 
     readonly property real nonAnimHeight: {
         if (isHorizontal)

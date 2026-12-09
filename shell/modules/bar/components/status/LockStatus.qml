@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Eclipse.Config
 import qs.components
 import qs.services
+import qs.utils
 
 GridLayout {
     id: root
@@ -11,7 +12,7 @@ GridLayout {
     required property int parentSpacing
     property font iconFont: Tokens.font.icon.medium
 
-    readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
+    readonly property bool isHorizontal: BarAxis.horizontal(root, Config.bar.position)
 
     property real gap: Hypr.capsLock && Hypr.numLock ? parentSpacing : 0
     property real capsSize: Hypr.capsLock ? (isHorizontal ? capslockIcon.implicitWidth : capslockIcon.implicitHeight) : 0

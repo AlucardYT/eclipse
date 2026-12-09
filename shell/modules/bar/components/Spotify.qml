@@ -10,13 +10,14 @@ import qs.components
 import qs.components.widgets
 import qs.services
 import qs.i18n
+import qs.utils
 
 StyledRect {
     id: root
 
     required property var popouts
 
-    readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
+    readonly property bool isHorizontal: BarAxis.horizontal(root, Config.bar.position)
     readonly property MprisPlayer player: Players.active
 
     readonly property int maxLen: Config.bar.spotify.maxTitleLength

@@ -5,6 +5,7 @@ import Eclipse.Config
 import qs.components
 import qs.components.effects
 import qs.services
+import qs.utils
 
 StyledRect {
     id: root
@@ -21,7 +22,7 @@ StyledRect {
         return i % Config.bar.workspaces.shown;
     }
 
-    readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
+    readonly property bool isHorizontal: BarAxis.horizontal(root, Config.bar.position)
 
     property real leading: workspaces.count > 0 ? (isHorizontal ? workspaces.itemAt(currentWsIdx)?.x : workspaces.itemAt(currentWsIdx)?.y) ?? 0 : 0
     property real trailing: workspaces.count > 0 ? (isHorizontal ? workspaces.itemAt(currentWsIdx)?.x : workspaces.itemAt(currentWsIdx)?.y) ?? 0 : 0

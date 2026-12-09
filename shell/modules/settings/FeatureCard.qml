@@ -38,7 +38,8 @@ StyledRect {
         return out;
     }
     readonly property bool hasPreview: ["bar", "dock", "dashboard", "lyrics", "parallax", "wallbeat"].includes(feature.id)
-    readonly property bool sidePreview: hasPreview && width > 760
+    // The bar preview is a long strip: it goes under the header, across the card.
+    readonly property bool sidePreview: hasPreview && width > 760 && feature.id !== "bar"
     readonly property bool confirming: SettingsUi.confirmFeature === feature.id
     readonly property var dependents: Features.dependents(feature.id).filter(d => Features.on(d))
     readonly property bool lit: SettingsUi.highlight === `feature:${feature.id}` || sections.some(s => SettingsUi.highlight === `section:${s.category}/${s.id}`)

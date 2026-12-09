@@ -16,7 +16,7 @@ StyledRect {
     property color colour: Colours.palette.m3secondary
     readonly property alias items: iconColumn
 
-    readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
+    readonly property bool isHorizontal: BarAxis.horizontal(root, Config.bar.position)
     readonly property int spacing: Tokens.spacing.medium / 2
     readonly property font iconFont: Tokens.font.icon.medium
 

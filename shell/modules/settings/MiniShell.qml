@@ -22,16 +22,20 @@ Item {
     // Previews of desktop features hide the panels that would cover the wallpaper.
     property bool showDash: true
     property bool showDock: true
-    // Just the bar's edge of the screen, in three readable cuts (its start, middle and
-    // end) instead of the whole screen shrunk.
+    // Just the bar, whole and lying along the top whatever its edge, over the top of the
+    // wallpaper: wide enough to read, and never cut.
     property bool strip: false
     // Off-screen previews keep their last picture instead of redrawing.
     property bool live: true
     // The modules are built the first time the preview is seen, then kept.
     property bool built: live
 
-    onLiveChanged: if (live)
-        built = true
+    onLiveChanged: {
+        if (!live)
+            return;
+        built = true;
+        settling = Math.max(settling, 1);
+    }
 
     readonly property real screenW: Math.max(1, screen?.width ?? 1920)
     readonly property real screenH: Math.max(1, screen?.height ?? 1080)
@@ -45,7 +49,7 @@ Item {
     readonly property real border: Config.border.thickness
     readonly property real barSize: Tokens.sizes.bar.innerWidth + Math.max(Tokens.padding.small, border) * 2
     readonly property real barReserve: barSize + (islands ? Tokens.spacing.extraLarge : 0)
-    readonly property string barPos: Config.bar.position
+    readonly property string barPos: strip ? "top" : Config.bar.position
     readonly property bool barVertical: barPos === "left" || barPos === "right"
     readonly property real gap: ShellExtras.islandGap
 
@@ -72,23 +76,9 @@ Item {
     readonly property real dashGap: ShellExtras.dashIsland || dashPush > 0 ? gap : 0
     readonly property rect dashRect: Qt.rect(dash.x, dash.y, dash.width, dash.height)
 
-    readonly property real stripThick: barReserve + 40
-    readonly property real cropGap: 4
-    readonly property real cropW: barVertical ? (width - cropGap * 2) / 3 : width
-    readonly property real cropH: barVertical ? height : (height - cropGap * 2) / 3
-    readonly property real cropScale: Math.max(0.1, Math.min(0.85, (barVertical ? cropW : cropH) / stripThick))
-
-    // The part of the screen the cut at `index` shows, in screen units.
-    function cropSource(index: int): rect {
-        const w = Math.min(screenW, cropW / cropScale);
-        const h = Math.min(screenH, cropH / cropScale);
-        if (barVertical) {
-            const y = [0, (screenH - h) / 2, screenH - h][index];
-            return Qt.rect(barPos === "left" ? 0 : screenW - w, y, w, h);
-        }
-        const x = [0, (screenW - w) / 2, screenW - w][index];
-        return Qt.rect(x, barPos === "top" ? 0 : screenH - h, w, h);
-    }
+    readonly property real stripThick: barReserve + 90
+    readonly property real stripScale: width / screenW
+    readonly property real stripHeight: stripThick * stripScale
 
     readonly property color body: GlobalConfig.appearance.pitchBlack ? "#000000" : Colours.palette.m3surface
     readonly property bool blurred: Colours.transparency.enabled && backdrop !== null
@@ -159,6 +149,25 @@ Item {
         repeat: true
         triggeredOnStart: true
         onTriggered: root.refresh()
+    }
+
+    // Images, icons and data arrive after the modules are built: a few quick pictures
+    // once the preview shows up, so it never waits a minute half-drawn.
+    property int settling
+
+    onBuiltChanged: if (built)
+        settling = 4
+    Component.onCompleted: if (built)
+        settling = 4
+
+    Timer {
+        running: root.live && root.settling > 0
+        interval: 700
+        repeat: true
+        onTriggered: {
+            root.settling--;
+            root.refresh();
+        }
     }
 
     Connections {
@@ -317,6 +326,7 @@ Item {
             height: root.barVertical ? root.screenH - (root.islands ? Tokens.spacing.extraLarge * 2 : 0) : root.barSize
 
             sourceComponent: BarMod.Bar {
+                previewPosition: root.strip ? "top" : ""
                 screen: root.screen
                 screenState: previewState
                 popouts: null
@@ -402,37 +412,21 @@ Item {
         sourceItem: canvas
     }
 
-    Repeater {
-        model: root.strip ? 3 : 0
+    Item {
+        anchors.fill: parent
+        visible: root.strip
 
-        StyledClippingRect {
-            id: crop
+        Cut {
+            sourceItem: root.strip ? wallNative : null
+        }
 
-            required property int index
-            readonly property rect src: root.cropSource(index)
+        Cut {
+            sourceItem: root.strip ? bodies : null
+            opacity: root.bodyOpacity
+        }
 
-            x: root.barVertical ? index * (root.cropW + root.cropGap) : 0
-            y: root.barVertical ? 0 : index * (root.cropH + root.cropGap)
-            width: root.cropW
-            height: root.cropH
-            radius: Tokens.rounding.small
-            color: "transparent"
-
-            Cut {
-                sourceItem: wallNative
-                src: crop.src
-            }
-
-            Cut {
-                sourceItem: bodies
-                src: crop.src
-                opacity: root.bodyOpacity
-            }
-
-            Cut {
-                sourceItem: canvas
-                src: crop.src
-            }
+        Cut {
+            sourceItem: root.strip ? canvas : null
         }
     }
 
@@ -513,14 +507,13 @@ Item {
     component Cut: ShaderEffectSource {
         id: cut
 
-        required property rect src
-
         anchors.fill: parent
         hideSource: true
         live: false
         smooth: true
-        sourceRect: src
-        textureSize: Qt.size(Math.max(1, Math.ceil(src.width)), Math.max(1, Math.ceil(src.height)))
+        mipmap: true
+        sourceRect: Qt.rect(0, 0, root.screenW, root.stripThick)
+        textureSize: Qt.size(Math.ceil(root.screenW), Math.ceil(root.stripThick))
 
         Connections {
             target: root

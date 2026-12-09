@@ -8,6 +8,7 @@ import Eclipse.Config
 import qs.components
 import qs.components.effects
 import qs.services
+import qs.utils
 
 StyledClippingRect {
     id: root
@@ -28,7 +29,7 @@ StyledClippingRect {
 
     property real blur: onSpecial ? 1 : 0
 
-    readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
+    readonly property bool isHorizontal: BarAxis.horizontal(root, Config.bar.position)
 
     readonly property real baseLength: (isHorizontal ? layout.implicitWidth : layout.implicitHeight) + Tokens.padding.small
     readonly property real peekLength: 5 * (Tokens.sizes.bar.innerWidth - Tokens.padding.small) + 4 * Math.floor(Tokens.spacing.small) + Tokens.padding.small

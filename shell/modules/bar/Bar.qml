@@ -19,7 +19,10 @@ Item {
     required property bool fullscreen
     readonly property int vPadding: Tokens.padding.large
 
-    readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
+    // Settings previews draw the bar along another edge than the configured one.
+    property string previewPosition
+    readonly property string position: previewPosition || Config.bar.position
+    readonly property bool isHorizontal: position === "top" || position === "bottom"
 
     readonly property real spacing: Tokens.spacing.medium
 
