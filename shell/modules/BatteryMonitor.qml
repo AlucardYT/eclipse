@@ -3,7 +3,6 @@ import Quickshell
 import Quickshell.Services.UPower
 import Eclipse
 import Eclipse.Config
-import Eclipse.I18n
 import Eclipse.Services
 import qs.i18n
 
