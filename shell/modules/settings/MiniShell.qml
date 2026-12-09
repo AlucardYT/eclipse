@@ -22,6 +22,9 @@ Item {
     // Previews of desktop features hide the panels that would cover the wallpaper.
     property bool showDash: true
     property bool showDock: true
+    // Just the bar's edge of the screen, in three readable cuts (its start, middle and
+    // end) instead of the whole screen shrunk.
+    property bool strip: false
     // Off-screen previews keep their last picture instead of redrawing.
     property bool live: true
     // The modules are built the first time the preview is seen, then kept.
@@ -69,6 +72,24 @@ Item {
     readonly property real dashGap: ShellExtras.dashIsland || dashPush > 0 ? gap : 0
     readonly property rect dashRect: Qt.rect(dash.x, dash.y, dash.width, dash.height)
 
+    readonly property real stripThick: barReserve + 40
+    readonly property real cropGap: 4
+    readonly property real cropW: barVertical ? (width - cropGap * 2) / 3 : width
+    readonly property real cropH: barVertical ? height : (height - cropGap * 2) / 3
+    readonly property real cropScale: Math.max(0.1, Math.min(0.85, (barVertical ? cropW : cropH) / stripThick))
+
+    // The part of the screen the cut at `index` shows, in screen units.
+    function cropSource(index: int): rect {
+        const w = Math.min(screenW, cropW / cropScale);
+        const h = Math.min(screenH, cropH / cropScale);
+        if (barVertical) {
+            const y = [0, (screenH - h) / 2, screenH - h][index];
+            return Qt.rect(barPos === "left" ? 0 : screenW - w, y, w, h);
+        }
+        const x = [0, (screenW - w) / 2, screenW - w][index];
+        return Qt.rect(x, barPos === "top" ? 0 : screenH - h, w, h);
+    }
+
     readonly property color body: GlobalConfig.appearance.pitchBlack ? "#000000" : Colours.palette.m3surface
     readonly property bool blurred: Colours.transparency.enabled && backdrop !== null
     readonly property real bodyOpacity: GlobalConfig.appearance.pitchBlack ? 1 : Colours.transparency.enabled ? Colours.transparency.base : 1
@@ -104,7 +125,80 @@ Item {
         return Qt.point(-1, -1);
     }
 
+    // Redraws the shrunk picture. The modules stay hidden between pictures, so their
+    // own animations never keep the window drawing; they show for two frames to be taken.
+    property int framesLeft
+
+    signal capture
+
+    function refresh(): void {
+        framesLeft = 2;
+        capture();
+    }
+
+    Connections {
+        target: root.framesLeft > 0 ? root.Window.window : null
+
+        function onFrameSwapped(): void {
+            if (--root.framesLeft > 0)
+                root.capture();
+        }
+    }
+
     clip: true
+
+    // Each picture costs a layout pass of every module, so the preview is redrawn when
+    // something changes, once a minute for the clocks, and every second under the pointer.
+    HoverHandler {
+        id: pointer
+    }
+
+    Timer {
+        running: root.live && root.built
+        interval: pointer.hovered ? 1000 : 60000
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: root.refresh()
+    }
+
+    Connections {
+        target: Colours.palette
+        enabled: root.live
+
+        function onM3primaryChanged(): void {
+            refreshSoon.restart();
+        }
+
+        function onM3surfaceChanged(): void {
+            refreshSoon.restart();
+        }
+    }
+
+    Connections {
+        target: Wallpapers
+        enabled: root.live && root.strip
+
+        function onActualCurrentChanged(): void {
+            refreshSoon.restart();
+        }
+    }
+
+    Connections {
+        target: Settings
+        enabled: root.live
+
+        function onChanged(): void {
+            refreshSoon.restart();
+        }
+    }
+
+    // Settings apply through bindings and layouts first; draw once they settle.
+    Timer {
+        id: refreshSoon
+
+        interval: 250
+        onTriggered: root.refresh()
+    }
 
     // A screen state of its own, so the preview never opens or moves the real panels.
     ScreenState {
@@ -114,6 +208,20 @@ Item {
         bar: true
         dock: true
         dashboard: true
+    }
+
+    // The wallpaper at screen size, for the strip's cuts (the whole-screen view uses the
+    // card's own backdrop).
+    Loader {
+        id: wallNative
+
+        width: root.screenW
+        height: root.screenH
+        active: root.strip
+
+        sourceComponent: WallpaperView {
+            playing: false
+        }
     }
 
     // Panel bodies: the same blob frame and panel shapes the shell draws, at screen size.
@@ -196,6 +304,7 @@ Item {
         width: root.screenW
         height: root.screenH
         enabled: false
+        visible: root.framesLeft > 0
         Config.screen: root.screen?.name ?? ""
 
         Loader {
@@ -261,13 +370,13 @@ Item {
 
         anchors.fill: parent
         visible: false
-        sourceItem: root.blurred ? root.backdrop : null
+        sourceItem: root.blurred && !root.strip ? root.backdrop : null
         live: root.live
     }
 
     MultiEffect {
         anchors.fill: parent
-        visible: root.blurred
+        visible: root.blurred && !root.strip
         source: backdropSource
         blurEnabled: true
         blur: 1
@@ -288,11 +397,55 @@ Item {
     }
 
     Shrunk {
+        id: contentTex
+
         sourceItem: canvas
+    }
+
+    Repeater {
+        model: root.strip ? 3 : 0
+
+        StyledClippingRect {
+            id: crop
+
+            required property int index
+            readonly property rect src: root.cropSource(index)
+
+            x: root.barVertical ? index * (root.cropW + root.cropGap) : 0
+            y: root.barVertical ? 0 : index * (root.cropH + root.cropGap)
+            width: root.cropW
+            height: root.cropH
+            radius: Tokens.rounding.small
+            color: "transparent"
+
+            Cut {
+                sourceItem: wallNative
+                src: crop.src
+            }
+
+            Cut {
+                sourceItem: bodies
+                src: crop.src
+                opacity: root.bodyOpacity
+            }
+
+            Cut {
+                sourceItem: canvas
+                src: crop.src
+            }
+        }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        visible: root.strip
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.picked("bar")
     }
 
     // Click targets in card space, over the shrunk modules.
     Item {
+        visible: !root.strip
         x: root.offsetX
         y: root.offsetY
         width: root.screenW
@@ -332,16 +485,49 @@ Item {
 
     // A screen-sized item rendered at its own size, mipmapped and shown filling the card.
     component Shrunk: ShaderEffectSource {
+        id: shrunk
+
         anchors.fill: parent
         hideSource: true
-        live: root.live
+        live: false
         recursive: false
         smooth: true
         mipmap: true
         readonly property real k: root.fit > 0 ? 1 / root.fit : 0
 
-        visible: k > 0
+        Connections {
+            target: root
+            enabled: !root.strip
+
+            function onCapture(): void {
+                shrunk.scheduleUpdate();
+            }
+        }
+
+        visible: k > 0 && !root.strip
         sourceRect: Qt.rect(-root.offsetX * k, -root.offsetY * k, Math.max(1, root.width * k), Math.max(1, root.height * k))
         textureSize: Qt.size(Math.max(1, Math.ceil(root.width * k * root.quality)), Math.max(1, Math.ceil(root.height * k * root.quality)))
+    }
+
+    // One cut of a screen-sized item, drawn at its own size.
+    component Cut: ShaderEffectSource {
+        id: cut
+
+        required property rect src
+
+        anchors.fill: parent
+        hideSource: true
+        live: false
+        smooth: true
+        sourceRect: src
+        textureSize: Qt.size(Math.max(1, Math.ceil(src.width)), Math.max(1, Math.ceil(src.height)))
+
+        Connections {
+            target: root
+
+            function onCapture(): void {
+                cut.scheduleUpdate();
+            }
+        }
     }
 }

@@ -91,6 +91,7 @@ StyledClippingRect {
         id: wallBox
 
         anchors.fill: parent
+        visible: !mini.strip
 
         WallpaperView {
             id: wall
@@ -161,8 +162,10 @@ StyledClippingRect {
         anchors.fill: parent
         screen: root.screen
         backdrop: wallBox
-        showDash: !root.desktop && (root.feature === "dashboard" || root.feature === "panels")
-        showDock: !root.desktop || root.feature === "dock"
+        // Each page shows its own module only: the bar's edge, the dock or the dashboard.
+        strip: root.feature === "bar"
+        showDash: root.feature === "dashboard" || root.feature === "panels"
+        showDock: root.feature === "dock"
         live: root.onScreen
         onPicked: page => SettingsUi.go(page)
     }
