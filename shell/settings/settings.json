@@ -57,6 +57,167 @@
         "group": "This window"
     },
     {
+        "key": "homeTitle",
+        "type": "text",
+        "default": "",
+        "label": "Banner title",
+        "icon": "title",
+        "description": "Empty shows “Your Eclipse”",
+        "group": "Home banner"
+    },
+    {
+        "key": "homeSubtitle",
+        "type": "text",
+        "default": "",
+        "label": "Banner text",
+        "icon": "short_text",
+        "description": "Empty shows a greeting for the time of day",
+        "group": "Home banner"
+    },
+    {
+        "key": "homeIcon",
+        "type": "choice",
+        "default": "dark_mode",
+        "label": "Banner icon",
+        "icon": "emoji_symbols",
+        "group": "Home banner",
+        "options": [
+            {
+                "value": "dark_mode",
+                "label": "Moon",
+                "icon": "dark_mode"
+            },
+            {
+                "value": "rocket_launch",
+                "label": "Rocket",
+                "icon": "rocket_launch"
+            },
+            {
+                "value": "favorite",
+                "label": "Heart",
+                "icon": "favorite"
+            },
+            {
+                "value": "star",
+                "label": "Star",
+                "icon": "star"
+            },
+            {
+                "value": "pets",
+                "label": "Pets",
+                "icon": "pets"
+            },
+            {
+                "value": "sports_esports",
+                "label": "Games",
+                "icon": "sports_esports"
+            },
+            {
+                "value": "music_note",
+                "label": "Music",
+                "icon": "music_note"
+            },
+            {
+                "value": "coffee",
+                "label": "Coffee",
+                "icon": "coffee"
+            },
+            {
+                "value": "bolt",
+                "label": "Bolt",
+                "icon": "bolt"
+            },
+            {
+                "value": "code",
+                "label": "Code",
+                "icon": "code"
+            },
+            {
+                "value": "eco",
+                "label": "Leaf",
+                "icon": "eco"
+            },
+            {
+                "value": "auto_awesome",
+                "label": "Sparkles",
+                "icon": "auto_awesome"
+            }
+        ]
+    },
+    {
+        "key": "homeShape",
+        "type": "choice",
+        "default": "cookie",
+        "label": "Banner shape",
+        "icon": "interests",
+        "group": "Home banner",
+        "options": [
+            {
+                "value": "cookie",
+                "label": "Cookie"
+            },
+            {
+                "value": "sunny",
+                "label": "Sun"
+            },
+            {
+                "value": "flower",
+                "label": "Flower"
+            },
+            {
+                "value": "clover",
+                "label": "Clover"
+            },
+            {
+                "value": "burst",
+                "label": "Burst"
+            },
+            {
+                "value": "puffy",
+                "label": "Cloud"
+            },
+            {
+                "value": "gem",
+                "label": "Gem"
+            },
+            {
+                "value": "circle",
+                "label": "Circle"
+            }
+        ]
+    },
+    {
+        "key": "homeColor",
+        "type": "choice",
+        "default": "primary",
+        "label": "Banner color",
+        "icon": "palette",
+        "group": "Home banner",
+        "options": [
+            {
+                "value": "primary",
+                "label": "Main"
+            },
+            {
+                "value": "secondary",
+                "label": "Secondary"
+            },
+            {
+                "value": "tertiary",
+                "label": "Tertiary"
+            }
+        ]
+    },
+    {
+        "key": "homeStats",
+        "type": "bool",
+        "default": true,
+        "label": "Details in the banner",
+        "icon": "info",
+        "description": "Current preset, wallpaper and time since boot",
+        "group": "Home banner"
+    },
+    {
         "key": "firstBootLock",
         "source": "extras:firstBootLock",
         "label": "Boot screen on first lock",

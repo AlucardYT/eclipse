@@ -30,6 +30,27 @@ StyledFlickable {
         return s.charAt(0).toUpperCase() + s.slice(1);
     }
     readonly property string title: Tr.tr("Your Eclipse")
+    // The banner draws the header here.
+    readonly property bool ownHeader: true
+
+    function s(key: string): var {
+        return Settings.get(`settings.${key}`);
+    }
+
+    readonly property string greeting: {
+        const h = Time.date.getHours();
+        return h < 5 ? Tr.tr("Good night") : h < 12 ? Tr.tr("Good morning") : h < 18 ? Tr.tr("Good afternoon") : Tr.tr("Good evening");
+    }
+    readonly property var bannerShapes: ({
+            cookie: MaterialShape.Cookie12Sided,
+            sunny: MaterialShape.Sunny,
+            flower: MaterialShape.Flower,
+            clover: MaterialShape.Clover8Leaf,
+            burst: MaterialShape.SoftBurst,
+            puffy: MaterialShape.Puffy,
+            gem: MaterialShape.Gem,
+            circle: MaterialShape.Circle
+        })
 
     function side(position: string): string {
         return {
@@ -59,9 +80,45 @@ StyledFlickable {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: Tokens.padding.extraLarge
-        anchors.topMargin: Tokens.padding.small
         anchors.leftMargin: Tokens.padding.extraLarge + Tokens.padding.large
         spacing: Tokens.spacing.large
+
+        CategoryHero {
+            category: "home"
+            eyebrow: root.eyebrow.toUpperCase()
+            heading: String(root.s("homeTitle") ?? "").trim() || root.title
+            blurb: String(root.s("homeSubtitle") ?? "").trim() || root.greeting
+            icon: root.s("homeIcon") || "dark_mode"
+            shape: root.bannerShapes[root.s("homeShape")] ?? MaterialShape.Cookie12Sided
+            tone: SettingsUi.tone(SettingsUi.homeColor, "")
+            onTone: SettingsUi.tone(SettingsUi.homeColor, "on")
+            toneContainer: SettingsUi.tone(SettingsUi.homeColor, "container")
+            editable: true
+            onEdit: SettingsUi.customising = SettingsUi.customising === "home" ? "" : "home"
+            stats: {
+                if (!root.s("homeStats"))
+                    return [];
+                const out = [];
+                const preset = Presets.visibleList.find(p => p.id === Presets.atual);
+                if (preset)
+                    out.push({
+                        icon: "auto_awesome",
+                        text: preset.nome ?? preset.id
+                    });
+                if (root.wall)
+                    out.push({
+                        icon: "wallpaper",
+                        text: root.wall.split("/").pop()
+                    });
+                const up = SysInfo.uptimeShort || SysInfo.uptime;
+                if (up)
+                    out.push({
+                        icon: "schedule",
+                        text: Tr.tr("Up for %1").arg(up)
+                    });
+                return out;
+            }
+        }
 
         GridLayout {
             Layout.fillWidth: true

@@ -162,7 +162,11 @@ Singleton {
     readonly property string cardStyle: Settings.get("settings.cardStyle") ?? "tonal"
     readonly property bool outline: Settings.get("settings.outline") ?? true
     readonly property bool heroShapes: Settings.get("settings.heroShapes") ?? true
-    property bool customising
+    // The "Make it yours" popover: "" closed, "window" or "home" (the start page banner).
+    property string customising
+
+    // Start page banner.
+    readonly property string homeColor: Settings.get("settings.homeColor") ?? "primary"
 
     // Each area takes one of the scheme's own colour roles, so text and icons keep
     // the contrast the scheme was made with, in dark and light mode alike.
@@ -190,7 +194,10 @@ Singleton {
 
     // part: "" (the colour), "on" (ink on it), "container", "onContainer".
     function paint(cat: string, part: string): color {
-        const r = tinted ? (roles[cat] ?? "primary") : "primary";
+        return tone(tinted ? (roles[cat] ?? "primary") : "primary", part);
+    }
+
+    function tone(r: string, part: string): color {
         const R = r.charAt(0).toUpperCase() + r.slice(1);
         const key = part === "on" ? `m3on${R}` : part === "container" ? `m3${r}Container` : part === "onContainer" ? `m3on${R}Container` : `m3${r}`;
         return Colours.palette[key];
@@ -247,6 +254,8 @@ Singleton {
     }
 
     function go(target: string): void {
+        if (customising === "home")
+            customising = "";
         query = "";
         highlight = "";
         confirmFeature = "";

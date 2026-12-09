@@ -6,6 +6,7 @@ import Quickshell
 import Eclipse.Blobs
 import Eclipse.Config
 import qs.components
+import qs.components.containers
 import qs.components.controls
 import qs.services
 import qs.i18n
@@ -45,7 +46,7 @@ StyledRect {
     MouseArea {
         anchors.fill: parent
         onClicked: {
-            SettingsUi.customising = false;
+            SettingsUi.customising = "";
             root.forceActiveFocus();
         }
     }
@@ -101,10 +102,10 @@ StyledRect {
         IconButton {
             icon: "palette"
             type: IconButton.Text
-            label.fill: SettingsUi.customising ? 1 : 0
-            inactiveOnColour: SettingsUi.customising || hovered ? SettingsUi.accent : Colours.palette.m3onSurfaceVariant
+            label.fill: SettingsUi.customising === "window" ? 1 : 0
+            inactiveOnColour: SettingsUi.customising === "window" || hovered ? SettingsUi.accent : Colours.palette.m3onSurfaceVariant
             stateLayer.opacity: 0
-            onClicked: SettingsUi.customising = !SettingsUi.customising
+            onClicked: SettingsUi.customising = SettingsUi.customising === "window" ? "" : "window"
         }
 
         CloseButton {
@@ -232,9 +233,9 @@ StyledRect {
         color: Colours.palette.m3surfaceContainer
         border.width: 1
         border.color: Qt.alpha(SettingsUi.accent, 0.35)
-        opacity: SettingsUi.customising ? 1 : 0
+        opacity: SettingsUi.customising !== "" ? 1 : 0
         visible: opacity > 0
-        scale: SettingsUi.customising ? 1 : 0.9
+        scale: SettingsUi.customising !== "" ? 1 : 0.9
         transformOrigin: Item.TopRight
 
         Behavior on opacity {
@@ -268,7 +269,7 @@ StyledRect {
 
                 ShapeIcon {
                     size: 40
-                    icon: "palette"
+                    icon: SettingsUi.customising === "home" ? "edit" : "palette"
                     on: true
                     accent: SettingsUi.accent
                     ink: SettingsUi.onAccent
@@ -279,13 +280,13 @@ StyledRect {
                     spacing: 0
 
                     StyledText {
-                        text: Tr.tr("Make it yours")
+                        text: SettingsUi.customising === "home" ? Tr.tr("Your banner") : Tr.tr("Make it yours")
                         font: Tokens.font.title.medium
                     }
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: Tr.tr("How this window looks. Changes show right away.")
+                        text: SettingsUi.customising === "home" ? Tr.tr("The banner at the top of the start page. Changes show right away.") : Tr.tr("How this window looks. Changes show right away.")
                         font: Tokens.font.body.small
                         color: Colours.palette.m3onSurfaceVariant
                         wrapMode: Text.WordWrap
@@ -295,13 +296,27 @@ StyledRect {
                 IconButton {
                     icon: "close"
                     type: IconButton.Text
-                    onClicked: SettingsUi.customising = false
+                    onClicked: SettingsUi.customising = ""
                 }
             }
 
-            SettingGrid {
-                minCell: 1000
-                entries: Settings.schema.filter(e => e.feature === "settings" && e.group === "This window")
+            StyledFlickable {
+                id: custScroll
+
+                Layout.fillWidth: true
+                // Whatever room the window leaves under the header and the link.
+                Layout.preferredHeight: Math.min(custGrid.implicitHeight, root.height - closeTab.height - Tokens.padding.large * 4 - 150)
+                contentHeight: custGrid.implicitHeight
+                flickableDirection: Flickable.VerticalFlick
+                clip: true
+
+                SettingGrid {
+                    id: custGrid
+
+                    width: custScroll.width
+                    minCell: 1000
+                    entries: Settings.schema.filter(e => e.feature === "settings" && e.group === (SettingsUi.customising === "home" ? "Home banner" : "This window"))
+                }
             }
 
             TextButton {
@@ -309,7 +324,7 @@ StyledRect {
                 text: Tr.tr("Theme colors and wallpaper")
                 type: TextButton.Text
                 onClicked: {
-                    SettingsUi.customising = false;
+                    SettingsUi.customising = "";
                     SettingsUi.go("appearance");
                 }
             }

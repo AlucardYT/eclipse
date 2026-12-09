@@ -126,9 +126,25 @@ Item {
                 parts: root.items
                 current: root.current
                 chips: !root.outlined
-                onCount: root.onCount
-                optional: root.optional
-                options: root.options
+                stats: {
+                    const out = [];
+                    if (root.optional > 0)
+                        out.push({
+                            icon: "extension",
+                            text: Tr.tr("%1 of %2 optional modules on").arg(root.onCount).arg(root.optional)
+                        });
+                    if (root.options > 0)
+                        out.push({
+                            icon: "tune",
+                            text: root.options === 1 ? Tr.tr("1 option") : Tr.tr("%1 options").arg(root.options)
+                        });
+                    if (root.items.length > 1)
+                        out.push({
+                            icon: "view_agenda",
+                            text: Tr.tr("%1 sections").arg(root.items.length)
+                        });
+                    return out;
+                }
                 onJump: index => root.jump(index)
             }
 

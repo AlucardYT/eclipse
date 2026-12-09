@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import M3Shapes
 import Eclipse.Config
 import qs.components
+import qs.components.controls
 import qs.services
 import qs.i18n
 
@@ -17,11 +18,22 @@ StyledClippingRect {
     property var parts: []
     property int current: -1
     property bool chips: true
-    property int onCount
-    property int optional
-    property int options
+    // Small pills under the description: [{ icon, text }].
+    property var stats: []
 
     readonly property var info: SettingsUi.category(category)
+    // Everything below defaults to the category; the home page sets its own.
+    property string eyebrow: (info.group ?? "").toUpperCase()
+    property string heading: info.label ?? ""
+    property string blurb: info.description ?? ""
+    property string icon: info.icon ?? "settings"
+    property int shape: -1
+    property color tone: SettingsUi.accent
+    property color onTone: SettingsUi.onAccent
+    property color toneContainer: SettingsUi.accentContainer
+    property bool editable
+
+    signal edit
     readonly property bool showMonitor: Screens.screens.length > 1 && ["appearance", "desktop", "bar", "panels"].includes(category)
     readonly property var shapes: [MaterialShape.Cookie12Sided, MaterialShape.Sunny, MaterialShape.Clover8Leaf, MaterialShape.SoftBurst, MaterialShape.Flower, MaterialShape.Cookie9Sided, MaterialShape.Puffy, MaterialShape.VerySunny]
     readonly property int seed: {
@@ -38,7 +50,7 @@ StyledClippingRect {
     Layout.fillWidth: true
     implicitHeight: Math.max(body.implicitHeight + Tokens.padding.extraLarge * 2, 200)
     radius: Tokens.rounding.extraLarge
-    color: Qt.alpha(SettingsUi.accentContainer, 0.28)
+    color: Qt.alpha(root.toneContainer, 0.28)
 
     Component.onCompleted: if (motion)
         enter.start()
@@ -69,7 +81,7 @@ StyledClippingRect {
 
             GradientStop {
                 position: 0
-                color: Qt.alpha(SettingsUi.accentContainer, 0.55)
+                color: Qt.alpha(root.toneContainer, 0.55)
             }
             GradientStop {
                 position: 0.7
@@ -93,7 +105,7 @@ StyledClippingRect {
             anchors.centerIn: parent
             implicitSize: 300
             shape: root.shapes[(root.seed + 3) % root.shapes.length]
-            color: Qt.alpha(SettingsUi.accent, 0.12)
+            color: Qt.alpha(root.tone, 0.12)
             rotation: -root.spin * 0.5 + (hover.hovered && root.motion ? -12 : 0)
 
             Behavior on rotation {
@@ -106,8 +118,8 @@ StyledClippingRect {
         MaterialShape {
             anchors.centerIn: parent
             implicitSize: SettingsUi.heroShapes ? 168 : 120
-            shape: SettingsUi.heroShapes ? root.shapes[root.seed % root.shapes.length] : MaterialShape.Cookie9Sided
-            color: SettingsUi.accent
+            shape: root.shape >= 0 ? root.shape : SettingsUi.heroShapes ? root.shapes[root.seed % root.shapes.length] : MaterialShape.Cookie9Sided
+            color: root.tone
             rotation: root.spin + (hover.hovered && root.motion ? 24 : 0)
 
             Behavior on rotation {
@@ -119,12 +131,23 @@ StyledClippingRect {
 
         MaterialIcon {
             anchors.centerIn: parent
-            text: root.info.icon ?? "settings"
+            text: root.icon
             fill: 1
             fontStyle: Tokens.font.icon.extraLarge
             scale: SettingsUi.heroShapes ? 1.7 : 1.3
-            color: SettingsUi.onAccent
+            color: root.onTone
         }
+    }
+
+    IconButton {
+        z: 1
+        visible: root.editable
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.margins: Tokens.padding.medium
+        icon: "edit"
+        type: IconButton.Tonal
+        onClicked: root.edit()
     }
 
     ColumnLayout {
@@ -139,14 +162,14 @@ StyledClippingRect {
 
         StyledText {
             visible: text !== ""
-            text: (root.info.group ?? "").toUpperCase()
+            text: root.eyebrow
             font: Tokens.font.label.large
-            color: SettingsUi.accent
+            color: root.tone
         }
 
         StyledText {
             Layout.fillWidth: true
-            text: root.info.label ?? ""
+            text: root.heading
             font.family: Tokens.font.headline.medium.family
             font.pointSize: Tokens.font.headline.medium.pointSize * 1.6
             font.weight: Font.Medium
@@ -157,7 +180,7 @@ StyledClippingRect {
 
         StyledText {
             Layout.fillWidth: true
-            text: root.info.description ?? ""
+            text: root.blurb
             font: Tokens.font.body.large
             color: Colours.palette.m3onSurfaceVariant
             wrapMode: Text.WordWrap
@@ -168,22 +191,15 @@ StyledClippingRect {
             Layout.topMargin: Tokens.spacing.small
             spacing: Tokens.spacing.small
 
-            Stat {
-                visible: root.optional > 0
-                icon: "extension"
-                text: Tr.tr("%1 of %2 optional modules on").arg(root.onCount).arg(root.optional)
-            }
+            Repeater {
+                model: root.stats
 
-            Stat {
-                visible: root.options > 0
-                icon: "tune"
-                text: root.options === 1 ? Tr.tr("1 option") : Tr.tr("%1 options").arg(root.options)
-            }
+                Stat {
+                    required property var modelData
 
-            Stat {
-                visible: root.parts.length > 1
-                icon: "view_agenda"
-                text: Tr.tr("%1 sections").arg(root.parts.length)
+                    icon: modelData.icon
+                    text: modelData.text
+                }
             }
 
             MonitorTarget {
@@ -234,7 +250,7 @@ StyledClippingRect {
                 anchors.verticalCenter: parent.verticalCenter
                 text: stat.icon
                 fontStyle: Tokens.font.icon.small
-                color: SettingsUi.accent
+                color: root.tone
             }
 
             StyledText {
