@@ -4550,6 +4550,76 @@
   "n": "closes the openrgb window and restarts the services"
  },
  {
+  "route": "system/backup",
+  "t": "This file is not an Eclipse backup.",
+  "n": "this file is not an eclipse backup."
+ },
+ {
+  "route": "system/backup",
+  "t": "Backup restored",
+  "n": "backup restored"
+ },
+ {
+  "route": "system/backup",
+  "t": "1 option changed.",
+  "n": "1 option changed."
+ },
+ {
+  "route": "system/backup",
+  "t": "Backup saved",
+  "n": "backup saved"
+ },
+ {
+  "route": "system/backup",
+  "t": "Could not write the backup.",
+  "n": "could not write the backup."
+ },
+ {
+  "route": "system/backup",
+  "t": "Choose a backup",
+  "n": "choose a backup"
+ },
+ {
+  "route": "system/backup",
+  "t": "Eclipse backups",
+  "n": "eclipse backups"
+ },
+ {
+  "route": "system/backup",
+  "t": "A backup keeps every option on these pages and which modules are on. Wallpapers and images stay where they are: only their paths are saved.",
+  "n": "a backup keeps every option on these pages and which modules are on. wallpapers and images stay where they are: only their paths are saved."
+ },
+ {
+  "route": "system/backup",
+  "t": "Save a backup now",
+  "n": "save a backup now"
+ },
+ {
+  "route": "system/backup",
+  "t": "Restore from a file…",
+  "n": "restore from a file…"
+ },
+ {
+  "route": "system/backup",
+  "t": "Open the folder",
+  "n": "open the folder"
+ },
+ {
+  "route": "system/backup",
+  "t": "No backups yet.",
+  "n": "no backups yet."
+ },
+ {
+  "route": "system/backup",
+  "t": "Sure? Restore",
+  "n": "sure? restore"
+ },
+ {
+  "route": "system/backup",
+  "t": "Restore",
+  "n": "restore"
+ },
+ {
   "route": "system/gamepanel",
   "t": "General",
   "n": "general"
@@ -4705,293 +4775,363 @@
   "n": "moves every window back to its default place"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Auto",
   "n": "auto"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Binary (KiB, MiB)",
   "n": "binary (kib, mib)"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Decimal (KB, MB)",
   "n": "decimal (kb, mb)"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "12-hour",
   "n": "12-hour"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "24-hour",
   "n": "24-hour"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Automatic (system)",
   "n": "automatic (system)"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Alt + Shift",
   "n": "alt + shift"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Super + Space",
   "n": "super + space"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Ctrl + Shift",
   "n": "ctrl + shift"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Caps Lock",
   "n": "caps lock"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "None",
   "n": "none"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Language",
   "n": "language"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "UI language",
   "n": "ui language"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "The language used in the shell UI",
   "n": "the language used in the shell ui"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Region",
   "n": "region"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Date and time format and automatic units",
   "n": "date and time format and automatic units"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
+  "t": "Translations",
+  "n": "translations"
+ },
+ {
+  "route": "language/language",
   "t": "Keyboard",
   "n": "keyboard"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Add layout",
   "n": "add layout"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Add keyboard layout",
   "n": "add keyboard layout"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Add",
   "n": "add"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Switch shortcut",
   "n": "switch shortcut"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Cycles through the layouts in the list (the first one is the default)",
   "n": "cycles through the layouts in the list (the first one is the default)"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Current layout",
   "n": "current layout"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Loading…",
   "n": "loading…"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Weather location",
   "n": "weather location"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Automatic location",
   "n": "automatic location"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Detects your city from your IP",
   "n": "detects your city from your ip"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Current location",
   "n": "current location"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Search city",
   "n": "search city"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Searching…",
   "n": "searching…"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Type the name and pick from the list",
   "n": "type the name and pick from the list"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "e.g. Santo André",
   "n": "e.g. santo andre"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Units",
   "n": "units"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Temperature",
   "n": "temperature"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Units for weather temperatures",
   "n": "units for weather temperatures"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "System temperatures",
   "n": "system temperatures"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Units for CPU and GPU temperatures",
   "n": "units for cpu and gpu temperatures"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Data sizes",
   "n": "data sizes"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Units for data sizes and network speeds",
   "n": "units for data sizes and network speeds"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Time & date",
   "n": "time & date"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "Clock format",
   "n": "clock format"
  },
  {
-  "route": "system/language",
+  "route": "language/language",
   "t": "How times are shown across the shell",
   "n": "how times are shown across the shell"
  },
  {
-  "route": "system/about",
-  "t": "by Alucard • based on Caelestia and Midnight",
-  "n": "by alucard • based on caelestia and midnight"
+  "route": "about/about",
+  "t": "Where Eclipse began: the shell it was forked from",
+  "n": "where eclipse began: the shell it was forked from"
  },
  {
-  "route": "system/about",
-  "t": "Developer Options",
-  "n": "developer options"
+  "route": "about/about",
+  "t": "The fork in between, and much of today's code",
+  "n": "the fork in between, and much of today's code"
  },
  {
-  "route": "system/about",
-  "t": "Developer mode is already on.",
-  "n": "developer mode is already on."
+  "route": "about/about",
+  "t": "Synced lyrics and the karaoke on the desktop",
+  "n": "synced lyrics and the karaoke on the desktop"
  },
  {
-  "route": "system/about",
-  "t": "You are now a developer!",
-  "n": "you are now a developer!"
+  "route": "about/about",
+  "t": "The desktop clock and many ideas",
+  "n": "the desktop clock and many ideas"
  },
  {
-  "route": "system/about",
-  "t": "System",
-  "n": "system"
+  "route": "about/about",
+  "t": "Ideas and reference",
+  "n": "ideas and reference"
  },
  {
-  "route": "system/about",
+  "route": "about/about",
+  "t": "The toolkit everything here runs on",
+  "n": "the toolkit everything here runs on"
+ },
+ {
+  "route": "about/about",
+  "t": "Plays Wallpaper Engine wallpapers",
+  "n": "plays wallpaper engine wallpapers"
+ },
+ {
+  "route": "about/about",
+  "t": "Opens Wallpaper Engine packages",
+  "n": "opens wallpaper engine packages"
+ },
+ {
+  "route": "about/about",
   "t": "Hostname",
   "n": "hostname"
  },
  {
-  "route": "system/about",
+  "route": "about/about",
   "t": "Device",
   "n": "device"
  },
  {
-  "route": "system/about",
+  "route": "about/about",
   "t": "Distro",
   "n": "distro"
  },
  {
-  "route": "system/about",
+  "route": "about/about",
   "t": "Kernel",
   "n": "kernel"
  },
  {
-  "route": "system/about",
+  "route": "about/about",
   "t": "Firmware",
   "n": "firmware"
  },
  {
-  "route": "system/about",
-  "t": "Software",
-  "n": "software"
+  "route": "about/about",
+  "t": "Loaded plugins",
+  "n": "loaded plugins"
  },
  {
-  "route": "system/about",
+  "route": "about/about",
   "t": "Shell",
   "n": "shell"
  },
  {
-  "route": "system/about",
+  "route": "about/about",
   "t": "CLI",
   "n": "cli"
  },
  {
-  "route": "system/about",
-  "t": "Credits",
-  "n": "credits"
+  "route": "about/about",
+  "t": "Developer Options",
+  "n": "developer options"
  },
  {
-  "route": "system/about",
-  "t": "Plugins",
-  "n": "plugins"
+  "route": "about/about",
+  "t": "Developer mode is already on.",
+  "n": "developer mode is already on."
  },
  {
-  "route": "system/about",
-  "t": "Loaded plugins",
-  "n": "loaded plugins"
+  "route": "about/about",
+  "t": "You are now a developer!",
+  "n": "you are now a developer!"
+ },
+ {
+  "route": "about/about",
+  "t": "Your desktop, your way",
+  "n": "your desktop, your way"
+ },
+ {
+  "route": "about/about",
+  "t": "by Alucard • based on Caelestia and Midnight",
+  "n": "by alucard • based on caelestia and midnight"
+ },
+ {
+  "route": "about/about",
+  "t": "Source code",
+  "n": "source code"
+ },
+ {
+  "route": "about/about",
+  "t": "Copy details",
+  "n": "copy details"
+ },
+ {
+  "route": "about/about",
+  "t": "Versions and system details copied.",
+  "n": "versions and system details copied."
+ },
+ {
+  "route": "about/about",
+  "t": "This computer",
+  "n": "this computer"
+ },
+ {
+  "route": "about/about",
+  "t": "Unknown",
+  "n": "unknown"
+ },
+ {
+  "route": "about/about",
+  "t": "Made with the work of",
+  "n": "made with the work of"
+ },
+ {
+  "route": "about/about",
+  "t": "base",
+  "n": "base"
+ },
+ {
+  "route": "about/about",
+  "t": "Free software under the GPL-3.0, like the projects it comes from.",
+  "n": "free software under the gpl-3.0, like the projects it comes from."
  }
 ]

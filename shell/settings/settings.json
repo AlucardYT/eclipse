@@ -39,6 +39,27 @@
         ]
     },
     {
+        "key": "density",
+        "type": "choice",
+        "default": "comfortable",
+        "label": "Density",
+        "icon": "density_medium",
+        "description": "How much air the cards have",
+        "group": "This window",
+        "options": [
+            {
+                "value": "comfortable",
+                "label": "Comfortable",
+                "icon": "density_large"
+            },
+            {
+                "value": "compact",
+                "label": "Compact",
+                "icon": "density_small"
+            }
+        ]
+    },
+    {
         "key": "outline",
         "type": "bool",
         "default": true,

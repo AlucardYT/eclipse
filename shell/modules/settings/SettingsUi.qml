@@ -163,6 +163,12 @@ Singleton {
     readonly property string cardStyle: Settings.get("settings.cardStyle") ?? "tonal"
     readonly property bool outline: Settings.get("settings.outline") ?? true
     readonly property bool heroShapes: Settings.get("settings.heroShapes") ?? true
+    // Compact density: less air inside and between the cards.
+    readonly property bool dense: (Settings.get("settings.density") ?? "comfortable") === "compact"
+
+    function d(n: real): real {
+        return dense ? Math.round(n * 0.55) : n;
+    }
     // The "Make it yours" popover: "" closed, "window" or "home" (the start page banner).
     property string customising
 

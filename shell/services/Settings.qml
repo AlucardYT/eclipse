@@ -217,6 +217,83 @@ Singleton {
         return true;
     }
 
+    // Backups: every option and which modules are on, in one file that can go to
+    // another machine. Only entries the schema knows are written or read back.
+    readonly property string backupDir: `${home}/.local/share/eclipse/backups`
+
+    function snapshot(): var {
+        const screen = screenTarget;
+        screenTarget = "";
+        const values = {};
+        for (const e of schema) {
+            if (source(e).store === "feature")
+                continue;
+            const v = get(e.id);
+            if (v !== undefined)
+                values[e.id] = JSON.parse(JSON.stringify(v));
+        }
+        screenTarget = screen;
+        return {
+            format: "eclipse-settings",
+            version: 1,
+            created: new Date().toISOString(),
+            shell: CUtils.version,
+            features: Object.assign({}, Features.overrides),
+            values: values
+        };
+    }
+
+    // Returns { ok, changed, skipped, error }.
+    function restore(data: var): var {
+        if (!data || data.format !== "eclipse-settings" || typeof data.values !== "object")
+            return {
+                ok: false,
+                error: "format"
+            };
+        const screen = screenTarget;
+        screenTarget = "";
+        let changed = 0;
+        let skipped = 0;
+        for (const id in data.features ?? {}) {
+            if (!Features.byId[id] || Features.byId[id].core)
+                continue;
+            const want = !!data.features[id];
+            if (Features.wanted(id) !== want) {
+                Features.set(id, want);
+                changed++;
+            }
+        }
+        for (const id in data.values) {
+            if (!byId[id] || source(byId[id]).store === "feature") {
+                skipped++;
+                continue;
+            }
+            if (JSON.stringify(get(id)) === JSON.stringify(data.values[id]))
+                continue;
+            if (set(id, data.values[id]))
+                changed++;
+            else
+                skipped++;
+        }
+        screenTarget = screen;
+        return {
+            ok: true,
+            changed: changed,
+            skipped: skipped
+        };
+    }
+
+    function restoreFile(path: string): var {
+        try {
+            return restore(JSON.parse(CUtils.readFile(path) || "null"));
+        } catch (e) {
+            return {
+                ok: false,
+                error: "read"
+            };
+        }
+    }
+
     function reset(id: string): bool {
         const entry = byId[id];
         return entry && entry.default !== undefined ? set(id, entry.default) : false;

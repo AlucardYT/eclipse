@@ -747,6 +747,28 @@
         "order": 50
     },
     {
+        "id": "backup",
+        "category": "system",
+        "title": "Backup",
+        "icon": "settings_backup_restore",
+        "component": "modules/settings/sections/BackupPage.qml",
+        "legacy": [
+            17,
+            0
+        ],
+        "order": 55,
+        "keywords": [
+            "export",
+            "import",
+            "exportar",
+            "importar",
+            "backup",
+            "restore",
+            "restaurar",
+            "cópia de segurança"
+        ]
+    },
+    {
         "id": "gamepanel",
         "category": "system",
         "title": "Game panel",

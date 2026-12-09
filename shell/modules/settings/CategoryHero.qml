@@ -43,7 +43,7 @@ StyledClippingRect {
     signal jump(index: int)
 
     Layout.fillWidth: true
-    implicitHeight: Math.max(body.implicitHeight + Tokens.padding.extraLarge * 2, 200)
+    implicitHeight: Math.max(body.implicitHeight + SettingsUi.d(Tokens.padding.extraLarge) * 2, SettingsUi.dense ? 150 : 200)
     radius: Tokens.rounding.extraLarge
     // A little of the colour over the window surface: whatever the scheme does with
     // its containers, the text keeps the contrast it has on the surface.

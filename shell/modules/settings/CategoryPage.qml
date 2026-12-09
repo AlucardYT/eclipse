@@ -130,7 +130,7 @@ Item {
             anchors.margins: Tokens.padding.extraLarge
             anchors.leftMargin: Tokens.padding.extraLarge + Tokens.padding.large
             anchors.rightMargin: root.outlined ? 0 : Tokens.padding.extraLarge
-            spacing: Tokens.spacing.large
+            spacing: SettingsUi.dense ? Tokens.spacing.medium : Tokens.spacing.large
 
             CategoryHero {
                 id: hero

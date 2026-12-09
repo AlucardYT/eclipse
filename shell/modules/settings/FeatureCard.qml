@@ -122,8 +122,8 @@ StyledRect {
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.margins: Tokens.padding.largeIncreased
-            spacing: Tokens.spacing.large
+            Layout.margins: SettingsUi.d(Tokens.padding.largeIncreased)
+            spacing: SettingsUi.d(Tokens.spacing.large)
 
             Loader {
                 Layout.preferredWidth: Math.min(340, root.width * 0.34)
@@ -264,9 +264,9 @@ StyledRect {
 
         ColumnLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: Tokens.padding.largeIncreased
-            Layout.rightMargin: Tokens.padding.largeIncreased
-            Layout.bottomMargin: Tokens.padding.largeIncreased
+            Layout.leftMargin: SettingsUi.d(Tokens.padding.largeIncreased)
+            Layout.rightMargin: SettingsUi.d(Tokens.padding.largeIncreased)
+            Layout.bottomMargin: SettingsUi.d(Tokens.padding.largeIncreased)
             visible: root.confirming
             spacing: Tokens.spacing.small
 
@@ -379,9 +379,9 @@ StyledRect {
 
         ColumnLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: Tokens.padding.largeIncreased
-            Layout.rightMargin: Tokens.padding.largeIncreased
-            Layout.topMargin: Tokens.padding.medium
+            Layout.leftMargin: SettingsUi.d(Tokens.padding.largeIncreased)
+            Layout.rightMargin: SettingsUi.d(Tokens.padding.largeIncreased)
+            Layout.topMargin: SettingsUi.d(Tokens.padding.medium)
             visible: root.feature.id === "dashboard" && root.showSettings && root.on && !root.confirming
             spacing: Tokens.spacing.small
 
@@ -409,10 +409,10 @@ StyledRect {
                 required property int index
 
                 Layout.fillWidth: true
-                Layout.leftMargin: Tokens.padding.large
-                Layout.rightMargin: Tokens.padding.large
-                Layout.topMargin: root.entries.length > 0 || index > 0 ? Tokens.padding.medium : 0
-                Layout.bottomMargin: Tokens.padding.largeIncreased
+                Layout.leftMargin: SettingsUi.d(Tokens.padding.large)
+                Layout.rightMargin: SettingsUi.d(Tokens.padding.large)
+                Layout.topMargin: root.entries.length > 0 || index > 0 ? SettingsUi.d(Tokens.padding.medium) : 0
+                Layout.bottomMargin: SettingsUi.d(Tokens.padding.largeIncreased)
                 spacing: Tokens.spacing.small
 
                 GroupHeader {

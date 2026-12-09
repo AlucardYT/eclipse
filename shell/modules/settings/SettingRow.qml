@@ -75,7 +75,7 @@ Item {
     }
 
     Layout.fillWidth: true
-    implicitHeight: Math.max(tile ? 72 : 0, layout.implicitHeight + Tokens.padding.large * 2)
+    implicitHeight: Math.max(tile ? SettingsUi.d(72) + (SettingsUi.dense ? 16 : 0) : 0, layout.implicitHeight + SettingsUi.d(Tokens.padding.large) * 2)
     opacity: available ? 1 : 0.4
     enabled: available
 
