@@ -136,6 +136,7 @@ Item {
                     readonly property string group: modelData.group ?? ""
                     readonly property bool groupStart: group !== "" && (SettingsUi.categories[index - 1]?.group ?? "") !== group
                     readonly property bool active: SettingsUi.query.trim() === "" && SettingsUi.page === modelData.id
+                    readonly property color hue: SettingsUi.shade(Colours.palette.m3primary, modelData.id)
 
                     Layout.fillWidth: true
                     spacing: 0
@@ -184,7 +185,7 @@ Item {
                         Layout.fillWidth: true
                         implicitHeight: item.active && !root.compact ? 60 : 46
                         radius: Tokens.rounding.full
-                        color: item.active ? Colours.palette.m3secondaryContainer : "transparent"
+                        color: item.active ? Qt.alpha(SettingsUi.shade(Colours.palette.m3primaryContainer, item.modelData.id), 0.55) : "transparent"
 
                         Behavior on color {
                             CAnim {}
@@ -202,7 +203,7 @@ Item {
 
                         StateLayer {
                             radius: row.radius
-                            color: item.active ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+                            color: item.active ? SettingsUi.shade(Colours.palette.m3onPrimaryContainer, item.modelData.id) : Colours.palette.m3onSurface
                             onClicked: SettingsUi.go(item.modelData.id)
                         }
 
@@ -216,6 +217,9 @@ Item {
                             icon: item.modelData.icon
                             on: item.active
                             hovered: rowHover.hovered && !item.active
+                            accent: item.hue
+                            ink: SettingsUi.shade(Colours.palette.m3onPrimary, item.modelData.id)
+                            restInk: SettingsUi.tinted ? Qt.alpha(item.hue, 0.9) : Colours.palette.m3onSurfaceVariant
 
                             Behavior on x {
                                 Anim {
@@ -243,7 +247,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: item.modelData.label
                                 font: Tokens.font.title.small
-                                color: item.active ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                                color: item.active ? SettingsUi.shade(Colours.palette.m3onPrimaryContainer, item.modelData.id) : Colours.palette.m3onSurfaceVariant
                                 elide: Text.ElideRight
 
                                 Behavior on color {
@@ -256,7 +260,7 @@ Item {
                                 visible: item.active
                                 text: item.modelData.description ?? ""
                                 font: Tokens.font.body.small
-                                color: Qt.alpha(Colours.palette.m3onSecondaryContainer, 0.75)
+                                color: Qt.alpha(SettingsUi.shade(Colours.palette.m3onPrimaryContainer, item.modelData.id), 0.75)
                                 elide: Text.ElideRight
                             }
                         }

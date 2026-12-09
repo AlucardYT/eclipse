@@ -79,9 +79,9 @@ StyledRect {
     Layout.fillWidth: true
     implicitHeight: column.implicitHeight
     radius: Tokens.rounding.extraLarge
-    color: on || feature.core ? Colours.tPalette.m3surfaceContainer : Qt.alpha(Colours.palette.m3surfaceContainer, 0.45)
-    border.width: 1
-    border.color: lit ? Colours.palette.m3primary : Qt.alpha(Colours.palette.m3outlineVariant, on || feature.core ? 1 : 0.7)
+    color: SettingsUi.cardFill(!(on || feature.core))
+    border.width: lit ? 2 : 1
+    border.color: SettingsUi.cardBorder(lit, !(on || feature.core))
     clip: true
 
     onLitChanged: if (lit)
@@ -110,7 +110,7 @@ StyledRect {
         size: 300
         peek: 0.5
         hovered: cardHover.hovered
-        tint: root.on || root.feature.core ? Qt.alpha(Colours.palette.m3primary, 0.12) : Qt.alpha(Colours.palette.m3outline, 0.07)
+        tint: root.on || root.feature.core ? Qt.alpha(SettingsUi.accent, 0.12) : Qt.alpha(Colours.palette.m3outline, 0.07)
     }
 
     ColumnLayout {
@@ -139,14 +139,14 @@ StyledRect {
                 implicitWidth: 44
                 implicitHeight: 44
                 radius: Tokens.rounding.large
-                color: root.on ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainerHigh
+                color: root.on ? SettingsUi.accentContainer : Colours.tPalette.m3surfaceContainerHigh
 
                 MaterialIcon {
                     anchors.centerIn: parent
                     text: root.feature.icon ?? "extension"
                     fill: root.on ? 1 : 0
                     fontStyle: Tokens.font.icon.medium
-                    color: root.on ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3outline
+                    color: root.on ? SettingsUi.onAccentContainer : Colours.palette.m3outline
                 }
             }
 

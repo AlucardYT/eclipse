@@ -31,9 +31,14 @@ Item {
     readonly property int ownShape: onShapes[seed % onShapes.length]
     readonly property bool motion: !Settings.get("appearance.reducedMotion")
 
+    // Fill and glyph when on, and the glyph at rest (the menu tints these per page).
+    property color accent: Colours.palette.m3primary
+    property color ink: Colours.palette.m3onPrimary
+    property color restInk: tonal ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+
     readonly property color restColour: tonal ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainerHighest
-    readonly property color fillColour: on ? Colours.palette.m3primary : bare && !hovered ? Qt.alpha(restColour, 0) : restColour
-    readonly property color inkColour: on ? Colours.palette.m3onPrimary : tonal ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+    readonly property color fillColour: on ? accent : bare && !hovered ? Qt.alpha(restColour, 0) : restColour
+    readonly property color inkColour: on ? ink : restInk
 
     property real lean: 0
 

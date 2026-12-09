@@ -157,6 +157,66 @@ Singleton {
         }
     ]
 
+    // Look of this window (settings.json, "This window").
+    readonly property bool tinted: Settings.get("settings.categoryColors") ?? true
+    readonly property string backdrop: Settings.get("settings.backdrop") ?? "aurora"
+    readonly property string cardStyle: Settings.get("settings.cardStyle") ?? "tonal"
+    readonly property bool outline: Settings.get("settings.outline") ?? true
+    readonly property bool heroShapes: Settings.get("settings.heroShapes") ?? true
+    property bool customising
+
+    // Each category turns the theme's hue round by its own amount, so pages are
+    // told apart at a glance and still sit in the same palette.
+    readonly property var hues: ({
+            home: 0,
+            appearance: 0,
+            desktop: 0.07,
+            bar: 0.14,
+            panels: 0.22,
+            network: 0.36,
+            bluetooth: 0.5,
+            displays: 0.44,
+            media: 0.66,
+            phone: 0.78,
+            apps: 0.3,
+            hyprland: 0.58,
+            system: 0.88,
+            language: 0.12,
+            about: 0.94,
+            modules: 0.04
+        })
+    readonly property string tintPage: query.trim() !== "" ? "home" : page
+    readonly property color accent: shade(Colours.palette.m3primary, tintPage)
+    readonly property color onAccent: shade(Colours.palette.m3onPrimary, tintPage)
+    readonly property color accentContainer: shade(Colours.palette.m3primaryContainer, tintPage)
+    readonly property color onAccentContainer: shade(Colours.palette.m3onPrimaryContainer, tintPage)
+
+    function cardFill(dim: bool): color {
+        const base = Colours.tPalette.m3surfaceContainer;
+        if (cardStyle === "outlined")
+            return Qt.alpha(Colours.palette.m3surfaceContainer, dim ? 0.08 : 0.18);
+        if (cardStyle === "glass")
+            return Qt.alpha(Colours.palette.m3surfaceContainer, dim ? 0.3 : 0.55);
+        return dim ? Qt.alpha(Colours.palette.m3surfaceContainer, 0.45) : base;
+    }
+
+    function cardBorder(lit: bool, dim: bool): color {
+        if (lit)
+            return accent;
+        if (cardStyle === "outlined")
+            return Qt.alpha(Colours.palette.m3outline, dim ? 0.45 : 0.8);
+        if (cardStyle === "glass")
+            return Qt.alpha(Colours.palette.m3onSurface, 0.1);
+        return Qt.alpha(Colours.palette.m3outlineVariant, dim ? 0.7 : 1);
+    }
+
+    function shade(c: color, cat: string): color {
+        const turn = tinted ? (hues[cat] ?? 0) : 0;
+        if (!turn || c.hslHue < 0 || c.hslSaturation < 0.06)
+            return c;
+        return Qt.hsla((c.hslHue + turn) % 1, c.hslSaturation, c.hslLightness, c.a);
+    }
+
     readonly property var results: query.trim() === "" ? [] : Settings.search(query, 40)
 
     function openFirst(): void {

@@ -5,7 +5,87 @@
         "default": false,
         "label": "Compact menu",
         "icon": "density_small",
-        "description": "Side menu shows only the icons"
+        "description": "Side menu shows only the icons",
+        "group": "This window"
+    },
+    {
+        "key": "categoryColors",
+        "type": "bool",
+        "default": true,
+        "label": "A color for each page",
+        "icon": "format_paint",
+        "description": "Every category gets its own shade of your theme",
+        "group": "This window"
+    },
+    {
+        "key": "backdrop",
+        "type": "choice",
+        "default": "aurora",
+        "label": "Background",
+        "icon": "gradient",
+        "description": "What sits behind the pages",
+        "group": "This window",
+        "options": [
+            {
+                "value": "plain",
+                "label": "Plain",
+                "icon": "crop_square"
+            },
+            {
+                "value": "aurora",
+                "label": "Aurora",
+                "icon": "blur_on"
+            },
+            {
+                "value": "wallpaper",
+                "label": "Wallpaper",
+                "icon": "wallpaper"
+            }
+        ]
+    },
+    {
+        "key": "cardStyle",
+        "type": "choice",
+        "default": "tonal",
+        "label": "Cards",
+        "icon": "view_agenda",
+        "description": "How the setting cards are drawn",
+        "group": "This window",
+        "options": [
+            {
+                "value": "tonal",
+                "label": "Tonal",
+                "icon": "rectangle"
+            },
+            {
+                "value": "outlined",
+                "label": "Outlined",
+                "icon": "check_box_outline_blank"
+            },
+            {
+                "value": "glass",
+                "label": "Glass",
+                "icon": "blur_circular"
+            }
+        ]
+    },
+    {
+        "key": "outline",
+        "type": "bool",
+        "default": true,
+        "label": "Page index",
+        "icon": "toc",
+        "description": "List of the sections beside the page, following where you are",
+        "group": "This window"
+    },
+    {
+        "key": "heroShapes",
+        "type": "bool",
+        "default": true,
+        "label": "Shapes in the page header",
+        "icon": "interests",
+        "description": "The big shape that turns when you change page",
+        "group": "This window"
     },
     {
         "key": "firstBootLock",

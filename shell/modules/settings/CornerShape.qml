@@ -18,7 +18,7 @@ StyledClippingRect {
     property real peek: 0.55
     property bool hovered
     property bool shown: true
-    property color tint: Qt.alpha(Colours.palette.m3primary, 0.12)
+    property color tint: Qt.alpha(SettingsUi.accent, 0.12)
 
     readonly property var shapes: [MaterialShape.Cookie9Sided, MaterialShape.Sunny, MaterialShape.SoftBurst, MaterialShape.Cookie6Sided, MaterialShape.Clover4Leaf, MaterialShape.Flower, MaterialShape.Gem, MaterialShape.Pentagon, MaterialShape.Cookie7Sided, MaterialShape.Puffy, MaterialShape.Cookie12Sided, MaterialShape.Clover8Leaf, MaterialShape.Ghostish, MaterialShape.Arch]
     readonly property int seed: {

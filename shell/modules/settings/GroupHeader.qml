@@ -66,13 +66,13 @@ RowLayout {
         text: root.icon || (root.icons[root.text] ?? "label")
         fill: 1
         fontStyle: Tokens.font.icon.small
-        color: Colours.palette.m3primary
+        color: SettingsUi.accent
     }
 
     StyledText {
         text: Tr.tr(root.text)
         font: Tokens.font.title.small
-        color: Colours.palette.m3primary
+        color: SettingsUi.accent
     }
 
     Rectangle {
@@ -83,7 +83,7 @@ RowLayout {
             orientation: Gradient.Horizontal
             GradientStop {
                 position: 0
-                color: Qt.alpha(Colours.palette.m3primary, 0.35)
+                color: Qt.alpha(SettingsUi.accent, 0.35)
             }
             GradientStop {
                 position: 1

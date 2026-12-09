@@ -39,9 +39,9 @@ StyledRect {
     Layout.fillWidth: true
     implicitHeight: column.implicitHeight
     radius: Tokens.rounding.extraLarge
-    color: bare ? "transparent" : Colours.tPalette.m3surfaceContainer
-    border.width: bare ? 0 : 1
-    border.color: lit ? Colours.palette.m3primary : Colours.palette.m3outlineVariant
+    color: bare ? "transparent" : SettingsUi.cardFill(false)
+    border.width: bare ? 0 : lit ? 2 : 1
+    border.color: SettingsUi.cardBorder(lit, false)
     clip: true
 
     onLitChanged: if (lit)
@@ -98,14 +98,14 @@ StyledRect {
                 implicitWidth: 44
                 implicitHeight: 44
                 radius: Tokens.rounding.large
-                color: Colours.palette.m3secondaryContainer
+                color: SettingsUi.accentContainer
 
                 MaterialIcon {
                     anchors.centerIn: parent
                     text: root.section.icon ?? "tune"
                     fill: 1
                     fontStyle: Tokens.font.icon.medium
-                    color: Colours.palette.m3onSecondaryContainer
+                    color: SettingsUi.onAccentContainer
                 }
             }
 
