@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
 """Extrai os textos traduzíveis (Tr.tr/trCtx/trN/trCtxN/mark*) do shell e atualiza i18n/<lang>.json.
 
-O português é o idioma-fonte: as chaves do catálogo são os textos em pt, os valores a tradução.
+O inglês é o idioma-fonte: as chaves do catálogo são os textos em inglês, os valores a tradução.
 Formato: "texto" ou "contexto\\u0004texto" -> "tradução"; plurais -> [singular, plural].
-Traduções existentes são mantidas; chaves que sumiram do código são removidas.
+Chaves que começam com "@" são dados do arquivo (@language, @authors) e nunca são textos.
+Traduções existentes são mantidas. Chaves que o extrator não acha no código continuam no catálogo
+(muitas chegam ao Tr por variáveis); --prune as remove.
+Toda execução (fora do --check) também reescreve i18n/template.json: todos os textos com a
+tradução vazia, o ponto de partida de um idioma novo.
 
-    python utils/scripts/i18n-extract.py            # atualiza i18n/pt_BR.json e lista o que falta
+    python utils/scripts/i18n-extract.py            # atualiza i18n/pt_BR.json e o modelo, lista o que falta
+    python utils/scripts/i18n-extract.py es         # o mesmo para i18n/es.json
     python utils/scripts/i18n-extract.py --check    # só confere (faltando, placeholders), sai 1 se tiver erro
+    python utils/scripts/i18n-extract.py --prune    # também remove do catálogo o que não está no código
 """
 import json, re, sys
 from pathlib import Path
@@ -99,7 +105,7 @@ def extract():
             found.setdefault(text, (None, "features.json"))
     for path in sorted((root / "settings").glob("*.json")) + sorted((root / "modules/background/options").glob("*.json")):
         for e in json.loads(path.read_text()):
-            texts = [e.get("label"), e.get("description"), e.get("group")]
+            texts = [e.get("label"), e.get("description"), e.get("group"), e.get("title")]
             texts += [o.get("label") for o in e.get("options", []) if isinstance(o, dict)]
             for text in filter(None, texts):
                 found.setdefault(text, (None, str(path.relative_to(root))))
@@ -118,7 +124,7 @@ def main():
     found = extract()
 
     errors, missing = [], []
-    new = {}
+    new = {k: v for k, v in old.items() if k.startswith("@")}
     for key, (plural, where) in sorted(found.items()):
         val = old.get(key)
         text = key.split(CTX)[-1]
@@ -141,13 +147,25 @@ def main():
         print(f"falta: {where}: {key.replace(CTX, ' | ')!r}")
     for e in errors:
         print("erro:", e)
-    removed = [k for k in old if k not in found]
+    removed = [k for k in old if k not in found and not k.startswith("@")]
+    if "--prune" not in sys.argv:
+        for k in removed:
+            new[k] = old[k]
     print(f"{len(found)} textos, {len(new)} traduzidos, {len(missing)} faltando, "
-          f"{len(removed)} removidos, {len(errors)} erros")
+          f"{len(removed)} fora do código{' (removidos)' if '--prune' in sys.argv else ''}, {len(errors)} erros")
 
     if check:
         sys.exit(1 if missing or errors else 0)
     cat_path.write_text(json.dumps(new, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
+
+    template = {"@language": "", "@authors": ""}
+    keys = {k: (p is not None) for k, (p, _) in found.items()}
+    for k, v in new.items():
+        if not k.startswith("@"):
+            keys.setdefault(k, isinstance(v, list))
+    for key in sorted(keys):
+        template[key] = ["", ""] if keys[key] else ""
+    (root / "i18n" / "template.json").write_text(json.dumps(template, ensure_ascii=False, indent=1) + "\n")
 
 
 if __name__ == "__main__":

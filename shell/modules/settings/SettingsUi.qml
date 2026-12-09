@@ -131,8 +131,22 @@ Singleton {
             id: "system",
             group: Tr.tr("System"),
             label: Tr.tr("System"),
-            description: Tr.tr("Startup, services, language and about"),
+            description: Tr.tr("Startup, services and plugins"),
             icon: "settings"
+        },
+        {
+            id: "language",
+            group: Tr.tr("System"),
+            label: Tr.tr("Language"),
+            description: Tr.tr("Translations, region and units"),
+            icon: "translate"
+        },
+        {
+            id: "about",
+            group: Tr.tr("System"),
+            label: Tr.tr("About"),
+            description: Tr.tr("Version and credits"),
+            icon: "info"
         },
         {
             id: "modules",

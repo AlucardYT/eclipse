@@ -24,7 +24,7 @@ MouseArea {
     parent: {
         const win = QsWindow.window;
         const contentWin = win as ContentWindow;
-        return contentWin ? contentWin.interactionWrapper : (win as QsWindow).contentItem;
+        return contentWin ? contentWin.interactionWrapper : (win as QsWindow)?.contentItem ?? null;
     }
     anchors.fill: parent
 

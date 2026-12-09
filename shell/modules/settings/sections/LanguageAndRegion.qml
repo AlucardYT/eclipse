@@ -59,20 +59,21 @@ PageBase {
         }
     ]
 
-    readonly property list<MenuItem> langItems: [
+    // Every language with a translation file, found in the shipped and the user's folders.
+    readonly property MenuItem autoLanguage: MenuItem {
+        text: Tr.tr("Automatic (system)")
+        value: ""
+    }
+    readonly property list<MenuItem> langItems: [autoLanguage].concat(Tr.languages.map(l => root.langItem.createObject(root, {
+                text: Tr.languageName(l.code),
+                value: l.code
+            })))
+
+    readonly property Component langItem: Component {
         MenuItem {
-            text: Tr.tr("Automatic (system)")
-            value: ""
-        },
-        MenuItem {
-            text: "Português (Brasil)"
-            value: "pt_BR"
-        },
-        MenuItem {
-            text: "English"
-            value: "en"
+            text: ""
         }
-    ]
+    }
 
     readonly property list<MenuItem> switchKeyItems: [
         MenuItem {
@@ -231,6 +232,12 @@ PageBase {
             active: root.regionItems.find(i => i.value === Tr.regionSetting) ?? root.regionItems[0]
             onSelected: item => Tr.regionSetting = item.value
         }
+
+        SectionHeader {
+            text: Tr.tr("Translations")
+        }
+
+        Translations {}
 
         SectionHeader {
             text: Tr.tr("Keyboard")

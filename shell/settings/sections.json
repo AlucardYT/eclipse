@@ -761,7 +761,7 @@
     },
     {
         "id": "language",
-        "category": "system",
+        "category": "language",
         "title": "Language & region",
         "icon": "globe",
         "component": "modules/settings/sections/LanguageAndRegion.qml",
@@ -782,7 +782,7 @@
     },
     {
         "id": "about",
-        "category": "system",
+        "category": "about",
         "title": "About",
         "icon": "info",
         "component": "modules/settings/sections/AboutPage.qml",
