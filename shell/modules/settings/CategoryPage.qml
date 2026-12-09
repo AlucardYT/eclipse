@@ -69,6 +69,19 @@ Item {
         scrollTo(cells.itemAt(index));
     }
 
+    // Alt+Up / Alt+Down from the panel.
+    function hop(d: int): void {
+        if (d < 0 && (current === 0 || flick.contentY <= 0)) {
+            scrollAnim.to = 0;
+            scrollAnim.restart();
+            current = 0;
+            return;
+        }
+        const next = Math.max(0, Math.min(cells.count - 1, current + d));
+        current = next;
+        jump(next);
+    }
+
     function spy(): void {
         const atEnd = flick.contentY >= flick.contentHeight - flick.height - 4;
         if (atEnd && flick.contentY > 0) {

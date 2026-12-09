@@ -13,6 +13,7 @@ Singleton {
     property string screenName
     property string page: "home"
     property string query
+    property int hit
     property string highlight
     property var recent: []
     property string confirmFeature
@@ -217,10 +218,25 @@ Singleton {
 
     readonly property var results: query.trim() === "" ? [] : Settings.search(query, 40)
 
+    onQueryChanged: hit = 0
+
     function openFirst(): void {
-        const r = results[0];
-        if (r)
+        openResult(hit);
+    }
+
+    function openResult(i: int): void {
+        const r = results[i];
+        if (!r)
+            return;
+        if (r.kind === "section" || r.kind === "text")
+            go(r.id);
+        else
             reveal(r.kind, r.id);
+    }
+
+    function step(d: int): void {
+        if (results.length > 0)
+            hit = Math.max(0, Math.min(results.length - 1, hit + d));
     }
 
     function category(id: string): var {
@@ -248,6 +264,13 @@ Singleton {
             close();
         else
             show("");
+    }
+
+    // Alt+Left / Alt+Right: previous or next area in the menu.
+    function cycle(d: int): void {
+        const i = categories.findIndex(c => c.id === page);
+        const n = categories.length;
+        go(categories[((i < 0 ? 0 : i) + d + n) % n].id);
     }
 
     function go(target: string): void {

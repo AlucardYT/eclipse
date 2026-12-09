@@ -33,6 +33,12 @@ StyledRect {
             else
                 SettingsUi.close();
             event.accepted = true;
+        } else if ((event.modifiers & Qt.AltModifier) && (event.key === Qt.Key_Up || event.key === Qt.Key_Down)) {
+            page.item?.hop?.(event.key === Qt.Key_Down ? 1 : -1);
+            event.accepted = true;
+        } else if ((event.modifiers & Qt.AltModifier) && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
+            SettingsUi.cycle(event.key === Qt.Key_Right ? 1 : -1);
+            event.accepted = true;
         } else if (event.key === Qt.Key_Slash || (event.key === Qt.Key_F && event.modifiers & Qt.ControlModifier)) {
             rail.focusSearch();
             event.accepted = true;

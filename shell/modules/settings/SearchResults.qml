@@ -19,6 +19,15 @@ StyledFlickable {
     contentHeight: column.implicitHeight + Tokens.padding.extraLarge * 2
     flickableDirection: Flickable.VerticalFlick
 
+    function keep(item: Item): void {
+        const y = item.mapToItem(column, 0, 0).y + column.y;
+        const pad = Tokens.padding.large;
+        if (y - pad < contentY)
+            contentY = Math.max(0, y - pad);
+        else if (y + item.height + pad > contentY + height)
+            contentY = Math.min(contentHeight - height, y + item.height + pad - height);
+    }
+
     ColumnLayout {
         id: column
 
@@ -30,6 +39,13 @@ StyledFlickable {
         anchors.leftMargin: Tokens.padding.extraLarge + Tokens.padding.large
         spacing: Tokens.spacing.small
 
+
+        StyledText {
+            visible: SettingsUi.results.length > 1
+            text: Tr.tr("↑ ↓ to choose · Enter to open · Esc to clear")
+            font: Tokens.font.label.medium
+            color: Colours.palette.m3outline
+        }
 
         StyledText {
             visible: SettingsUi.results.length === 0
@@ -51,20 +67,24 @@ StyledFlickable {
                 readonly property bool on: !modelData.feature || Features.on(modelData.feature)
                 readonly property bool place: modelData.kind === "section" || modelData.kind === "text"
 
+                readonly property bool lit: index === SettingsUi.hit
+
+                onLitChanged: if (lit)
+                    root.keep(result)
+
                 Layout.fillWidth: true
                 Layout.maximumWidth: 900
                 implicitHeight: row.implicitHeight + Tokens.padding.large * 2
                 radius: Tokens.rounding.large
-                color: index === 0 ? Colours.tPalette.m3surfaceContainerHigh : Colours.tPalette.m3surfaceContainer
+                color: lit ? Qt.alpha(SettingsUi.accent, 0.16) : Colours.tPalette.m3surfaceContainer
+                border.width: lit ? 2 : 0
+                border.color: Qt.alpha(SettingsUi.accent, 0.6)
 
                 StateLayer {
                     radius: result.radius
                     color: Colours.palette.m3onSurface
                     onClicked: {
-                        if (result.place)
-                            SettingsUi.go(result.modelData.id);
-                        else
-                            SettingsUi.reveal(result.modelData.kind, result.modelData.id);
+                        SettingsUi.openResult(result.index);
                         root.picked();
                     }
                 }

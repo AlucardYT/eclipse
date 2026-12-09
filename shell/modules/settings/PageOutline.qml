@@ -154,4 +154,14 @@ ColumnLayout {
             }
         }
     }
+
+    StyledText {
+        Layout.fillWidth: true
+        Layout.topMargin: Tokens.spacing.small
+        Layout.leftMargin: Tokens.padding.large
+        text: `Alt ↑↓  ${Tr.tr("sections")}\nAlt ←→  ${Tr.tr("areas")}`
+        font: Tokens.font.label.medium
+        color: Colours.palette.m3outline
+        wrapMode: Text.WordWrap
+    }
 }
