@@ -177,7 +177,7 @@ StyledClippingRect {
             Stat {
                 visible: root.options > 0
                 icon: "tune"
-                text: Tr.tr("%1 options").arg(root.options)
+                text: root.options === 1 ? Tr.tr("1 option") : Tr.tr("%1 options").arg(root.options)
             }
 
             Stat {

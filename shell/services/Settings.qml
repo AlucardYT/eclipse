@@ -42,7 +42,7 @@ Singleton {
 
     function load(): var {
         const out = [];
-        for (const f of Features.registry) {
+        for (const f of Features.shown) {
             if (!f.settings)
                 continue;
             let entries = [];
@@ -246,7 +246,7 @@ Singleton {
 
     function searchable(): var {
         const out = [];
-        for (const f of Features.registry)
+        for (const f of Features.shown)
             if (!f.core)
                 out.push({
                     kind: "feature",

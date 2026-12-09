@@ -20,6 +20,9 @@ Singleton {
         return map;
     }
     readonly property var visualIds: registry.filter(f => f.visual).map(f => f.id)
+    // Features whose tool is installed. One with "needs" (a path under ~) stays off
+    // and out of Configurações until that file exists, e.g. personal plugins.
+    readonly property var shown: registry.filter(f => installed(f.id))
 
     property var overrides: load()
     readonly property var state: resolve(overrides)
@@ -73,6 +76,11 @@ Singleton {
         return out;
     }
 
+    function installed(id: string): bool {
+        const f = byId[id];
+        return !f?.needs || CUtils.fileExists(`${home}/${f.needs}`);
+    }
+
     function wanted(id: string, ov: var): bool {
         const f = byId[id];
         if (!f || f.core)
@@ -91,7 +99,7 @@ Singleton {
             const f = byId[id];
             if (!f)
                 return true;
-            let on = wanted(id, ov);
+            let on = installed(id) && wanted(id, ov);
             for (const dep of f.requires ?? [])
                 on = visit(dep, stack.concat(id)) && on;
             out[id] = on;

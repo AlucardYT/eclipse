@@ -17,7 +17,7 @@ Item {
 
     required property string category
 
-    readonly property var features: Features.registry.filter(f => f.category === category && !(f.core && f.id !== "dashboard" && !Settings.schema.some(e => e.feature === f.id && !e.section) && !Settings.sections.some(s => s.feature === f.id))).sort((a, b) => (b.core ? 1 : 0) - (a.core ? 1 : 0) || weight(b) - weight(a))
+    readonly property var features: Features.shown.filter(f => f.category === category && !(f.core && f.id !== "dashboard" && !Settings.schema.some(e => e.feature === f.id && !e.section) && !Settings.sections.some(s => s.feature === f.id))).sort((a, b) => (b.core ? 1 : 0) - (a.core ? 1 : 0) || weight(b) - weight(a))
     readonly property var sections: Settings.sections.filter(s => s.category === category && !(s.feature && Features.byId[s.feature]?.category === category) && Settings.sectionVisible(s)).sort((a, b) => a.order - b.order)
     readonly property var items: features.map(f => ({
                 kind: "feature",

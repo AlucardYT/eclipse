@@ -17,7 +17,7 @@ StyledFlickable {
 
     required property ShellScreen screen
 
-    readonly property var optional: Features.registry.filter(f => !f.core)
+    readonly property var optional: Features.shown.filter(f => !f.core)
     readonly property int onCount: optional.filter(f => Features.on(f.id)).length
     readonly property int widgetCount: Features.on("widgets") ? Widgets.instancias.length : 0
     readonly property string wall: Wallpapers.actualCurrent

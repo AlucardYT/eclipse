@@ -12,36 +12,10 @@
         "key": "categoryColors",
         "type": "bool",
         "default": true,
-        "label": "A color for each page",
+        "label": "Colors by area",
         "icon": "format_paint",
-        "description": "Every category gets its own shade of your theme",
+        "description": "Personalize, Connections and System each use one of your theme's colors",
         "group": "This window"
-    },
-    {
-        "key": "backdrop",
-        "type": "choice",
-        "default": "aurora",
-        "label": "Background",
-        "icon": "gradient",
-        "description": "What sits behind the pages",
-        "group": "This window",
-        "options": [
-            {
-                "value": "plain",
-                "label": "Plain",
-                "icon": "crop_square"
-            },
-            {
-                "value": "aurora",
-                "label": "Aurora",
-                "icon": "blur_on"
-            },
-            {
-                "value": "wallpaper",
-                "label": "Wallpaper",
-                "icon": "wallpaper"
-            }
-        ]
     },
     {
         "key": "cardStyle",
@@ -61,11 +35,6 @@
                 "value": "outlined",
                 "label": "Outlined",
                 "icon": "check_box_outline_blank"
-            },
-            {
-                "value": "glass",
-                "label": "Glass",
-                "icon": "blur_circular"
             }
         ]
     },

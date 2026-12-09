@@ -14,7 +14,7 @@ StyledFlickable {
 
     property string filter: "all"
 
-    readonly property var optional: Features.registry.filter(f => !f.core)
+    readonly property var optional: Features.shown.filter(f => !f.core)
     readonly property int onCount: optional.filter(f => Features.on(f.id)).length
     readonly property int problems: optional.filter(f => Features.wanted(f.id) && !Features.on(f.id)).length
     readonly property int columns: Math.max(1, Math.floor((width - Tokens.padding.extraLarge * 2) / 380))

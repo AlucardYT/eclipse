@@ -110,7 +110,7 @@ Singleton {
             id: "phone",
             group: Tr.tr("Connections"),
             label: Tr.tr("Mobile"),
-            description: Tr.tr("Quick Share and Clicker"),
+            description: Tr.tr("Quick Share and your phone"),
             icon: "smartphone"
         },
         {
@@ -159,44 +159,47 @@ Singleton {
 
     // Look of this window (settings.json, "This window").
     readonly property bool tinted: Settings.get("settings.categoryColors") ?? true
-    readonly property string backdrop: Settings.get("settings.backdrop") ?? "aurora"
     readonly property string cardStyle: Settings.get("settings.cardStyle") ?? "tonal"
     readonly property bool outline: Settings.get("settings.outline") ?? true
     readonly property bool heroShapes: Settings.get("settings.heroShapes") ?? true
     property bool customising
 
-    // Each category turns the theme's hue round by its own amount, so pages are
-    // told apart at a glance and still sit in the same palette.
-    readonly property var hues: ({
-            home: 0,
-            appearance: 0,
-            desktop: 0.07,
-            bar: 0.14,
-            panels: 0.22,
-            network: 0.36,
-            bluetooth: 0.5,
-            displays: 0.44,
-            media: 0.66,
-            phone: 0.78,
-            apps: 0.3,
-            hyprland: 0.58,
-            system: 0.88,
-            language: 0.12,
-            about: 0.94,
-            modules: 0.04
+    // Each area takes one of the scheme's own colour roles, so text and icons keep
+    // the contrast the scheme was made with, in dark and light mode alike.
+    readonly property var roles: ({
+            appearance: "primary",
+            desktop: "primary",
+            bar: "primary",
+            panels: "primary",
+            network: "tertiary",
+            bluetooth: "tertiary",
+            displays: "tertiary",
+            media: "tertiary",
+            phone: "tertiary",
+            apps: "secondary",
+            hyprland: "secondary",
+            system: "secondary",
+            language: "secondary",
+            about: "secondary"
         })
     readonly property string tintPage: query.trim() !== "" ? "home" : page
-    readonly property color accent: shade(Colours.palette.m3primary, tintPage)
-    readonly property color onAccent: shade(Colours.palette.m3onPrimary, tintPage)
-    readonly property color accentContainer: shade(Colours.palette.m3primaryContainer, tintPage)
-    readonly property color onAccentContainer: shade(Colours.palette.m3onPrimaryContainer, tintPage)
+    readonly property color accent: paint(tintPage, "")
+    readonly property color onAccent: paint(tintPage, "on")
+    readonly property color accentContainer: paint(tintPage, "container")
+    readonly property color onAccentContainer: paint(tintPage, "onContainer")
+
+    // part: "" (the colour), "on" (ink on it), "container", "onContainer".
+    function paint(cat: string, part: string): color {
+        const r = tinted ? (roles[cat] ?? "primary") : "primary";
+        const R = r.charAt(0).toUpperCase() + r.slice(1);
+        const key = part === "on" ? `m3on${R}` : part === "container" ? `m3${r}Container` : part === "onContainer" ? `m3on${R}Container` : `m3${r}`;
+        return Colours.palette[key];
+    }
 
     function cardFill(dim: bool): color {
         const base = Colours.tPalette.m3surfaceContainer;
         if (cardStyle === "outlined")
             return Qt.alpha(Colours.palette.m3surfaceContainer, dim ? 0.08 : 0.18);
-        if (cardStyle === "glass")
-            return Qt.alpha(Colours.palette.m3surfaceContainer, dim ? 0.3 : 0.55);
         return dim ? Qt.alpha(Colours.palette.m3surfaceContainer, 0.45) : base;
     }
 
@@ -205,16 +208,7 @@ Singleton {
             return accent;
         if (cardStyle === "outlined")
             return Qt.alpha(Colours.palette.m3outline, dim ? 0.45 : 0.8);
-        if (cardStyle === "glass")
-            return Qt.alpha(Colours.palette.m3onSurface, 0.1);
         return Qt.alpha(Colours.palette.m3outlineVariant, dim ? 0.7 : 1);
-    }
-
-    function shade(c: color, cat: string): color {
-        const turn = tinted ? (hues[cat] ?? 0) : 0;
-        if (!turn || c.hslHue < 0 || c.hslSaturation < 0.06)
-            return c;
-        return Qt.hsla((c.hslHue + turn) % 1, c.hslSaturation, c.hslLightness, c.a);
     }
 
     readonly property var results: query.trim() === "" ? [] : Settings.search(query, 40)
