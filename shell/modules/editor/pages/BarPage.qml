@@ -37,6 +37,7 @@ InspectorPage {
 
     Group {
         title: Tr.tr("Position")
+        icon: "open_with"
 
         EdgePicker {
             value: GlobalConfig.bar.position
@@ -46,6 +47,7 @@ InspectorPage {
 
     Group {
         title: Tr.tr("Items")
+        icon: "drag_indicator"
         framed: false
 
         BarZones {
@@ -78,7 +80,6 @@ InspectorPage {
         SchemaRows {
             visible: (root.selectedId === "workspaces" || root.selectedId === "activeWindow") && Features.on("musicpeek")
             feature: "musicpeek"
-            leadingDivider: true
         }
 
         Repeater {
@@ -103,6 +104,7 @@ InspectorPage {
 
     Group {
         title: Tr.tr("Behaviour")
+        icon: "tune"
 
         SchemaRows {
             feature: "bar"

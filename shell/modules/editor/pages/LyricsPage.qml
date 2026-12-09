@@ -20,9 +20,11 @@ InspectorPage {
 
     Group {
         title: Tr.tr("Lyrics")
+        icon: "lyrics"
 
         OptionRow {
-            divider: false
+            main: true
+            on: root.lyricsCfg.enabled
             text: Tr.tr("Show the lyrics")
             subtext: Tr.tr("Synced lyrics for what's playing")
 
@@ -47,6 +49,7 @@ InspectorPage {
     Group {
         visible: root.lyricsCfg.enabled
         title: Tr.tr("Position on screen")
+        icon: "picture_in_picture"
 
         PositionGrid {
             value: root.lyricsCfg.position || "bottom-center"

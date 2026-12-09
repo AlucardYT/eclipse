@@ -46,6 +46,38 @@ Singleton {
     readonly property real radiusValue: Tokens.rounding.extraLarge * 1.4
     readonly property color bgColor: Colours.palette.m3surfaceContainerLow
 
+    // Each page takes one of the scheme's colour roles, like the areas of Configurações,
+    // so the toolbar tab and the panel banner of a page always share a colour.
+    readonly property var roles: ({
+            home: "primary",
+            widget: "primary",
+            wallpaper: "primary",
+            bar: "primary",
+            dock: "primary",
+            dashboard: "primary",
+            add: "tertiary",
+            elements: "tertiary",
+            visualizer: "tertiary",
+            lyrics: "tertiary",
+            wallbeat: "tertiary",
+            parallax: "tertiary",
+            lock: "secondary",
+            shell: "secondary"
+        })
+    readonly property bool tinted: Settings.get("settings.categoryColors") ?? true
+    readonly property color accent: paint(page, "")
+    readonly property color onAccent: paint(page, "on")
+    readonly property color accentContainer: paint(page, "container")
+    readonly property color onAccentContainer: paint(page, "onContainer")
+
+    // part: "" (the colour), "on" (ink on it), "container", "onContainer".
+    function paint(name: string, part: string): color {
+        const r = tinted ? (roles[name] ?? "primary") : "primary";
+        const R = r.charAt(0).toUpperCase() + r.slice(1);
+        const key = part === "on" ? `m3on${R}` : part === "container" ? `m3${r}Container` : part === "onContainer" ? `m3on${R}Container` : `m3${r}`;
+        return Colours.palette[key];
+    }
+
     function resolve(name: string): string {
         const p = aliases[name] ?? name;
         return pages.includes(p) ? p : "";

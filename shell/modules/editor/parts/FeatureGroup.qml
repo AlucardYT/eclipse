@@ -13,7 +13,8 @@ Group {
     showTitle: false
 
     OptionRow {
-        divider: false
+        main: true
+        on: Features.on(root.feature)
         text: root.title
         subtext: root.subtext
 
@@ -27,6 +28,5 @@ Group {
         visible: Features.on(root.feature)
         feature: root.feature
         groups: root.groups
-        leadingDivider: true
     }
 }

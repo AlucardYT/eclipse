@@ -125,13 +125,15 @@ StyledFlickable {
         id: column
 
         width: root.width
-        spacing: Tokens.spacing.small
+        spacing: Tokens.spacing.large
 
         StyledRect {
             Layout.fillWidth: true
             implicitHeight: currentCard.implicitHeight + Tokens.padding.large * 2
             radius: Tokens.rounding.extraLarge
-            color: Colours.palette.m3surfaceContainerHigh
+            color: Colours.tPalette.m3surfaceContainer
+            border.width: 1
+            border.color: Colours.palette.m3outlineVariant
 
             ColumnLayout {
                 id: currentCard
@@ -147,7 +149,7 @@ StyledFlickable {
                     Swatches {
                         colors: [Colours.palette.m3primary, Colours.palette.m3secondary, Colours.palette.m3tertiary]
                         size: 44
-                        edge: Colours.palette.m3surfaceContainerHigh
+                        edge: Colours.palette.m3surfaceContainer
                     }
 
                     ColumnLayout {
@@ -183,7 +185,7 @@ StyledFlickable {
                     Layout.fillWidth: true
                     implicitHeight: 48
                     radius: Tokens.rounding.full
-                    color: Colours.palette.m3surfaceContainer
+                    color: Colours.tPalette.m3surfaceContainerHigh
 
                     StyledRect {
                         width: (modePicker.width - 8) / 2
@@ -257,280 +259,271 @@ StyledFlickable {
             }
         }
 
-        Item {
-            implicitHeight: Tokens.spacing.small
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.topMargin: Tokens.spacing.small
-
-            SectionHeader {
-                first: true
-                Layout.topMargin: 0
-                Layout.bottomMargin: 0
-                text: Tr.tr("Presets")
-            }
-
-            IconTextButton {
-                visible: Presets.temAnterior
-                icon: "undo"
-                text: Tr.tr("Undo")
-                type: IconTextButton.Text
-                onClicked: Presets.undo()
-            }
-
-            IconTextButton {
-                icon: root.saving ? "close" : "add"
-                text: root.saving ? Tr.tr("Cancel") : Tr.tr("Save")
-                type: IconTextButton.Tonal
-                onClicked: {
-                    root.saving = !root.saving;
-                    if (root.saving)
-                        Qt.callLater(() => presetName.forceActiveFocus());
+        Group {
+            title: Tr.tr("Presets")
+            icon: "bookmarks"
+            tools: [
+                IconTextButton {
+                    visible: Presets.temAnterior
+                    icon: "undo"
+                    text: Tr.tr("Undo")
+                    type: IconTextButton.Text
+                    onClicked: Presets.undo()
+                },
+                IconTextButton {
+                    icon: root.saving ? "close" : "add"
+                    text: root.saving ? Tr.tr("Cancel") : Tr.tr("Save")
+                    type: IconTextButton.Tonal
+                    onClicked: {
+                        root.saving = !root.saving;
+                        if (root.saving)
+                            Qt.callLater(() => presetName.forceActiveFocus());
+                    }
                 }
-            }
-        }
+            ]
 
-        RowLayout {
-            Layout.fillWidth: true
-            visible: root.saving
-            spacing: Tokens.spacing.small
-
-            StyledTextField {
-                id: presetName
-
+            RowLayout {
                 Layout.fillWidth: true
-                placeholderText: Tr.tr("Preset name")
-                onAccepted: saveButton.clicked()
-            }
-
-            IconButton {
-                id: saveButton
-
-                icon: "check"
-                type: IconButton.Filled
-                onClicked: {
-                    Presets.salvar(presetName.text || Tr.tr("My look"), root.cardRegion());
-                    presetName.text = "";
-                    root.saving = false;
-                }
-            }
-        }
-
-        Flickable {
-            id: carousel
-
-            readonly property int rows: Presets.visibleList.length > 2 ? 2 : 1
-            readonly property real cardL: Math.round(width * 0.47)
-            readonly property real cardA: Math.round(cardL * 0.75)
-
-            Layout.fillWidth: true
-            implicitHeight: Presets.visibleList.length ? rows * (cardA + Tokens.spacing.small) : emptyState.implicitHeight
-            contentWidth: grid.width
-            flickableDirection: Flickable.HorizontalFlick
-            clip: true
-
-            WheelHandler {
-                acceptedDevices: PointerDevice.Mouse
-                onWheel: e => carousel.contentX = Math.max(0, Math.min(carousel.contentWidth - carousel.width, carousel.contentX - e.angleDelta.y))
-            }
-
-            Grid {
-                id: grid
-
-                flow: Grid.TopToBottom
-                rows: carousel.rows
+                visible: root.saving
                 spacing: Tokens.spacing.small
 
-                Repeater {
-                    model: Presets.visibleList
-
-                    PresetCard {
-                        required property var modelData
-
-                        preset: modelData
-                        width: carousel.cardL
-                        height: carousel.cardA
-                        region: root.cardRegion()
-                    }
-                }
-            }
-
-            StyledText {
-                id: emptyState
-
-                width: carousel.width
-                visible: !Presets.visibleList.length
-                text: Tr.tr("No presets yet. Set things up and tap Save to keep wallpaper, colors, widgets, bar and dock.")
-                color: Colours.palette.m3onSurfaceVariant
-                font: Tokens.font.body.medium
-                wrapMode: Text.WordWrap
-                topPadding: Tokens.padding.small
-                bottomPadding: Tokens.padding.small
-            }
-        }
-
-        SectionHeader {
-            text: Tr.tr("Wallpaper colors")
-        }
-
-        StyledRect {
-            Layout.fillWidth: true
-            implicitHeight: dynTile.implicitHeight + Tokens.padding.medium * 2
-            radius: Tokens.rounding.large
-            color: root.dynamic ? Colours.palette.m3secondaryContainer : Colours.palette.m3surfaceContainerHigh
-
-            Behavior on color {
-                CAnim {}
-            }
-
-            ColumnLayout {
-                id: dynTile
-
-                anchors.fill: parent
-                anchors.margins: Tokens.padding.medium
-                spacing: Tokens.spacing.medium
-
-                Item {
-                    Layout.fillWidth: true
-                    implicitHeight: dynRow.implicitHeight
-
-                    StateLayer {
-                        anchors.margins: -Tokens.padding.small
-                        radius: Tokens.rounding.medium
-                        onClicked: root.setScheme(["-n", "dynamic"])
-                    }
-
-                    RowLayout {
-                        id: dynRow
-
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        spacing: Tokens.spacing.medium
-
-                        MaterialIcon {
-                            text: "wallpaper"
-                            color: root.dynamic ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
-                            fontStyle: Tokens.font.icon.medium
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 0
-
-                            StyledText {
-                                text: root.dynamic ? Tr.tr("Following wallpaper") : Tr.tr("Use wallpaper colors")
-                                color: root.dynamic ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
-                                font: Tokens.font.label.large
-                            }
-
-                            StyledText {
-                                Layout.fillWidth: true
-                                text: Tr.tr("Updates when the wallpaper changes")
-                                color: root.dynamic ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
-                                font: Tokens.font.body.small
-                                wrapMode: Text.WordWrap
-                            }
-                        }
-
-                        MaterialIcon {
-                            visible: root.dynamic
-                            text: "check_circle"
-                            fill: 1
-                            color: Colours.palette.m3primary
-                        }
-                    }
-                }
-
-                Flickable {
-                    id: chips
+                StyledTextField {
+                    id: presetName
 
                     Layout.fillWidth: true
-                    implicitHeight: 36
-                    visible: root.dynamic
-                    contentWidth: chipsRow.implicitWidth
-                    flickableDirection: Flickable.HorizontalFlick
-                    clip: true
+                    placeholderText: Tr.tr("Preset name")
+                    onAccepted: saveButton.clicked()
+                }
 
-                    WheelHandler {
-                        acceptedDevices: PointerDevice.Mouse
-                        onWheel: e => chips.contentX = Math.max(0, Math.min(chips.contentWidth - chips.width, chips.contentX - e.angleDelta.y / 2))
-                    }
+                IconButton {
+                    id: saveButton
 
-                    Row {
-                        id: chipsRow
-
-                        spacing: Tokens.spacing.small
-
-                        Repeater {
-                            model: root.variants
-
-                            StyledRect {
-                                id: chip
-
-                                required property var modelData
-                                readonly property bool selected: Colours.variant === modelData.name
-
-                                implicitHeight: 36
-                                implicitWidth: chipLabel.implicitWidth + Tokens.padding.large * 2
-                                radius: Tokens.rounding.full
-                                color: selected ? Colours.palette.m3primary : "transparent"
-                                border.width: selected ? 0 : 1
-                                border.color: Qt.alpha(Colours.palette.m3onSecondaryContainer, 0.3)
-
-                                StateLayer {
-                                    radius: Tokens.rounding.full
-                                    onClicked: root.setScheme(["-v", chip.modelData.name])
-                                }
-
-                                StyledText {
-                                    id: chipLabel
-
-                                    anchors.centerIn: parent
-                                    text: chip.modelData.caption
-                                    color: chip.selected ? Colours.palette.m3onPrimary : Colours.palette.m3onSecondaryContainer
-                                    font: Tokens.font.label.large
-                                }
-                            }
-                        }
+                    icon: "check"
+                    type: IconButton.Filled
+                    onClicked: {
+                        Presets.salvar(presetName.text || Tr.tr("My look"), root.cardRegion());
+                        presetName.text = "";
+                        root.saving = false;
                     }
                 }
             }
-        }
 
-        PaletteSection {
-            Layout.fillWidth: true
-        }
+            Flickable {
+                id: carousel
 
-        SectionHeader {
-            text: Tr.tr("Themes")
-        }
+                readonly property int rows: Presets.visibleList.length > 2 ? 2 : 1
+                readonly property real cardL: Math.round(width * 0.47)
+                readonly property real cardA: Math.round(cardL * 0.75)
 
-        GridLayout {
-            Layout.fillWidth: true
-            columns: 3
-            columnSpacing: Tokens.spacing.small
-            rowSpacing: Tokens.spacing.small
+                Layout.fillWidth: true
+                implicitHeight: Presets.visibleList.length ? rows * (cardA + Tokens.spacing.small) : emptyState.implicitHeight
+                contentWidth: grid.width
+                flickableDirection: Flickable.HorizontalFlick
+                clip: true
 
-            Repeater {
-                model: root.themes
+                WheelHandler {
+                    acceptedDevices: PointerDevice.Mouse
+                    onWheel: e => carousel.contentX = Math.max(0, Math.min(carousel.contentWidth - carousel.width, carousel.contentX - e.angleDelta.y))
+                }
 
-                ThemeOption {
-                    required property var modelData
+                Grid {
+                    id: grid
 
-                    label: root.themeNames[modelData.name] ?? modelData.name
-                    colors: root.colorsOf(modelData)
-                    surface: modelData.colours?.surface ? `#${String(modelData.colours.surface).replace("#", "")}` : Colours.palette.m3surfaceContainerLowest
-                    chosen: Colours.scheme === modelData.name
-                    onPicked: root.setScheme(["-n", modelData.name, "-f", modelData.flavour])
+                    flow: Grid.TopToBottom
+                    rows: carousel.rows
+                    spacing: Tokens.spacing.small
+
+                    Repeater {
+                        model: Presets.visibleList
+
+                        PresetCard {
+                            required property var modelData
+
+                            preset: modelData
+                            width: carousel.cardL
+                            height: carousel.cardA
+                            region: root.cardRegion()
+                        }
+                    }
+                }
+
+                StyledText {
+                    id: emptyState
+
+                    width: carousel.width
+                    visible: !Presets.visibleList.length
+                    text: Tr.tr("No presets yet. Set things up and tap Save to keep wallpaper, colors, widgets, bar and dock.")
+                    color: Colours.palette.m3onSurfaceVariant
+                    font: Tokens.font.body.medium
+                    wrapMode: Text.WordWrap
+                    topPadding: Tokens.padding.small
+                    bottomPadding: Tokens.padding.small
                 }
             }
         }
 
         Group {
-            Layout.topMargin: Tokens.spacing.large
+            title: Tr.tr("Wallpaper colors")
+            icon: "colorize"
+
+            StyledRect {
+                Layout.fillWidth: true
+                implicitHeight: dynTile.implicitHeight + Tokens.padding.medium * 2
+                radius: Tokens.rounding.large
+                color: root.dynamic ? Colours.palette.m3secondaryContainer : Colours.palette.m3surfaceContainerHigh
+
+                Behavior on color {
+                    CAnim {}
+                }
+
+                ColumnLayout {
+                    id: dynTile
+
+                    anchors.fill: parent
+                    anchors.margins: Tokens.padding.medium
+                    spacing: Tokens.spacing.medium
+
+                    Item {
+                        Layout.fillWidth: true
+                        implicitHeight: dynRow.implicitHeight
+
+                        StateLayer {
+                            anchors.margins: -Tokens.padding.small
+                            radius: Tokens.rounding.medium
+                            onClicked: root.setScheme(["-n", "dynamic"])
+                        }
+
+                        RowLayout {
+                            id: dynRow
+
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            spacing: Tokens.spacing.medium
+
+                            MaterialIcon {
+                                text: "wallpaper"
+                                color: root.dynamic ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                                fontStyle: Tokens.font.icon.medium
+                            }
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 0
+
+                                StyledText {
+                                    text: root.dynamic ? Tr.tr("Following wallpaper") : Tr.tr("Use wallpaper colors")
+                                    color: root.dynamic ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+                                    font: Tokens.font.label.large
+                                }
+
+                                StyledText {
+                                    Layout.fillWidth: true
+                                    text: Tr.tr("Updates when the wallpaper changes")
+                                    color: root.dynamic ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                                    font: Tokens.font.body.small
+                                    wrapMode: Text.WordWrap
+                                }
+                            }
+
+                            MaterialIcon {
+                                visible: root.dynamic
+                                text: "check_circle"
+                                fill: 1
+                                color: Colours.palette.m3primary
+                            }
+                        }
+                    }
+
+                    Flickable {
+                        id: chips
+
+                        Layout.fillWidth: true
+                        implicitHeight: 36
+                        visible: root.dynamic
+                        contentWidth: chipsRow.implicitWidth
+                        flickableDirection: Flickable.HorizontalFlick
+                        clip: true
+
+                        WheelHandler {
+                            acceptedDevices: PointerDevice.Mouse
+                            onWheel: e => chips.contentX = Math.max(0, Math.min(chips.contentWidth - chips.width, chips.contentX - e.angleDelta.y / 2))
+                        }
+
+                        Row {
+                            id: chipsRow
+
+                            spacing: Tokens.spacing.small
+
+                            Repeater {
+                                model: root.variants
+
+                                StyledRect {
+                                    id: chip
+
+                                    required property var modelData
+                                    readonly property bool selected: Colours.variant === modelData.name
+
+                                    implicitHeight: 36
+                                    implicitWidth: chipLabel.implicitWidth + Tokens.padding.large * 2
+                                    radius: Tokens.rounding.full
+                                    color: selected ? Colours.palette.m3primary : "transparent"
+                                    border.width: selected ? 0 : 1
+                                    border.color: Qt.alpha(Colours.palette.m3onSecondaryContainer, 0.3)
+
+                                    StateLayer {
+                                        radius: Tokens.rounding.full
+                                        onClicked: root.setScheme(["-v", chip.modelData.name])
+                                    }
+
+                                    StyledText {
+                                        id: chipLabel
+
+                                        anchors.centerIn: parent
+                                        text: chip.modelData.caption
+                                        color: chip.selected ? Colours.palette.m3onPrimary : Colours.palette.m3onSecondaryContainer
+                                        font: Tokens.font.label.large
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            PaletteSection {
+                Layout.fillWidth: true
+            }
+        }
+
+        Group {
+            title: Tr.tr("Themes")
+            icon: "style"
+
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 3
+                columnSpacing: Tokens.spacing.small
+                rowSpacing: Tokens.spacing.small
+
+                Repeater {
+                    model: root.themes
+
+                    ThemeOption {
+                        required property var modelData
+
+                        label: root.themeNames[modelData.name] ?? modelData.name
+                        colors: root.colorsOf(modelData)
+                        surface: modelData.colours?.surface ? `#${String(modelData.colours.surface).replace("#", "")}` : Colours.palette.m3surfaceContainerLowest
+                        chosen: Colours.scheme === modelData.name
+                        onPicked: root.setScheme(["-n", modelData.name, "-f", modelData.flavour])
+                    }
+                }
+            }
+        }
+
+        Group {
             title: Tr.tr("Surfaces")
+            icon: "layers"
 
             SchemaRows {
                 feature: "appearance"
@@ -540,6 +533,7 @@ StyledFlickable {
 
         Group {
             title: Tr.tr("Islands")
+            icon: "view_agenda"
 
             SchemaRows {
                 feature: "appearance"
@@ -549,6 +543,7 @@ StyledFlickable {
 
         Group {
             title: Tr.tr("Motion and effects")
+            icon: "animation"
 
             SchemaRows {
                 feature: "appearance"

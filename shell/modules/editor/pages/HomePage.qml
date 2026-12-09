@@ -16,6 +16,7 @@ InspectorPage {
 
     Group {
         title: Tr.tr("On this screen")
+        icon: "widgets"
         action: Tr.tr("Add")
         onActionClicked: Editor.show("add")
 
@@ -26,8 +27,6 @@ InspectorPage {
                 required property var modelData
                 required property int index
                 readonly property var entry: Widgets.byType[modelData.tipo]
-
-                divider: index > 0
                 icon: entry?.icone ?? "widgets"
                 text: entry ? Tr.tr(entry.nome) : modelData.tipo
                 onClicked: Widgets.selecionar([modelData.id], modelData.id)
@@ -36,7 +35,6 @@ InspectorPage {
 
         NavItem {
             visible: root.onScreen.length === 0
-            divider: false
             icon: "add"
             text: Tr.tr("Add a widget")
             subtext: Tr.tr("Clocks, weather, media, photos and more")
@@ -46,9 +44,11 @@ InspectorPage {
 
     Group {
         title: Tr.tr("Grid")
+        icon: "grid_4x4"
 
         OptionRow {
-            divider: false
+            icon: "grid_4x4"
+            on: Widgets.gridActive
             text: Tr.tr("Snap to grid")
             subtext: Widgets.gridActive ? Tr.tr("%1 columns · %2 px cells").arg(Widgets.gridColumns).arg(Math.round((root.panel?.screenWidth ?? 0) / Math.max(4, Widgets.gridColumns))) : Tr.tr("Widgets snap to the dots")
 

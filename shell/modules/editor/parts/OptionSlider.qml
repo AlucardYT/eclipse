@@ -5,13 +5,13 @@ import qs.components
 import qs.components.controls
 import qs.services
 
+// A slider tile of a Group: label and value on top, the slider below.
 Item {
     id: root
 
     property string text
     property string valueText
     property real value
-    property bool divider: true
 
     signal moved(value: real)
 
@@ -19,14 +19,9 @@ Item {
     implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
 
     StyledRect {
-        visible: root.divider
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.leftMargin: Tokens.padding.largeIncreased
-        anchors.rightMargin: Tokens.padding.largeIncreased
-        implicitHeight: 1
-        color: Qt.alpha(Colours.palette.m3outlineVariant, 0.6)
+        anchors.fill: parent
+        radius: Tokens.rounding.large
+        color: Colours.tPalette.m3surfaceContainerHigh
     }
 
     ColumnLayout {
@@ -35,8 +30,8 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: Tokens.padding.largeIncreased
-        anchors.rightMargin: Tokens.padding.largeIncreased
+        anchors.leftMargin: Tokens.padding.large
+        anchors.rightMargin: Tokens.padding.large
         spacing: Tokens.spacing.small
 
         RowLayout {
@@ -51,7 +46,7 @@ Item {
             StyledText {
                 text: root.valueText
                 font: Tokens.font.label.large
-                color: Colours.palette.m3primary
+                color: Editor.accent
             }
         }
 

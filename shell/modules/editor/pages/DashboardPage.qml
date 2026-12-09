@@ -11,6 +11,7 @@ InspectorPage {
 
     Group {
         title: Tr.tr("Position")
+        icon: "open_with"
 
         EdgePicker {
             compact: true
@@ -22,12 +23,12 @@ InspectorPage {
         SchemaRows {
             feature: "dashboard"
             keys: ["island"]
-            leadingDivider: true
         }
     }
 
     Group {
         title: Tr.tr("Pages")
+        icon: "view_carousel"
         framed: false
 
         DashPagesEditor {

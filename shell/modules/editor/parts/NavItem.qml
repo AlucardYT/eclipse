@@ -3,7 +3,10 @@ import QtQuick.Layouts
 import Eclipse.Config
 import qs.components
 import qs.services
+import qs.modules.settings
 
+// A tile of a Group that opens something: icon on a Material shape that leans when
+// hovered, label, and a chevron.
 Item {
     id: root
 
@@ -11,27 +14,27 @@ Item {
     property string text
     property string subtext
     property string trailingIcon: "chevron_right"
-    property bool divider: true
 
     signal clicked
 
     Layout.fillWidth: true
-    implicitHeight: Math.max(52, layout.implicitHeight + Tokens.padding.medium * 2)
+    implicitHeight: Math.max(60, layout.implicitHeight + Tokens.padding.medium * 2)
 
-    StyledRect {
-        visible: root.divider
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.leftMargin: Tokens.padding.largeIncreased
-        anchors.rightMargin: Tokens.padding.largeIncreased
-        implicitHeight: 1
-        color: Qt.alpha(Colours.palette.m3outlineVariant, 0.6)
+    HoverHandler {
+        id: hover
     }
 
-    StateLayer {
+    StyledRect {
+        id: tile
+
+        anchors.fill: parent
         radius: Tokens.rounding.large
-        onClicked: root.clicked()
+        color: Colours.tPalette.m3surfaceContainerHigh
+
+        StateLayer {
+            radius: tile.radius
+            onClicked: root.clicked()
+        }
     }
 
     RowLayout {
@@ -40,15 +43,15 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: Tokens.padding.largeIncreased
+        anchors.leftMargin: Tokens.padding.large
         anchors.rightMargin: Tokens.padding.large
         spacing: Tokens.spacing.medium
 
-        MaterialIcon {
+        ShapeIcon {
             visible: !!root.icon
-            text: root.icon
-            color: Colours.palette.m3primary
-            fontStyle: Tokens.font.icon.medium
+            icon: root.icon
+            tonal: true
+            hovered: hover.hovered
         }
 
         ColumnLayout {

@@ -201,6 +201,7 @@ InspectorPage {
 
     Group {
         title: Tr.tr("Wallpaper")
+        icon: "image"
 
         SchemaRows {
             feature: "appearance"

@@ -19,9 +19,9 @@ InspectorPage {
 
     Group {
         title: Tr.tr("On the wallpaper")
+        icon: "wallpaper"
 
         NavItem {
-            divider: false
             icon: "graphic_eq"
             text: Tr.tr("Visualizer")
             subtext: root.visCfg.enabled ? Tr.tr("On") : Tr.tr("Off")
@@ -38,9 +38,9 @@ InspectorPage {
 
     Group {
         title: Tr.tr("Effects")
+        icon: "auto_fix_high"
 
         NavItem {
-            divider: false
             icon: "graphic_eq"
             text: Tr.tr("Wallpaper to the beat")
             subtext: Features.on("wallbeat") ? Tr.tr("On") : Tr.tr("Off")

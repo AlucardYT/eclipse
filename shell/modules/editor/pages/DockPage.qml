@@ -19,6 +19,7 @@ InspectorPage {
     Group {
         visible: Features.on("dock")
         title: Tr.tr("Position")
+        icon: "open_with"
 
         EdgePicker {
             compact: true
@@ -29,13 +30,13 @@ InspectorPage {
         SchemaRows {
             feature: "dock"
             keys: ["island"]
-            leadingDivider: true
         }
     }
 
     Group {
         visible: Features.on("dock")
         title: Tr.tr("Behaviour")
+        icon: "tune"
 
         SchemaRows {
             feature: "dock"
@@ -46,12 +47,14 @@ InspectorPage {
 
     Group {
         title: Tr.tr("Icon pack")
+        icon: "interests"
 
         IconPacks {}
     }
 
     Group {
         title: Tr.tr("Icon style")
+        icon: "palette"
 
         SchemaRows {
             feature: "dock"

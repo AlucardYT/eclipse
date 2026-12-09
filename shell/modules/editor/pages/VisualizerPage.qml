@@ -21,9 +21,11 @@ InspectorPage {
 
     Group {
         title: Tr.tr("Visualizer")
+        icon: "graphic_eq"
 
         OptionRow {
-            divider: false
+            main: true
+            on: root.visCfg.enabled
             text: Tr.tr("Show the visualizer")
             subtext: Tr.tr("Reacts to the sound that is playing")
 

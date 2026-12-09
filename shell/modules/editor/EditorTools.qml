@@ -7,6 +7,7 @@ import qs.components
 import qs.components.controls
 import qs.services
 import qs.i18n
+import qs.modules.settings
 
 StyledRect {
     id: root
@@ -14,7 +15,7 @@ StyledRect {
     implicitWidth: row.implicitWidth + Tokens.padding.small * 2
     implicitHeight: 60
     radius: Tokens.rounding.full
-    color: Colours.palette.m3surfaceContainer
+    color: Colours.tPalette.m3surfaceContainer
     border.width: 1
     border.color: Colours.palette.m3outlineVariant
 
@@ -98,44 +99,63 @@ StyledRect {
 
                     readonly property var modelData: slot.modelData
                     readonly property bool chosen: !!modelData.page && (Editor.page === modelData.page || Editor.parents[Editor.page] === modelData.page)
+                    readonly property color hue: Editor.paint(modelData.page ?? "", "")
 
                     visible: !modelData.divider
                     implicitHeight: 48
-                    implicitWidth: chosen ? tabContent.implicitWidth + Tokens.padding.large * 2 : Math.max(48, tabContent.implicitWidth + Tokens.padding.medium * 2)
+                    implicitWidth: tabContent.implicitWidth + (chosen ? Tokens.padding.small + Tokens.padding.large : Tokens.padding.small * 2)
                     radius: Tokens.rounding.full
-                    color: chosen ? Colours.palette.m3secondaryContainer : "transparent"
+                    color: chosen ? Qt.alpha(hue, 0.16) : "transparent"
 
                     Behavior on implicitWidth {
-                        Anim {}
+                        Anim {
+                            type: Anim.DefaultSpatial
+                        }
+                    }
+
+                    Behavior on color {
+                        CAnim {}
+                    }
+
+                    HoverHandler {
+                        id: tabHover
                     }
 
                     StateLayer {
-                        color: tab.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+                        radius: tab.radius
+                        color: tab.chosen ? tab.hue : Colours.palette.m3onSurface
                         onClicked: Editor.page === tab.modelData.page ? Editor.back() : Editor.show(tab.modelData.page)
                     }
 
                     RowLayout {
                         id: tabContent
 
-                        anchors.centerIn: parent
+                        anchors.left: parent.left
+                        anchors.leftMargin: Tokens.padding.small
+                        anchors.verticalCenter: parent.verticalCenter
                         spacing: Tokens.spacing.small
 
-                        MaterialIcon {
-                            text: tab.modelData.icon ?? ""
-                            color: tab.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
-                            fill: tab.chosen ? 1 : 0
-                            fontStyle: Tokens.font.icon.medium
+                        ShapeIcon {
+                            size: 36
+                            bare: true
+                            icon: tab.modelData.icon ?? ""
+                            on: tab.chosen
+                            hovered: tabHover.hovered && !tab.chosen
+                            accent: tab.hue
+                            ink: Editor.paint(tab.modelData.page ?? "", "on")
+                            restInk: Colours.palette.m3onSurfaceVariant
                         }
 
                         StyledText {
                             visible: tab.chosen
                             text: tab.modelData.label ?? ""
-                            color: Colours.palette.m3onSecondaryContainer
+                            color: tab.hue
                             font: Tokens.font.label.large
                         }
 
                         StyledText {
                             visible: !tab.chosen && tab.modelData.count !== undefined
+                            Layout.rightMargin: Tokens.spacing.extraSmall
                             text: tab.modelData.count ?? ""
                             color: Colours.palette.m3onSurfaceVariant
                             font: Tokens.font.label.large

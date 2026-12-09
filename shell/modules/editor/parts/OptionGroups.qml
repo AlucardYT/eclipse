@@ -67,7 +67,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     entry: modelData
                     store: root.store
-                    divider: index > 0
+                    tile: true
                     visible: available
                 }
             }

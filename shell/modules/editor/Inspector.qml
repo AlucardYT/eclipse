@@ -8,6 +8,7 @@ import qs.components.controls
 import qs.services
 import qs.i18n
 import "pages"
+import "parts"
 
 StyledRect {
     id: root
@@ -46,9 +47,11 @@ StyledRect {
             shell: ["home", Tr.tr("Main"), Tr.tr("Colors and the look of everything")]
         })
     readonly property var header: headers[Editor.page] ?? headers.home
+    // Sub-pages name the page they belong to above their title.
+    readonly property string eyebrow: Editor.page === "home" ? Tr.tr("Edit mode") : headers[Editor.parents[Editor.page]]?.[1] ?? Tr.tr("Editor")
 
     radius: Tokens.rounding.extraLarge
-    color: Colours.palette.m3surfaceContainer
+    color: Colours.tPalette.m3surface
     border.width: 1
     border.color: Colours.palette.m3outlineVariant
     clip: true
@@ -63,56 +66,18 @@ StyledRect {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Tokens.padding.extraLarge
+        anchors.margins: Tokens.padding.large
         anchors.bottomMargin: 0
         spacing: Tokens.spacing.large
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Tokens.spacing.medium
-
-            IconButton {
-                visible: Editor.page !== "home"
-                icon: "arrow_back"
-                type: IconButton.Tonal
-                onClicked: Editor.back()
-            }
-
-            StyledRect {
-                visible: Editor.page === "home"
-                implicitWidth: 48
-                implicitHeight: 48
-                radius: Tokens.rounding.large
-                color: Colours.palette.m3secondaryContainer
-
-                MaterialIcon {
-                    anchors.centerIn: parent
-                    text: root.header[0]
-                    color: Colours.palette.m3onSecondaryContainer
-                    fill: 1
-                    fontStyle: Tokens.font.icon.medium
-                }
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 0
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: root.header[1]
-                    font: Tokens.font.title.large
-                    elide: Text.ElideRight
-                }
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: root.header[2]
-                    color: Colours.palette.m3onSurfaceVariant
-                    font: Tokens.font.body.small
-                    wrapMode: Text.WordWrap
-                }
-            }
+        Hero {
+            page: Editor.page
+            icon: root.header[0]
+            eyebrow: root.eyebrow
+            title: root.header[1]
+            text: root.header[2]
+            canGoBack: Editor.page !== "home"
+            onBack: Editor.back()
         }
 
         Loader {

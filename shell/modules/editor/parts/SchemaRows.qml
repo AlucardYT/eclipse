@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Eclipse.Config
 import qs.services
 import qs.modules.settings
 
@@ -12,7 +13,6 @@ ColumnLayout {
     property var groups: []
     property var keys: []
     property var exclude: []
-    property bool leadingDivider: false
 
     readonly property var entries: {
         const list = Settings.schema.filter(e => e.feature === feature && !exclude.includes(e.key) && (keys.length ? keys.includes(e.key) : !groups.length || groups.includes(e.group)));
@@ -20,7 +20,7 @@ ColumnLayout {
     }
 
     Layout.fillWidth: true
-    spacing: 0
+    spacing: Tokens.spacing.small
 
     Repeater {
         model: root.entries
@@ -31,7 +31,7 @@ ColumnLayout {
 
             Layout.fillWidth: true
             entry: modelData
-            divider: root.leadingDivider || index > 0
+            tile: true
             visible: available
         }
     }
