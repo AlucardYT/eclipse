@@ -158,7 +158,7 @@ StyledRect {
                 StyledText {
                     Layout.fillWidth: true
                     text: Tr.tr(root.feature.name)
-                    font: root.hasPreview ? Tokens.font.title.large : Tokens.font.title.small
+                    font: root.hasPreview && !root.compact ? Tokens.font.title.large : Tokens.font.title.small
                     color: root.on ? Colours.palette.m3onSurface : Colours.palette.m3outline
                     elide: Text.ElideRight
                 }
