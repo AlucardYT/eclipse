@@ -2,15 +2,12 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtMultimedia
 import Quickshell
-import Quickshell.Io
-import M3Shapes
 import Eclipse.Config
 import qs.components
 import qs.components.controls
-import qs.components.effects
 import qs.components.filedialog
+import qs.components.images
 import qs.services
 import qs.utils
 import qs.i18n
@@ -25,56 +22,10 @@ SurfaceClip {
     readonly property int bannerHeight: 132
     readonly property int avatarSize: 72
 
-    readonly property bool custom: ShellExtras.sidebarBanner === "custom" && ShellExtras.sidebarBannerPath !== ""
-    readonly property string customPath: ShellExtras.sidebarBannerPath
-    readonly property bool customMoves: custom && (Images.isVideo(customPath.toLowerCase()) || customPath.toLowerCase().endsWith(".gif"))
-    readonly property string cacheDir: `${Paths.cache}/banner`
-    readonly property string cacheFile: customMoves ? `${cacheDir}/${Qt.md5(customPath)}.mp4` : ""
-    property bool cacheReady: false
-
-    readonly property string imageSource: {
-        if (custom && !customMoves)
-            return customPath;
-        if (custom && customMoves && !cacheReady)
-            return "";
-        if (!custom)
-            return Wallpapers.getThumbnailPath(Wallpapers.actualCurrent);
-        return "";
-    }
+    readonly property bool custom: bannerMedia.custom
 
     implicitHeight: bannerHeight + infoRow.implicitHeight + Tokens.padding.medium * 2
     radius: Tokens.rounding.large
-
-    onCacheFileChanged: prepareCache()
-    Component.onCompleted: prepareCache()
-
-    function prepareCache(): void {
-        cacheReady = false;
-        if (!customMoves)
-            return;
-        checkProc.exec(["test", "-s", cacheFile]);
-    }
-
-    Process {
-        id: checkProc
-
-        onExited: code => { // qmllint disable signal-handler-parameters
-            if (code === 0)
-                root.cacheReady = true;
-            else
-                convertProc.exec(["sh", "-c", 'mkdir -p "$1" && ffmpeg -y -loglevel error -i "$2" -t 30 -vf "scale=480:-2,fps=15" -an -c:v libx264 -preset veryfast -crf 30 -pix_fmt yuv420p -movflags +faststart "$3.tmp.mp4" && mv "$3.tmp.mp4" "$3"', "banner", root.cacheDir, root.customPath, root.cacheFile]);
-        }
-    }
-
-    Process {
-        id: convertProc
-
-        onExited: code => { // qmllint disable signal-handler-parameters
-            root.cacheReady = code === 0;
-            if (code !== 0)
-                console.warn("[sidebar] banner: ffmpeg failed for", root.customPath);
-        }
-    }
 
     Item {
         id: banner
@@ -84,63 +35,11 @@ SurfaceClip {
         anchors.right: parent.right
         height: root.bannerHeight
 
-        StyledRect {
+        ProfileBanner {
+            id: bannerMedia
+
             anchors.fill: parent
-            color: Colours.palette.m3surfaceContainerHigh
-        }
-
-        Image {
-            anchors.fill: parent
-            visible: !root.customMoves
-            source: root.imageSource ? Qt.resolvedUrl(root.imageSource) : ""
-            asynchronous: true
-            cache: false
-            fillMode: Image.PreserveAspectCrop
-            sourceSize.width: width * 1.5
-        }
-
-        Loader {
-            anchors.fill: parent
-            active: root.customMoves && root.cacheReady
-
-            sourceComponent: Item {
-                MediaPlayer {
-                    id: player
-
-                    source: Qt.resolvedUrl(root.cacheFile)
-                    loops: MediaPlayer.Infinite
-                    videoOutput: out
-                    autoPlay: false
-                    Component.onCompleted: if (root.active)
-                        play()
-                }
-
-                Connections {
-                    target: root
-
-                    function onActiveChanged(): void {
-                        if (root.active)
-                            player.play();
-                        else
-                            player.pause();
-                    }
-                }
-
-                VideoOutput {
-                    id: out
-
-                    anchors.fill: parent
-                    fillMode: VideoOutput.PreserveAspectCrop
-                }
-            }
-        }
-
-        MaterialIcon {
-            anchors.centerIn: parent
-            visible: root.custom && root.customMoves && !root.cacheReady
-            text: "hourglass_top"
-            color: Colours.palette.m3onSurfaceVariant
-            fontStyle: Tokens.font.icon.large
+            active: root.active
         }
 
         IconButton {
@@ -224,58 +123,14 @@ SurfaceClip {
         }
     }
 
-    Item {
+    ProfileAvatar {
         id: avatar
 
         x: Tokens.padding.large
         y: root.bannerHeight - root.avatarSize * 0.55
         z: 2
-        width: root.avatarSize
-        height: root.avatarSize
-
-        MaterialShape {
-            anchors.centerIn: parent
-            implicitSize: root.avatarSize + 8
-            shape: GlobalConfig.dashboard.profilePicShape
-            color: Colours.palette.m3surfaceContainer
-        }
-
-        MaterialShape {
-            id: avatarShape
-
-            anchors.centerIn: parent
-            implicitSize: root.avatarSize
-            shape: GlobalConfig.dashboard.profilePicShape
-            color: Colours.palette.m3primaryContainer
-            layer.enabled: true
-        }
-
-        Item {
-            anchors.fill: parent
-            layer.enabled: true
-            layer.effect: Mask {
-                maskSource: avatarShape
-            }
-
-            MaterialIcon {
-                anchors.centerIn: parent
-                visible: face.status !== Image.Ready
-                text: "person"
-                color: Colours.palette.m3onPrimaryContainer
-                fontStyle: Tokens.font.icon.large
-            }
-
-            AnimatedImage {
-                id: face
-
-                anchors.fill: parent
-                source: `file://${Paths.home}/.face`
-                asynchronous: true
-                cache: false
-                fillMode: Image.PreserveAspectCrop
-                playing: root.active
-            }
-        }
+        size: root.avatarSize
+        playing: root.active
     }
 
     RowLayout {

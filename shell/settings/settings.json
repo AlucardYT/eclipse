@@ -62,7 +62,7 @@
         "default": "",
         "label": "Banner title",
         "icon": "title",
-        "description": "Empty shows “Your Eclipse”",
+        "description": "Empty shows your user name",
         "group": "Home banner"
     },
     {
@@ -75,136 +75,62 @@
         "group": "Home banner"
     },
     {
-        "key": "homeIcon",
+        "key": "photoShape",
         "type": "choice",
-        "default": "dark_mode",
-        "label": "Banner icon",
-        "icon": "emoji_symbols",
+        "default": 8,
+        "source": "shell:dashboard.profilePicShape",
+        "label": "Photo shape",
+        "icon": "account_circle",
+        "description": "Same photo as the sidebar and the dashboard",
         "group": "Home banner",
         "options": [
             {
-                "value": "dark_mode",
-                "label": "Moon",
-                "icon": "dark_mode"
+                "value": 0,
+                "label": "Circle"
             },
             {
-                "value": "rocket_launch",
-                "label": "Rocket",
-                "icon": "rocket_launch"
+                "value": 1,
+                "label": "Square"
             },
             {
-                "value": "favorite",
-                "label": "Heart",
-                "icon": "favorite"
+                "value": 8,
+                "label": "Pill"
             },
             {
-                "value": "star",
-                "label": "Star",
-                "icon": "star"
+                "value": 10,
+                "label": "Diamond"
             },
             {
-                "value": "pets",
-                "label": "Pets",
-                "icon": "pets"
+                "value": 11,
+                "label": "Clam Shell"
             },
             {
-                "value": "sports_esports",
-                "label": "Games",
-                "icon": "sports_esports"
+                "value": 12,
+                "label": "Pentagon"
             },
             {
-                "value": "music_note",
-                "label": "Music",
-                "icon": "music_note"
-            },
-            {
-                "value": "coffee",
-                "label": "Coffee",
-                "icon": "coffee"
-            },
-            {
-                "value": "bolt",
-                "label": "Bolt",
-                "icon": "bolt"
-            },
-            {
-                "value": "code",
-                "label": "Code",
-                "icon": "code"
-            },
-            {
-                "value": "eco",
-                "label": "Leaf",
-                "icon": "eco"
-            },
-            {
-                "value": "auto_awesome",
-                "label": "Sparkles",
-                "icon": "auto_awesome"
-            }
-        ]
-    },
-    {
-        "key": "homeShape",
-        "type": "choice",
-        "default": "cookie",
-        "label": "Banner shape",
-        "icon": "interests",
-        "group": "Home banner",
-        "options": [
-            {
-                "value": "cookie",
-                "label": "Cookie"
-            },
-            {
-                "value": "sunny",
-                "label": "Sun"
-            },
-            {
-                "value": "flower",
-                "label": "Flower"
-            },
-            {
-                "value": "clover",
-                "label": "Clover"
-            },
-            {
-                "value": "burst",
-                "label": "Burst"
-            },
-            {
-                "value": "puffy",
-                "label": "Cloud"
-            },
-            {
-                "value": "gem",
+                "value": 13,
                 "label": "Gem"
             },
             {
-                "value": "circle",
-                "label": "Circle"
-            }
-        ]
-    },
-    {
-        "key": "homeColor",
-        "type": "choice",
-        "default": "primary",
-        "label": "Banner color",
-        "icon": "palette",
-        "group": "Home banner",
-        "options": [
-            {
-                "value": "primary",
-                "label": "Main"
+                "value": 16,
+                "label": "Cookie 4-Sided"
             },
             {
-                "value": "secondary",
-                "label": "Secondary"
+                "value": 17,
+                "label": "Cookie 6-Sided"
             },
             {
-                "value": "tertiary",
-                "label": "Tertiary"
+                "value": 18,
+                "label": "Cookie 7-Sided"
+            },
+            {
+                "value": 19,
+                "label": "Cookie 9-Sided"
+            },
+            {
+                "value": 20,
+                "label": "Cookie 12-Sided"
             }
         ]
     },

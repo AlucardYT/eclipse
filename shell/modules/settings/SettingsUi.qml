@@ -165,9 +165,6 @@ Singleton {
     // The "Make it yours" popover: "" closed, "window" or "home" (the start page banner).
     property string customising
 
-    // Start page banner.
-    readonly property string homeColor: Settings.get("settings.homeColor") ?? "primary"
-
     // Each area takes one of the scheme's own colour roles, so text and icons keep
     // the contrast the scheme was made with, in dark and light mode alike.
     readonly property var roles: ({

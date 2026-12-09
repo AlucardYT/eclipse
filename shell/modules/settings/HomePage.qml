@@ -41,16 +41,6 @@ StyledFlickable {
         const h = Time.date.getHours();
         return h < 5 ? Tr.tr("Good night") : h < 12 ? Tr.tr("Good morning") : h < 18 ? Tr.tr("Good afternoon") : Tr.tr("Good evening");
     }
-    readonly property var bannerShapes: ({
-            cookie: MaterialShape.Cookie12Sided,
-            sunny: MaterialShape.Sunny,
-            flower: MaterialShape.Flower,
-            clover: MaterialShape.Clover8Leaf,
-            burst: MaterialShape.SoftBurst,
-            puffy: MaterialShape.Puffy,
-            gem: MaterialShape.Gem,
-            circle: MaterialShape.Circle
-        })
 
     function side(position: string): string {
         return {
@@ -83,17 +73,10 @@ StyledFlickable {
         anchors.leftMargin: Tokens.padding.extraLarge + Tokens.padding.large
         spacing: Tokens.spacing.large
 
-        CategoryHero {
-            category: "home"
-            eyebrow: root.eyebrow.toUpperCase()
-            heading: String(root.s("homeTitle") ?? "").trim() || root.title
+        ProfileHero {
+            eyebrow: root.eyebrow
+            heading: String(root.s("homeTitle") ?? "").trim() || SysInfo.user || Quickshell.env("USER") || root.title
             blurb: String(root.s("homeSubtitle") ?? "").trim() || root.greeting
-            icon: root.s("homeIcon") || "dark_mode"
-            shape: root.bannerShapes[root.s("homeShape")] ?? MaterialShape.Cookie12Sided
-            tone: SettingsUi.tone(SettingsUi.homeColor, "")
-            onTone: SettingsUi.tone(SettingsUi.homeColor, "on")
-            editable: true
-            onEdit: SettingsUi.customising = SettingsUi.customising === "home" ? "" : "home"
             stats: {
                 if (!root.s("homeStats"))
                     return [];

@@ -5,7 +5,6 @@ import QtQuick.Layouts
 import M3Shapes
 import Eclipse.Config
 import qs.components
-import qs.components.controls
 import qs.services
 import qs.i18n
 
@@ -30,9 +29,6 @@ StyledClippingRect {
     property int shape: -1
     property color tone: SettingsUi.accent
     property color onTone: SettingsUi.onAccent
-    property bool editable
-
-    signal edit
     readonly property bool showMonitor: Screens.screens.length > 1 && ["appearance", "desktop", "bar", "panels"].includes(category)
     readonly property var shapes: [MaterialShape.Cookie12Sided, MaterialShape.Sunny, MaterialShape.Clover8Leaf, MaterialShape.SoftBurst, MaterialShape.Flower, MaterialShape.Cookie9Sided, MaterialShape.Puffy, MaterialShape.VerySunny]
     readonly property int seed: {
@@ -138,17 +134,6 @@ StyledClippingRect {
             scale: SettingsUi.heroShapes ? 1.7 : 1.3
             color: root.onTone
         }
-    }
-
-    IconButton {
-        z: 1
-        visible: root.editable
-        anchors.top: parent.top
-        anchors.right: parent.right
-        anchors.margins: Tokens.padding.medium
-        icon: "edit"
-        type: IconButton.Tonal
-        onClicked: root.edit()
     }
 
     ColumnLayout {
