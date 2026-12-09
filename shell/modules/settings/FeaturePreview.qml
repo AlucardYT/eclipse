@@ -31,7 +31,9 @@ StyledClippingRect {
         const y = mapToItem(viewport, 0, 0).y;
         onScreen = y + height > 0 && y < viewport.height;
     }
-    readonly property bool live: active && motion && onScreen
+    // Holds the picture still (the module overview only plays the one under the pointer).
+    property bool still
+    readonly property bool live: active && motion && onScreen && !still
 
     readonly property ShellScreen screen: Quickshell.screens.find(s => s.name === (SettingsUi.targetScreen || SettingsUi.screenName)) ?? Quickshell.screens[0] ?? null
     readonly property bool motion: !Settings.get("appearance.reducedMotion")
@@ -101,7 +103,7 @@ StyledClippingRect {
             property real t: 0.5
 
             sourceWidth: 640
-            playing: root.onScreen
+            playing: root.live
             width: parent.width * zoom
             height: parent.height * zoom
             x: vertical ? -(width - parent.width) / 2 : -(width - parent.width) * t

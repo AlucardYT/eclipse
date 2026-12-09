@@ -100,7 +100,7 @@ MaterialShape {
     }
 
     RotationAnimation on cRotation {
-        running: root.animating
+        running: root.animating && root.visible
         from: 0
         to: 360
         easing.type: Easing.Linear

@@ -119,6 +119,9 @@ Item {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
             opacity: 0.0
+            transform: Translate {
+                id: float1
+            }
 
             ShapePath {
                 fillColor: logo.starColour
@@ -136,6 +139,9 @@ Item {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
             opacity: 0.0
+            transform: Translate {
+                id: float2
+            }
 
             ShapePath {
                 fillColor: logo.starColour
@@ -153,6 +159,9 @@ Item {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
             opacity: 0.0
+            transform: Translate {
+                id: float3
+            }
 
             ShapePath {
                 fillColor: logo.starColour
@@ -373,12 +382,24 @@ Item {
         }
     }
 
+    // The stars only float while the pointer is on the logo: an endless animation
+    // would keep the whole window repainting while the page just sits there.
+    HoverHandler {
+        id: floatHover
+    }
+
     SequentialAnimation {
-        running: true
+        running: floatHover.hovered && root.visible
         loops: Animation.Infinite
+        onStopped: {
+            for (const f of [float1, float2, float3])
+                f.y = 0;
+            for (const st of [root.star1, root.star2, root.star3])
+                st.scale = 1;
+        }
 
         PauseAnimation {
-            duration: 2500
+            duration: 300
         }
 
         ParallelAnimation {
@@ -386,19 +407,19 @@ Item {
                 loops: Animation.Infinite
 
                 NumberAnimation {
-                    target: root.star1
+                    target: float1
                     property: "y"
-                    from: root.star1.y
-                    to: root.star1.y - 5
+                    from: 0
+                    to: -5
                     duration: 2500
                     easing.type: Easing.InOutQuad
                 }
 
                 NumberAnimation {
-                    target: root.star1
+                    target: float1
                     property: "y"
-                    from: root.star1.y - 5
-                    to: root.star1.y
+                    from: -5
+                    to: 0
                     duration: 2500
                     easing.type: Easing.InOutQuad
                 }
@@ -408,19 +429,19 @@ Item {
                 loops: Animation.Infinite
 
                 NumberAnimation {
-                    target: root.star2
+                    target: float2
                     property: "y"
-                    from: root.star2.y
-                    to: root.star2.y + 5
+                    from: 0
+                    to: +5
                     duration: 3000
                     easing.type: Easing.InOutQuad
                 }
 
                 NumberAnimation {
-                    target: root.star2
+                    target: float2
                     property: "y"
-                    from: root.star2.y + 5
-                    to: root.star2.y
+                    from: +5
+                    to: 0
                     duration: 3000
                     easing.type: Easing.InOutQuad
                 }
@@ -430,19 +451,19 @@ Item {
                 loops: Animation.Infinite
 
                 NumberAnimation {
-                    target: root.star3
+                    target: float3
                     property: "y"
-                    from: root.star3.y
-                    to: root.star3.y - 5
+                    from: 0
+                    to: -5
                     duration: 2800
                     easing.type: Easing.InOutQuad
                 }
 
                 NumberAnimation {
-                    target: root.star3
+                    target: float3
                     property: "y"
-                    from: root.star3.y - 5
-                    to: root.star3.y
+                    from: -5
+                    to: 0
                     duration: 2800
                     easing.type: Easing.InOutQuad
                 }

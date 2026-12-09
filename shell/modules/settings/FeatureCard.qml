@@ -252,6 +252,7 @@ StyledRect {
             FeaturePreview {
                 viewport: root.viewport
                 feature: root.feature.id
+                still: root.compact && !cardHover.hovered
                 active: root.on || !!root.feature.core
                 opacity: active ? 1 : 0.45
 

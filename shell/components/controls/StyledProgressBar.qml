@@ -69,7 +69,8 @@ ProgressBar {
         gap: root.Tokens.spacing.extraSmall
 
         Anim on progress {
-            running: root.indeterminateAnimState !== StyledProgressBar.Stopped
+            // Hidden or squashed to nothing, it would still repaint the window every frame.
+            running: root.indeterminateAnimState !== StyledProgressBar.Stopped && root.visible && root.height > 0 && root.width > 0
             from: 0
             to: 1
             duration: manager.duration

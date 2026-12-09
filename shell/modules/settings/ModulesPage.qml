@@ -175,6 +175,7 @@ StyledFlickable {
                             Layout.preferredWidth: 1
                             Layout.alignment: Qt.AlignTop
                             feature: modelData
+                            viewport: root
                             showSettings: false
                             compact: true
                         }

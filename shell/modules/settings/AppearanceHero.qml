@@ -165,23 +165,6 @@ ColumnLayout {
                         implicitHeight: 8
                         radius: 4
                         color: Colours.palette.m3primary
-
-                        SequentialAnimation on opacity {
-                            loops: Animation.Infinite
-                            running: !Settings.get("appearance.reducedMotion")
-
-                            NumberAnimation {
-                                to: 0.3
-                                duration: 800
-                                easing.type: Easing.InOutSine
-                            }
-
-                            NumberAnimation {
-                                to: 1
-                                duration: 800
-                                easing.type: Easing.InOutSine
-                            }
-                        }
                     }
 
                     StyledText {
