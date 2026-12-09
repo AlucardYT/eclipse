@@ -185,7 +185,7 @@ Item {
                         Layout.fillWidth: true
                         implicitHeight: item.active && !root.compact ? 60 : 46
                         radius: Tokens.rounding.full
-                        color: item.active ? Qt.alpha(SettingsUi.paint(item.modelData.id, "container"), 0.55) : "transparent"
+                        color: item.active ? Qt.alpha(item.hue, 0.16) : "transparent"
 
                         Behavior on color {
                             CAnim {}
@@ -203,7 +203,7 @@ Item {
 
                         StateLayer {
                             radius: row.radius
-                            color: item.active ? SettingsUi.paint(item.modelData.id, "onContainer") : Colours.palette.m3onSurface
+                            color: item.active ? item.hue : Colours.palette.m3onSurface
                             onClicked: SettingsUi.go(item.modelData.id)
                         }
 
@@ -247,7 +247,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: item.modelData.label
                                 font: Tokens.font.title.small
-                                color: item.active ? SettingsUi.paint(item.modelData.id, "onContainer") : Colours.palette.m3onSurfaceVariant
+                                color: item.active ? Colours.palette.m3onSurface : Colours.palette.m3onSurfaceVariant
                                 elide: Text.ElideRight
 
                                 Behavior on color {
@@ -260,7 +260,7 @@ Item {
                                 visible: item.active
                                 text: item.modelData.description ?? ""
                                 font: Tokens.font.body.small
-                                color: Qt.alpha(SettingsUi.paint(item.modelData.id, "onContainer"), 0.75)
+                                color: Colours.palette.m3onSurfaceVariant
                                 elide: Text.ElideRight
                             }
                         }

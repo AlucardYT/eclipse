@@ -92,7 +92,6 @@ StyledFlickable {
             shape: root.bannerShapes[root.s("homeShape")] ?? MaterialShape.Cookie12Sided
             tone: SettingsUi.tone(SettingsUi.homeColor, "")
             onTone: SettingsUi.tone(SettingsUi.homeColor, "on")
-            toneContainer: SettingsUi.tone(SettingsUi.homeColor, "container")
             editable: true
             onEdit: SettingsUi.customising = SettingsUi.customising === "home" ? "" : "home"
             stats: {

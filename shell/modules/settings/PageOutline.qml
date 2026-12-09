@@ -70,7 +70,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     implicitHeight: 40
                     radius: Tokens.rounding.full
-                    color: active ? Qt.alpha(SettingsUi.accentContainer, 0.7) : "transparent"
+                    color: active ? Qt.alpha(SettingsUi.accent, 0.16) : "transparent"
 
                     Behavior on color {
                         CAnim {}
@@ -92,14 +92,14 @@ ColumnLayout {
                             text: row.modelData.icon
                             fill: row.active ? 1 : 0
                             fontStyle: Tokens.font.icon.small
-                            color: row.active ? SettingsUi.onAccentContainer : SettingsUi.accent
+                            color: SettingsUi.accent
                         }
 
                         StyledText {
                             Layout.fillWidth: true
                             text: row.modelData.label
                             font: Tokens.font.label.large
-                            color: row.active ? SettingsUi.onAccentContainer : Colours.palette.m3onSurfaceVariant
+                            color: row.active ? Colours.palette.m3onSurface : Colours.palette.m3onSurfaceVariant
                             elide: Text.ElideRight
                         }
 

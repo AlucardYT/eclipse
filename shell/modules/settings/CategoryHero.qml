@@ -30,7 +30,6 @@ StyledClippingRect {
     property int shape: -1
     property color tone: SettingsUi.accent
     property color onTone: SettingsUi.onAccent
-    property color toneContainer: SettingsUi.accentContainer
     property bool editable
 
     signal edit
@@ -50,7 +49,9 @@ StyledClippingRect {
     Layout.fillWidth: true
     implicitHeight: Math.max(body.implicitHeight + Tokens.padding.extraLarge * 2, 200)
     radius: Tokens.rounding.extraLarge
-    color: Qt.alpha(root.toneContainer, 0.28)
+    // A little of the colour over the window surface: whatever the scheme does with
+    // its containers, the text keeps the contrast it has on the surface.
+    color: Qt.alpha(root.tone, 0.08)
 
     Component.onCompleted: if (motion)
         enter.start()
@@ -81,7 +82,7 @@ StyledClippingRect {
 
             GradientStop {
                 position: 0
-                color: Qt.alpha(root.toneContainer, 0.55)
+                color: Qt.alpha(root.tone, 0.14)
             }
             GradientStop {
                 position: 0.7
