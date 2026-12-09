@@ -2750,6 +2750,7 @@
  "app state\u0004Hidden": "",
  "apparent temperature\u0004Feels like": "",
  "applied": "",
+ "areas": "",
  "audio input\u0004Input": "",
  "audio input muted\u0004Muted": "",
  "audio output\u0004Output": "",
@@ -2958,6 +2959,7 @@
  "right click: edit · Esc: exit": "",
  "round-trip latency to the VPN endpoint\u0004Current ping": "",
  "second voice": "",
+ "sections": "",
  "seen %1": "",
  "seen %1 d ago": "",
  "seen %1 h ago": "",
@@ -3031,6 +3033,7 @@
  "°F": "",
  "· muted while gaming": "",
  "…": "",
+ "↑ ↓ to choose · Enter to open · Esc to clear": "",
  "↓%1 ↑%2": "",
  "↔ Horizontal": "",
  "↕ Vertical": ""
