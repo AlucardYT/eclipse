@@ -16,6 +16,8 @@ Item {
 
     required property ScreenState screenState
     required property FileDialog facePicker
+    // Settings previews load only the pane on show and never start the terminal.
+    property bool preview
 
     readonly property int page: Math.max(0, Math.min(screenState.dashboardPage, DashPanels.pages.length - 1))
     readonly property var dashboardTabs: DashPanels.pages[page].map(id => ({
@@ -171,8 +173,8 @@ Item {
 
                         sourceComponent: modelData.component ?? null
 
-                        active: true
-                        asynchronous: true
+                        active: !root.preview || (index === view.currentIndex && modelData.id !== "terminal")
+                        asynchronous: !root.preview
 
                         Binding {
                             target: paneLoader.item

@@ -163,6 +163,7 @@ StyledClippingRect {
         backdrop: wallBox
         showDash: !root.desktop && (root.feature === "dashboard" || root.feature === "panels")
         showDock: !root.desktop || root.feature === "dock"
+        live: root.onScreen
         onPicked: page => SettingsUi.go(page)
     }
 
