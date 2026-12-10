@@ -30,25 +30,14 @@ StyledRect {
         return inst ? Widgets.byType[inst.tipo] : null;
     }
 
-    readonly property var headers: ({
-            home: ["touch_app", Tr.tr("Editor"), Tr.tr("Click anything on the screen to change it")],
-            widget: ["widgets", selection.length > 1 ? Tr.tr("%1 widgets").arg(selection.length) : selectedEntry ? Tr.tr(selectedEntry.nome) : Tr.tr("Widget"), selection.length > 1 ? Tr.tr("Changes apply to all") : Tr.tr("Widget")],
-            wallpaper: ["wallpaper", Tr.tr("Wallpaper"), Tr.tr("The background and its effects")],
-            bar: ["side_navigation", Tr.tr("Bar"), Tr.tr("Drag items between zones; click one for its options")],
-            dock: ["dock_to_bottom", Tr.tr("Dock"), Tr.tr("Edge, behaviour and icons")],
-            dashboard: ["dashboard", Tr.tr("Dashboard"), Tr.tr("Where it opens and what each page shows")],
-            add: ["add", Tr.tr("Widgets"), Tr.tr("Click to place it or drag it into position")],
-            elements: ["graphic_eq", Tr.tr("Elements"), Tr.tr("What lives on the wallpaper")],
-            visualizer: ["graphic_eq", Tr.tr("Visualizer"), Tr.tr("Reacts to the sound that is playing")],
-            lyrics: ["lyrics", Tr.tr("Lyrics"), Tr.tr("Synced lyrics for what's playing")],
-            wallbeat: ["graphic_eq", Tr.tr("Wallpaper to the beat"), Tr.tr("Background pulses with the bass")],
-            parallax: ["3d_rotation", Tr.tr("Parallax"), Tr.tr("Background slides between workspaces")],
-            lock: ["lock", Tr.tr("Lock Screen"), Tr.tr("Tap a card to see only its options")],
-            shell: ["home", Tr.tr("Main"), Tr.tr("Colors and the look of everything")]
-        })
-    readonly property var header: headers[Editor.page] ?? headers.home
+    // The page on show. It holds on to the last page while the panel slides away
+    // after going back to the start, so the panel never empties on its way out.
+    property string shown: Editor.page === "home" ? "add" : Editor.page
+    readonly property var info: Editor.pageInfo[shown] ?? {}
+    readonly property string title: shown === "widget" ? (selection.length > 1 ? Tr.tr("%1 widgets").arg(selection.length) : selectedEntry ? Tr.tr(selectedEntry.nome) : Tr.tr("Widget")) : info.label ?? ""
+    readonly property string blurb: shown === "widget" ? (selection.length > 1 ? Tr.tr("Changes apply to all") : selectedEntry?.descricao ? Tr.tr(selectedEntry.descricao) : "") : info.text ?? ""
     // Sub-pages name the page they belong to above their title.
-    readonly property string eyebrow: Editor.page === "home" ? Tr.tr("Edit mode") : headers[Editor.parents[Editor.page]]?.[1] ?? Tr.tr("Editor")
+    readonly property string eyebrow: shown === "widget" ? Tr.tr("Widgets") : Editor.pageInfo[Editor.parents[shown]]?.label ?? info.group ?? ""
 
     radius: Tokens.rounding.extraLarge
     color: Colours.tPalette.m3surface
@@ -60,6 +49,9 @@ StyledRect {
         target: Editor
 
         function onPageChanged(): void {
+            if (Editor.page === "home")
+                return;
+            root.shown = Editor.page;
             enterAnim.restart();
         }
     }
@@ -71,13 +63,11 @@ StyledRect {
         spacing: Tokens.spacing.large
 
         Hero {
-            page: Editor.page
-            icon: root.header[0]
+            page: root.shown
+            icon: root.shown === "widget" ? root.selectedEntry?.icone ?? "widgets" : root.info.icon ?? ""
             eyebrow: root.eyebrow
-            title: root.header[1]
-            text: root.header[2]
-            canGoBack: Editor.page !== "home"
-            onBack: Editor.back()
+            title: root.title
+            text: root.blurb
         }
 
         Loader {
@@ -111,7 +101,7 @@ StyledRect {
             }
 
             sourceComponent: {
-                switch (Editor.page) {
+                switch (root.shown) {
                 case "widget":
                     return widgetPage;
                 case "wallpaper":
@@ -122,8 +112,6 @@ StyledRect {
                     return dockPage;
                 case "dashboard":
                     return dashboardPage;
-                case "add":
-                    return addPage;
                 case "elements":
                     return elementsPage;
                 case "visualizer":
@@ -139,17 +127,9 @@ StyledRect {
                 case "shell":
                     return shellPage;
                 default:
-                    return homePage;
+                    return addPage;
                 }
             }
-        }
-    }
-
-    Component {
-        id: homePage
-
-        HomePage {
-            panel: root
         }
     }
 

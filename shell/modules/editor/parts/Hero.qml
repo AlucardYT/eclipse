@@ -5,7 +5,6 @@ import QtQuick.Layouts
 import M3Shapes
 import Eclipse.Config
 import qs.components
-import qs.components.controls
 import qs.services
 
 // The top of the inspector, a small cousin of the category banner in Configurações:
@@ -19,7 +18,6 @@ StyledClippingRect {
     property string eyebrow
     property string title
     property string text
-    property bool canGoBack
 
     readonly property color tone: Editor.paint(page, "")
     readonly property color onTone: Editor.paint(page, "on")
@@ -32,8 +30,6 @@ StyledClippingRect {
     }
     readonly property bool motion: !Settings.get("appearance.reducedMotion")
     property real spin: 0
-
-    signal back
 
     Layout.fillWidth: true
     implicitHeight: Math.max(128, body.implicitHeight + Tokens.padding.large * 2)
@@ -141,25 +137,13 @@ StyledClippingRect {
         anchors.rightMargin: Tokens.spacing.small
         spacing: 2
 
-        RowLayout {
+        StyledText {
             Layout.fillWidth: true
-            Layout.bottomMargin: Tokens.spacing.extraSmall
-            spacing: Tokens.spacing.small
-
-            IconButton {
-                visible: root.canGoBack
-                icon: "arrow_back"
-                type: IconButton.Tonal
-                onClicked: root.back()
-            }
-
-            StyledText {
-                Layout.fillWidth: true
-                text: root.eyebrow.toUpperCase()
-                font: Tokens.font.label.medium
-                color: root.tone
-                elide: Text.ElideRight
-            }
+            visible: text !== ""
+            text: root.eyebrow.toUpperCase()
+            font: Tokens.font.label.medium
+            color: root.tone
+            elide: Text.ElideRight
         }
 
         StyledText {

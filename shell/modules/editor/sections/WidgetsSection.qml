@@ -96,6 +96,79 @@ ColumnLayout {
         }
     }
 
+    // What is already on this screen: a chip per widget, to pick it on the desktop.
+    Flickable {
+        id: placedStrip
+
+        readonly property var placed: Widgets.doMonitor(root.panel.monitor)
+
+        Layout.fillWidth: true
+        implicitHeight: 40
+        visible: placed.length > 0
+        contentWidth: placedRow.implicitWidth
+        flickableDirection: Flickable.HorizontalFlick
+        clip: true
+
+        WheelHandler {
+            acceptedDevices: PointerDevice.Mouse
+            onWheel: e => placedStrip.contentX = Math.max(0, Math.min(placedStrip.contentWidth - placedStrip.width, placedStrip.contentX - e.angleDelta.y / 2))
+        }
+
+        Row {
+            id: placedRow
+
+            spacing: Tokens.spacing.small
+
+            StyledText {
+                anchors.verticalCenter: parent.verticalCenter
+                rightPadding: Tokens.spacing.extraSmall
+                text: Tr.tr("On this screen")
+                color: Editor.accent
+                font: Tokens.font.label.large
+            }
+
+            Repeater {
+                model: placedStrip.placed
+
+                StyledRect {
+                    id: placedChip
+
+                    required property var modelData
+                    readonly property var entry: Widgets.byType[modelData.tipo]
+
+                    implicitHeight: 40
+                    implicitWidth: placedChipRow.implicitWidth + Tokens.padding.large * 2
+                    radius: Tokens.rounding.full
+                    color: Colours.tPalette.m3surfaceContainerHigh
+
+                    StateLayer {
+                        onClicked: Widgets.selecionar([placedChip.modelData.id], placedChip.modelData.id)
+                    }
+
+                    Row {
+                        id: placedChipRow
+
+                        anchors.centerIn: parent
+                        spacing: Tokens.spacing.small
+
+                        MaterialIcon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: placedChip.entry?.icone ?? "widgets"
+                            color: Editor.accent
+                            fontStyle: Tokens.font.icon.small
+                        }
+
+                        StyledText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: placedChip.entry ? Tr.tr(placedChip.entry.nome) : placedChip.modelData.tipo
+                            font: Tokens.font.label.large
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     Flickable {
         id: categoryStrip
 

@@ -22,7 +22,6 @@ Variants {
         readonly property real cardHeight: height * g.s
         readonly property real pBar: Math.max(0, Math.min(1, (Editor.openProgress - 0.15) / 0.85))
         readonly property real pPanel: Math.max(0, Math.min(1, (Editor.openProgress - 0.25) / 0.75))
-        readonly property real pHints: Math.max(0, Math.min(1, (Editor.openProgress - 0.45) / 0.55))
 
         screen: modelData
         visible: own && Editor.shown
@@ -37,25 +36,31 @@ Variants {
         WlrLayershell.keyboardFocus: Editor.active && own ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         mask: Region {
-            regions: [toolsReg, panelReg, hintsReg]
+            regions: [railReg, barReg, popupReg, panelReg]
         }
 
         Region {
-            id: toolsReg
+            id: railReg
 
-            item: tools
+            item: rail
+        }
+
+        Region {
+            id: barReg
+
+            item: bar
+        }
+
+        Region {
+            id: popupReg
+
+            item: bar.gridOpen ? bar.popup : null
         }
 
         Region {
             id: panelReg
 
-            item: Editor.panelOpen ? panel : null
-        }
-
-        Region {
-            id: hintsReg
-
-            item: hints
+            item: Editor.inspecting ? panel : null
         }
 
         Item {
@@ -79,7 +84,9 @@ Variants {
                 };
                 const step = 0.0025;
                 if (ev.key === Qt.Key_Escape) {
-                    if (Editor.page !== "home")
+                    if (bar.gridOpen)
+                        bar.gridOpen = false;
+                    else if (Editor.page !== "home")
                         Editor.back();
                     else
                         Editor.close();
@@ -117,69 +124,27 @@ Variants {
                 ev.accepted = true;
             }
 
-            EditorTools {
-                id: tools
+            EditorRail {
+                id: rail
 
-                readonly property real free: win.width - (Editor.panelWidth + Editor.margin * 2) * Editor.openness
-                x: Math.max(Tokens.padding.large, (free - width) / 2)
-
-                y: Math.max(Tokens.padding.large, win.g.y - height - Tokens.padding.extraLarge) - (1 - win.pBar) * 72
+                compact: Editor.railWidth(win.width) < 200
+                x: Editor.margin - (1 - win.pBar) * (width + Editor.margin)
+                y: Editor.margin
+                width: Editor.railWidth(win.width)
+                height: win.height - Editor.margin * 2
                 opacity: win.pBar
-                scale: 0.92 + 0.08 * win.pBar
+                visible: opacity > 0
             }
 
-            RowLayout {
-                id: hints
+            EditorBar {
+                id: bar
 
-                x: win.g.x + (win.cardWidth - width) / 2
-                y: win.g.y + win.cardHeight + Tokens.padding.large + (1 - win.pHints) * 24
-                opacity: win.pHints
-                scale: Math.min(1, win.cardWidth / Math.max(1, implicitWidth))
-                spacing: Tokens.spacing.small
-
-                Hint {
-                    keys: "Esc"
-                    label: Editor.page === "home" ? Tr.tr("exit") : Tr.tr("back")
-                }
-
-                Hint {
-                    keys: "Tab"
-                    label: Editor.panelOpen ? Tr.tr("hide panel") : Tr.tr("show panel")
-                }
-
-                Hint {
-                    keys: "Ctrl+Z"
-                    label: Tr.tr("undo")
-                }
-
-                Hint {
-                    keys: "G"
-                    label: Widgets.gridActive ? Tr.tr("grid off") : Tr.tr("grid")
-                }
-
-                Hint {
-                    visible: !!Widgets.selectedId
-                    keys: "Del"
-                    label: Tr.tr("remove widget")
-                }
-
-                Hint {
-                    visible: !!Widgets.selectedId
-                    keys: "← ↑ → ↓"
-                    label: Tr.tr("nudge")
-                }
-
-                Hint {
-                    visible: !Widgets.selectedId
-                    keys: Tr.tr("drag")
-                    label: Tr.tr("select many")
-                }
-
-                Hint {
-                    visible: !Widgets.selectedId
-                    keys: Tr.tr("click")
-                    label: Tr.tr("edit anything")
-                }
+                screenWidth: win.width
+                x: Editor.margin * 2 + rail.width
+                y: Editor.margin - (1 - win.pBar) * 72
+                width: win.width - x - Editor.margin - (Editor.panelWidth + Editor.margin) * Editor.openness
+                opacity: win.pBar
+                visible: opacity > 0
             }
 
             Inspector {
@@ -201,47 +166,6 @@ Variants {
                 scale: 0.96 + 0.04 * win.pPanel
                 transformOrigin: Item.Right
                 visible: opacity > 0
-            }
-        }
-    }
-
-    component Hint: StyledRect {
-        id: hint
-
-        property string keys
-        property string label
-
-        implicitHeight: 32
-        implicitWidth: row.implicitWidth + Tokens.padding.medium * 2
-        radius: Tokens.rounding.full
-        color: Qt.alpha(Colours.palette.m3surfaceContainer, 0.85)
-
-        RowLayout {
-            id: row
-
-            anchors.centerIn: parent
-            spacing: Tokens.spacing.small
-
-            StyledRect {
-                implicitHeight: 22
-                implicitWidth: keyText.implicitWidth + 12
-                radius: 6
-                color: Colours.palette.m3surfaceContainerHighest
-
-                StyledText {
-                    id: keyText
-
-                    anchors.centerIn: parent
-                    text: hint.keys
-                    color: Colours.palette.m3onSurface
-                    font: Tokens.font.label.small
-                }
-            }
-
-            StyledText {
-                text: hint.label
-                color: Colours.palette.m3onSurfaceVariant
-                font: Tokens.font.label.medium
             }
         }
     }

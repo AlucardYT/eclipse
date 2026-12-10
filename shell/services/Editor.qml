@@ -7,6 +7,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import Eclipse.Config
 import qs.services
+import qs.i18n
 
 Singleton {
     id: root
@@ -37,12 +38,110 @@ Singleton {
     property string previousWorkspace: ""
 
     property bool panelOpen: true
-    property real openness: panelOpen ? 1 : 0
+    // The options panel only comes out when there is something to show in it: a page
+    // picked in the menu or a widget picked on the desktop. The start page has none.
+    readonly property bool inspecting: panelOpen && page !== "home"
+    property real openness: inspecting ? 1 : 0
 
     readonly property real panelWidth: 420
-    readonly property int topStrip: 104
-    readonly property int bottomStrip: 64
     readonly property int margin: 24
+    readonly property int barHeight: 56
+    readonly property int topStrip: margin * 2 + barHeight
+    readonly property int bottomStrip: margin
+
+    // The menu on the left, as in Configurações. It folds to icons on narrow screens,
+    // and while the panel is out, so the preview keeps its room; the top bar still
+    // names the page.
+    property real railOpenness: inspecting ? 0 : 1
+
+    function railWidth(w: real): real {
+        return w < 1600 ? 88 : 88 + 200 * railOpenness;
+    }
+
+    // Everything the menu, the top bar and the panel banner say about a page.
+    readonly property var pageInfo: ({
+            home: {
+                icon: "space_dashboard",
+                label: Tr.tr("Home"),
+                text: Tr.tr("Click anything on the screen to change it"),
+                group: ""
+            },
+            add: {
+                icon: "widgets",
+                label: Tr.tr("Widgets"),
+                text: Tr.tr("Click to place it or drag it into position"),
+                group: Tr.tr("Desktop")
+            },
+            elements: {
+                icon: "graphic_eq",
+                label: Tr.tr("Elements"),
+                text: Tr.tr("What lives on the wallpaper"),
+                group: Tr.tr("Desktop")
+            },
+            wallpaper: {
+                icon: "wallpaper",
+                label: Tr.tr("Wallpaper"),
+                text: Tr.tr("The background and its effects"),
+                group: Tr.tr("Desktop")
+            },
+            bar: {
+                icon: "side_navigation",
+                label: Tr.tr("Bar"),
+                text: Tr.tr("Drag items between zones; click one for its options"),
+                group: Tr.tr("Panels")
+            },
+            dock: {
+                icon: "dock_to_bottom",
+                label: Tr.tr("Dock"),
+                text: Tr.tr("Edge, behaviour and icons"),
+                group: Tr.tr("Panels")
+            },
+            dashboard: {
+                icon: "dashboard",
+                label: Tr.tr("Dashboard"),
+                text: Tr.tr("Where it opens and what each page shows"),
+                group: Tr.tr("Panels")
+            },
+            shell: {
+                icon: "palette",
+                label: Tr.tr("Main"),
+                text: Tr.tr("Colors and the look of everything"),
+                group: Tr.tr("Look")
+            },
+            lock: {
+                icon: "lock",
+                label: Tr.tr("Lock Screen"),
+                text: Tr.tr("Tap a card to see only its options"),
+                group: Tr.tr("Look")
+            },
+            visualizer: {
+                icon: "graphic_eq",
+                label: Tr.tr("Visualizer"),
+                text: Tr.tr("Reacts to the sound that is playing")
+            },
+            lyrics: {
+                icon: "lyrics",
+                label: Tr.tr("Lyrics"),
+                text: Tr.tr("Synced lyrics for what's playing")
+            },
+            wallbeat: {
+                icon: "graphic_eq",
+                label: Tr.tr("Wallpaper to the beat"),
+                text: Tr.tr("Background pulses with the bass")
+            },
+            parallax: {
+                icon: "3d_rotation",
+                label: Tr.tr("Parallax"),
+                text: Tr.tr("Background slides between workspaces")
+            },
+            widget: {
+                icon: "widgets",
+                label: Tr.tr("Widget"),
+                text: Tr.tr("Widget")
+            }
+        })
+    // The menu, in order; the pages that hang off another page are not in it.
+    readonly property var menu: ["home", "add", "elements", "wallpaper", "bar", "dock", "dashboard", "shell", "lock"]
     readonly property real radiusValue: Tokens.rounding.extraLarge * 1.4
     readonly property color bgColor: Colours.palette.m3surfaceContainerLow
 
@@ -173,11 +272,21 @@ Singleton {
         return Visibilities.barFor(screenName)?.exclusiveZone ?? (Tokens.sizes.bar.innerWidth + cfg.border.thickness);
     }
 
+    // The free box between the menu, the top bar and the panel, at full openness.
+    function stage(w: real, h: real, openness: real): var {
+        const left = root.margin * 2 + railWidth(w);
+        const right = w - root.margin - (root.panelWidth + root.margin) * openness;
+        return {
+            x: left,
+            y: root.topStrip,
+            w: Math.max(100, right - left),
+            h: Math.max(100, h - root.topStrip - root.bottomStrip)
+        };
+    }
+
     function cardScale(w: real, h: real): real {
-        const free = w - (root.panelWidth + root.margin * 2);
-        const lw = Math.max(100, free - root.margin * 4);
-        const lh = Math.max(100, h - root.topStrip - root.bottomStrip);
-        return Math.min(1, lw / w, lh / h);
+        const b = stage(w, h, 1);
+        return Math.min(1, b.w / w, b.h / h);
     }
 
     function geometry(screenName: string, w: real, h: real): var {
@@ -189,12 +298,10 @@ Singleton {
                 s: 1,
                 p: 0
             };
-        const free = w - (root.panelWidth + root.margin * 2) * root.openness;
-        const lw = Math.max(100, free - root.margin * 4);
-        const lh = Math.max(100, h - root.topStrip - root.bottomStrip);
-        const s = Math.min(lw / w, lh / h);
-        const cx = (free - w * s) / 2;
-        const cy = root.topStrip + (lh - h * s) / 2;
+        const b = stage(w, h, root.openness);
+        const s = Math.min(b.w / w, b.h / h);
+        const cx = b.x + (b.w - w * s) / 2;
+        const cy = b.y + (b.h - h * s) / 2;
         return {
             x: cx * p,
             y: cy * p,
@@ -226,6 +333,13 @@ Singleton {
     }
 
     Behavior on openness {
+        NumberAnimation {
+            duration: Math.round(380 * Sunrice.motion.spatialScale)
+            easing: Tokens.anim.emphasizedDecel
+        }
+    }
+
+    Behavior on railOpenness {
         NumberAnimation {
             duration: Math.round(380 * Sunrice.motion.spatialScale)
             easing: Tokens.anim.emphasizedDecel
